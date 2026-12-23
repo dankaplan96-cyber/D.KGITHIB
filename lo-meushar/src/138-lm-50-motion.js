@@ -270,7 +270,7 @@
   // whoever is speaking uses their hands and mouth
   function talk(g,s,w,n,hero){ const D=typeof Dlg!=='undefined'?Dlg:null, sp=D&&D.typing&&D.steps&&D.steps[D.i]&&D.steps[D.i].s, F0=g.userData.ffx; let on=false; if(sp&&s.v<.2){ if(hero) on=sp==='eilam'; else if(sp!=='eilam'&&sp!=='n'){ if(near.sp!==sp||near.i!==D.i){ near.sp=sp; near.i=D.i; near.g=null; near.d=7; } const d=Math.hypot(V2.x-PP.x,V2.z-PP.z); if(d<near.d-.01){ near.d=d; near.g=g; } on=near.g===g; } }
     s.tk=(s.tk||0)+((on?1:0)-(s.tk||0))*.12; if(s.tk>.02&&!s.xR.own){ const k=s.tk, a=sin(n*3.3+s.seed), b=sin(n*2.1+s.seed*2); w[F.aR]+=(-.62-.22*a-w[F.aR])*k; w[F.aR+1]+=(-.25-w[F.aR+1])*k; w[F.aR+2]+=(.22+.12*b-w[F.aR+2])*k; w[F.eR]+=(1.35+.3*b-w[F.eR])*k; w[9]+=.05*a*k; w[7]+=.08*b*k; }
-    if(F0.mood&&F0.face){ const open=on&&Math.floor(n*7)%2===0; if(open!==!!s.mo){ s.mo=open; F0.mood(open?'talk':'open'); } } }
+    if(F0.mood&&F0.face){ const m=on?(window.LM53V?LM53V.shape():Math.floor(n*7)%2?'open':'talk'):'open'; if(m!==(s.mo||'open')){ s.mo=m; F0.mood(m); } } }
   // nobody walks like anybody else
   const GAIT={
     dan:(o,ph,a)=>{ o[5]*=1.7; o[4]*=1.25; o[7]*=1.25; o[6]-=.07; o[9]-=.03; o[14]-=.16; o[18]+=.16; o[12]*=.8; o[16]*=.8; o[15]+=.3*(1-a); o[19]+=.3*(1-a); o[F.fL]-=.03; o[F.fR]+=.03; }, // a swagger
@@ -297,7 +297,7 @@
         w.set(base); breathe(w,n,s.seed,won?1.6:1);
         if(!won&&al&&CB.activeAlly===id&&CB.phase==='choice'){ w[1]-=.03; w[1]+=Math.abs(sin(n*3.4+s.seed))*.03; w[6]+=.05; } // on their toes when it is their turn
         if(H.st==='box'&&!won&&!(al&&al.shield>0)){ const b=Math.abs(sin(n*3.1)); w[1]+=b*.035; w[F.fL+1]+=b*.02; w[F.fR+1]+=b*.02; }
-        if(won){ if(id==='miko'){ const b=Math.abs(sin(n*5)); w[1]+=b*.1; w[F.fL+1]+=b*.12; w[F.fR+1]+=b*.12; } if(id==='yechiel') w[6]+=.3*(1+sin(n*1.6)); if(id==='eilam') w[F.aR]+=sin(n*4)*.12; if(id==='pablo') w[F.wR]+=sin(n*7)*.4; } } }
+        if(won){ if(id==='miko'){ const b=Math.abs(sin(n*5)); w[1]+=b*.1; w[F.fL+1]+=b*.12; w[F.fR+1]+=b*.12; } if(id==='yechiel') w[6]+=.3*(1+sin(n*1.6)); if(id==='eilam') w[F.aR]+=sin(n*4)*.12; if(id==='pablo') w[F.wR]+=sin(n*7)*.4; } if(id&&window.LM53T) LM53T.pose(id,m,w,n); } }
     if(m.userData.won50!=null&&!a) m.rotation.y=m.userData.won50;
     if(!s.cur) s.cur=Float32Array.from(w); else { const k=1-Math.exp(-r*dt); for(let i=0;i<N;i++) s.cur[i]+=(w[i]-s.cur[i])*k; }
     write(g,s.cur); if(a&&a.ribbon){ m.updateMatrixWorld(true); sample(g,H); } }

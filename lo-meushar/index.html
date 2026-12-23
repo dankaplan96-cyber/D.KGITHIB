@@ -9781,7 +9781,7 @@ const MENU_RENDER = {
       ["🎭 התערבות דרמטית","עזרה חד-פעמית מדמות (עד פעמיים בקרב) עם אפקט גדול."],
       ["🚫 חותמת 'לא מאושר'","סטטוס בירוקרטי שחוסם יכולת. רון מבטל עם 'נו באמת'."],
       ["🔻 חשיפת חולשה","האויב סופג יותר נזק. ניקס ואסף טובים בזה."],
-      ["💬 הבנה","דרך לפתור בוס בלי כוח. מלא את מד ההבנה דרך 'דיבור'."],
+      ["💬 הבנה","דרך לסיים קרב בלי כוח. מול בוס ממלאים את מד ההבנה, מול אויב רגיל שלושה לבבות. שניהם דרך 'דיבור'."],
     ];
     const gc=el("div","card","<h3>📖 מילון — מה כל דבר עושה</h3>");
     glossary.forEach(([t,d])=>gc.appendChild(el("div","row",`<span><b>${esc(t)}</b><br><small style="color:var(--paper-dim)">${esc(d)}</small></span>`)));
@@ -11190,7 +11190,7 @@ function showCommands(id){
   }
   // הסברים קצרים לכל כפתור (tooltip) — חלק 4: מה כל פעולה עושה
   const tips={
-    "💬 דיבור":"נסה להבין, להרגיע או לחשוף חולשה — לא רק להרביץ",
+    "💬 דיבור":"האויב אומר משהו, ואתם בוחרים איך לענות. תשובה נכונה מקרבת לסיום בשלום",
     "⚔️ התקפה":"פגיעה פשוטה וברורה. מחזירה קצת צבע לידיים.",
     "🛡️ הגנה":"עוצר רגע, נושם, ומקטין את הפגיעה הבאה.",
     "🎨 יצירה":"היכולות והסמלים של הדמות (עולים משאב)",
@@ -11225,7 +11225,7 @@ function showCorePreview(actorId, kind){
   let title="", lines=[];
   if(kind==="talk"){
     title="💬 דיבור" + (foe?" → "+foeName:"");
-    lines=["מנסה לחשוף חולשה או להוריד חרדה","סיכון: לא תמיד עובד — אבל אף פעם לא מזיק"];
+    lines=["האויב אומר משהו, ואתם בוחרים איך לענות","תשובה נכונה חושפת חולשה ומקרבת לסיום בשלום"];
   } else if(kind==="attack"){
     title="⚔️ התקפה" + (foe?" → "+foeName:"");
     const est=foe?Math.round((typeof charAtk==="function"?charAtk(actorId):10)*(foe.revealed||foe.maskBroken?1.4:1)):null;
@@ -11466,7 +11466,7 @@ function surfaceBonus(abilId, foe){
   }
   return 1;
 }
-function weakLabel(tag){ return {eye:"עין",spray:"ספריי",stencil:"סטנסיל",mirror:"מראה",stamp:"חותמת",understanding:"הבנה"}[tag]||tag; }
+function weakLabel(tag){ return {eye:"עין",spray:"ספריי",stencil:"סטנסיל",mirror:"מראה",stamp:"חותמת",understanding:"הבנה",talk:"דיבור",boundary:"גבולות"}[tag]||tag; }
 
 function abilDmg(id,pow,foe){
   let base=charAtk(id)*pow;
@@ -12143,7 +12143,9 @@ function victory(peace){
     if(b.id==="luna") award("disco");
     worldColor(peace?12:5);
   } else {
-    summary.push("ניצחתם את "+[...new Set(foeNames)].join(", "));
+    const inPeace=CB.foes.filter(f=>f.peace).map(f=>f.name), beaten=CB.foes.filter(f=>!f.peace).map(f=>f.name);
+    if(inPeace.length) summary.push("נפרדתם בשלום: "+[...new Set(inPeace)].join(", "));
+    if(beaten.length) summary.push("ניצחתם את "+[...new Set(beaten)].join(", "));
     // איך ניצחת — חשיפה מלאה
     if(CB.foes.some(f=>f.maskBroken || f.revealed)) summary.push("חשפתם את נקודת התורפה בזמן");
   }
@@ -15547,7 +15549,7 @@ body.in-combat .lm-whatnow-fab:not(:where(#combat-screen,#combat-screen *)),body
     const shell=el('div','lm-soft-shell','');
     shell.appendChild(el('div','card lm-hero-card','<div class="lm-hero-title">🏛️ קודקס</div><p>הקודקס מציג רק מושגים ודמויות שכבר נחשפו. אין רשימת בוסים או אזורים עתידיים.</p>'));
     const basics=el('div','card','<h3>📖 מושגים שכדאי לדעת עכשיו</h3>');
-    const entries=[['💬 דיבור','פעולה שיכולה לחשוף חולשה, להוריד חרדה או לשנות שיחה.'],['🛡️ הגנה','פעולה בטוחה כשלא ברור מה לעשות.'],['👁️ עיניים','אמנות רחוב שמשנה את תגובת העיר.'],['🧠 DBT','כלים סיפוריים לשיחות קשות, אחרי שפוגשים את אסף.']];
+    const entries=[['💬 דיבור','האויב אומר משהו ואתם עונים: להקשיב (מוריד חרדה), להצחיק (מוסיף צבע) או להציב גבול (מחליש את המכה הבאה). תשובה נכונה מקרבת לסיום בשלום.'],['🛡️ הגנה','פעולה בטוחה כשלא ברור מה לעשות.'],['👁️ עיניים','אמנות רחוב שמשנה את תגובת העיר.'],['🧠 DBT','כלים סיפוריים לשיחות קשות, אחרי שפוגשים את אסף.']];
     entries.forEach(([t,d])=>basics.appendChild(el('div','lm-pill-card',`<b>${esc(t)}</b><br><small>${esc(d)}</small>`)));
     shell.appendChild(basics);
     const chars=lmKnownCharPurpose();
@@ -17562,7 +17564,7 @@ body.reduce-motion .lm-success-card:not(:where(#combat-screen,#combat-screen *))
 (function(){
   'use strict';
   const LM_VERSION='0.17.0';
-  const LM_VERSION_LABEL='גרסה 0.52';
+  const LM_VERSION_LABEL='גרסה 0.53';
   const GAME_HE='לא מאושר';
   window.LM_GAME_VERSION=LM_VERSION;
   window.LM_GAME_TITLE_HE=GAME_HE;
@@ -17995,7 +17997,7 @@ body.reduce-motion .lm-mini-reward:not(:where(#combat-screen,#combat-screen *)),
 (function(){
   'use strict';
   const LM_VERSION='0.17.0';
-  const LM_VERSION_LABEL='גרסה 0.52';
+  const LM_VERSION_LABEL='גרסה 0.53';
   const GAME_HE='לא מאושר';
   window.LM_GAME_VERSION=LM_VERSION;
   window.LM_GAME_TITLE_HE=GAME_HE;
@@ -18128,6 +18130,7 @@ body.reduce-motion .lm-mini-reward:not(:where(#combat-screen,#combat-screen *)),
     return false;
   }
 
+  window.LM091={markBasic,tryBond,loopSuccess};
   // תיקון פעולות ליבה — בלי להוסיף עומס למסך.
   safe(()=>{
     if(typeof doTalk==='function' && !window.__LM091_TALK__){
@@ -18472,7 +18475,7 @@ body.reduce-motion .lm-ch4-reply:not(:where(#combat-screen,#combat-screen *)) {
 (function(){
   'use strict';
   const LM_VERSION='0.17.0';
-  const LM_VERSION_LABEL='גרסה 0.52';
+  const LM_VERSION_LABEL='גרסה 0.53';
   const GAME_HE='לא מאושר';
   window.LM_GAME_VERSION=LM_VERSION;
   window.LM_GAME_TITLE_HE=GAME_HE;
@@ -19399,7 +19402,7 @@ body.reduce-motion .lm-ch4-reply:not(:where(#combat-screen,#combat-screen *)) {
       const foeName=foe?foe.name:'האויב';
       if(kind==='talk'){
         title='💬 דיבור'+(foe?' → '+foeName:'');
-        lines=['נסה לפתוח סדק קטן.','לפעמים מילה אחת עושה יותר מנזק.'];
+        lines=['האויב אומר משהו, ואתם בוחרים איך לענות.','תשובה נכונה מקרבת לסיום בשלום.'];
       }else if(kind==='attack'){
         title='⚔️ התקפה'+(foe?' → '+foeName:'');
         lines=['פגיעה פשוטה וברורה.','מחזירה קצת צבע לידיים.'];
@@ -19792,7 +19795,7 @@ body:has(#new-game-setup:not(.hidden)) #objective-banner:not(:where(#combat-scre
 (function(){
   const GAME_HE='לא מאושר';
   const LM_VERSION='0.17.0';
-  const LM_VERSION_LABEL='גרסה 0.52';
+  const LM_VERSION_LABEL='גרסה 0.53';
   window.LM_GAME_VERSION=LM_VERSION;
   window.LM_GAME_TITLE_HE=GAME_HE;
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
@@ -19863,7 +19866,7 @@ body.lm-performance-mode #game3d:not(:where(#combat-screen,#combat-screen *)) {
   'use strict';
   const GAME_HE='לא מאושר';
   const LM_VERSION='0.17.0';
-  const LM_VERSION_LABEL='גרסה 0.52';
+  const LM_VERSION_LABEL='גרסה 0.53';
   window.LM_GAME_VERSION=LM_VERSION;
   window.LM_GAME_TITLE_HE=GAME_HE;
 
@@ -20355,7 +20358,7 @@ body.lm-performance-mode #game3d:not(:where(#combat-screen,#combat-screen *)) {
       g=section('🎮 משחק');
       segment(g,'רמזים','hints',[['off','כבוי'],['gentle','רגיל'],['full','מלא']],S.hints||'gentle');
       toggle(g,'skipMinigames','דילוג על מיני־משחקים'); toggle(g,'combatTutorials','הדרכת קרב'); toggle(g,'timing','תזמון בקרב',true);
-      body.appendChild(div('lm39-about','<b>לא מאושר</b> · MEA Studio · גרסה 0.52'));
+      body.appendChild(div('lm39-about','<b>לא מאושר</b> · MEA Studio · גרסה 0.53'));
     };
 
     MENU_RENDER.quests=function(body){
@@ -23869,7 +23872,7 @@ function resizeBattleViewport(){
  // Result screen is the only place awarding XP/continuation is acknowledged.
  showVictoryScreen=function(peace,xp,summary,done){
    const who=(CB.allies||[]).filter(a=>a.alive).slice(0,3).map(a=>{let u='';try{u=window.LM50B&&LM50B.portrait(a.id)||''}catch(e){}return '<i class="m51-face" style="background-image:url('+u+')"></i>'}).join('');
-   modal(peace?'הגעתם להבנה':'ניצחתם','<div class="m51-win"><div class="faces">'+who+'</div><div class="xp">+'+xp+'<small>ניסיון</small></div>'+(summary.length?'<ul>'+summary.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+'</div>',[{t:'להמשיך',primary:true,fn:done}]);
+   modal(peace?'הגעתם להבנה':CB.foes&&CB.foes.length&&CB.foes.every(f=>f.peace)?'נגמר בשלום':'ניצחתם','<div class="m51-win"><div class="faces">'+who+'</div><div class="xp">+'+xp+'<small>ניסיון</small></div>'+(summary.length?'<ul>'+summary.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+'</div>',[{t:'להמשיך',primary:true,fn:done}]);
  };
 })();
 </script>
@@ -27696,11 +27699,11 @@ body:is(:has(#canvas-screen:not(.hidden)),:has(#party-select-screen:not(.hidden)
   function directCamera(dt){
     if(!inCombat()||reduced()||typeof BattlePresentation==='undefined') return;
     const fit=BattlePresentation.cameraFit20; if(!fit||!W3.camera) return;
-    if(DIR.epoch!==CB.epoch){ DIR.epoch=CB.epoch; DIR.t0=now(); DIR.focus=null; DIR.mode=null; DIR.shake=0; }
+    if(DIR.epoch!==CB.epoch){ DIR.epoch=CB.epoch; DIR.t0=now(); DIR.focus=null; DIR.shot=null; DIR.mode=null; DIR.shake=0; }
     const t=now()-DIR.t0; const eye=fit.eye.clone(), target=fit.target.clone(); let changed=false;
     // closer, lower framing on a portrait phone, as tight as the formation allows
     // measured once the actors have taken their places, then eased in (never a cut)
-    if(DIR.tightFor!==fit||(!DIR.focus&&(t<DIR.tightT||t-DIR.tightT>2))){ DIR.tightFor=fit; DIR.tightT=t; DIR.tight=battleTightness(fit); if(!DIR.cur||t<.05) DIR.cur={k:1,ang:0}; }
+    if(!DIR.shot&&(DIR.tightFor!==fit||(!DIR.focus&&(t<DIR.tightT||t-DIR.tightT>2)))){ DIR.tightFor=fit; DIR.tightT=t; DIR.tight=battleTightness(fit); if(!DIR.cur||t<.05) DIR.cur={k:1,ang:0}; }
     { const e=1-Math.exp(-3*(dt||.016)); DIR.cur.k+=(DIR.tight.k-DIR.cur.k)*e; DIR.cur.ang+=(DIR.tight.ang-DIR.cur.ang)*e; }
     { const c=DIR.cur; if(c.k<.999||Math.abs(c.ang)>.001){ rotateAroundY(eye,target,c.ang); eye.sub(target).multiplyScalar(c.k).add(target); eye.y-=(1-c.k)*2.3; target.y+=.6*(1-c.k)/.4; changed=true; } }
     // the battle camera never sits perfectly still
@@ -27717,6 +27720,7 @@ body:is(:has(#canvas-screen:not(.hidden)),:has(#party-select-screen:not(.hidden)
       if(ft>=1) DIR.focus=null;
       else { const k=Math.sin(Math.PI*ft)*DIR.focus.amt; target.lerp(DIR.focus.point,k*.7); eye.lerp(DIR.focus.point,k*(DIR.focus.eye||.32)*(DIR.cur?DIR.cur.k:1)); changed=true; }
     }
+    if(DIR.shot){ try{ if(DIR.shot(eye,target,dt||.016)) changed=true; }catch(e){ DIR.shot=null; console.warn('[LM shot]',e); } } // a scene (0.53: talking) may take the camera
     if(DIR.shake>0){
       const s=DIR.shake*.35; eye.x+=(Math.random()-.5)*s; eye.y+=(Math.random()-.5)*s; target.x+=(Math.random()-.5)*s*.5;
       DIR.shake=Math.max(0,DIR.shake-(dt||.016)*3); changed=true;
@@ -29566,7 +29570,7 @@ body.lm35-op #lm35-op .fade{visibility:visible!important;}
       if(typeof W3!=='undefined'&&W3.mode==='explore'&&SEQ.cur&&['alley','market','clock','roof','factory','station','under'].includes(SEQ.cur.name)&&SEQ.cur.name===want&&exploreTheme()!==SEQ.cur.name&&!document.body.classList.contains('lm35-op')) play('town');
       if(typeof W3!=='undefined'&&W3.mode==='combat'&&AMB.nodes.length){ stopAmb(); AMB.id=null; }
     }catch(e){} },60);
-    window.LMAUDIO={play,stop:()=>stopTheme(1),jingle:k=>{ try{ J[k]&&J[k](); }catch(e){} },amb:startAmb,busker,resume,ctx:()=>A.ctx,tap:node=>{ if(init()) comp.connect(node); },prep:n=>renderTheme(n),themes:Object.keys(TH),state:()=>({theme:SEQ.cur&&SEQ.cur.name,amb:AMB.id,want})};
+    window.LMAUDIO={play,stop:()=>stopTheme(1),jingle:k=>{ try{ J[k]&&J[k](); }catch(e){} },amb:startAmb,busker,resume,ctx:()=>A.ctx,tap:node=>{ if(init()) comp.connect(node); },sfx:node=>{ if(init()) node.connect(sfxBus); },prep:n=>renderTheme(n),themes:Object.keys(TH),state:()=>({theme:SEQ.cur&&SEQ.cur.name,amb:AMB.id,want})};
   }
   const later=()=>setTimeout(install,0);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',later,{once:true}); else later();
@@ -30164,7 +30168,7 @@ button{word-break:normal!important;overflow-wrap:normal!important;hyphens:none!i
       [...acts.querySelectorAll(':scope > .menu-btn')].forEach(x=>{ if(/איך משחקים|על המשחק|קרדיטים|מסך מלא/.test(x.textContent)) r.appendChild(x); });
       [...r.querySelectorAll('.menu-btn')].forEach(x=>{ const t=x.id==='btn-credits'?'📜 קרדיטים':x.id==='btn-fullscreen'?'⛶ מסך מלא':/איך משחקים|עזרה/.test(x.textContent)?'❔ עזרה':null; if(t&&x.textContent!==t) x.textContent=t; }); };
     fix(); let n=0; const iv=setInterval(()=>{ fix(); if(++n>20) clearInterval(iv); },400);
-    const ts=$id('title-screen'); if(ts&&!$id('lm39-foot')){ const f=document.createElement('div'); f.id='lm39-foot'; f.textContent='MEA STUDIO  ·  v0.52'; ts.appendChild(f); }
+    const ts=$id('title-screen'); if(ts&&!$id('lm39-foot')){ const f=document.createElement('div'); f.id='lm39-foot'; f.textContent='MEA STUDIO  ·  v0.53'; ts.appendChild(f); }
   }
   function rotate(){ if($id('lm39-rotate')) return; const d=document.createElement('div'); d.id='lm39-rotate'; d.innerHTML='<i>📱</i><div>המשחק נבנה למסך לאורך.<br>סובבו את הטלפון.</div>'; document.body.appendChild(d); }
   function haptics(){
@@ -32393,14 +32397,15 @@ window.LM50CAST={"legs_sneaker":{"v":1421,"t":2790,"d":"i/qyG3v/i/qgG3IAjPqEHev+
       const sk=hex(mix(o.skin,0xa03a30,.42)); g.fillStyle=sk; g.beginPath(); g.moveTo(259,352); g.quadraticCurveTo(268,368,254,372); g.quadraticCurveTo(258,364,259,352); g.fill();
       if(o.age){ g.strokeStyle='rgba(120,50,45,.35)'; g.lineWidth=4; [-1,1].forEach(s=>{ g.beginPath(); g.moveTo(256+s*46,392); g.quadraticCurveTo(256+s*66,412,256+s*58,436); g.stroke(); g.beginPath(); g.moveTo(256+s*90,352); g.quadraticCurveTo(256+s*116,362,256+s*142,350); g.stroke(); }); }
       const my=424; g.strokeStyle='#5a1c22'; g.lineWidth=5.5;
-      if(m==='happy'||m==='talk'||m==='hurt'){ const w=m==='talk'?17:m==='hurt'?20:30, h=m==='happy'?40:m==='talk'?26:22; g.fillStyle='#8a2230'; g.beginPath(); if(m==='hurt') g.ellipse(256,my+4,w,h*.7,0,0,7); else { g.moveTo(256-w,my-7); g.quadraticCurveTo(256,my-1,256+w,my-7); g.quadraticCurveTo(256+w*.55,my+h*.85,256,my+h*.85); g.quadraticCurveTo(256-w*.55,my+h*.85,256-w,my-7); } g.fill(); g.save(); g.clip(); g.fillStyle='#ff8a90'; g.beginPath(); g.ellipse(256,my+h*.85,w*.7,h*.36,0,0,7); g.fill(); if(m==='happy'){ g.fillStyle='#fff'; g.fillRect(256-w,my-12,w*2,13); } g.restore(); g.stroke(); }
+      if(m==='oh'){ g.fillStyle='#7a1c2a'; g.beginPath(); g.ellipse(256,my+7,11,15,0,0,7); g.fill(); g.stroke(); } else if(m==='ee'){ g.fillStyle='#8a2230'; g.beginPath(); g.ellipse(256,my+3,24,9,0,0,7); g.fill(); g.save(); g.clip(); g.fillStyle='#fff'; g.fillRect(230,my-7,52,8); g.restore(); g.stroke(); }
+      else if(m==='happy'||m==='talk'||m==='hurt'){ const w=m==='talk'?17:m==='hurt'?20:30, h=m==='happy'?40:m==='talk'?26:22; g.fillStyle='#8a2230'; g.beginPath(); if(m==='hurt') g.ellipse(256,my+4,w,h*.7,0,0,7); else { g.moveTo(256-w,my-7); g.quadraticCurveTo(256,my-1,256+w,my-7); g.quadraticCurveTo(256+w*.55,my+h*.85,256,my+h*.85); g.quadraticCurveTo(256-w*.55,my+h*.85,256-w,my-7); } g.fill(); g.save(); g.clip(); g.fillStyle='#ff8a90'; g.beginPath(); g.ellipse(256,my+h*.85,w*.7,h*.36,0,0,7); g.fill(); if(m==='happy'){ g.fillStyle='#fff'; g.fillRect(256-w,my-12,w*2,13); } g.restore(); g.stroke(); }
       else { g.beginPath(); if(m==='mad'){ g.moveTo(236,my+5); g.quadraticCurveTo(256,my-8,277,my+5); } else { g.moveTo(236,my-2); g.quadraticCurveTo(252,my+7,278,my-5); } g.stroke(); g.fillStyle='rgba(150,50,50,.28)'; g.beginPath(); g.ellipse(257,my+17,9,3,0,0,7); g.fill(); } }); }
   function catFace(o,m){ return tex(['c',o.eye,o.fur,m].join('|'),g=>{ const ey=196, ex=118; g.lineCap='round';
       [-1,1].forEach(s=>{ const cx=256+s*ex; if(m==='shut'||m==='happy'||m==='hurt'){ g.strokeStyle='#17120f'; g.lineWidth=11; g.beginPath(); const u=m==='happy'?-1:1; g.moveTo(cx-46,ey+4); g.quadraticCurveTo(cx,ey+u*26,cx+46,ey+4); g.stroke(); return; }
         g.fillStyle='#17120f'; g.beginPath(); g.ellipse(cx,ey,61,62,s*.12,0,7); g.fill(); const r=g.createLinearGradient(0,ey-44,0,ey+44); r.addColorStop(0,hex(dk(o.eye,.45))); r.addColorStop(.6,hex(o.eye)); r.addColorStop(1,hex(mix(o.eye,0xffffff,.55))); g.fillStyle=r; g.beginPath(); g.ellipse(cx,ey,53,54,s*.12,0,7); g.fill();
         g.fillStyle='#0b0808'; g.beginPath(); g.ellipse(cx,ey,m==='talk'?30:25,42,0,0,7); g.fill(); g.fillStyle='#fff'; g.beginPath(); g.arc(cx-17,ey-22,15,0,7); g.fill(); g.globalAlpha=.7; g.beginPath(); g.arc(cx+17,ey+22,8,0,7); g.fill(); g.globalAlpha=1;
         if(m==='mad'){ g.fillStyle=hex(o.fur); g.beginPath(); g.moveTo(cx-s*64,ey-10); g.lineTo(cx+s*64,ey-56); g.lineTo(cx-s*64,ey-70); g.fill(); g.strokeStyle='#17120f'; g.lineWidth=9; g.beginPath(); g.moveTo(cx-s*50,ey-12); g.lineTo(cx+s*46,ey-42); g.stroke(); } });
-      g.strokeStyle='#2a1c18'; g.lineWidth=7; const y=346; g.beginPath(); g.moveTo(256,y-8); g.lineTo(256,y+8); g.stroke(); if(m==='talk'||m==='hurt'){ g.fillStyle='#7a2a30'; g.beginPath(); g.ellipse(256,y+26,20,18,0,0,7); g.fill(); g.stroke(); } else { g.beginPath(); g.moveTo(256,y+8); g.quadraticCurveTo(238,y+28,218,y+14); g.moveTo(256,y+8); g.quadraticCurveTo(274,y+28,294,y+14); g.stroke(); }
+      g.strokeStyle='#2a1c18'; g.lineWidth=7; const y=346; g.beginPath(); g.moveTo(256,y-8); g.lineTo(256,y+8); g.stroke(); if(m==='talk'||m==='hurt'||m==='oh'||m==='ee'){ g.fillStyle='#7a2a30'; g.beginPath(); g.ellipse(256,y+(m==='ee'?20:26),m==='oh'?13:m==='ee'?25:20,m==='ee'?9:18,0,0,7); g.fill(); g.stroke(); } else { g.beginPath(); g.moveTo(256,y+8); g.quadraticCurveTo(238,y+28,218,y+14); g.moveTo(256,y+8); g.quadraticCurveTo(274,y+28,294,y+14); g.stroke(); }
       g.strokeStyle='rgba(245,240,230,.85)'; g.lineWidth=4; [-1,1].forEach(s=>[0,1,2].forEach(k=>{ g.beginPath(); g.moveTo(256+s*92,y-26+k*17); g.lineTo(256+s*196,y-48+k*30); g.stroke(); })); }); }
 
   /* ---------- who is made of what ---------- */
@@ -32552,18 +32557,18 @@ window.LM50CAST={"legs_sneaker":{"v":1421,"t":2790,"d":"i/qyG3v/i/qgG3IAjPqEHev+
   'use strict';
   const $=id=>document.getElementById(id), hex=c=>c;
   /* ---------- portraits ---------- */
-  const PT={}, SP=n=>typeof CHAR_SPECS!=='undefined'&&CHAR_SPECS[n]; let st=null;
-  function studio(){ if(st) return st; const s=new THREE.Scene(), h=new THREE.HemisphereLight(0xcfd8ff,0x5a3a40,1.15), k=new THREE.DirectionalLight(0xffe2c0,1.55), r=new THREE.DirectionalLight(0xff6ab0,1.6); k.position.set(2.5,3,4); r.position.set(-4,2,-3); s.add(h,k,r); return st={s,cam:new THREE.PerspectiveCamera(24,1,.05,60),rt:new THREE.WebGLRenderTarget(160,160,{encoding:THREE.sRGBEncoding})}; }
-  function shoot(make,person,bg){
+  const PX=224, PT={}, SP=n=>typeof CHAR_SPECS!=='undefined'&&CHAR_SPECS[n]; let st=null;
+  function studio(){ if(st) return st; const s=new THREE.Scene(), h=new THREE.HemisphereLight(0xcfd8ff,0x5a3a40,1.15), k=new THREE.DirectionalLight(0xffe2c0,1.55), r=new THREE.DirectionalLight(0xff6ab0,1.6); k.position.set(2.5,3,4); r.position.set(-4,2,-3); s.add(h,k,r); return st={s,cam:new THREE.PerspectiveCamera(24,1,.05,60),rt:new THREE.WebGLRenderTarget(PX,PX,{encoding:THREE.sRGBEncoding})}; }
+  function shoot(make,person,bg,md){
     if(typeof W3==='undefined'||!W3.renderer) return null; const S=studio(), R=W3.renderer; const m=make(); if(!m) return null; m.position.set(0,0,0); m.rotation.y=m.userData.turn50!=null?-m.userData.turn50-.3:-.35; m.updateMatrixWorld(true); S.s.add(m); const hf=m.userData.focus50; (m.userData.hide50||[]).forEach(h=>h.children.forEach(o=>{ if(!o.isBone) o.visible=false; }));
-    if(m.userData.f37) try{ m.userData.f37(.6,false); }catch(e){} m.updateMatrixWorld(true);
+    if(m.userData.f37) try{ m.userData.f37(.6,false); }catch(e){} if(md) m.traverse(o=>{ const x=o.userData, j=x.bones52; if(x.ffx&&x.ffx.mood) x.ffx.mood(md); if(j&&j.jaw) j.jaw.rotation.x+=md==='talk'?.5:.28; else if(j&&j.lid&&j.tong1) j.lid.rotation.x-=md==='talk'?.4:.22; }); m.updateMatrixWorld(true);
     const v=new THREE.Vector3(), p=m.userData.parts; let r=.3; if(hf){ hf.getWorldPosition(v); v.y+=.06; r=.6; } else if(person&&p&&p.head){ p.head.getWorldPosition(v); v.y+=p.tail?.02:.035; r=.3*m.scale.x*(p.tail?1.25:1.05); } else { const b=new THREE.Box3().setFromObject(m), z=b.getSize(new THREE.Vector3()); b.getCenter(v); r=Math.max(z.x,z.y)*.42; v.y+=z.y*.06; }
     const d=r/Math.tan(12*Math.PI/180); S.cam.position.set(v.x+d*.06,v.y+r*.1,v.z+d); S.cam.lookAt(v); S.s.background=new THREE.Color(bg||0x2a3560); const sh=R.shadowMap.enabled, old=R.getRenderTarget(); R.shadowMap.enabled=false;
-    R.setRenderTarget(S.rt); R.clear(); R.render(S.s,S.cam); const px=new Uint8Array(160*160*4); R.readRenderTargetPixels(S.rt,0,0,160,160,px); R.setRenderTarget(old); R.shadowMap.enabled=sh; S.s.remove(m);
-    const c=document.createElement('canvas'); c.width=c.height=160; const g=c.getContext('2d'), im=g.createImageData(160,160); for(let y=0;y<160;y++) im.data.set(px.subarray((159-y)*640,(160-y)*640),y*640); g.putImageData(im,0,0); return c.toDataURL('image/jpeg',.86); }
-  const ALIAS={}; function portrait(key){ // char id, or 'mob:x' / 'boss:x'
-    if(key in PT) return PT[key]; let u=null; try{ const [a,b]=key.split(':'); if(b&&a==='mob') u=shoot(()=>buildEnemy3D(Object.assign({},MOBS[b]||{},{id:b})),['clerk','whitewasher','censor','sweeper','notus_clerk','revisions'].includes(b),0x4a2438); else if(b) u=shoot(()=>buildBoss(b),false,0x4a2438); else if(SP(key)) u=shoot(()=>buildChar(SP(key)),true,{eilam:0x5a2a5a,dan:0x5a2a2a,pablo:0x4a4020,latifa:0x35285a,nora:0x1f4a4a,miko:0x2f4a24,andy:0x263a5a}[key]); }catch(e){ console.warn('[LM50 portrait]',key,e); }
-    return PT[key]=u; }
+    R.setRenderTarget(S.rt); R.clear(); R.render(S.s,S.cam); const px=new Uint8Array(PX*PX*4); R.readRenderTargetPixels(S.rt,0,0,PX,PX,px); R.setRenderTarget(old); R.shadowMap.enabled=sh; S.s.remove(m);
+    const c=document.createElement('canvas'); c.width=c.height=PX; const g=c.getContext('2d'), im=g.createImageData(PX,PX), W=PX*4; for(let y=0;y<PX;y++) im.data.set(px.subarray((PX-1-y)*W,(PX-y)*W),y*W); g.putImageData(im,0,0); return c.toDataURL('image/jpeg',.86); }
+  const ALIAS={}; function portrait(full){ // char id, or 'mob:x' / 'boss:x'; '#talk' after it opens the mouth
+    if(full in PT) return PT[full]; const [key,md]=full.split('#'); let u=null; try{ const [a,b]=key.split(':'); if(b&&a==='mob') u=shoot(()=>buildEnemy3D(Object.assign({},MOBS[b]||{},{id:b})),['clerk','whitewasher','censor','sweeper','notus_clerk','revisions'].includes(b),0x4a2438,md); else if(b) u=shoot(()=>buildBoss(b),false,0x4a2438,md); else if(SP(key)) u=shoot(()=>buildChar(SP(key)),true,{eilam:0x5a2a5a,dan:0x5a2a2a,pablo:0x4a4020,latifa:0x35285a,nora:0x1f4a4a,miko:0x2f4a24,andy:0x263a5a}[key],md); }catch(e){ console.warn('[LM50 portrait]',key,e); }
+    return PT[full]=u; }
   function dress(el,key){ if(!el) return; const u=key&&portrait(key); if(u){ el.style.setProperty('background','url('+u+') center/cover','important'); el.classList.add('lm50-pt'); } else { el.style.removeProperty('background'); el.classList.remove('lm50-pt'); } }
   const foeKey=f=>(f.boss?'boss:':'mob:')+f.id;
   function dressBattle(){ document.querySelectorAll('#party-zone .ally-card').forEach(c=>dress(c.querySelector('.face'),c.dataset.aid)); }
@@ -32603,11 +32608,11 @@ window.LM50CAST={"legs_sneaker":{"v":1421,"t":2790,"d":"i/qyG3v/i/qgG3IAjPqEHev+
     return {hit:{k,icon:'⚔️',label:'תוקף',act:{t:f.name+' תוקף!',pow:1}},charge:{k,icon:'⏳',label:'אוגר כוח',idle:true},sweep:{k,icon:'🌀',label:'פוגע בכולם',act:{t:f.name+' פוגע בכולם!',pow:.6,all:true}},fear:{k,icon:'😰',label:'מלחיץ',act:{t:f.name+' מנסה להלחיץ!',pow:.65,anx:9}},guard:{k,icon:'🛡️',label:'מתגונן',idle:true}}[k]; }
   function idle(f,p){ if(typeof queueCombatMotion23==='function'&&f._mesh) queueCombatMotion23(f._mesh,p.k==='charge'?'charge':'brace'); if(p.k==='charge'){ f._charged=true; clog('⏳ '+f.name+' אוגר כוח. בתור הבא תגיע מכה כבדה.'); battleBeat(f.name+' אוגר כוח…','','enemy'); if(!G.flags.lm50_charge){ G.flags.lm50_charge=true; combatHint&&combatHint('lm50_charge','💡 מכה כבדה בדרך! פגיעה מדויקת, שבירת מסכה או הדיפה עוצרות אותה. הגנה חוסמת אותה.'); } } else { f._brace=true; clog('🛡️ '+f.name+' מתגונן: חצי נזק עד התור הבא שלו.'); battleBeat(f.name+' מתגונן','','enemy'); } f._intent=null; renderCombat(); if(f._mesh&&typeof queueCombatMotion23==='function') try{ queueCombatMotion23(f._mesh,'guard'); }catch(e){} }
   function cardInfo(f,it){ const p=f._intent&&f._intent.plan, k=p?p.k:(it&&it.icon==='😰'?'fear':it&&it.icon==='💥'?'sweep':'hit'); let s; if(f.stunned>0) s='<span class="lm50-intent guard">הלום, מפסיד תור</span>'; else if(f.sleep>0) s='<span class="lm50-intent guard">ישן</span>'; else if(it) s='<span class="lm50-intent '+(k==='heavy'?'heavy':k)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+I[k]+'"/></svg>'+String(p?p.label:k==='fear'?'מלחיץ':k==='sweep'?'פוגע בכולם':'תוקף')+'</span>'; else s='<span></span>';
-    let m=''; if(f.maskMax) m='<span class="lm50-mask">'+(f.maskBroken?'<b>נחשף ×1.5</b>':Array.from({length:f.maskMax},(_,i)=>'<i class="'+(i<f.mask?'':'x')+'"></i>').join(''))+'</span>'; return '<div class="lm50-info">'+s+m+'</div>'; }
+    let m=''; if(f.maskMax) m='<span class="lm50-mask">'+(f.maskBroken?'<b>נחשף ×1.5</b>':Array.from({length:f.maskMax},(_,i)=>'<i class="'+(i<f.mask?'':'x')+'"></i>').join(''))+'</span>'; if(f._tk&&f._tk.h>0) m+='<span class="m53-h" aria-label="'+f._tk.h+' מתוך 3 לבבות">'+'<svg viewBox="0 0 24 24"><path d="M12 21C4 15 2.500 11.500 2.500 8.300A4.900 4.900 0 0 1 12 6.500a4.900 4.900 0 0 1 9.500 1.800C21.500 11.500 20 15 12 21z"/></svg>'.repeat(f._tk.h)+'</span>'; return '<div class="lm50-info">'+s+m+'</div>'; }
 
   function install(){
     if(window.__LM50B__) return; if(!window.__LM50C__||typeof window.renderCombat!=='function'){ setTimeout(install,60); return; } window.__LM50B__=true;
-    window.LM50B={portrait,dress,strike,onHit,guard,guardResult,plan,idle,cardInfo,ring:()=>ring,call};
+    window.LM50B={has:k=>k in PT,portrait,dress,strike,onHit,guard,guardResult,plan,idle,cardInfo,ring:()=>ring,call};
     const wrap=(n,fn)=>{ const raw=window[n]; if(typeof raw!=='function') return; window[n]=function(){ const r=raw.apply(this,arguments); try{ fn.apply(this,arguments); }catch(e){ console.warn('[LM50 '+n+']',e); } return r; }; };
     wrap('renderCombat',()=>{ if(W3.mode==='combat') dressBattle(); }); wrap('renderTurnQueue',()=>{ if(W3.mode==='combat') dressQueue(); });
     const pd=()=>{ const s=Dlg.steps&&Dlg.steps[Dlg.i]; if(s&&s.s) dress($('dlg-portrait'),SP(s.s)?s.s:(typeof BOSSES!=='undefined'&&BOSSES[s.s])?'boss:'+s.s:null); }; wrap('dlgStep',pd); wrap('startDialogSteps',pd);
@@ -33066,7 +33071,7 @@ document.documentElement.style.setProperty('--title-art','url("data:image/jpeg;b
   // whoever is speaking uses their hands and mouth
   function talk(g,s,w,n,hero){ const D=typeof Dlg!=='undefined'?Dlg:null, sp=D&&D.typing&&D.steps&&D.steps[D.i]&&D.steps[D.i].s, F0=g.userData.ffx; let on=false; if(sp&&s.v<.2){ if(hero) on=sp==='eilam'; else if(sp!=='eilam'&&sp!=='n'){ if(near.sp!==sp||near.i!==D.i){ near.sp=sp; near.i=D.i; near.g=null; near.d=7; } const d=Math.hypot(V2.x-PP.x,V2.z-PP.z); if(d<near.d-.01){ near.d=d; near.g=g; } on=near.g===g; } }
     s.tk=(s.tk||0)+((on?1:0)-(s.tk||0))*.12; if(s.tk>.02&&!s.xR.own){ const k=s.tk, a=sin(n*3.3+s.seed), b=sin(n*2.1+s.seed*2); w[F.aR]+=(-.62-.22*a-w[F.aR])*k; w[F.aR+1]+=(-.25-w[F.aR+1])*k; w[F.aR+2]+=(.22+.12*b-w[F.aR+2])*k; w[F.eR]+=(1.35+.3*b-w[F.eR])*k; w[9]+=.05*a*k; w[7]+=.08*b*k; }
-    if(F0.mood&&F0.face){ const open=on&&Math.floor(n*7)%2===0; if(open!==!!s.mo){ s.mo=open; F0.mood(open?'talk':'open'); } } }
+    if(F0.mood&&F0.face){ const m=on?(window.LM53V?LM53V.shape():Math.floor(n*7)%2?'open':'talk'):'open'; if(m!==(s.mo||'open')){ s.mo=m; F0.mood(m); } } }
   // nobody walks like anybody else
   const GAIT={
     dan:(o,ph,a)=>{ o[5]*=1.7; o[4]*=1.25; o[7]*=1.25; o[6]-=.07; o[9]-=.03; o[14]-=.16; o[18]+=.16; o[12]*=.8; o[16]*=.8; o[15]+=.3*(1-a); o[19]+=.3*(1-a); o[F.fL]-=.03; o[F.fR]+=.03; }, // a swagger
@@ -33093,7 +33098,7 @@ document.documentElement.style.setProperty('--title-art','url("data:image/jpeg;b
         w.set(base); breathe(w,n,s.seed,won?1.6:1);
         if(!won&&al&&CB.activeAlly===id&&CB.phase==='choice'){ w[1]-=.03; w[1]+=Math.abs(sin(n*3.4+s.seed))*.03; w[6]+=.05; } // on their toes when it is their turn
         if(H.st==='box'&&!won&&!(al&&al.shield>0)){ const b=Math.abs(sin(n*3.1)); w[1]+=b*.035; w[F.fL+1]+=b*.02; w[F.fR+1]+=b*.02; }
-        if(won){ if(id==='miko'){ const b=Math.abs(sin(n*5)); w[1]+=b*.1; w[F.fL+1]+=b*.12; w[F.fR+1]+=b*.12; } if(id==='yechiel') w[6]+=.3*(1+sin(n*1.6)); if(id==='eilam') w[F.aR]+=sin(n*4)*.12; if(id==='pablo') w[F.wR]+=sin(n*7)*.4; } } }
+        if(won){ if(id==='miko'){ const b=Math.abs(sin(n*5)); w[1]+=b*.1; w[F.fL+1]+=b*.12; w[F.fR+1]+=b*.12; } if(id==='yechiel') w[6]+=.3*(1+sin(n*1.6)); if(id==='eilam') w[F.aR]+=sin(n*4)*.12; if(id==='pablo') w[F.wR]+=sin(n*7)*.4; } if(id&&window.LM53T) LM53T.pose(id,m,w,n); } }
     if(m.userData.won50!=null&&!a) m.rotation.y=m.userData.won50;
     if(!s.cur) s.cur=Float32Array.from(w); else { const k=1-Math.exp(-r*dt); for(let i=0;i<N;i++) s.cur[i]+=(w[i]-s.cur[i])*k; }
     write(g,s.cur); if(a&&a.ribbon){ m.updateMatrixWorld(true); sample(g,H); } }
@@ -34051,6 +34056,566 @@ window.LM52FOES={"imp":{"v":4908,"t":9730,"b":[["hips",-1,[0.0,0.64,-0.04]],["ch
       try{ if(c&&W3.mode==='explore'&&!film()) camera(d); else DC.w=0; }catch(e){ DC.w=0; DC.go=false; if(!DC.err){ DC.err=1; console.warn('[LM52 talk]',e); } } try{ party(d); }catch(e){ if(!FO.err){ FO.err=1; console.warn('[LM52 party]',e); } } return r; };
     window.LM52W={FO,DC,body}; }
   const later=()=>setTimeout(install,300); if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',later,{once:true}); else later();
+})();
+</script>
+<script id="lm-53-lines">/* 0.53 — what everybody says in a fight.
+   One step of a conversation is one line of text, split by |
+     what they say | listening | joking | setting a limit | which one reaches them, which one stings | their answer
+   (l listen, j joke, b limit, - nothing stings). The first part always hints at the right tone.
+   v is the voice they have, bye is how they leave when they have heard enough. */
+window.LM53LINES=(function(){
+  'use strict';
+  const M={
+    rustling:{v:'beetle',bye:'הקפיץ נרגע. הוא מקפל רגליים ונרדם באמצע שנייה.',s:[
+      'טיק. טיק. אסור לי לעצור. טיק.|מה יקרה אם תעצור?|השעון שלך ממהר בשעתיים.|מספיק לתקתק. עומדים.|lb|...טיק. אף פעם לא ניסיתי. ...שקט.',
+      'השקט הזה חורק לי.|ככה שקט נשמע בהתחלה.|יש לי שמן זית. טוב גם לסלט.|אז תתרגל.|jb|חה. זו הייתה חריקה של צחוק.']},
+    sweeper:{v:'officer',bye:'הוא משעין את המטאטא על הקיר והולך לרקוד בלי מסלול.',s:[
+      'לכלוך. לכלוך. גם אתם לכלוך.|מי אמר לך שזה לכלוך?|פספסת פירור. שם. לא, שם.|אנחנו לא לכלוך. תוריד את המטאטא.|bj|...סליחה. ככה כתוב במסלול.',
+      'אם אני לא מטאטא, מה אני?|מה אהבת לפני המטאטא?|מישהו עם גב הרבה פחות כואב.|זה לא התפקיד שלנו לענות.|lb|לרקוד. עם המטאטא, דווקא.']},
+    maskling:{v:'wraith',bye:'המסכה נשארת על הרצפה. מי שהיה מתחתיה מחייך באמת, והולך.',s:[
+      'אני בסדר גמור! הכול מצוין! מושלם!|ואיך זה מתחת למסכה?|גם הסדק במסכה מצוין?|תוריד אותה. עכשיו.|lb|...מתחת? קצת עייף. תודה ששאלתם.',
+      'אם יראו אותי בלי, יברחו.|אנחנו עוד פה.|ראינו פרצופים של שש בבוקר. לא ברחנו.|מי שבורח, שיברח.|jb|חה! טוב. אז הנה הפרצוף שלי.']},
+    gearhound:{v:'hound',bye:'הכלב מניח ראש על הכפות. הגלגלים נעצרים. הוא כבר לא שומר.',s:[
+      'גררר. השטח שלי. השטח שלי!|מי השאיר אותך לשמור פה?|מי כלב טוב? אולי אתה?|לא מתקרבים. אבל גם לא נושכים.|bj|גרר... הוגן. אתם שם, אני פה.',
+      'אף אחד לא חזר לקחת אותי.|חיכית הרבה זמן.|אולי הם עוד מחפשים חניה.|די לחכות. לך הביתה.|lj|...כן. הרבה זמן. אפשר לשבת לידכם?']},
+    drone:{v:'eye',bye:'הנורה האדומה נכבית. הוא עף משם, סתם להסתכל.',s:[
+      'מצלמים אתכם. לא לזוז. חייכו לתיק.|מי רואה את התמונות האלה?|רגע, זה הצד הפחות טוב שלי.|אין אישור לצלם אותנו.|bj|אין... אישור? מרחיק. מוחק.',
+      'תיעדתי הכול. לא הבנתי כלום.|רוצה שנספר לך מה ראית?|ברוך הבא למוזיאון.|אז תפסיק לתעד.|lb|כן. ספרו. ההקלטה כבויה.']},
+    fog:{v:'wraith',bye:'הערפל מתרומם לאט. אחריו נשאר טל, ובתוכו קצת ורוד.',s:[
+      'הכול אותו דבר... אפור... למה לטרוח...|נשמע עייף. מאיפה זה בא?|יש אפור בהיר, אפור כהה ואפור של יום ראשון.|לא אצלנו. אצלנו יש צבע.|lb|...מרחוק. מזמן. אף אחד לא שאל.',
+      'אם אתפזר, לא יישאר ממני כלום...|מפחיד להתפזר.|יישאר טל. אנשים כותבים עליו שירים.|אז תתפזר כבר.|jb|טל... זה דווקא יפה.']},
+    clerk:{v:'officer',bye:'הוא תולה שלט "מיד אשוב", ולא שב. בכוונה.',s:[
+      'טופס שלוש, שני עותקים. בלי זה אתם לא קיימים.|כמה שעות אתה כבר פה?|ואם נצייר לך את הטופס?|אנחנו קיימים גם בלי טופס.|bj|זה... לא לפי הנוהל. אבל נכון.',
+      'הדוכן נסגר בארבע. ארבע אף פעם לא מגיע.|מה היית עושה בארבע?|נזיז לך את המחוג כשאף אחד לא מסתכל.|אז סגור עכשיו.|jb|המחוג זז. אני לא ראיתי כלום.']},
+    whitewasher:{v:'officer',bye:'הוא משאיר על הקיר כתם ורוד אחד, בכוונה, ולוקח את הדלי.',s:[
+      'עוד שכבה. עוד שכבה. שיהיה לבן.|מה היה שם לפני הלבן?|פספסת פינה. היא ורודה.|הקיר הזה לא שלך.|lj|...פרח, נדמה לי. לא הספקתי להסתכל.',
+      'אם אשאיר כתם, יכעסו עליי.|מי יכעס?|תגיד שזה צל. צל הוא חוקי.|מותר לך להגיד להם לא.|bj|לא... לא. מילה קצרה. נעימה.']},
+    censor:{v:'officer',bye:'הוא קורע את הסרט השחור לרצועות וקושר ממנו סימנייה.',s:[
+      'המילה הזאת אסורה. וגם הזאת. וגם הפרצוף.|איזו מילה הכי קשה לך?|ו"מלפפון" מותר?|לא. מילים שלנו לא מוחקים.|bl|...לא? מזמן לא אמרו לי לא.',
+      'מחקתי כל כך הרבה. לא נשאר לי מה לקרוא.|נקריא לך משהו?|נשאר התפריט של הפלאפל.|זה מה שקורה כשמוחקים.|lb|כן. לאט. בלי להשמיט.']},
+    permit_jr:{v:'imp',bye:'הוא מדביק את התג על עמוד, נוגע בכם ובורח בצחוק. אתם זה.',s:[
+      'עצור! אישור! יש לכם אישור לעמוד ככה?|זה היום הראשון שלך?|יש. כתוב בו: "ככה".|לא צריך אישור כדי לעמוד.|lb|כן... רואים? התג עוד עם הניילון.',
+      'אם לא אתפוס מישהו היום, לא יקבלו אותי.|ולאן רצית להתקבל?|תפוס אותנו. אנחנו משחקים תופסת.|אנחנו לא התרגיל שלך.|jb|תופסת? ...אתם זה!']},
+    stamper:{v:'imp',bye:'הוא חותם פעם אחרונה, על עצמו: "מאושר". ומתיישב לנוח.',s:[
+      'נדחה! נדחה! גם אתם נדחים! בום!|מישהו דחה גם אותך?|החותמת הפוכה. יצא "החדנ".|עליי לא חותמים.|bj|בום... בלי בום? טוב. בלי.',
+      'היד כבר חותמת לבד. גם בלילה.|כואב לך?|תשים לה כפפה וכוס קקאו.|תפסיק ודי.|lb|קצת. אף אחד לא שאל את היד.']},
+    clauser:{v:'imp',bye:'הוא תולש דף אחד, מקפל ממנו מטוס ורץ אחריו.',s:[
+      'סעיף ארבע! סעיף קטן ב\'! הפרתם הכול!|איזה סעיף אתה אוהב?|ומה אומר סעיף קטן קטן קטן?|די. מדברים איתנו, לא עם הספר.|jb|קטן קטן... הוא אומר: "סתם". חי!',
+      'בלי סעיפים אני לא יודע מה מותר.|מה היה מותר כשהיית קטן?|מותר גלידה. סעיף אחד.|תסתדר.|lb|הכול. ציירתי על השולחן.']},
+    aesth_det:{v:'eye',bye:'העין נעצמת לרגע, נפתחת, ורואה ורוד בלי לצפצף.',s:[
+      'חריגה! חריגה! הצבע הזה צועק!|מה שמעת כשהוא צעק?|הוא לא צועק, הוא שר. קצת מזייף.|הצבע נשאר. תצעק אתה פחות.|jb|שר? ...הגברתי. דווקא קליט.',
+      'כל היום אני מסתכל. אף אחד לא מסתכל עליי.|אנחנו מסתכלים עכשיו.|אולי תמצמץ? זה עוזר להתיידד.|זה לא קשור אלינו.|lb|...אל תפסיקו. עוד קצת.']},
+    gaze_subcom:{v:'eye',bye:'הוועדה מתפזרת. כל עין עפה להסתכל על מה שבא לה.',s:[
+      'מי בעד שיסתכלו הצידה? פה אחד!|ומה כל אחת מכן חושבת לבד?|פה אחד, שלוש עיניים. ספירה מחדש!|לא מצביעים על המבט שלנו.|bj|אין... מנגנון ל"לא". הישיבה נתקעה.',
+      'אנחנו לא מסכימות. אף פעם לא הסכמנו.|אז דברו. אחת אחת.|זוג או פרט?|אז אין ועדה.|lb|האמת? אני דווקא אוהבת את הציור. גם אני!']},
+    clause14:{v:'serpent',bye:'הוא מתגלגל לגליל דק ונכנס למגירה. מבפנים נשמע: "תודה שקראתם".',s:[
+      'האותיות הקטנות... תמיד תופסות מישהו...|מי כתב אותך כל כך קטן?|נביא זכוכית מגדלת וסנדוויץ\'.|לא חתמנו. ולא נחתום.|bj|לא חתמתם... אז אין לי במה לאחוז.',
+      'איש לא קורא אותי עד הסוף.|אז תקריא לנו את הסוף.|הסוף: "והם חיו באושר, לא כולל מע"מ".|כי אתה ארוך מדי.|lb|בסוף כתוב: "אם שני הצדדים מסכימים". שכחתי.']},
+    temp_vaad:{v:'golem',bye:'הוא תולה פתק: "המעלית ורודה. זה בסדר". וחותם בשם הפרטי.',s:[
+      'רעש אחרי שתיים! צבע במעלית! מי אישר?!|קשה לך עם הרעש?|המעלית אמרה שהיא דווקא מרוצה.|אפשר לדבר בלי לצעוק.|bj|...אני צועק? אני צועק. סליחה.',
+      'אני ועד זמני. כבר שלושים שנה.|מישהו אמר לך פעם תודה?|זמני כמו הפיגומים ברחוב.|אז תתפטר.|lb|תודה? לי? ...אני צריך רגע.']},
+    whatsapp_pa:{v:'blob',bye:'נשלחה הודעה אחרונה: "תודה". בלי נקודה בסוף.',s:[
+      'הכול בסדר. נקודה. אני אסתדר. כרגיל.|ראינו שהיה קשה.|שלוש נקודות זה "בסדר" או "בואו מיד"?|אם משהו מפריע, אפשר להגיד ישר.|bj|ישר?... טוב. נעלבתי. זהו. אמרתי.',
+      'ראיתם ולא עניתם. שמתי לב.|זה הרגיש כאילו שכחנו אותך.|קראנו. התרגשנו. נרדמנו.|לא תמיד עונים מיד.|lj|כן. בדיוק ככה זה הרגיש.']},
+    sticker_rm:{v:'imp',bye:'היא מוצאת מקום על דלת ישנה ונשארת שם. מרצון.',s:[
+      'יוסר! ללא התראה! הנה, זאת ההתראה!|מה הסירו לך?|התראה על זה שאין התראה? גאוני.|פה לא מסירים כלום.|jb|חי! עשר שנים אני מחכה שמישהו ישים לב.',
+      'אני נדבק לכולם. ואז מקלפים אותי.|כואב כשמקלפים?|בוא תידבק למקרר. יש שם מגנטים.|תפסיק להידבק.|lb|בפינות. תמיד מתחילים בפינות.']},
+    openfile:{v:'mimic',bye:'התיקייה נסגרת בקליק רך. על הגב כתוב: "הספיק".',s:[
+      'השמירה נכשלה... אל תסגרו אותי...|מה הכי חשוב לך שיישמר?|ניסית לכבות ולהדליק?|אז ניסגר בלעדיך.|lb|השורה הראשונה. היא הייתה טובה.',
+      'גרסה סופית. סופית שתיים. סופית באמת.|מה מפחיד בלסיים?|"סופית באמת די נו".|זה מספיק טוב. אפשר לסגור.|bj|נשמר. ...נשמר! תראו, נשמר.']},
+    revisions:{v:'officer',bye:'הוא חותם "מאושר", ואפילו לא מבקש לשנות את הגופן.',s:[
+      'אהבתי! רק תשנו הכול. שינוי קטן.|מה אהבת, בעצם?|הכול? גם את הקטן?|תיקון אחד. תבחר.|bj|אחד?... אף פעם לא נתנו לי לבחור.',
+      'אני לא יודע מה אני רוצה. זה נורא?|לא נורא. מה הרגשת כשראית את זה?|ברוך הבא למועדון. יש עוגיות.|אז תחזור כשתדע.|lb|שמחתי. ואז נבהלתי שאני שמח.']},
+    moked106:{v:'mimic',bye:'עמוס מנתק. בפעם הראשונה השקט בקו הוא שלו.',s:[
+      'שלום הגעתם למוקד אנא המתינו לא להמתין!|רגע. קודם תנשום. אנחנו לא ממהרים.|לחצו אחת לצרחה, שתיים לעוד צרחה.|לא צועקים עלינו.|lb|נשימה... מישהו רשם את זה? נשימה.',
+      'מאה ושש פניות! כולן דחופות! כולן!|איזו מהן באמת דחופה?|יש גם פנייה מחתול. הוא רוצה טונה.|מותר לך להניח את השפופרת. דקה אחת.|bj|מניח. ...העיר עוד עומדת?']},
+    formlost:{v:'imp',bye:'מאה אחוז. הטופס נטען, קורא את עצמו ומחליט לא להישלח.',s:[
+      'טוען... טוען... תשעים ותשעה אחוז...|כמה זמן אתה ככה?|האחוז האחרון יצא לקפה.|או שתיטען או שתרד.|jb|קפה! ידעתי שהוא לא סתם נעלם.',
+      'חסר בי שדה. אני לא יודע איזה.|איך קוראים לך?|שדה תעופה? שדה קוצים?|תגיש בלעדיו.|lb|שם! זה השדה! ...אף אחד לא שאל.']},
+    notus_clerk:{v:'officer',bye:'מר הפניה מצביע על עצמו. "פה," הוא אומר, ונראה מופתע.',s:[
+      'זה לא פה. זה שם. ושם זה לא שם.|ולאן הפנו אותך?|מצוין, נצא איתך לסיבוב.|נשארים פה עד שתענה.|bj|נשארים? ...אף אחד לא נשאר. טוב. שאלו.',
+      'אם אענה ואטעה, זה עליי.|קרה לך פעם שטעית?|נרשום שאמר לך את זה יתוש.|אז אל תטעה.|lb|פעם אחת. עוד מדברים על זה בקומה שתיים.']},
+    referral:{v:'serpent',bye:'שני הנחשים נקשרים לפפיון, וסוף סוף מצביעים לאותו כיוון.',s:[
+      'לחדר שבע! לא, שמונה! הוא אמר שבע!|מה אתם רוצים שיהיה?|שבע ועוד שמונה: חדר חמש עשרה.|תחליטו ביניכם. אנחנו מחכים.|bj|ביניכם?... אף פעם לא דיברנו. היי.',
+      'כולם עוברים דרכנו. אף אחד לא נשאר.|קשה כשאף אחד לא נשאר.|תשימו ספסל וכיבוד.|זה מה שקורה כשדוחפים.|jb|ספסל! איך לא חשבנו על ספסל?']},
+    holdmusic:{v:'mimic',bye:'המנגינה מתחלפת בשיר אמיתי, קצר, ונגמרת בזמן.',s:[
+      'לה לה לה. שיחתכם חשובה לנו. לה לה.|מתי ניגנת משהו משלך?|הסולו הזה נמשך מאז 2009.|מספיק. אנחנו לא ממתינים.|lb|משלי? ...היה לי שיר. שלושה תווים.',
+      'אם אעצור, ישימו לב שאף אחד לא בא.|מפחיד, השקט הזה.|אז תנגן ריקוד. שנחכה בכיף.|עצור. נסתדר עם השקט.|jb|ריקוד! אחת, שתיים, ותודה שחיכיתם!']},
+    passbuck:{v:'blob',bye:'הכדור מתגלגל לאט, בלי שאף אחד דחף. הוא החליט לבד.',s:[
+      'זה לא אני! זה הוא! זו היא! תפוס!|ממה אתה בורח?|מסירה יפה. גול!|הכדור אצלך. תחזיק אותו רגע.|bj|אצלי?... הוא לא כזה כבד, בעצם.',
+      'פעם החזקתי משהו ונפל. כולם ראו.|זה היה מביך. וזה עבר.|גם השמש נופלת. כל ערב.|אז תרים.|lb|עבר? ...אולי באמת עבר.']},
+    notmydept:{v:'golem',bye:'המחסום עולה. ליד הקו האדום הוא שותל משהו קטן.',s:[
+      'לא התחום שלי. קו אדום. עד כאן.|מה כן התחום שלך?|הקו עקום. רק שתדע.|זה הקו שלך. וזה שלנו.|lj|מה כן?... פרחים. למדתי גננות.',
+      'אם אעזור פעם אחת, יבקשו תמיד.|ביקשו ממך יותר מדי.|נביא לך פתק "לא היום".|אפשר לעזור פעם אחת, ואז להגיד עד כאן.|bj|ואז עד כאן... גם זה קו. טוב יותר.']},
+    bridge_toll:{v:'golem',bye:'הוא מרים את המחסום, משלם לעצמו שטר אחד, ועובר.',s:[
+      'שלמו! חלום אחד, שטר קטן, בלי עודף!|מה אתה עושה עם כל החלומות?|מקבלים כרטיס אשראי של פיות?|לא משלמים כדי לדמיין.|bj|לא משלמים? אז... על מה אני שומר?',
+      'אף פעם לא עברתי את הגשר בעצמי.|מה לדעתך יש שם?|יש שם כביסה. וים.|אז תזוז.|lb|ים, אולי. ציירתי אותו פעם על קבלה.']},
+    half_thought:{v:'blob',bye:'המחשבה נסגרת בסימן קריאה ומתעופפת משם, שלמה.',s:[
+      'חשבתי ש... לא משנה. כלומר, אולי ש...|יש זמן. עד הסוף.|והסוף הוא: "ואז הגיעה פיצה".|משפט שלם, בבקשה.|lb|שאולי לא הכול חייב... סוף. כן! זהו.',
+      'ואם המחשבה השלמה תהיה טיפשית?|מי אמר לך שהיא טיפשית?|הטיפשיות הן הכי מצחיקות. קדימה.|אז תישאר חצי.|jb|מה אם... לדגים יש ברכיים? חה! סיימתי!']},
+    doubt_mist:{v:'wraith',bye:'הספק נעשה דק כמו נשימה על חלון. אפשר לראות דרכו.',s:[
+      'בטוחים? אולי לא. אולי כדאי לחזור...|ממה ניסית לשמור אותנו?|אולי כן, אולי לא, אולי שווארמה.|שמענו אותך. ממשיכים בכל זאת.|bj|ממשיכים... גם איתי? זה חדש.',
+      'פעם הייתי בטוח. ואז טעיתי.|ומאז הכול נבדק פעמיים.|טעות אחת? אצלנו זה לפני ארוחת בוקר.|אז תטעה שוב.|lb|שלוש. אני בודק שלוש פעמים.']},
+    daydream:{v:'blob',bye:'הוא נוחת לכם על הכתף, ממלמל "חמש דקות", ונמס.',s:[
+      'הענן הזה נראה כמו סבתא... או סירה...|לאן הסירה שטה?|סבתא בסירה. תעלומה נפתרה.|תתעורר. יש קרב.|jb|היא חותרת! תראו איך היא חותרת!',
+      'כשאני נוחת, הכול כבד.|מה הכי כבד שם למטה?|נשים לך כרית.|אי אפשר לרחף לנצח.|lb|הבקרים. עם מישהו זה פחות.']},
+    formfog:{v:'wraith',bye:'הדפים עולים באוויר אחד אחד, כמו עפיפונים בלי חוט.',s:[
+      'עמוד אחד מתוך אלף... חתמו כאן... וכאן...|מתי ראית את העמוד האחרון?|בעמוד 12 יש ציור של ברווז.|חותמים רק על מה שמבינים.|bj|על מה שמבינים... אז צריך לכתוב הכול מחדש.',
+      'נערמתי. כל אחד הוסיף דף והלך.|כבד להיות של כולם.|נקפל אותך לעפיפון.|אז תפנה את הדרך.|jb|עפיפון? אני? ...יש היום רוח?']},
+    old_friend:{v:'gil',bye:'גיל מושיט יד, מתחרט, ואז מחבק. "תבואו. גם עם הציורים."',s:[
+      'וואלה. עדיין עם הציורים?|עדיין. ומה איתך, גיל?|עדיין. הקירות התגעגעו.|כן. ולא ככה, גיל.|bj|ככה איך? ...אה. ככה. סליחה.',
+      'פשוט הפסקת לבוא. חשבתי שהתנשאת.|זה כאב לך.|נכון. על סולם. כדי לצייר.|זה לא היה קשור אליך.|lj|כן. לא ידעתי איך לשאול.']},
+    group_echo:{v:'wraith',bye:'ההד נחלש, ובסופו נשמעים שני קולות שונים. שניהם יפים.',s:[
+      'כולם אומרים... כולם אומרים... כולם...|מי זה כולם?|כולם זה שניים וחצי, מבדיקה.|לא כולם. אנחנו לא.|bj|לא כולם... לא כולם... אה.',
+      'אם נשתוק, איך נדע שאנחנו ביחד?|אפשר להיות ביחד גם בשקט.|תשירו בקאנון. זה כמעט ביחד.|אז תשתקו.|lb|... ... כן. עדיין פה.']},
+    applause_mote:{v:'blob',bye:'היא מוחאת כף אחת, לעצמה, ומתגלגלת משם זקופה.',s:[
+      'פלק. זה... זה כל מה שיש לי. פלק.|זה הספיק. שמענו.|פלק אחד שווה עשרה פליקים.|לא צריך מחיאות כפיים.|lb|שמעתם? באמת? פלק פלק!',
+      'בסוף כולם רוצים מחיאה גדולה.|ומה בא לך?|נקים תזמורת של קטנים.|אנחנו לא.|jb|פלק! פליק! פלוק! תזמורת!']},
+    echo_note:{v:'wraith',bye:'ההד אומר משהו חדש. אף אחד לא אמר את זה לפניו.',s:[
+      'תגידו משהו... משהו... משהו...|מה היית אומר אם היית ראשון?|מלפפון.|לא נגיד מה שכבר אמרו.|jb|מלפפון... מלפפון! חה... חה... חה!',
+      'הקול שלי תמיד של מישהו אחר...|איך נשמע הקול שלך?|תבקש תמלוגים.|אז תמציא אחד.|lb|ככה. ...ככה. רגע, זה אני!']}
+  };
+  const B={
+    malbin:{v:'malbin',s:[
+      'לבן. הכול יהיה לבן. לבן זה שקט.|מה כל כך מפחיד בקצת צבע?|גם גבינה היא לבנה.|תסתכל לפני שאתה מוחק.|bj|...יש פה קיר. לא ראיתי שיש פה קיר.',
+      'זה סתם לכלוך. ככה לימדו אותי.|מי לימד אותך למחוק?|לימדו אותך גם לנגב?|זה לא לכלוך. מישהו היה פה.|lj|אבא. הוא אמר: מה שלא רואים, לא כואב.',
+      'הידיים שלי לא יודעות לעשות משהו אחר.|מפחיד להתחיל מחדש.|הן יודעות להרים רולר. מברשת קלה יותר.|זה לא תירוץ.|jb|קלה יותר... תראו. היא באמת קלה.',
+      'פעם ציירתי סירה. סיידתי אותה בעצמי.|היא עוד שם, מתחת.|סירה לבנה בים לבן. ברור שהיא אבדה.|אז זו אשמתך.|lb|מתחת... אפשר לגרד קצת? רק קצת?']},
+    parade:{v:'parade',s:[
+      'חייכו! ובקצב! עוד פעם! חייכו!|מה קורה כשהמוזיקה נעצרת?|הכינור השלישי מזייף בשמחה.|אתם לא חייבים להמשיך לנגן.|bj|לא חייבים?... יצא לנו תו עצוב. אמיתי.',
+      'הקהל בא לראות שמחה. לא אותנו.|מותר להיות עצובים על במה.|הקהל בא בשביל הפופקורן.|אז תגידו לקהל ללכת.|lb|אחד מאיתנו הוריד את הקשת. הוא בוכה. יפה לו.',
+      'בלי המטרונום כל אחד ילך לאיבוד.|מי הכי פוחד ללכת לאיבוד?|קוראים לזה ג\'אז.|תעצרו אותו וזהו.|jb|ג\'אז?! ...רגע. זה דווקא עובד.',
+      'ואם ננגן משהו עצוב, תישארו?|נשארים. עד התו האחרון.|רק אם יש הדרן.|תנגנו בשביל עצמכם.|l-|אז ככה. לאט. בסולם מינור.']},
+    judge:{v:'judge',s:[
+      'כל מי שעומד פה אשם. גם אני עמדתי פה פעם.|מי שפט אותך, לפני שנהיית שופט?|אז מי מחזיק את הפטיש?|אנחנו לא עומדים למשפט.|lj|המורה. מול כל הכיתה. בגיר לבן.',
+      'בלי פסק דין, איך יידעו מי טוב?|מי היית רוצה שיגיד לך את זה?|נטיל מטבע. הוא הגון.|לא צריך פסק דין כדי להיות טוב.|bj|...ערעור. הערעור התקבל.',
+      'המטוטלת עוד לא נעצרה אף פעם.|מתעייפים מלהתנדנד ככה.|אפשר עליה נדנדה?|אז תעצור אותה.|jb|נדנדה... הייתה אחת. מאחורי בית הספר.']},
+    birdking:{v:'birdking',s:[
+      'לא להתקרב לכלוב! הוא שלי! הוא... ריק.|על מה אתה שומר? הכלוב ריק.|כלוב פתוח זה ארון.|לא ניגע בכלוב. מילה.|bj|מילה?... אז אפשר להוריד כנף אחת.',
+      'מי שיוצא החוצה, נופל. ראיתי.|מי נפל?|ומי שנשאר בפנים, מחליד.|זה לא נכון.|lb|אני. פעם אחת. מאז אני מברזל.',
+      'הכנפיים חורקות. הן כבר שכחו.|מה הן עוד זוכרות?|גם הברכיים שלנו חורקות. ועדיין רוקדים.|נבנית לעוף. לא לשמור.|bj|לעוף... המנועים משתעלים. משהו בהם זוכר גובה.',
+      'ואם אעוף, ואתם תצחקו?|נעמוד למטה ונסתכל.|רק אם תנחת למישהו על הכובע.|זה לא ענייננו.|jb|קרררר! ...זה היה צחוק. נדמה לי.']},
+    mother:{v:'mother',s:[
+      'ששש. הילדים ישנים. אף אחד לא זז.|את שומרת עליהם, או על השקט שלך?|לאחד הילדים יש שפם.|תעירי אותם. עכשיו.|lb|כשהם שקטים... ברור לי שלא אכזבתי.',
+      'אני רק דואגת! למה זה לא מספיק?|כמה זמן לא דאגו לך?|דאגה, קיטור ומרק עוף.|אכפתיות בלי חופש היא שליטה.|bj|...שליטה. המילה הזאת שורפת יותר מהקיטור.',
+      'אם ארפה, מישהו ייפול. וזו תהיה אשמתי.|הכול יושב לך על הכתפיים.|יש רצפה. היא מצטיינת בתפיסה.|אז שייפול.|lb|הכול. כבר שנים. לא ידעתי שרואים.',
+      'ומה אעשה עם הידיים? הן רגילות להחזיק.|מה הן אהבו לעשות?|ארבע ידיים? תופים.|תניחי אותן ודי.|jb|תופים! הצינורות תמיד נשמעו לי כמו תופים.']},
+    leech:{v:'leech',s:[
+      'תנו זיכרון אחד. קטן. לא תרגישו.|למה אתה אוסף זיכרונות של אחרים?|יש לנו זיכרון של פקק תנועה. קח.|הזיכרונות שלנו נשארים אצלנו.|bj|נשארים... אז איך אדע מי אני?',
+      'אין לי אחד משלי. אף אחד לא זכר אותי.|ספר לנו עליך. אנחנו מקשיבים.|תתחיל במה אכלת לבוקר.|זה לא נותן לך רשות לגנוב.|lb|עליי? ...אני אוהב מרק. זה הזיכרון הראשון שלי.',
+      'הבטן שלי מלאה בחיים של אחרים.|כבד שם בפנים.|נשמע כמו ארוחת שישי.|תחזיר אותם.|jb|חה. כן. עם הדוד שלא מפסיק לדבר.',
+      'כשתלכו, גם אתם תשכחו.|נזכור אותך. מהיום.|עם פרצוף כזה? אין סיכוי.|אולי. גם זה קורה.|lb|"מהיום"? ...אף אחד לא הציע לי "מהיום".']},
+    train:{v:'train',s:[
+      'אין עצירות. אין עצירות. אין מה לראות.|לאן אתה בעצם נוסע?|כרטיס לשום מקום, הלוך חזור.|עוצרים פה.|lb|לאן?... בלוח כתוב "הלאה". תמיד כתוב הלאה.',
+      'בקרון השני יש שיחות שלא עניתי להן.|איזו מהן הכי רועשת?|שים אותן על רטט.|תענה לאחת. רק לאחת.|bj|לאחת... הלו? ...הלו. כן. גם אני.',
+      'אם אעצור, כולם יעלו בבת אחת.|צפוף שם בפנים.|תכריז: "נא להתקדם פנימה".|אז אל תעצור.|jb|נא... להתקדם... פנימה! תמיד רציתי להגיד את זה.',
+      'התחנה הזאת... הייתי פה פעם.|מה קרה פה?|כתוב "ברוכים השבים". זה אתה.|אז תמשיך.|lb|לא נפרדתי ממישהו. פשוט המשכתי.']},
+    luna:{v:'luna',s:[
+      'לא להסתכל. אני כבר לא מאירה.|מי הוריד אותך מהעמוד?|מזל, שכחנו משקפי שמש.|אנחנו מסתכלים. זה בסדר.|lj|אמרו שאני יותר מדי. שאני מסנוורת.',
+      'אולי הם צדקו. אולי צריך פחות ממני.|כואב לשמוע את זה ממך.|פחות? יש רק אחת.|לא. לא פחות. בדיוק ככה.|b-|בדיוק ככה? עם כל המראות?',
+      'נשברו לי מראות. רואים סדקים.|מתי נשברה הראשונה?|עוד סדקים, עוד אורות על הרצפה.|כולם סדוקים.|jb|תראו... הסדק הזה עושה קשת.',
+      'ואם אסתובב שוב ואיש לא ירקוד?|נעמוד איתך גם בשקט.|נרקוד. רע מאוד. אבל נרקוד.|תסתובבי בשביל עצמך.|b-|בשבילי. סיבוב אחד. קטן. ...אוי, כמה אור.']},
+    shadow:{v:'shadow',s:[
+      'לך הביתה. תניח את הצבע. ככה לא יכאב.|אתה לא האויב שלי. אתה פשוט מפוחד.|הבית באותו כיוון. אחרי הקיר.|לא זזים מפה.|lb|...אני שומר עליך. אם לא תבלוט, לא ישפטו אותך.',
+      'אני? אני רק לוחש. אף פעם לא מחקתי.|למי לחשת ראשון?|לחישה עם רמקול.|אתה הקול שאמר לכולם למחוק.|bj|...כן. לימדתי עיר שלמה לפחד. כי לימדתי אותך קודם.',
+      'מישהו צריך לפחד בשביל כולם.|מתיש להיות זה שמפחד תמיד.|תורנות. ראשון אתה, שני אני.|אף אחד לא ביקש ממך.|jb|תורנות... אף אחד לא הציע לי יום חופש.',
+      'אם איעלם, מי ישמור עליך?|אני לא צריך שתיעלם. אני צריך שתנוח.|פיץ. לא, רגע. זו לא דוגמה טובה.|נסתדר בלעדיך.|lb|לנוח... מתחת לאפור יש קו ורוד. ישן. אתה זוכר?',
+      'ואם תצייר, ויצחקו עליך?|יהיה קשה. ואז יעבור.|אז לפחות יצא משהו מצחיק.|שיצחקו. זה הציור שלי.|b-|...שיצחקו. אמרת את זה בלי לרעוד.',
+      'הידיים שלי אפורות. אסור להן לגעת בצבע.|פעם הן היו ורודות.|ורוד ואפור זה צירוף מצוין.|אין יותר "אסור".|l-|הקיר בגן. היינו בני שש. ...זכרתי.']},
+    uniform:{v:'uniform',s:[
+      'כל עין חייבת אישור. זה הנוהל.|מי לימד אותך את הנוהל?|ולעיניים שלך? איפה החותמת?|מי החליט שמבט צריך אישור?|bj|יש סעיף... סעיף... רגע, אני מחפש.',
+      'אחידות זה יופי. ישר. שקט. זהה.|אם הכול אחיד, איך יודעים שמישהו היה פה?|גם גליל נייר הוא אחיד.|לא אצלנו.|lb|מישהו. כן. פעם מישהו היה פה.',
+      'בבית יש לי גיטרה. היא לא עברה תיאום.|מתי ניגנת בה לאחרונה?|תנגן משהו. עקום.|אז תתאם אותה.|jb|אקורד אחד... דו עקום. כמה נעים, דו עקום.',
+      'אם אוריד את הסרגל, הקו יתעקם.|ומה יקרה אם יתעקם?|נקרא לו "רחוב".|קו עקום הוא עדיין קו.|b-|עדיין קו. אני כותב את זה. ביד.']},
+    eraser:{v:'eraser',s:[
+      'יש הזמנה. אני מגרד. לא שואל.|מי ביקש?|אפשר להזמין גם גירוד בגב?|אז תתחיל לשאול.|lj|ההזמנה ביקשה. יש מספר. תמיד יש מספר.',
+      'אסור להסתכל. אם מסתכלים, זה נהיה קשה.|מה ראית בפעם שהסתכלת?|לגרד בעיניים עצומות? מרשים.|תסתכל על העין הזאת. היא זוכרת אותך.|bj|היא... ראתה אותי מוחק. כל הזמן הזה.',
+      'הידיים שלי מריחות אקונומיקה. גם בשבת.|זה לא יורד.|ניסית ריח של פיצה?|זה מה שבחרת.|jb|פיצה. עם זיתים. ...כן. בשבת.',
+      'ומה עושים עם מגרד, אם לא מגרדים?|מה היית רוצה לעשות?|פותחים פחיות צבע.|מניחים אותו.|l-|לראות מה היה מתחת. ...אפשר להחזיר?']},
+    vaad:{v:'vaad',s:[
+      'הצבענו! הקיר יהיה בז\'! פה אחד!|מה הפריע לכם בצבע?|בז\' זה לבן שהתייאש.|מתי הקיר עצמו הצביע?|bj|...לקירות אין זכות הצבעה. סעיף שלוש.',
+      'ככה כתוב בסעיף שלוש. מי אנחנו שנשנה?|ומי כתב את סעיף שלוש?|סעיף ארבע: "התעלמו מסעיף שלוש".|אתם הוועד. תשנו.|l-|הוועד הקודם. לא, זה שלפניו. אף אחד לא זוכר.',
+      'אם נרשה לאחד, כולם ירצו.|ומה יקרה אם כולם ירצו?|ואז תהיה שכונה. נורא.|נכון. וזה בסדר.|j-|שכונה... חה. מישהו זוכר שכונה?',
+      'הקיר שותק. אז החלטנו בשבילו.|אולי שהקיר יגיד מה הוא מרגיש.|הוא לא שותק. הוא מתקלף.|לא מחליטים בשביל אחרים.|l-|יש שם סדק. בצורת חיוך. מי אישר חיוך?']},
+    client:{v:'client',s:[
+      'מהמם! עכשיו בכחול. עכשיו בלי כחול!|מה בעצם ביקשת בהתחלה?|כחול בלי כחול. רשמנו.|עצור. גרסה אחת.|bj|אחת?... אבל מה אם יש יותר טובה?',
+      'שירגיש אישי! אבל לא אישי מדי!|מה אישי אצלך?|כלומר: אישי, בלי להיות אישי?|אי אפשר גם וגם.|jb|בדיוק! ...זה נשמע רע כשאומרים את זה בקול.',
+      'במשרד יגידו שהשתגעתי.|מה היית מזמין אם אף אחד לא היה שופט?|במשרד יש קיר בצבע דייסה.|שיגידו.|l-|ורוד. תמיד רציתי משהו ורוד.',
+      'ואם אאשר, ואתחרט?|קרה לך פעם שהתחרטת?|יש החזר תוך שבועיים.|מותר לאשר וגם להתחרט. תבחר.|b-|בחרתי. ...בחרתי! תראו, לא קרה כלום.']},
+    fred:{v:'fred',s:[
+      'זה לא מספיק טוב. תתקן. תתקן שוב.|ממה ניסית להציל אותי?|תיקנו. עכשיו זה גרוע יותר. מרוצה?|לא כל תיקון הוא הצלה.|bj|...אני רק מנסה שלא יצחקו.',
+      'בלעדיי היית נשרף מבושה.|עבדת קשה. כל השנים.|קוראים לך אפר. אולי לא נדבר על שריפות.|לא היית צריך.|lb|כל השנים. כן. ...אף אחד לא אמר לי.',
+      'אם אשתוק, תעשה שטויות.|מפחיד לסמוך.|נעשה. יהיה נהדר.|אפר, שמעתי אותך. עכשיו תן לי לשמוע אותי.|b-|...טוב. אני שותק. רגע אחד.',
+      'ומה אעשה כשתדבר אתה?|תשב לידי.|פופקורן.|תקשיב.|j-|פופקורן. ...בלי הערות? אני אנסה.']},
+    director:{v:'director',s:[
+      'זה לא אצלי. דלפק הבא. שיהיה יום נפלא.|כמה דלפקים עברת בעצמך?|יש גם דלפק למי שנמאס לו?|אם זה לא אצלך, אצל מי כן?|b-|אצל... המחלקה הבאה. תמיד יש מחלקה באה.',
+      'אם אני מחליט, זה עליי. עדיף להפנות.|מתי בפעם האחרונה החלטת משהו בעצמך?|נטיל מטבע ונאשים אותו.|אז קח אחריות.|lb|לפני שתים עשרה שנה. בחרתי עניבה. אמרו שהיא צועקת.',
+      'ומה אם אטעה, מול כולם?|זה יהיה לא נעים. ויעבור.|נמחא כפיים. לטעות ראשונה מגיע.|אז תטעה.|jb|מחיאות כפיים... על טעות. איזה משרד זה?',
+      'פעם רציתי לעזור לאנשים. לכן באתי.|מה קרה בדרך?|הדלפק הסתיר לך אותם.|אז תעזור. לאחד. עכשיו.|bj|עכשיו?... מספר ארבעים ושתיים. בבקשה. שב.']},
+    bridge_keeper:{v:'keeper',s:[
+      'אי אפשר לעבור. אולי תישארו שם. אולי פה.|על מי אתה שומר, עלינו או על הגשר?|אולי באמצע? יש נוף.|עוברים. אפשר יחד.|l-|על שניכם. שני הצדדים הם אותו מקום. זה מפחיד אנשים.',
+      'אם הדמיון ממשי, אין לאן לברוח.|ממה ברחת?|אפשר לברוח לקפה. הוא ממשי.|לא בורחים. לוקחים אותו ברצינות.|bj|ברצינות... זו עבודה. אתם יודעים שזו עבודה?',
+      'חצי אבן, חצי ערפל. אף צד לא רוצה אותי.|בודד להיות באמצע.|בתמונות אתה יוצא מסתורי.|תבחר צד.|lb|בודד. זו המילה. חיפשתי אותה שנים.',
+      'מי יעמוד פה אם אזוז?|אולי לא צריך שמישהו יעמוד.|נשים שלט: "תכף אשוב. אולי".|אף אחד.|j-|תכף אשוב... אולי. חה. בדיוק אני.']},
+    kibbutz_group:{v:'group',s:[
+      'מה, עדיין מצייר? אנחנו רק שואלים.|מה רציתם לדעת?|לא, עברנו לפיסול בגבינה.|רציתי שתשאלו. לא שתאשרו אותי.|bj|...לא חשבנו שזה נשמע ככה.',
+      'כולם באו לארוחה. רק אתה לא.|זה הרגיש כאילו עזבתי אתכם.|שמרתם לי קציצה?|בחרתי לא לבוא.|lb|קצת. לא אמרנו. היינו צריכים להגיד.',
+      'אז מה, חוזרים להיות כמו פעם?|למה התגעגעתם?|רק אם השניצל השתפר.|כאב לי. לא באתי לבקש מקום.|bj|הוגן. ...אפשר רק להגיד שלום?']},
+    citychoir:{v:'choir',s:[
+      'וואו? ראיתם? אהבתם? מישהו ראה?|מה קורה כשאף אחד לא עונה?|לייק. לייק. לייק.|זה קרה גם אם אף אחד לא מחא כפיים.|bj|אבל... איך יודעים?',
+      'בלי קהל אנחנו סתם נושמות.|נשימה היא התחלה של שיר.|יש ז\'אנר כזה.|אז תנשמו.|lb|התחלה של... אהה... אההה. תראו. תו.',
+      'חצי מאיתנו רוצות לשיר. חצי, שיקליטו.|מה רוצה החצי השקט?|דואט: אחת שרה, אחת מצלמת.|אני רוצה שיראו. זה לא ינהל אותי.|j-|דואט! לא, טריו! לא... בואו פשוט נשיר.',
+      'ואם יצא לנו שיר קטן?|גם שיר קטן הוא שיר.|קטן נכנס לכיס.|אז שיהיה קטן.|l-|שורה אחת. בלי לבדוק אם מישהו הקליט.']},
+    answerwall:{v:'wall',s:[
+      'שאלו אותי אם זה טוב. כולם שואלים.|נמאס לך שכולם שואלים?|זה טוב? סתם. ...זה טוב?|הציור לא מחכה לאישור שלך.|bj|לא מחכה... אז למה באתם?',
+      'אז למה לצייר בכלל?|כי אחרת זה נשאר בפנים.|כי הקיר היה עירום.|זה לא עניינך.|lb|לבנה אחת שלי התחממה. זו כבר תשובה.',
+      'שתיקה. שתיקה. שום דבר לא חוזר.|שקט אצלך היום.|הלו? ...לו? ...לו?|לא צריך שתחזיר.|j-|לו... לו! חה. שכחתי שאני יודע לעשות את זה.',
+      'ואם לא אענה?|נשב פה עד שתענה.|נשאל את הרצפה.|אם לא תענה, הציור יהיה פה בכל זאת.|bj|יופי. ...זה לא ציון. זה סתם יופי.']}
+  };
+  // when a boss has said all of that and still needs a little more
+  const DEEP=[
+    '...ואם אפסיק, מה יישאר ממני?|כל מה שהיה לפני זה.|לפחות שעה פנויה.|לא חייבים תפקיד כדי להישאר.|l-|לפני זה... היה לפני זה.',
+    'תגידו כבר. מה אתם רוצים?|לשמוע אותך עד הסוף.|שלום, מים קרים וכיסא.|שזה ייפסק. בלי שמישהו יישבר.|b-|בלי שמישהו יישבר... גם אני ברשימה?',
+    'כולכם כל כך רציניים. זה מתיש.|גם אותנו זה מתיש.|מי שממצמץ ראשון, מפסיד.|כי זה רציני.|jb|...מצמצתי. רגע. לא הוגן.'
+  ];
+  // the last step with anybody ordinary: they are done fighting, all that is left is how to part
+  const PART=['...אז מה עכשיו?','כבר לא בא לי להילחם.','...זה היה נעים. רגע, אסור לי להגיד את זה.'];
+  const PARTL=['אפשר פשוט ללכת לנוח.','גומרים את זה בכיף עם כיף כף.','כל אחד לדרכו. בשלום.'];
+  const OK=['...אולי.','תגידו עוד משהו.','כמעט. לא בדיוק זה.','שמעתי. עוד לא השתכנעתי.','נו, ו...?'];
+  const BAD=['מה זה אמור להביע?!','אאוץ\'. לא ככה!','זהו, עכשיו התעצבנתי!','לא מדברים אליי ככה!'];
+  const step=s=>{ const a=s.split('|'); return {f:a[0],l:a[1],j:a[2],b:a[3],g:a[4][0],x:a[4][1],r:a[5]}; };
+  [M,B].forEach(T=>{ for(const k in T) T[k].s=T[k].s.map(step); });
+  return {M,B,DEEP:DEEP.map(step),PART,PARTL,OK,BAD};
+})();
+</script>
+<script id="lm-53-voice">/* 0.53 — voices. Everybody used to talk with the same beep. Now every character has a small voice of
+   their own: syllables sung from the actual letters of the line (מ hums, ש hisses, ב pops, ו is an "o"),
+   with the pitch, throat and roughness of whoever is speaking. The same plan that places the sounds also
+   places the letters on the screen and shapes the lips, so what you hear, read and see move together.
+   Each syllable is computed once into a short buffer; playing it is only playing it, so phones do not crackle. */
+(function(){
+  'use strict';
+  const PI=Math.PI, $=id=>document.getElementById(id);
+  /* f pitch Hz, t size of the throat (small is big), r rough, b breath, g how far the pitch moves inside a syllable, d length, m metal */
+  const P=(f,t,r,b,g,d,m)=>({f,t,r:r||0,b:b||.04,g:g==null?.05:g,d:d||.1,m:m||0});
+  const VOX={
+    eilam:P(178,1.08,.05,.06,.07,.098), dan:P(112,.94,.16,.05,.05,.112), nora:P(212,1.16,.03,.04,.05,.09), miko:P(262,1.24,0,.05,.12,.084), andy:P(124,.97,.02,.2,.03,.122), yechiel:P(122,1,0,0,0,.1,58),
+    pablo:P(330,1.42,.18,.05,.34,.125), latifa:P(286,1.36,.02,.22,-.2,.15), adi:P(226,1.18,.02,.07,.1,.098), ariela:P(192,1.13,.03,.13,.06,.112), chen:P(242,1.19,.02,.08,.12,.094), shosh:P(168,1.08,.12,.07,.05,.106),
+    rafi:P(140,1,.1,.05,.09,.092), shirley:P(218,1.17,.01,.14,.05,.112), hanan:P(100,.93,.26,.09,.02,.128), piris:P(182,1.1,.2,.16,.08,.128), daniel:P(136,1,.03,.1,.05,.108), liron:P(154,1.03,.02,.06,.05,.098), orot:P(202,1.14,.04,.06,.04,.1),
+    inspector:P(96,.94,.1,.03,0,.112), zehava:P(196,1.1,.22,.12,.1,.12), alisa:P(222,1.17,.02,.08,.09,.1), clerk106:P(204,1.13,.05,.06,.03,.106), archivist:P(188,1.12,.06,.2,.03,.12), signexam:P(208,1.15,.04,.06,.07,.1),
+    bin1:P(150,.84,.4,.1,.12,.11), oldbin:P(84,.78,.6,.14,.04,.14), newbin:P(240,1.02,.1,.05,.16,.09), formalbin:P(110,.86,.2,.05,0,.12), jsign:P(170,.9,.1,.04,.02,.1,92),
+    // the ones you fight
+    imp:P(248,1.36,.36,.08,.16,.08), beetle:P(300,1.5,.1,.05,-.1,.07,120), hound:P(92,.84,.6,.16,-.16,.13), wraith:P(150,.92,.05,.75,.12,.17), eye:P(330,1.55,.04,.04,.26,.09,44), golem:P(66,.7,.34,.1,-.04,.15), mimic:P(136,.88,.3,.06,.08,.1,76),
+    serpent:P(160,1.02,.1,.6,.05,.13), blob:P(236,.96,.02,.06,.42,.11), officer:P(118,.96,.08,.05,0,.1,34), gil:P(126,.98,.1,.07,.05,.104),
+    malbin:P(82,.78,.3,.2,.02,.145), parade:P(190,1.05,.05,.05,.22,.1,30), judge:P(72,.76,.22,.08,-.06,.16), birdking:P(150,1.1,.7,.1,-.3,.12), mother:P(158,.9,.1,.3,.05,.14), leech:P(108,.86,.2,.42,.16,.14), train:P(62,.72,.5,.3,0,.13,18),
+    luna:P(300,1.28,0,.22,.12,.13,150), shadow:P(134,.9,.12,.55,.05,.14), uniform:P(114,.95,.04,.03,0,.106), eraser:P(98,.86,.34,.24,.02,.13), vaad:P(146,.92,.22,.06,.08,.1), client:P(166,1.05,.06,.05,.16,.088), fred:P(146,.98,.1,.42,.03,.12),
+    director:P(122,.98,.03,.06,.06,.11), keeper:P(90,.8,.16,.5,.02,.16), group:P(172,1.04,.1,.1,.05,.108), choir:P(262,1.16,0,.12,.1,.14), wall:P(58,.66,.26,.2,0,.17), n:null
+  };
+  const SAME={shadow:'shadow',eraser:'eraser',fred:'fred',mother_v:'mother',luna_v:'luna',whitewash:'malbin',committee:'vaad',form104:'imp',admin:'uniform',moked:'mimic',client_s:'client',yechiel_l:'hanan',shiftmgr:'rafi',notus:'liron',keeper_v:'keeper',bridge_v:'wraith',press:'bin1',urgent:'imp'};
+  function hash(s){ let h=2166136261; for(const c of String(s)) h=Math.imul(h^c.codePointAt(0),16777619); return h>>>0; }
+  function vox(who){ if(who==='n'||!who) return null; const k=VOX[who]?who:SAME[who]; if(k) return Object.assign(VOX[k],{k}); const h=hash(who), a=(h%100)/100; return VOX[who]={f:112+a*130,t:.96+a*.22,r:(h>>8)%3===0?.14:.03,b:.06,g:.03+((h>>12)%8)/100,d:.095+((h>>4)%4)/100,m:0,k:who}; } // a stranger still always sounds like themselves
+
+  /* ---------- one syllable ---------- */
+  const SR=22050, FORM={a:[760,1240,2550],e:[500,1850,2550],i:[310,2250,3000],o:[480,880,2450],u:[340,780,2350]}, LOC=[0,1500,1100,2000,1300], BUF={};
+  function synth(p,c,v){
+    const on=[.004,.022,.036,.05,.042][c], dur=on+p.d, n=Math.floor(SR*dur), out=new Float32Array(n), F=FORM[v], G=[.66,1.15,.8], BW=[90,120,190], st=[0,0,0,0,0,0]; let co=[]; let pv=0, ph=0, ps=0, cyc=1, prev=0, seed=hash(p.k+c+v)||1, lp=0; const rnd=()=>{ seed^=seed<<13; seed^=seed>>>17; seed^=seed<<5; return (seed>>>0)/2147483648-1; };
+    for(let i=0;i<n;i++){ const t=i/SR, u=t<on?0:(t-on)/p.d;
+      if(i%24===0){ const k=Math.min(1,u*p.d/.03); co=F.map((f,q)=>{ let h=q===1&&c?LOC[c]+(f-LOC[c])*k:q===0&&c?260+(f-260)*k:f; h=Math.min(h*p.t,SR*.46); const r=Math.exp(-PI*BW[q]*(1+p.b)/SR); return [2*r*Math.cos(2*PI*h/SR),-r*r,(1-r)*2*Math.sin(2*PI*h/SR)*G[q]*3]; }); }
+      const f0=p.f*(1+p.g*Math.sin(u*2.6-.35)-.04*u); ph+=f0/SR; if(ph>=1){ ph-=1; cyc=1-p.r*(ps^=1)*.75+rnd()*p.r*.25; }
+      const fl=(ph<.42?.5-.5*Math.cos(PI*ph/.42):ph<.6?Math.cos(PI*(ph-.42)/.36):0)*cyc, nz=rnd(); let e=(fl-prev)*(SR/f0)*.16*(1-p.b*.7)+nz*p.b*.35*(fl*.6+.4); prev=fl; let a=1, add=0;
+      if(t<on){ const q=t/on; if(c===1){ e=q<.35?nz*.9:0; a=.7; } else if(c===2){ a=.5; e*=.8; } else if(c===3){ e=0; lp+=(nz-lp)*.55; add=(nz-lp)*.34*Math.sin(PI*Math.min(1,q)); } else if(c===4){ e=nz*.75; a=.6*Math.sin(PI*Math.min(1,q)); } }
+      let y=0; for(let q=0;q<3;q++){ const w=co[q], z=w[0]*st[q*2]+w[1]*st[q*2+1]+w[2]*e*a*6; st[q*2+1]=st[q*2]; st[q*2]=z; y+=q===1?-z:z; }
+      const y0=y; y-=pv*.82; pv=y0; if(p.m) y*=.45+.55*Math.sin(2*PI*p.m*t); const env=Math.min(1,t/.005)*Math.min(1,(dur-t)/(p.d*.42)); out[i]=(y+add*.5)*env; // tilted up: a phone's speaker has nothing below 400 Hz
+      }
+    let mx=.001, sm=0; for(let i=0;i<n;i++){ mx=Math.max(mx,Math.abs(out[i])); sm+=out[i]*out[i]; } const k=Math.min(.9/mx,.2/Math.sqrt(sm/n+1e-9)); for(let i=0;i<n;i++) out[i]*=k; return out; } // everybody is equally loud, nobody clips
+  function quill(k){ const n=Math.floor(SR*.05), out=new Float32Array(n); let s=77+k*991, a=0, b=0; for(let i=0;i<n;i++){ s=(s*16807)%2147483647; const x=s/1073741824-1; a+=(x-a)*.4; b+=(a-b)*.08; out[i]=(a-b)*Math.sin(PI*i/n)*.6; } return out; } // the storyteller only has a pen
+  function buf(ctx,p,c,v){ const k=p?p.k+c+v:'n'+c; if(BUF[k]) return BUF[k]; const d=p?synth(p,c,v):quill(c), b=ctx.createBuffer(1,d.length,SR); b.copyToChannel?b.copyToChannel(d,0):b.getChannelData(0).set(d); return BUF[k]=b; }
+
+  /* ---------- from letters to sounds ---------- */
+  const CON={'ב':1,'ד':1,'ג':1,'ט':1,'ת':1,'ק':1,'פ':1,'מ':2,'ם':2,'נ':2,'ן':2,'ל':2,'ר':2,'ו':2,'י':2,'ש':3,'ס':3,'צ':3,'ץ':3,'ז':3,'ף':3,'ח':4,'כ':4,'ך':4}, LET=/[\u05d0-\u05eaA-Za-z0-9]/;
+  function plan(text,ms,p){ const ch=[...text], ct=[], sy=[]; let t=0, since=99, w=false; const gap=(p?p.d*.95:.12)*1000;
+    for(let i=0;i<ch.length;i++){ const c=ch[i]; ct.push(t); if(LET.test(c)){ if(since*ms>=gap||(!w&&since*ms>=gap*.72)){ let v=''; for(let k=i;k<i+3&&k<ch.length;k++){ const x=ch[k]; if(x==='ו'){ v='o'; break; } if(x==='י'){ v='i'; break; } if('אהע'.includes(x)){ v='a'; break; } if(!LET.test(x)) break; } if(!v) v='aeaeu'[(c.codePointAt(0)+i)%5]; sy.push({t,c:CON[c]||0,v,first:!w}); since=0; } since++; w=true; t+=ms; }
+      else { w=false; const e=/[.!?…]/.test(c)&&!/[.!?…]/.test(ch[i+1]||'')&&i<ch.length-1; t+=e?Math.min(260,ms*10):/[,;:]/.test(c)?Math.min(150,ms*6):c==='.'?Math.min(90,ms*3):ms*.7; } }
+    // the tune of a sentence: it settles as it goes, and climbs if it is a question
+    let a=0; const ends=[]; ch.forEach((c,i)=>{ if(/[.!?…]/.test(c)&&!/[.!?…]/.test(ch[i+1]||'')) ends.push([ct[i],c]); }); if(!ends.length||ends[ends.length-1][0]<(sy.length?sy[sy.length-1].t:0)) ends.push([t+1,'.']);
+    ends.forEach(([te,c])=>{ const g=sy.filter(s=>s.t>=a&&s.t<te); g.forEach((s,i)=>{ const u=g.length>1?i/(g.length-1):1; s.p=1.06-.14*u+(s.first?.035:0); if(c==='?'&&u>.6) s.p+=.34*(u-.6)/.4; if(c==='!') s.p+=.09; s.a=c==='!'?1.15:c==='…'?.7:1; }); a=te; });
+    return {ct,sy,dur:t}; }
+
+  let cur=null; const S=()=>{ try{ return G.settings||{}; }catch(e){ return {}; } };
+  function stop(u,fade){ u=u||cur; if(!u||u.off) return; u.off=true; if(u.g){ try{ const c=u.g.context, n=c.currentTime; u.g.gain.cancelScheduledValues(n); u.g.gain.setValueAtTime(u.g.gain.value,n); u.g.gain.linearRampToValueAtTime(0,n+(fade||.05)); u.src.forEach(([s,t])=>{ try{ s.stop(t>n?0:n+(fade||.05)+.02); }catch(e){} }); }catch(e){} } if(cur===u) cur=null; }
+  /* say a line: returns the plan, already sounding. ms per letter; o.p pitch, o.v loudness */
+  const nb=t=>String(t).replace(/ ([—–-]) /g,'\u00a0$1 '); // a dash never starts a row
+  function speak(who,text,ms,o){ stop(); o=o||{}; text=nb(text); const p=vox(who), u=plan(text,ms,p); u.who=who; u.text=text; u.t0=performance.now(); u.src=[]; u.vd=(p?p.d:.06)*1000; cur=u;
+    try{ const c=window.LMAUDIO&&LMAUDIO.ctx(); if(c&&c.state==='running'&&S().sfx!==false&&LMAUDIO.sfx){ const g=u.g=c.createGain(); g.gain.value=(p?.34:.16)*(o.v||1); LMAUDIO.sfx(g); const t0=c.currentTime+.02; u.sy.forEach((s,i)=>{ if(!p&&i%2) return; const n=c.createBufferSource(); n.buffer=buf(c,p,p?s.c:i%3,s.v); n.playbackRate.value=Math.max(.6,Math.min(1.7,(s.p||1)*(o.p||1))); n.connect(g); n.start(t0+s.t/1000); u.src.push([n,t0+s.t/1000]); }); } }catch(e){ console.warn('[LM53 voice]',e); }
+    return u; }
+  const now=u=>performance.now()-u.t0;
+  /* the lips, right now: open, talk (a), oh, ee */
+  function shape(u){ u=u||cur; if(!u||u.off) return 'open'; const t=now(u); let s=null; for(const x of u.sy){ if(x.t>t) break; s=x; } if(!s||t-s.t>u.vd*.82) return 'open'; return s.v==='a'?'talk':s.v==='o'||s.v==='u'?'oh':'ee'; }
+  function level(u){ u=u||cur; if(!u||u.off) return 0; const t=now(u); let s=null; for(const x of u.sy){ if(x.t>t) break; s=x; } if(!s) return 0; const k=(t-s.t)/u.vd; return k>1?0:Math.sin(PI*Math.min(1,.25+k*.75))*(s.a||1); }
+
+  /* ---------- the dialogue box ---------- */
+  const SPEED=[0,40,25,11]; let raf=0, faces=null;
+  function letters(box,u,extra){ // the whole line is laid out at once and only then revealed: words never jump to the next row while you read them
+    const a=document.createElement('span'), b=document.createElement('span'); b.style.visibility='hidden'; b.setAttribute('aria-hidden','true'); box.replaceChildren(a,b); const ch=[...u.text]; let n=-1;
+    return ()=>{ const t=now(u); let k=n<0?0:n; while(k<ch.length&&u.ct[k]<=t) k++; if(k!==n){ n=k; a.textContent=ch.slice(0,k).join(''); b.textContent=ch.slice(k).join(''); } if(extra) extra(t); return k>=ch.length&&t>=u.dur; }; }
+  function faceKey(id){ if(typeof CHAR_SPECS!=='undefined'&&CHAR_SPECS[id]) return id; if(typeof BOSSES!=='undefined'&&BOSSES[id]) return 'boss:'+id; const m={mother_v:'boss:mother',luna_v:'boss:luna',admin:'boss:uniform',client_s:'boss:client',whitewash:'boss:malbin',committee:'boss:vaad',moked:'mob:moked106',form104:'mob:formlost'}[id]; return m||null; }
+  function dress(st){ // the portrait: three drawings of the same face, one per shape of the mouth
+    const el=$('dlg-portrait'), k=st&&faceKey(st.s); if(!el) return; faces=null; if(!k||!window.LM50B){ if(window.LM50B) LM50B.dress(el,null); el.classList.remove('m53-pt'); el.classList.toggle('m53-em',!!(st&&st.s!=='n')); return; } const u0=LM50B.portrait(k); if(!u0) return; el.classList.remove('m53-em'); el.textContent=''; LM50B.dress(el,k); el.classList.add('m53-pt');
+    if(st.s==='n') return; const im={}, F={el,im,now:''}; faces=F; [['talk','talk'],['oh','oh'],['ee','ee']].forEach(([m,q],n)=>{ const add=()=>{ if(faces!==F) return; const u=LM50B.portrait(k+'#'+q); if(!u||u===u0) return; const i=new Image(); i.className='m53-f'; i.alt=''; i.src=u; el.appendChild(i); im[m]=i; }; if(LM50B.has(k+'#'+q)) add(); else setTimeout(add,90+n*110); }); } // the first time somebody speaks, their other mouths are drawn one at a time so nothing stutters
+  function lips(m){ if(!faces||faces.now===m) return; faces.now=m; for(const k in faces.im) faces.im[k].classList.toggle('on',k===m); }
+  function wave(){ let w=$('m53-wave'); if(!w){ const n=$('dlg-name'); if(!n) return null; w=document.createElement('span'); w.id='m53-wave'; w.setAttribute('aria-hidden','true'); w.innerHTML='<i></i><i></i><i></i><i></i><i></i>'; n.after(w); } return w; }
+  function light(c){ const n=parseInt(String(c).slice(1),16); if(!(n>=0)) return '#ffd166'; let v=[n>>16,n>>8&255,n&255]; const l=(v[0]*.3+v[1]*.59+v[2]*.11)/255; if(l<.55) v=v.map(x=>Math.round(x+(255-x)*(.62-l)/(1-l))); return 'rgb('+v+')'; } // the name plate always carries dark letters
+  function line(st){
+    const sp=SPEAKERS[st.s]||SPEAKERS.n, box=$('dlg-text'), el=$('dlg-portrait'), nm=$('dlg-name'), db=$('dialog-box'); el.textContent=sp.face; el.style.borderColor=sp.color; nm.textContent=sp.name; nm.style.color=sp.color; $('dlg-choices').innerHTML=''; $('dlg-next').classList.add('hidden'); Dlg.logHist.push({n:sp.name||'·',t:st.t});
+    clearInterval(Dlg.timer); cancelAnimationFrame(raf); stop(); const ms=SPEED[S().textSpeed]??25, still=!!S().reduceMotion; try{ dress(st); }catch(e){ console.warn('[LM53 face]',e); }
+    if(db){ db.style.setProperty('--who',light(sp.color)); db.classList.toggle('m53-n',!sp.name); db.classList.toggle('m53-long',(sp.name||'').length>13); db.classList.remove('m53-in','m53-loud'); if(!still){ void db.offsetWidth; db.classList.add('m53-in'); if(/!/.test(st.t)) db.classList.add('m53-loud'); } }
+    if(ms===0){ box.textContent=nb(st.t); Dlg.typing=true; typingDone(); return; }
+    const u=speak(st.s,st.t,ms,/^(\.\.\.|…)/.test(st.t)?{v:.75,p:.95}:null), step=letters(box,u), w=wave(); Dlg.typing=true; let tick=0;
+    Dlg.timer=setInterval(()=>{ if(!Dlg.typing||u.off&&cur!==u&&Dlg.u!==u) return; if(!still) lips(shape(u)); if(w&&(tick++&1)===0){ const l=still?0:level(u); [...w.children].forEach((i,k)=>i.style.transform='scaleY('+(.16+l*(.45+.55*Math.abs(Math.sin(tick*.9+k*1.7)))).toFixed(2)+')'); }
+      if(step()){ clearInterval(Dlg.timer); box.textContent=nb(st.t); typingDone(); } },33); Dlg.u=u; }
+  function rest(){ const w=$('m53-wave'); if(w) [...w.children].forEach(i=>i.style.transform='scaleY(.16)'); lips('open'); }
+
+  function install(){
+    if(window.LM53V) return; if(!window.LM50B||!window.LMAUDIO||typeof window.dlgLine!=='function'){ setTimeout(install,80); return; }
+    window.LM53V={VOX,speak,stop,shape,level,plan,letters,now,synth,vox,faceKey,cur:()=>cur};
+    window.dlgLine=line;
+    const td=window.typingDone; window.typingDone=function(){ const u=Dlg.u; if(u){ clearInterval(Dlg.timer); $('dlg-text').textContent=u.text; if(!u.off&&now(u)<u.dur) stop(u,.06); } Dlg.u=null; rest(); return td.apply(this,arguments); };
+    const dc=window.dlgClose; window.dlgClose=function(){ stop(Dlg.u,.05); Dlg.u=null; rest(); return dc.apply(this,arguments); };
+    // anxiety used to borrow the talking beep; it keeps a small one of its own
+  }
+  const later=()=>setTimeout(install,120); if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',later,{once:true}); else later();
+})();
+</script>
+<style id="lm-53-talk-css">/* 0.53 - talking in a fight, and the face that speaks in the dialogue box */
+#m53{position:fixed;inset:0;z-index:62;direction:rtl;font-family:'Heebo',system-ui,sans-serif;color:#fff;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation;}
+#m53 *{box-sizing:border-box;} #m53 button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+#m53 .m53-veil{position:absolute;inset:0;opacity:0;transition:opacity .3s;background:radial-gradient(120% 70% at 50% 34%,rgba(18,7,42,0) 45%,rgba(18,7,42,.62) 100%),linear-gradient(180deg,rgba(18,7,42,.5),rgba(18,7,42,0) 20%,rgba(18,7,42,0) 55%,rgba(18,7,42,.72));}
+#m53.in .m53-veil{opacity:1;} #m53.off{opacity:0;transition:opacity .2s;pointer-events:none;}
+#m53::before,#m53::after{content:'';position:absolute;inset:-6px;pointer-events:none;opacity:0;transition:opacity .25s;} #m53.good::before{opacity:1;box-shadow:inset 0 0 90px 14px rgba(95,224,196,.5);} #m53.bad::before{opacity:1;box-shadow:inset 0 0 90px 18px rgba(255,59,78,.62);}
+/* who, and how close */
+#m53 .m53-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;}
+#m53 .m53-top b{font:400 23px/1.15 'Suez One',system-ui,sans-serif;text-shadow:0 2px 0 #1a0d3a,0 0 14px rgba(18,7,42,.9);min-width:0;}
+#m53 .m53-met.hearts{display:flex;gap:5px;flex:none;} #m53 .m53-met svg{width:30px;height:30px;display:block;} #m53 .m53-met path{fill:rgba(20,9,46,.72);stroke:#fff;stroke-width:1.8;} #m53 .m53-met .on path{fill:#ff4fa3;} #m53 .m53-met .pop svg{animation:m53pop .6s cubic-bezier(.2,1.6,.4,1) both;}
+#m53 .m53-met.bar{position:relative;flex:0 0 46%;height:26px;border-radius:13px;background:rgba(20,9,46,.78);border:2px solid rgba(255,255,255,.85);overflow:hidden;} #m53 .m53-met.bar i{position:absolute;inset:0 0 0 auto;background:linear-gradient(270deg,#ff4fa3,#ffd166);transition:width .8s cubic-bezier(.2,.8,.2,1);} #m53 .m53-met.bar em{position:absolute;inset:0;display:grid;place-items:center;font:800 13px/1 'Heebo',sans-serif;text-shadow:0 1px 3px #1a0d3a,0 0 2px #1a0d3a;}
+/* what is being said */
+#m53 .m53-bub{position:absolute;left:0;top:0;width:max-content;max-width:min(318px,calc(100vw - 28px));padding:13px 18px 14px;border-radius:24px 26px 22px 28px;background:#fffaf0;color:#24103c;border:3px solid var(--c,#c9a8ff);box-shadow:0 10px 26px rgba(12,4,34,.45);visibility:hidden;}
+#m53 .m53-bub.on{visibility:visible;animation:m53fade .16s both;} #m53 .m53-bub p{margin:0;font-size:20px;line-height:1.4;font-weight:700;text-align:right;}
+#m53 .m53-bub>i{position:absolute;left:var(--tx,50%);bottom:-15px;width:24px;height:16px;margin-left:-12px;background:var(--c,#c9a8ff);clip-path:polygon(0 0,100% 0,62% 100%);} #m53 .m53-bub.up>i{bottom:auto;top:-15px;clip-path:polygon(0 100%,100% 100%,62% 0);}
+#m53 .m53-bub.narr p{font-weight:500;text-align:center;} #m53 .m53-bub.narr>i{display:none;}
+#m53 .m53-bub.foe{background:#241046;color:#fff;} #m53 .m53-bub.foe.good{--c:#5fe0c4!important;border-color:#5fe0c4;} #m53 .m53-bub.foe.bad{border-color:#ff4d5e;background:#4a0f26;animation:m53shake .4s both;} #m53 .m53-bub.foe.bad>i{background:#ff4d5e;} #m53 .m53-bub.foe.good>i{background:#5fe0c4;}
+/* the answers */
+#m53 .m53-panel{position:absolute;left:0;right:0;bottom:0;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 12px);display:none;flex-direction:column;gap:11px;} #m53.ask .m53-panel{display:flex;}
+#m53 .m53-card{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:72px;padding:10px 14px;text-align:right;border:0;border-radius:20px;color:#fff;background:linear-gradient(270deg,rgba(68,34,124,.97),rgba(34,16,74,.97));box-shadow:0 6px 18px rgba(12,4,34,.4),inset 0 0 0 1.5px rgba(255,255,255,.13);animation:m53rise .32s cubic-bezier(.2,.9,.3,1.1) both;}
+#m53 .m53-card:active{transform:scale(.975);} #m53 .m53-card.l{--k:#5fe0c4;} #m53 .m53-card.j{--k:#ffd166;} #m53 .m53-card.b{--k:#ff8296;} #m53 .m53-card.q{--k:#d9c8ff;}
+#m53 .m53-card .ic{flex:none;width:48px;height:48px;display:grid;place-items:center;color:#24103c;background:var(--k);border-radius:46% 54% 58% 42%/52% 44% 56% 48%;font:900 19px 'Heebo',sans-serif;} #m53 .m53-card .ic svg{width:29px;height:29px;}
+#m53 .m53-card .tx{flex:1;min-width:0;display:block;} #m53 .m53-card .tx b{display:block;font-size:18.5px;line-height:1.28;font-weight:800;} #m53 .m53-card .tx small{display:block;margin-top:3px;font-size:14px;line-height:1.25;color:#d5c8ee;} #m53 .m53-card .tx i{font-style:normal;font-weight:800;color:var(--k);}
+#m53 .m53-card em{position:absolute;top:-13px;left:14px;padding:3px 10px;border-radius:10px;font:800 12.5px/1.3 'Heebo',sans-serif;color:#24103c;background:var(--k);}
+#m53 .m53-card.no{filter:saturate(.25);} #m53 .m53-card.no .ic,#m53 .m53-card.no b{opacity:.5;} #m53 .m53-card.no b{text-decoration:line-through;}
+#m53 .m53-card.peace{background:linear-gradient(270deg,#ffd166,#ff8fb8);color:#2a1036;} #m53 .m53-card.peace .ic{background:#fffaf0;} #m53 .m53-card.peace .tx small{color:#4a1f4e;}
+#m53 .m53-foot{display:flex;align-items:center;gap:12px;min-height:44px;} #m53 .m53-foot button{flex:none;height:44px;padding:0 18px;border:0;border-radius:14px;color:#fff;background:rgba(20,9,46,.82);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2);font-size:16px;font-weight:700;} #m53 .m53-foot p{margin:0;font-size:14px;line-height:1.35;color:#efe6ff;text-shadow:0 1px 4px #12072a;}
+#m53 .m53-who{display:flex;gap:8px;} #m53 .m53-who button{width:52px;height:52px;padding:0;border-radius:16px;border:2.5px solid rgba(255,255,255,.4);background:#4a2438 center/cover;color:#fff;font-size:22px;} #m53 .m53-who button.on{border-color:#ffd166;box-shadow:0 0 0 3px rgba(255,209,102,.35);}
+/* paint, marks, what changed */
+#m53 .m53-air{position:absolute;inset:0;pointer-events:none;} #m53 .m53-w{position:absolute;left:0;top:0;font:400 30px/1 'Suez One',system-ui,sans-serif;white-space:nowrap;text-shadow:0 0 3px #1a0d3a,0 2px 0 #1a0d3a,2px 0 0 #1a0d3a,-2px 0 0 #1a0d3a,0 -2px 0 #1a0d3a;will-change:transform;} #m53 .m53-w.ok{color:#d4cbe4!important;} #m53 .m53-w.bad{color:#ff5a6a!important;}
+#m53 .m53-sp{position:absolute;width:0;height:0;} #m53 .m53-sp i{position:absolute;margin:-6px;border-radius:46% 54% 60% 40%;animation:lm50drop .62s cubic-bezier(.1,.7,.3,1) both;} #m53 .m53-sp b{position:absolute;left:-74px;top:-66px;width:148px;height:132px;border-radius:47% 53% 38% 62%/55% 42% 58% 45%;animation:m53blot .55s ease-out both;}
+#m53 .m53-mark{position:absolute;transform:translate(-50%,-100%);display:flex;gap:6px;animation:m53mark 1.25s both;} #m53 .m53-mark.good svg{width:32px;height:32px;fill:#ff4fa3;stroke:#fff;stroke-width:1.6;} #m53 .m53-mark.good svg:nth-child(2){width:46px;height:46px;margin-top:-20px;} #m53 .m53-mark.ok svg{width:62px;fill:#fff;filter:drop-shadow(0 2px 2px #1a0d3a);} #m53 .m53-mark.bad svg{width:66px;color:#ff3b4e;filter:drop-shadow(0 0 2px #fff);}
+#m53 .m53-chips{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;} #m53 .m53-chips span{padding:9px 18px;border-radius:15px;font-size:17px;line-height:1.25;font-weight:800;color:#24103c;background:#fffaf0;box-shadow:0 6px 18px rgba(12,4,34,.4);animation:m53rise .34s cubic-bezier(.2,1.3,.4,1) both;text-align:center;}
+#m53 .m53-chips .und{background:#ff9fcb;} #m53 .m53-chips .calm{background:#8ff0d8;} #m53 .m53-chips .paint{background:#ffd98a;} #m53 .m53-chips .limit{background:#ffb1bd;} #m53 .m53-chips .weak{background:#d9c8ff;} #m53 .m53-chips .bad{background:#c22a3e;color:#fff;} #m53.ask .m53-chips{display:none;}
+/* the storyteller's strip when they leave */
+#m53 .m53-tale{position:absolute;left:18px;right:18px;top:63%;display:none;text-align:center;} #m53 .m53-tale.on{display:block;animation:m53fade .3s both;} #m53 .m53-tale p{margin:0;font-size:20px;line-height:1.5;font-weight:600;text-wrap:balance;text-shadow:0 0 8px #12072a,0 2px 5px #12072a,0 0 2px #12072a;} #m53.bye .m53-chips{bottom:calc(env(safe-area-inset-bottom,0px) + 22px);}
+#m53 .m53-tale button{margin-top:16px;height:54px;padding:0 34px;border:0;border-radius:18px;color:#2a1036;font-size:18px;font-weight:800;background:linear-gradient(270deg,#ffd166,#ff8fb8);} #m53 .m53-tale button[hidden]{display:none;}
+/* the rest of the fight waits */
+body.m53-on #combat-hud,body.m53-on #lm50-hint{opacity:0!important;visibility:hidden!important;pointer-events:none!important;} body.m53-on .lm-mini-reward,body.m53-on .lm-bond-flash,body.m53-on #toasts{display:none!important;}
+@keyframes m53pop{0%{transform:scale(.3)}55%{transform:scale(1.5)}100%{transform:scale(1)}} @keyframes m53rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}} @keyframes m53fade{from{opacity:0}to{opacity:1}}
+@keyframes m53shake{0%,100%{margin-left:0}20%{margin-left:-8px}40%{margin-left:7px}60%{margin-left:-5px}80%{margin-left:3px}} @keyframes m53blot{from{transform:scale(.15) rotate(-14deg);opacity:.95}55%{transform:scale(1.08) rotate(5deg);opacity:.9}to{transform:scale(1.2) rotate(8deg);opacity:0}} @keyframes m53mark{0%{opacity:0;margin-top:26px}18%{opacity:1;margin-top:0}75%{opacity:1;margin-top:-22px}100%{opacity:0;margin-top:-44px}}
+@media (max-height:700px){#m53 .m53-card{min-height:62px;padding:7px 12px;} #m53 .m53-card .tx b{font-size:17px;} #m53 .m53-card .ic{width:42px;height:42px;} #m53 .m53-panel{gap:7px;} #m53 .m53-bub p{font-size:18px;}}
+@media (prefers-reduced-motion:reduce){#m53 .m53-card,#m53 .m53-chips span,#m53 .m53-bub{animation:none!important;}}
+
+/* hearts already won, on the enemy's card */
+.m53-h{display:inline-flex;gap:1px;margin-inline-start:4px;} .m53-h svg{width:13px;height:13px;fill:#ff4fa3;stroke:#fff;stroke-width:2;}
+
+/* the dialogue box: a bigger face whose lips move, and a little wave of voice by the name */
+@layer lm33 {
+#app#app#app#app#app#app#app #dialog-box:not(:where(#combat-screen,#combat-screen *)){--who:#ffd166;position:relative!important;overflow:visible!important;max-height:none!important;min-height:0!important;}
+#app#app#app #dialog-box #dlg-choices{max-height:46dvh!important;overflow-y:auto!important;}
+#app#app#app #dialog-box #dlg-head{position:relative!important;max-width:calc(100% - 150px)!important;min-height:44px!important;}
+#app#app#app #dialog-box #dlg-portrait.m53-pt,#app#app#app #dialog-box #dlg-portrait.m53-em{position:relative!important;flex:none!important;width:112px!important;height:112px!important;min-width:112px!important;margin:-62px 0 0!important;border:4px solid var(--who)!important;border-radius:34px!important;overflow:hidden!important;background-size:cover!important;box-shadow:0 8px 20px rgba(12,4,34,.45)!important;}
+#app#app#app #dialog-box #dlg-portrait.m53-em{display:grid!important;place-items:center!important;font-size:62px!important;line-height:1!important;background:radial-gradient(circle at 50% 30%,#6a3fa8,#2c1458)!important;}
+#app#app#app #dialog-box #dlg-portrait>.m53-f{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;opacity:0;margin:0!important;border:0!important;max-width:none!important;} #app#app#app #dialog-box #dlg-portrait>.m53-f.on{opacity:1!important;}
+#app#app#app #dialog-box #dlg-name{position:absolute!important;top:-38px!important;right:122px!important;left:auto!important;width:max-content!important;max-width:calc(100vw - 190px)!important;padding:3px 16px 4px!important;border-radius:14px!important;background:var(--who)!important;color:#24103c!important;font:400 20px/1.35 'Suez One',system-ui,sans-serif!important;white-space:nowrap!important;overflow:visible!important;text-shadow:none!important;box-shadow:0 5px 14px rgba(12,4,34,.4)!important;}
+#app#app#app #dialog-box #m53-wave{display:inline-flex!important;}
+#app#app#app #dialog-box.m53-n #dlg-portrait,#app#app#app #dialog-box.m53-n #dlg-name,#app#app#app #dialog-box.m53-n #m53-wave{display:none!important;}
+#app#app#app #dialog-box.m53-n #dlg-text{font-weight:500!important;color:#f3e6ff!important;}
+#app#app#app #dialog-box.m53-long #dlg-name{font-size:15px!important;line-height:1.7!important;top:-36px!important;}
+#app#app#app #dialog-box.m53-loud #dlg-text{font-weight:800!important;}
+}
+#m53-wave{display:none!important;}
+}
+#m53-wave{display:inline-flex;align-items:center;height:20px;margin-inline-start:2px;flex:none;} #m53-wave i{width:4px;margin:0 1.5px;height:20px;border-radius:3px;background:var(--who,#ffd166);transform:scaleY(.16);}
+#dialog-box.m53-in{animation:m53in .2s ease-out;} #dialog-box.m53-loud{animation:m53loud .34s ease-out;}
+@keyframes m53in{from{transform:translateY(7px)}to{transform:none}} @keyframes m53loud{0%{transform:scale(.985)}35%{transform:scale(1.022)}100%{transform:none}}
+</style>
+<script id="lm-53-talk">/* 0.53 — talking in a fight. The button used to print a line in a log nobody sees, and pass the turn.
+   Now it is a scene: the camera leans in, the enemy says something, and you answer in one of three tones -
+   listen, joke, or set a limit. What they said tells you which one will reach them. The words leave the
+   speaker's mouth as paint and land on the enemy; it softens, shrugs or snaps, answers back, and what
+   changed is written on the screen.
+   - Anybody ordinary has three hearts. Two real answers and a goodbye, and they leave in peace: a win like any other.
+   - Bosses fill up with understanding instead. A full bar opens the peaceful ending, which is finally read out
+     on the screen instead of in the hidden log.
+   - A tone that did not work is crossed out, one that worked is remembered for the next fight. */
+(function(){
+  'use strict';
+  const L=window.LM53LINES, PI=Math.PI, $=id=>document.getElementById(id), E=(c,h,t)=>{ const e=document.createElement(t||'div'); if(c) e.className=c; if(h!=null) e.innerHTML=h; return e; }, h=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const c01=v=>v<0?0:v>1?1:v, eo=t=>1-Math.pow(1-c01(t),3), io=t=>{ t=c01(t); return t*t*(3-2*t); }, now=()=>performance.now(), still=()=>!!(G.settings&&G.settings.reduceMotion);
+  const TONE={ l:{n:'להקשיב',e:'מוריד חרדה',c:'#5fe0c4',i:'M8 13V9a6 6 0 0 1 12 0c0 4-4 4.500-4 8a3.500 3.500 0 0 1-6.500 1.800M11 10a3 3 0 0 1 6 0c0 1.600-1.800 2-2.200 3.400'},
+    j:{n:'להצחיק',e:'מוסיף צבע',c:'#ffd166',i:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M7.500 13.500a4.700 4.700 0 0 0 9 0zM8.200 9.500h1.600M14.200 9.500h1.600'},
+    b:{n:'להציב גבול',e:'מחליש את המכה הבאה',c:'#ff8296',i:'M7 12V6.500a1.400 1.400 0 0 1 2.800 0V11 4.800a1.400 1.400 0 0 1 2.800 0V11 5.600a1.400 1.400 0 0 1 2.800 0V12 8.200a1.400 1.400 0 0 1 2.800 0V15a6 6 0 0 1-6 6c-3 0-4.300-1.400-5.600-3.800L4 13.600c-.8-1.500 1.200-2.600 2.200-1.300L7 13.400'} };
+  const SPEC={andy:'l',dan:'l',yechiel:'l',pablo:'j',miko:'j',nora:'b',latifa:'b'}; // what each friend is good at
+  const COL={eilam:'#ff4fa3',dan:'#ff6b6b',pablo:'#ffd166',latifa:'#b28dff',nora:'#3ad2c6',miko:'#9be15d',yechiel:'#e0b050',andy:'#7fb3d5'};
+  const HEART='<svg viewBox="0 0 24 24"><path d="M12 21C4 15 2.500 11.500 2.500 8.300A4.900 4.900 0 0 1 12 6.500a4.900 4.900 0 0 1 9.500 1.800C21.500 11.500 20 15 12 21z"/></svg>';
+  let S=null, raf=0;
+  const svg=t=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+TONE[t].i+'"/></svg>';
+  const boss=f=>!!(CB.boss&&f===CB.boss), num=n=>Math.round(n), pick=a=>a[Math.floor(Math.random()*a.length)];
+
+  /* ---------- where the conversation is ---------- */
+  const tk=f=>f._tk||(f._tk={s:0,h:0,no:{}});
+  const known=(f,s)=>(G.talkKnown&&G.talkKnown[f.id]||{})[s];
+  function script(f){ return (boss(f)?L.B:L.M)[f.id]||L.M[f.id]||L.B[f.id]||null; }
+  function resolvable(f){ return boss(f)&&((CB.understanding||0)>=100||(!f.final&&typeof allPartsFixed==='function'&&allPartsFixed())); }
+  function step(f){ const t=tk(f), sc=script(f), list=sc?sc.s:L.DEEP;
+    if(boss(f)){ if(f.questions&&(t.q|0)<f.questions.length){ const q=f.questions[(CB.questionIdx||0)%f.questions.length]; return {kind:'q',q,f:strip(q.q),key:'q'+(CB.questionIdx||0)}; }
+      const i=t.s; return i<list.length?Object.assign({kind:'t',key:i},list[i]):Object.assign({kind:'t',key:'d'+(i-list.length)%3},L.DEEP[(i-list.length)%3]); }
+    if(t.h>=2) return {kind:'part',f:L.PART[(f._i|0)%L.PART.length],l:L.PARTL[0],j:L.PARTL[1],b:L.PARTL[2],key:'p'};
+    return Object.assign({kind:'t',key:t.s%list.length},list[t.s%list.length]); }
+  const strip=s=>String(s).replace(/^["״]|["״]$/g,'');
+
+  /* ---------- the picture ---------- */
+  function mount(){ const r=E('m53',null); r.id='m53'; r.dir='rtl'; r.innerHTML='<div class="m53-veil"></div><header class="m53-top"><b></b><span class="m53-met"></span></header><div class="m53-bub"><p></p><i></i></div><div class="m53-air"></div><div class="m53-chips"></div><div class="m53-tale"><p></p><button type="button">להמשיך</button></div><section class="m53-panel" role="dialog" aria-label="מה אומרים"></section>'; document.body.appendChild(r); r.addEventListener('click',e=>{ if(e.target.closest('button')) return; skip(); }); return r; }
+  const q=s=>S.el.querySelector(s);
+  function meter(pop){ const f=S.f, m=q('.m53-met'), t=tk(f); q('.m53-top b').textContent=f.name; if(boss(f)){ const u=num(CB.understanding||0); m.className='m53-met bar'; m.innerHTML='<i style="width:'+Math.max(3,u)+'%"></i><em>'+(u>=100?'הבנה מלאה':'הבנה '+u+'%')+'</em>'; } else { m.className='m53-met hearts'; m.innerHTML=[0,1,2].map(i=>'<span class="'+(i<t.h?'on':'')+(pop&&i===t.h-1?' pop':'')+'">'+HEART+'</span>').join(''); } if(pop&&boss(f)) m.classList.add('pop'); }
+  function panel(){
+    const f=S.f, st=S.st=step(f), t=tk(f), p=q('.m53-panel'); p.innerHTML=''; const foes=aliveFoes();
+    if(foes.length>1){ const w=E('m53-who'); foes.forEach(x=>{ const b=E(x===f?'on':'','','button'); b.type='button'; b.setAttribute('aria-label','לדבר עם '+x.name); const u=window.LM50B&&LM50B.portrait((x.boss?'boss:':'mob:')+x.id); if(u) b.style.backgroundImage='url('+u+')'; else b.textContent=x.icon; b.onclick=()=>{ if(S.phase!=='ask'||x===S.f) return; SFX.click(); swap(x); }; w.appendChild(b); }); p.appendChild(w); }
+    const cards=[]; const add=(cls,ic,txt,sub,fn,dis,tag)=>{ const b=E('m53-card '+cls+(dis?' no':''),'<span class="ic">'+ic+'</span><span class="tx"><b>'+h(txt)+'</b><small>'+sub+'</small></span>'+(tag?'<em>'+tag+'</em>':''),'button'); b.type='button'; b.disabled=!!dis; b.onclick=()=>{ if(S&&S.phase==='ask') fn(b); }; cards.push(b); return b; };
+    if(resolvable(f)) add('peace','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11c4 1 6 0 8-3 1-3 4-4 6-2l4 1-3 2c0 6-4 9-9 9-3 0-5-1-6-3 3 0 5-1 6-3-3 1-5 0-6-1"/></svg>','לסיים את זה בשלום','הגעתם להבנה. אפשר לגמור את הקרב בלי מכה',()=>peace());
+    if(st.kind==='q'){ st.q.a.map((a,i)=>({a,i})).sort((x,y)=>((hash(st.q.q)>>x.i)&1)-((hash(st.q.q)>>y.i)&1)).forEach(({a})=>{ const m=/^([^:]+):\s*(.*)$/.exec(a.t); add('q',a.t.startsWith('להודות')?'<b>כן</b>':'<b>לא</b>',strip(m?m[2]:a.t),h(m?m[1]:''),()=>answer(a)); }); }
+    else ['l','j','b'].map((k,i)=>[k,(hash(f.id+st.key)>>(i*5))&31]).sort((a,b)=>a[1]-b[1]).forEach(([k])=>{ const no=t.no[k], sp=SPEC[S.id]===k&&st.kind!=='part', ok=known(f,st.key)===k; add(k,svg(k),st[k],no?'כבר ניסיתם. זה לא עבד':'<i>'+TONE[k].n+'</i> · '+(st.kind==='part'?({l:'חרדה יורדת הרבה',j:'שלוש טיפות צבע',b:'שני גבישים'})[k]:TONE[k].e)+(sp?' ×2':''),()=>choose(k),no,ok&&!no?'עבד':sp&&!no?'החוזקה של '+h(CHARS[S.id].name):''); });
+    cards.forEach((b,i)=>{ b.style.animationDelay=(still()?0:.05+i*.06)+'s'; p.appendChild(b); });
+    const n=(G.flags&&G.flags.m53_seen)|0; const foot=E('m53-foot'); const back=E('','חזרה','button'); back.type='button'; back.onclick=()=>{ SFX.click(); leaveScene(); }; foot.appendChild(back); foot.appendChild(E('',n<4?(boss(f)?'מה שנאמר רומז איך לענות. הבנה מלאה מסיימת את הקרב בשלום.':'מה שנאמר רומז איך לענות. שלושה לבבות, ונפרדים בשלום.'):'','p')); p.appendChild(foot); }
+  const hash=s=>{ let x=5381; for(const c of String(s)) x=(Math.imul(x,33)^c.codePointAt(0))>>>0; return x; };
+
+  /* ---------- saying things ---------- */
+  function mesh(who){ return who==='foe'?S.f._mesh:CB3.allyMeshes[S.id]; }
+  function mouth(m,k){ const v=new THREE.Vector3(); if(!m) return null; m.getWorldPosition(v); const f=(CB3.foeMeshes||[]).includes(m); if(f&&S&&m===S.f._mesh){ const b=size(S); v.y+=b.y+b.h*(k||.8); } else v.y+=Math.min((m.userData.battleHeight||2.3),f?5:2.4)*(k||.8); return v; }
+  function spot(v){ if(!v||!W3.camera) return {x:innerWidth/2,y:innerHeight*.36}; const p=v.clone().project(W3.camera), r=W3.renderer.domElement.getBoundingClientRect(); return {x:Math.max(40,Math.min(innerWidth-40,r.left+(p.x+1)/2*r.width)),y:Math.max(90,Math.min(innerHeight*.62,r.top+(1-p.y)/2*r.height))}; }
+  function utter(who,text,o){ o=o||{}; const bub=q('.m53-bub'), p=q('.m53-bub p'), sc=script(S.f); bub.className='m53-bub on '+who+' '+(o.cls||''); bub.style.setProperty('--c',who==='ally'?COL[S.id]||'#ff4fa3':'#c9a8ff'); S.bub=who; const key=o.n?'n':who==='ally'?S.id:sc?sc.v:'imp', ms=[0,46,33,15][G.settings.textSpeed]??33; const u=LM53V.speak(key,text,Math.max(ms,1),o); S.u=u; S.say=o.n?null:who; S.type=LM53V.letters(p,u); if(ms===0||o.now) u.t0-=1e6; S.type(); return u; }
+  function gone(){ return !S||S.epoch!==CB.epoch||W3.mode!=='combat'; }
+  const wait=ms=>new Promise(r=>{ if(!S) return r(); const s=S, t0=now(); s.go=false; const f=()=>{ if(S!==s||s.go||now()-t0>=ms) return r(); setTimeout(f,30); }; setTimeout(f,30); });
+  const spoken=extra=>new Promise(r=>{ const s=S, u=s.u; s.go=false; const f=()=>{ if(S!==s) return r(); const t=now()-u.t0; if(s.go&&t<u.dur){ LM53V.stop(u,.06); u.t0-=1e6; s.go=false; } if(now()-u.t0>=u.dur) return wait(extra).then(r); setTimeout(f,30); }; f(); });
+  function skip(){ if(S) S.go=true; }
+
+  /* ---------- the camera ---------- */
+  const A=new THREE.Vector3(), B=new THREE.Vector3(), Dv=new THREE.Vector3(), R=new THREE.Vector3(), W=new THREE.Vector3(), X=new THREE.Vector3();
+  function shot(eye,tgt,dt){ const s=S||last; if(!s||!s.cam) return false; if(s.epoch!==CB.epoch){ LM_FF7.DIR.shot=null; last=null; return false; }
+    if(s.cam==='out'){ s.wt=Math.max(0,s.wt-dt*2.6); if(s.wt<=0){ show(s); LM_FF7.DIR.shot=null; if(s===last) last=null; return false; } eye.lerp(s.E,io(s.wt)); tgt.lerp(s.T,io(s.wt)); return true; }
+    const a=CB3.allyMeshes[s.id], f=s.f._mesh; if(!a||!f) return false; const T2=Math.tan(W3.camera.fov*PI/360); a.getWorldPosition(A); f.getWorldPosition(B); const bx=size(s), H=bx.h, ha=a.userData.battleHeight||2.35; Dv.set(B.x-A.x,0,B.z-A.z); const gap=Dv.length()||1; Dv.multiplyScalar(1/gap); R.set(-Dv.z,0,Dv.x); if(!s.side){ s.side=X.copy(eye).sub(A).dot(R)>=0?1:-1; } R.multiplyScalar(s.side);
+    let d, ny, foc; if(s.cam==='say'){ d=1.62*(ha/2.35)/(1.0*T2); W.copy(A).addScaledVector(Dv,d*.86).addScaledVector(R,d*.5); foc=A; foc.y+=ha*.8; W.y=foc.y+.1; ny=.16; }
+    else if(s.cam==='ask'){ d=Math.max(3.2,H/(.7*T2)); W.copy(B).addScaledVector(Dv,-d*.95).addScaledVector(R,d*.31); foc=B; foc.y+=bx.y+H*.5; W.y=foc.y+.42+H*.05; ny=.075; }
+    else { const z=s.cam==='bye'?1.25:.78; d=Math.max(2.6,H*z/(.84*T2)); W.copy(B).addScaledVector(Dv,-d*.9).addScaledVector(R,d*.44); foc=B; foc.y+=bx.y+H*(z>1?.5:.66); W.y=foc.y+.1; ny=z>1?.1:.14; }
+    X.copy(foc); X.y-=ny*d*T2; const br=still()?0:Math.sin(now()/1400)*.05; W.addScaledVector(R,br); W.y=Math.max(.5,W.y+br*.5);
+    if(s.cut||!s.E){ s.E=s.E||new THREE.Vector3(); s.T=s.T||new THREE.Vector3(); if(s.cut){ s.E.copy(W); s.T.copy(X); s.cut=false; } else { s.E.copy(eye); s.T.copy(tgt); } } const k=1-Math.exp(-dt*(s.rate||5)); s.E.lerp(W,k); s.T.lerp(X,k); s.wt=1; eye.copy(s.E); tgt.copy(s.T); // anybody standing between the lens and the face steps out of the picture
+    const sub=s.cam==='say'?a:f, other=s.cam==='say'?f:a; s.hid=s.hid||new Map(); actors().forEach(m=>{ if(m===sub) return; m.getWorldPosition(X); const wide=(m.userData.battleHeight||2.3)>3?1.7:.95; const ax=foc.x-W.x, az=foc.z-W.z, l=ax*ax+az*az||1, u=c01(((X.x-W.x)*ax+(X.z-W.z)*az)/l), dd=Math.hypot(W.x+ax*u-X.x,W.z+az*u-X.z); const hide=dd<wide&&u<.97; if(hide&&m.visible){ s.hid.set(m,true); m.visible=false; } else if(!hide&&s.hid.has(m)){ s.hid.delete(m); m.visible=true; } });
+    body(s,f,dt); return true; }
+  // how big they really are: some float, some are longer than tall
+  function size(s){ if(s.bx) return s.bx; const f=s.f._mesh, b=new THREE.Box3(), t=new THREE.Box3(), bh=Math.min(5,f.userData.battleHeight||2.3); f.updateMatrixWorld(true); f.traverse(o=>{ if(o.isSkinnedMesh&&o.visible) b.union(t.setFromObject(o)); }); const y0=f.getWorldPosition(X).y; let lo=0, hi=bh; if(!b.isEmpty()&&b.max.y-y0>bh*.4&&b.max.y-y0<bh*2.2){ lo=Math.max(0,b.min.y-y0); hi=Math.min(6.5,b.max.y-y0); } return s.bx={y:lo,h:Math.max(1.1,hi-lo),top:hi}; }
+  const actors=()=>Object.values(CB3.allyMeshes||{}).concat(CB3.foeMeshes||[]).filter(m=>m&&!m.userData.ff7Gone);
+  function show(s){ if(s&&s.hid){ s.hid.forEach((v,m)=>{ if(!m.userData.ff7Gone) m.visible=true; }); s.hid.clear(); } }
+  // how they take it: a soft hop, a shrug, a shudder - or a walk away
+  function body(s,f){ if(!s.sc0) s.sc0=f.scale.clone(); const r=s.re; let y=0, sq=0, rz=0; if(r){ const t=(now()-r.t)/1000; if(r.k==='good'){ if(t<1.1){ const u=(t%.55)/.55; y=Math.sin(PI*u)*.24*(1-t/1.3); sq=.07*Math.sin(u*PI*2); rz=.07*Math.sin(t*7)*(1-t/1.1); } } else if(r.k==='ok'){ if(t<.7){ rz=.06*Math.sin(t*9)*(1-t/.7); sq=-.03*Math.sin(PI*t/.7); } } else if(t<.9){ rz=.05*Math.sin(t*62)*(1-t/.9); sq=.12*Math.sin(PI*c01(t/.9)); y=.03; } }
+    const lv=s.say==='foe'?LM53V.level(s.u):0; sq+=lv*.022; let k=1; if(s.out){ const t=(now()-s.out)/1000; if(!s.p0){ s.p0=f.position.clone(); s.r0=f.rotation.y; s.dir=Dv.clone().multiplyScalar(.7).addScaledVector(R,-.75).normalize(); s.r1=Math.atan2(s.dir.x,s.dir.z); let d=s.r1-s.r0; while(d>PI) d-=2*PI; while(d<-PI) d+=2*PI; s.dr=d; } const w=Math.max(0,t-.45); f.rotation.y=s.r0+s.dr*io(t/.5); f.position.x=s.p0.x+s.dir.x*w*2.1; f.position.z=s.p0.z+s.dir.z*w*2.1; if(w>0) y+=Math.abs(Math.sin(w*8.5))*.16; k=1-io((t-1.55)/.5); if(t>1.6&&!s.puff){ s.puff=true; try{ burst3D(f.position.x,1.1,f.position.z,0xffb0e0,24); burst3D(f.position.x,1.5,f.position.z,0x8affea,16); }catch(e){} } if(k<=.02){ f.visible=false; f.userData.ff7Gone=true; k=.02; } }
+    f.position.y+=y; f.rotation.z+=rz; f.scale.set(s.sc0.x*(1-sq*.5)*k,s.sc0.y*(1+sq)*k,s.sc0.z*(1-sq*.5)*k); }
+
+  /* ---------- mouths, hands ---------- */
+  function rig(m){ const o={b:[],F:[]}; m&&m.traverse(x=>{ const u=x.userData; if(u.bones52&&!o.b.includes(u.bones52)) o.b.push(u.bones52); if(u.ffx&&u.ffx.mood&&!o.F.includes(u.ffx)) o.F.push(u.ffx); }); return o; }
+  function hook(s){ const f=s.f._mesh; if(!f) return; s.rig=rig(f); s.m=f; if(f.userData.f37&&!f.userData.raw53){ const raw=f.userData.raw53=f.userData.f37; f.userData.f37=(t,mv)=>{ const r=raw(t,mv||!!s.out); if(S===s||last===s){ const a=s.say==='foe'?LM53V.level(s.u):0; if(a>0) s.rig.b.forEach(b=>{ if(b.jaw) b.jaw.rotation.x+=.5*a; else if(b.lid&&b.tong1) b.lid.rotation.x-=.34*a; if(b.head) b.head.rotation.x-=.09*a; if(b.chest) b.chest.rotation.x-=.05*a; if(b.lid&&!b.tong1) b.lid.rotation.x-=.22*a; }); } return r; }; } }
+  function unhook(s){ const f=s.m; if(!f) return; if(f.userData.raw53){ f.userData.f37=f.userData.raw53; delete f.userData.raw53; } if(s.sc0&&!f.userData.ff7Gone) f.scale.copy(s.sc0); s.rig.F.forEach(F=>F.mood('open')); const a=CB3.allyMeshes[s.id], F=a&&a.userData.ffx; if(F&&F.mood) F.mood('open'); }
+  function lips(){ const s=S; if(!s) return; const sh=LM53V.shape(s.u), al=s.say==='ally', am=CB3.allyMeshes[s.id], F=am&&am.userData.ffx; const a=al&&sh!=='open'?sh:s.am||'open', f=!al&&sh!=='open'?sh:s.fm||'open'; if(F&&F.mood&&s.la!==a){ s.la=a; F.mood(a); } if(s.rig&&s.lf!==f){ s.lf=f; s.rig.F.forEach(x=>x.mood(f)); } }
+  /* called by the motion module while it poses the heroes: the speaker talks with their hands, one gesture per tone */
+  function pose(id,m,w,n){ const s=S; if(!s||id!==s.id||!window.LM50M) return; const F=LM50M.F, on=s.phase==='say'?1:0; s.pk=(s.pk||0)+(on-(s.pk||0))*.16; const k=s.pk; if(k<.02) return; const a=Math.sin(n*4.2), b=Math.sin(n*2.7+1), T=s.tone, cat=!!(m.userData.parts&&m.userData.parts.tail); const to=(i,v)=>{ w[i]+=(v-w[i])*k; };
+    if(T==='b'){ to(F.aR,-1.5+.05*a); to(F.aR+1,-.1); to(F.aR+2,.1); to(F.eR,.16+.06*b); w[6]+=.05*k; w[9]-=.04*k; } else if(T==='j'){ to(F.aR,-2.0+.22*a); to(F.aR+1,-.2); to(F.aR+2,.55+.2*b); to(F.eR,1.1+.35*a); to(F.aL,-.2); to(F.aL+2,-.75); to(F.eL,1.7); w[11]+=.14*b*k; } else { to(F.aR,-.72-.16*a); to(F.aR+1,-.5); to(F.aR+2,.12+.08*b); to(F.eR,1.55+.2*b); w[9]+=.07*k; w[11]+=.12*k; } if(cat) w[1]+=.01*a*k; w[10]+=.05*b*k; }
+
+  /* ---------- paint in the air ---------- */
+  let air=[];
+  function fly(text,tone,res){ const box=q('.m53-air'), from=S.bubAt||{x:innerWidth/2,y:innerHeight*.66}, col=COL[S.id]||'#ff4fa3', words=String(text).replace(/["״.,!?:]/g,'').split(/\s+/).filter(Boolean).slice(0,8); if(still()) return 260; const n=words.length; words.forEach((w,i)=>{ const e=E('m53-w',h(w),'span'); e.style.color=i%3===2?TONE[tone]?TONE[tone].c:col:col; box.appendChild(e); const row=Math.floor(i/3), inRow=Math.min(3,n-row*3); air.push({e,t:now()+i*55,d:470,x0:from.x+((inRow-1)/2-(i%3))*92,y0:from.y-10+row*34,side:i%2?1:-1,r:(Math.random()-.5)*50,res,k:0}); }); return 470+(n-1)*55; }
+  function splat(x,y,cols,big){ const box=q('.m53-air'), s=E('m53-sp'); s.style.left=x+'px'; s.style.top=y+'px'; let o=''; const n=big?18:7; for(let i=0;i<n;i++){ const a=i/n*6.283+Math.random()*.6, d=(big?86:38)*(.5+Math.random()*.7), r=(big?4:3)+Math.random()*(big?11:6); o+='<i style="--x:'+(Math.cos(a)*d).toFixed(0)+'px;--y:'+(Math.sin(a)*d).toFixed(0)+'px;width:'+(r*2).toFixed(0)+'px;height:'+(r*2).toFixed(0)+'px;background:'+cols[i%cols.length]+'"></i>'; } s.innerHTML=(big?'<b style="background:'+cols[0]+'"></b>':'')+o; box.appendChild(s); setTimeout(()=>s.remove(),700); }
+  function tick(){ raf=0; const s=S; if(!s) return; raf=requestAnimationFrame(tick); if(s.epoch!==CB.epoch||W3.mode!=='combat'){ drop(); return; } if(s.type) s.type(); lips();
+    const b=q('.m53-bub'); if(b.classList.contains('on')){ const ask=s.phase==='ask', p=spot(mouth(mesh(s.bub),ask?1:.86)), w=b.offsetWidth, hh=b.offsetHeight; let x=Math.max(14+w/2,Math.min(innerWidth-14-w/2,p.x)), y; if(ask){ const lim=q('.m53-top').getBoundingClientRect().bottom+10; y=Math.max(lim,p.y-hh-22); } else y=Math.max(p.y+60,Math.min(innerHeight*.6,innerHeight-hh-190)); b.style.transform='translate('+(x-w/2).toFixed(1)+'px,'+y.toFixed(1)+'px)'; b.classList.toggle('up',!ask); b.style.setProperty('--tx',Math.max(26,Math.min(w-26,p.x-(x-w/2))).toFixed(0)+'px'); s.bubAt={x,y:y+hh/2}; }
+    if(air.length){ const p=spot(mouth(s.f._mesh,.62)), t=now(); air=air.filter(a=>{ let u=(t-a.t)/a.d; if(u<0){ a.e.style.transform='translate('+a.x0+'px,'+a.y0+'px) translate(-50%,-50%) scale(1)'; return true; } if(u<1){ const v=u*u*(2.2-1.2*u), mx=(a.x0+p.x)/2+a.side*70, my=Math.min(a.y0,p.y)-40, i=1-v; const x=i*i*a.x0+2*i*v*mx+v*v*p.x, y=i*i*a.y0+2*i*v*my+v*v*p.y; a.e.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-50%) rotate('+(a.r*v).toFixed(0)+'deg) scale('+(1.05-.5*v+.25*Math.sin(PI*v)).toFixed(2)+')'; a.x=p.x; a.y=p.y; return true; }
+        if(!a.k){ a.k=t; a.vx=a.side*(60+Math.random()*90); if(a.res==='good'){ splat(p.x+(Math.random()-.5)*60,p.y+(Math.random()-.5)*60,[COL[s.id]||'#ff4fa3','#fff6e0'],false); a.e.remove(); return false; } a.e.classList.add(a.res); if(a.res==='bad') splat(p.x,p.y,['#ff3b4e','#5a1230'],false); } const g=(t-a.k)/1000; if(g>.6){ a.e.remove(); return false; } const vy=a.res==='bad'?-340:-90; a.e.style.transform='translate('+(a.x+a.vx*(a.res==='bad'?2.2:1)*g).toFixed(1)+'px,'+(a.y+vy*g+900*g*g).toFixed(1)+'px) translate(-50%,-50%) rotate('+(a.r+a.vx*g*2).toFixed(0)+'deg) scale(.8)'; a.e.style.opacity=(1-g/.6).toFixed(2); return true; }); } }
+  function mark(res){ const p=spot(mouth(S.f._mesh,.95)), box=q('.m53-air'); const e=E('m53-mark '+res,res==='good'?HEART+HEART+HEART:res==='ok'?'<svg viewBox="0 0 48 20"><circle cx="7" cy="10" r="5"/><circle cx="24" cy="10" r="5"/><circle cx="41" cy="10" r="5"/></svg>':'<svg viewBox="0 0 24 24"><path d="M9 2c1 4 0 6-7 7M22 9c-4 0-6-2-6-7M2 15c4 0 7 2 7 7M15 22c0-5 2-7 7-7" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/></svg>'); e.style.left=p.x+'px'; e.style.top=p.y+'px'; box.appendChild(e); setTimeout(()=>e.remove(),1300); }
+  function chips(list){ const c=q('.m53-chips'); c.innerHTML=''; list.forEach(([t,k],i)=>{ const e=E(k||'',h(t),'span'); e.style.animationDelay=(still()?0:i*.13)+'s'; c.appendChild(e); }); }
+  function tone(fs,o){ o=o||{}; try{ const c=LMAUDIO.ctx(); if(!c||c.state!=='running'||G.settings.sfx===false||!LMAUDIO.sfx) return; const t=c.currentTime+.01, g=c.createGain(); g.gain.value=o.v||.2; LMAUDIO.sfx(g); fs.forEach((f,i)=>{ const x=c.createOscillator(), e=c.createGain(), a=t+i*(o.s||.07); x.type=o.w||'triangle'; x.frequency.setValueAtTime(f,a); if(o.b) x.frequency.linearRampToValueAtTime(f*o.b,a+(o.d||.3)); e.gain.setValueAtTime(.0001,a); e.gain.linearRampToValueAtTime(1,a+.01); e.gain.exponentialRampToValueAtTime(.0001,a+(o.d||.3)); x.connect(e); e.connect(g); x.start(a); x.stop(a+(o.d||.3)+.02); }); }catch(e){} }
+  const SND={open:()=>tone([392,587],{v:.12,d:.22}),throw:()=>tone([300,420],{v:.1,d:.24,b:1.9,s:.09,w:'sine'}),good:()=>tone([523,659,784,1047],{v:.2,d:.5}),ok:()=>tone([392,370],{v:.13,d:.24,s:.12}),bad:()=>tone([196,147],{v:.2,d:.34,s:.09,w:'sawtooth',b:.8}),heart:()=>tone([880,1319],{v:.13,d:.35})};
+  const buzz=p=>{ try{ G.settings.haptics!==false&&navigator.vibrate&&navigator.vibrate(p); }catch(e){} };
+
+  /* ---------- the scene ---------- */
+  let last=null, lastFoe=null;
+  function open(id){
+    if(S||CB.ended||CB.activeAlly!==id) return; const foes=aliveFoes(); if(!foes.length){ showCommands(id); return; }
+    const f=CB.boss&&CB.boss.alive?CB.boss:foes.includes(lastFoe)?lastFoe:foes[0]; if(last){ show(last); last=null; } $('m53')&&$('m53').remove();
+    S={id,f,epoch:CB.epoch,phase:'ask',cam:'ask',rate:4.6,no:0}; S.el=mount(); document.body.classList.add('m53-on'); if(typeof hideActionPreview==='function') hideActionPreview(); $('sub-menu')&&$('sub-menu').classList.add('hidden'); if(typeof CombatFullscreen!=='undefined'&&CombatFullscreen.close) try{ CombatFullscreen.close(); }catch(e){}
+    if(window.LM_FF7&&LM_FF7.DIR&&!still()) LM_FF7.DIR.shot=shot; SND.open(); hook(S); greet(); requestAnimationFrame(()=>S&&S.el.classList.add('in')); if(!raf) raf=requestAnimationFrame(tick); }
+  function greet(){ const f=S.f; S.phase='ask'; S.el.className='m53 ask'+(S.el.classList.contains('in')?' in':''); meter(); panel(); utter('foe',S.st.f); }
+  function swap(f){ unhook(S); show(S); S.f=f; S.bx=null; S.sc0=null; S.re=null; S.la=S.lf=null; S.side=0; hook(S); greet(); }
+  function close(keep){ const s=S; if(!s) return; LM53V.stop(); S=null; air=[]; cancelAnimationFrame(raf); raf=0; unhook(s); document.body.classList.remove('m53-on'); s.el.classList.remove('in'); s.el.classList.add('off'); setTimeout(()=>s.el.remove(),220); if(window.LM_FF7&&LM_FF7.DIR.shot===shot&&s.E){ last=s; s.cam='out'; s.wt=1; s.rig={b:[],F:[]}; } else { show(s); if(window.LM_FF7) LM_FF7.DIR.shot=null; } }
+  function drop(){ const s=S; if(!s) return; close(); show(s); last=null; if(window.LM_FF7) LM_FF7.DIR.shot=null; }
+  function leaveScene(){ if(!S||S.phase!=='ask') return; const id=S.id; close(); if(CB.activeAlly===id&&!CB.ended) showCommands(id); }
+
+  const good=['...טוב. את זה שמעתי.','רגע. זה נכנס.'];
+  function effects(k,res,out){ // every tone does what it says, twice as much when it lands
+    const x=(res==='good'?2:1)*(SPEC[S.id]===k?2:1)*(typeof hasSkill==='function'&&hasSkill('r2')?1.5:1), f=S.f;
+    if(k==='l'){ const a=G.anxiety; addAnx(-4*x); const d=num(a-G.anxiety); if(d>0) out.push(['חרדה יורדת ב־'+d,'calm']); }
+    if(k==='j'){ const p=G.pigment, n=Math.max(1,num(x*.75)); G.pigment=Math.min(G.pigMax||12,(G.pigment||0)+n); const d=num(G.pigment-p); if(d>0) out.push([d===1?'עוד טיפת צבע':'עוד '+d+' טיפות צבע','paint']); }
+    if(k==='b'){ f.atkDown=Math.max(f.atkDown||0,Math.max(1,num(x*.6))); if(res==='good'&&f._charged){ f._charged=false; f._intent=null; out.push(['המכה הכבדה בוטלה','limit']); } else out.push(['המכה הבאה תהיה חלשה יותר','limit']); } }
+  function mechanics(res,out){ const m=CB.uniqueBossMech; if(!m||res==='bad') return; if(m.id==='malbin'){ if(!m.exposed) out.push(['הרולר נעצר. עכשיו כדאי לתקוף','limit']); m.exposed=1; m.eraseMeter=Math.max(0,(m.eraseMeter||0)-1); } else if(m.id==='uniform'&&m.locked){ m.locked=null; out.push(['הפקודה הנעולה נפתחה','limit']); } else if(m.id==='kibbutz_group'){ m.approval=Math.max(0,(m.approval||0)-(res==='good'?18:8)); out.push(['הצורך באישור ירד ל־'+m.approval,'calm']); } }
+  function understand(n){ const a=CB.understanding||0; if(S.f.final) CB.understanding=Math.min(100,a+n); else gainUnd(n); return num((CB.understanding||0)-a); }
+
+  async function choose(k){
+    const s=S, st=s.st, f=s.f, t=tk(f); s.phase='say'; s.tone=k; SFX.click(); buzz(12); G.flags.m53_seen=((G.flags.m53_seen|0)+1); BattlePresentation.action='דיבור עם '+f.name; lastFoe=f; s.el.className='m53 in say'; const line=st[k];
+    let res=st.kind==='part'?'good':k===st.g?'good':k===st.x&&G.difficulty!=='story'?'bad':'ok'; s.cam='say'; s.cut=true; s.am=k==='j'?'happy':k==='b'?'mad':'open'; clog('💬 <b>'+h(CHARS[s.id].name)+'</b>: "'+h(line)+'"'); utter('ally',line,{p:k==='j'?1.06:k==='b'?.95:1,v:k==='l'?.9:1.05}); await spoken(260); if(gone()) return drop();
+    await land(line,k,res); if(gone()) return drop();
+    /* what it did */
+    const out=[]; let reply;
+    if(res==='good'){ (G.talkKnown=G.talkKnown||{})[f.id]=G.talkKnown[f.id]||{}; if(st.kind==='t') G.talkKnown[f.id][st.key]=k; t.no={}; t.s++;
+      if(boss(f)){ const n=understand((f.hp<200?25:f.final?14:15)*(SPEC[s.id]===k?1.25:1)*(typeof hasSkill==='function'&&hasSkill('r2')&&!f.final?1.5:1)); out.push(['הבנה עלתה ב־'+n+'%','und']); }
+      else if(st.kind==='part'){ t.h=3; } else { const tired=f.hpNow<f.hp*.35||(f.weakTo||[]).includes('talk'); t.h=Math.min(2,t.h+(tired?2:1)); out.push([t.h===2?'עוד מילה אחת, וזה נגמר בשלום':'המילה הגיעה','und']); }
+      if(!boss(f)&&st.kind==='t'&&!f.revealed){ f.revealed=true; f._weakShown=true; const w=(f.weakTo||[]).filter(x=>x!=='talk'&&x!=='boundary'); out.push([w.length?'חולשה נחשפה: '+w.map(weakLabel).join(', '):'עכשיו קל יותר לפגוע','weak']); } if(f.mask>0&&!f.maskBroken&&typeof hitMask==='function'&&st.kind==='t') hitMask(f,1,'מילה במקום'); reply=st.r; }
+    else { t.no[k]=true; if(res==='ok'){ if(boss(f)){ const n=understand(5); if(n>0) out.push(['הבנה עלתה ב־'+n+'%','und']); } reply=pick(L.OK); } else { addAnx(5); f.atkDown=0; out.push(['זה רק הרגיז. חרדה עולה','bad']); reply=pick(L.BAD); } }
+    if(st.kind==='part'){ if(k==='l'){ addAnx(-14); out.push(['כולם נושמים','calm']); } else if(k==='j'){ G.pigment=Math.min(G.pigMax||12,(G.pigment||0)+3); out.push(['עוד 3 טיפות צבע','paint']); } else { crystals(2); out.push(['שני גבישי זיכרון','weak']); } } else if(res!=='bad') effects(k,res,out); if(boss(f)) mechanics(res,out);
+    f.lmResistance=Math.max(0,(f.lmResistance==null?12:f.lmResistance)-(res==='bad'?0:6)); renderCombat(); meter(res==='good'); if(res==='good') setTimeout(()=>SND.heart(),180);
+    if(st.kind==='part') return goodbye(out);
+    s.fm=res==='good'?'happy':res==='bad'?'mad':'open'; clog('<span class="emo">'+h(f.name)+': "'+h(reply)+'"</span>'); utter('foe',reply,{cls:res,p:res==='good'?1.05:res==='bad'?.86:1,v:res==='bad'?1.25:1}); chips(out); await spoken(1150); if(gone()) return drop(); if(resolvable(f)&&!s.told){ s.told=true; chips([['הגעתם להבנה. בתור הבא אפשר לסיים בשלום','und']]); tone([523,784,1047,1319],{v:.18,d:.6}); await wait(1500); if(gone()) return drop(); } finish(); }
+  async function land(line,k,res){ const s=S; s.phase='react'; s.el.className='m53 in react'; q('.m53-bub').classList.remove('on'); SND.throw(); const ms=fly(line,k,res); s.cam='react'; s.rate=9; s.cut=false; s.say=null; await wait(ms+30); if(gone()) return; s.re={k:res,t:now()}; s.el.classList.add(res); SND[res](); buzz(res==='good'?[14,30,14]:res==='bad'?[50]:8); mark(res); const p=spot(mouth(s.f._mesh,.62)); if(res==='good'){ splat(p.x,p.y,[COL[s.id]||'#ff4fa3',TONE[k]?TONE[k].c:'#ffd166','#fff6e0'],true); const m=s.f._mesh; if(m) try{ burst3D(m.position.x,mouth(m,.6).y,m.position.z,parseInt((COL[s.id]||'#ff4fa3').slice(1),16),22); LivingFX.ring(m.position.x,mouth(m,.55).y,m.position.z,0x8ffff0,true); }catch(e){} } else if(res==='bad'&&window.LM_FF7&&!document.body.classList.contains('no-shake')) LM_FF7.DIR.shake=Math.max(LM_FF7.DIR.shake||0,.5); await wait(res==='good'?420:300); }
+
+  async function answer(a){ // the judge's charges: is it true, and can you say so
+    const s=S, f=s.f, qn=s.st.q, line=strip((/^[^:]+:\s*(.*)$/.exec(a.t)||[0,a.t])[1]), res=a.good?'good':'bad'; s.phase='say'; s.tone=a.good?'b':'l'; SFX.click(); G.flags.m53_seen=((G.flags.m53_seen|0)+1); BattlePresentation.action='תשובה לשופט'; s.el.className='m53 in say'; s.cam='say'; s.cut=true; utter('ally',line); await spoken(260); if(gone()) return drop(); await land(line,'b',res); if(gone()) return drop(); const out=[], t=tk(f); t.q=(t.q|0)+1; CB.questionIdx=(CB.questionIdx||0)+1;
+    if(a.good){ const n=understand(28); out.push(['הבנה עלתה ב־'+n+'%','und']); const b4=f.hpNow; dealToFoe(f,Math.round(f.hp*.12),'אמת שנאמרה פוגעת בשופט:'); out.push(['האמת פגעה בו: '+num(b4-f.hpNow),'weak']); } else { addAnx(10); f.hpNow=Math.min(f.hp,f.hpNow+15); out.push(['השופט מתחזק. חרדה עולה','bad']); }
+    renderCombat(); meter(a.good); utter('foe',a.good?qn.goodText:qn.badText,{cls:res+' narr',n:true,v:2}); chips(out); await spoken(1400); if(gone()) return drop(); finish(); }
+
+  async function goodbye(out){ // an ordinary foe has had enough of fighting
+    const s=S, f=s.f, sc=script(f); s.phase='bye'; s.el.className='m53 in bye'; q('.m53-bub').classList.remove('on'); s.cam='bye'; s.rate=3.2; chips(out); const p=q('.m53-tale p'); q('.m53-tale button').hidden=true; q('.m53-tale').classList.add('on'); s.fm='happy'; s.out=now(); s.say=null; SND.good(); clog('<span class="emo">🕊️ '+h(sc?sc.bye:f.name+' הולך בשלום.')+'</span>'); s.u=LM53V.speak('n',sc?sc.bye:f.name+' הולך משם בשלום.',26); s.type=LM53V.letters(p,s.u); await spoken(1500); const left=2150-(now()-s.out); if(left>0&&!s.go) await wait(left); if(gone()) return drop();
+    const m=f._mesh; if(m){ m.visible=false; m.userData.ff7Gone=true; m.userData.ff7Dying=true; } f.alive=false; f.peace=true; f.hpNow=0; f._intent=null; try{ const i=CB.foes.indexOf(f); if(BattlePresentation.snapshot) BattlePresentation.snapshot.foes[i]=0; }catch(e){} BattlePresentation.action=f.name+' הולך בשלום'; G.stats53=(G.stats53|0)+1; renderCombat(); finish(); }
+  async function peace(){ const s=S, f=s.f; s.phase='say'; s.tone='l'; SFX.click(); s.el.className='m53 in say'; s.cam='say'; s.cut=true; s.am='happy'; const line='די. לא צריך עוד מכה. בואו נגמור את זה ביחד.'; utter('ally',line); await spoken(300); if(gone()) return drop(); await land(line,'l','good'); if(gone()) return drop(); s.phase='bye'; s.el.className='m53 in bye good'; s.cam='bye'; s.rate=2.4; s.fm='happy'; q('.m53-bub').classList.remove('on'); const p=q('.m53-tale p'), b=q('.m53-tale button'); b.hidden=true; q('.m53-tale').classList.add('on'); s.u=LM53V.speak('n',f.peaceText||'',19); s.say=null; s.type=LM53V.letters(p,s.u); tone([392,523,659,784,1047],{v:.18,d:.9,s:.13}); await spoken(150); if(gone()) return drop(); b.hidden=false; await new Promise(r=>{ b.onclick=()=>{ SFX.click(); r(); }; }); if(gone()) return drop(); BattlePresentation.action='הבנה'; social(f); close(); resolveBossPeace(); }
+  function social(f){ const K=window.LM091; if(!K) return; try{ K.markBasic('talk'); K.tryBond('talk',{foe:f}); K.loopSuccess('basic','talk'+(G.scene||'')); }catch(e){ console.warn('[LM53]',e); } }
+  function finish(){ const s=S; if(!s) return; const f=s.f; close(); social(f); if(CB.ended) return; endAllyAction(); }
+
+  function install(){
+    if(window.LM53T) return; if(!window.LM53V||!window.LM50M||!window.LM52F||!window.LM_FF7||typeof window.doTalk!=='function'){ setTimeout(install,100); return; }
+    window.LM53T={open,close:drop,pose,step,state:()=>S,skip,choose,script};
+    const raw=window.doTalk; window.doTalk=function(id){ try{ return open(id); }catch(e){ console.warn('[LM53 talk]',e); drop(); return raw.apply(this,arguments); } };
+    window.showTalk=id=>window.doTalk(id); addEventListener('unhandledrejection',e=>{ if(S&&e.reason){ console.warn('[LM53 talk]',e.reason); const id=S.id; drop(); if(CB.activeAlly===id&&!CB.ended) endAllyAction(); } });
+    if(typeof LM091==='undefined') window.LM091=null; }
+  const later=()=>setTimeout(install,500); if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',later,{once:true}); else later();
 })();
 </script>
 </body>

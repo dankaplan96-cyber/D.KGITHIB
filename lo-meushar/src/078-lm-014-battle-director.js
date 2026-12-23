@@ -180,6 +180,6 @@ function resizeBattleViewport(){
  // Result screen is the only place awarding XP/continuation is acknowledged.
  showVictoryScreen=function(peace,xp,summary,done){
    const who=(CB.allies||[]).filter(a=>a.alive).slice(0,3).map(a=>{let u='';try{u=window.LM50B&&LM50B.portrait(a.id)||''}catch(e){}return '<i class="m51-face" style="background-image:url('+u+')"></i>'}).join('');
-   modal(peace?'הגעתם להבנה':'ניצחתם','<div class="m51-win"><div class="faces">'+who+'</div><div class="xp">+'+xp+'<small>ניסיון</small></div>'+(summary.length?'<ul>'+summary.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+'</div>',[{t:'להמשיך',primary:true,fn:done}]);
+   modal(peace?'הגעתם להבנה':CB.foes&&CB.foes.length&&CB.foes.every(f=>f.peace)?'נגמר בשלום':'ניצחתם','<div class="m51-win"><div class="faces">'+who+'</div><div class="xp">+'+xp+'<small>ניסיון</small></div>'+(summary.length?'<ul>'+summary.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+'</div>',[{t:'להמשיך',primary:true,fn:done}]);
  };
 })();

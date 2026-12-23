@@ -90,11 +90,11 @@
   function directCamera(dt){
     if(!inCombat()||reduced()||typeof BattlePresentation==='undefined') return;
     const fit=BattlePresentation.cameraFit20; if(!fit||!W3.camera) return;
-    if(DIR.epoch!==CB.epoch){ DIR.epoch=CB.epoch; DIR.t0=now(); DIR.focus=null; DIR.mode=null; DIR.shake=0; }
+    if(DIR.epoch!==CB.epoch){ DIR.epoch=CB.epoch; DIR.t0=now(); DIR.focus=null; DIR.shot=null; DIR.mode=null; DIR.shake=0; }
     const t=now()-DIR.t0; const eye=fit.eye.clone(), target=fit.target.clone(); let changed=false;
     // closer, lower framing on a portrait phone, as tight as the formation allows
     // measured once the actors have taken their places, then eased in (never a cut)
-    if(DIR.tightFor!==fit||(!DIR.focus&&(t<DIR.tightT||t-DIR.tightT>2))){ DIR.tightFor=fit; DIR.tightT=t; DIR.tight=battleTightness(fit); if(!DIR.cur||t<.05) DIR.cur={k:1,ang:0}; }
+    if(!DIR.shot&&(DIR.tightFor!==fit||(!DIR.focus&&(t<DIR.tightT||t-DIR.tightT>2)))){ DIR.tightFor=fit; DIR.tightT=t; DIR.tight=battleTightness(fit); if(!DIR.cur||t<.05) DIR.cur={k:1,ang:0}; }
     { const e=1-Math.exp(-3*(dt||.016)); DIR.cur.k+=(DIR.tight.k-DIR.cur.k)*e; DIR.cur.ang+=(DIR.tight.ang-DIR.cur.ang)*e; }
     { const c=DIR.cur; if(c.k<.999||Math.abs(c.ang)>.001){ rotateAroundY(eye,target,c.ang); eye.sub(target).multiplyScalar(c.k).add(target); eye.y-=(1-c.k)*2.3; target.y+=.6*(1-c.k)/.4; changed=true; } }
     // the battle camera never sits perfectly still
@@ -111,6 +111,7 @@
       if(ft>=1) DIR.focus=null;
       else { const k=Math.sin(Math.PI*ft)*DIR.focus.amt; target.lerp(DIR.focus.point,k*.7); eye.lerp(DIR.focus.point,k*(DIR.focus.eye||.32)*(DIR.cur?DIR.cur.k:1)); changed=true; }
     }
+    if(DIR.shot){ try{ if(DIR.shot(eye,target,dt||.016)) changed=true; }catch(e){ DIR.shot=null; console.warn('[LM shot]',e); } } // a scene (0.53: talking) may take the camera
     if(DIR.shake>0){
       const s=DIR.shake*.35; eye.x+=(Math.random()-.5)*s; eye.y+=(Math.random()-.5)*s; target.x+=(Math.random()-.5)*s*.5;
       DIR.shake=Math.max(0,DIR.shake-(dt||.016)*3); changed=true;

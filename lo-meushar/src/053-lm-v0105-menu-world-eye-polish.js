@@ -235,7 +235,7 @@
       g=section('🎮 משחק');
       segment(g,'רמזים','hints',[['off','כבוי'],['gentle','רגיל'],['full','מלא']],S.hints||'gentle');
       toggle(g,'skipMinigames','דילוג על מיני־משחקים'); toggle(g,'combatTutorials','הדרכת קרב'); toggle(g,'timing','תזמון בקרב',true);
-      body.appendChild(div('lm39-about','<b>לא מאושר</b> · MEA Studio · גרסה 0.52'));
+      body.appendChild(div('lm39-about','<b>לא מאושר</b> · MEA Studio · גרסה 0.53'));
     };
 
     MENU_RENDER.quests=function(body){

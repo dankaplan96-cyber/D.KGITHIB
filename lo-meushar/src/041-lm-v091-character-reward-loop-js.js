@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const LM_VERSION='0.17.0';
-  const LM_VERSION_LABEL='גרסה 0.52';
+  const LM_VERSION_LABEL='גרסה 0.53';
   const GAME_HE='לא מאושר';
   window.LM_GAME_VERSION=LM_VERSION;
   window.LM_GAME_TITLE_HE=GAME_HE;
@@ -135,6 +135,7 @@
     return false;
   }
 
+  window.LM091={markBasic,tryBond,loopSuccess};
   // תיקון פעולות ליבה — בלי להוסיף עומס למסך.
   safe(()=>{
     if(typeof doTalk==='function' && !window.__LM091_TALK__){

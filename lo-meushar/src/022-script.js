@@ -698,7 +698,7 @@ function showCommands(id){
   }
   // הסברים קצרים לכל כפתור (tooltip) — חלק 4: מה כל פעולה עושה
   const tips={
-    "💬 דיבור":"נסה להבין, להרגיע או לחשוף חולשה — לא רק להרביץ",
+    "💬 דיבור":"האויב אומר משהו, ואתם בוחרים איך לענות. תשובה נכונה מקרבת לסיום בשלום",
     "⚔️ התקפה":"פגיעה פשוטה וברורה. מחזירה קצת צבע לידיים.",
     "🛡️ הגנה":"עוצר רגע, נושם, ומקטין את הפגיעה הבאה.",
     "🎨 יצירה":"היכולות והסמלים של הדמות (עולים משאב)",
@@ -733,7 +733,7 @@ function showCorePreview(actorId, kind){
   let title="", lines=[];
   if(kind==="talk"){
     title="💬 דיבור" + (foe?" → "+foeName:"");
-    lines=["מנסה לחשוף חולשה או להוריד חרדה","סיכון: לא תמיד עובד — אבל אף פעם לא מזיק"];
+    lines=["האויב אומר משהו, ואתם בוחרים איך לענות","תשובה נכונה חושפת חולשה ומקרבת לסיום בשלום"];
   } else if(kind==="attack"){
     title="⚔️ התקפה" + (foe?" → "+foeName:"");
     const est=foe?Math.round((typeof charAtk==="function"?charAtk(actorId):10)*(foe.revealed||foe.maskBroken?1.4:1)):null;
@@ -974,7 +974,7 @@ function surfaceBonus(abilId, foe){
   }
   return 1;
 }
-function weakLabel(tag){ return {eye:"עין",spray:"ספריי",stencil:"סטנסיל",mirror:"מראה",stamp:"חותמת",understanding:"הבנה"}[tag]||tag; }
+function weakLabel(tag){ return {eye:"עין",spray:"ספריי",stencil:"סטנסיל",mirror:"מראה",stamp:"חותמת",understanding:"הבנה",talk:"דיבור",boundary:"גבולות"}[tag]||tag; }
 
 function abilDmg(id,pow,foe){
   let base=charAtk(id)*pow;
@@ -1651,7 +1651,9 @@ function victory(peace){
     if(b.id==="luna") award("disco");
     worldColor(peace?12:5);
   } else {
-    summary.push("ניצחתם את "+[...new Set(foeNames)].join(", "));
+    const inPeace=CB.foes.filter(f=>f.peace).map(f=>f.name), beaten=CB.foes.filter(f=>!f.peace).map(f=>f.name);
+    if(inPeace.length) summary.push("נפרדתם בשלום: "+[...new Set(inPeace)].join(", "));
+    if(beaten.length) summary.push("ניצחתם את "+[...new Set(beaten)].join(", "));
     // איך ניצחת — חשיפה מלאה
     if(CB.foes.some(f=>f.maskBroken || f.revealed)) summary.push("חשפתם את נקודת התורפה בזמן");
   }
