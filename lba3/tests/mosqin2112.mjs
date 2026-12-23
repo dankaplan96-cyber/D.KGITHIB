@@ -50,7 +50,10 @@ const helpers = () => ev(async () => {
   window.walkIn = (rid) => { const G = game, d = G.story.doors().find((q) => q.room === rid); if (!d) return { r: 'no door' };
     const sd = G.room?.shutDoors?.find((q) => q.id === d.house); if (sd) { const a = sd.ry ?? 0, h = G.hero, l = 2.2, sx = d.x + Math.sin(a) * l, sz = d.z + Math.cos(a) * l; h.pos.set(sx, G.physics.groundAt(sx, sz, h.pos.y + 8), sz); h.angle = Math.atan2(d.x - sx, d.z - sz); G.camRig.snap(); G.step(0.3); P.settle(); }
     const t = P.through(d.x, d.z); P.settle(); G.step(0.5); return { r: t.r, room: G.room?.id }; };
-  window.exitTo = (room) => { const G = game, e = G.room?.exits?.find((x) => x.room === room || x.to === room); if (!e) return { r: 'no exit' }; const t = P.through(e.x, e.z); P.settle(); G.step(0.3); return { r: t.r, to: G.room?.id }; };
+  window.exitTo = (room) => { const G = game, e = G.room?.exits?.find((x) => x.room === room || x.to === room); if (!e) return { r: 'no exit' }; 
+    // (beside it: turned to it and forward, as a player; P.through's planner takes the point past a pad's edge for one on the well's floor)
+    let t = null; if (Math.hypot(e.x - G.hero.pos.x, e.z - G.hero.pos.z) < 3) { const r0 = G.room.id; P.face(e.x, e.z); for (let k = 0; k < 25 && !G.trans && G.room?.id === r0; k++) P.holdFor(['ArrowUp'], 0.1); if (G.trans || G.room?.id !== r0) t = { r: 'transition' }; }
+    t ??= P.through(e.x, e.z); P.settle(); G.step(0.3); return { r: t.r, to: G.room?.id }; };
   window.cellOf = (room, x, z) => { const Q = MQ[room], G = Q.G; return [Math.floor((x - Q.at.x) / 0.87 + G.NI / 2), Math.floor((z - Q.at.z) / 0.87 + G.NJ / 2)]; };
   window.mqRoute = (room, from, to, floor0 = false) => {   // (floor0: the well's floor, at 0 under every open cell, walked too)
     const Q = MQ[room], G = Q.G, Pl = G.P, key = (i, j) => i + ',' + j, Hh = (i, j) => G.h(i, j) ?? (floor0 && i >= 0 && j >= 0 && i < G.NI && j < G.NJ ? 0 : null);
@@ -71,8 +74,8 @@ const helpers = () => ev(async () => {
         for (let k = kk + 1; k < kk + 6; k++) { const bi = ti + di * k, bj = tj + dj * k; if (Hh(bi, bj) === lo) { F.push([key(ti, tj), key(bi, bj)]); break; } }
       }
     }
-    // (a cell with something standing in its middle, a pod, a lamp, is walked round)
-    const ends = [key(...from), key(...to)], taken = (i, j) => { if (ends.includes(key(i, j))) return false; const c = Q.cell(i, j); return game.physics.blockedAt(c.x, c.z, (Hh(i, j) ?? 0) * 0.434, 0.3); };
+    // (a cell with something standing in its middle, a pod, a lamp, someone, is walked round)
+    const ends = [key(...from), key(...to)], taken = (i, j) => { if (ends.includes(key(i, j))) return false; const c = Q.cell(i, j); const y = (Hh(i, j) ?? 0) * 0.434; return game.physics.blockedAt(c.x, c.z, y, 0.3) || game.npcs.some((n) => n.present && Math.abs(n.pos.y - y) < 1 && Math.hypot(n.pos.x - c.x, n.pos.z - c.z) < 0.95); };
     for (let j = 0; j < G.NJ; j++) for (let i = 0; i < G.NI; i++) if (Hh(i, j) != null && !under.has(key(i, j)) && !F.some((f) => f.includes(key(i, j))) && taken(i, j)) under.add(key(i, j));
     for (let j = 0; j < G.NJ; j++) for (let i = 0; i < G.NI; i++) {
       const h = Hh(i, j); if (h == null || under.has(key(i, j))) continue;
