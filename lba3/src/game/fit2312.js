@@ -4,11 +4,12 @@
 // no file in assets/poly changed.
 //   ?charround2312=old-belts    the belts as loaded         (old: every step of the round off)
 //   ?charround2312=old-aprons   the aprons as loaded
+//   ?charround2312=old-glasses  the glasses as loaded
 //   ?charround2312=old-pockets  the skirts' pockets as loaded
 import { S2312, sub, cross, norm, at, key, aoKey } from './sleeve2312.js';
 
 const off = (part) => new RegExp(`(^|,)old(-${part})?(,|$)`).test(S2312.q);
-export const FIT2312 = { belts: !off('belts'), aprons: !off('aprons'), pockets: !off('pockets'), stats: {}, ms: 0 };
+export const FIT2312 = { belts: !off('belts'), aprons: !off('aprons'), glasses: !off('glasses'), pockets: !off('pockets'), stats: {}, ms: 0 };
 if (typeof window !== 'undefined') window.__fit2312 = FIT2312;
 
 const PAIR = new Set(['twinsen', 'twinsen_fig', 'zoe']);                         // (the approved pair: as they are)
@@ -25,6 +26,7 @@ export function fit2312(P0, name, L, on = FIT2312) {
   if (on.belts && !OVER.has(name)) belt(M, name, L);
   if (on.aprons && L.apron) apron(M, name, L);
   if (on.pockets) pockets(M, name, L);
+  if (on.glasses && L.glasses && L.race === 'bunny') glasses(M, name);
   FIT2312.ms += performance.now() - t0;
   return M.P || P0;
 }
@@ -343,4 +345,37 @@ function pockets(M, name, L0) {
     relight(M.P, s.t);
   }
   if (L.length) FIT2312.stats[name] = { ...FIT2312.stats[name], pockets: L.length, pocketOut: +most.toFixed(4) };
+}
+
+// ---- a Rabbibunny's glasses: the rims' inner thirds and the bridge ran inside the snout, so two open hooks stood by the eyes.
+// Each place of them out on the snout where that covers it; a thin cord goes round its middle as one
+const RIM = 0x2a2a30, WIRE = 0.003, REACH = 0.045;   // (m: a wire off the fur; how far forward a rim may go)
+function glasses(M, name) {
+  const P = M.P0, hb = P.bones.indexOf('head'), rim = [], head = [];
+  for (let v = 0, n = P.pos.length / 3; v < n; v += 3) { if (P.si[v * 4] !== hb || P.sw[v * 4] < 0.5) continue; if (ink(P, v) === RIM) rim.push(v); else head.push(v); }
+  const G = new Map(); for (const t of rim) for (let v = t; v < t + 3; v++) { const p = at(P, v), k = key(p); if (!G.has(k)) G.set(k, { p, v: [] }); G.get(k).v.push(v); }
+  const L = [...G.values()]; if (!L.length) return;
+  const eyeZ = P.eyes[0].pivot[2], box = [0, 1].map((i) => [Math.min(...L.map((g) => g.p[i])) - 0.01, Math.max(...L.map((g) => g.p[i])) + 0.01]);
+  const front = frontAt(P, head.filter((v) => hi(P, v, 2) > eyeZ - 0.06 && hi(P, v, 0) > box[0][0] && lo(P, v, 0) < box[0][1] && hi(P, v, 1) > box[1][0] && lo(P, v, 1) < box[1][1]));
+  // (down the snout a rim would run nearly to the nose: past REACH it closes in toward its eye instead)
+  const wire = L.filter((g) => g.p[2] > eyeZ - 0.05), eye = [-1, 1].map((s) => { const l = wire.filter((g) => g.p[0] * s > 0), m = (i) => (Math.min(...l.map((g) => g.p[i])) + Math.max(...l.map((g) => g.p[i]))) / 2; return l.length ? [m(0), m(1)] : null; });
+  for (const g of wire) {
+    const c = eye[g.p[0] > 0 ? 1 : 0], x = g.p[0], y = g.p[1], z = (k) => front(c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k)?.z ?? -1;
+    if (!c || Math.abs(x) < 0.012 || z(1) + WIRE - g.p[2] <= REACH) continue;
+    let k = 1; while (k > 0.6 && z(k) + WIRE - g.p[2] > REACH) k -= 0.02;
+    g.p = [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k, g.p[2]];
+  }
+  for (const g of L) { const f = g.p[2] > eyeZ - 0.05 && front(g.p[0], g.p[1]); g.d = f ? Math.max(0, f.z + WIRE - g.p[2]) : 0; }
+  let most = 0;
+  for (const g of L) { let d = g.d; for (const h of L) if (h.d > d && Math.hypot(h.p[0] - g.p[0], h.p[1] - g.p[1]) < 0.0062 && Math.abs(h.p[2] - g.p[2]) < 0.0062) d = h.d; most = Math.max(most, d); g.to = d; }
+  // (Felix's and Tilde's are a flat ribbon with no more than 50 triangles: each of them out till the snout is behind all of it)
+  if (rim.length <= 60) {
+    const N = 6, S = [], of = (v) => G.get(key(at(P, v))); for (let i = 0; i <= N; i++) for (let j = 0; j <= N - i; j++) S.push([i / N, j / N, 1 - (i + j) / N]);
+    const T = rim.map((t) => { const g = [of(t), of(t + 1), of(t + 2)]; return { g, s: S.map((s) => { const f = front(g[0].p[0] * s[0] + g[1].p[0] * s[1] + g[2].p[0] * s[2], g[0].p[1] * s[0] + g[1].p[1] * s[1] + g[2].p[1] * s[2]); return f && [s, f.z + WIRE * 0.7]; }).filter(Boolean) }; });
+    for (let pass = 0; pass < 12; pass++) { let more = 0; for (const { g, s: l } of T) for (const [s, z] of l) { const d = z - g.reduce((q, x, k) => q + (x.p[2] + x.to) * s[k], 0); if (d < 1e-4) continue; more = Math.max(more, d); const q = s[0] * s[0] + s[1] * s[1] + s[2] * s[2]; g.forEach((x, k) => { x.to += (d * s[k]) / q; }); } if (more < 5e-4) break; }
+    most = Math.max(...L.map((g) => g.to));
+  }
+  if (most < 0.0005) return;
+  for (const g of L) if (g.to) for (const v of g.v) move(M, v, [g.p[0], g.p[1], g.p[2] + g.to]);
+  FIT2312.stats[name] = { ...FIT2312.stats[name], glasses: +most.toFixed(4) };
 }
