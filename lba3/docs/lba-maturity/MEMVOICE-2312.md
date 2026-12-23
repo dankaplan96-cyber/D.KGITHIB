@@ -52,6 +52,12 @@ Four more starts, five recorded lines each: 16 to 35 ms from the line to its sou
 What the player sees or hears is the same, so there is nothing to look at. The gain is memory; no frame got faster in these
 runs. Not measured on a PC with 8 GB or on the owner's Acer.
 
-Open: of the neighbouring tests, `tests/voice-undubbed.mjs` part 2 (`?voice302=old`: no record of the line) and
-`tests/title-music.mjs` part B (the sound runs before the first key) failed on this branch. Neither has been run on the base
-without this row, so whether they are this row's is not known. `talkdelay-268`, `dub-170`, `voice-161` and `music` were not run.
+The neighbours, on this branch (8b3c28d8b with row 468, 23.12):
+
+- `music`: PASS. `dub-170`, with a line from 25 of its about 400 speakers: every part in the browser passes, among them a line
+  whose file is not there and the change of Voice Style and back.
+- `voice-161`: the parts that listen pass; 0 and 2e fail on a list of voices, known from before v249.
+- `voice-undubbed` part 2 and `title-music` part B fail, and fail the same way on 8b3c28d8b without this row.
+- `talkdelay-268` stops before it opens a browser, and `dub-170` parts 0 and 0d read files only: not this row's.
+
+All of them are in `tests/KNOWN-FAULTS.md`.
