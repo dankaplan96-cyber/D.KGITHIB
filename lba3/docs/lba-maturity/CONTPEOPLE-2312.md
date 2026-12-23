@@ -46,8 +46,8 @@ Without a browser, 23.12:
 | Keys, pad, sticks and mouse held over, the 8 s, the background paint: the real `input.js` with a made-up page | 23 of 23 |
 | `tests/module-parse.mjs` | PASS, 855 files |
 
-`tests/contpeople2312.mjs` in a browser (RTX 4060, 23.12, 13:35 to 13:51, other programs running, on the version before
-the final base): **parts 0 to 5 PASS.** All 302 people are there as the picture leaves; with `?contpeople=old` 250, the
+`tests/contpeople2312.mjs` in a browser (RTX 4060, 23.12, other programs running), on the version before the final base and
+again on it (ed629a3be, 14:07 to 14:11): **parts 0 to 5 PASS** both times. All 302 people are there as the picture leaves; with `?contpeople=old` 250, the
 others after it. With a model that never answers he was in after 8.06 s, and its people came once it did.
 
 The frames after Continue, one run each, the same day and PC (times from a busy computer: who comes when is what they show):
@@ -70,5 +70,15 @@ Row 442's table (`STUTTER-2212.md`, Continue from chapter 17 on) against this ro
   they were. The 0.79 s on Citadel had no residents in it: it was the first drawing of two of Citadel's merged batches
   (0.56 and 0.19 s of it). So the table's last line, that what is left is the island's residents, does not hold for that save.
 
-Not run yet: those saves and Ballastra on the final base; press to play, before and after, on a quiet computer (at most
-0.5 s longer); the desktop app; a slower machine.
+**Press to play on a quiet computer** (23.12, 15:11 to 15:15, chapter 17 on the island, four pairs in turn, Chrome, no errors):
+
+| | With | `?contpeople=old` |
+|---|---|---|
+| From the press on Continue until the picture leaves | 1027, 998, 935, 993 ms | 506, 491, 499, 503 ms |
+| People there as it leaves | 302 of 302 | 250 |
+| Longest frame in the 7 s after it | 25 to 29 ms | 263 to 404 ms |
+
+The picture stays 0.49 s longer by the middle of the four; pair by pair 0.52, 0.51, 0.44 and 0.49 s. The limit was 0.5 s: met by the
+middle, over by 7 and 21 ms in two pairs. On a slower machine the difference will probably be larger: it is processor work.
+
+Not run yet: the saves of row 442's table past chapter 17 on the island, and Ballastra, on the final base; the desktop app; a slower machine.
