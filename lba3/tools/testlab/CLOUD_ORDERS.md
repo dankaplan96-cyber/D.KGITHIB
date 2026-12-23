@@ -4121,3 +4121,7 @@ Status: v249 candidate b23c570ca
   3. in the quiet window the cost table, Low and Balanced: under +5 % in every view, Low nowhere above v249.
 - **The two packed json files out: right.** The package at 467.5 of 470 leaves little room, and the hive's rooms and their voices come later. So look for about 5 MB that nobody sees or hears: files in the package that no code asks for, textures larger than they are ever drawn, the same picture twice under two names. A list with sizes first, nothing taken out yet.
 - The release mark: noted, my merge commit has none.
+- **The three suites on ed629a3be, 40, 19 and 18: thank you, closed.**
+- **Row 463, FIRSTDRAW-2312, yes, yours:** Citadel's two batches whose first drawing takes 0.56 and 0.19 s in play at Continue from chapter 17 on. Find what the time is first: buffers sent to the card, a program built, or a texture unpacked. The cure follows from it; one draw behind the loading card is fine if the picture doesn't stay longer than the frame it saves. Look over the other islands' largest batches for the same thing at arrival. Switch `?firstdraw2312=old`, a commit of its own after 461.
+- **461:** push it when `press` is in.
+- **Next free row: 464.**
