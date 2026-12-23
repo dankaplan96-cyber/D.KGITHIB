@@ -108,6 +108,13 @@ Two suites are red with and without the change (compared on 62426fbb7):
   chapter 4's voices with a stalled pack. Its old side's 1b (pinned inside the counter, `?stall1212=old`) runs with `?deserthouses2212=old`: with Brosk moved it no longer shows.
 - `cast-rounds`: 10 failures, none Brosk's, the same 10 without the change. Without it an 11th: his wares stop 0.33 m from the window's read. It is clear now.
 
+**The counter's west end (row 458, COUNTERWEST-2312, 23.12).** From there Twinsen stops 3.33 m from Brosk's mark, and a talk reaches
+2.6 m, so nothing happened at a shop's counter. Where Brosk is out of reach the distance is now measured to the point behind the
+counter level with Twinsen (1.92 m there): only at this counter (`kesh.js` BROSK_COUNTER, `main.js` overCounter), only from the
+customers' side, and only while he is behind it, at his mark or his wares. Baldino's window is read from behind it and is not
+touched. `?counterwest=old`: as before. Run (automated runtime, RTX 4060): `ownerplay1212` part 1 21/21, `broskmark2212` 13/13 (part 8),
+the guard's TALKVIEW in chapters 4 and 5. In the talk from the west end the canvas covers his eyes.
+
 ## The black block inside the houses (22.12, the night look)
 All seven houses had it, not Baldino's alone. Sixteen walks by the keys round each house, some 530 m each, with the Follow camera at its far
 distance, once with the inner boxes drawn (`=old-dark`) and once as now; the largest black share of the screen, in %, from one and the same camera:
