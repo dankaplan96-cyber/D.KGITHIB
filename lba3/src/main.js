@@ -2109,7 +2109,7 @@ class Game {
       const build = this.regions.missing(this.saveAreas(s)).length > 0 || cast, pic = new ArriveCard('Loading…', true, true);
       this._loadingAreas = true; if (build) this._loadBuilt613 = true;   // (PERF-RESEARCH-613, as below)
       nextPaint().then(() => Promise.all([this.buildAreas(this.saveAreas(s), 'Loading…', pic), cast ? readyCast() : null])).catch((e) => console.warn('area build failed', e))
-        .then(() => { try { this.startContinue(key, true); } finally { this._loadingAreas = false; pic.hide(); } });
+        .then(() => { try { this.startContinue(key, true); } finally { this._loadingAreas = false; pic.clear(); } });
       return;
     }
     if (s && !this.testFreeze && !this._loadingAreas && (this.regions.missing(this.saveAreas(s)).length || cast)) {
@@ -4926,11 +4926,13 @@ class ArriveCard {
     this.el = document.querySelector('#loading'); this.text = text;
     const f = document.querySelector('#load-fill'); if (f) { f.style.transition = 'none'; f.style.transform = 'scaleX(0.03)'; void f.getBoundingClientRect(); }   // (the bar starts from the left, not from the last load's end)
     loadingStep(text);
-    this.el?.classList.add('art', 'arrive'); this.el?.classList.toggle('now', now); this.el?.classList.toggle('whole', whole); this.el?.classList.remove('hidden');
+    this.el?.classList.add('art', 'arrive'); this.el?.classList.toggle('now', now); this.el?.classList.toggle('whole', whole); this.el?.classList.remove('leave'); clearTimeout(ArriveCard.gone); this.el?.classList.remove('hidden');
   }
   step(i, n, est) { loadingStep(this.text); loadBar(0.05 + 0.85 * ((i + 1) / n), Math.max(150, est)); }
   fail(msg) { loadingStep(msg); }
-  hide() { this.el?.classList.add('hidden'); this.el?.classList.remove('arrive', 'now', 'whole'); }
+  hide() { this.el?.classList.add('hidden'); this.el?.classList.remove('arrive', 'now', 'whole', 'leave'); }
+  // (a load's: clears over the first moments of play, which it does not hold up; another card meanwhile takes over)
+  clear() { this.el?.classList.add('leave'); clearTimeout(ArriveCard.gone); ArriveCard.gone = setTimeout(() => this.hide(), 270); }
 }
 // MEA Studio's logo plays first (2.6 s) while the assets download; the automated tests skip it
 const SPLASH_MS = (navigator.webdriver && !/[?&]splash/.test(location.search)) || /[?&]nosplash/.test(location.search) ? 0 : 2600;
