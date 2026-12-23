@@ -1,25 +1,31 @@
-// LOADLIMIT-2312 (docs/lba-maturity/LOADLIMIT-2312.md): an area whose layout file does not come is still part of the game,
-// and a save made there is not moved to Citadel.
-//   0  (no browser) the layouts are asked for through loadlimit2312.js
+// LOADLIMIT-2312 (docs/lba-maturity/LOADLIMIT-2312.md): no loading picture waits for good for a file that is never answered.
+//   0  (no browser) no bare fetch is left where a picture waits
+//   1  the start, a kit of Citadel's, the geometry bake and one person's model never answered: the title within the limit,
+//      the person in the stand-in; the file comes: that person is built again in the model
 //   2  an island's layout never answered: the title comes all the same. A save made there: Continue says it is still loading,
 //      then why not, and the menu is back; the save is byte for byte what it was, and nothing is saved meanwhile. A journey
 //      there: he stays where he is. The layout comes: Continue puts him on that island, and so does the next autosave
 //   6  the same, the layout coming while the picture is up: in play there by itself; Hebrew
 //   7  as it was (?loadlimit=old), that one request failed: he stands on Citadel, and the autosave says so
 //   9  the layout refused twice, there on the third try: Continue goes there as ever, no word said
-// SERVE=1 answers this checkout.
+//   8  the start, Twinsen's own model never answered: the seconds, then the box with Retry; it comes: the game starts by itself
+//   3  Continue late in the story, one of Ballastra's cast never answered: in play within the limit
+//   4  a journey to the desert, one of its kits never answered: there within the limit; ?loadlimit=old: still under the picture
+//   5  the page's own code does not come: its words and Retry
+// SERVE=1 answers this checkout. Judged: 8 s of nothing, with what the start or the build itself takes beside it.
 import fs from 'node:fs';
-import { launch, done, checker, optional, URL0 } from './lib/boot.mjs';
+import { launch, done, checker, optional, expectError, URL0 } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
 const src = (f) => fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 const save = (n) => JSON.parse(fs.readFileSync(new URL(`./fixtures/campaign/${n}.save.json`, import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((k) => k.name === 'lba3_save_v1').value;
 const only = process.argv.slice(2).filter((a) => /^\d$/.test(a)), on = (n) => !only.length || only.includes(String(n));
-optional(/assets\/lba2/, 'held back by the test');
+optional(/assets\/(poly|lba2|bake|lba1)|src\/main\.js/, 'held back by the test');
 
 // ---- 0
 if (on(0)) {
-  const bare = ['game/lba1room.js', 'game/zislands.js'].filter((f) => (src(f).match(/\bfetch\(/g) || []).length > 1 || !/if \(LOADLIMIT\) \{ await layout\(/.test(src(f)));
-  check('0 the layouts are asked for through the limit', !bare.length, { bare });
+  const bare = [['game/lba1room.js', 1], ['game/zislands.js', 1], ['engine/sculpt.js', 1]].filter(([f, n]) => (src(f).match(/\bfetch\(/g) || []).length > n || !/LOADLIMIT/.test(src(f)));
+  const main = src('main.js'), start = main.slice(main.indexOf('Promise.all([noBake'), main.indexOf('.finally(stopWatch)'));
+  check('0 each file a picture waits for goes through the limit', !bare.length && /POLY_RETRY \? kitRetry\(u\)/.test(src('game/kitpack.js')) && (start.match(/inTime\(/g) || []).length === 4 && /preloadCharacters\(\), inTime\(preloadLba1Rooms\(\)\), inTime\(preloadIslands\(\)\)/.test(start), { bare });
 }
 
 const REC = (v) => { try { if (v && !localStorage.getItem('lba3_save_v1')) localStorage.setItem('lba3_save_v1', v); } catch { /* */ } };
@@ -37,6 +43,17 @@ async function game(q, held, sv = null, set = null, broken = null) {
 }
 const newGame = async (page) => { await page.click('[data-act="new"]'); await page.waitForFunction(() => !['title', 'loading'].includes(game.state), null, { timeout: 60000, polling: 100 }); };
 
+if (on(1)) {
+  const F = await game('', null), plain = await F.title(); await F.browser.close();   // (this computer's own start)
+  const G = await game('', /(props138_citadel|\/zoe|bake)\.(json|bin|wasm|pack)/), { page } = G, t = await G.title();
+  await newGame(page);
+  const zoe = () => page.evaluate(() => { const z = game.npcs.find((n) => n.rig?.standIn === 'zoe'); return z ? 'stand-in' : game.npcs.some((n) => n.def.id === 'zoe') ? 'model' : 'nobody'; });
+  const a = await zoe(); G.let();
+  const b = await page.waitForFunction(() => !game.npcs.some((n) => n.rig?.standIn === 'zoe'), null, { timeout: 60000, polling: 100 }).then(zoe, zoe);
+  await G.browser.close();
+  // (without the bake the shapes are sculpted here: its own seconds are printed, not judged; the old game never gets here)
+  check('1 the start goes on without a kit, the bake and a model; the model comes: the person is built again in it', a === 'stand-in' && b === 'model', { title: t, plain, zoe: [a, b], asks: G.asks });
+}
 // (a save that stands on the Platform, made from a finished chapter's: its own spot is no spot there, so the island's landing)
 const there = () => { const sv = JSON.parse(save('staged-c17-done')); sv.room = 'isle_platform'; sv.respawn = true; return JSON.stringify(sv); };
 const stored = (page) => page.evaluate(() => localStorage.getItem('lba3_save_v1'));
@@ -83,5 +100,39 @@ if (on(9)) {
   await page.click('[data-act="continue"]'); const now = await inPlay(page, 60000), kept = await page.evaluate(() => { const r = game.save(false); return [r, JSON.parse(localStorage.getItem('lba3_save_v1')).room]; });
   await G.browser.close();
   check('9 the layout comes on the third try: play goes on there, the save too', n === 3 && now?.[1] === 'isle_platform' && kept[0] === 'ok' && kept[1] === 'isle_platform', { asked: n, title: t, now, kept });
+}
+if (on(8)) {
+  expectError(/startup failed \(download\)|no answer: assets\/poly\/twinsen\.json/, 'the box says what did not come');
+  const G = await game('', /poly\/twinsen\.json/), { page } = G, at = () => page.evaluate(() => Math.round(performance.now()));
+  await page.waitForFunction(() => /\d+ s — /.test(document.querySelector('#loading-step')?.textContent || ''), null, { timeout: 40000, polling: 100 }); const said = [await at(), await page.textContent('#loading-step')];
+  await page.waitForSelector('#boot-fail [data-act="boot-retry"]', { timeout: 60000 }); const box = [await at(), await page.textContent('#boot-fail p')];
+  G.let(); await page.waitForFunction(() => !document.querySelector('#boot-fail'), null, { timeout: 90000, polling: 50 });
+  const back = await page.evaluate(() => getComputedStyle(document.querySelector('#loading-step')).display !== 'none'), t = await G.title(); await G.browser.close();
+  check('8 the seconds, then the box with Retry; his model comes: the game starts by itself', said[0] < 20000 && box[0] > 24000 && box[0] < 45000 && back && t > box[0], { said, box, title: t });
+}
+if (on(3)) {
+  const sv = JSON.parse(save('staged-c17-done')); sv.room = 'house'; delete sv.x; delete sv.z; delete sv.pos;
+  const G = await game('', /poly\/(tessa|docker1)\.json/, JSON.stringify(sv)), { page } = G; await G.title();
+  await page.click('[data-act="continue"]'); const t0 = Date.now();
+  const ok = await page.waitForFunction(() => game.state !== 'title' && game._draws > 0 && (document.querySelector('#loading').classList.contains('hidden') || document.querySelector('#loading').classList.contains('leave')), null, { timeout: 90000, polling: 50 }).then(() => true, () => false);
+  const ms = Date.now() - t0, room = await page.evaluate(() => [game.state, game.room?.id]); await G.browser.close();
+  check('3 Continue late in the story, two of the cast never answered: in play within the limit', ok && ms < 20000 && room[1] === 'house', { ms, room, asks: G.asks });
+}
+if (on(4)) for (const q of ['', '&loadlimit=old']) {
+  const G = await game(q, /poly\/props138_desert\.json/), { page } = G; await G.title(); await newGame(page);
+  await page.evaluate(() => { game.startTransition(() => game.enterRoom('desert', null, true), ['desert']); });
+  const t0 = Date.now(), there = await page.waitForFunction(() => game.room?.id === 'desert' && !game.trans, null, { timeout: q ? 25000 : 60000, polling: 50 }).then(() => true, () => false), ms = Date.now() - t0;
+  await G.browser.close();
+  check(`4 ${q || 'the desert, a kit never answered: there within the limit'}${q ? ': still under the picture' : ''}`, q ? !there : there && ms < 45000, { there, ms, asks: G.asks });
+}
+if (on(5)) {
+  expectError(/main\.js|Failed to load resource|ERR_/, 'the code held back by the test');
+  const { browser, page } = await launch({ width: 960, height: 540 });
+  await page.route(/src\/main\.js/, (r) => r.abort());
+  await page.goto(URL0 + '?splash', { waitUntil: 'commit' });
+  const btn = await page.waitForSelector('#boot-retry button', { timeout: 15000 }).then(() => page.textContent('#boot-retry'), () => null);
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  await browser.close();
+  check('5 the code itself does not come: its words and Retry', btn === "The game couldn't start. Retry, or reload the page.Retry", { btn });
 }
 process.exit(done() ? 1 : 0);

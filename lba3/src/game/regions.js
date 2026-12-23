@@ -217,8 +217,9 @@ function groupDefs() {
   return G;
 }
 
-// LOADLIMIT-2312 (row 462): the areas drawn from a layout file: known from the start, the file here or not. One whose file is
-// not here is not built, and one who goes there waits for the file (buildAsync)
+// LOADLIMIT-2312 (row 462): the areas drawn from a layout file. They are known from the start, the file here or not (before,
+// one that did not come was no area of this game: a save in it stood on Citadel, and the next autosave kept him there); an
+// area whose file is not here is not built, and one who goes there waits for the file (buildAsync)
 const layoutOf = (gid) => (gid.startsWith('isle_') ? { url: `assets/lba2/islands/${gid.slice(5)}.json`, here: () => hasIsland(gid.slice(5)) } : gid === 'asylum' || gid === 'bumaze' ? { url: `assets/lba1/${gid}.json`, here: () => hasLba1Room(gid) } : null);
 
 export class Regions {
@@ -259,10 +260,10 @@ export class Regions {
     for (const id of ids) { const g = this.of.get(id); if (g && !(id in this.rooms_) && this.groups.get(g).state === 'unloaded' && !out.includes(g)) out.push(g); }
     return out;
   }
-  // (LOADLIMIT-2312: a room that cannot be entered now: its area's layout is not here)
+  // (LOADLIMIT-2312: a room of this game that cannot be entered now: its area's layout is not here, or its build failed)
   lacks(id) {
-    const g = LOADLIMIT && !(id in this.rooms_) && this.of.get(id);
-    return !!g && this.groups.get(g).state === 'unloaded' && layoutOf(g)?.here() === false;
+    const g = LOADLIMIT && !(id in this.rooms_) && this.of.get(id), G = g && this.groups.get(g);
+    return !!G && (G.state === 'failed' || (G.state === 'unloaded' && layoutOf(g)?.here() === false));
   }
   estimate(gid) { return Math.round((this.groups.get(gid)?.ref ?? 200) * this.speed); }
 
@@ -286,8 +287,8 @@ export class Regions {
     for (let i = 0; i < list.length; i++) {
       if (this.groups.get(list[i]).state !== 'unloaded') continue;   // (built meanwhile)
       await step?.(i, list.length, list[i], this.estimate(list[i]));
-      // (LOADLIMIT-2312: its layout waited for, as long as a card may stay; at the start not at all: the menu comes first)
-      if (this.lacks(this.groups.get(list[i]).rooms[0])) { const L = layoutOf(list[i]); if (why === 'startup' || !(await needed(L.url, L.here))) throw new Error(`no layout yet: ${list[i]}`); }
+      // (LOADLIMIT-2312: its layout asked for until it comes, as long as a card may stay; the start itself has waited already)
+      if (this.lacks(this.groups.get(list[i]).rooms[0])) { const L = layoutOf(list[i]); if (!L || why === 'startup' || !(await needed(L.url, L.here))) throw new Error(`no layout yet: ${list[i]}`); }
       await kits613For(list[i]);   // (PROPS-613: its kits here before its builders ask for them; a build on the spot that cannot wait draws the old pieces)
       const G = this.groups.get(list[i]);
       if (G.state !== 'unloaded') continue;

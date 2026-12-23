@@ -1,59 +1,93 @@
-// LOADLIMIT-2312 (registry row 462, docs/lba-maturity/LOADLIMIT-2312.md): an area drawn from a layout file (seven of
-// Zeelich's isles, LBA1's asylum and the temple's maze) is part of the game whether its file has come or not. One request
-// that failed at the start left the area out for the session; a save made there then stood on Citadel, and the next autosave
-// kept him there. Now the file is asked for until it comes, with a pause that grows. The start waits for the first try alone,
-// as before (one with no answer is given up after 20 s: that held it for good). Whoever goes there waits for the file behind
-// the loading picture: not there after ASK_MS of nothing or LONG_MS in all, a load goes back to the menu, its save as it was
-// (main.js startContinue), and a journey or a door leaves him where he is.
-//   layout(url, got)    asks for it; got(json) when it is here. → the first try is over
-//   needed(url, here)   behind a card: asked for afresh at once, and waited for; → here()
-//   tellWith(fn)        fn(true) every second of that wait, fn(false) at its end: the card's words (main.js ArriveCard.slow)
+// LOADLIMIT-2312 (registry row 462, docs/lba-maturity/LOADLIMIT-2312.md): a limit on every loading picture. A request that
+// is never answered held the picture for good (a kit, the geometry bake, an island's layout: a bare fetch) or for about
+// three minutes (a model: fetchretry.js's four tries). Now a picture stays while something is coming; when nothing at all
+// has come for QUIET_MS (a kit: KIT_QUIET, fetchretry.js) he gets in with what is there, and the rest follows: a person's
+// model as POLY-RETRY's late ones do (characters.js lateModel), a kit for the next area that asks. What cannot be left out
+// is asked for until it comes, with a pause that grows (fetchretry.js jsonNeeded):
+//   the list of the models and Twinsen's own hold the start; after ASK_MS of nothing the box says so and offers Retry
+//   an area's layout (Zeelich's isles, LBA1's rooms) does not hold it: the title comes, and whoever goes to that area waits
+//   for it then (needed). Not there after ASK_MS of nothing or LONG_MS in all: a load goes back to the menu, its save as
+//   it was (main.js startContinue); a journey or a door leaves him where he is
+//   beat(bytes)         something came (each piece of every transfer read here: jsonOf, bytesOf; and the kits', fetchretry.js
+//                       kitRetry, which has an end of its own: KIT_QUIET). A line that only drips, less than DRIP in the
+//                       time asked about, counts as nothing; a file that is whole always counts
+//   untilQuiet(p, o)    → 'here' | 'late'; never rejects. o.quiet: ms with nothing new; o.most: ms in all
+//   watchStart(o)       the start's own: the seconds waited once it is slow, the box while a NEEDED file does not come
+//   sayFrom(say)        a loading card's: say(s) each second from TELL_MS on, s since the card came; → stop
+//   NEEDED, HOLD        the files still asked for until they come; those of them the start waits for
+//   needed(url, here)   behind a card: such a file asked for afresh at once, and waited for; → here()
+// One clock for the whole line, not one a file: a file that waits its turn behind others is not a file that does not come.
 // `?loadlimit=old`: as before.
 export const LOADLIMIT = typeof location === 'undefined' || !/[?&]loadlimit=old\b/.test(location.search);
-export const ASK_MS = 25000, LONG_MS = 60000, DEAD_MS = 30000;
-const PAUSE = [400, 1200, 3000, 6000, 12000, 20000];
-const open = new Set(), bells = new Set();   // (the files still asked for; what ends a pause, or a try with no answer yet)
-let asks = 0, heard = 0, tell = null;   // (asks: how often someone came to wait; heard: the pieces of these files that came)
-export const tellWith = (fn) => { tell = fn; };
+export const QUIET_MS = 8000, MOST_MS = 30000, TELL_MS = 10000, ASK_MS = 25000, LONG_MS = 60000, DEAD_MS = 30000;
+export const DRIP = 16384;
+export const NEEDED = new Set(), HOLD = new Set();
+// (what ends a pause between two tries, or a try with no answer yet: fetchretry.js. asks: how often that was done)
+export const bells = new Set();
+export let asks = 0;
 
-// one try → { json }, or { no } (the file is not there), or { bad } (it came and is not such a file), or {}
-async function once(url, ms) {
-  const ac = new AbortController(), cut = () => ac.abort();
-  let tm = setTimeout(cut, ms); const on = () => { clearTimeout(tm); tm = setTimeout(cut, DEAD_MS); };
-  bells.add(cut);
-  try {
-    const r = await fetch(url, { signal: ac.signal });
-    bells.delete(cut); on(); heard++;
-    if (!r.ok) return { no: r.status >= 400 && r.status < 500 && ![408, 425, 429].includes(r.status) };
-    const rd = r.body.getReader(), dec = new TextDecoder();
-    let s = '';
-    for (let q; !(q = await rd.read()).done;) { on(); heard++; s += dec.decode(q.value, { stream: true }); }
-    return { json: JSON.parse(s + dec.decode()) };
-  } catch (e) { return { bad: e?.name === 'SyntaxError' }; } finally { clearTimeout(tm); bells.delete(cut); }
+let beats = 0;
+// (the whole line for the kits' own end, fetchretry.js kitRetry: a kit that waits its turn behind a cast's models is not one
+//  that never comes. bytes: what came; at: when the last piece did)
+export const line = { bytes: 0, at: -Infinity };
+export const beat = (bytes = 0) => { beats += bytes || DRIP; line.bytes += bytes; line.at = performance.now(); };
+
+// the ms with nothing new since it was made. A gap between two looks counts 3 s at most (the computer slept)
+export function quietClock() {
+  let at = performance.now(), n = beats, still = 0, all = 0;
+  return {
+    look() { const t = performance.now(), d = Math.min(t - at, 3000); at = t; all += d; if (beats - n >= DRIP) { n = beats; still = 0; } else still += d; return still; },
+    get all() { return all; },
+  };
 }
-export const layout = (url, got) => new Promise((first) => {
-  open.add(url);
-  (async () => {
-    for (let i = 0, bad = 0, n = asks; ; i++) {
-      const r = await once(url, 20000 * Math.min(3, i + 1));
-      if (r.json) { got(r.json); return; }
-      if (r.no || (r.bad && ++bad > 3)) return;
-      first();
-      if (n === asks) await new Promise((ok) => { const go = () => { clearTimeout(tm); bells.delete(go); ok(); }, tm = setTimeout(go, PAUSE[Math.min(i, PAUSE.length - 1)]); bells.add(go); });
-      if (n !== asks) { n = asks; i = -1; }   // (someone waits for it now: from the short pauses again)
-    }
-  })().catch((e) => console.warn('layout', url, e)).finally(() => { open.delete(url); first(); });
-});
+export function untilQuiet(p, { quiet = QUIET_MS, most = Infinity } = {}) {
+  return new Promise((res) => {
+    const C = quietClock(), done = (how) => { clearInterval(tm); res(how); };
+    const tm = setInterval(() => { if (C.look() >= quiet || C.all >= most) done('late'); }, 250);
+    Promise.resolve(p).then(() => done('here'), () => done('here'));
+  });
+}
 
 export async function needed(url, here) {
   asks++; for (const f of [...bells]) f();
-  let at = performance.now(), n = heard, still = 0, all = 0, sec = 0;
-  while (!here() && open.has(url) && still < ASK_MS && all < LONG_MS) {
-    await new Promise((r) => setTimeout(r, 200));
-    const t = performance.now(), d = Math.min(t - at, 3000); at = t; all += d;   // (a gap counts 3 s at most: the computer slept)
-    if (n !== heard) { n = heard; still = 0; } else still += d;
-    if (all >= sec + 1000) { sec = all; tell?.(true); }
-  }
-  tell?.(false);
+  for (const C = quietClock(); !here() && NEEDED.has(url) && C.look() < ASK_MS && C.all < LONG_MS;) await new Promise((r) => setTimeout(r, 200));
   return here();
 }
+
+export function sayFrom(say) {
+  if (!LOADLIMIT) return () => {};
+  const t0 = performance.now(), tm = setInterval(() => { const s = performance.now() - t0; if (s >= TELL_MS) say(Math.round(s / 1000)); }, 1000);
+  return () => clearInterval(tm);
+}
+
+// → stop(). o.say(s): s seconds since the page was opened, each second from TELL_MS of waiting on; o.ask(files): ASK_MS of
+// nothing with something the start waits for still missing; o.back(): it comes after all
+export function watchStart({ say, ask, back }) {
+  if (!LOADLIMIT) return () => {};
+  const C = quietClock();
+  let asked = false;
+  const tm = setInterval(() => {
+    const still = C.look(), box = HOLD.size > 0 && still >= ASK_MS;
+    if (box && !asked) ask([...HOLD]); else if (asked && !box) back();
+    asked = box;
+    if (!box && C.all >= TELL_MS) say(Math.round(performance.now() / 1000));
+  }, 1000);
+  return () => { clearInterval(tm); if (asked) back(); };
+}
+
+// a response's bytes, each piece a beat. A transfer that stops half way (nothing on the whole line for DEAD_MS) is given up
+export async function bytesOf(r, stop = null) {
+  beat();
+  if (!r.body?.getReader) { const b = new Uint8Array(await r.arrayBuffer()); beat(); return b; }
+  const rd = r.body.getReader(), parts = [], C = quietClock();
+  let n = 0, dead = false;
+  const tm = setInterval(() => { if (C.look() >= DEAD_MS) { clearInterval(tm); dead = true; if (stop) stop(); else rd.cancel().catch(() => {}); } }, 1000);
+  try { for (;;) { const { done, value } = await rd.read(); if (done) break; beat(value.length); parts.push(value); n += value.length; } } finally { clearInterval(tm); }
+  if (dead) throw new Error('the transfer stopped');
+  beat();
+  const out = new Uint8Array(n);
+  let at = 0;
+  for (const p of parts) { out.set(p, at); at += p.length; }
+  return out;
+}
+export const jsonOf = async (r, stop) => JSON.parse(new TextDecoder().decode(await bytesOf(r, stop)));

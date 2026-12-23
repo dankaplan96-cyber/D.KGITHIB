@@ -132,7 +132,7 @@ import { stage as itemStage } from './game/itemlook.js';
 import { warmHud } from './game/hudwarm.js';   // (FIGHTLABEL-2312: the weapon's label painted once while the game loads)
 import { warmStage } from './engine/stagewarm.js';   // (STUTTER-2212: the item viewer made ready while the game loads)
 import { Story, ORDER, OLD_ORDER, EXP_KEYS, chapterNumber } from './game/story/index.js';
-import { tellWith } from './game/loadlimit2312.js';   // (LOADLIMIT-2312, row 462: ?loadlimit=old)
+import { LOADLIMIT, MOST_MS, untilQuiet, watchStart, sayFrom } from './game/loadlimit2312.js';   // (LOADLIMIT-2312, row 462: a limit on every loading picture; ?loadlimit=old)
 import { CONTPEOPLE, FRAMES as CONT_FRAMES, lateModels, latePeople, paintSeen, PicKeys } from './game/contpeople2312.js';   // (CONTPEOPLE-2312: Continue on Principal Island: its people under the picture; no key under it)
 import { castReady, readyCast } from './game/story/ballastra.js';   // (EXP-2: the Ballastra cast's models, on demand)
 import { MAGIC_STEPS } from './game/story/magic.js';
@@ -567,7 +567,8 @@ class Game {
     const areas = this.bootAreas();
     const bar = new BootBar(0.25, 0.7, BUILD_REF.total + (areas[0] === '*' ? 10000 : areas.length * 300));
     enableBatching(this.renderer.renderer); // (vegetation in one draw call where WEBGL_multi_draw is there: kit.js)
-    await kits613For('citadel');   // (PROPS-613: Citadel's signposts and shop signs, ORDER-135's kit, fetched with Citadel's own build)
+    const still = () => sayFrom(() => loadingStep(t('load_slow', { n: Math.round(performance.now() / 1000) })));   // (LOADLIMIT-2312: kits that keep the start waiting)
+    await kits613For('citadel').finally(still());   // (PROPS-613: Citadel's signposts and shop signs, ORDER-135's kit, fetched with Citadel's own build)
     {
       const it = buildWorldSteps(this.scene);
       let r = null;
@@ -683,7 +684,7 @@ class Game {
       await bar.step(`Building ${inText(id)}…`, ref);
       const t0 = performance.now();
       // (TITLE-LOAD: an area with a builder in steps — the saved game's Zeelich, desert or Hamalayi — a step per task)
-      try { await this.regions.buildAsync([id], 'startup'); } catch (e) { console.warn('startup area', id, e); }
+      try { await this.regions.buildAsync([id], 'startup').finally(still()); } catch (e) { console.warn('startup area', id, e); }
       L[gid] = this.regions.groups.get(gid).ms || Math.round(performance.now() - t0);
       bar.measured(ref, L[gid]);
     }
@@ -2157,7 +2158,7 @@ class Game {
       const build = this.regions.missing(this.saveAreas(s)).length > 0 || cast, pic = new ArriveCard('Loading…', true, true);
       const late = lateModels(s), keys = CONTPEOPLE ? (this.picKeys = new PicKeys()) : null;   // (CONTPEOPLE-2312)
       this._loadingAreas = true; if (build) this._loadBuilt613 = true;   // (PERF-RESEARCH-613, as below)
-      this.paint().then(() => Promise.all([this.buildAreas(this.saveAreas(s), 'Loading…', pic), cast ? (late ? latePeople(null, readyCast) : readyCast()) : null, late && latePeople(late)])).catch((e) => console.warn('area build failed', e))
+      this.paint().then(() => Promise.all([this.buildAreas(this.saveAreas(s), 'Loading…', pic), cast ? (late ? latePeople(null, readyCast) : LOADLIMIT ? latePeople(null, readyCast, MOST_MS) : readyCast()) : null, late && latePeople(late)])).catch((e) => console.warn('area build failed', e))
         .then(() => (this.placeLacks(s) ? this.stayInMenu(s, pic) : true)).then((go) => { if (!go) { this._loadingAreas = this._loadBuilt613 = false; pic.clear(); keys?.lift(); return; } try { this.startContinue(key, true); } finally { this._loadingAreas = false; this.whenDrawn(() => { pic.clear(); keys?.lift(); }, late ? CONT_FRAMES : 1); } });
       return;
     }
@@ -4940,6 +4941,12 @@ function startupFailed(e, stage = e?.stage || 'start') {
   L.appendChild(box);
   startupFailed.diag = diag;
 }
+// (LOADLIMIT-2312: what the start waited for came after all: the box goes, the picture is as it was)
+startupFailed.undo = () => {
+  startupFailed.shown = false;
+  document.querySelector('#boot-fail')?.remove();
+  for (const id of ['#load-bar', '#loading-step']) { const x = document.querySelector(id); if (x) x.style.display = ''; }
+};
 // CTX-512: a start whose renderer gets no WebGL context (a page reloaded just after a lost context, before the browser
 // gives contexts again) waits for one, CTX_BOOT_WAIT ms at most, then fails as before. Nothing of a Game is left by a
 // renderer that failed (the constructor reads the settings, then makes the renderer first); a profile with no stored
@@ -4990,18 +4997,18 @@ const inText = (id) => placeName(id).replace(/^The /, 'the ');   // (a place's n
 const arriveText = (id) => (REGION_KEY[id] || /^isle_/.test(id) ? `Arriving at ${inText(id)}…` : `Entering ${inText(id)}…`);
 class ArriveCard {
   constructor(text, now = false, whole = false) {
-    this.el = document.querySelector('#loading'); this.text = text; this.t0 = performance.now(); ArriveCard.last = this;
+    this.el = document.querySelector('#loading'); this.text = text;
+    ArriveCard.quiet?.(); ArriveCard.quiet = this.quiet = sayFrom((s) => loadingStep(this.slow = t('load_slow', { n: s })));   // (LOADLIMIT-2312: a long one says that it is still loading, with the seconds)
     const f = document.querySelector('#load-fill'); if (f) { f.style.transition = 'none'; f.style.transform = 'scaleX(0.03)'; void f.getBoundingClientRect(); }   // (the bar starts from the left, not from the last load's end)
     loadingStep(text);
     this.el?.classList.add('art', 'arrive'); this.el?.classList.toggle('now', now); this.el?.classList.toggle('whole', whole); this.el?.classList.toggle('up', whole && !this.el.classList.contains('hidden') && !this.el.classList.contains('leave')); this.el?.classList.remove('leave'); if (this.el) this.el.style.opacity = ''; clearTimeout(ArriveCard.gone); this.el?.classList.remove('hidden');
   }
-  step(i, n, est) { loadingStep(this.text); loadBar(0.05 + 0.85 * ((i + 1) / n), Math.max(150, est)); }
-  fail(msg) { loadingStep(msg); }
-  // (LOADLIMIT-2312: each second while an area's layout is waited for: from ten on it says so; on = false: its own words again)
-  slow(on) { const n = Math.round((performance.now() - this.t0) / 1000); if (!on) loadingStep(this.text); else if (n >= 10) loadingStep(t('load_slow', { n })); }
-  hide() { this.el?.classList.add('hidden'); this.el?.classList.remove('arrive', 'now', 'whole', 'up', 'leave'); }
+  step(i, n, est) { loadingStep(this.slow || this.text); loadBar(0.05 + 0.85 * ((i + 1) / n), Math.max(150, est)); }
+  fail(msg) { this.quiet(); loadingStep(msg); }
+  hide() { this.quiet(); this.el?.classList.add('hidden'); this.el?.classList.remove('arrive', 'now', 'whole', 'up', 'leave'); }
   // (a load's: clears over the first moments of play, from as far as it had come in; another card meanwhile takes over)
   clear() {
+    this.quiet();
     const L = this.el; if (!L) return;
     const o = +getComputedStyle(L).opacity; clearTimeout(ArriveCard.gone);
     if (o < 0.03) { this.hide(); return; }   // (a quick load: it never showed)
@@ -5009,7 +5016,6 @@ class ArriveCard {
     ArriveCard.gone = setTimeout(() => this.hide(), 270);
   }
 }
-tellWith((on) => ArriveCard.last?.slow(on));
 // MEA Studio's logo plays first (2.6 s) while the assets download; the automated tests skip it
 const SPLASH_MS = (navigator.webdriver && !/[?&]splash/.test(location.search)) || /[?&]nosplash/.test(location.search) ? 0 : 2600;
 // (SPLASH-613: the logo's time counts from the page's start, not from this code's arrival — on a slow connection the
@@ -5113,7 +5119,14 @@ const slides613 = () => {
 // LOAD-613: the itch build ships the geometry bake also reordered to download smaller (engine/bakepack.js) and names it
 // in window.LBA_BAKE_PACK; it is tried first, bake.bin after it if it fails. `?load613=old`: bake.bin only, as before.
 const BAKE_PACK = LOAD613DL && typeof window !== 'undefined' ? window.LBA_BAKE_PACK || null : null;
-Promise.all([noBake ? Promise.resolve(false) : (BAKE_PACK ? loadBake(BAKE_PACK).catch(() => false) : Promise.resolve(false)).then((ok) => ok || loadBake(window.LBA_BAKE_URL || 'assets/bake.bin')).catch(() => false).then((ok) => ok || loadBake('assets/bake.wasm').catch(() => false)), preloadCharacters(), preloadLba1Rooms(), preloadIslands(), ROOMS140 ? import('./game/rooms140.js').then((m) => m.useRooms140()).catch(() => null) : null]).then(() => { loadBar(0.22); slides613(); return splashDone; }).then(async () => { if (SPLASH_MS) await new Promise((r) => setTimeout(r, 1200)); loadingStep('Building Citadel…'); loadBar(0.25); await nextPaint(); if (FAIL_AT === 'game') throw Object.assign(new Error('forced by ?failstart=game'), { stage: 'game' }); window.game = CTX512 ? await newGame() : new Game(); arm613(() => window.game, (text) => { const G = window.game; document.getElementById('bench-out').value = text; G.showScreen('benchres'); G.setState('pause'); }); }).catch((e) => startupFailed(e, e?.stage || 'game'));
+// LOADLIMIT-2312 (row 462): each part of the start waits while something is coming. The bake that does not come is stopped
+// (the shapes are sculpted here, as without it); ROOMS-140's pieces: the old rooms; the models: characters.js; the layouts
+// later, to whoever goes there (regions.js); the models' list and Twinsen's own: until they come, the seconds shown and, with
+// nothing coming, a box with Retry
+const bakeStop = new AbortController(), bakeSig = bakeStop.signal;
+const inTime = (p, stop = null) => (LOADLIMIT ? untilQuiet(p).then((how) => { if (how === 'late') { console.warn('the start went on without a file that did not come'); stop?.abort(); } }) : p);
+const stopWatch = watchStart({ say: (s) => loadingStep(t(window.desktop || location.protocol === 'file:' ? 'load_slow' : 'boot_slow', { n: s })),   /* (the desktop app downloads nothing) */ ask: (files) => startupFailed(new Error('no answer: ' + files.join(', ')), 'download'), back: () => startupFailed.undo() });
+Promise.all([noBake ? Promise.resolve(false) : inTime((BAKE_PACK ? loadBake(BAKE_PACK, bakeSig).catch(() => false) : Promise.resolve(false)).then((ok) => ok || loadBake(window.LBA_BAKE_URL || 'assets/bake.bin', bakeSig)).catch(() => false).then((ok) => ok || loadBake('assets/bake.wasm', bakeSig).catch(() => false)), bakeStop), preloadCharacters(), inTime(preloadLba1Rooms()), inTime(preloadIslands()), ROOMS140 ? inTime(import('./game/rooms140.js').then((m) => m.useRooms140()).catch(() => null)) : null]).finally(stopWatch).then(() => { loadBar(0.22); slides613(); return splashDone; }).then(async () => { if (SPLASH_MS) await new Promise((r) => setTimeout(r, 1200)); loadingStep('Building Citadel…'); loadBar(0.25); await nextPaint(); if (FAIL_AT === 'game') throw Object.assign(new Error('forced by ?failstart=game'), { stage: 'game' }); window.game = CTX512 ? await newGame() : new Game(); arm613(() => window.game, (text) => { const G = window.game; document.getElementById('bench-out').value = text; G.showScreen('benchres'); G.setState('pause'); }); }).catch((e) => startupFailed(e, e?.stage || 'game'));
 
 // the mouse pointer (the user: "a mouse appears in the game and doesn't go away"): hidden while playing with the
 // keys or a pad, or after it rests 2.5 s; any mouse move brings it straight back (menus, aiming the ball)
