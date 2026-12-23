@@ -405,7 +405,7 @@ The id, the room, the route and saves are as they were. The ground before it is 
 Both engines are ours only (the owner, 19.12: move the one the fitter tends to free ground, cut the other).
 
 - The first: (-13, -17.5), half on the bank at the yard's south rim -> (-12.5, -20.0) on the yard's level ground, its pipe's
-  end with it. The fitter tends it there. 1.2 m or more clear of the crate, the sign and the pipe round it.
+  end with it. The fitter tends it there. Every side of it can be walked.
 - The second, at (-30.29, -34.29), is cut. The foreman, who stood by it, reads the shuttle's board instead.
 - **Nothing else moved.** The first pass moved the engine before the island's pieces were dealt. One seeded draw deals them
   all, so every lamp, sign, planter and bin after it went elsewhere, a lamp and a planter onto the lava. Now the
@@ -425,8 +425,9 @@ Both engines are ours only (the owner, 19.12: move the one the fitter tends to f
 - The crust is one sheet laid on the ground: dark plates of uneven size with ropy streaks, dark joints, a dim orange ember
   in some of them (the tile is painted in code, 512 px for 6.4 m, warped so it does not repeat by eye). It ends plate by
   plate. It casts no shadow, gives no light and has no collider. The first pass's crack lines and red-brown tint read as dirt.
-- It ends at the foot of the banks (no part of it lies on a face steeper than 0.8). Only on the fall from the high yard's east edge (x -2 to 9, z -32 to -24), where the
-  original's lava came down, does it run down the face, its plates laid along the slope.
+- It ends at the foot of the banks (no part of it lies on a face steeper than 0.8). Only on the fall from the high yard's
+  east edge (x -2 to 11.5, z -32 to -22.4), where the original's lava came down, does it run down the face, its plates laid
+  along the slope.
 - No paving piece lies on the crust or on a way over it (`offPave1912`): the old patches' kerbs stood up through it.
 
 ### The three ways across
@@ -556,3 +557,19 @@ Automated runtime only.
 | `island-people` | 57 PASS, 8 FAIL (Otringal, Knartas, the Platform; Celebration's 6 PASS) |
 | `module-parse` | PASS |
 | `dialogue-check` | stops at tools/he-bundle.mjs (`he/answer.js`), as above |
+
+Under Celebration, 23.12.2026: cloud container, headless Chromium on SwiftShader, `SERVE=1 node tests/<x>.mjs`, one browser
+at a time. Automated runtime only. The first three rows ran before the last change of the look (`fc746eae8`: where the crust
+ends, the kerbs in the lava's mesh, no pebbles on the ways), the rest on it. feedback-guard, `world167z` and the other suites
+that visit the island were not run (the owner, 23.12: only the suites of what changed).
+
+| test | result |
+|---|---|
+| `island-doors` `REGIONS=isle_undergas` | PASS 4/4 |
+| `zislands` | PASS 13/13 |
+| `island-people` | 64 PASS, 1 FAIL: the Platform's Father Umber, the same on v249's code (KNOWN-FAULTS.md); Under Celebration's own checks PASS |
+| `isles1912undergas` (switch both ways; the landing; the door on the original's; level ground before it; the engine and its fitter; the crust's colour, the sheet on the ground, no light; the ways' stones and banks; draw calls; paving; what moved, every dealt piece, the old mine and the seam; INPUT: the door in and out, the engine, each crossing there and back; feet on the floor) | PASS 20/20 |
+| `isles1912i0` against `4c43d2345` (= v249's `src/`; `I0REF`, recorded on it; `I0CHANGED=undergas`) | PASS 43/43 (the six others as they were; all seven with `?isles1912=old`) |
+| `wave5` `ONLY=S` (the seam) | PASS 6/6 |
+| `arsenal` (the old mine) | PASS 34/34 |
+| `module-parse`, `dialogue-check` | PASS |
