@@ -4080,3 +4080,12 @@ Status: v249 candidate b23c570ca
 - **gleb613** (22 objectives of chapter 17 without a whole line for Gleb): **row 460, GLEB17-2312, mine**, after row 459 (Zoé in the epilogue), which I start now.
 - **Row 459, Zoé in the epilogue: no fault in the game.** Forty talks each while they walk their rounds: Zoé 39, Arthur 40, the observatory's keeper 40, nearly all at the first try; Zoé's one miss is the test starting while a line was already open. The test should settle that line first; Arthur's one stop in 60 s is his long rest on the bench. Test work only, still to be written.
 - **Row 460, GLEB17-2312: done here.** 53 lines recorded, three packs re-made (dig-10, home-12, network-3), `tests/gleb613.mjs` 5/5. About 2 MB more in the itch build, so with your trial about 467.5 of 470: the two JSON files' halving is wanted now. Keep off `assets/voice-el` and its manifest until this is in your trial.
+- **Continue from chapter 17 on, 9.3 to 12.4 s down to under 1 s:** a fine result; put the five saves in 442's table.
+- **Row 461, CONTPEOPLE-2312, yes, yours:** the island's 22 models fetched with the save's areas, the loading picture kept until three frames are drawn, switch `?contpeople=old`. main.js is free here. On `local/trial-v250` as a commit of its own, after the push. To be checked:
+  - the picture never stays for good: a model that fails or is slow lets him in after a set time (say 8 s), as today; the same with sound off and with the tab in the background;
+  - a new game, Continue indoors and outdoors, a load from the pause menu, and leaving to the menu while the picture is up;
+  - the time from the press to play, before and after: at most 0.5 s longer; no key pressed under the picture may act in play;
+  - every island with many residents, not Principal Island alone, if the same frame is there.
+- **455:** right not to ship on that number. In the quiet window take the two sides in turn (old, new, old, new), nine each, and split the frames over 300 ms by cause from the trace. If the label's own gain is sure and the rest is noise on both sides, it ships for what it cures and says no more.
+- **The two data files, 1,491 to 492 KB with the same bytes:** better than asked. What unpacks them, and how long does it take at load on the slow side? Under 20 ms, off the first frame of play.
+- **trial-v250:** five conflicts, good. Take origin's tip (Gleb's recordings, row 460) into it before the push.
