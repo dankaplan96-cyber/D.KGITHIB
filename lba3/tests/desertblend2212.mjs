@@ -9,18 +9,20 @@
 //   5  shading the baked shading darkens and never brightens; =old-ao leaves it out
 //   6  walks   by the keys along the ring's plain and past the spotted rocks, Up held at both: out of them, and away
 //   7  switch  =old-rocks, =old-palms each keep their own half; =old: the kit not fetched
-//   8  cells   the still palms' fronds in the draw batches' cells, also after the pool's level recoloured them
+//   8  far     the ring and the palms in batches of their own: whole near him, light from far off, the change-over without
+//              a flicker on its line; none hidden; the fronds' colour with the pool; on Low light everywhere, changed in play
+//              both ways, the kept shadows drawn again; a save loaded on Low; =old-ringfar, =old-palmfar, =old-low, ?nobatch
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07-dig.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 
-async function session(q) {
+async function session(q, preset = null) {
   const { browser, page } = await launch();
   const ev = (f, a) => page.evaluate(f, a), got = [];
   page.on('request', (r) => { if (/desertblend2212\.json/.test(r.url())) got.push(r.url()); });
-  await open(page, '?nocine' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), SAVE); await open(page, '?nocine' + q); await menu(page, 'continue');
+  await open(page, '?nocine' + q); await ev(([v, p]) => { localStorage.setItem('lba3_save_v1', v); if (p) localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: p, qualityAuto: false, qualityChosenByHand: true, qPicked: true, qv: 5 })); }, [SAVE, preset]); await open(page, '?nocine' + q); await menu(page, 'continue');
   await ev(async () => { P.settle(); await game.regions.buildAsync(['desert'], 'test');
     const G = game, D = G.rooms.desert, o = D.group.position, T = G.physics.terrain;
     window.TT = { o, B: await import('./src/game/desertblend2212.js'), M: await import('./src/game/desertrim2112.js'), T2: await import('./src/game/deserttown2.js'),
@@ -30,6 +32,12 @@ async function session(q) {
     // the island's colliders, and the crowns at the oasis
     window.SOL = () => G.physics.colliders.filter((c) => Math.abs(c.x - o.x) < 150 && Math.abs(c.z - o.z) < 150).map((c) => [c.type, +(c.x - o.x).toFixed(2), +(c.z - o.z).toFixed(2), +(c.r ?? c.hw ?? 0).toFixed(3), +(c.hd ?? 0).toFixed(3), +(c.top ?? 0).toFixed(2)]);
     window.CROWNS = () => { const L = []; D.group.traverse((q) => { if (q.userData.keep && q.children[0]?.material?.name === 'palm142leaf') L.push(q); }); return L; }; });
+  // the far batches as they stand (drawn once first), and the preset changed as the Settings menu does
+  await ev(async () => { const G = game, D = G.rooms.desert, K = await import('./src/game/kit.js');
+    window.DRAW = () => { const M = [D.blendFar?.ring?.mesh, D.blendFar?.palms?.mesh].filter(Boolean); for (const m of M) m.frustumCulled = false; G.renderer.render(); for (const m of M) m.frustumCulled = true; };   // (drawn though out of view: what was chosen shows only when it is drawn)
+    window.FAR = () => { G.step(1 / 60); DRAW(); const F = D.blendFar || {}, n = (L) => L && [L.filter((q) => q.now === q.hi).length, L.filter((q) => q.now === q.lo).length], q = F.palms?.list, m = F.palms?.mesh; let sight = 0, plain = 0; D.group.traverse((o) => { if (o.name === 'blendSight') sight += o.layers.mask ? 1e6 : o.geometry.index.count / 3; if (o.isMesh && !o.isBatchedMesh && ['rimRock', 'palm142leaf'].includes(o.material?.name) && !o.parent.userData.keep) plain++; });
+      return { ring: n(F.ring?.list), palms: n(q), heads: F.palms?.heads.map((h) => (h.head.geometry === h.hi ? 'whole' : 'light')).join(), hidden: q ? q.filter((i) => !m.getVisibleAt(i.id)).length : null, sight, plain, near: K.LOD_DETAIL.near }; };
+    window.PRESET = async (q) => { G.settings.quality = q; G.settings.qualityAuto = false; G.settings.qualityChosenByHand = true; const d0 = G.shadowCache?.drop, S = G.shadowCache; let drops = 0; if (S) S.drop = function (...a) { drops++; return d0.apply(this, a); }; G.applySettings(); const low = q === 'low'; for (let i = 0; i < 400 && (K.LOD_DETAIL.near < 30) !== low; i++) { G.step(1 / 60); G.renderer.render(); await new Promise((r) => setTimeout(r, 25)); } G.step(1 / 60); if (S) delete S.drop; return { drops, ...FAR() }; }; });
   return { browser, ev, got };
 }
 
@@ -48,7 +56,7 @@ const n = await S.ev(async () => {
     for (let i = 0; i < v.count; i++) { const y = v.getY(i); if (y > 0.05 && y < 1.8) far = Math.max(far, Math.min(...mine.map((s) => Math.hypot(q.x + v.getX(i) - s.x, q.z + v.getZ(i) - s.z) - s.hw))); }
     return { h: +e.boundingBox.max.y.toFixed(2), want: q.h, far: +far.toFixed(2), tris: tris(e), uv: !!e.attributes.uv, y0 }; });
   const lum = (e) => { const c = e.attributes.color; let s = 0; for (let i = 0; i < c.array.length; i++) s += c.array[i]; return s / c.array.length; };
-  const K = B.BLEND_KIT, shade = Object.keys(K.data().pieces).filter((k) => /^palm/.test(k)).map((k) => { const v = +k.slice(-1).replace(/[ABC]/, (q) => 'ABC'.indexOf(q)), N = B.blendPalm(v, /Dry/.test(k)); return [k, +(lum(N.fronds) / lum(K.geometry(k, 'cloth'))).toFixed(2), tris(N.trunk) + tris(N.fronds), +N.top.toFixed(2)]; });
+  const K = B.BLEND_KIT, shade = Object.keys(K.data().pieces).filter((k) => /^palm(Dry)?[ABC]$/.test(k)).map((k) => { const v = +k.slice(-1).replace(/[ABC]/, (q) => 'ABC'.indexOf(q)), N = B.blendPalm(v, /Dry/.test(k)); return [k, +(lum(N.fronds) / lum(K.geometry(k, 'cloth'))).toFixed(2), tris(N.trunk) + tris(N.fronds), +N.top.toFixed(2)]; });
   const c0 = CROWNS().map((q) => q.rotation.x); G.step(1.1); const c1 = CROWNS().map((q) => q.rotation.x);
   D.oasis.setLevel(1); const wet = CROWNS()[0]?.children[0].material.color.getHexString(); D.oasis.setLevel(0.15); const dry = CROWNS()[0]?.children[0].material.color.getHexString();
   return { ring: { rocks: K.data().ring.length, tris: tris(g), hi: +hi.toFixed(2), low: M.PEAKS.map(([a, b, y], k) => [a, b, y, +top[k].toFixed(2)]).filter((q) => q[3] < q[2] - 0.35 || q[3] > 3.4), spill: +spill.toFixed(2), at }, feet, spots, shade, sway: c0.length && c1.some((v, i) => Math.abs(v - c0[i]) > 0.002), crowns: c0.length, wet, dry, sol: SOL() };
@@ -60,11 +68,17 @@ check('2 the spotted rocks: their heights (5 %), inside their colliders at his h
 check('3 the oasis\'s crowns sway, and its level tints the leaves', n.sway && n.crowns === 3 && n.wet !== n.dry, { sway: n.sway, crowns: n.crowns, wet: n.wet, dry: n.dry });
 check('5 the baked shading: every palm\'s fronds darker for it, none black', n.shade.length === 6 && n.shade.every(([, k]) => k < 0.97 && k > 0.55), n.shade);
 
-// (the still palms' fronds are one mesh over the whole island: in the draw batches each palm is culled with its own cell)
-const f = await S.ev(() => { const G = game, D = G.rooms.desert, g = D.group, B = G.drawBatch; let m = null; g.traverse((q) => { if (q.isMesh && q.material?.name === 'palm142leaf' && !q.parent.userData.keep && (!m || q.geometry.index.count > m.geometry.index.count)) m = q; });
-  const look = () => { g.updateMatrixWorld(true); B.update(g); return !!m.userData.drawBatched; }, back = () => { g.updateMatrixWorld(true); B.readmit(g); return look(); };
-  D.oasis.setLevel(0.15); look(); const dry = back(); D.oasis.setLevel(1); const change = look(), wet = back(); D.oasis.setLevel(0.15); look(); back(); return { tris: m.geometry.index.count / 3, dry, change, wet }; });
-check('8 the still palms\' fronds: in their cells dry, and again after the pool has filled and he comes back', f.tris > 9000 && f.dry && !f.change && f.wet, f);
+const f = await S.ev(async () => { const G = game, D = G.rooms.desert, F = D.blendFar, { FAR: L } = TT.B, r = F.ring.list, out = {}, tri = (m, L, k) => L.reduce((a, q) => a + m.getGeometryRangeAt(q[k]).indexCount / 3, 0), at = (x, z) => { TT.put(x, z, 0); G.step(0.4); return FAR(); };
+  out.tris = { whole: tri(F.ring.mesh, r, 'hi'), light: tri(F.ring.mesh, r, 'lo'), palm: Math.max(...['fronds', 'trunk'].map((k) => Math.max(...F.palms.list.filter((q) => q.k === k).map((q) => F.palms.mesh.getGeometryRangeAt(q.lo).indexCount / 3)))) };
+  out.near = at(-104, -54); out.away = at(60, 20); out.wrong = F.palms.list.filter((q) => { const d = Math.min(q.d(G.hero.pos.x - TT.o.x, G.hero.pos.z - TT.o.z), q.d(G.camera.position.x - TT.o.x, G.camera.position.z - TT.o.z)); return (d < L.palm && q.now !== q.hi) || (d > L.palm + L.OUT && q.now !== q.lo); }).length;
+  // to and fro over the line, 1.5 m each way: one change and no more
+  const h = G.hero.pos, d = () => r[0].d(h.x - TT.o.x, h.z - TT.o.z); const LB = (await import('./src/game/kit.js')).LOD_BATCHES; let was = null, n = 0; TT.put(-38, -85, 0); const x0 = h.x; for (let i = 0; i < 40; i++) { let x = x0; h.x = x; for (let k = 0; k < 80 && d() < L.ring + (i % 2 ? 1.5 : 4.5); k++) h.x += 0.25; h.vy = 0; for (const B of LB) B.update(h); G.camera.position.set(h.x + 9, h.y + 4, h.z); G.camera.updateMatrixWorld(true); DRAW(); const w = r[0].now === r[0].hi; if (was !== null && w !== was) n++; was = w; } out.flips = n; const seen = (dd) => { h.x = x0; for (let k = 0; k < 160 && d() < dd; k++) h.x += 0.25; G.camera.position.set(h.x + 9, h.y + 4, h.z); G.camera.updateMatrixWorld(true); for (const B of LB) B.update(h); DRAW(); return [+d().toFixed(1), r[0].now === r[0].hi]; }; out.line = [seen(L.ring - 6), seen(L.ring + L.OUT + 2), seen(L.ring + 3), seen(L.ring - 1)];
+  const leaf = CROWNS()[0].children[0].material.color, c = F.palms.mesh, col = () => { const v = leaf.clone(); return F.palms.list.filter((q) => q.k === 'fronds').every((q) => { c.getColorAt(q.id, v); return Math.abs(v.r - leaf.r) + Math.abs(v.b - leaf.b) < 1e-4; }); };
+  D.oasis.setLevel(1); out.wet = col(); D.oasis.setLevel(0.15); out.dry = col();
+  at(-60, 47); out.low = await PRESET('low'); out.high = await PRESET('high'); return out; });
+check('8 the ring and the palms: whole near him, light from far off, none hidden', f.near.ring[0] === 6 && f.away.ring[1] === 6 && f.near.palms[0] > 0 && f.away.palms[1] > 0 && f.wrong === 0 && f.near.hidden === 0 && f.near.plain === 0 && f.tris.whole >= 13112 && f.tris.light < 4000 && f.tris.palm < 280, f);
+check('8 to and fro on the change-over\'s line: no flicker; the fronds take the pool\'s colour', f.flips <= 1 && f.line.map((q) => q[1]).join() === 'true,false,false,true' && f.wet && f.dry, { flips: f.flips, line: f.line, wet: f.wet, dry: f.dry });
+check('8 Low picked in play: every one light, the shadows drawn again; High again: whole again', f.low.ring[0] === 0 && f.low.palms[0] === 0 && f.low.heads === 'light,light,light' && f.low.drops > 0 && f.high.ring[1] + f.high.ring[0] === 6 && f.high.palms[0] > 0 && f.high.heads === 'whole,whole,whole' && f.high.drops > 0, { low: f.low, high: f.high });
 
 const w = await S.ev(() => { const G = game, h = G.hero, o = TT.o, out = []; let k = 0;
   const go = (x, z) => P.go(o.x + x, o.z + z, { tol: 0.6, maxT: 50 }).r;
@@ -88,6 +102,11 @@ for (const [q, rocks, palms, ao] of [['old-rocks', false, true, true], ['old-pal
   S = await session('&desertblend2212=' + q);
   const r = await S.ev(() => { const B = TT.B, N = B.blendPalm(0), K = B.BLEND_KIT; let same = null; if (N) { const a = N.fronds.attributes.color.array, b = K.geometry('palmA', 'cloth').attributes.color.array; same = a.every((v, i) => v === b[i]); } return { rocks: !!B.blendRing(TT.H, 7, [1, 1, 1]), palms: !!N, same }; });
   check(`7 ?desertblend2212=${q}: only its own part`, r.rocks === rocks && r.palms === palms && (r.same === null || r.same === !ao), r);
+  await S.browser.close();
+}
+for (const [q, p, ok] of [['', 'low', (r) => r.ring[0] === 0 && r.palms[0] === 0], ['&desertblend2212=old-low', 'low', (r) => r.palms[0] > 0], ['&desertblend2212=old-ringfar', null, (r) => !r.ring && r.palms && r.plain > 0], ['&desertblend2212=old-palmfar', null, (r) => r.ring && !r.palms && r.plain > 0], ['&nobatch', null, (r) => !r.ring && !r.palms && r.plain > 1]]) {
+  S = await session(q, p); const r = await S.ev(() => { TT.put(-60, 47); game.step(0.4); return FAR(); });
+  check(`8 ${q || 'the save'}${p ? ' loaded on ' + p : ''}: ${{ '': 'light everywhere', '&nobatch': 'no batches, as before' }[q] || 'its own part as before'}`, ok(r), r);
   await S.browser.close();
 }
 done();

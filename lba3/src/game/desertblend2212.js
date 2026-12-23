@@ -6,14 +6,15 @@
 //   =old-rocks  =old-palms      the code-built rocks; ORDER-142's palms
 //   =old-ao                     the new pieces without their baked shading
 //   =old-ringfar  =old-palmfar  the ring, the palms in the island's merged batches, always whole (as before their far versions)
+//   =old-low                    Low draws them as the other presets do
 // What stands where, how high, and every collider are the builders' own, as before: only what is drawn changes.
 import * as THREE from 'three';
 import { makeKit } from './kitpack.js';
-import { mergeGeos, BATCH, LodBatch, LOD_BATCHES } from './kit.js';
+import { mergeGeos, BATCH, LodBatch, LOD_BATCHES, LOD_DETAIL } from './kit.js';
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').getAll('desertblend2212').flatMap((v) => v.split(',')); } catch { return []; } })();
 const on = !Q.includes('old');
-export const BLEND = { rocks: on && !Q.includes('old-rocks'), palms: on && !Q.includes('old-palms'), ao: !Q.includes('old-ao'), ringFar: !Q.includes('old-ringfar'), palmFar: !Q.includes('old-palmfar') };
+export const BLEND = { rocks: on && !Q.includes('old-rocks'), palms: on && !Q.includes('old-palms'), ao: !Q.includes('old-ao'), ringFar: !Q.includes('old-ringfar'), palmFar: !Q.includes('old-palmfar'), low: !Q.includes('old-low') };
 export const KEYBLEND2212 = '2212', BLEND_URL = 'assets/poly/desertblend2212.json', BLEND_ON = BLEND.rocks || BLEND.palms;
 export const BLEND_KIT = makeKit(BLEND_URL, 'desertblend2212');
 
@@ -88,23 +89,25 @@ export function blendSpotted(k, tint) {
   return g;
 }
 
-// ------------------------------------------------------------------ far off: the light versions
+// ------------------------------------------------------------------ far off, and on Low: the light versions
 // (tools/blender/desertblend2212_light.py) The ring and the palms leave the island's merged batch, where a cell is drawn whole
 // or not at all, for two batches of their own pieces (kit.js LodBatch: one draw each, every piece culled by itself):
 //   the ring   in six parts, one draw where its two cells were two; light once he and the camera are FAR.ring m from it
 //   the palms  in the dry shrubs' batch, which is drawn anyway: no draw more; each light FAR.palm m from him and the camera
-// What casts is always the full piece. Without WEBGL_multi_draw, or with the switches above: the island's batch, as before.
+// Low (and Auto's low tier) always draws the light ones and casts with them; the preset may change in play. Elsewhere what
+// casts is always the full piece. Without WEBGL_multi_draw, or with the switches above: the island's batch, as before.
 // Nothing nearer than FAR changes; light from FAR + OUT, whole again at FAR + IN: a step to and fro on the line shows nothing.
 export const FAR = { ring: 70, palm: 80, IN: 1, OUT: 5 };
+const LIGHT = { on: false }, light = () => BLEND.low && LOD_DETAIL.near < 30;   // (28 on Low, 18 for Auto's low tier; Medium 34)
 
 // bm's pieces I { id, hi, lo, d(x, z): metres to it in bm's own axes, near }: each main pass chooses by where its camera and he
-// stand, each shadow pass draws the full pieces and leaves out what cannot throw a shadow into the view (as shadowcull.js does with the
+// stand, each shadow pass by the preset, and leaves out what cannot throw a shadow into the view (as shadowcull.js does with the
 // cells they came from; a pass into the kept map, shadowcache.js, has no such camera and takes them all)
 const _F = new THREE.Frustum(), _M = new THREE.Matrix4(), _B = new THREE.Box3(), _S = new THREE.Sphere(), _D = new THREE.Vector3(), DROP = 8;   // (shadowcull.js SWEEP_DROP)
 function farBatch(bm, L) {
   const P = THREE.BatchedMesh.prototype, him = { x: Infinity, z: Infinity }, eye = { x: Infinity, z: Infinity };
   const put = (I, g) => { if (I.now !== g) { bm.setGeometryIdAt(I.id, g); I.now = g; } };
-  const look = () => { const at = bm.matrixWorld.elements; for (const I of L) { const d = Math.min(I.d(him.x - at[12], him.z - at[14]), I.d(eye.x - at[12], eye.z - at[14])); I.near = d < I.far + (I.near ? FAR.OUT : FAR.IN); I.whole = I.near; } };
+  const look = () => { const lo = light(), at = bm.matrixWorld.elements; for (const I of L) { const d = Math.min(I.d(him.x - at[12], him.z - at[14]), I.d(eye.x - at[12], eye.z - at[14])); I.near = d < I.far + (I.near ? FAR.OUT : FAR.IN); I.whole = I.near && !lo; } };
   // a piece's shadow: its sphere moved down the sun's way (the shadow camera's own axis) by its height and DROP
   const reaches = (I) => { bm.getMatrixAt(I.id, _M).premultiply(bm.matrixWorld); bm.getBoundingSphereAt(I.hi, _S).applyMatrix4(_M); const H = bm.getBoundingBoxAt(I.hi, _B).max.y - _B.min.y + DROP, k = H / Math.max(_D.y, 0.05);
     for (const P of _F.planes) { const d = P.distanceToPoint(_S.center); if (Math.max(d, d - k * P.normal.dot(_D)) < -_S.radius) return false; } return true; };
@@ -113,13 +116,15 @@ function farBatch(bm, L) {
     if (view) { _F.setFromProjectionMatrix(_M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); _D.setFromMatrixColumn(sun.matrixWorld, 2).normalize(); for (const I of L) bm.setVisibleAt(I.id, reaches(I)); }
     try { return cast.call(this, r, o, cam, sun, ...a); } finally { if (view) for (const I of L) bm.setVisibleAt(I.id, true); } };
   bm.onBeforeRender = function (r, scene, cam, ...a) {   // (scene null: BatchedMesh.onBeforeShadow)
-    if (scene) { if (cam.isPerspectiveCamera) { const e = cam.matrixWorld.elements; eye.x = e[12]; eye.z = e[14]; } look(); for (const I of L) put(I, I.whole ? I.hi : I.lo); } else for (const I of L) put(I, I.hi);
+    if (scene) { if (cam.isPerspectiveCamera) { const e = cam.matrixWorld.elements; eye.x = e[12]; eye.z = e[14]; } look(); for (const I of L) put(I, I.whole ? I.hi : I.lo); } else { const lo = light(); for (const I of L) put(I, lo ? I.lo : I.hi); }
     return P.onBeforeRender.call(this, r, scene, cam, ...a);
   };
   const B = LOD_BATCHES.find((b) => b.mesh === bm), up = B.update.bind(B);
-  B.update = (focus, near) => { up(focus, near); him.x = focus.x; him.z = focus.z; B.moved?.(look); };
+  B.update = (focus, near) => { up(focus, near); him.x = focus.x; him.z = focus.z; turned(); B.moved?.(look); };
   return B;
 }
+// the static shadows are kept between frames (shadowcache.js): drawn again when the preset takes the light pieces or leaves them
+function turned() { const lo = light(); if (LIGHT.on !== lo) { LIGHT.on = lo; globalThis.game?.shadowCache?.drop?.(); } }
 // the merged batches a talk's camera keeps its shots clear of (camera.js, main.js camRig.batches) have these pieces no more: the
 // same triangles by the cell, drawn in no pass
 function forCamera(group, list) {

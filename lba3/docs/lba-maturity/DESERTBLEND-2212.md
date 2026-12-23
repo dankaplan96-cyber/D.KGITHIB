@@ -2,18 +2,21 @@
 
 The owner, 22.12, asked what Blender could still improve and said yes to three things: natural rocks, better palms, soft
 shading. Registry row 428. Branch `local/desertblend-2212`, from 8a0861278. Switch `?desertblend2212=old`; `=old-rocks`,
-`=old-palms`, `=old-ao` turn off one part each. Our own models; the original was looked at for proportions only.
+`=old-palms`, `=old-ao` turn off one part each; `=old-ringfar`, `=old-palmfar`, `=old-low` the light versions (below). Our own models; the original was looked at for proportions only.
 
 Files:
 - `tools/blender/desertblend2212_poly.py`: the generator (rocks, palms, the ring's layout, the AO bake);
   `desertblend2212_views.py`: its preview sheets; `desertblend2212_ground.mjs` / `.json`: the ring's ground and colliders,
   dumped from the running game.
-- `assets/poly/desertblend2212.json` (835 KB): the kit, fetched with the desert like its other kits.
+- `tools/blender/desertblend2212_light.py`: the light versions, made from the finished kit; the full pieces stay as they are
+  to the bit.
+- `assets/poly/desertblend2212.json` (1,086 KB; 835 without the light versions): the kit, fetched with the desert like its other kits.
 - `src/game/desertblend2212.js`: the reader. One-line hooks in `desertrim2112build.js`, `deserttown2build.js`, `desert.js`
   (`palm142`, `staticPalm`) and `props613.js`.
 
 Make it again: `blender -b --factory-startup -P tools/blender/desertblend2212_poly.py -- assets/poly/desertblend2212.json [<preview dir>]`
-(about a minute, Cycles on OptiX).
+(about a minute, Cycles on OptiX), then `blender -b --factory-startup -P tools/blender/desertblend2212_light.py -- assets/poly/desertblend2212.json`
+(about four minutes, most of it the ring's foot).
 
 ## Rocks
 
@@ -107,17 +110,13 @@ coming back, the pool full, at the same 52 views (the batches and the fronds):
 | The mark on against off | -8.3 k (-13.7 k to +2.7 k) | -1 |
 | The new palms, marked, against the old ones | +4.7 k (-3.4 k to +13.0 k) | -1 |
 
-**Known and accepted (the cloud, 22.12):** a save made on the island after the pool filled loads with the fronds as one mesh,
+**Known and accepted (the cloud, 22.12); gone since 23.12, with the light versions:** a save made on the island after the pool filled loads with the fronds as one mesh,
 as in the first table, until he leaves the island and comes back: the batches are built before the save's flags fill the
 pool. An estimated 0.1 ms a frame at most (below; not measured on the GTX 1050). The load order in `main.js` stays as it is.
 
-**No far version of the palms, and none for the shadows.** They add no draw calls, and few triangles for a GTX 1050: on the
-owner's laptop the street's record of 22.12 has a line with 320,000 more triangles and 53 more calls (shadow cache off), at
-1.2 ms more of GPU time a frame. By that measure the palms cost under 0.1 ms. That is an estimate from another place, not a
-measurement of the palms on that laptop. The game's tree mechanism (`kit.js` `LodBatch`) would take them out of the island's
-merged batches and so add calls in both passes, on a laptop whose processor time is as long as its graphics time.
+**Light versions, for far off and for Low:** made on 23.12, in their own chapter below.
 
-**The kit's 835 KB** (it was 946): the ridge 431 KB, the ring's placing and shading 60, the teeth's shapes 32, the spotted
+**The kit's 835 KB** (it was 946; the light versions added 251 on 23.12): the ridge 431 KB, the ring's placing and shading 60, the teeth's shapes 32, the spotted
 rocks 25, the palms 287. `desertblend2212_trim.py` leaves out what the game never reads or draws; what is drawn is the same
 to the bit (the built geometry's hashes compared).
 
@@ -147,6 +146,73 @@ four small ones, each little more than a palm, by 3 to 4 m, the crown being wide
 The only ground painted here is under and round the ring (`desertrim2112.js` `rockHere`). Nothing is painted at the School's
 forecourt or on the dig's ramps; the nearest palms stand 40 m from the School's middle and 43 m from the dig's.
 
+## Light versions, far off and on Low (23.12)
+
+What the owner approved stays near him: within 70 m of the ring and 80 m of a palm he sees the same shapes, and on High,
+Balanced and Medium every shadow is the full piece's at any distance.
+
+| | Whole | Light |
+|---|---|---|
+| The ring | 13,114 triangles, two draws (two cells) | 3,891, one draw; six parts, each left out when out of view |
+| A palm | 1,044 to 1,182 | 272 to 297: 24 for a frond, one for each leaflet and side, so that its edge stays notched |
+
+- **How.** The still palms went into the dry shrubs' batch (`kit.js` `LodBatch`), which is drawn anyway, so they cost no draw of
+  their own; each is left out by itself when out of view. The ring has a batch of its own, made when the passes over the
+  finished area are done (`regions.js` `finish`), so the bank behind it is still drawn as its rock. The oasis's three swaying
+  heads change with their trunks. Nothing in `kit.js`, `drawbatch.js` or `main.js` changed.
+- **When.** By the nearer of him and the camera: light from 75 m of the ring and 85 m of a palm, whole again at 71 and 81. The
+  4 m between keep it from flickering when he goes to and fro on the line. The ring changes as a whole.
+- **Low** (and Auto's low tier) always draws the light ones and casts their shadows. Changing the preset in play changes them at
+  the next frame, and the kept shadows are drawn again at once.
+- **Shadows.** Where the shadow map is drawn live (High) a piece whose shadow cannot reach the view is left out, by the same
+  measure `shadowcull.js` uses for the cells they came from. In 160 views at four hours of the day the picture is the same with
+  and without that test.
+- **A talk's camera** keeps clear of the ring and the palms by copies that are never drawn (`blendSight`).
+- **The fronds' finish** is the shrubs' (roughness 0.85; it was 0.80). Side by side at sunset nothing shows: at most 16 to 20 of
+  255 in a handful of pixels.
+- **The light ring's foot** is raised wherever the full ring covers the ground, so that none of the old ground's paint shows
+  through on Low.
+- **Turned off:** `=old-ringfar`, `=old-palmfar`, `=old-low`; without WEBGL_multi_draw (or `?nobatch`) all is drawn as before.
+
+**What was looked at** (1920 by 1080, High; pixels that change by more than 24 of 255 on the frame of the change, of 2.07
+million):
+
+| | Noon, middle and worst of the views | Sunset | Night |
+|---|---|---|---|
+| The ring at 70 m | 56, 930 | 8, 245 | 31, 477 |
+| A palm at 80 m | 186, 1,099 | 157, 989 | 104, 658 |
+
+- A palm at 60 m, as first proposed, changed 472 and 1,990 at noon and could be seen, so its line went out to 80 m.
+- Filmed going towards and away from both, on foot (2 m/s) and on the strider (4 to 6 m/s), at noon, sunset and night: one change
+  each time, on one frame, of 0 to 793 pixels (the ring) and up to about 500 (a palm), where the movement itself changes 15,000
+  to 175,000. In the rows (`far-1`, `far-2`) it cannot be seen.
+- Near him, old against new at nine places, at noon, sunset and night: the ring the same to one step of 255 in every pixel, the palms and their
+  shadows the same but for the finish above; what else differs is a palm over 80 m away.
+- The preset changed in play, High to Low, Balanced, Medium and back, and Low to High and back, at three places; a save loaded on High and on Low:
+  the right pieces at once, the shadows never a frame late.
+
+**What it costs now**, against ce7e3483e itself, counted as above at the same 14 places and four headings, 56 views a row. "Own" is the
+batches, the ring and the palms only, from the lists of drawn meshes: people walk in and out of the whole counts.
+
+| Middle (least to most) | Own triangles | Views above | Own draws | Whole shadow map, triangles | Its draws |
+|---|---|---|---|---|---|
+| Low, a loaded save | -4.3 k (-37.9 k to -0.9 k) | 0 of 56 | -2 (-4 to 0) | -0.5 k (-7.4 k to +0.1 k) | 0 (at most 0) |
+| Low, after coming back | -4.3 k (-37.9 k to -0.9 k) | 0 of 56 | -2 (-4 to 0) | -0.4 k (-19.4 k to +0.1 k) | 0 (at most +2) |
+| Balanced, a loaded save | -1.4 k (-37.3 k to +9.6 k) | 17 of 56 | -2 (-4 to 0) | +1.9 k, +1.6 % | -1 |
+| Balanced, after coming back | -1.4 k (-37.3 k to +9.6 k) | 17 of 56 | -2 (-4 to 0) | +2.1 k, +1.8 % | -1 |
+| High, a loaded save | -1.4 k (-37.3 k to +9.6 k) | 17 of 56 | -2 (-4 to 0) | +1.5 k, +1.0 % | 0 |
+| High, after coming back | -1.4 k (-37.3 k to +9.6 k) | 17 of 56 | -2 (-4 to 0) | +1.0 k, +0.6 % | 0 |
+
+- Before the light versions the same counts were +13.8 k (a loaded save, all 56 views above) and +6.6 k (after coming back) on Balanced and
+  on Low. The palms' line at 80 m instead of 60 is in these numbers.
+- **The save made after the pool filled** costs no more than coming back does now: the fronds are in the shrubs' batch from the start, whatever
+  their colour. What was accepted on 22.12 ("Known and accepted", above) is gone.
+- The Hacienda's approach: -1.1 k, +0.7 k, +0.5 k, -2.7 k by heading, and 1 to 3 draws fewer (it was +23.3 k, +6.9 k, +5.1 k, +18.4 k).
+- Above on Balanced and High, the most: the lawn's palms +9.6 k (six palms close by), the quay street +8.3 k and the town's east +5.8 k,
+  one heading each.
+- The -37 k is one view, at the research post: a palm used to widen the dig's large shared cell so that all of it was drawn from there.
+- On Balanced and Low the shadow map is kept between frames; the column is the cost of drawing it whole once.
+
 ## After a merge: does the ring need making again?
 
 af0a94fd0 (DESERTBITS-2112) is merged in, and the ring is laid out on its new deck's ground and trimmed colliders.
@@ -157,7 +223,7 @@ on nothing. After any merge that touches `desert.js` `heightFn`, `desertflat.js`
 
 1. Run `SERVE=1 node tools/blender/desertblend2212_ground.mjs` (from `lba3/`). It writes `desertblend2212_ground.json` again.
 2. If git shows no change in that file, and the peaks and runs are the same, nothing needs making again.
-3. If it changed, run the generator (about a minute), then look at the ring again from the land side: the layout is drawn by
+3. If it changed, run the generator (about a minute) and `desertblend2212_light.py`, then look at the ring again from the land side: the layout is drawn by
    lot from the ground, so a changed ground can move teeth.
 
 ## Tests
@@ -180,6 +246,10 @@ of 22.12, each passing on its first run.
 On the v249 candidate (merge 7eff7a3d2, 23.12): module-parse PASS, desertblend2212 12/12, desert-break 12/12, chapter4 62/62, each
 on its first run.
 
+With the light versions (23.12), each on its first run on the final code: module-parse PASS, desertblend2212 19/19 (seven new: what is whole
+and light where, the change-over's line, the preset in play and in a loaded save, each switch), desertgreen2112 15/15, desertrim2112
+12/12, desertbits2112 12/12, deserttown2 11/11, desert-break 12/12. chapter4: still to run on this code.
+
 - **A check that changed.** `desertblend2212` first asked that no rock stand more than 0.2 m outside the ring's colliders, and
   failed on the ridge's foot (0.47 m), on ground too steep to stand on. It now measures what matters: at every place he can
   stand beside the ring (2,069, every 0.15 m), how far the drawn rock rises over his feet. 10 of them over 3 cm, 0.20 m at
@@ -192,6 +262,10 @@ on its first run.
 
 `lba3/captures/desertblend-2212/`, before on top, after below: the ring from the harbour arm, close and at the bell deck; the
 spotted rocks; a palm close (eye level); the lawn; the oasis full; the islet. 9 and 10 are the Blender sheets.
+
+`far-1`, `far-2`: the change-over of the ring and of a palm, the frame before, the change and the frame after; on foot towards and away, riding
+towards and away, at noon; riding towards at sunset and at night. `far-3`: Low from close by, whole left, light right. `far-4`: the
+fronds' finish at sunset, 0.80 left, 0.85 right.
 
 `v249-1` to `v249-4`: the ring from the harbour arm and at the bell deck, the spotted rocks and the lawn again on the v249
 candidate, same cameras. Left `?desertblend2212=old`, right on; noon above, night below.
