@@ -1,8 +1,8 @@
 // DOORS-2312: one picture of every passage from the play camera, Twinsen standing before it (a capture tool, no verdict).
 //   SERVE=1 node tests/lib/doors2312-shots.mjs <outdir> rooms <room,room,…>     every exit of these rooms, from inside
 //   SERVE=1 node tests/lib/doors2312-shots.mjs <outdir> doors <region> [from,to] the outdoor doors of a region (citadel, desert, …)
-//   SERVE=1 node tests/lib/doors2312-shots.mjs <outdir> spots <file.json>        [{ room, name, x, z, y?, cell? }]: passages with no exit row
-// QS='&doors2312=old': the other side of a before/after pair. CH=<chapter key> (default: evacuation for rooms, dig for spots).
+//   SERVE=1 node tests/lib/doors2312-shots.mjs <outdir> spots <file.json>        [{ room, name, cell: [i, j], from: [i, j], shut?, mid? }]: chosen spots (mid: that many tenths of a second after the steel doors are told to open)
+// QS='&doors=old': the other side of a before/after pair. CH=<chapter key> (default: evacuation for rooms, dig for spots).
 // Writes <outdir>/<n>-<name>.jpg and adds to <outdir>/cells.jsonl: what it is, where it leads, its place on the screen.
 // He is put on walkable floor 1.3-3.5 m before the passage (a survey of the look, not a walk). Automated runtime (SwiftShader).
 import { launch, open, menu } from './boot.mjs';
@@ -39,7 +39,8 @@ await ev((ch) => {
     const here = Math.hypot(h.pos.x - p.x, h.pos.z - p.z) < 1.2;
     G.renderer.render();
     const v = h.pos.clone().set(x, y + 1.1, z).project(G.camera);
-    return { ok: !!b, here, room: G.room?.id || 'citadel', state: G.state, hero: [+(h.pos.x).toFixed(2), +(h.pos.z).toFixed(2)], sx: +((v.x + 1) / 2).toFixed(3), sy: +((1 - v.y) / 2).toFixed(3) };
+    const inf = G.renderer.info || G.renderer.renderer?.info || G.renderer.gl?.info; const ri = inf ? { calls: inf.render.calls, tris: inf.render.triangles } : {};
+    return { ok: !!b, here, ...ri, room: G.room?.id || 'citadel', state: G.state, hero: [+(h.pos.x).toFixed(2), +(h.pos.z).toFixed(2)], sx: +((v.x + 1) / 2).toFixed(3), sy: +((1 - v.y) / 2).toFixed(3) };
   };
 }, CH);
 let n = fs.existsSync(OUT + '/cells.jsonl') ? fs.readFileSync(OUT + '/cells.jsonl', 'utf8').trim().split('\n').length : 0;
@@ -71,7 +72,7 @@ if (MODE === 'rooms') for (const id of ROOMS) {
 if (MODE === 'spots') for (const s of JSON.parse(fs.readFileSync(ARG, 'utf8'))) {
   try {
     await go(s.room);
-    const res = await ev(async ([s]) => { const G = game; if (s.cell) { const m = await import('/src/game/temple161plan.js'); Object.assign(s, m.cellWorld(s.room, ...s.cell)); if (s.from) s.want = { ...m.cellWorld(s.room, ...s.from), free: true }; } openAll(G.room, !s.shut); const f = s.want || s, y = s.y ?? G.physics.groundAt(f.x, f.z, 99); return { ...stand(s.x, s.z, y, s.want), at: [+s.x.toFixed(1), +s.z.toFixed(1)] }; }, [s]);
+    const res = await ev(async ([s]) => { const G = game; if (s.cell) { const m = await import('/src/game/temple161plan.js'); Object.assign(s, m.cellWorld(s.room, ...s.cell)); if (s.from) s.want = { ...m.cellWorld(s.room, ...s.from), free: true }; } openAll(G.room, !s.shut); const f = s.want || s, y = s.y ?? G.physics.groundAt(f.x, f.z, 99); const out = stand(s.x, s.z, y, s.want); if (s.mid) { G.room.steel.setOpen(true); for (let q = 0; q < s.mid; q++) G.frame(0.1, false); G.renderer.render(); } return { ...out, at: [+s.x.toFixed(1), +s.z.toFixed(1)] }; }, [s]);
     await take({ name: s.name, place: s.room, to: s.to || '', side: s.side || 'inside' }, res);
   } catch (e) { console.log('FAILED', s.name, String(e.message).split('\n')[0]); }
 }
@@ -84,7 +85,11 @@ if (MODE === 'doors') {
   for (const d of list.slice(a, b)) {
     try {
       await ev((c) => setCh(c), d.ch); await go(ARG, { x: d.x + 1.5, z: d.z + 1.5 });
-      const res = await ev(([d]) => { const G = game, y = d.y ?? G.physics.groundAt(d.x, d.z, 99); return stand(d.x, d.z, y, null); }, [d]);
+      const res = await ev(([d]) => { const G = game, PH = G.physics, y = d.y ?? PH.groundAt(d.x, d.z, 99); let L = null, want = null;
+        // (the door's front: the side its way out lands on)
+        try { for (const e of G.regions.ensure(d.to, 'doors2312')?.exits || []) { const q = e.to && G.story.exitTo(e.to); if (!q || !Number.isFinite(q.x)) continue; const m = Math.hypot(q.x - d.x, q.z - d.z); if (m > 0.2 && m < 8 && (!L || m < L.m)) L = { m, dx: (q.x - d.x) / m, dz: (q.z - d.z) / m }; } } catch { /* no way back read */ }
+        if (L) for (const [q, s] of [[2.6, 0.5], [2.6, -0.5], [2.2, 0], [3.2, 0], [1.7, 0], [1.3, 0]]) { const x = d.x + L.dx * q - L.dz * s, z = d.z + L.dz * q + L.dx * s, gy = PH.groundAt(x, z, y + 1.6); if (Number.isFinite(gy) && Math.abs(gy - y) < 1.4 && !PH.blockedAt(x, z, gy + 0.3, 0.35)) { want = { x, z }; break; } }
+        return { ...stand(d.x, d.z, y, want), front: !!want }; }, [d]);
       await take({ name: `${ARG}_to_${d.to}`, place: ARG, to: d.to, side: 'outside', at: [+d.x.toFixed(1), +d.z.toFixed(1)], ch: d.ch }, res);
     } catch (e) { console.log('FAILED', d.to, String(e.message).split('\n')[0]); }
   }

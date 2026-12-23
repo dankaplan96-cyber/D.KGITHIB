@@ -32,10 +32,10 @@ door). The first pictures saw them from the side, so they are not judged here.
 | T12 | butemple | hatch in the floor | bu_cata, by ladder | rebuild | hidden behind the near wall, open or shut | D |
 | T13 | bu_ship | steel doors, open | butemple | small fix | the hall's painted wall shows right behind the opening; the leaves vanish | C |
 | T14 | bu_ship | steel doors, shut | | good | | |
-| T15 | bu_ship | the craft's hatch | bu_craft | rebuild | a flat black slab leaning out of the hull; no ramp. **Off limits: the owner decides** | |
+| T15 | bu_ship | the craft's hatch | bu_craft | rebuild | a flat black slab leaning out of the hull; no ramp | another branch |
 | T16 | bu_ship | water arch, a grille | shut | rebuild | the arch is cut away; the grille stands alone on the floor | B |
 | T17 | bu_craft | the way out | bu_ship | rebuild | the frame is sliced lengthwise by the cutaway and opens on a wall | B |
-| T18 | bu_craft | the crystal door | nowhere (a thing to read) | rebuild | **the owner's white rectangle**: a glowing sheet with two posts, the brightest thing in the room, and not a way | E |
+| T18 | bu_craft | the crystal door | nowhere (a thing to read) | rebuild | **the owner's white rectangle**: a glowing sheet with two posts, the brightest thing in the room, and not a way | another branch |
 | T19 | bu_craft | opening into the cabin | same room | small fix | a gap in a low wall, no frame | B |
 | T20 | bu_cata | west door | butemple | rebuild | flat black panel; outside it is an iron door, inside a bare hole | A |
 | T21 | bu_cata | east door | bu_old | rebuild | cut down to two stubs: no doorway to see | B |
@@ -44,27 +44,29 @@ door). The first pictures saw them from the side, so they are not judged here.
 | T24 | bu_cata | painted hatch | same room | good | hidden on purpose; turns | |
 | T25 | bu_old | west door | bu_cata | rebuild | flat black panel, lintel proud of the wall | A |
 | T26 | bu_old | stair up, north | butemple | rebuild | black panel; the tour's sign covers it and the steps cannot be seen | A |
-| T27 | bu_old | east door | the maze | rebuild | cut down to two stubs | B |
+| T27 | bu_old | east door | the maze | rebuild | cut down to two stubs | dropped: the maze is closed |
 | T28, T29 | bumaze | both ways out | butemple | waits | photographed only | |
 | T30 | the park | the well | bu_well | good | | |
 
-### The causes
+### The causes, and the fix prepared for each
 
-- **A. A black sheet for a doorway** (T03, T04, T06, T20, T25, T26). `T.portal` in `src/game/temple161.js` draws two posts, a
-  lintel and one flat dark plane 25 cm behind them. No depth, no floor going on, no light, the same picture whether it
-  leads to the desert at noon or to a catacomb. The lintel is higher and thicker than the wall it stands in.
-  *Fix, in `T.portal`:* a real passage 1.5 m deep behind the frame (side walls, roof, the floor running on into it, darker
-  inward), and one word for where it goes: `out` (daylight on the floor and in the passage), `up` or `down` (steps in the
-  passage), `in` (dim lamp light). The lintel sits in the wall's own height.
-- **B. The cutaway cuts the doorway too** (T07, T16, T17, T19, T21, T27). A doorway in a near wall is drawn in the wall's own
-  cut material, so the camera's cutaway slices posts and lintel at knee height, cell by cell.
-  *Fix, in `T.portal`:* a doorway in a near wall keeps its whole frame, thin enough to see him through, with a clear gap in the
-  low wall, a threshold and the floor running on past it.
-- **C. The steel doors** (T09, T10, T13). `T.steel` hides its leaves when opened. *Fix:* the two leaves slide into the wall
-  beside them, the way behind is group A's passage, the frame is kept whole on S11's side.
-- **D. Holes and stairs that do not show** (T01, T05, T08, T12). *Fix:* the pit goes dark with depth; the stairs get a dark opening
-  at their end, a kerb and a lamp; the near wall by the hatch and the court's stair is lower there.
-- **E. Glowing sheets** (T18, T22). *Fix:* the crystal door becomes a shut door: a dull, faceted crystal slab with depth, in a heavy
-  hull frame with its lock, a faint light inside the crystal; so nobody takes it for the way out. T17, the real way out, gets the light.
+On the branch `cloud/doors-2312`, on by default, `?doors=old` for the game before it. All of it is in one file,
+`src/game/doors2312.js`; `temple161.js` and `temple163.js` hold small hooks. Exits, arrival spots, colliders and lamps are as they were.
 
-One observation for the owner, no decision taken: the crystal door (T18) leads nowhere and is only read.
+- **A. A black sheet for a doorway** (T03, T04, T06, T20, T25, T26). `T.portal` drew two posts, a lintel and one flat dark
+  plane 25 cm behind them: no depth, no light, the same picture whether it leads to the desert at noon or to a catacomb,
+  its lintel higher than the wall. *Now:* a frame in the wall's own height and a passage he can see into, its floor going on,
+  lit by where it leads: daylight falling in, dim, or steps going up.
+- **B. The cutaway sliced the doorway with the wall** (T07, T16, T17, T19, T21). *Now:* a near doorway is two low piers that
+  always stand, a clear gap, a threshold and the floor (or steps) going on past the wall. The frame over them is cut in one piece
+  with its wall. A whole tall frame there would stand between the camera and Twinsen.
+- **C. The steel doors** (T09, T10, T13). The leaves vanished, and a painted wall stood right behind the opening. *Now:* the leaves
+  sink into a slot in the floor, the way is shut until they are down, and behind them is a dark passage. On the lower hall's side the doors
+  are low while their wall is cut, so they no longer hide him.
+- **D. Holes and stairs that did not show** (T01, T05, T08, T12). *Now:* real shafts and steps in place of black squares. T08 and T12
+  had a second cause: the cutaway knew walls only beside the hall's largest floor, so the raised blocks round the east floor and the
+  snakes' court were never cut, and hid the stair and the hatch. A second large floor now counts too.
+- **E. T22**, a flat white disc for the open hatch. *Now:* a plank lid when shut; when open the ladder goes on up, with a soft light.
+
+Not here: **T15** (the craft's hatch) and **T18** (the crystal door, the owner's white rectangle) are fixed in the ship and craft
+round, on another branch. **T27, T28, T29**: the maze is closed by the owner's decision, so its doors go.
