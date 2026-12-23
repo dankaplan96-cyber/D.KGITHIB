@@ -19,7 +19,7 @@ import { texround, NEXT2312 } from '../engine/texround2312.js';
 
 export const ROOMS2312 = texround('rooms');
 // the rooms the owner has said yes to (23.12: the first five); the others wear theirs with ?texround2312=next until he has
-const SHOWN = new Set(['house', 'cellar', 'nbrhouse', 'tavern', 'pharmacy']);
+const SHOWN = new Set(['house', 'cellar', 'nbrhouse', 'tavern', 'pharmacy', 'ticket', 'bazoo', 'baggage', 'bagdown', 'tavcellar']);
 export const ours = (room) => ROOMS2312 && (NEXT2312 || SHOWN.has(room));
 
 // ---------------------------------------------------------------- the painters: light and neutral, drawn in 512 units
@@ -103,7 +103,13 @@ const TEXT = {
     wear(x, r, 34, 30, 110, 0.06); grain(x, r, 900, 0.06);
   }, 256),
   // smooth plaster: broad soft clouds, no pattern
-  plaster: () => paint('plaster', (x, r) => { x.fillStyle = grey(0.92, 0.012); x.fillRect(0, 0, S, S); wear(x, r, 60, 40, 150, 0.05); grain(x, r, 1400, 0.07); }, 256),
+  plaster: () => paint('plaster', (x, r) => {
+    x.fillStyle = grey(0.92, 0.012); x.fillRect(0, 0, S, S); wear(x, r, 60, 40, 150, 0.07); wear(x, r, 26, 24, 70, 0.10);
+    // the trowel's passes: long, level, a little curved, a lit and a shaded edge
+    for (let i = 0; i < 26; i++) { const px = r() * S, py = r() * S, R = 150 + r() * 190, a = 4.3 + r() * 0.8, b = a + 0.22 + r() * 0.35, w = 2.5 + r() * 2.5;
+      for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) for (const [d, c] of [[0, 'rgba(70,64,56,0.13)'], [w, 'rgba(255,252,246,0.20)']]) { x.lineWidth = w; x.strokeStyle = c; x.beginPath(); x.arc(px + ox, py + oy + d + R, R, a, b); x.stroke(); } }
+    grain(x, r, 1400, 0.07);
+  }, 256),
   // a coping course: plain dressed stones a metre long whichever way the wall runs, 2 × 2 of them to the 2 m repeat. The
   // joints lie a quarter of a repeat from the piece's middle (its uv starts there), so a wall top narrower than a stone
   // never shows one along its length. Joints and grain sized for the rooms' camera (~100 px a metre)
@@ -125,7 +131,7 @@ const TEXT = {
 // all but the coping are laid in the room's own frame (roomUV, props.js): what is drawn in several pieces has its joints meet
 const mat = (key, map, color, tile, rough = 0.9, lift = 0, room = true) => M('k2312' + key + color + tile + lift, () => {
   const m = new THREE.MeshStandardMaterial({ map, color, roughness: rough, metalness: 0 });
-  if (lift) m.emissive.set(color).multiplyScalar(lift);
+  if (lift) { m.emissive.set(color).multiplyScalar(lift); m.userData.lsNoLamp = true; }   // (a lifted wall is no lamp: the lamp scan gave it a light and a pool on the floor)
   m.userData.tile = tile; if (room) m.userData.roomUV = true;
   return m;
 });
@@ -169,7 +175,7 @@ export const WEAR = {
   // a shop: stone under old limewash, warm; big square tiles of a darker grey
   bazoo: { wall: () => SURF.lime('#efe3cb', 0.2), floor: () => SURF.square(2 / 3, '#aaa49b'), cap: () => SURF.coping(GREY) },
   // an office: smooth plaster in the harbour's pale green; LBA2's checkered floor, quieter
-  ticket: { wall: () => SURF.plaster('#e0ecdd', 0.2), floor: () => SURF.check('#dcd8cf'), cap: () => SURF.coping(GREY) },
+  ticket: { wall: () => SURF.plaster('#e0ecdd', 0.2), dado: () => SURF.plaster('#a3bfaa', 0.12), floor: () => SURF.check('#dcd8cf'), cap: () => SURF.coping(GREY) },
   // a public hall: great sawn slabs, a floor of the same stone in darker ones
   baggage: { wall: () => SURF.slabs('#dedbd2', 3, 0.24), floor: () => SURF.slabs('#9a9d9f', 3, 0, 0.6), cap: () => SURF.coping(GREY) },
   // the town's Water Office in the old museum: the museum's checkered floor, the red and the cream nearer each other
@@ -184,7 +190,7 @@ export const WEAR = {
   temple: { cap: () => SURF.coping('#c3ab82') },
   // the School of Magic: one building, one grey stone (LBA2's scenes 27, 28, 33), calmer; the entrance hall paved in great
   // slabs, the study hall in squares, the practice room in small ones
-  schoolfoyer: { wall: () => SURF.ashlar('#bab6ae', 0.04), floor: () => SURF.slabs('#948f86', 2, 0, 0.7), pave: () => SURF.slabs('#9f998e', 2, 0, 0.7), cap: () => SURF.coping(GREY) },
+  schoolfoyer: { wall: () => SURF.ashlar('#bab6ae', 0.04), floor: () => SURF.flags('#aaa399'), pave: () => SURF.flags('#b5afa2'), cap: () => SURF.coping(GREY) },
   school: { wall: () => SURF.ashlar('#aeaba4', 0.12), floor: () => SURF.square(2 / 3, '#97948e', 0.7), checks: () => SURF.square(2 / 3, '#a39f97', 0.7), cap: () => SURF.coping(GREY) },
   schoolpractice: { wall: () => SURF.ashlar('#bab6ae', 0.04), floor: () => SURF.square(0.5, '#aca597', 0.7), cap: () => SURF.coping(GREY) },
   // a school: cream plaster over its wainscot and honey boards

@@ -336,7 +336,7 @@ export function buildTicket161(scene, physics, K) {
   const stone = wears('ticket', 'wall', () => K.stone), rough = MAT.rubble('grey'), cap = wears('ticket', 'cap', () => MAT.stone('grey', 1.4));
   const RED = () => MAT.paint('#b0302c', 0.45), METAL = () => MAT.paint('#cfcdd6', 0.35), DARK = () => MAT.paint('#7c7a86', 0.4);
   // (ROOMS-161 fixes 17.12, review161 §11: the checker floor softened, a warm grey for its black)
-  shellOf(B, { W, D, H, t: 0.5, floor: wears('ticket', 'floor', () => MAT.tiles('#e8e4dc', '#8a8690', '#6a6870', true, 8)), slab: rough, body: stone, dado: stone, rail: MAT.iron(), cap, beam: null,
+  shellOf(B, { W, D, H, t: 0.5, floor: wears('ticket', 'floor', () => MAT.tiles('#e8e4dc', '#8a8690', '#6a6870', true, 8)), slab: rough, body: stone, dado: wears('ticket', 'dado', () => stone), rail: MAT.iron(), cap, beam: null,
     back: [{ kind: 'window', at: -2.4, w: 0.9, h: 1.0, y0: 1.6, curtain: '#b0302c' }, { kind: 'window', at: 3.3, w: 0.9, h: 1.0, y0: 1.6, curtain: '#b0302c' }],
     left: [{ kind: 'window', at: 2.6, w: 0.9, h: 1.0, y0: 1.6, curtain: '#b0302c' }],
     east: [{ at: P.DOORZ, w: 1.4 }] });

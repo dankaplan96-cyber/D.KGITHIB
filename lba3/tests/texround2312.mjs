@@ -19,7 +19,7 @@ async function look(query) {
   const { browser, page } = await launch();
   await open(page, '?nocine' + query); await menu(page, 'new');
   const res = await page.evaluate(async (ROOMS) => {
-    const THREE = await import('three'), G = game, out = {}, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+    const THREE = await import('three'), { AUDIT } = await import('/src/engine/lightlamps.js'), G = game, out = {}, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
     for (const id of ROOMS) {
       G.regions.ensure(id, 'test'); G.enterRoom(id, null, true); for (let i = 0; i < 4; i++) G.step(0.05);
       const R = G.rooms[id], wall = {}, floor = {}; let tris = 0; R.group.updateMatrixWorld(true);
@@ -36,7 +36,7 @@ async function look(query) {
       });
       const top = (m) => Object.entries(m).sort((x, y) => y[1] - x[1])[0]?.[0] || '-', at = R.group.position;
       const cols = G.physics.colliders.filter((q) => !q.camSkip && Math.abs(q.x - at.x) < 45 && Math.abs(q.z - at.z) < 45).map((q) => ['x', 'z', 'top', 'hw', 'hd', 'r', 'rot'].map((k) => (typeof q[k] === 'number' ? Math.round(q[k] * 1000) : '-')).join()).sort();
-      out[id] = { wall: top(wall), floor: top(floor), tris, cols: cols.join(';'), n: cols.length, in: G.room?.id };
+      out[id] = { wall: top(wall), floor: top(floor), tris, cols: cols.join(';'), n: cols.length, in: G.room?.id, lamps: ((A) => A ? [A.sites, A.lights, A.noBulb, A.halos].join() : 'none')(AUDIT.get(id)) };
     }
     const K = await import('/src/game/roomkinds2312.js'), sizes = new Map(); G.scene.traverse((o) => { for (const m of [o.material].flat()) { const t = m?.map; if (t?.name?.startsWith('k2312:')) sizes.set(t.name, t.image.width); } });
     return { on: K.ROOMS2312, ours: ROOMS.filter((id) => K.ours(id)), painted: Object.entries(K.PAINTED), sizes: [...sizes], out };
@@ -52,6 +52,8 @@ check('the switch: ?texround2312=old paints none of ours, the default does', O.o
 check('before: some neighbours wore the same wall and the same floor (the check can fail)', same(O).length > 0, same(O));
 check('no two neighbours wear both the same wall and the same floor', same(N).length === 0, same(N));
 const moved = ROOMS.filter((id) => O.out[id].tris !== N.out[id].tris), cols = ROOMS.filter((id) => O.out[id].cols !== N.out[id].cols);
+const lamps = ROOMS.filter((id) => O.out[id].lamps !== N.out[id].lamps);
+check('no wall taken for a lamp: the same lamps, lights and halos in every room', lamps.length === 0 && ROOMS.some((id) => O.out[id].lamps !== 'none'), lamps.map((id) => [id, O.out[id].lamps, N.out[id].lamps]));
 check('nothing moved: the same triangles in every room\'s pieces', moved.length === 0, moved.map((id) => [id, O.out[id].tris, N.out[id].tris]));
 check('nothing moved: every collider the same', cols.length === 0, cols.map((id) => [id, O.out[id].n, N.out[id].n]));
 const mb = N.sizes.reduce((s, [, w]) => s + w * w * 4 * 4 / 3, 0) / 1048576;
