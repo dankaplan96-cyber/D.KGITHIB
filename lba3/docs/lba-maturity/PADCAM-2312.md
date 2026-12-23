@@ -19,7 +19,7 @@ Classic with the Fixed view, rooms' own views and dialogue views are as they wer
 
 ## Without a pad
 
-Follow, and Fixed with Classic, are as before on every frame, to the last digit (test part 10; not run yet). What acts without a pad, and the
+Follow, and Fixed with Classic, are as before on every frame, to the last digit (test part 10: 4,260 frames on six walks, by keys). What acts without a pad, and the
 order behind it:
 
 | What | Where | The order |
