@@ -10,11 +10,14 @@
 //     step over 15° a frame), one way round, the shorter, never in anything solid; his back to a house, it ends clear of it
 //     and sees him; a stick held meanwhile does not turn him, one pushed meanwhile takes him where the view ends; Free, and
 //     Follow walking toward the view; a lock-on, a room and Fixed as before; the old switch: nothing moves
+//  3  L3 and Q (?padcam2312=old-l3) go through three distances: Free 9.5 → 13 → 7 → 9.5 m, Follow from Settings' own (Far) to
+//     near, medium and far again, without a jolt or a frame in anything solid; kept through a door in and out, nothing in a room,
+//     nothing written to the settings, a new choice in Settings taken from there; Fixed its two as before; the old switch: nothing
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
-const PARTS = (process.env.PART || '1,2').split(',');
+const PARTS = (process.env.PART || '1,2,3').split(',');
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07-dig.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 async function session(q = '') {
   const { browser, page } = await launch({ width: 960, height: 540 }); const ev = (f, a) => page.evaluate(f, a);
@@ -96,5 +99,26 @@ if (PARTS.includes('2')) {
   check('2 Follow, walking toward the view: the same, his line kept', good(n.follow) && Math.abs(n.follow.from) > 150 && n.follow.him <= 1, n.follow);
   check('2 a lock-on and a room: no swing; Fixed the same as with the old switch', !n.lock && n.room === 0 && new Set(n.fixed).size > 3 && JSON.stringify(n.fixed) === JSON.stringify(old.fixed), { lock: n.lock, room: n.room, fixed: n.fixed, old: old.fixed });
   check('2 ?padcam2312=old-r3: nothing moves in Free', Object.entries(old).filter(([k]) => /^(pad|kbd) /.test(k)).every(([, r]) => r.turned === 0 && r.to === r.from), old);
+}
+if (PARTS.includes('3')) {
+  const L3 = () => {
+    const G = game, h = G.hero, R = G.camRig, o = {}, { to, a } = T.door('ih_house_s40'), arm = () => +G.camera.position.distanceTo(h.pos).toFixed(1);
+    const press = () => { const pad = T.dev === 'pad', set = (on) => { if (pad) { PAD.buttons[10].pressed = on; PAD.buttons[10].value = on ? 1 : 0; } else on ? G.input.keys.add('KeyQ') : G.input.keys.delete('KeyQ'); }; set(true); T.f(2 / 60); set(false); T.f(1 / 60); };
+    const round = (n = 3) => { const r = { arms: [arm()], step: 0, acc: 0, solid: 0 }; let p = G.camera.position.clone(), v = 0; for (let k = 0; k < n; k++) { const look = () => { const d = p.distanceTo(G.camera.position); p.copy(G.camera.position); r.step = Math.max(r.step, d); r.acc = Math.max(r.acc, Math.abs(d - v)); v = d; if (R._solidAt(G.camera.position, 0.05)) r.solid++; };
+      const f0 = T.f; T.f = (s) => { for (let i = 0; i < Math.round(s * 60); i++) { f0(1 / 60); look(); } }; press(); T.f = f0; for (let i = 0; i < 90; i++) { T.f(1 / 60); look(); } r.arms.push(arm()); } r.step = +r.step.toFixed(2); r.acc = +r.acc.toFixed(2); return r; };
+    for (const [cam, ctl, dev] of [['free', 'modern', 'pad'], ['free', 'modern', 'kbd'], ['follow', 'modern', 'pad'], ['follow', 'classic', 'kbd'], ['lba', 'classic', 'kbd']]) { T.mode(cam, ctl, dev); T.put('desert'); T.f(1.5); o[`${cam} ${dev}`] = round(); }
+    // through a door and back
+    for (const cam of ['free', 'follow']) { T.mode(cam); T.put('desert'); T.f(1.5); const p = [arm()]; press(); T.f(1.5); p.push(arm()); T.put('ih_house_s40'); const c0 = G.camera.position.clone(), f0 = G.camera.fov; press(); T.f(0.5); const still = +c0.distanceTo(G.camera.position).toFixed(2) + (f0 === G.camera.fov ? 0 : 9); T.put('desert'); T.f(1.5); p.push(arm()); press(); press(); T.f(1.5); p.push(arm()); o[cam + ' door'] = { p, still }; }
+    // a choice in Settings is taken from there
+    T.mode('follow'); T.put('desert'); press(); T.f(1); G.settings.camDist = 'medium'; G.applySettings(); T.f(2); o.chosen = arm(); press(); T.f(2); o.after = arm(); o.setting = G.settings.camDist; G.settings.camDist = 'far'; G.applySettings();
+    return o; };
+  const N = await session(), n = await N.ev(L3); await N.browser.close();
+  const O = await session('&padcam2312=old-l3'), old = await O.ev(L3); await O.browser.close();
+  const three = (r, up) => { const [a, b, c, d] = r.arms; return r.solid === 0 && r.step <= 0.5 && Math.abs(a - d) <= 0.1 && (up ? b > a + 3 && c < a - 2 : b < a - 3 && c > b + 1 && c < a - 1); };
+  check('3 Free: L3 and Q go further, near and back, smoothly', three(n['free pad'], true) && three(n['free kbd'], true), { pad: n['free pad'], kbd: n['free kbd'] });
+  check("3 Follow: from the setting's Far to near, medium and Far again, smoothly", three(n['follow pad']) && three(n['follow kbd']), { pad: n['follow pad'], kbd: n['follow kbd'] });
+  check('3 kept through a door in and out, nothing in the room', ['free door', 'follow door'].every((k) => { const { p, still } = n[k]; return Math.abs(p[1] - p[0]) > 3 && p[2] === p[1] && Math.abs(p[3] - p[0]) <= 0.1 && still === 0; }), { free: n['free door'], follow: n['follow door'] });
+  check("3 Settings' Camera Distance is taken, L3 goes on from it, and the setting stays as chosen", n.setting === 'medium' && n.chosen < 10 && n.after > n.chosen + 1.5, { chosen: n.chosen, after: n.after, setting: n.setting });
+  check('3 Fixed the same as with the old switch; there Free and Follow stay where they are', JSON.stringify(n['lba kbd']) === JSON.stringify(old['lba kbd']) && ['free pad', 'free kbd', 'follow pad', 'follow kbd'].every((k) => new Set(old[k].arms).size === 1), { fixed: n['lba kbd'], old });
 }
 done();

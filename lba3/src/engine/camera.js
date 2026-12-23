@@ -58,7 +58,7 @@
 import * as THREE from 'three';
 import { clamp, lerp, smoothstep, damp, dampAngle, angleDiff, noise2 } from './math.js';
 import { EYE } from './occlude.js';
-import { PAD_R3 } from './padcam2312.js';
+import { PAD_R3, PAD_L3 } from './padcam2312.js';
 
 // LIFTCAM-244 (P244, the user on a pad at Citadel's cargo lift: "when the lift finishes, the screen jumps"). A ride's
 // held shot (an override) let go with handBack() is eased into the camera's own view over HAND_BACK_S instead of cut to it.
@@ -140,6 +140,8 @@ const FIX_T = 0.6, FIX_K = 4, FIX_GO = 1.5, FIX_COOL = 1, FIX_NONE = 4, FIX_STIL
 // the way has been clear for OCC_HOLD s (≤ OCC_OUT_V m/s): no pumping in and out along a wall
 const AUTO_V = (24 * Math.PI) / 180, AUTO_A = (45 * Math.PI) / 180, AUTO_MIN = (25 * Math.PI) / 180, AUTO_OFF = (4 * Math.PI) / 180, AUTO_MAX = (115 * Math.PI) / 180, AUTO_IDLE = 2, STEADY = 0.6;
 // PADCAM-2312: the swing behind him (R3, Enter; Free and Follow)
+// (L3, Q: the distances in the order pressed; Free's three, medium the one it has had; a change takes DIST_S s)
+const DIST_ROUND = ['far', 'near', 'medium'], FREE_DIST = { near: 7, medium: 9.5, far: 13 }, DIST_S = 0.4;
 const BACK_S = 0.33, BACK_ARM = 4, BACK_STEP = Math.PI / 18, BACK_FAR = Math.PI / 2, BACK_IN_V = 40;
 const OCC_IN_V = 8, OCC_OUT_V = 2.5, OCC_HOLD = 0.7, OCC_A = 30, OCC_A_OUT = 5, OCC_DELAY = 0.2, TALL_FREE = 1.0;
 // CAM-FOLLOW, the chase camera (_chase): the arm from his pivot (CH_PIVOT m over the ground under him) is CH_DIST's arm
@@ -634,7 +636,7 @@ export class CameraRig {
   }
 
   // CAM-FOLLOW: the Follow camera's distance and height (Settings → Camera distance: near, medium, far)
-  setFollowDistance(d) { this.chDist = CH_DIST[d] ?? CH_DIST.medium; this.isoMax = ISO_MAX[d] ?? ISO_MAX.far; }
+  setFollowDistance(d) { this.chName = CH_DIST[d] ? d : 'medium'; this.chDist = CH_DIST[d] ?? CH_DIST.medium; this.isoMax = ISO_MAX[d] ?? ISO_MAX.far; }
   setMode(m) { this.mode = m === 'free' || m === 'follow' ? m : 'lba'; this.lba.init = false; this._back = null; if (this.fr) this.fr.init = false; if (this.ch) this.ch.init = false; }
   // Interiors: fixed isometric view rotated 45°, like LBA2's indoor scenes.
   setIso(room) { this.iso = room; this.snap(); }
@@ -653,7 +655,15 @@ export class CameraRig {
     this._hb = this.easeBack && !this.cine ? { req: true, secs } : null;
     return true;
   }
-  toggleView() { this.view = 1 - this.view; }
+  toggleView() {
+    if (!PAD_L3 || this.mode === 'lba') { this.view = 1 - this.view; return; }
+    // (PADCAM-2312: Free and Follow go round their own three, each from where it stands: Follow from Settings' Camera
+    //  distance, Free from the one it has had. A room's view is the room's own: nothing to change there)
+    if (this.iso || this.override) return;
+    const next = (d) => DIST_ROUND[(DIST_ROUND.indexOf(d) + 1) % DIST_ROUND.length];
+    if (this.mode === 'free') this.freeDist = next(this.freeDist ?? 'medium');
+    else this.chDist = CH_DIST[(this.chName = next(this.chName ?? 'medium'))];
+  }
   recenter() {
     this.lba.behind = true;
     // (PADCAM-2312: only Fixed reads that; Free and Follow swing round behind him. Not with a lock-on, whose shot it would break)
@@ -1815,8 +1825,14 @@ export class CameraRig {
     const T = (C.T ??= new THREE.Vector3()).set(hero.x, C.h, hero.z);
     // the spring arm: the line from his pivot out to the camera (and a little past it) cut by a wall, a cliff or the
     // scenery draws it in, quickly; out again slowly once the way has stayed clear. Drawn in, the view tilts up.
-    const { arm: CH_ARM, pitch: CH_PITCH } = this.chDist ?? CH_DIST.medium;
-    const full = CH_ARM + (lock ? Math.min(CH_LOCK_ARM_MAX, lockD * CH_LOCK_ARM) : 0), a0 = C.arm ?? full;
+    // (PADCAM-2312: another distance chosen as he plays: eased to it over DIST_S)
+    const cd = this.chDist ?? CH_DIST.medium;
+    if (fresh || !C.dist || !PAD_L3) { C.dist = cd; C.dz = null; }
+    else if (C.dist !== cd && C.dz?.to !== cd) C.dz = { to: cd, arm: C.dist.arm, pitch: C.dist.pitch, t: 0 };
+    if (C.dz) { const Z = C.dz, k = (Z.t += dt) >= DIST_S ? 1 : smoothstep(0, DIST_S, Z.t); C.dist = k >= 1 ? cd : { arm: lerp(Z.arm, cd.arm, k), pitch: lerp(Z.pitch, cd.pitch, k) }; if (k >= 1) C.dz = null; }
+    const { arm: CH_ARM, pitch: CH_PITCH } = C.dist, full0 = C.full;
+    const full = CH_ARM + (lock ? Math.min(CH_LOCK_ARM_MAX, lockD * CH_LOCK_ARM) : 0), a0 = C.arm ?? full, grown = !fresh && C.arm != null && full > full0 && C.arm >= full0 - 0.05 && C.dist !== C.full1;   // (grown: the arm at its whole length goes out with it)
+    C.full = full; C.full1 = C.dist;
     // (the tilt as it comes in keeps the camera's height about level near the full arm: an arm drawn in a little by a
     // passing house neither bobs nor nods the view much)
     // (CAM-FAR: the tilt drawn in adds to the base pitch only up to CH_PITCH_SHORT in all — a higher base (Far) tilts up
@@ -2027,6 +2043,7 @@ export class CameraRig {
       C.inT = Math.max(0, (C.inT || 0) - dt);
       if (!fresh && C.arm != null && want < C.arm - 0.005) { C.inGoal = C.inT > 0 ? Math.min(C.inGoal, want) : want; C.inT = CH_IN_KEEP; }
       const wIn = !fresh && C.inT > 0 && C.inGoal < want ? Math.max(C.inGoal, Math.min(want, CH_MIN_VIEW)) : want;   // (never under MIN-VIEW for a reading gone)
+      if (grown && want > C.arm) C.arm = Math.min(want, full);
       if (fresh || C.arm == null) { C.arm = want; C.armV = 0; C.inT = 0; }
       else if (wIn < C.arm - 0.005) {
         // in: quickly (≤ CH_IN_V), eased in and out (CH_IN_A: it can always stop on the arm it wants, never past it)
@@ -3267,8 +3284,8 @@ export class CameraRig {
     // the ground under him: a jump doesn't bob the orbit (falling further than a jump, it follows him down)
     const gy = Math.max(P ? P.groundAt(focus.x, focus.z, focus.y + 0.3) : focus.y, focus.y - 2.5);
     if (snap || !A.init) {
-      Object.assign(A, { init: true, last: { x: focus.x, z: focus.z }, vx: 0, vz: 0, head: heroAngle, steadyT: 0, on: false, yawV: 0, lift: 0, vlift: 0, clearT: 0, occV: 0, pv: null });
-      this.target.set(focus.x, gy, focus.z); this.dist = 9.5; cam.fov = 55; this.occDist = 99;
+      Object.assign(A, { init: true, last: { x: focus.x, z: focus.z }, vx: 0, vz: 0, head: heroAngle, steadyT: 0, on: false, yawV: 0, lift: 0, vlift: 0, clearT: 0, occV: 0, pv: null, fd: null });
+      this.target.set(focus.x, gy, focus.z); this.dist = FREE_DIST[this.freeDist ?? 'medium']; cam.fov = 55; this.occDist = 99;
       // (CAM-2: a new scene starts behind him, not at the room's 45°; out of a door that is over the house, and the
       // orbit starts drawn in in front of it, letting out as he walks away — no turn round)
       if (snap) this.yaw = heroAngle + Math.PI;
@@ -3291,7 +3308,12 @@ export class CameraRig {
       if (B) { A.yawV = 0; A.on = false; }
       this.yaw += A.yawV * dt; W.auto = A.yawV * dt;
     }
-    this.dist = damp(this.dist, 9.5, 3, dt);
+    const dist0 = this.dist;
+    // (PADCAM-2312, L3: another distance chosen: eased to it over DIST_S)
+    const fd = FREE_DIST[this.freeDist ?? 'medium'];
+    if (snap || A.fd == null) A.dz = null; else if (A.fd !== fd) A.dz = { from: this.dist, t: 0 };
+    A.fd = fd;
+    if (A.dz) { const k = (A.dz.t += dt) / DIST_S; this.dist = lerp(A.dz.from, fd, smoothstep(0, 1, k)); if (k >= 1) A.dz = null; } else this.dist = damp(this.dist, fd, 3, dt);
     cam.fov = damp(cam.fov, 55, 3, dt);
     cam.updateProjectionMatrix();
     this.target.x += (focus.x - this.target.x) * (1 - Math.exp(-dt * 10));
@@ -3312,6 +3334,7 @@ export class CameraRig {
     // too tall to rise over beside the camera's way draws it in ahead of time, eased, instead of the keep-out's jump)
     {
       const reach = (yw) => Math.min(this.dist, this.occluded(t, cp, sp2, yw, this.dist, true, true), this._tallFree(t, cp, sp2, yw, this.dist)), want = reach(this.yaw);
+      if (this.dist > dist0 && this.occDist >= dist0 - 0.05 && this.occDist <= dist0 + 0.5) this.occDist = Math.max(this.occDist, want);   // (L3, further: out with it)
       if (B) {
         // (it comes in over the swing to what the rest of the way round leaves it, never past a wall on the way)
         const e = angleDiff(this.yaw, B.to), g = bf < 1 ? Math.min(want, reach(this.yaw + e / 3), reach(this.yaw + (2 * e) / 3), reach(B.to)) : want, o = Math.min(this.occDist, this.dist);
