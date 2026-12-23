@@ -17,7 +17,7 @@ import { H276, neck246, seatMouth247, hood276 } from './heads276.js';   // (CHAR
 import { H292, hands292All, hands292, LATER_2312 } from './hands292.js';   // (HANDS-292: the Rabbibunnies' hands where their arms end, a size for the fuller arm; ?hands292=old, as loaded)
 import { S2312, sleeve2312, hollowTone } from './sleeve2312.js';   // (CHARROUND-2312: a sleeve that reaches the wrist reads as an opening, not a plate; ?charround2312=old-sleeve, as loaded)
 import { CAPS2312, caps2312 } from './caps2312.js';   // (CHARROUND-2312: a cap sits over the brows, not over the eyes; ?charround2312=old-caps, as loaded)
-import { fit2312 } from './fit2312.js';   // (CHARROUND-2312: belts, aprons, pockets and glasses lie on what they are worn on; ?charround2312=old-belts, -aprons, -pockets, -glasses, as loaded)
+import { fit2312, eyeMark, shaderEyes } from './fit2312.js';   // (CHARROUND-2312: belts, aprons, pockets and glasses lie on what they are worn on; the eyes' light; ?charround2312=old-belts, -aprons, -pockets, -glasses, -eyes, as before)
 import { POPIN } from './popin240.js';
 import { POLY_RETRY, jsonRetry } from './fetchretry.js';   // (POLY-RETRY, row 356: a failed model request asked again; ?polyretry=old, once)   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
 
@@ -2005,6 +2005,7 @@ vec3 outgoingLight = mix( 0.62, 1.0, lbaSun ) * lbaRamp(diffuseColor.rgb, invers
       //  ?popin240=old: not in the shader at all)
       if (POPIN.on) sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
 if (uFade240 < 1.0) { vec2 q240 = floor(gl_FragCoord.xy); vec2 h240 = floor(q240 * 0.5); float b240 = fract(h240.x * 0.5 + h240.y * h240.y * 0.75) * 0.25 + fract(q240.x * 0.5 + q240.y * q240.y * 0.75); if (b240 >= uFade240) discard; }`);
+      if (!this.c168) shaderEyes(sh);   // (CHARROUND-2312: the eyes' own light, by a mark on their corners; nothing else changes)
       if (this.c168) shader168(sh);   // (CHARS-168 ?chars168=new: a polygon model's materials and High's grain: chars168.js)
       LS.charShader(sh);   // (LIGHTING-SPEC ?light=new: the area's level, the lamps and the second sun on the ramp; off, nothing)
       if (this.c168 && CS.on) shaderCS(sh, this);   // (CHAR-SHARP ?charsharp=1: the contour and the form on a polygon person, last: charsharp.js)
@@ -2260,6 +2261,7 @@ function polyCharacter(L, def, P) {
     geo.setAttribute('color', new THREE.BufferAttribute(polyColors(eyeTone(col, L.poly)), 3));   // (CHAR-SHARP: the eyes' tones; off, as they are; the gaze's iris from the model's own)
     if (!EYENRM_OLD && E2.every((e) => e.nrm?.length === e.pos.length)) geo.setAttribute('normal', new THREE.Float32BufferAttribute([...E2[0].nrm, ...E2[1].nrm], 3));   // (EYE-NRM)
     else geo.computeVertexNormals();
+    eyeMark(geo, L.poly);
     g.add(new THREE.Mesh(geo, polyEyeMat));
     bones[E2[0].bone].add(g);
     if (irisIdx.length && irisIdx.length < pos.length / 3) {
@@ -2276,6 +2278,7 @@ function polyCharacter(L, def, P) {
     geo.setAttribute('color', new THREE.BufferAttribute(polyColors(eyeTone(e.col, L.poly)), 3));   // (CHAR-SHARP: the eyes' tones; off, as they are)
     if (!EYENRM_OLD && e.nrm?.length === e.pos.length) geo.setAttribute('normal', new THREE.Float32BufferAttribute(e.nrm, 3));   // (EYE-NRM)
     else geo.computeVertexNormals();
+    eyeMark(geo, L.poly);
     g.add(new THREE.Mesh(geo, polyEyeMat));
     bones[e.bone].add(g);
     const ii = irisOf(e.col), xs = e.pos.filter((_, i) => i % 3 === 0);

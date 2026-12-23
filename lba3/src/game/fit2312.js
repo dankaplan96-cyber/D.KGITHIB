@@ -6,10 +6,12 @@
 //   ?charround2312=old-aprons   the aprons as loaded
 //   ?charround2312=old-glasses  the glasses as loaded
 //   ?charround2312=old-pockets  the skirts' pockets as loaded
+//   ?charround2312=old-eyes     the eyes in the old light
+import { BufferAttribute } from 'three';
 import { S2312, sub, cross, norm, at, key, aoKey } from './sleeve2312.js';
 
 const off = (part) => new RegExp(`(^|,)old(-${part})?(,|$)`).test(S2312.q);
-export const FIT2312 = { belts: !off('belts'), aprons: !off('aprons'), glasses: !off('glasses'), pockets: !off('pockets'), stats: {}, ms: 0 };
+export const FIT2312 = { belts: !off('belts'), aprons: !off('aprons'), glasses: !off('glasses'), pockets: !off('pockets'), eyes: !off('eyes'), stats: {}, ms: 0 };
 if (typeof window !== 'undefined') window.__fit2312 = FIT2312;
 
 const PAIR = new Set(['twinsen', 'twinsen_fig', 'zoe']);                         // (the approved pair: as they are)
@@ -378,4 +380,26 @@ function glasses(M, name) {
   if (most < 0.0005) return;
   for (const g of L) if (g.to) for (const v of g.v) move(M, v, [g.p[0], g.p[1], g.p[2] + g.to]);
   FIT2312.stats[name] = { ...FIT2312.stats[name], glasses: +most.toFixed(4) };
+}
+
+// ---- The eyes (number 1). They kept the oldest ramp of light (characters.js LbaMaterial): 30 % white mixed into whatever faces the
+// sun, 12 % of its colour left to what does not, so the pupil on the sunny side went grey and milky and its fellow's white went
+// black. Now they are lit as the skin round them is (chars168.js): no white mixed in, a softer shade, the light wrapped a
+// little round. One mark of a byte on their corners, in the shader they had: no program, material or draw more. Whatever does
+// not have it (Twinsen's and Zoé's eyes, a mouth, a dog, a held thing) goes the old way to the last bit.
+export function eyeMark(geo, name) {
+  if (!FIT2312.eyes || PAIR.has(name)) return;
+  geo.setAttribute('lbaEye', new BufferAttribute(new Uint8Array(geo.attributes.position.count).fill(255), 1, true));
+}
+export function shaderEyes(sh) {
+  const F = 'vec3 lbaRamp(vec3 base, vec3 n) {';
+  if (!FIT2312.eyes || !sh.fragmentShader.includes(F)) return;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float lbaEye;\nvarying float vLbaEye;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvLbaEye = lbaEye;');
+  sh.fragmentShader = sh.fragmentShader.replace(F, `varying float vLbaEye;
+${F}
+  if (vLbaEye > 0.5) {
+    float w = clamp((dot(n, uLbaLight) + 0.2) / 1.2, 0.0, 1.0);
+    vec3 c = mix(base * 0.32, base, smoothstep(0.0, 0.72, w));
+    return mix(c, base * 1.36, smoothstep(0.6, 1.0, w)) * uLbaLevel;
+  }`);
 }

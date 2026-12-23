@@ -1,0 +1,141 @@
+// CHARROUND-2312, belts, aprons, glasses and the eyes' light (src/game/fit2312.js; the owner, 23.12: "everything"). The game's own
+// characters.js posed in node, no browser, about a minute: every look that has a model file.
+//   F1  nothing added: triangles, corners, bones, eyes and mouths as in the file, its arrays untouched; weights sum to 1, normals
+//       are whole; Twinsen and Zoé are not touched at all; each part off alone, and all off, gives what it should
+//   F2  no belt is bitten by the cloth (6 % at most), standing, talking and walking, but for those meant to hang under a waistcoat or an apron;
+//       nobody's belt is worse in any pose than it was
+//   F3  no cloth stands before an apron, standing, talking, walking and at work; nowhere more than before
+//   F4  a Rabbibunny's glasses are before the face all round, rim and bridge
+//   F6  no pocket on a skirt's or an apron's front is under the cloth on the walk (12 % at most)
+//   F5  the eyes' mark: on everybody's but Twinsen's and Zoé's; without it the shader's light is the old one, word for word
+//   node tests/fit2312.mjs
+import { readFileSync, existsSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+const ROOT = new URL('../', import.meta.url).href, V = ROOT + 'vendor/three/', file = (u) => new URL(String(u).split('?')[0].replace(/^\.?\//, ''), ROOT);
+registerHooks({ resolve(s, c, n) { if (s === 'three') return { url: V + 'build/three.module.min.js', shortCircuit: true }; if (s.startsWith('three/addons/')) return { url: V + 'addons/' + s.slice(13), shortCircuit: true }; return n(s, c); } });
+globalThis.fetch = async (u) => { const f = file(u); if (!existsSync(f)) return { ok: false, status: 404, json: async () => null, text: async () => '' }; const b = readFileSync(f, 'utf8'); return { ok: true, status: 200, json: async () => JSON.parse(b), text: async () => b }; };
+const warn = console.warn; console.warn = () => {};
+const THREE = await import('three'), CH = await import(ROOT + 'src/game/characters.js'), F = await import(ROOT + 'src/game/fit2312.js');
+let bad = 0;
+const check = (n, ok, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${info ? '  [' + info + ']' : ''}`); };
+const few = (l) => (l.length ? l.slice(0, 6).join('; ') + (l.length > 6 ? ` … ${l.length}` : '') : '');
+const NAMES = Object.keys(CH.LOOKS).filter((n) => existsSync(file(`assets/poly/${n}.json`)));
+const load = (n) => JSON.parse(readFileSync(file(`assets/poly/${n}.json`), 'utf8')), ALL = { belts: true, aprons: true, glasses: true, pockets: true }, NONE = {};
+const ink = (P, v) => (P.col[v * 3] << 16) | (P.col[v * 3 + 1] << 8) | P.col[v * 3 + 2], num = (h) => parseInt(h.slice(1), 16);
+const main = (P, t) => { let b = 0; for (let k = 1; k < 4; k++) if (P.sw[t * 12 + k] > P.sw[t * 12 + b]) b = k; return P.bones[P.si[t * 12 + b]]; };
+const tint = (P, t, c, k) => [16, 8, 0].every((b, i) => Math.abs(P.col[t * 9 + i] - ((c >> b) & 255) * k) < 1.7);
+// ---- a body in a pose: the rig's bones, and any copy of its model skinned to them
+await CH.preloadCharacters(); await CH.loadPolys(NAMES);
+const POSES = ['idle', 'talk:50', 'talk:80', 'walk:44', 'walk:50', 'walk:56', 'walk:62', 'walk:68', 'walk:74', 'walk:84', 'walk:90', 'walk:96', 'tinker:60', 'reach:60'], CALM = 12;
+function bones(look, ps, P) {
+  const r = CH.createCharacter(look), mr = Math.random; let q = 7; Math.random = () => ((q = (q * 16807) % 2147483647) / 2147483647);
+  r.blinkT = 99; r.fidgetT = 99; const [p, f] = ps.split(':'); r.play(p); for (let i = 0; i < (+f || 40); i++) r.update(1 / 60, p === 'walk' ? 1 : 0); Math.random = mr;
+  const m = r.mesh; r.root.updateMatrixWorld(true); m.skeleton.update();
+  return P.bones.map((b) => { const i = m.skeleton.bones.findIndex((x) => x.name === b); return new THREE.Matrix4().multiplyMatrices(m.skeleton.bones[i].matrixWorld, m.skeleton.boneInverses[i]).elements; });
+}
+function skin(P, M) {
+  const n = P.pos.length / 3, W = new Float32Array(n * 3);
+  for (let v = 0; v < n; v++) for (let k = 0; k < 4; k++) { const w = P.sw[v * 4 + k]; if (!w) continue; const e = M[P.si[v * 4 + k]], x = P.pos[v * 3], y = P.pos[v * 3 + 1], z = P.pos[v * 3 + 2]; for (let i = 0; i < 3; i++) W[v * 3 + i] += w * (e[i] * x + e[4 + i] * y + e[8 + i] * z + e[12 + i]); }
+  return W;
+}
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const tri = (W, t) => [0, 1, 2].map((k) => [W[t * 9 + k * 3], W[t * 9 + k * 3 + 1], W[t * 9 + k * 3 + 2]]);
+const hit = (o, d, T, far) => { const p = cross(d, T.b), det = dot(T.a, p); if (Math.abs(det) < 1e-12) return false; const s = sub(o, T.o), u = dot(s, p) / det; if (u < 0 || u > 1) return false; const r = cross(s, T.a), w = dot(d, r) / det; if (w < 0 || u + w > 1) return false; const k = dot(T.b, r) / det; return k > 0 && k < far; };
+const SPOTS = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 4 - i; j++) SPOTS.push([(i + 0.33) / 4, (j + 0.33) / 4]);
+// the share (%) of some triangles' outside that others stand before, within `far`; `out(n, mid)`: which side is the outside
+function before(W, part, cloth, far, out) {
+  const C = cloth.map((t) => { const [o, b, c] = tri(W, t); return { o, a: sub(b, o), b: sub(c, o), lo: Math.min(o[1], b[1], c[1]), hi: Math.max(o[1], b[1], c[1]) }; });
+  let all = 0, hid = 0;
+  for (const t of part) {
+    const [A, B, D] = tri(W, t), a = sub(B, A), b = sub(D, A), N = cross(a, b), l = Math.hypot(...N); if (l < 1e-5) continue; const n = N.map((x) => x / l); if (!out(n, A.map((x, i) => (x + B[i] + D[i]) / 3), t)) continue;
+    for (const [p, q] of SPOTS) { const o = A.map((x, i) => x + a[i] * p + b[i] * q + n[i] * 2e-4); all += l; if (C.some((T) => T.hi > o[1] - far && T.lo < o[1] + far && hit(o, n, T, far))) hid += l; }
+  }
+  return all ? (100 * hid) / all : 0;
+}
+const ringY = (P, t) => [0, 1, 2].map((k) => P.pos[(t * 3 + k) * 3 + 1]);
+// the belt, found without the step's help: the ring of its colour nearest the hips' bone and the torso's
+function beltOf(P, c) {
+  const T = []; for (let t = 0; t < P.pos.length / 9; t++) if (ink(P, t * 3) === c && /^(hips|torso|skirt)/.test(main(P, t)) && Math.max(...ringY(P, t)) - Math.min(...ringY(P, t)) < 0.16) T.push(t);
+  const par = T.map((_, i) => i), f = (i) => { while (par[i] !== i) i = par[i]; return i; }, K = new Map();
+  T.forEach((t, i) => { for (let k = 0; k < 3; k++) { const q = [0, 1, 2].map((j) => P.pos[(t * 3 + k) * 3 + j].toFixed(4)).join(); if (K.has(q)) par[f(i)] = f(K.get(q)); else K.set(q, i); } });
+  const G = {}; T.forEach((t, i) => (G[f(i)] ||= []).push(t));
+  let s = 0, w = 0; for (let v = 0; v < P.pos.length / 3; v++) { let a = 0, b = 0; for (let k = 0; k < 4; k++) { const n = P.bones[P.si[v * 4 + k]]; if (n === 'hips') a += P.sw[v * 4 + k]; if (n === 'torso') b += P.sw[v * 4 + k]; } const m = Math.min(a, b); if (m > 0.2) { s += m * P.pos[v * 3 + 1]; w += m; } }
+  const l = Object.values(G).filter((g) => g.length >= 20 && Math.min(...g.map((t) => Math.min(P.pos[t * 9], P.pos[t * 9 + 3]))) < -0.05).map((g) => { const y = g.flatMap((t) => ringY(P, t)); return { g, d: w ? Math.abs((Math.min(...y) + Math.max(...y)) / 2 - s / w) : 0 }; }).filter((x) => x.d < 0.16).sort((a, b) => a.d - b.d);
+  return l[0]?.g || [];
+}
+// ---- F1
+const f1 = [], touched = [];
+for (const n of NAMES) {
+  const P = load(n), was = JSON.stringify(P), L = CH.LOOKS[n], Q = F.fit2312(P, n, L, ALL);
+  if (JSON.stringify(P) !== was) f1.push(n + ' file changed');
+  if (F.fit2312(P, n, L, NONE) !== P) f1.push(n + ' off, but changed');
+  if (Q === P) continue; touched.push(n);
+  if (/^(twinsen|zoe)/.test(n)) f1.push(n + ' touched');
+  for (const k of ['pos', 'nrm', 'col', 'si', 'sw']) if (Q[k].length !== P[k].length || Q[k].some((x) => !Number.isFinite(x))) f1.push(`${n} ${k}`);
+  for (const k of ['eyes', 'mouths', 'bones', 'tris']) if (Q[k] !== P[k]) f1.push(`${n} ${k}`);
+  for (let v = 0; v < P.pos.length / 3; v++) { const s = Q.sw[v * 4] + Q.sw[v * 4 + 1] + Q.sw[v * 4 + 2] + Q.sw[v * 4 + 3]; if (Math.abs(s - 1) > 0.01) { f1.push(`${n} weights ${s}`); break; } if (Math.abs(Math.hypot(Q.nrm[v * 3], Q.nrm[v * 3 + 1], Q.nrm[v * 3 + 2]) - Math.hypot(P.nrm[v * 3], P.nrm[v * 3 + 1], P.nrm[v * 3 + 2])) > 0.02) { f1.push(`${n} normal`); break; } }
+}
+check(`F1  nothing added, the files and the pair untouched (${touched.length} of ${NAMES.length} looks changed)`, !f1.length && touched.length > 80, few(f1));
+// ---- F2, F3
+const UNDER = new Set(['docker2', 'docker1_b', 'docker3', 'canalW1', 'canalKid2']), f2 = [], f3 = [], worse = [];
+let most2 = [0, ''], was2 = 0, was3 = 0, belts = 0, aprons = 0;
+for (const n of touched) {
+  const L = CH.LOOKS[n], P = load(n), Q = F.fit2312(P, n, L, ALL), b = L.belt && !UNDER.has(n) ? beltOf(P, num(L.belt)) : [], inB = new Set(b);
+  const trunk = []; for (let t = 0; t < P.pos.length / 9; t++) if (/^(hips|torso|skirt|hip[LR]|knee)/.test(main(P, t))) trunk.push(t);
+  const ap = L.apron ? num(L.apron) : -1, fam = (t) => ap >= 0 && [1, 0.9, 0.88, 0.85, 0.8, 0.75].some((k) => tint(P, t, ap, k));
+  // (the cloth: colours that go round the body, at the belt's height; a buckle over a belt or an apron is no fault, nor is Lulu's bow in the belt's own white)
+  const by = b.flatMap((t) => ringY(P, t)), y0 = b.length ? Math.min(...by) - 0.03 : -9, y1 = b.length ? Math.max(...by) + 0.03 : 9;
+  const round = new Map(); for (const t of trunk) { if (Math.min(...ringY(P, t)) > y1 || Math.max(...ringY(P, t)) < y0) continue; const c = ink(P, t * 3); let s = round.get(c); if (!s) round.set(c, (s = new Set())); for (let k = 0; k < 3; k++) s.add(Math.floor(((Math.atan2(P.pos[(t * 3 + k) * 3], P.pos[(t * 3 + k) * 3 + 2]) + Math.PI) / (2 * Math.PI)) * 7.999)); }
+  const cloth = trunk.filter((t) => !inB.has(t) && !fam(t) && (!b.length || ink(P, t * 3) !== num(L.belt)) && round.get(ink(P, t * 3))?.size >= 6), face = ap >= 0 && (F.FIT2312.stats[n]?.face !== undefined) ? trunk.filter((t) => tint(P, t, ap, 1) && P.nrm[t * 9 + 2] > 0.4) : [];
+  if (b.length) belts++; if (face.length) aprons++;
+  POSES.forEach((ps, i) => {
+    if (!b.length && !face.length) return;
+    const M = bones(n, ps, P), W0 = skin(P, M), W1 = skin(Q, M);
+    if (b.length) {
+      const all = b.flatMap((t) => tri(W1, t)), m = [0, 2].map((k) => all.reduce((s, p) => s + p[k], 0) / all.length), side = (N, c) => { const x = c[0] - m[0], z = c[2] - m[1]; return (N[0] * x + N[2] * z) / (Math.hypot(x, z) || 1) > 0.35; };
+      const x0 = before(W0, b, cloth, 0.03, side), x1 = before(W1, b, cloth, 0.03, side); was2 = Math.max(was2, x0);
+      if (i < CALM && x1 > most2[0]) most2 = [x1, `${n} ${ps}`]; if (i < CALM && x1 > 6) f2.push(`${n} ${ps} ${x1.toFixed(0)} %`); if (x1 > x0 + 1.5) worse.push(`${n} ${ps} belt ${x0.toFixed(0)}→${x1.toFixed(0)}`);
+    }
+    if (face.length) {
+      const x0 = before(W0, face, cloth, 0.12, (N) => N[2] > 0), x1 = before(W1, face, cloth, 0.12, (N) => N[2] > 0); was3 = Math.max(was3, x0);
+      if (x1 > 2) f3.push(`${n} ${ps} ${x1.toFixed(0)} %`); if (x1 > x0 + 1.5) worse.push(`${n} ${ps} apron ${x0.toFixed(0)}→${x1.toFixed(0)}`);
+    }
+  });
+}
+check(`F2  no belt bitten standing, talking or walking (${belts} belts; before: up to ${was2.toFixed(0)} %; now the most is ${most2[0].toFixed(0)} %, ${most2[1]})`, !f2.length && belts > 75, few(f2));
+check(`F3  no cloth before an apron (${aprons} aprons; before: up to ${was3.toFixed(0)} %)`, !f3.length && aprons === 12, few(f3));
+check('F2/F3  nobody worse in any pose, at work included', !worse.length, few(worse));
+// ---- F6
+const f6 = []; let was6 = 0, pk = 0;
+for (const n of NAMES) {
+  const P = load(n), Q = F.fit2312(P, n, CH.LOOKS[n], ALL); if (Q === P || !F.FIT2312.stats[n]) continue;
+  // (the flat pairs of triangles the step moved on the front, below the belt; the cloth: every piece of more than 60 triangles)
+  const G = new Map(), key = (t) => { const q = []; for (let k = 0; k < 3; k++) q.push([0, 1, 2].map((i) => P.pos[(t * 3 + k) * 3 + i].toFixed(4)).join()); return q; }, at = new Map(), T = [];
+  for (let t = 0; t < P.pos.length / 9; t++) if (/^(hips|skirt|torso|hip[LR])/.test(main(P, t))) T.push(t);
+  const par = new Map(T.map((t) => [t, t])), root = (t) => { while (par.get(t) !== t) t = par.get(t); return t; };
+  for (const t of T) for (const q of key(t)) { const c = ink(P, t * 3) + q; if (at.has(c)) par.set(root(t), root(at.get(c))); else at.set(c, t); }
+  for (const t of T) { const g = root(t); if (!G.has(g)) G.set(g, []); G.get(g).push(t); }
+  const cloth = [...G.values()].filter((g) => g.length > 60).flat(), pat = [...G.values()].filter((g) => g.length === 2 && g.every((t) => P.nrm[t * 9 + 2] > 0.45 && ringY(P, t)[0] < 1.05 && P.pos[t * 9] !== Q.pos[t * 9] || P.pos[t * 9 + 2] !== Q.pos[t * 9 + 2]) && Math.abs(P.pos[g[0] * 9 + 1] - P.pos[g[1] * 9 + 1]) < 0.2 && /skirt|hips/.test(main(P, g[0])));
+  if (!pat.length || UNDER.has(n)) continue; pk += pat.length;
+  for (const ps of ['idle', 'walk:50', 'walk:62', 'walk:74', 'walk:86', 'walk:96']) { const M = bones(n, ps, P), W0 = skin(P, M), W1 = skin(Q, M); for (const g of pat) { const a = before(W0, g, cloth, 0.03, (N) => N[2] > 0), b = before(W1, g, cloth, 0.03, (N) => N[2] > 0); was6 = Math.max(was6, a); if (b > 12) f6.push(`${n} ${ps} ${b.toFixed(0)} % (was ${a.toFixed(0)})`); } }
+}
+check(`F6  no pocket under the cloth on the walk (${pk} pockets and flaps; before: up to ${was6.toFixed(0)} %)`, !f6.length && pk > 40, few(f6));
+// ---- F4
+const f4 = []; let was4 = 0, pairs = 0;
+for (const n of NAMES) {
+  const L = CH.LOOKS[n]; if (!L.glasses || L.race !== 'bunny') continue; const P = load(n), Q = F.fit2312(P, n, L, ALL), rim = [], head = [];
+  for (let t = 0; t < P.pos.length / 9; t++) if (main(P, t) === 'head') (ink(P, t * 3) === 0x2a2a30 ? rim : head).push(t);
+  if (!rim.length) continue; pairs++;
+  const z = P.eyes[0].pivot[2] - 0.03, fore = rim.filter((t) => Math.min(P.pos[t * 9 + 2], P.pos[t * 9 + 5], P.pos[t * 9 + 8]) > z);
+  // (a cord's own far side lies on the face: only what looks forward counts; its arms go in at the sides of the head)
+  const [x0, x1] = [P, Q].map((R) => before(R.pos, fore, head, 0.15, (N) => N[2] > 0.5)); was4 = Math.max(was4, x0); if (x1 > 6) f4.push(`${n} ${x1.toFixed(0)} %`);
+}
+check(`F4  a Rabbibunny's glasses stand before the face (${pairs} looks; before: up to ${was4.toFixed(0)} % inside it)`, !f4.length && pairs >= 3 && was4 > 10, few(f4));
+// ---- F5
+const f5 = []; for (const n of NAMES) { const r = CH.createCharacter(n), g = r.j.eyes?.[0]?.children?.[0]?.geometry; if (!g) continue; const has = !!g.attributes.lbaEye, pair = ['twinsen', 'twinsen_fig', 'zoe'].includes(n); if (has === pair) f5.push(n + (has ? ' marked' : ' not marked')); }
+const body = 'vec3 lbaRamp(vec3 base, vec3 n) {\n  float t = 1.0;\n  return base;\n}', sh = { vertexShader: '#include <common>\n#include <begin_vertex>', fragmentShader: body };
+F.shaderEyes(sh); const rest = sh.fragmentShader.replace('varying float vLbaEye;\n', '').replace(/\n {2}if \(vLbaEye > 0\.5\) \{[\s\S]*?\n {2}\}/, '');
+check("F5  the eyes' mark on all but Twinsen's and Zoé's, and the old light without it", !f5.length && rest === body && sh.fragmentShader !== body, few(f5) + (rest === body ? '' : ' shader'));
+console.warn = warn;
+console.log(`the step: ${F.FIT2312.ms.toFixed(0)} ms in all here`);
+console.log(bad ? `fit2312: FAIL (${bad})` : 'fit2312: PASS'); console.log(`VERDICT: ${bad ? 'FAIL' : 'PASS'}`); process.exit(bad ? 1 : 0);
