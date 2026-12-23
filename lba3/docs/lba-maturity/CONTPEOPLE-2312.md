@@ -46,8 +46,29 @@ Without a browser, 23.12:
 | Keys, pad, sticks and mouse held over, the 8 s, the background paint: the real `input.js` with a made-up page | 23 of 23 |
 | `tests/module-parse.mjs` | PASS, 855 files |
 
-`tests/contpeople2312.mjs` in a browser: **not run yet**. Nor are these:
+`tests/contpeople2312.mjs` in a browser (RTX 4060, 23.12, 13:35 to 13:51, other programs running, on the version before
+the final base): **parts 0 to 5 PASS.** All 302 people are there as the picture leaves; with `?contpeople=old` 250, the
+others after it. With a model that never answers he was in after 8.06 s, and its people came once it did.
 
-- press to play, before and after, on a quiet computer: at most 0.5 s longer;
-- the frames after the picture on Citadel, Desert Island, Zeelich, the Hamalayi and Ballastra: is the same frame there;
-- the desktop app, a slower machine.
+The frames after Continue, one run each, the same day and PC (times from a busy computer: who comes when is what they show):
+
+| Save | People who come in after the picture | Longest frame in play |
+|---|---|---|
+| Principal Island, chapter 17 | none; the 43 are built in one frame of 0.86 s under the picture | 0.18 s, the processor idle |
+| Citadel | none | 0.14 s |
+| Desert Island | none | 0.53 s, no people in it: see below |
+| Zeelich | none | 0.05 s, and 0.13 s as the picture goes |
+| The Hamalayi | none | 0.04 s |
+
+So the frame of row 461 is on Principal Island alone. The desert's 0.53 s was the clock standing still inside one person's
+step that has no loop in it, on a full computer; it has not been seen twice.
+
+Row 442's table (`STUTTER-2212.md`, Continue from chapter 17 on) against this row, by reading:
+
+- Chapter 17 on the island and chapter 18's morning stand on Principal Island: this row is for them.
+- Chapter 17 on Citadel (0.79 s in play), chapter 19 (Citadel's office) and Balances (Ballastra) are not, and are left as
+  they were. The 0.79 s on Citadel had no residents in it: it was the first drawing of two of Citadel's merged batches
+  (0.56 and 0.19 s of it). So the table's last line, that what is left is the island's residents, does not hold for that save.
+
+Not run yet: those saves and Ballastra on the final base; press to play, before and after, on a quiet computer (at most
+0.5 s longer); the desktop app; a slower machine.
