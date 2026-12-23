@@ -1,4 +1,4 @@
-# ISLES-1912: the LBA2 islands past chapter 4 as close to the original as the desert (I0, Otringal, Knartas, Mosquibee)
+# ISLES-1912: the LBA2 islands past chapter 4 as close to the original as the desert (I0, Otringal, Knartas, Mosquibee, Celebration)
 
 20.12.2026, local agent (RTX 4060 desktop). Branch `local/isles-1912-i1a` (I0 `a7ebcd504` under it), merged with
 `origin/ccr-c1c2c4b9-dep6ed` up to `a49abce86`. The owner's answers of 19.12: positions within 1-2 m of LBA2's, every
@@ -288,6 +288,84 @@ Outside the repo (the original's render with them):
 - `/tmp/claude-0/s/888425856832/scratchpad/mosq/signs-before-after.jpg`: the hatch's and an Otringal extra door, each
   before | after the sign fix (registry 397).
 
+## Celebration
+
+21.12.2026, local agent (RTX 4060 desktop), branch `local/isles-1912-celebration` (cut from
+`origin/ccr-c1c2c4b9-dep6ed` at `19b4c7333`). Switch: `?isles1912=old` or `?isles1912celebration=old`. Evidence:
+automated runtime only.
+
+### The original's doors, and how they were read
+
+As Mosquibee's: lba2remake.net, scene 95 (CELEBRAT's Volcano, the island's only outdoor scene), a hook in the fetched
+bundle's `Scene` constructor (in memory only), each zone of type 0 (TELEPORT) read off. Into island-local metres:
+x = 27.39 + r.z × 1.3697, z = 83.04 − r.x × 1.3697 (r with its section's offset, (40, −40) units); the offset fitted on
+the island's 24 objects in the same load, 21 of them on `celebration.json`'s decor within 0.01 m. Nothing read from
+lba2remake is in the repo; it is kept outside it (scratchpad), with the compare sheet.
+
+The original has two outdoor doors on Celebration:
+
+| scene it leads to | the original's door (x, z) | its height | on |
+|---|---|---|---|
+| 93, the Temple | (-12.73, 4.07) | 9.87 m | the temple building's west door (body 0, its gate body 1; ours `celebration--9-4`, the lantern makers' store) |
+| 185, the Statue (middle) | (-1.23, 5.48) | 20.57 m | the risen figure's hand (CELEBRA2 body 19, its top at 20.65 m), beside its staff (body 12) |
+
+The Temple's iso scenes (93) and the statue's chain (185 -> 186, 187, 188, 190, 192) are reached from inside.
+
+### Doors on the original's spots
+
+| door | old (x, z) | new (x, z) | the original's spot | off in plan |
+|---|---|---|---|---|
+| `celebration--9-4`, the lantern makers' store (story room `ih_celebration_m9_4`) | (-11.37, 4.07), west | not moved | 93: (-12.73, 4.07), 9.87 m up | 1.36 m (our floor 10.13 m) |
+| `celtemple`, the Dark Monk's temple's portal (room `celtemple`) | (2.2, -7.95), the plaza's north edge, facing south | (0.05, 6.56), the figure's dais, facing out from it (-18.5 deg from south) | 185: (-1.23, 5.48), 20.57 m up the risen figure's hand | 1.67 m (was 13.86 m); 10.7 m lower (ours 9.9 m, the plaza's) |
+
+- The cloud's 19.12 answer: "Celebration's temple door S185 moves 10 m: yes. temple613.js's sealed door and the hall's
+  return spot follow it." The coordinator, 21.12: move the working portal, not a dummy; no second, shut temple door (two
+  doors to one temple would confuse the player). The cloud can still say otherwise.
+- The portal (`celtemple.js` `buildCelPortal`) now draws in its own turned frame: `PORTAL1912` in
+  `isles1912/celebration.js` = { x 0.45, z 5.37, a -0.3229, yAt 3.2 }. Its middle 5.5 m from the dais' middle ((2.2, 0.15),
+  r 4.65), its back corners on the dais' edge, the stair going down north-north-east into the figure's base. It stands between
+  the figure's staff ((-2.17, 4.99), 0.11 m clear of its west side) and the departures board (0.17 m off its east side;
+  the physics' gap fill closes that gap). Its height from the plaza 3.2 m before it, 0.45 m up, two steps (0.16 and 0.17
+  m), as CELEB-166's.
+- The id `celtemple`, the room, the route and saves are kept. `celTempleDoors()` (the door) and `celTempleExit()` (the
+  hall's way out, `celtemple-out`, 2.4 m before the portal, facing out) follow it. The sealed door is in the hall
+  (`story/temple613.js` `TEMPLE.sealDoor`), not on the island: unchanged, and `temple613` passes.
+- Not on the hand, 20 m up: the figure is solid and our story has no statue climb (LBA2's 185 chain is the inside of the
+  statue). The nearest walkable ground to the hand is the dais' foot under it.
+- `?isles1912celebration=old` (or `?isles1912=old`): the portal where it was, facing south, its height as before.
+
+### What moved besides the doors
+
+- The planner keeps its street dressing off the portal and its steps (`S.keep1912`: the box (-2.39..2.76, 3.5..8.85)).
+  Its lamps at (1.1, 5.7) and (-0.4, 5.3) went elsewhere on the plaza; a bin stands beside the approach. No giver, item,
+  sight, pad, board or resident's spot moved (`tests/isles1912celebration.mjs`, "what moved"). A wider box (4 m out)
+  moved the departures board 8 m, and a narrower east side the plaza's signpost 1.1 m into the portal's approach: not
+  taken.
+- `tests/celeb166.mjs` reads the portal's steps and slab along its facing and the figure's plinth on its east-south-east,
+  clear of the portal (with `?isles1912celebration=old`, as before).
+
+### Kept as it is, decided
+
+- Door 93: our store's door is the original's temple building's west door, 1.36 m off: kept.
+- The pit stays filled and paved (the owner, 19.12); the lava channels (CELEB-166) and the festival are unchanged.
+- Ground cover ours (the owner, 19.12).
+
+### Paving, level
+
+No ground changed: the plaza's paved cells are the same both ways (1235: 568 level, 373 straight ramps, 294 neither; the
+CELEB-166 cobbles over the plaza's slope, as before this branch). The portal's plinth and steps are level boxes.
+
+### Draw calls
+
+One frame from the arrival: 139 now, 139 with `?isles1912celebration=old`.
+
+### Pictures
+
+- `tools/testlab/out/celebration/celebration-wide.jpg`: our Celebration from the south-west, the portal at the figure's
+  foot (no HUD, no hero).
+- The compare sheet, outside the repo (ours before | ours after | the original, red rings on the original's doors, blue
+  dots on ours): `C:\Users\danka\dev\setup\lba2study\celebration\celebration-compare-1912.jpg`.
+
 ## The I0 compare after the merge
 
 `tests/isles1912i0.mjs` now also dumps the far-side story spots on each island (`story/depth.js` `FARS`, exported for
@@ -307,7 +385,13 @@ piece's geometry. (Also: an order-free hash `hs` lists a mesh whose same vertice
 - tests/island-doors.mjs: `ih_kesh_house2` (Mother Tarra's house in Kesh, Desert Island) is not offered by the story,
   so 68 of 69 rooms are entered and its keeper Jorr is "room not built"; the same on the cloud's `a49abce86`.
 - tests/dialogue-check.mjs: tools/he-bundle.mjs stops at `he/answer.js` ("only Object.assign(STR.he, ...) blocks can be
-  packed"), the same on `a49abce86`.
+  packed"), the same on `a49abce86`. Celebration, 21.12, on this desktop: the same, word for word: "Error:
+  he/answer.js: only Object.assign(STR.he, … ) blocks can be packed" (`tools/he-bundle.mjs:16:51`); Celebration adds no
+  text.
+- Celebration's run, 21.12 (this desktop): `rooms161i` 28/30 (Otringal's bar door: "failed:stuck", both ways), `travel`
+  24/27 (the chapter-4 ferry's and TRAVEL-1's), `island-people` 57/65 (Otringal's porter and Knartas' Quill "no ground
+  there", the Platform's and Knartas' quests, a Knartas save). Every Celebration and `celtemple` check in them passes,
+  and `isles1912i0` finds the other islands as the parent to the mm. Not run on the parent (short tests only).
 
 - The west quay (-21, 51): the harness's walk stalls at (-15, 44) under the rock blocks of the bank west of the lower
   town, from the arrival, the same with `?isles1912=old`. The walk leaves it out; the planner finds a way.
@@ -356,3 +440,20 @@ a time. Automated runtime only (SwiftShader); the "base" column is the same suit
 | After the sign fix (registry 397): `isles1912mosquibee` | PASS 13/13 (the hatch's board before its leaf) | |
 | After the sign fix: `isles1912i1a` 15/15, `isles1912knartas` 9/9, `isles1912i0` against `6f9f5c8d8` 39/39, `island-doors` `REGIONS=isle_otringal,isle_knartas,isle_mosquibee` 51/51 | PASS | |
 | After the sign fix: `feedback-guard` (chapters 1-18), the full run again | PASS 188/188 (ch09 TALKVIEW PASS: the first run's FAIL intermittent on the same code) | |
+
+Celebration, 21.12.2026: the RTX 4060 desktop, `SERVE=1 node --import <pw-hook> tests/<x>.mjs`, one browser at a time.
+Automated runtime only.
+
+| test | result |
+|---|---|
+| `isles1912celebration` (switch both ways; pad and arrival; doors kept, none added; the portal 1.67 m from 185, facing out, old where it was; the store 1.36 m from 93; nothing in the portal's plinth or steps; the hall's way out; paving as before; nothing else moved; INPUT: arrival, square, portal, down into the temple and out, the hop giver, the store in and out; two festival people talk; feet on the floor) | PASS 14/14 |
+| `celeb166` (the portal's steps along its facing) | PASS 12/12 |
+| `temple613` | PASS (its captures restored after) |
+| `isles1912i0` against `19b4c7333` (`I0REF`, recorded on it; `I0CHANGED` default now with `celebration`) | PASS 37/37 |
+| `island-doors` `REGIONS=isle_celebration` | PASS 4/4 |
+| `zislands` | PASS 13/13 |
+| `rooms161i` | 28 PASS, 2 FAIL (Otringal's bar; every `celtemple` check PASS, its way out lands on the island) |
+| `travel` | 24 PASS, 3 FAIL (the chapter-4 ferry, TRAVEL-1) |
+| `island-people` | 57 PASS, 8 FAIL (Otringal, Knartas, the Platform; Celebration's 6 PASS) |
+| `module-parse` | PASS |
+| `dialogue-check` | stops at tools/he-bundle.mjs (`he/answer.js`), as above |

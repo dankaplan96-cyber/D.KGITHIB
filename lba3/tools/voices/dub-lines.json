@@ -5238,6 +5238,21 @@
   },
   {
    "ch": "dig",
+   "id": "l165_odo2",
+   "key": "l165e_od_ship1"
+  },
+  {
+   "ch": "dig",
+   "id": "l165_odo2",
+   "key": "l165e_od_ship2"
+  },
+  {
+   "ch": "dig",
+   "id": "l165_odo2",
+   "key": "l165e_od_flower"
+  },
+  {
+   "ch": "dig",
    "id": "bu_odo",
    "key": "l165_odo_slot"
   },
@@ -6045,6 +6060,11 @@
    "keys": "^jb_side$",
    "file": "src/game/text",
    "why": "the journal's Side tasks heading: interface text"
+  },
+  {
+   "keys": "^ft_note_(fare|have)$",
+   "file": "src/game/story/ferryticket.js",
+   "why": "FERRYTICKET-2112: a ferry menu row's note (3 kashes, your ticket): interface text"
   }
  ],
  "shared": [
@@ -8685,6 +8705,22 @@
    "key": "bu161_balls",
    "ch": "dig",
    "since": "1812"
+  }, {
+   "key": "t441_run",
+   "ch": "dig",
+   "since": "2212"
+  }, {
+   "key": "t441_run_held",
+   "ch": "dig",
+   "since": "2212"
+  }, {
+   "key": "t441_floors",
+   "ch": "dig",
+   "since": "2212"
+  }, {
+   "key": "t441_floors_open",
+   "ch": "dig",
+   "since": "2212"
   },
   {
    "key": "bu161_altar",

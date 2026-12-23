@@ -279,10 +279,16 @@ function npcIds(file) {
 // chapter's files name, under the first chapter in story order that names it, so it rides in that chapter's packs.
 // Its key is 'gln_' + the objective's key (the tool's own: the game never asks for it, voice.js finds it by its words).
 // An objective whose words are filled in at run time beyond a counter ("Warm J-17: {n}%") is left out: the lead plays.
+// (GLEB17-2312, row 460: the files no chapter above scans, whose objectives Gleb names too: chapters 17 to 19, played
+//  after the ending, the spells' and the Temple of Bù's. They ride in the packs of the chapter they are met in.)
+const GLEB_MORE = [
+  ...['ch17entry', 'ch17evidence', 'ch17heat', 'ch17restore', 'ch18trial', 'ch18fest', 'ch19'].map((n) => ['home', `src/game/story/${n}.js`]),
+  ['dig', 'src/game/story/spells613.js', /^(sp|su)_c4_/], ['network', 'src/game/story/spells613.js', /^sp_c10_/], ['dig', 'src/game/story/temple163.js'],
+];
 export function gleb613Lines(E) {
   const owner = new Map();   // objective key -> chapter
-  for (const ch of Object.keys(CHAPTERS)) for (const f of CHAPTERS[ch].files) {
-    const [file, only] = Array.isArray(f) ? f : [f, null];
+  const all = Object.keys(CHAPTERS).flatMap((ch) => CHAPTERS[ch].files.map((f) => [ch, ...(Array.isArray(f) ? f : [f])]));
+  for (const [ch, file, only] of [...all, ...GLEB_MORE]) {
     const src = readFileSync(join(LBA3, file), 'utf8');
     for (const m of src.matchAll(/'([a-z0-9]+(?:_[a-z0-9]+)*_obj(?:_[a-z0-9]+)*)'/g)) {
       const k = m[1];

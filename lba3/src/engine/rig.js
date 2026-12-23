@@ -293,9 +293,9 @@ export function pumpAngle(t) {
 export const CONCH_POSE = { arm: -2.0, el: -1.8, out: -0.65, tw: 0.35, headZ: -0.18, headX: 0.05, headY: -0.1, torsoZ: -0.04 };
 const CRAFT = new Set(['tinker', 'lean', 'kneelWork', 'kneelLook', 'kneelShow', 'reach', 'tapTurn', 'touchWater', 'setDown', 'potting', 'wipe', 'reachHigh', 'touchPool', 'conch']);   // (touchPool: FACE-ACT, the well's warm water)
 const GESTURE_LEN = { nod: 0.8, shrug: 0.9, sigh: 1.1, start: 0.6 };
-const FAST = new Set(['action', 'throw', 'throwQuick', 'punch', 'punch2', 'kick', 'slash1', 'slash2', 'slash3', 'heavy', 'dodge', 'pulse', 'charge', 'heavyCharge']);
+const FAST = new Set(['action', 'throw', 'throwQuick', 'punch', 'punch2', 'kick', 'slash1', 'slash2', 'slash3', 'heavy', 'dodge', 'pulse', 'charge', 'heavyCharge', 'castBolt', 'castWind', 'castWard']);
 // the actions in which the player's character keeps his feet planted (Rig._plant)
-const PLANT = new Set(['idle', 'talk', 'listen', 'found', 'turnL', 'turnR', 'throwQuick', 'charge', 'punch', 'punch2', 'kick', 'slash1', 'slash2', 'slash3', 'heavy', 'heavyCharge', 'pulse', 'hurt', 'pickup', 'door', 'use', 'search', 'jumpPrep', 'action']);   // (ANIM-POLISH-2: the jump's crouch too: its soles slid and sank 4 cm; JOINTS-BLENDER: the Normal mode's hop too, LBA2's anim 17: its crouch and squat put the soles 6 cm into the ground and slid them up to 31 cm)
+const PLANT = new Set(['idle', 'talk', 'listen', 'found', 'turnL', 'turnR', 'throwQuick', 'charge', 'punch', 'punch2', 'kick', 'slash1', 'slash2', 'slash3', 'heavy', 'heavyCharge', 'pulse', 'castBolt', 'castWind', 'castWard', 'hurt', 'pickup', 'door', 'use', 'search', 'jumpPrep', 'action']);   // (ANIM-POLISH-2: the jump's crouch too: its soles slid and sank 4 cm; JOINTS-BLENDER: the Normal mode's hop too, LBA2's anim 17: its crouch and squat put the soles 6 cm into the ground and slid them up to 31 cm)
 // (ANIM-POLISH-3) the other characters' planted actions (plantLite: the townsfolk, the story's people, Vesk's guards): standing,
 // talking, listening, turning on the spot, searching and the guards' aim; their walk holds the stance foot too. Their strikes,
 // hit reactions, story poses and everything else keep their own legs, as before
@@ -1758,6 +1758,30 @@ export class Rig {
       torsoX = U.torsoX; torsoY = U.torsoY; headX = U.headX; headY = U.headY;
       this._backOff ??= this._fk ? this._fk.R.hip.rotation.x - C.legR : 0;
       T.legL = -0.32; T.kneeL = 0.35; T.footL = 0.05; T.legR = C.legR + this._backOff; T.kneeR = 0.08; hipsY = 0.92; hipsZ = C.hipsZ; hipsYaw = torsoY * 0.3;
+    } else if (a === 'castBolt') {
+      // SPELLS-UNIQUE-2112 (spellsunique.js): the lightning. The right hand goes straight up (0-0.07 s: the bolt starts at
+      // its fingers), then snaps down to point at the target (0.12-0.2 s); the left hand braced low, the chest back then over
+      const t = this.actionT, up = smooth(t / 0.07), dn = smooth((t - 0.12) / 0.08), k = Math.max(0, 1 - (t - 0.42) / 0.2);
+      T.armR = (-3.05 + 1.45 * dn) * up * k; T.elR = -0.05; T.outR = 0.25 * up * (1 - dn) * k; T.twR = -0.3 * up * k;
+      T.armL = (0.35 - 0.55 * dn) * k; T.elL = -0.9 * k; T.outL = 0.35 * k;
+      torsoX = (-0.18 * up * (1 - dn) + 0.2 * dn) * k; headX = (-0.25 * up * (1 - dn) + 0.08 * dn) * k; torsoY = 0.15 * dn * k;
+      T.legL = -0.45; T.legR = 0.4; T.kneeL = 0.35; T.kneeR = 0.15; hipsY = 0.92 - 0.04 * dn * k;
+    } else if (a === 'castWind') {
+      // SPELLS-UNIQUE-2112: the wind gust. Both hands drawn back to the hips (0-0.06 s), then shoved out at chest height,
+      // palms forward and spread, with a lunge (0.06-0.16 s), held while the air goes, then eased off
+      const t = this.actionT, back = smooth(t / 0.06), push = smooth((t - 0.06) / 0.1), k = Math.max(0, 1 - (t - 0.4) / 0.2);
+      const arm = (0.55 * back * (1 - push) - 1.5 * push) * k, el = (-1.5 * back * (1 - push) - 0.05 * push) * k;
+      T.armR = arm; T.armL = arm; T.elR = el; T.elL = el; T.outR = 0.32 * push * k; T.outL = 0.32 * push * k; T.twR = 0.9 * push * k; T.twL = 0.9 * push * k;
+      torsoX = (-0.12 * back * (1 - push) + 0.28 * push) * k; headX = -0.1 * push * k;
+      T.legL = -0.75 * push * k - 0.1; T.legR = 0.55 * push * k + 0.1; T.kneeL = 0.5 * push * k + 0.15; T.kneeR = 0.1; hipsY = 0.93 - 0.08 * push * k;
+    } else if (a === 'castWard') {
+      // SPELLS-UNIQUE-2112: the protection. The forearms crossed before the chest (0-0.15 s), then flung open and up as
+      // the shell blooms (0.15-0.32 s), the chest lifting; then down
+      const t = this.actionT, cross = smooth(t / 0.15), open = smooth((t - 0.15) / 0.17), k = Math.max(0, 1 - (t - 0.55) / 0.25);
+      T.armR = (-1.25 * cross * (1 - open) - 0.5 * open) * k; T.armL = T.armR; T.elR = (-1.7 * cross * (1 - open) - 0.15 * open) * k; T.elL = T.elR;
+      T.outR = (-0.55 * cross * (1 - open) + 1.55 * open) * k; T.outL = T.outR; T.twR = -0.6 * open * k; T.twL = -0.6 * open * k;
+      torsoX = (0.18 * cross * (1 - open) - 0.16 * open) * k; headX = (0.15 * cross * (1 - open) - 0.15 * open) * k;
+      T.legL = -0.15; T.legR = 0.15; T.kneeL = 0.25 * cross * (1 - open) + 0.05; T.kneeR = T.kneeL; hipsY = 0.95 - 0.06 * cross * (1 - open);
     } else if (a === 'pulse') {
       // Baldino's pulse tool: both hands forward, a recoil
       const k = Math.min(1, this.actionT / 0.08), back = Math.max(0, 1 - (this.actionT - 0.08) / 0.24);

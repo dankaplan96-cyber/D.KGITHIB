@@ -348,8 +348,8 @@ SW.scan = async (area, opt = {}) => {
     for (let i = 0; i < ivs.length; i++) {
       const [si, li] = ivs[i], Si = solids[si]; if (Si.ground) continue;
       for (let j = i + 1; j < ivs.length; j++) {
-        const [sj, lj] = ivs[j], Sj = solids[sj]; if (Sj.ground || Si.oi === Sj.oi) continue;
-        if (!objs[Si.oi].free && !objs[Sj.oi].free) continue;
+        const [sj, lj] = ivs[j], Sj = solids[sj]; if (Sj.ground || (Si.oi === Sj.oi && !opt.allPairs)) continue;
+        if (!opt.allPairs && !objs[Si.oi].free && !objs[Sj.oi].free) continue;   // (DESERTWALK-2112: opt.allPairs, every two parts, merged batches too)
         let d = 0, ym = 0, same = Si.lk === Sj.lk; for (const [ta, ba] of li) for (const [tb, bb2] of lj) { const o = Math.min(ta, tb) - Math.max(ba, bb2); if (o > d) { d = o; ym = (Math.min(ta, tb) + Math.max(ba, bb2)) / 2; } if (Math.abs(ta - tb) > 0.003 || Math.abs(ba - bb2) > 0.003) same = false; }
         if (d <= 0.02 || same) continue;   // (two identical slabs of one look side by side: one surface)
         const key = Math.min(si, sj) * 4194304 + Math.max(si, sj);
@@ -398,9 +398,9 @@ SW.scan = async (area, opt = {}) => {
   const interp = [];
   for (const p of pairs.values()) { if (p.n < 2) continue; const a = solids[p.a], b = solids[p.b];
     // (the share of the free piece that is inside the other: a crate whose corner touches a wall is not a crate in a wall)
-    const fr = Math.max(objs[a.oi].free ? p.v / Math.max(a.vol, 1e-6) : 0, objs[b.oi].free ? p.v / Math.max(b.vol, 1e-6) : 0);
+    const fr = opt.allPairs ? p.v / Math.max(Math.min(a.vol, b.vol), 1e-6) : Math.max(objs[a.oi].free ? p.v / Math.max(a.vol, 1e-6) : 0, objs[b.oi].free ? p.v / Math.max(b.vol, 1e-6) : 0);
     need(a.oi); need(b.oi);
-    interp.push({ n: p.n, m2: r2(p.n * step * step), d: r2(p.d), v: r3(p.v), frac: r2(fr), x: r2(p.at[0]), y: r2(p.at[1]), z: r2(p.at[2]), A: a.oi, B: b.oi, ba: sbox(p.a), bb: sbox(p.b) }); }
+    interp.push({ n: p.n, m2: r2(p.n * step * step), d: r2(p.d), v: r3(p.v), frac: r2(fr), x: r2(p.at[0]), y: r2(p.at[1]), z: r2(p.at[2]), A: a.oi, B: b.oi, ba: sbox(p.a), bb: sbox(p.b), ...(opt.allPairs ? { la: looks[a.lk], lb: looks[b.lk], va: r3(a.vol), vb: r3(b.vol) } : {}) }); }
   interp.sort((a, b) => b.n * b.d - a.n * a.d);
   // (f) rock pairs, (g) rocks through built parts
   const rockIn = [], rockCut = [];

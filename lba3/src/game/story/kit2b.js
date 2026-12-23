@@ -35,6 +35,8 @@ export const KIT2B_KASHES = { crate: 22, dtin: 10, chest: 20 };
 import '../text/kit2b.js';
 import '../text/puzzles182.js';
 import '../text/stuck190.js';
+import { SPELLSUNIQUE } from '../spellsunique.js';   // (SPELLS-UNIQUE-2112: the niche clear of the shoring)
+
 
 export const LINE_PRICE = 25;
 const DRAW_R = 1.7;   // m: near enough to a heat source to draw its heat
@@ -84,7 +86,9 @@ export class Kit2b extends ChapterBase {
     const P = this.game.physics, dg = D.dig, cr = dg.crack, y0 = dg.bottomY;
     const a0 = Math.atan2(cr.z - dg.z, cr.x - dg.x), r0 = Math.hypot(cr.x - dg.x, cr.z - dg.z);
     let sp = null;
-    for (const da of [-0.42, -0.55, -0.32, -0.7, 0.42, 0.55]) for (const dr of [0.95, 1.2, 0.75]) {
+    // (SPELLS-UNIQUE-2112 / DESERTPLAY: 1.35 m and more in from the crack, its rock's back clear of the bottom wall's
+    //  shoring (planks at 7.65 m from the middle, posts at 7.55); ?spellsunique=old as before)
+    for (const da of [-0.42, -0.55, -0.32, -0.7, 0.42, 0.55]) for (const dr of SPELLSUNIQUE ? [1.35, 1.6, 1.2] : [0.95, 1.2, 0.75]) {
       if (sp) continue;
       const a = a0 + da, r = r0 - dr, x = dg.x + Math.cos(a) * r, z = dg.z + Math.sin(a) * r;
       if (Math.abs(P.groundAt(x, z, y0 + 1) - y0) > 0.25 || P.blockedAt(x, z, y0, 0.75)) continue;
@@ -92,7 +96,7 @@ export class Kit2b extends ChapterBase {
       if (Math.abs(P.groundAt(fx, fz, y0 + 1) - y0) > 0.25 || P.blockedAt(fx, fz, y0, 0.4)) continue;
       sp = { x, z };
     }
-    sp ??= { x: dg.x + Math.cos(a0 - 0.42) * (r0 - 0.95), z: dg.z + Math.sin(a0 - 0.42) * (r0 - 0.95) };
+    sp ??= { x: dg.x + Math.cos(a0 - 0.42) * (r0 - (SPELLSUNIQUE ? 1.35 : 0.95)), z: dg.z + Math.sin(a0 - 0.42) * (r0 - (SPELLSUNIQUE ? 1.35 : 0.95)) };
     const face = Math.atan2(dg.x - sp.x, dg.z - sp.z);   // (its open side toward the dig's middle: local +z)
     const grp = this.holder(D, sp.x, y0, sp.z, face), k = new Kit(grp);
     k.add(rockGeometry(17), MAT.flat('#c8a07a', 0.92, { vertexColors: true }), 0, 0.42, -0.2, 0, { sx: 0.95, sy: 1.35, sz: 0.8 });

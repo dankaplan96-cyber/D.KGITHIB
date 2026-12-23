@@ -28,6 +28,7 @@ import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
 import { Bench } from './engine/bench.js';
+import { StutterLog, STUTTER_URL } from './engine/stutterlog.js';   // (STUTTER-2212: the stutter recorder, off by default)
 import { arm613, save613, PERF613MENU } from './engine/perf613run.js';   // (PERF-RESEARCH-613: `?perf613run` starts the laptop's benchmark run once a game is in play)
 import { FitWatch } from './engine/autofit.js';
 import { AutoApply } from './engine/autoapply.js';
@@ -88,6 +89,7 @@ import { TownReact613 } from './game/townreact613.js';   // (MAGIC-1: the town a
 import { buildCityDressing } from './game/citydress.js';
 import { buildCitadelPolish1 } from './game/citadelpolish1.js';   // (CITADEL-POLISH-1: the door plates; ?citadelpolish1=old)
 import { buildCitadelContainers, buildRegionContainers, ContainerCues } from './game/containers.js';
+import { GOALGLOW, GoalGlow } from './game/goalglow2212.js';
 import { buildRegionDress139 } from './game/dress139world.js';
 import { buildRegionNature142 } from './game/nature142world.js';
 import { Toys613 } from './game/toys613.js';   // (MAGIC-2: the hubs' toys for the magic ball; ?magic613b=old: none)
@@ -120,6 +122,7 @@ import { Setup248, SETUP248_FIRST } from './game/setup248.js';   // (SETUP-248: 
 import { MENU296, buildSettings296, quickSetup296, migrateSettings, syncAutoFlags, AUTO_OF, DEVICE_PAIR, qualityAutoLine } from './game/menu296.js';   // (MENU-296: one Settings page; ?menu296=old the game before it)
 import { FoundObject } from './game/found.js';
 import { stage as itemStage } from './game/itemlook.js';
+import { warmStage } from './engine/stagewarm.js';   // (STUTTER-2212: the item viewer made ready while the game loads)
 import { Story, ORDER, OLD_ORDER, EXP_KEYS, chapterNumber } from './game/story/index.js';
 import { castReady, readyCast } from './game/story/ballastra.js';   // (EXP-2: the Ballastra cast's models, on demand)
 import { MAGIC_STEPS } from './game/story/magic.js';
@@ -873,6 +876,7 @@ class Game {
     this.evenPace.onChange = () => { this.renderer.budgetMs = this.paceBudget(); this.autoQ?.onPace?.(); if (this.screen === 'settings') this.syncSettingsUI?.(); };
     this.behMenu = new BehaviourMenu(this, HERO_LOOK);
     this.bubble = this.makeBubble();
+    if (GOALGLOW) this.goalGlow = new GoalGlow(this);   // (GOALGLOW-2212: the goal's own thing glints softly)
     this.remarks = new Remarks(this);   // (P116: a minor resident's one short line over its head: walkers.js Remarks)
     this.townReact = new TownReact613(this);   // (MAGIC-1: a ball, a strike or a creep close by: a flinch and a remark; townreact613.js)
     this.applySettings();
@@ -988,6 +992,7 @@ class Game {
     //  one: making it took 385–446 ms of the main thread on the laptop, on the click on New Game (audio.js init))
     await nextPaint(); lap('paint');
     this.audio.prepare?.();
+    warmStage(itemStage, () => this.state === 'loading' || this.state === 'title').then((r) => { this.loadTimes.itemStage = r; }, () => { /* made on its first use, as before */ });   // (STUTTER-2212: not waited for; never in play or a film)
     // (P156: and the title's track decoded on it now, from the bytes fetched as the page started: ready before the title)
     this.titleMusic = this.audio.music?.preload?.(this.audio._pre) || Promise.resolve(null);
     lap('audioContext');
@@ -1677,6 +1682,7 @@ class Game {
   transWalk(dt) {
     const h = this.hero, T = this.trans;
     if (!T.walk || T.hold || h.dead) return;
+    if (T.called && T.still) { h.vel.set(0, 0); h.fwdSpeed = 0; h.speed = 0; return; }   // (BUNKDOOR-2212, story/ihomes.js: he stands where he came out)
     if (WALL512 && T.called && T.held) { h.vel.set(0, 0); h.fwdSpeed = 0; h.speed = 0; return; }   // (WALL512: the black settle frames, above: still)
     const sp = 2.2 * (T.called ? Math.min(1, 1.6 - (T.t - 0.35) / 0.35) : 1);   // (slows to a stop as the screen clears)
     const dx = Math.sin(h.angle) * sp * dt, dz = Math.cos(h.angle) * sp * dt;
@@ -1714,6 +1720,7 @@ class Game {
       if (R.outdoor) { this.env.setInterior(false); this.env.setRegion(R.env); } else { this.env.setRegion(null); this.env.setInterior(true, R.indoor); }   // (ROOM-LIGHT: a room lit by its own lamps dims the daylight fill, R.indoor)
       this.renderer.setGrade?.(R.grade, R.gradeTint);   // (WA-13 follow-up: an area's own palette)
       // (a story exit may name only the room, { room }: then the room's own spawn — never a position without x/z)
+      if (spawn?.still && this.trans) this.trans.still = true;   // (BUNKDOOR-2212: no walk on from this landing)
       const sp = this.clearOfDoors(spawn && Number.isFinite(spawn.x) && Number.isFinite(spawn.z) ? spawn : R.spawn, R);
       const h = this.hero;
       this.resetCombat();
@@ -1969,7 +1976,8 @@ class Game {
   save(toast = true) {
     if (this.benching || this.hero.dead || this.state === 'title' || this.room?.id === 'arena') return 'skip';
     // (GEN-323: during a story scene, the game as the scene began; the autosave itself is made again at its end)
-    const r = store.put(SAVE_KEY, this.stamp(this.scene323?.held(true) ?? this.snapshot()));
+    const sv0 = performance.now(), r = store.put(SAVE_KEY, this.stamp(this.scene323?.held(true) ?? this.snapshot()));
+    this.stutter?.saved(performance.now() - sv0);   // (STUTTER-2212)
     if (r !== 'ok') { if (!this._saveWarned) { this._saveWarned = true; this.hud.toast(r === 'quota' ? 'toast_save_full' : 'toast_save_fail'); } return r; }
     if (toast) this.hud.toast('toast_saved');
     return r;
@@ -2183,7 +2191,7 @@ class Game {
     //  scene's shot frames him on purpose: off there. Its one material, shared by all his bodies; the story's own per-mesh
     //  switches (a ferry, a ride, a close-up) are left as they are)
     const sm = this.hero?.rig?.silhouette?.material;
-    if (sm) sm.visible = !SIL_OFF.has(s);
+    if (sm) { sm.visible = !SIL_OFF.has(s); for (const c of this.hero.rig.silhouette.children) if (c.name === 'silEdge') c.material.visible = sm.visible; }   // (and its line: SIL-2312)
   }
   // ACT-RESUME (lba3-controls, 23.11): a one-shot action whose moment has passed (his hand on the tap, the valve, a kick,
   // a pick-up: its callback ran and opened a talk, a found box or a film) ends when play comes back. It used to wait out
@@ -2397,6 +2405,7 @@ class Game {
           if (seg.dataset.setting === 'autoControls' && b.dataset.v === 'on') this._ctrlDev = null;
           // (MENU-296's two Auto flags follow the old page's one switch, so the new page reads it the same way)
           if (!MENU296 && (seg.dataset.setting === 'controls' || seg.dataset.setting === 'camera' || seg.dataset.setting === 'autoControls')) this.settings.moveAuto = this.settings.camAuto = this.settings.autoControls;
+          if (seg.dataset.setting === 'stutter') this.stutter.set(b.dataset.v === 'on');   // (STUTTER-2212)
           if (seg.dataset.setting === 'perf') this.perf.overlay(b.dataset.v === 'on');   // (MENU-296: On shows it now; F9 then shows or hides it)
         }
         this.applySettings();
@@ -2489,6 +2498,7 @@ class Game {
     { const q = new URLSearchParams(location.search), tester = q.has('perf') || q.has('dev') || q.has('bench') || !!window.desktop?.dev;
       addEventListener('keydown', (e) => { if (e.code !== 'F9' || (MENU296 && !tester && this.settings.perf !== 'on')) return; e.preventDefault(); if (!e.repeat) this.perf.overlay(); });
       if (q.has('perf') || (MENU296 && this.settings.perf === 'on')) this.perf.overlay(true); }   // (MENU-296: a stored On shows it from the start)
+    this.stutter = new StutterLog(this, { t }); if (STUTTER_URL || (MENU296 && this.settings.stutter === 'on')) this.stutter.set(true);   // (STUTTER-2212)
     addEventListener('blur', () => { if (this.state === 'cinematic') this.pause(); this._blurred = true; this.setBackground(); });
     // (BG-STUCK: a window that takes a key, a click or a moved mouse is the one in use, whatever the last report said: a
     //  "blur" whose "focus" never came (the user, 3.11: Esc in the desktop app, then 8 fps, BG_FPS, until the window
@@ -2604,6 +2614,14 @@ class Game {
         if (PERF613MENU) { this.bench.run613({ quality: 'balanced' }).then((text) => { if (!text) return; $('#bench-out').value = text; this.showScreen('benchres'); this.setState('pause'); save613(text); }); break; }   // (PERF613MENU: the laptop run, its file in Downloads)
         this.bench.run(MENU_QUALITIES).then((text) => { if (!text) return; $('#bench-out').value = text; this.showScreen('benchres'); this.setState('pause'); });
         break;
+      // STUTTER-2212: the stutter recorder's text: a file in Downloads, and with a game going on the results screen too
+      case 'stuttersave': {
+        const text = this.stutter?.text(); if (!text) { this.hud.toast('st_none'); break; }
+        save613(text, 'stutter');
+        if (this.cine || !this.hero || this.state === 'title' || !this.menuStack?.some((m) => m.id === 'pause')) { this.hud.toast('st_saved'); break; }
+        this.hideScreens(); $('#bench-out').value = text; this.showScreen('benchres'); this.setState('pause');
+        break;
+      }
       case 'benchcopy': {
         // (COPY613, the user 8.12: "Copy doesn't copy": on itch the game runs in a frame the browser denies the clipboard
         //  API; the old way, the text selected and copied, still works there. ?copy613=old: the clipboard API only)
@@ -2909,6 +2927,7 @@ class Game {
       music: () => t('set_h_music'), sfx: () => t('set_h_sfx'), voice: () => t('set_h_voice'),
       voiceMode: () => t('set_h_vm_' + (s.voiceMode === 'real' ? 'real' : 'expressive')),
       // (MENU-296: the master Volume, the overlay's switch)
+      stutter: () => t('st_h_' + (s.stutter === 'on' ? 'on' : 'off')), stuttersave: () => t('st_h_save'),   // (STUTTER-2212)
       volume: () => t('m296_h_volume'), perf: () => t('m296_h_perf_' + (s.perf === 'on' ? 'on' : 'off')),
     };
     if (MENU296) {
@@ -3278,6 +3297,7 @@ class Game {
   }
   updateObjective() { this.hud.objective(this.story.objective()); }
 
+  notGoalKind(k) { return NOT_GOAL.has(k); }
   mapMarkers() {
     const m = [];
     m.push({ x: POI.village.x, z: POI.village.z, color: '#fff', r: 3, label: t('sign_village').split('·')[0].trim() });
@@ -4519,7 +4539,7 @@ class Game {
     this.particles.update(dt);
     if (this.state !== 'title') this.pickups.update(this.state === 'play' ? dt : 0, this.state === 'dialog' ? dt : 0);
     gemsTick(this, dt);   // (GEMS-1812: the crystals' clock, a pickup's moment, the glints; ?gems1812=old: nothing)
-    this.cues.update(dt, this, this.state === 'play' && !this.trans);
+    this.cues.update(dt, this, this.state === 'play' && !this.trans); if (this.goalGlow) this.goalGlow.update(dt);
     if (this.state !== 'play') this.behMenu.show(false);
     this.hud.updateFloats(dt, this.camera);
     tickMarks(dt);   // (BEHAVIOUR-MODES: the enemies' "?" / "!" not drawn this frame go: noticemark.js)

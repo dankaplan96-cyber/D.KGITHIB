@@ -11,11 +11,12 @@
 // material, beam and light (world.js). The annex's front corners stand up to 0.4 m beyond the cylinder: world.js
 // gives it a box of its own (LH_ANNEX), so he never walks into them.
 import * as THREE from 'three';
-import { Batch, tm, pm, lathe, boxUV, tint, cached } from './kit.js';
+import { Batch, bbox, tm, pm, lathe, boxUV, tint, cached } from './kit.js';
 import { stepMat } from '../engine/textures.js';
 import { kitFlight1412 } from './kitsteps1412.js';   // (STONE-1412: the steps from ORDER-153's stone family; ?stone1412=old)
 import { mat613 } from './props613.js';
 import { ST1512 } from './stone1512.js';   // (STONE-1512: the quoins in the stone family's light tone; ?stone1512=old)
+import { FINISH2112 } from './finish2112.js';   // (FINISH-2112: cheeks along the door steps' open sides; ?finish2112=old)
 
 export const LH = {
   HW: 2.2, CH: 0.5,    // the shaft: half-width and the corners' cut (corner points 2.78 m from the axis)
@@ -31,6 +32,12 @@ export const LH_ANNEX = { hw: 1.45, z0: 1.9, z1: 3.15, top: 3.9 };
 // the steps down from the doorstep (top 0.15, to z 3.3) to the path at about −1.1 (tops relative to the tower's foot)
 export const LH_STEP_W = 2.1;
 export const LH_STEPS = [{ z0: 3.3, z1: 3.75, top: -0.1 }, { z0: 3.75, z1: 4.2, top: -0.36 }, { z0: 4.2, z1: 4.65, top: -0.61 }, { z0: 4.65, z1: 5.1, top: -0.87 }];   // (treads 0.45: his 0.45 m body never meets two risers at once)
+// FINISH-2112 (C2): the door steps stood free on the headland's slope, their sides open over 0.95-1.11 m. A cheek each
+// side, from the annex's front face (z0) to the foot (z1), its coping on one line through the nosings (y0 at z0, falling
+// `fall` a metre toward +z) 0.4 m over them, down into the ground; null with ?finish2112=old. world.js: the colliders
+// (one beside each step, 0.5 m over its tread)
+export const LH_CHEEK = FINISH2112 ? (() => { const n = LH_STEPS, fall = (n[0].top - n[n.length - 1].top) / (n[n.length - 1].z1 - n[0].z1), z0 = LH_ANNEX.z1 - 0.02, z1 = n[n.length - 1].z1;
+  return { cw: 0.24, z0, z1, x: LH_STEP_W / 2 + 0.12, fall, y0: n[0].top + (n[0].z1 - z0) * fall + 0.4, line(z) { return this.y0 - (z - z0) * fall; } }; })() : null;
 const bx = (w, h, d, tile = 1) => cached(`lhb${w},${h},${d},${tile}`, () => boxUV(new THREE.BoxGeometry(w, h, d), tile));   // a plain box with world-scaled UVs (the kit's bevelled bbox costs ~10x the triangles; these are small)
 
 // an arched opening cut through a flat frame: the surround stands proud, the opening shows what lies in it
@@ -240,6 +247,14 @@ export function buildLighthouse(grp, lampMat) {
   const kitDoor = kitLH && kitFlight1412(BN, mat613(), { dir: [0, -1], width: dw + 1.0, bottom: -0.25, steps: [{ front: [0, 3.295], tread: 0.55, top: 0.15, rise: 0.25 }] });
   if (!kitDoor) BN.add(rb(bx(dw + 1.0, 0.4, 0.55, 1)), stepMat(rubble), 0, -0.05, 3.02);   // (P139a: ?fortstairs=calm)
   if (!kitLH) for (const S of LH_STEPS) BN.add(rb(bx(LH_STEP_W, S.top + 1.5, S.z1 - S.z0, 1)), stepMat(rubble), 0, S.top - (S.top + 1.5) / 2, (S.z0 + S.z1) / 2);
+  if (LH_CHEEK) {   // (FINISH-2112: the cheeks; sheared along the flight's pitch. FINISHCIT-2212: in the annex's own dressed blocks, their
+    //  courses level, under a plain coping of the steps' stone; the footing's rubble at this size was a field of pebbles)
+    const C = LH_CHEEK, L = C.z1 - C.z0, zm = (C.z0 + C.z1) / 2, bot = -2.6, hgt = C.line(C.z0) - 0.12 - bot, sh = (g) => g.clone().applyMatrix4(new THREE.Matrix4().makeShear(0, 0, 0, 0, 0, -C.fall));
+    for (const sx of [-1, 1]) {
+      BN.add(grey(boxUV(sh(bx(C.cw, hgt, L, 1)), 1.8), '#d0d1d5'), ashlar, sx * C.x, C.line(zm) - 0.12 - hgt / 2, zm);
+      BN.add(tint(sh(bbox(C.cw + 0.06, 0.12, L + 0.03, 0.02, 1)), '#a39c90'), mat613(), sx * C.x, C.line(zm) - 0.06, zm + 0.015);
+    }
+  }
 
   BC.build(); BN.build();
   return { topY, lampY: glazeY0 + glazeH / 2, capY };

@@ -203,7 +203,7 @@ check('the pistol: a crystal-cell shot first (one charge); with no charge it bur
 const e4 = await ev(() => { const G = game, h = G.hero; AR.only(['a_mite', 'a_guard', 'a_gdog'], [6194, 8], Math.PI / 2);
   const m = AR.put('a_mite', 6198, 8), gu = AR.put('a_guard', 6200.5, 9), dg = AR.put('a_gdog', 6201, 6.5); for (const e of [m, gu, dg]) e.hp = e.maxHp; const hp = [m.hp, gu.hp, dg.hp];
   const w = T.wheel(['ArrowUp', 'ArrowLeft']); h.mp = h.mpMax; const mp0 = h.mp; P.tap('KeyK', 0.05); G.step(0.1);
-  return { w, chain: G.weapons.lastChain, hit: [hp[0] - m.hp, hp[1] - gu.hp, hp[2] - dg.hp], mp: +(mp0 - h.mp).toFixed(2), arcs: G.weapons.arcs.length }; });
+  return { w, chain: G.weapons.lastChain, hit: [hp[0] - m.hp, hp[1] - gu.hp, hp[2] - dg.hp], mp: +(mp0 - h.mp).toFixed(2), arcs: G.weapons.arcs.length + (G.weapons.bolt?.showing ? 1 : 0) }; });   // (SPELLS-UNIQUE-2112: the bolt in place of the arcs)
 check('lightning (wheel: up-left; K): strikes the mite and jumps to the guard and the dog close by (2, then 1 each); 3 magic', e4.w === 'lightning' && e4.chain === 3 && e4.hit[0] >= 2 && e4.hit[1] >= 1 && e4.hit[2] >= 1 && e4.mp > 2.9 && e4.mp < 3.1 && e4.arcs > 0, e4);
 const e5 = await ev(() => { const G = game, h = G.hero; const out = {};
   for (const w of ['fists', 'glove']) { AR.only(['a_guard'], [6194, 8], Math.PI / 2); const g = AR.put('a_guard', 6195.3, 8, -Math.PI / 2); g.hp = 99; g.state = 'patrol'; h.combat.equip(w, true); P.tap('KeyK', 0.05); G.step(0.9); out[w] = +Math.hypot(g.pos.x - 6195.3, g.pos.z - 8).toFixed(2); g.hp = g.maxHp; }
@@ -223,7 +223,7 @@ const e7 = await ev(() => { const G = game, h = G.hero; AR.only(['a_mite'], [619
 check('the meca-penguin (INVENTORY, E): set down, it waddles off; the mite goes for it, not Twinsen; it pops and hurts the mite', e7.r === 'used' && e7.used === 1 && e7.walked > 1 && e7.lured && e7.toPg < 3 && e7.popped && e7.miteHp < e7.miteMax && e7.hpHero === e7.maxHero, e7);
 const e8 = await ev(() => { const G = game, h = G.hero; AR.only([], [6194, 8], 0); const out = {};
   h.invuln = 0; h.hp = 10; h.damage(2, null); out.plain = 10 - h.hp; h.invuln = 0; h.hurtT = 0; G.step(0.5); h.actT = 0;
-  h.mp = h.mpMax; const mp0 = h.mp; out.r = T.useItem('protect'); out.mp = +(mp0 - h.mp).toFixed(2); out.shell = G.gadgets.shell.visible; h.invuln = 0; h.hp = 10; h.damage(2, null); out.prot = 10 - h.hp;
+  h.mp = h.mpMax; const mp0 = h.mp; out.r = T.useItem('protect'); out.mp = +(mp0 - h.mp).toFixed(2); if (G.gadgets.wardT !== undefined) G.step(0.45); out.shell = G.gadgets.shell.visible; h.invuln = 0; h.hp = 10; h.damage(2, null); out.prot = 10 - h.hp;   // (SPELLS-UNIQUE-2112: the ward blooms out of its pose, 0.15-0.4 s)
   G.step(16); out.after = G.gadgets.protectT; h.invuln = 0; h.hp = 10; h.damage(2, null); out.later = 10 - h.hp; return out; });
 check('protection (INVENTORY, E): 3 magic; a 2-point blow takes 1 while it lasts, 2 again after 15 s', e8.r === 'used' && e8.mp > 2.9 && e8.mp < 3.1 && e8.shell && e8.plain === 2 && e8.prot === 1 && e8.after === 0 && e8.later === 2, e8);
 const e9 = await ev(() => { const G = game, h = G.hero; AR.only(['a_gdog'], [6194, 8], 0); const d = AR.put('a_gdog', 6198, 10); d.state = 'guard'; G.gadgets.conchCool = 0; h.actT = 0; const r = T.useItem('conch'); G.step(0.2); return { r, dog: d.state, dogs: G.gadgets.lastConch?.dogs }; });

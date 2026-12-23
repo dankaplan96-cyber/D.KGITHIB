@@ -21,6 +21,7 @@ import { hitEnemy } from './weapons.js';
 import { Jetpack } from './jetpack.js';
 import { Tools } from './tools.js';
 import { offScene, CALM } from './offscene.js';
+import { SPELLSUNIQUE, wardShell, wardBloom, wardHit } from './spellsunique.js';   // (SPELLS-UNIQUE-2112: the ward's own shell and pose; ?spellsunique=old)
 
 // CONCH-1712 (the owner: the conch "does nothing"): a line under the call says what it reached (dogs, the Dino-Fly, people,
 // or nobody near); ?conch1712=old: the call alone
@@ -90,6 +91,8 @@ export class Gadgets {
     // the protection shell
     this.shell = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: '#a8e0ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
     this.shell.visible = false; this.shell.renderOrder = 6; game.scene.add(this.shell);
+    // (SPELLS-UNIQUE-2112: a faceted shimmering shell in its place, blooming out of the 'castWard' pose; a blow flashes it)
+    if (SPELLSUNIQUE) { game.scene.remove(this.shell); this.shell = wardShell(); game.scene.add(this.shell); this.wardT = 0; this.wardHitT = 0; }
     // the lantern's light: a source of the light pool (main.js puts it in), dark until lit
     this.light = new THREE.PointLight(GADGET.lantern.color, 0, GADGET.lantern.distance, GADGET.lantern.decay);
     this.light.name = 'lantern';
@@ -100,7 +103,10 @@ export class Gadgets {
   get h() { return this.game.hero; }
   get arms() { return this.h.arms; }
   // the factor on damage Twinsen takes (Hero.damage)
-  damageK() { if (this.protectT > 0) { this.stats.protectedHits++; return GADGET.protect.k; } return 1; }
+  damageK() { if (this.protectT > 0) { this.stats.protectedHits++; if (SPELLSUNIQUE) this.wardStruck(); return GADGET.protect.k; } return 1; }
+  // (SPELLS-UNIQUE-2112: a blow breaking on the ward: it flashes and rings)
+  wardStruck() { this.wardHitT = 1; wardHit(this.game.audio); const h = this.h; this.game.particles.burst(h.pos.x, h.pos.y + 1.1, h.pos.z, '#cfeeff', 10, 2.4); }
+  get warded() { return this.protectT > 0; }
 
   // ---- use (from the inventory). Returns true when it did something.
   use(id) {
@@ -224,6 +230,7 @@ export class Gadgets {
     this.protectT = G.dur;
     this.sound('protect');
     g.particles.burst(h.pos.x, h.pos.y + 1, h.pos.z, '#a8e0ff', 18, 3);
+    if (SPELLSUNIQUE) { this.wardT = 0; wardBloom(g.audio); if (!h.combat?.busy) h.act?.('castWard', 0.6); }
     g.hud.toast('a_toast_protect');
     return true;
   }
@@ -309,7 +316,8 @@ export class Gadgets {
     this.updateConchHeld(dt);
     this.stepPenguin(dt);
     // the shell: a slow pulse, fading over its last two seconds
-    if (this.protectT > 0) {
+    if (this.protectT > 0 && SPELLSUNIQUE) this.updateWard(dt);
+    else if (this.protectT > 0) {
       this.protectT = Math.max(0, this.protectT - dt);
       const k = Math.min(1, this.protectT / 2);
       this.shell.visible = true;
@@ -328,6 +336,20 @@ export class Gadgets {
     this.updateLantern();
     this.jet.update(dt);
     this.tools.update(dt);
+  }
+  // SPELLS-UNIQUE-2112: the ward's shell. It blooms out from his chest as his arms open (0.15-0.4 s into the cast), then
+  // shimmers round him; it thins over its last two seconds, flickering in the last one
+  updateWard(dt) {
+    const g = this.game, h = this.h, S = this.shell, U = S.material.uniforms;
+    this.protectT = Math.max(0, this.protectT - dt); this.wardT += dt; this.wardHitT = Math.max(0, this.wardHitT - dt * 3);
+    const bloom = Math.min(1, Math.max(0, (this.wardT - 0.15) / 0.25)), e = bloom * bloom * (3 - 2 * bloom);
+    const end = Math.min(1, this.protectT / 2), flick = this.protectT < 1 && Math.floor(g.time * 14) % 2 ? 0.35 : 1;
+    S.visible = this.protectT > 0 && e > 0;
+    S.position.set(h.pos.x, h.pos.y + 0.95, h.pos.z);
+    S.scale.set(0.95, 1.12, 0.95).multiplyScalar((0.25 + 0.8 * e) * (1 + Math.sin(g.time * 3.2) * 0.015) + this.wardHitT * 0.06);
+    S.rotation.y += dt * 0.4;
+    U.uTime.value = g.time; U.uK.value = e * end * flick * (1 + 0.6 * (1 - e)); U.uHit.value = this.wardHitT;
+    if (this.protectT <= 0) S.visible = false;
   }
   // a scene change: the penguin stays behind (it is gone), the shell and the lantern go with him
   reset() {

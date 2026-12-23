@@ -51,6 +51,7 @@ import { bankMasonry } from '../engine/bank512.js';
 import { retile } from '../engine/tex1712.js';   // (TEX-1712: the squashed textures; ?tex1712=old: as before)
 import { ZHOMES, ZHOME_AT, buildZHome } from './zhomes.js';
 import { IHOME_IDS, IHOME_AT, buildIHome, IH } from './ihomes.js';
+import { DESERTROOMS2112, buildTarra2112 } from './desertrooms2112.js';   // (DESERTROOMS-2112: the desert's interiors pass)
 import { HC_ROOMS, HC_AT, buildHacienda161, ROOMS161 } from './rooms161.js';   // (ROOMS-161: the Hacienda's courtyard, baths and the room under them)
 import { MQ_ROOMS, MQ_AT, buildMosqIn } from './mosqin.js';   // (MOSQIN-2112: Mosquibee's inside, the Nest, the Queen's hall and the trial arena)
 import { HAM_ROOMS, HAM_AT, buildHamRoom } from './hamrooms.js';
@@ -188,7 +189,7 @@ function groupDefs() {
   add('zterminal', ['zterminal'], buildZTerminalRoom);   // (SPACEPORT-1: the terminal at Zeelich Spaceport, after LBA2's departure and arrival halls (scenes 78, 82))
   add('terminal', ['terminal'], buildTerminalRoom);   // (SPACEPORT-1: the terminal at Citadel Spaceport, after LBA2's departure hall (scene 78))
   for (const id of ZHOMES) add(id, [id], buildZHome(id));   // (ZEELICH-DOORS: the street's houses inside, zhomes.js)
-  for (const id of IHOME_IDS) add(id, [id], buildIHome(id));   // (ISLE-HOMES: the islands' and Kesh's houses inside, ihomes.js: a group each)
+  for (const id of IHOME_IDS) add(id, [id], DESERTROOMS2112 && ROOMS161 && id === 'ih_kesh_house2' ? (sc, ph) => buildTarra2112(sc, ph, { at: IHOME_AT[id], reg: IH }) : buildIHome(id));   // (DESERTROOMS-2112: Tarra's house at S36's size and plan; ?desertrooms2112=old the generic room)   // (ISLE-HOMES: the islands' and Kesh's houses inside, ihomes.js: a group each)
   for (const id of HAM_ROOMS) add(id, [id], buildHamRoom(id));   // (HAMALAYI-LIFE: the monastery's hall inside, hamrooms.js)
   add('hacienda161', HC_ROOMS, (S, P) => buildHacienda161(S, P, IH));   // (ROOMS-161: the Hacienda's four rooms behind its bar, rooms161.js: one lazy group)
   add('mosqin', MQ_ROOMS, buildMosqIn);   // (MOSQIN-2112: one lazy group, mosqin.js)

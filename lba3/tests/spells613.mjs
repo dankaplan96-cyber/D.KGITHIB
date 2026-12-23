@@ -55,10 +55,11 @@ const C6T = { c6_heat: true, c6_thawed: true, c6_liftReady: true, c6_sword: true
 const C10 = { og_started: true, og_home: true, og_arrived: true, og_room: true, og_bleed: 3, og_steady: true };
 
 if (PART !== 'old') {
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?closeup613w1=old&nocine'); await menu(page, 'new');
 await helpers();
 await ev(() => { P.settle(); Object.assign(game.flags, { prologueDone: true, intro: true, opening: true }); game.hero.hasBall = true; });
 
+// (the keypad's menu, as tests/chapter4.mjs: it is a close-up since CLOSEUP-613 W1, tests/closeup613w1.mjs)
 // ================================================================ chapter 4: the lightning
 iso('chapter 4 staged at the dig gate: the notebook read, the bore test over (as tests/chapter4.mjs); the lightning not owned');
 const g1r = await ev(([b, c4]) => {
@@ -71,7 +72,7 @@ const g1 = await ev(() => { const G = game, f = G.flags; P.settle(); return { st
 });
 g1.pressed = g1r.r;
 check('ch4 gate (USE): the mites below, Ilka names Bersimon\'s lightning; no keypad yet', g1.ask && g1.state === 'play' && !g1.keypad && g1.said.some((l) => /lightning/i.test(l)) && g1.said.some((l) => /Crystal mites/.test(l)), g1);
-check('ch4: the objective and the map point to the School of Magic (Hougo\'s pearl)', /lightning/i.test(g1.obj) && g1.toast && g1.star.some(([x, z]) => Math.abs(x - 3404) < 3 && Math.abs(z) < 3), g1);
+check('ch4: the objective and the map point to the School of Magic (Hougo\'s pearl)', /pearl/i.test(g1.obj) && /School of Magic/.test(g1.obj) && g1.toast && g1.star.some(([x, z]) => Math.abs(x - 3404) < 3 && Math.abs(z) < 3), g1);
 const g1b = await ev(() => { const G = game, gate = G.rooms.desert.dig.gate; _said.length = 0; P.use(gate.x, gate.z, { kind: 'c4gate' }); return { state: G.state, keypad: !!document.querySelector('#shop .item[data-i]') && G.state === 'shop', said: _said.slice() }; });
 check('ch4 gate again before the spell: a line, still no keypad (no dead end: it says where to go)', g1b.state === 'play' && !g1b.keypad && g1b.said.some((l) => /School of Magic/.test(l)), g1b);
 await ev(() => { const G = game; G.regions.ensure('school', 'test'); });
@@ -181,7 +182,7 @@ await ev(() => { game.step(1.2); P.settle(); });   // (his line after the fire, 
 // no dead end mid-puzzle: a save between the fire and the fan, the page reloaded, Continue (the gust kept, the fan still to do)
 iso('a save between the fire and the fan, written by the game; the page reloaded; Continue');
 const sv = await ev(() => game.save(false));
-await open(page, '?nocine'); await menu(page, 'continue'); await helpers();
+await open(page, '?closeup613w1=old&nocine'); await menu(page, 'continue'); await helpers();
 const w4s = await ev((sv) => { const G = game, f = G.flags, h = G.hero; for (let i = 0; i < 20; i++) G.step(0.1); P.settle(); const F = G.story.sp613.fort, b = P.npc('bersimon'), S = G.wind.site('c10fan');
   for (let k = 0; k < 12 && h.combat.weapon !== 'wind'; k++) P.tap('KeyR', 0.15);
   return { sv, key: f.chapterKey, wind: !!h.arms.wind, w: h.combat.weapon, learn: !!f.sp_c10learn, fire: !!f.sp_c10fire, flames: !!F?.flames[0].visible, fanOpen: !!S && !S.done() && S.when(), ber: !!b?.present && Math.hypot(b.pos.x - F.door.x, b.pos.z - F.door.z) < 8, thanks: !!f.og_thanks, obj: T.obj() }; }, sv);
@@ -258,7 +259,7 @@ check('an owner keeps what he has (no toast, nothing taken)', o1.keep.l && o1.ke
 // a real Save & Continue: a chapter-11 save without the gust, written by the game and loaded from the title
 iso('a real save and Continue: chapter 11 (Ballastra) staged without the gust, saved by the game, the page reloaded');
 await ev(() => { const G = game, h = G.hero; h.arms.wind = false; h.arms.lightning = false; T.stage('ballastra', {}); P.settle(); h.arms.wind = false; h.arms.lightning = false; return G.save(false); }).then((r) => console.log('save: ' + JSON.stringify(r)));
-await open(page, '?nocine'); await menu(page, 'continue'); await helpers();
+await open(page, '?closeup613w1=old&nocine'); await menu(page, 'continue'); await helpers();
 const o2 = await ev(() => { const G = game; for (let i = 0; i < 30; i++) G.step(0.1); P.settle(); return { key: G.flags.chapterKey, w: !!G.hero.arms.wind, l: G.hero.arms.lightning, toast: [...document.querySelectorAll('#toasts *, .toast')].map((e) => e.textContent).join(' | ') }; });
 check('Continue of that save: the gust and the lightning given on load', o2.key === 'ballastra' && o2.w && o2.l, o2);
 
@@ -268,7 +269,7 @@ check('Continue of that save: the gust and the lightning given on load', o2.key 
 if (PART !== 'new') {
 iso('?spells613=old: a fresh browser and page, the same staging');
 if (PART !== 'old') { await browser.close(); ({ browser, page } = await launch()); }
-await open(page, '?nocine&spells613=old'); await menu(page, 'new'); await helpers();
+await open(page, '?closeup613w1=old&nocine&spells613=old'); await menu(page, 'new'); await helpers();
 const q1 = await ev(([b, c4, c6, c6t, c10]) => {
   const G = game, f = G.flags, h = G.hero, out = {}; P.settle(); Object.assign(f, b); h.hasBall = true; h.hasSword = true;
   G.regions.ensure('desert', 'test'); T.stage('dig', c4, (G) => { G.hero.arms.lightning = false; });

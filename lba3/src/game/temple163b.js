@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.js';
 import { glowSprite } from './interiors.js';
-import { TEMPLE163B as T163B } from './temple161plan.js';
+import { TEMPLE163B as T163B, TLEVER } from './temple161plan.js';
 import { route, rails, plate2 } from './temple163.js';
 
 export const TEMPLE163B = T163B;   // (the switch lives in the plan: its wall gap is read there)
@@ -156,12 +156,21 @@ export function down163b({ B, T, k, R }) {
   // square on the trench's north wall, its two hooks empty (Odo's wrong stop)
   {
     const bx = X(P.bare[0]), bz = Z(13);
-    k.add(plane(2.3, 1.55), MAT.flat('#b8a888', 0.95), bx, yT + 1.75, bz + 0.035);
+    k.add(plane(2.3, 1.55), TLEVER ? bareSquare() : MAT.flat('#b8a888', 0.95), bx, yT + 1.75, bz + 0.035);
     for (const s of [-1, 1]) k.add(cyl(0.025, 0.025, 0.14, 6), MAT.iron(), bx + s * 0.95, yT + 2.6, bz + 0.09, 0, { rx: Math.PI / 2 });
     T.reserve(P.bare[0], 14, 1);
   }
 }
 
+// (TEMPLELEVER-2212: the bare square, a plain tan panel, read as a missing picture: the board's old outline and a note)
+const bareSquare = () => MAT.map(canvasTex(460, 310, (x, w, h) => {
+  x.fillStyle = '#b8a888'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(90,70,45,${(i % 5) * 0.02})`; x.fillRect((i * 83) % w, (i * 47) % h, 9, 4); }
+  x.strokeStyle = 'rgba(90,70,45,0.35)'; x.lineWidth = 10; x.strokeRect(16, 16, w - 32, h - 32);
+  x.save(); x.translate(w / 2, h / 2); x.rotate(-0.04);
+  x.fillStyle = '#f2e6c8'; x.fillRect(-165, -70, 330, 140); x.strokeStyle = '#e8762a'; x.lineWidth = 6; x.strokeRect(-165, -70, 330, 140);
+  x.fillStyle = '#2a1a10'; x.textAlign = 'center'; x.font = 'bold 34px sans-serif'; x.fillText('ROUTE BOARD', 0, -20); x.fillText('MOVED TO THE', 0, 18); x.fillText('FAR PLATFORM', 0, 54); x.restore();
+}), 0.95);
 // ================================================================ buhall: the hoist's head
 export function up163b({ B, T, k, R }) {
   const { X, Z, Y } = T, P = P163B, rust = T.rust || T.railM;

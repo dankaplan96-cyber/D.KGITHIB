@@ -19,6 +19,7 @@ import { workHands } from './workhands.js';
 import { attachKit } from './npckit179.js';
 import { ballGeo, ballMaterial, ballEmissive, ballGlowTexture, swordMeshes } from './equiplook.js';
 import { DISCAIM, isDigDisc } from './discaim2012.js';   // (DISCAIM-2012: a throw at one of the dig's discs is answered by that disc)
+import { GEARAIM, isPumpGear } from './gearaim2212.js';   // (?gearaim2212=old)
 const PADSEARCH613 = typeof location === 'undefined' || !/[?&]padsearch613=old\b/.test(location.search);
 // LASSE-1512 (a tester, 15.12: "I am a little annoyed with the aim-lines for ball throwing and the continues jumping
 // ability"; the owner's choices). AIMLINE: the ball's guide (MagicBall.preview's dots and ring) thinner and fainter; it
@@ -1970,7 +1971,7 @@ export class MagicBall {
     // (DISCAIM-2012: what the game aimed this throw at, read by the dig's discs while it flies — story/dig.js ballHit; a
     //  throw at one of them is bent to that disc alone, for the whole flight: assist below)
     this.aimT = opts.target || null;
-    this.discT = DISCAIM && isDigDisc(opts.target) ? opts.target : null;
+    this.discT = (DISCAIM && isDigDisc(opts.target)) || (GEARAIM && isPumpGear(opts.target)) ? opts.target : null;   // (GEARAIM-2212: nor onto a pump gear beside the one aimed at)
     this.contacts = [];   // (U-3: what this throw has struck so far, in order — {kind: 'wall'|'ground', c: the wall's collider} — for a game that asks: story/offwall.js)
     this.mesh.visible = true;
     this.mesh.scale.setScalar(charged ? 1.3 : 1);
@@ -2217,6 +2218,18 @@ export class MagicBall {
   onHit(hit) {
     const g = this.game;
     if (hit.enemy) this.hits.add(hit.enemy);
+    // (SPELLS-UNIQUE-2112: off a crystal shell, enemies.js Mite: the ball bounces away off its curve and flies on)
+    if (hit.result === 'blocked' && this.bounceOff) {
+      const e = this.bounceOff; this.bounceOff = null;
+      let nx = this.pos.x - e.pos.x, nz = this.pos.z - e.pos.z; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
+      const vn = this.vel.x * nx + this.vel.z * nz;
+      if (vn < 0) { this.vel.x -= 2 * vn * nx; this.vel.z -= 2 * vn * nz; }
+      this.vel.x *= 0.55; this.vel.z *= 0.55; this.vel.y = Math.max(this.vel.y, 3.2);
+      this.pos.x += nx * 0.25; this.pos.z += nz * 0.25;
+      this.flash(this.pos.x, this.pos.y, this.pos.z, 0.6, false);
+      this.bounces--; if (this.bounces < 0) { this.state = 'return'; this.retT = 0; }
+      return;
+    }
     // (ACTION-SOUND: the ball's own 'pling' on an enemy or a switch, over the material's sound: a hit, never a bounce)
     if (hit.enemy || hit.result === 'switch') g.audio.play('ballHit', this.pos);
     g.impact(this.pos.x, this.pos.y, this.pos.z, hit.material || 'magic', hit.result || 'hit', 0.6);

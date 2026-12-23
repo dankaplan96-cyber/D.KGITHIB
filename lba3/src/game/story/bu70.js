@@ -149,7 +149,7 @@ export class Bu70 extends ChapterBase {
     if (it?.kind !== 'bu70_read') return false;
     const g = this.game;
     g.audio.play('paper');
-    const key = it.id === 'bu_stair' ? (this.down ? 'bu_stair_open' : 'bu_stair') : it.id === 'bu161_steel' && this.steel ? 'bu161_steel_open' : it.id;
+    const key = it.id === 'bu_stair' ? (this.down ? 'bu_stair_open' : 'bu_stair') : it.id === 'bu161_steel' && this.steel ? 'bu161_steel_open' : this.story.t163?.halls?.readKey(it.id) ?? it.id;   // (TEMPLEHALLS-2212: its boards say what is true now)
     g.say('', [t(key)]);
     return true;
   }

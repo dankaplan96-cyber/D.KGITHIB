@@ -21,6 +21,7 @@
 // jar and the shovel) comes first.
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
+import { storyGlider, gliderFree } from '../vehicles2212.js';
 import '../text/kesh.js';
 
 export class KeshLife extends ChapterBase {
@@ -80,8 +81,8 @@ export class KeshLife extends ChapterBase {
   }
   landingGlider() {
     const v = this.game.travel?.vehicles?.desert_glider; if (!v) return;
-    const show = this.story.index >= this.idx('pass');
-    if (show === this._gshow) return;   // (on a change only: a journey film hides the parked craft while it flies its twin)
+    const show = this.story.index >= this.idx('pass') && !storyGlider(this.story, 'desert');   // (VEHICLES-2212: one glider here at a time)
+    if (show === this._gshow || (show && this._gshow === false && !gliderFree(this.game, v))) return;   // (on a change only: a journey film hides the parked craft while it flies its twin)
     this._gshow = show; v.visible = show;
     const p = v.getWorldPosition(v.position.clone());   // (its collider, travel.js travelRegion: the box on the craft's own spot)
     const c = this.game.physics.near(p.x, p.z).find((k) => k.type === 'box' && Math.abs(k.x - p.x) < 0.01 && Math.abs(k.z - p.z) < 0.01);

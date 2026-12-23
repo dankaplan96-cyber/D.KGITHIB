@@ -28,6 +28,7 @@
 //   toward the observatory (Sefa's dome, the old shrine: the hall's altar says so, hamlife.js hh_altar) opens a niche at
 //   the pillar's foot with the crystal. Each wrong turn says what the stone faces now. State: dx_way_seen, dx_way_ask,
 //   dx_way_face (0..3, the quarter turns made, mod 4), dx_way_turns, dx_way_open.
+import { RIM, rimDrift } from '../desertrim2112.js';   // (DESERTRIM-2112: the survey hatch's drift on the earth plain)
 import * as THREE from 'three';
 import { crystalMats, crystalGem, gemGeo } from '../crystallook.js';
 import { t } from '../i18n.js';
@@ -809,7 +810,7 @@ export class Depth extends ChapterBase {
     // the drift: a low heap of paler, wind-rippled sand (the island's own sand, as the condenser hall's drift)
     const gy = T.heightAt(DRIFT.x, DRIFT.z), grp = this.holder(R, DRIFT.x, gy, DRIFT.z, 0.4);
     const sand = tm('sand', { color: '#f6deb0' });
-    const drift = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.7, 0.5, 1.2), sand); drift.position.y = -0.1; drift.receiveShadow = true; grp.add(drift);
+    const drift = new THREE.Mesh(rimDrift(new THREE.SphereGeometry(1, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.7, 0.5, 1.2)), RIM ? tm('sand', { color: '#f6deb0', vc: true }) : sand); /* (DESERTRIM-2112: its foot in the plain's earth) */ drift.position.y = -0.1; drift.receiveShadow = true; grp.add(drift);
     // the hatch under it: a concrete collar, an iron lid hinged at the back, the dark hole and the box in it
     const hatch = new THREE.Group(); grp.add(hatch);
     const conc = MAT.stone('grey', 1), iron = MAT.iron();
