@@ -289,20 +289,21 @@ if (PARTS.includes('9')) {
   check('9 pushed about by a tall wall in Free, pad and keys: the arm drawn in under 1.5 m and eased out again, no step over 0.35 m, in nothing solid', Object.values(n).every((r) => r.least < 1.4 && r.step <= 0.35 && r.solid === 0), n);
 }
 if (PARTS.includes('10')) {
-  const WALK = () => { const G = game, h = G.hero, R = G.camRig, I = G.input, o = {}, { to } = T.door('ih_house_s40');
-    // [keys, frames]: along Port Ludo's houses, about, back past S40's door
+  const WALK = () => { const G = game, h = G.hero, R = G.camRig, I = G.input, o = {}, { to, a } = T.door('ih_house_s40');
+    // [keys, frames], from S40's door: out into the open and about, and into the corner beside it, pushed along the walls
+    // (no door takes him: doorCool; he stays outdoors)
     const way = [['ArrowUp', 100], ['ArrowUp ArrowLeft', 50], ['ArrowUp', 80], ['', 30], ['ArrowLeft', 40], ['ArrowUp', 120], ['ArrowDown', 60], ['ArrowUp ArrowRight', 90], ['ArrowUp', 100], ['', 40]];
-    for (const [cam, ctl] of [['follow', 'classic'], ['follow', 'modern'], ['lba', 'classic']]) {
-      T.mode(cam, ctl, 'kbd'); T.put('desert', to.x, to.z, 0.4); const F = []; let n = 0;
+    for (const [cam, ctl] of [['follow', 'classic'], ['follow', 'modern'], ['lba', 'classic']]) for (const [at, face] of [['open', a + Math.PI], ['wall', 0.4]]) {
+      T.mode(cam, ctl, 'kbd'); T.put('desert', to.x, to.z, face); const F = []; let n = 0;
       for (const [keys, frames] of way) for (let i = 0; i < frames; i++, n++) { I.keys.clear(); for (const k of keys.split(' ')) if (k) I.keys.add(k);
         if (n === 150 || n === 500) { G.settings.camDist = n === 150 ? 'near' : 'far'; G.applySettings(); }
         if (n === 300 || n === 301) I.keys.add('Enter');
-        T.f(1 / 60); const p = G.camera.position, q = G.camera.quaternion; F.push([p.x, p.y, p.z, q.x, q.y, q.z, q.w, R.yaw, h.pos.x, h.pos.y, h.pos.z, h.angle]); }
-      T.off(); I.keys.clear(); T.f(0.3); P.settle(); o[`${cam} ${ctl}`] = F; }
+        G.doorCool = 1; T.f(1 / 60); if (G.room?.id !== 'desert' || G.state !== 'play') o.left = `${cam} ${ctl} ${at} ${n}`; const p = G.camera.position, q = G.camera.quaternion; F.push([p.x, p.y, p.z, q.x, q.y, q.z, q.w, R.yaw, h.pos.x, h.pos.y, h.pos.z, h.angle]); }
+      T.off(); I.keys.clear(); T.f(0.3); P.settle(); o[`${cam} ${ctl} ${at}`] = F; }
     return o; };
   const N = await session(), n = await N.ev(WALK); await N.browser.close();
   const O = await session('&padcam2312=old'), old = await O.ev(WALK); await O.browser.close();
-  const cmp = Object.fromEntries(Object.entries(n).map(([k, F]) => { const G = old[k], bad = F.findIndex((f, i) => f.some((v, j) => v !== G[i][j])), a = F[0], w = F.reduce((m, f) => Math.max(m, Math.hypot(f[8] - a[8], f[10] - a[10])), 0); return [k, { frames: F.length, went: +w.toFixed(1), differ: F.filter((f, i) => f.some((v, j) => v !== G[i][j])).length, first: bad, most: +Math.max(...F.map((f, i) => Math.hypot(f[0] - G[i][0], f[1] - G[i][1], f[2] - G[i][2]))).toFixed(4) }]; }));
-  check('10 without a pad, Follow and Fixed with Classic: camera and hero on every frame where they are with ?padcam2312=old', Object.values(cmp).every((c) => c.differ === 0 && c.frames === 710 && c.went > 5), cmp);
+  const cmp = Object.fromEntries(Object.entries(n).filter(([k]) => k !== 'left').map(([k, F]) => { const G = old[k], bad = F.findIndex((f, i) => f.some((v, j) => v !== G[i][j])), a = F[0], w = F.reduce((m, f) => Math.max(m, Math.hypot(f[8] - a[8], f[10] - a[10])), 0); return [k, { frames: F.length, went: +w.toFixed(1), differ: F.filter((f, i) => f.some((v, j) => v !== G[i][j])).length, first: bad, most: +Math.max(...F.map((f, i) => Math.hypot(f[0] - G[i][0], f[1] - G[i][1], f[2] - G[i][2]))).toFixed(4) }]; }));
+  check('10 without a pad, Follow and Fixed with Classic: camera and hero on every frame where they are with ?padcam2312=old', Object.entries(cmp).length === 6 && Object.entries(cmp).every(([k, c]) => c.differ === 0 && c.frames === 710 && (c.went > 5 || / wall$/.test(k))) && !n.left, { ...cmp, left: n.left });
 }
 done();
