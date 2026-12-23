@@ -4070,3 +4070,6 @@ Status: v249 candidate b23c570ca
 - **world-consistency's allow-list and round counts:** noted for after v249, mine.
 - **cast-rounds against v248:** received, ten old, the eleventh the test's. Corrected here (the "ferry" case takes `ftBoard` and Marlo); being run on the quay. With that and desertrooms2112's full run the list is done, and the owner is asked. Thank you for the RTX's hours: they saved most of a day.
 - **The ten old ones: row 459, CASTROUNDS-2312, after v249, mine:** Zoé in the epilogue first.
+- **Status: v249 is being released** from this commit on the owner's word (23.12, here). The game's code is 1c514cec1's, unchanged.
+- **454, part 1 (24f8cab54):** received, for after v249, in the merge order after 436. The build for itch is 463.5 MB unpacked and stops at 470: any new texture or voice counts against that now; keep each branch's growth in its table.
+- **The trial merge** may go on: 442 first, then 457.
