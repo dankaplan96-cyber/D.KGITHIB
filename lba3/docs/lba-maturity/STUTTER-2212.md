@@ -38,16 +38,59 @@ other work running): good for before against now, not as times a player sees.
 | Fix | What it was | Before | Now | Switch |
 | --- | --- | --- | --- | --- |
 | The item viewer made ready while the game loads (`src/engine/stagewarm.js`) | The first inventory, shop or found object of a session made a second small renderer and compiled its shader programs in that frame | 4 programs compiled at the first inventory | 0; all 13 ready at the title | `old-stage` |
-| The notch pass's leftovers let go (`physics.js`) | Half a million small arrays stayed in memory for the session, and every full garbage collection walked them | Forced full collection, median of each of 2 runs: 109 and 133 ms; heap 313 and 323 MB | 90 and 92 ms; 304 and 292 MB | `old-notch` |
-| The far-object list kept up a little each frame (`drawcull.js` hideFar) | About 15 000 objects walked, and every box worked out again, in one frame: every 120 frames and whenever a thing was added to the scene (a fight's sparks, drops and shots) | Longest single call, one run: desert turn 57.1 ms, desert fight 8.0, Citadel turn 76.6, Zeelich turn 3.9 | 0.3, 0.6, 4.3, 0.2 ms | `old-far` |
-| What fades has both its shader programs ready (`warmup.js` warmFade; one line each in awningfade, zeelich, hamalayi, townlife, ballastra/arches) | A canvas, porch roof or mast that comes between the camera and Twinsen turns see-through, which needs another program: compiled in view the first time, once an area in a session. The desert: the camera's turn beside the bazaar | Every fade forced once: 1 program compiled in view on the desert (247 ms), 1 on Zeelich (320), 1 on Principal Island (286), 0 on Citadel and the Hamalayi. The real turn at the bazaar: 1 (275 ms) | 0 in each, and 0 in the real turn; about 1 program more prepared an area | `old-fade` |
+| What fades has both its shader programs ready (`warmup.js` warmFade; one line each in awningfade, zeelich, hamalayi, townlife, ballastra/arches, zislands, skyferry) | A canvas, porch roof or mast that comes between the camera and Twinsen turns see-through, which needs another program: compiled in view the first time, once an area in a session. The desert: the camera's turn beside the bazaar | Every fade forced once: 1 program compiled in view on the desert (247 ms), 1 on Zeelich (320), 1 on Principal Island (286), 0 on Citadel and the Hamalayi. Played: arriving at the bazaar's awning 1 (260-372 ms), Knartas's gatehouse passage 1 (291-340), coming out of the air ferry's winch house 1 (296) | 0 in each; played, the longest frame there 62-64, 57-67 and 96 ms; about 1 program more prepared an area | `old-fade` |
+| The aim asks only the fences on the throw's way (`combat.js` ballReaches, `physics.js` ballFencesAlong) | In every frame of aiming the ball's flight to each enemy in the cone was followed, and at each of hundreds of points every solid of that grid cell was asked whether it is a fence. Beside fences it was the largest part of a fight's longest frames | Mean of 7 000 random placements each: desert 0.34 ms, Zeelich 1.36, Citadel 1.71 | 0.11, 0.54, 0.46 ms | `old-aim` |
+| The head's lift at a job found with less work (`workhands.js`) | When someone's hands go to a thing, up to ten lifts of his head were tried, two rays for each of some 60 points, each against every triangle gathered round the hands | The longest in one session: 47 ms; mean 2.8 | 9 ms; mean 0.4 | `old-hands` |
+| A load builds no area that nobody asked for (`main.js` addActors; `story/council.js`, `network.js`, `observatory.js`, `pass.js`) | The first room after a load gathers the cast; the definitions read other areas for people's places, and each read built the area on the spot | One frame of 5.6 to 12.9 s at Continue | 0.05 to 0.3 s | `old-cast`, `old-hall` |
+| A picture while a save loads (`main.js` ArriveCard, `css/style.css`) | The title stood still, or black, until play came | up to 13 s of a still title | the loading picture, only if the load lasts; it leaves once play is drawn | `old-loadpic` |
+| The Temple's heat pipe looked at only in the Hamalayi (`story/temple163b.js`) | Citadel read the Hamalayi for the lens's heat line. The mark also never showed where it belongs | built 0.9 s into the first step in Citadel, once a load no longer built it | 0, and the lens shows the pipe's line in the Hamalayi | `old-pipe` |
 
-Same result: the filled corners are identical (two sets of solids, by hash), and the far list was compared 73 times with one made
-afresh by the old rule, never different. Tests: `tests/stutter2212b.mjs` (the item viewer),
-`tests/stutter2212c.mjs` (the fades), `tests/doorcull.mjs`. A canvas that has not faded has the same material and program as
-before; it still fades to a quarter in the turn and comes back solid.
+**In the quiet window** (23.12, 08:54 to 09:31; no other test running, CPU 2 to 4 %, 24 GB free; a short updater came by, the runs beside it were repeated and agree; RTX 4060, Chrome 159, 1366x768,
+the processor slowed 1.3 times for the played route; the same input on both sides; "before" is `?stutter2212=old`, for the
+profiled turn, the gatehouse and the ferry `old-fade`). Longest frame, every run:
 
-**Not covered yet:** the isles' gatehouse passage (`zislands.js`; Knartas, reached straight from Citadel: 1 program, 221 ms) and the
-air ferry's cabin and envelope on Zeelich (`skyferry.js`; 1 program, about 200 ms). Each needs an import and one line, passed to
-the cloud, which keeps those files. Ballastra's hanging cloths are registered, but none was on show in the check, so they are not
-measured. The opening film's sets (`story/opening.js`) switch the same way and were not looked at.
+| Where | Before | Now |
+| --- | --- | --- |
+| Press Continue to the first frame of play, chapter "dig" | 4.61, 4.64, 4.65 s (v248: 4.64, 4.71, 4.91) | 0.33, 0.34, 0.34 s |
+| Once play is on, chapter "well" | 6.70, 6.74, 6.87 s | 0.09 to 0.14 s, under the loading picture; then none over 60 ms |
+| Once play is on, chapter "council" | 5.53, 5.63, 5.71 s | 0.27 to 0.28 s, under the loading picture; then none over 60 ms |
+| JS heap after the load, "well" / "council" | 1 212-1 213 / 1 284-1 294 MB | 827 / 1 011-1 020 MB |
+| Arriving and turning at the bazaar | 177 to 196 ms | 35 to 36 ms |
+| The same, profiled | 189 to 227 ms, four fifths of it a program compiled | none over 60 ms in 5 runs |
+| Knartas's gatehouse passage | 220 ms | 53, 53 ms |
+| Coming out of the air ferry's winch house | 171 ms | 74, 54 ms |
+| Turns beside people in Citadel | 19 to 36 ms | 19 to 36 ms: no late frame fewer |
+| The fight beside the pump's fence | 70 to 72 ms, and in four runs of five a second of 35 | 70 to 89 ms, no second |
+
+Most in any one frame: the hands 21 to 34 ms before, 2 to 12 now (bazaar); the aim 9 to 13 before, 1 to 2 now (fight).
+One frame of 0.46 to 0.57 s while the save is prepared, behind the title, is there on both sides.
+
+**The fight's one long frame is not fixed.** It comes once in every run, on both sides. Traced (23.12, on a busy
+PC: for the cause, not the time), it is neither our script nor a garbage collection: the weapon's label (`#weapon`, hud.js) shows
+its strip with the fist sign and flashes for the first time. The page lays it out in 21 ms (89 objects), then Chrome's graphics
+process waits 102 ms for a program it builds to draw it (98 ms on its worker thread), and the game's picture waits behind it.
+Not separated yet: whether the sign's emoji font or the flash asks for that program. A row of its own follows.
+In the same fight the game throws away about 54 MB a second: 31 small collections in 14.7 s, the longest 3 ms, no full one until
+the recording was closed. By place (sampled): `terrain.js` heightAt 14 %, the renderer's draw calls 11 %, `physics.js` get 8 %,
+`walknav.js` _run 8 %, `physics.js` lineOfSight 4 %. Not the cause of a late frame here.
+
+**Same result.** The aim: 21 000 random placements and some 39 000 questions in the game's own tests, asked both ways, none
+different; `tests/aimwind2212.mjs` throws 40 times while the target dies or a door shuts or opens. The hands: 7 200 poses in the
+game, 594 of them lifted, asked both ways: the same lift and the same joints left behind, bit for bit. The cast: compared from saves of
+every chapter and a new game, the same people on the same spots; chapter network's people in Citadel (Mira, Pim, Dallan and
+others), who waited hidden after a load until Zeelich had been visited, now stand there at once. A canvas that has not faded has
+the same material and program as before. Tests: `stutter2212b` (item viewer), `stutter2212c` (fades), `stutter2212d` (the load,
+its picture, the cast), `placereads2212` (nobody waits for an area they do not stand in), `aimwind2212` (the aim), `gearaim2212`.
+
+**A page does not keep growing.** Ten loads of one save, then two rounds of Zeelich, Citadel, Hamalayi and Desert in one page
+(JS heap, one run each): 1 083 to 1 090 MB over the loads and 1 333 at the end; before, 1 413 to 1 418 and 1 574. Areas are kept
+once built, so the first round adds and the second does not.
+
+**Tried and left out** (branch local/stutter-2212): letting go of the notch pass's half a million small arrays (`old-notch`) and
+keeping the far-object list up a little each frame (`old-far`). Both are correct and help on a busy PC, but neither changed a
+frame one would feel in the quiet windows, so they are not worth their risk.
+
+**Not covered.** The Acer's own 511, 178 and 244 ms stalls were not reproduced here: no cause is proven for them, and this work ran
+on an RTX 4060. Ballastra's hanging cloths are registered, but none was on show in the check; nor could
+the air ferry's envelope be reached by play (her deck is not open at that point of the story). The opening film's sets
+(`story/opening.js`) switch the same way and were not looked at.
