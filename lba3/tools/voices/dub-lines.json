@@ -5385,6 +5385,171 @@
    "ch": "zeelich",
    "id": "zm_dusa",
    "key": "mw_after"
+  },
+  {
+   "ch": "steam",
+   "id": "il_zuzz",
+   "key": "mq_zuzz_way"
+  },
+  {
+   "ch": "steam",
+   "id": "mq_w1",
+   "key": "mq_w1_ord"
+  },
+  {
+   "ch": "steam",
+   "id": "mq_w2",
+   "key": "mq_w2_ord"
+  },
+  {
+   "ch": "council",
+   "id": "mq_w1",
+   "key": "mq_w1_crisis"
+  },
+  {
+   "ch": "council",
+   "id": "mq_w2",
+   "key": "mq_w2_crisis"
+  },
+  {
+   "ch": "home",
+   "id": "mq_w1",
+   "key": "mq_w1_after"
+  },
+  {
+   "ch": "home",
+   "id": "mq_w2",
+   "key": "mq_w2_after"
+  },
+  {
+   "ch": "steam",
+   "id": "mq_guard1",
+   "key": "mq_guard"
+  },
+  {
+   "ch": "steam",
+   "id": "mq_astrid",
+   "key": "mq_as_early1"
+  },
+  {
+   "ch": "steam",
+   "id": "mq_astrid",
+   "key": "mq_as_early2"
+  },
+  {
+   "ch": "steam",
+   "id": "mq_astrid",
+   "key": "mq_as_later"
+  },
+  {
+   "ch": "pass",
+   "id": "mb_astrid",
+   "key": "mq_out_ask1"
+  },
+  {
+   "ch": "pass",
+   "id": "mb_astrid",
+   "key": "mq_out_ask2"
+  },
+  {
+   "ch": "pass",
+   "id": "mb_astrid",
+   "key": "mq_out_wait"
+  },
+  {
+   "ch": "pass",
+   "id": "mq_astrid",
+   "key": "mq_as_invite"
+  },
+  {
+   "ch": "pass",
+   "id": "mq_astrid",
+   "key": "mq_as_rule"
+  },
+  {
+   "ch": "pass",
+   "id": "mq_astrid",
+   "key": "mq_as_open"
+  },
+  {
+   "ch": "pass",
+   "id": "mq_astrid",
+   "key": "mq_as_go"
+  },
+  {
+   "ch": "pass",
+   "id": "mq_astrid",
+   "key": "mq_as_won"
+  },
+  {
+   "ch": "pass",
+   "id": "mq_astrid",
+   "key": "mq_ar_wrong"
+  },
+  {
+   "ch": "pass",
+   "id": "mq_astrid",
+   "key": "mq_ar_win"
+  },
+  {
+   "ch": "pass",
+   "id": "mq_astrid",
+   "key": "mq_ar_win_paid"
+  },
+  {
+   "ch": "council",
+   "id": "mq_astrid",
+   "key": "mq_as_won_crisis"
+  },
+  {
+   "ch": "home",
+   "id": "mq_astrid",
+   "key": "mq_as_won_after"
+  },
+  {
+   "ch": "pass",
+   "id": "mq_bzzra",
+   "key": "mq_bzzra"
+  },
+  {
+   "ch": "pass",
+   "id": "mq_bzzra",
+   "key": "mq_bzzra_won"
+  },
+  {
+   "ch": "steam",
+   "id": "hero",
+   "key": "mq_pod"
+  },
+  {
+   "ch": "steam",
+   "id": "hero",
+   "key": "mq_well"
+  },
+  {
+   "ch": "steam",
+   "id": "hero",
+   "key": "mq_wax"
+  },
+  {
+   "ch": "steam",
+   "id": "hero",
+   "key": "mq_gate_shut"
+  },
+  {
+   "ch": "pass",
+   "id": "hero",
+   "key": "mq_tw_test"
+  },
+  {
+   "ch": "pass",
+   "id": "hero",
+   "key": "mq_peek_empty"
+  },
+  {
+   "ch": "pass",
+   "id": "hero",
+   "key": "mq_peek_prize"
   }
  ],
  "speaker": {},
@@ -8821,6 +8986,10 @@
    "key": "pp_s40_door",
    "ch": "dig",
    "since": "2312"
-  }
+  },
+  {"key": "mq_crowd_laugh", "ch": "pass", "since": "2312"},
+  {"key": "mq_crowd_cheer", "ch": "pass", "since": "2312"},
+  {"key": "mq_door_locked", "ch": "pass", "since": "2312"},
+  {"key": "mq_door_won", "ch": "pass", "since": "2312"}
  ]
 }
