@@ -50,6 +50,7 @@ export const FLASK = { keep: 90, dmg: 2, r: 2.5, ice: 2, cool: 0.7, half: 1.05 }
 export const COLD = { tank: 6, r: 3.0, half: 0.6, cool: 0.45 };   // (CH19: the Cold Flask)
 export const TOOL_IDS = ['pocketset', 'lance', 'fork', 'line', 'heatflask', 'rlens', 'coldflask'];   // (lens: TEMPLE-163, story/temple163.js lensFire)
 export const LENS_COOL = 1.5;
+export const HEROACT = typeof location === 'undefined' || !/[?&]heroact=old\b/.test(location.search);   // (HEROACT-2312: his own movement for each thing he does)
 // where his right hand is in the shooting pose ('pulse': the arm out along the aim), from his feet, in metres along the
 // aim (fwd), to his right (right) and up: measured on the rig at 0.14 s into the pose (the hand at 0.52 / 0.44 / 1.47;
 // the release no further out along the aim than before (0.55 m), so a wall he faces stops a shot as it did)
@@ -663,6 +664,9 @@ export class Tools {
     if ((this.lensCool || 0) > 0) return false;
     this.lensCool = LENS_COOL;
     if (aim) h.angle = Math.atan2(aim.x, aim.z);
+    // (HEROACT-2312: it played the pulse tool's push, the lens held out at his waist. It goes to his eye, and shows what it
+    //  shows once it is there)
+    if (HEROACT) { h.act('lensLook', 1.38, () => g.story?.t163?.lensFire?.(), 1.06); return true; }
     h.rig.play('pulse'); h.rig.actionT = 0;
     return g.story?.t163?.lensFire?.() ?? true;
   }

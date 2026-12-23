@@ -291,7 +291,10 @@ export function pumpAngle(t) {
 }
 // CONCH-1812: the conch held to the right ear (the 'conch' craft pose); window.__conchPose overrides it for the fit
 export const CONCH_POSE = { arm: -2.0, el: -1.8, out: -0.65, tw: 0.35, headZ: -0.18, headX: 0.05, headY: -0.1, torsoZ: -0.04 };
-const CRAFT = new Set(['tinker', 'lean', 'kneelWork', 'kneelLook', 'kneelShow', 'reach', 'tapTurn', 'touchWater', 'setDown', 'potting', 'wipe', 'reachHigh', 'touchPool', 'conch']);   // (touchPool: FACE-ACT, the well's warm water)
+// HEROACT-2312 (the owner, 23.12: "Twinsen has odd animations, with the lens for instance"): the lens held before his right
+// eye (the 'lensLook' craft pose; fitted: the ring at the eye, tests/heroact2312.mjs FIT=1)
+export const LENS_POSE = { arm: -1.75, el: -1.9, out: -0.35, tw: 0.2, headX: 0.1, headZ: -0.05, torsoX: 0.1 };
+const CRAFT = new Set(['lensLook', 'tinker', 'lean', 'kneelWork', 'kneelLook', 'kneelShow', 'reach', 'tapTurn', 'touchWater', 'setDown', 'potting', 'wipe', 'reachHigh', 'touchPool', 'conch']);   // (touchPool: FACE-ACT, the well's warm water)
 const GESTURE_LEN = { nod: 0.8, shrug: 0.9, sigh: 1.1, start: 0.6 };
 const FAST = new Set(['action', 'throw', 'throwQuick', 'punch', 'punch2', 'kick', 'slash1', 'slash2', 'slash3', 'heavy', 'dodge', 'pulse', 'charge', 'heavyCharge', 'castBolt', 'castWind', 'castWard']);
 // the actions in which the player's character keeps his feet planted (Rig._plant)
@@ -869,6 +872,13 @@ export class Rig {
       T.armR = -1.35 * ka; T.elR = -0.55 * ke - 0.6 * Math.max(0, ka - ke); T.armL = 0.04 + 0.1 * kt; T.elL = -0.25 - 0.1 * kt;
       T.legL = -0.12 * k; T.legR = 0.08 * k; T.kneeL = 0.08; T.kneeR = 0.05;
       if (a === 'tapTurn') { const w = Math.sin(t * 9); T.elR += w * 0.12; p.torsoY = -0.06 * k + w * 0.02; }
+    } else if (a === 'lensLook') {
+      // HEROACT-2312: up to the eye (0–0.32 s), his chest leaning in after it; a slow look from the left to the right with
+      // the whole upper body, so hand, lens and eye stay in one line; then down again (from 1.05 s)
+      const Q = LENS_POSE, up = ease(t / 0.32) * (1 - ease((t - 1.05) / 0.32)), hd = ease((t - 0.08) / 0.3) * (1 - ease((t - 1.0) / 0.3)), look = Math.sin(Math.min(1, Math.max(0, (t - 0.34) / 0.7)) * Math.PI * 2) * -0.16 * up;
+      p.hipsY = 0.945 + b; p.torsoX = Q.torsoX * hd; p.torsoY = look; p.headX = Q.headX * hd; p.headZ = Q.headZ * hd;
+      T.armR = Q.arm * up; T.elR = -0.25 + (Q.el + 0.25) * up; T.outR = Q.out * up; T.twR = Q.tw * up;
+      T.armL = 0.04 + 0.12 * hd; T.elL = -0.3 - 0.25 * hd; T.legL = 0.02 - 0.12 * hd; T.legR = -0.03 + 0.1 * hd; T.kneeL = 0.05 + 0.08 * hd; T.kneeR = 0.04;
     } else if (a === 'conch') {
       // CONCH-1812 (the owner, 18.12: "he does something odd with his hands and doesn't put the conch to his ear as he
       // should"): the right hand brings the conch up to his right ear (0–0.3 s), the head leans into it and he listens,

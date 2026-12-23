@@ -68,6 +68,7 @@ export function digWallSpot(at, D, ox, oz, onRamp) {
 
 // the rim rope before the code. ROPE_STOP: how far over the rim the second stop reaches (his jump, 1.2 m, off anything there)
 export const ROPE_STOP = FIX2312('ropestop') ? 4 : 0;
+export const ROPE_KEEP = FIX2312('ropekeep');   // (the rope stays shut to a jump once the barrier is up)
 // a save inside the rope while the gate is shut: at the gate, outside. `line`: the rope's posts and the pole's two ends, in
 // order round the rim (island-local)
 export function ropeSpot(at, line, open, spot, ox, oz) {

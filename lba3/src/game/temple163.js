@@ -412,7 +412,10 @@ export function down163({ B, T, k, R, pieces }) {
       const broken = new THREE.Group(); g.add(broken); broken.visible = false;
       for (let q = 0; q < 6; q++) { const b2 = new THREE.Mesh(rbox(0.5, 0.35, 0.45, 0.06), m); b2.position.set(-0.6 - (q % 2) * 0.4, 0.18 + (q > 3 ? 0.3 : 0), -0.5 + q * 0.2); b2.rotation.y = q; b2.castShadow = true; broken.add(b2); }
       const col = B.col(X(c[0]) + 0.35, Z(c[1]), 0.25, 0.75, yC + 3.6, { noStand: true });   // (the core that stays: the charge stops at its face)
-      return { g, whole, broken, cracks, col, ...world(c), y: yC, isBroken: false, setBroken(b) { this.isBroken = !!b; whole.scale.x = b ? 0.55 : 1; whole.position.x = b ? 0.35 : 0.15; broken.visible = !!b; cracks.visible = !b; } };
+      return { g, whole, broken, cracks, col, ...world(c), y: yC, isBroken: false,
+        // (GUARDIAN-2312: cracked by a first charge: it leans, its cap askew, the cracks wide)
+        setHalf(b) { if (this.isBroken) return; whole.rotation.z = b ? 0.05 : 0; cap.rotation.set(0, b ? 0.16 : 0, b ? -0.09 : 0); cap.position.y = b ? 3.66 : 3.7; cracks.children.forEach((c2) => c2.scale.set(b ? 2.2 : 1, b ? 1.35 : 1, 1)); },
+        setBroken(b) { if (b) { whole.rotation.z = 0; } this.isBroken = !!b; whole.scale.x = b ? 0.55 : 1; whole.position.x = b ? 0.35 : 0.15; broken.visible = !!b; cracks.visible = !b; } };
     };
     const A = buttress(P.A, 0), Bt = buttress(P.B, 1);
     // the tour's chime on top of the second buttress, on an iron post over its cap (a guide rang it to gather the group;

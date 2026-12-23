@@ -41,6 +41,8 @@ import { THALLS, down2212, up2212, tint2212 } from './templehalls2212.js';   // 
 import { TEMPLE163B, down163b, up163b } from './temple163b.js';   // (TEMPLE-163 phase 2, ?temple163b=old: phase 1 only)
 import { LIFE165E_ON } from './life165.js';   // (LIFE-165 phase B, story/life165e.js: the spanner taken from the ship hall, box 31 on the board)
 
+import { TLIGHT, LIGHT_F, lightIn, lampMap, lampTexture, Rovers } from './templelight2312.js';   // (TEMPLELIGHT-2312, ?templelight=old: the lamps' light worked out once, none switching on and off round him)
+
 const WALL_UP = 2.7, YBOT = -1.5, KNEE = 0.45;
 // CUTDANCE-1912 (the owner in chapter 4, in the temple: "the walls go down and up and dance"): the cut below followed
 // his own cell's diagonal (i + j), so every step or two across the diagonals a whole band of walls snapped from full
@@ -154,8 +156,9 @@ function cutaway(m, U, NI, NJ, mode = 0) {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = V[0] + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + V[1]);
     sh.fragmentShader = FS(NI, NJ, mode) + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + cutDiscard(mode));
+    if (TLIGHT && m.lights !== false && m.isMeshStandardMaterial) sh.fragmentShader = LIGHT_F(NI, NJ, CELL) + lightIn(sh.fragmentShader);
   };
-  m.customProgramCacheKey = () => `t161cut${mode}${ck}|${NI}x${NJ}|` + (prevKey !== THREE.Material.prototype.customProgramCacheKey ? prevKey.call(m) : '');
+  m.customProgramCacheKey = () => `t161cut${mode}${ck}${TLIGHT ? 'tl' : ''}|${NI}x${NJ}|` + (prevKey !== THREE.Material.prototype.customProgramCacheKey ? prevKey.call(m) : '');
   m.userData.t161Mode = mode;   // (tests/cutdance1912.mjs: a ray's hit on this material is cut as the shader cuts it)
   // (its shadow: the sun's shadow pass draws the same cut, or the walls taken away still shade the floor in front)
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
@@ -401,6 +404,7 @@ function gridRoom(B, room, o = {}) {
   const ST = new Uint8Array(NI * NJ * 4), stex = new THREE.DataTexture(ST, NI, NJ, THREE.RGBAFormat);
   stex.magFilter = stex.minFilter = THREE.NearestFilter; stex.needsUpdate = true;
   if (CUTDANCE) U.uT161S = { value: stex };
+  if (TLIGHT) U.uT161L = { value: lampTexture(NI, NJ) };
   // (out of the draw batches: a batch draws its pieces with a folded twin of their material, without the cut)
   const cutM = (m, mode = 0) => { const c = m.clone(); delete c.userData.vcKey; delete c.userData.twin; delete c.userData.batchSafe; c.userData.noBatch = true; cutaway(c, U, NI, NJ, mode); return c; };
   // (the Kit's meshes of the cut materials take their cut shadow when it flushes: before the shadow batches are made)
@@ -991,6 +995,13 @@ function gridRoom(B, room, o = {}) {
   const LN = o.lights ?? 6, lights = [];
   for (let n = 0; n < LN; n++) lights.push(B.light('#ffb070', o.li ?? 6, o.ld ?? 13, 0, -60, 0));
   let tl = 0;
+  // (TEMPLELIGHT-2312: templelight2312.js)
+  const rove = TLIGHT ? new Rovers(lights, lamps, o.li ?? 6) : null; let lit = -1;
+  const lightUp = () => {
+    if (lit === lamps.length) return; lit = lamps.length;
+    const m = lampMap({ NI, NJ, CELL, LAYER, H, lit: (i, j) => isF(i, j) && !tall[j * NI + i], X, Z, lamps, li: o.li ?? 6, ld: o.ld ?? 13 });
+    U.uT161L.value.image.data.set(m.D); U.uT161L.value.needsUpdate = true;
+  };
   R.updaters.push((dt) => {
     const Gm = globalThis.game; if (!Gm?.hero || Gm.room !== R) return;
     const h = Gm.hero.pos, cam = Gm.camera;
@@ -1001,6 +1012,7 @@ function gridRoom(B, room, o = {}) {
       const ci = (h.x - B.cx) / CELL + NI / 2, cj = (h.z - B.cz) / CELL + NJ / 2, cu = U.uT161.value;
       if (Math.abs(ci + cj - 1 - cu.x) > 0.75) cu.x = Math.floor(ci) + Math.floor(cj);
     }
+    if (rove) { lightUp(); rove.step(h.x - B.cx, h.y, h.z - B.cz, dt || 0.016, Gm.time ?? 0); return; }
     if ((tl -= dt || 0.016) > 0) return;
     tl = 0.5;
     const lx = h.x - B.cx, lz = h.z - B.cz, ly = h.y;
@@ -1009,6 +1021,7 @@ function gridRoom(B, room, o = {}) {
   });
   // an old save in a wall, in the dark, or cut off from the door: the nearest cell he can walk to from the spawn, free
   T.finish = () => {
+    if (TLIGHT) lightUp();
     const s = R.spawn, si = Math.floor((s.x - B.cx) / CELL + NI / 2), sj = Math.floor((s.z - B.cz) / CELL + NJ / 2), main = reach(G, si, sj);
     // (TEMPLE-163: the floors reached by the cart line and the court's stair count as his too: an old save there stays)
     for (const [a, b] of R.seeds163 || []) { const m2 = reach(G, Math.floor(a), Math.floor(b)); for (let n = 0; n < m2.length; n++) if (m2[n]) main[n] = 1; }
