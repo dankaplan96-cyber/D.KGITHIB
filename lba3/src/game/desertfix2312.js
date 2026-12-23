@@ -10,6 +10,13 @@
 //   dig       the dig's board walls: he walked through them. The two inner walls are solid, up and down; the ramps between
 //             them stay open (DIG_RAMPS), the ball flies over as before. The outer wall stays as it was: the rope's straight
 //             runs come within 0.5 m of it, so solid it would leave no way from the gate pole to the first ramp
+//   mast      the research post's tall lamp mast by the bunkhouse tower: solid
+//   crag      the boulders over the monster cave: the rock is drawn higher where the slope runs into it (rooms161m.js rise),
+//             its solids were not; now they rise with it
+//   billboard Temple Park's board: a plain wooden back between its posts
+//   tarra     Mother Tarra's house (the kit's graniteHouse): its cornice had no top, so from above the ledge between its
+//             outer edge and the parapet was a slit into the house; the same behind its door frame's two
+//             upper corners
 // Local metres (desert.js's frame). No imports: desert1812/crater.js and bu70.js read this.
 const OFF = (() => { try { return (new URLSearchParams(globalThis.location?.search || '').get('desertfix2312') || '').split(','); } catch { return []; } })();
 export const FIX2312 = (part) => !OFF.includes('old') && !OFF.includes('old-' + part);
