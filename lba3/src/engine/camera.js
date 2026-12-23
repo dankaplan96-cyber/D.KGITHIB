@@ -58,7 +58,7 @@
 import * as THREE from 'three';
 import { clamp, lerp, smoothstep, damp, dampAngle, angleDiff, noise2 } from './math.js';
 import { EYE } from './occlude.js';
-import { PAD_R3, PAD_L3 } from './padcam2312.js';
+import { PAD_R3, PAD_L3, PAD_LEAP } from './padcam2312.js';
 
 // LIFTCAM-244 (P244, the user on a pad at Citadel's cargo lift: "when the lift finishes, the screen jumps"). A ride's
 // held shot (an override) let go with handBack() is eased into the camera's own view over HAND_BACK_S instead of cut to it.
@@ -142,6 +142,9 @@ const AUTO_V = (24 * Math.PI) / 180, AUTO_A = (45 * Math.PI) / 180, AUTO_MIN = (
 // PADCAM-2312: the swing behind him (R3, Enter; Free and Follow)
 // (L3, Q: the distances in the order pressed; Free's three, medium the one it has had; a change takes DIST_S s)
 const DIST_ROUND = ['far', 'near', 'medium'], FREE_DIST = { near: 7, medium: 9.5, far: 13 }, DIST_S = 0.4;
+// (Free by a scenery volume too tall to rise over, _tallArm: the margin kept from it and the least held at once, each less
+// where he stands closer to it himself; how far ahead of its turn it looks, s; how fast it comes in; the arm over his head; the most it rises over a roof instead)
+const TV_GAP = 1.0, TV_HARD = 0.3, TV_AHEAD = [0, 0.12, 0.24, 0.36], TV_IN_V = 16, TV_IN_A = 80, TV_CAP_V = 40, TV_OVER = 3.2, TV_MIN = 0.35, TV_RISE = 1.5;
 const BACK_S = 0.33, BACK_ARM = 4, BACK_STEP = Math.PI / 18, BACK_FAR = Math.PI / 2, BACK_IN_V = 40;
 const OCC_IN_V = 8, OCC_OUT_V = 2.5, OCC_HOLD = 0.7, OCC_A = 30, OCC_A_OUT = 5, OCC_DELAY = 0.2, TALL_FREE = 1.0;
 // CAM-FOLLOW, the chase camera (_chase): the arm from his pivot (CH_PIVOT m over the ground under him) is CH_DIST's arm
@@ -415,7 +418,21 @@ function outside(c, x, z) {
 // (GC-STREET: a collider or a volume already looked at in this query carries the query's stamp (`_cam`, set to 0 when it is
 //  added: physics.js, occlude.js); was a shared Set, whose clear() made a new table and whose adds grew it again, a dozen
 //  queries a step: the largest garbage of the camera's clearance)
+// (PADCAM-2312: how far (x, z) is from a scenery volume's footprint, and its top at the footprint's nearest point: [m, y])
+const _vol2 = [0, 0];
+function volAt(occ, v, x, z) {
+  const dx = x - v.x, dz = z - v.z;
+  if (v.kind === 'rev') {
+    const r = Math.hypot(dx, dz), k = r > v.R ? (v.R - 1e-6) / r : 1;
+    _vol2[0] = Math.max(0, r - v.R); _vol2[1] = occ.topAt(v, v.x + dx * k, v.z + dz * k);
+  } else {
+    const lx = dx * v.cos - dz * v.sin, lz = dx * v.sin + dz * v.cos, cx = clamp(lx, -v.hw, v.hw);
+    _vol2[0] = Math.hypot(lx - cx, lz - clamp(lz, -v.hd, v.hd)); _vol2[1] = v.y1 - v.slope * Math.abs(cx);
+  }
+  return _vol2;
+}
 let _stamp = 0;
+const _tvT = new THREE.Vector3();   // (_free's look ahead)
 const _tall = [];   // (_keepOut's colliders too tall to rise over)
 const _cells = [], NO_SKIP = new Set(), NONE_V = [], _near3 = [], _inF = [];
 const _postVox = new WeakMap();   // (CAM-SIGNPOST: a post's collider → its boards' cells, or null: _postProps)
@@ -686,7 +703,7 @@ export class CameraRig {
     const side = angleDiff(yaw, this.yaw) < 0 ? -1 : 1;
     let best = 0, arm = -1;
     for (let a = 0; a <= BACK_FAR + 1e-6; a += BACK_STEP) for (const sg of a ? [side, -side] : [1]) {
-      const d = Math.min(this.dist, this.occluded(t, cp, sp, yaw + sg * a, this.dist, true, true), this._tallFree(t, cp, sp, yaw + sg * a, this.dist));
+      const d = Math.min(this.dist, this.occluded(t, cp, sp, yaw + sg * a, this.dist, true, true), this._tallFree(t, cp, sp, yaw + sg * a, this.dist), this._tvY != null ? this._tallArm(t, cp, sp, yaw + sg * a, this.dist, TV_GAP, 0.5) : Infinity);
       if (d >= need) return sg * a;
       if (d > arm + 0.25) { arm = d; best = sg * a; }
     }
@@ -751,6 +768,34 @@ export class CameraRig {
       return [y2, p];
     }
     return null;
+  }
+
+  // PADCAM-2312, the free orbit: the scenery volumes within its reach of him (gathered afresh once he has gone a metre)
+  _volsNear(t) {
+    const occ = this.occ?.(), S = (this._tvS ??= { list: [], x: Infinity, z: 0, occ: null, n: 0 });
+    if (S.occ !== occ || S.n !== (occ?.list.length ?? 0) || Math.hypot(t.x - S.x, t.z - S.z) > 1) {
+      Object.assign(S, { occ, n: occ?.list.length ?? 0, x: t.x, z: t.z }); S.list.length = 0;
+      if (occ) for (const v of occ.list) if (!v.camOnly && volAt(occ, v, t.x, t.z)[0] < FREE_DIST.far + 5) S.list.push(v);
+    }
+    return S.list;
+  }
+  // how far out along its line (from t, heading yaw) the free camera may stand and keep `gap` m — or `near` of his own
+  // distance, the less — from every scenery volume too tall to rise over: TV_RISE or more over the height the whole arm stands at
+  _tallArm(t, cp, sp, yaw, maxD, gap, near) {
+    const vs = this._volsNear(t), occ = this.occ?.(), sy = Math.sin(yaw) * cp, cy = Math.cos(yaw) * cp;
+    let d = maxD;
+    for (let i = 0; i < vs.length; i++) {
+      const v = vs[i], s0 = volAt(occ, v, t.x, t.z)[0];
+      if (!s0 || v.top + CLEAR_TOP - this._tvY <= TV_RISE || s0 > cp * d + gap) continue;   // (none in whose footprint he stands himself: a gate, a porch)
+      const g = Math.min(gap, Math.max(0.15, s0 * near));
+      const bad = (q) => { if (v.y0 > t.y + 2.4 + sp * q) return false; const r = volAt(occ, v, t.x + sy * q, t.z + cy * q); return r[0] < g && r[1] + CLEAR_TOP - this._tvY > TV_RISE; };
+      for (let q = 0.25; q < d + 0.25; q += 0.25) if (bad(Math.min(q, d))) {
+        let lo = Math.max(0, q - 0.25), hi = Math.min(q, d);
+        for (let k = 0; k < 6; k++) { const m = (lo + hi) / 2; if (bad(m)) hi = m; else lo = m; }
+        d = lo; break;
+      }
+    }
+    return Math.max(TV_MIN, d);
   }
 
   // CAM-2, the free orbit: how far out along its line (from t, heading yaw) the camera may stand and keep TALL_FREE m
@@ -3068,6 +3113,7 @@ export class CameraRig {
         if (v._cam === sv) continue;
         v._cam = sv;
         if (v.y0 > y + 1 || v.top + top <= y) continue;
+        if (this._tvY != null && !v.camOnly && v.top + CLEAR_TOP - this._tvY > TV_RISE && volAt(occ, v, x, z)[1] + CLEAR_TOP - this._tvY > TV_RISE) continue;   // (PADCAM-2312: Free's arm keeps clear of it instead, _tallArm)
         let t = occ.topAt(v, x, z), n = t > -Infinity ? t + top - y : 0;
         for (let i = 0; i < RING.length; i++) { const e = RING[i], r = e[0]; if (k < 1 && r > HARD_R) break; t = occ.topAt(v, x + e[1], z + e[2]); if (t > -Infinity) n = Math.max(n, (t + top - y) * W(r)); }
         need = Math.max(need, n);
@@ -3284,7 +3330,7 @@ export class CameraRig {
     // the ground under him: a jump doesn't bob the orbit (falling further than a jump, it follows him down)
     const gy = Math.max(P ? P.groundAt(focus.x, focus.z, focus.y + 0.3) : focus.y, focus.y - 2.5);
     if (snap || !A.init) {
-      Object.assign(A, { init: true, last: { x: focus.x, z: focus.z }, vx: 0, vz: 0, head: heroAngle, steadyT: 0, on: false, yawV: 0, lift: 0, vlift: 0, clearT: 0, occV: 0, pv: null, fd: null });
+      Object.assign(A, { init: true, last: { x: focus.x, z: focus.z }, vx: 0, vz: 0, head: heroAngle, steadyT: 0, on: false, yawV: 0, lift: 0, vlift: 0, clearT: 0, occV: 0, pv: null, fd: null, yawP: null, over: null });
       this.target.set(focus.x, gy, focus.z); this.dist = FREE_DIST[this.freeDist ?? 'medium']; cam.fov = 55; this.occDist = 99;
       // (CAM-2: a new scene starts behind him, not at the room's 45°; out of a door that is over the house, and the
       // orbit starts drawn in in front of it, letting out as he walks away — no turn round)
@@ -3319,8 +3365,10 @@ export class CameraRig {
     this.target.x += (focus.x - this.target.x) * (1 - Math.exp(-dt * 10));
     this.target.z += (focus.z - this.target.z) * (1 - Math.exp(-dt * 10));
     this.target.y += (gy - this.target.y) * (1 - Math.exp(-dt * 4));
-    const t = this.target;
+    const t = this.target, tv = PAD_LEAP && !!this.occ?.();   // (PADCAM-2312: scenery volumes to mind, _tallArm)
+    let tNow = Infinity;
     const cp = Math.cos(this.pitch), sp2 = Math.sin(this.pitch);
+    this._tvY = tv ? t.y + 1.4 + sp2 * this.dist : null;
     // PADCAM-2312: the swing behind him, by the shorter way; the way he faces now, so a turn he is in is followed
     if (B) {
       B.off ??= this._backOff(t, cp, sp2, heroAngle + Math.PI);
@@ -3333,7 +3381,18 @@ export class CameraRig {
     // (CAM-2: a passing post or corner — in the way under OCC_DELAY s — moves nothing, the silhouette shows him; a wall
     // too tall to rise over beside the camera's way draws it in ahead of time, eased, instead of the keep-out's jump)
     {
-      const reach = (yw) => Math.min(this.dist, this.occluded(t, cp, sp2, yw, this.dist, true, true), this._tallFree(t, cp, sp2, yw, this.dist)), want = reach(this.yaw);
+      const tall = (yw, at = t) => (tv ? this._tallArm(at, cp, sp2, yw, this.dist, TV_GAP, 0.5) : Infinity);
+      const reach = (yw) => Math.min(this.dist, this.occluded(t, cp, sp2, yw, this.dist, true, true), this._tallFree(t, cp, sp2, yw, this.dist), tall(yw));
+      let want = reach(this.yaw), IN_V = OCC_IN_V, IN_A = OCC_A;
+      if (tv) {
+        // (a wall too tall to look over: seen ahead of the view's turn and his walk, and come in for at once and quicker)
+        const turn = snap || A.yawP == null ? 0 : clamp(angleDiff(A.yawP, this.yaw) / dt, -8, 8);
+        let ta = Infinity;
+        for (const T of TV_AHEAD) { const r = tall(this.yaw + turn * T, _tvT.set(t.x + A.vx * T, t.y, t.z + A.vz * T)); if (!T) tNow = r; ta = Math.min(ta, r); }
+        A.yawP = this.yaw;
+        if (ta < Math.min(want + 0.05, this.occDist - 0.05)) { A.blockT = Infinity; IN_V = TV_IN_V; IN_A = TV_IN_A; }
+        want = Math.min(want, ta);
+      }
       if (this.dist > dist0 && this.occDist >= dist0 - 0.05 && this.occDist <= dist0 + 0.5) this.occDist = Math.max(this.occDist, want);   // (L3, further: out with it)
       if (B) {
         // (it comes in over the swing to what the rest of the way round leaves it, never past a wall on the way)
@@ -3343,19 +3402,28 @@ export class CameraRig {
       else {
         if (want < this.occDist - 0.05) { A.clearT = 0; A.blockT = (A.blockT || 0) + dt; } else { A.blockT = 0; A.clearT += dt; }
         const goal = A.blockT > OCC_DELAY || (A.clearT > OCC_HOLD && want > this.occDist) ? want : null;
+        // (PADCAM-2312: still letting out as a wall comes into the way, it turns round: it was put on the goal at once, metres in a frame)
         // (toward the goal no faster than it can stop on it; with none — in the delay or the hold — it only slows)
-        const e = goal == null ? 0 : goal - this.occDist, vw = goal == null ? 0 : Math.sign(e) * Math.min(e < 0 ? OCC_IN_V : OCC_OUT_V, Math.sqrt(1.6 * (e < 0 ? OCC_A : OCC_A_OUT) * Math.abs(e)));
-        const acc = (vw > 0 && A.occV >= 0 ? OCC_A_OUT : OCC_A) * dt;   // (letting out: gently)
+        const e = goal == null ? 0 : goal - this.occDist, vw = goal == null ? 0 : Math.sign(e) * Math.min(e < 0 ? IN_V : OCC_OUT_V, Math.sqrt(1.6 * (e < 0 ? IN_A : OCC_A_OUT) * Math.abs(e)));
+        const acc = (vw > 0 && A.occV >= 0 ? OCC_A_OUT : IN_A) * dt;   // (letting out: gently)
         A.occV += clamp(vw - A.occV, -acc, acc);
         const n = this.occDist + A.occV * dt;
-        if (goal != null && ((A.occV < 0 && n < goal) || (A.occV > 0 && n > goal))) { this.occDist = goal; A.occV = 0; } else this.occDist = Math.min(this.dist, Math.max(1.5, n));
+        if (goal != null && ((A.occV < 0 && n < goal) || (A.occV > 0 && n > goal && (goal > this.occDist || !tv)))) { this.occDist = goal; A.occV = 0; } else this.occDist = Math.min(this.dist, Math.max(Math.min(1.5, want), n));
       }
+      // (and never into it, whatever the turn: the least margin, at TV_CAP_V m/s at the most)
+      if (tv) { const hc = this._tallArm(t, cp, sp2, this.yaw, this.dist, TV_HARD, 0.4); if (this.occDist > hc) { this.occDist = snap ? hc : Math.max(hc, this.occDist - TV_CAP_V * dt); A.occV = Math.min(0, A.occV); } }
     }
     const dist = Math.min(this.dist, this.occDist);
     W.occ = Math.min(99, this.occDist) - Math.min(99, o0);
     const x = t.x + Math.sin(this.yaw) * cp * dist;
     const z = t.z + Math.cos(this.yaw) * cp * dist;
-    const y = t.y + 1.4 + sp2 * dist;
+    let y = t.y + 1.4 + sp2 * dist;
+    if (tv) {
+      // (drawn in under TV_OVER m by such a wall: over his head, that far off)
+      const o = smoothstep(TV_OVER + 1, TV_OVER, tNow), h = cp * dist;
+      A.over = snap || A.over == null ? o : damp(A.over, o, 8, dt);
+      if (dist < TV_OVER && A.over > 0.001) y = lerp(y, Math.max(y, t.y + 1.4 + Math.sqrt(TV_OVER * TV_OVER - h * h)), A.over);
+    }
     // the terrain between it and him (the line to his head kept 0.8 m over it) and its own clearance (BUG-WALL), eased
     // in the remaster follow's way: up quickly, down gently, at bounded speed; the least margins hold at once
     let need = this._clearance(x, y, z, null, 0.8);
@@ -3392,6 +3460,7 @@ export class CameraRig {
       A.vlift = Math.max(0, A.vlift);
     } else if (hard > A.lift) { A.lift = hard; A.vlift = Math.max(0, A.vlift); }   // (CAM-2: and let down eased, as in _lba)
     A.hv = hv;
+    this._tvY = null;
     if (B && bf >= 1) this._back = null;
     { const ko = [cam.position.x - x, cam.position.y - y - A.lift, cam.position.z - z], k0 = this._ko || ko; W.keep = Math.hypot(ko[0] - k0[0], ko[1] - k0[1], ko[2] - k0[2]); this._ko = ko; }
     cam.lookAt(this.look);

@@ -16,11 +16,14 @@
 //  4  the left stick's dead zone (?padcam2312=old-dead), Modern: 3, 5, 10, 45, 80, 85° at full tilt take him 3 … 85° off the
 //     view, all round; a stick resting anywhere inside the zone, its corners too, moves nothing; full tilt is full speed and the
 //     speeds between as before; the right stick and Classic as with the old switch; the old switch: 5 and 10 give 0, 80 and 85 give 90
+//  5  Free by Desert's temple, 14 m high (?padcam2312=old-leap): run behind it with the view turned to and fro, the three walks of the
+//     pad round, and turned once round each way at twelve spots 1.2 and 4 m off its walls: no step of the camera over 0.9 m in a
+//     frame, never more than 5 m over where its arm stands, hardly a frame in anything solid; the old switch: steps of 2.5 m
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
-const PARTS = (process.env.PART || '1,2,3,4').split(',');
+const PARTS = (process.env.PART || '1,2,3,4,5').split(',');
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07-dig.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 async function session(q = '') {
   const { browser, page } = await launch({ width: 960, height: 540 }); const ev = (f, a) => page.evaluate(f, a);
@@ -141,5 +144,25 @@ if (PARTS.includes('4')) {
   check('4 full tilt is full speed, the speeds between as before', n.speed[1] >= 4.8 && [0.25, 0.35, 0.5, 1, 'diagonal'].every((m) => Math.abs(n.speed[m] - old.speed[m]) < 0.02), { now: n.speed, old: old.speed });
   check('4 the right stick and Classic as with the old switch', JSON.stringify([n.right, n.classic]) === JSON.stringify([old.right, old.classic]) && n.right[1] === 0 && n.classic === 0, { now: [n.right, n.classic], old: [old.right, old.classic] });
   check('4 ?padcam2312=old-dead: 5 and 10 give 0, 80 and 85 give 90', old.way[5] === 0 && old.way[10] === 0 && old.way[80] === 90 && old.way[85] === 90, old.way);
+}
+if (PARTS.includes('5')) {
+  const LEAP = () => {
+    const G = game, h = G.hero, R = G.camRig, W = G.rooms.desert.group.position, PH = G.physics, out = { walks: [], spots: [] }; T.mode('free'); T.put('desert');
+    const put = (x, z, a) => { T.off(); PAD.axes[2] = 0; h.pos.set(W.x + x, PH.groundAt(W.x + x, W.z + z, 40), W.z + z); h.angle = a; h.vy = 0; h.resetMotion?.(); h.vel.set(0, 0); R.snap(); T.f(1.5); if (G.state !== 'play') P.settle(); };
+    const rec = () => { const r = { step: 0, solid: 0, up: 0, low: 99, n: 0 }; let p = G.camera.position.clone(); r.look = () => { const c = G.camera.position, d = c.distanceTo(p); p.copy(c); r.n++; if (d > r.step) { r.step = d; r.at = [h.pos.x - W.x, h.pos.z - W.z, (R.yaw * 180) / Math.PI].map((v) => +v.toFixed(1)); } if (R._solidAt(c, 0)) r.solid++; r.up = Math.max(r.up, c.y - (R.target.y + 1.4 + Math.sin(R.pitch) * R.dist)); r.low = Math.min(r.low, c.distanceTo(h.pos)); }; r.done = () => ({ step: +r.step.toFixed(2), at: r.at, solid: r.solid, up: +r.up.toFixed(1), near: +r.low.toFixed(1), n: r.n }); return r; };
+    h.setBehaviour('athletic');
+    for (const g of [[60, -80, 74, -88], [74, -88, 58, -84], [56, -86, 72, -84]]) { put(g[0], g[1], Math.atan2(g[2] - g[0], g[3] - g[1])); const r = rec(); for (let i = 0; i < 240; i++) { const dx = W.x + g[2] - h.pos.x, dz = W.z + g[3] - h.pos.z; if (Math.hypot(dx, dz) < 1) break; T.toward(Math.atan2(dx, dz)); PAD.axes[2] = i % 80 < 40 ? 0.7 : -0.7; G.frame(1 / 60, false); r.look(); } out.walks.push(r.done()); }
+    const vols = R.occ().list.filter((v) => v.name === 'desert1812 buTemple' && v.top > 10), far = (x, z) => Math.min(...vols.map((v) => { const dx = x - v.x, dz = z - v.z, lx = dx * v.cos - dz * v.sin, lz = dx * v.sin + dz * v.cos; return Math.hypot(Math.max(0, Math.abs(lx) - v.hw), Math.max(0, Math.abs(lz) - v.hd)); }));
+    const cx = vols.reduce((s, v) => s + v.x, 0) / vols.length, cz = vols.reduce((s, v) => s + v.z, 0) / vols.length;
+    for (const off of [1.2, 4]) for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + 0.3; let r = 0, x, z, y; for (r = 30; r > 0; r -= 0.1) { x = cx + Math.sin(a) * r; z = cz + Math.cos(a) * r; if (far(x, z) < off) break; } y = PH.groundAt(x, z, 40); if (PH.blockedAt(x, z, y, 0.4) || y > 4) { out.spots.push({ off, k, skip: 1 }); continue; }
+      put(x - W.x, z - W.z, a); const q = rec(); for (const v of [1, -1]) { PAD.axes[2] = v; for (let i = 0; i < 145; i++) { G.frame(1 / 60, false); q.look(); } } PAD.axes[2] = 0; out.spots.push({ off, k, ...q.done() }); }
+    T.off(); return out; };
+  const N = await session(), n = await N.ev(LEAP); await N.browser.close();
+  const O = await session('&padcam2312=old-leap'), old = await O.ev(LEAP); await O.browser.close();
+  const turned = n.spots.filter((s) => !s.skip), sum = (l, k) => l.reduce((s, r) => s + (r[k] || 0), 0);
+  check('5 the walks behind the temple, the view turned to and fro: no step over 0.9 m, not up onto its roof', n.walks.every((r) => r.step <= 0.9 && r.up <= 5), n.walks);
+  check('5 turned right round beside its walls: the same', turned.length >= 6 && turned.every((r) => r.step <= 0.9 && r.up <= 5), n.spots);
+  check('5 no more frames in anything solid than with the old switch, under 1 in 100', sum([...n.walks, ...turned], 'solid') <= Math.max(sum([...old.walks, ...old.spots], 'solid'), 0) && sum([...n.walks, ...turned], 'solid') * 100 < sum([...n.walks, ...turned], 'n'), { now: sum([...n.walks, ...turned], 'solid'), old: sum([...old.walks, ...old.spots], 'solid'), of: sum([...n.walks, ...turned], 'n') });
+  check('5 ?padcam2312=old-leap: a step of 2.5 m behind the temple', Math.max(...old.walks.map((r) => r.step)) > 2, old);
 }
 done();

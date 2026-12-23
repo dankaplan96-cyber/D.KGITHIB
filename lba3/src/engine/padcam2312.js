@@ -11,6 +11,9 @@
 //          straight on or sideways was turned onto it (8 gave 0, 82 gave 90). Now both axes under it: nothing; else both as they
 //          are. The size is the setting's as before, and no stick that rests in it now starts to walk. Classic (turn and walk:
 //          a push a little off straight must not turn him) and the right stick (a sideways turn must not tilt) keep each axis's own
+//   leap   Free by a building too tall to look over (Desert's temple, 14 m): turned into it from the side, the camera went up
+//          onto its roof, 7 m eased and the last 2.6 m in one frame. Now it comes in along its arm in front of the wall, ahead
+//          of the turn, and over his head where the wall leaves it less than 3.2 m (camera.js _tallArm). A roof up to 1.5 m over it, it still rises over
 const Q = (() => { try { return (new URLSearchParams(globalThis.location?.search || '').get('padcam2312') || '').split(','); } catch { return []; } })();
 export const padcam = (part) => !Q.includes('old') && !Q.includes('old-' + part);
-export const PAD_LINE = padcam('line'), PAD_R3 = padcam('r3'), PAD_L3 = padcam('l3'), PAD_DEAD = padcam('dead');
+export const PAD_LINE = padcam('line'), PAD_R3 = padcam('r3'), PAD_L3 = padcam('l3'), PAD_DEAD = padcam('dead'), PAD_LEAP = padcam('leap');
