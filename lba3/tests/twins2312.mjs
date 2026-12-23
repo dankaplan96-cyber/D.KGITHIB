@@ -4,6 +4,7 @@
 //   T3  the people's list: only these fifteen (and Odo's second place) change; Anatole, Kroptman, Leone, Carlo, Twinsen and Zoé do not
 //   T6  Odo's and Imre's hats are today's, corner for corner, and what is left out under them cannot be seen from anywhere
 //   T7  the bodies left behind are still fetched at the start: others wear every one of them
+//   T8  their clothes are cloth and their hair is hair to the light (chars168.js), whatever colour the shape was baked in
 //   T4  their names, ids and voices stay   T5  no new kind of shader program at the first meeting (a stutter)
 //   node tests/twins2312.mjs
 import { existsSync, readFileSync } from 'node:fs';
@@ -62,6 +63,13 @@ check('T4  ids stay, voices too', was.every((d, i) => { const v = VO.voiceFor?.(
 // the fifteen leave (the hooded one is a digger's too, by peoples512.js outdoorWannie: without it he is built in the heavy stand-in)
 { const idx = new Set(JSON.parse(readFileSync(ROOT + 'assets/poly/index.json', 'utf8'))), src = readFileSync(ROOT + 'src/game/characters.js', 'utf8'), names = /names = \[\.\.\.new Set\(\[\.\.\.names, [^;]*;/.exec(src)?.[0] || '';
   const left = [...new Set(was.map((d) => d.char))].filter((n) => !idx.has(n)); check('T7  the bodies left behind stay in the start\'s list', !left.length && names && !/filter/.test(names), left.join(' ')); }
+// T8: the kinds chars168.js classify gives each corner (0 the old shiny ramp, 1 skin, 2 cloth, 3 fur and hair), by area
+{ const off = [], c = new THREE.Color(), p = [0, 1, 2].map(() => new THREE.Vector3());
+  for (const d of now) { const L = d.colors || CH.dressVariant(d.char, d.dress) || {}, want = new Map([['tunic', 2], ['pants', 2], ['hair', 3]].flatMap(([k, v]) => (typeof L[k] === 'string' ? [[L[k].slice(1), v]] : []))); let all = 0, bad8 = 0, shiny = 0;
+    make(d).root.traverse((o) => { const g = o.isSkinnedMesh && o.geometry, m = g && g.attributes.lbaMat; if (!m || !g.attributes.color) return;
+      for (let v = 0; v < m.count; v += 3) { p.forEach((q, i) => q.fromBufferAttribute(g.attributes.position, v + i)); const s = p[1].sub(p[0]).cross(p[2].sub(p[0])).length() / 2, w = want.get(c.fromBufferAttribute(g.attributes.color, v).getHexString(THREE.SRGBColorSpace)); all += s; if (m.getX(v) === 0) shiny += s; if (w && m.getX(v) !== w) bad8 += s; } });
+    if (bad8 / all > 0.002 || shiny / all > 0.05) off.push(`${d.id} ${(bad8 / all * 100).toFixed(1)}% in another kind, ${(shiny / all * 100).toFixed(1)}% shiny`); }
+  check('T8  cloth is cloth and hair is hair to the light', !off.length, off.join('; ')); }
 // T5: what decides a shader program (three's WebGLPrograms: the material's kind and switches, skinning, colours, how many morphs, maps, its own shader code)
 const prog = (r) => { const S = new Set(); r.root.traverse((o) => { if (!o.isMesh) return; const g = o.geometry, M = g.morphAttributes; for (const m of [o.material].flat()) S.add([m.type, !!o.isSkinnedMesh, !!o.isInstancedMesh, !!g.attributes.color && m.vertexColors, g.attributes.color?.itemSize, !!g.attributes.tangent, (M.position || M.normal || M.color || []).length, !!M.normal, !!M.color, ...['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'bumpMap', 'alphaMap', 'envMap', 'lightMap'].map((k) => !!m[k]), m.flatShading, m.side, m.transparent, m.alphaTest > 0, m.fog, m.toneMapped, m.opacity < 1, m.customProgramCacheKey?.() || '', JSON.stringify(m.defines || null), o.receiveShadow].join('|')); }); return S; };
 { const today = new Set(was.flatMap((d) => [...prog(make(d))])), R = now.map((d) => [d.id, [...prog(make(d))].filter((k) => !today.has(k))]);
