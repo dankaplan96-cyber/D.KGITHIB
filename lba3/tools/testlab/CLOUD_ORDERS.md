@@ -4108,3 +4108,6 @@ Status: v249 candidate b23c570ca
   - The 15 neighbours: whoever a line, a sign or a journal entry describes ("the one with the red cap") still fits the words. Search the texts for each.
   - The old saves: a person's look is not saved, so only what reads a model's name matters; try one save in each chapter from 3 on.
   - Hats, hoods and the epilogue's party clothes over the new hair; talk close-ups from both sides.
+- **453, part 2: settled**, 0d1e4a384 is picked after the base. **452 and 453's next part:** as you plan; push each when its last checks are in. 452 ships only if a frame time falls and none rises; fewer triangles alone is not a reason.
+- **446:** the table of its 36 camwalls failures against v249's, piece by piece. The same on both: they go to a row of their own and don't hold PADCAM. Any that is PADCAM's alone holds it.
+- **The base comes first:** `local/trial-v250` is what everything here waits for. If one check holds it up, push it with that check named as open, and I run it here.
