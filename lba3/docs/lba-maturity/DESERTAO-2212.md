@@ -73,6 +73,20 @@ flatter, and the console says `aobake: the shade of "harbour" is off (changed: f
 
 **Low is not a fault.** On Low (below) `shadeState()` says `low: true`, `built on Low: plain`, and nothing is written to the console.
 
+**`a block changed` in the town can also mean a file that did not come** (KITWAIT-2312, 23.12). Four of the town's 28 blocks stand
+in `desert1812kit.json`: Tarra's house, two pieces of the plaza's lattice, a drying rack. Built without that file the town has
+neither them nor its shade, and the island no street lamps, no breakwater, no crater graves, no balustrade in Temple-Park. The
+full feedback-guard found it, 15 chapters of 18: under the tests' fixed stepping it builds areas on the spot, before their
+files were asked for. Now the island never stands without its files:
+
+- in play every way in waits for them behind its card, as before; nothing in play makes the page stand still for a file;
+- under the tests' fixed stepping they are read at once (`props613.js` kitsNow613);
+- a request that fails is asked again, up to four tries, for every kit in the game. The end in time is `KIT_QUIET`,
+  `src/game/fetchretry.js`: 30 s with nothing coming in at all. A slow line that keeps coming is never cut.
+
+Only when the file is refused every time is the island built without it, as in every version since DESERT-1812; the check
+then says so by name, and it is right to. Checks: `tests/aoalive2212.mjs` part 4, `tests/kitwait2312.mjs` (node).
+
 An `=old` switch of other work that moves these pieces does it too; that is right, not a fault. A colour, a texture or a
 town house's model does not.
 

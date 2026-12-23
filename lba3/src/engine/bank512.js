@@ -46,7 +46,7 @@ function staticPiece(o, root) {
   if (!o.frustumCulled || g.drawRange.start !== 0 || g.drawRange.count !== Infinity || (g.morphAttributes && Object.keys(g.morphAttributes).length)) return false;
   for (const a of Object.values(g.attributes)) if (a.isInterleavedBufferAttribute) return false;
   if (g.index?.isInterleavedBufferAttribute) return false;
-  if (g.userData?.rock) return false;   // (a rock sits in the ground by design)
+  if (g.userData?.rock || o.userData.noBank) return false;   // (a rock sits in the ground by design; noBank: desertblend2212.js, Desert Island's ring)
   if (!m.map) return false;   // (a plain-colour piece, a sculpture or a post set in the ground by design (the Desert's School mask in its rock wall): continued over the bank, its colour would stand as a flat slab)
   // (a part that moves or toggles; a rock (it sits in the ground by design); a vehicle, a door or a lift, which come and go)
   for (let p = o; p && p !== root; p = p.parent) if (p.userData.keep || ROCK.test(p.name) || MOVES.test(p.name)) return false;

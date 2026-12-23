@@ -21,6 +21,36 @@ async function once(url, ms) {
     return { gone: r.status === 404 || r.status === 410 };
   } catch { return {}; } finally { clearTimeout(tm); }
 }
+// KITWAIT-2312: a kit's file (kitpack.js), which an area's loading card waits for: the same four tries with an end in time.
+// KIT_QUIET is that end, and the one place to set it: the longest a card stays with nothing coming in at all. The clock
+// counts from the request and starts again with every bit of any kit's file that arrives, so a slow line is never cut and
+// files that queue behind others do not run out; a file that never answers, or stops half way, is given up after it (null).
+// Try 1 may use a quarter of it, try 2 half, try 3 three quarters, try 4 all of it
+export const KIT_QUIET = 30000;
+let HEARD = -Infinity;
+export async function kitRetry(url, limit = KIT_QUIET) {
+  const t0 = performance.now(), quiet = () => performance.now() - Math.max(t0, HEARD), N = NOW.length + 1;
+  for (let i = 0; i < N; i++) {
+    if (i) { await wait(Math.max(0, Math.min(NOW[i - 1], limit - quiet()))); if (quiet() >= limit) return null; }
+    const ac = new AbortController(), tm = setInterval(() => { if (quiet() >= (limit * (i + 1)) / N) ac.abort(); }, 250);
+    try {
+      const r = await fetch(url, { signal: ac.signal });
+      if (r.status === 404 || r.status === 410) return null;   // (the file is not there: not asked again)
+      if (!r.ok) continue;
+      if (!r.body?.getReader) return await r.json();
+      const rd = r.body.getReader(), dec = new TextDecoder();
+      let s = '';
+      for (let q; !(q = await rd.read()).done;) { HEARD = performance.now(); s += dec.decode(q.value, { stream: true }); }
+      return JSON.parse(s + dec.decode());
+    } catch { /* asked again */ } finally { clearInterval(tm); }
+  }
+  return null;
+}
+// KITWAIT-2312: the file at once, the page standing still until it is there or refused (null). Never in play: only for the
+// tests' fixed stepping, which builds an area on the spot before its files were asked for (regions.js, props613.js kitsNow613)
+export function jsonNow(url) {
+  try { const x = new XMLHttpRequest(); x.open('GET', url, false); x.send(); return x.status === 200 ? JSON.parse(x.responseText) : null; } catch { return null; }
+}
 export async function jsonRetry(url, { late = null } = {}) {
   let r = await once(url, 20000);
   for (let i = 0; !r.json && !r.gone && i < NOW.length; i++) { await wait(NOW[i]); r = await once(url, 20000 * Math.min(3, i + 2)); }
