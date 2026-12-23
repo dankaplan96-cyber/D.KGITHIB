@@ -110,3 +110,10 @@ written down here as measurements. The test runs them with Classic and the Fixed
 | Drift after he stops | 1.87 m | 1.70 m | under 0.6 m |
 
 The other two are the stairs check: the flight it picks on Knartas is climbed at 30 fps (2.57 m) and not at 60 (-2.59 m).
+
+## Seen beside it, an old fault: a Hebrew hint line in the wrong order
+
+Controls, Gamepad tab, the grey line under the list: in Hebrew its two halves, the colon and the bracket stand on the wrong sides.
+The same on 1c514cec1; not cured here. `hintLine` (`src/game/i18n.js:173`) takes what stands before the first ": " for key names and
+sets it left to right. In `ct_tabs_pad` (`src/game/text/he/controls90.js:21`, drawn by `ctHint`, `src/main.js:3175`) that half is
+Hebrew words. English is right.
