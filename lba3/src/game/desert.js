@@ -84,7 +84,7 @@ import { DOCK, PIER_KEEP, NET_ARRIVE, D5, LANDING, FERRY_MOOR, ROPE_D5, PORT_SIG
 import { buildD5, d5Ground, d5Clear, d5SaneSpot } from './desertd5.js';   // (DESERT-1812 D5: the harbour and the breakwater on the original's spots; ?desert1812=old: none)
 import { buildDesertCam2112 } from './desertcam2112.js';   // (DESERTCAM-2112: the follow camera's local hints, camera only; ?desertcam2112=old: none)
 import { dt2Ground, dt2VisY, dt2Splat, dt2Color, dt2Clear, dt2SaneSpot } from './deserttown2.js';   // (DESERTTOWN2-2112: LBA2's lanes, lawns and apron round the harbour and in the town's south half; ?deserttown2=old)
-import { FIX2312, LANE_SLAB, laneVisY, laneGround, DIG_WALL, digWallOut, digWallSpot } from './desertfix2312.js';   // (DESERTFIX-2312; ?desertfix2312=old)
+import { FIX2312, ridgeRock, LANE_SLAB, laneVisY, laneGround, DIG_WALL, digWallOut, digWallSpot } from './desertfix2312.js';   // (DESERTFIX-2312; ?desertfix2312=old)
 import { buildTown2, dt2H } from './deserttown2build.js';
 import { rimGround, rimSplat, rimColor, rimClear, rimSaneSpot } from './desertrim2112.js';   // (DESERTRIM-2112: the north-west plain's rock ring and earth; ?desertrim2112=old)
 import { bitsGround, bitsSaneSpot } from './desertbits2112.js';   // (DESERTBITS-2112: the bell deck, the lamp, the School's coffins; ?desertbits2112=old)
@@ -574,7 +574,7 @@ function clearW(x, z, h, unpaved) {
 const craterAt = (x, z) => (CRATER1912 ? craterSurf(x, z, origH(x, z), trackDist(x, z)) : null);
 function rockAt(x, z, h, slope) {
   const cs = craterAt(x, z), r0 = cs && cs.w >= 1 ? 0 : rockAt0(x, z, h, slope);
-  return cs ? r0 + (Math.max(cs.rock, smoothstep(0.7, 1.0, slope)) - r0) * cs.w : r0;   // (and any face near too steep to walk: rock, never sand)
+  return cs ? r0 + (Math.max(cs.rock, smoothstep(0.7, 1.0, slope)) - r0) * cs.w : Math.max(r0, ridgeRock(x, z, h));   // (and any face near too steep to walk: rock, never sand)
 }
 function rockAt0(x, z, h, slope) {
   const old = smoothstep(0.75, 1.3, slope) + (h > 10.5 ? 0.45 : 0);

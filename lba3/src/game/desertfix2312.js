@@ -6,6 +6,7 @@
 //   sign      the SCHOOL OF MAGIC board: from inside the bank to in front of it, at the lane's bend, facing the inner gate
 //   store     the core store's front: the ridge's slope came up through the doorway; the ground is cut to the sill as far
 //             as the front's own body, which stands over the cut
+//   ridge     the ridge behind the town's spotted rocks: rock over its crest as the original's (only its slopes were, a thin grey V)
 //   tours     the tours board beside the core store: its line ran out over both ends of the board; the same words, sized to it
 //   dig       the dig's board walls: he walked through them. The two inner walls are solid, up and down; the ramps between
 //             them stay open (DIG_RAMPS), the ball flies over as before. The outer wall stays as it was: the rope's straight
@@ -41,6 +42,10 @@ export const SIGN_AT = FIX2312('sign') ? { x: 0.35, z: -7.05, ry: 2.6, y: 0.3 } 
 
 // the core store's front (bu70.js BUT: x 35, its body z 56.4 to 58.4, 7.4 wide): the ground's row behind the doorway
 export const storeCut = (x, z) => FIX2312('store') && x > 31.9 && x < 38.1 && z > 56 && z < 57.2;
+
+// the ridge behind the town's spotted rocks (local x -60 to -42, z 7 to 13): rock over its crest as the original's, down to
+// about 5.6 m on the town's side. Only its two slopes were steep enough for rock, so a thin grey V stood on the sand
+export const ridgeRock = (x, z, h) => (FIX2312('ridge') && x > -60 && x < -42 && z > 6.5 && z < 13.5 ? Math.min(1, Math.max(0, (h - 5.5) / 0.3)) : 0);
 
 // the dig's walls (desert.js DIG, its rings r, r - 4, r - 8): solid from the boards (rk - 0.35) out to rk + 0.35, or
 // further on a stretch where the sand's step reaches out more (digWallOut): he could have slid into it and not climbed back. An old save on a wall: to the terrace above it

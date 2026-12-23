@@ -3,7 +3,7 @@
 //   the inner gate's way; 3 the core store's doorway clear down to its sill, still the way in; 4 the dig's board walls solid
 //   up and down, the ramps the way down to the last terrace and back, saves on the walls free; 5 the boulders over the
 //   monster cave solid from above and the sides, nowhere stuck; 6 the billboard's back; 7 the cornice's top on Tarra's
-//   house; 8 the lamp mast solid; 9 ?desertfix2312=old: as before
+//   house; 8 the lamp mast solid; 10 the ridge behind the spotted rocks rock over its crest; 9 ?desertfix2312=old: as before
 //   SERVE=1 node tests/desertfix2312.mjs [ONLY=4,5]
 import fs from 'node:fs';
 import { launch, open, menu, checker, done } from './lib/boot.mjs';
@@ -65,6 +65,7 @@ if (want(4) || want("4s")) { const sv = []; for (const [a, q] of [[3.4, 11.8], [
   check('4 saves made on the walls: beside where he stood, free, and he walks', sv.every((s) => s.d < 2.4 && s.ov < 0.03 && s.state === 'play' && s.walks && s.open), sv); }
 // (behind the inner walls the sand's step is drawn from the metre grid: pushed at the boards from the terrace above, all round, he can always walk back)
 if (want('4') || want('4d')) { await S.load(SAVE); const r = await S.ev(() => { const G = game, h = G.hero, o = G.rooms.desert.group.position, R = [0.35, 2.55, 4.6], bad = []; let n = 0; P.settle(); for (const k of [1, 2]) for (let i = 0; i < 48; i++) { const rk = 16 - 4 * k, a = i / 48 * 2 * Math.PI + 0.1; if (Math.abs(((a - R[k] + Math.PI * 3) % (2 * Math.PI)) - Math.PI) < 0.62) continue; n++; const p = (q) => [64 + Math.cos(a) * q, 28 + Math.sin(a) * q]; PUT(...p(rk + 1.6)); WK([p(rk - 3)], 2.5); const d = Math.hypot(h.pos.x - o.x - 64, h.pos.z - o.z - 28); const b = WK([p(rk + 2)], 3).out[0]; if (d < rk - 0.1 || !b.ok) bad.push([k, +a.toFixed(2), +d.toFixed(2), b.at]); } return { n, bad }; }); check('4 pushed at the inner walls from the terrace above, all round: never through, and always back', r.n > 60 && !r.bad.length, r); }
+if (want(10)) { const r = await S.ev(() => { const D = game.rooms.desert, o = D.group.position, H = (x, z) => game.physics.terrain.heightAt(o.x + x, o.z + z); let top = 0, sand = []; for (let x = -59; x <= -43; x++) for (let z = 7; z <= 13; z++) { if (H(x, z) < 5.85) continue; top++; if (D.rockWeight(o.x + x, o.z + z) < 0.5) sand.push([x, z]); } return { top, sand }; }); check('10 the ridge behind the spotted rocks: rock over its whole crest, no sand between its two faces', r.top > 30 && !r.sand.length, r); }
 await S.browser.close();
 if (want(9)) { const O = await session('&desertfix2312=old'), r = await O.ev(async () => { const F = await import('./src/game/desertfix2312.js'), { SCHOOL_SIGN: G } = await import('./src/game/desert1812/crater.js'), o = game.rooms.desert.group.position; return { slab: F.LANE_SLAB, dig: F.DIG_WALL, sign: [G.x, G.z], store: +game.physics.terrain.heightAt(o.x + 35, o.z + 57).toFixed(2) }; }), l = await ledge(O.ev); await O.browser.close();
   check('9 ?desertfix2312=old: as before', r.slab === null && r.dig === null && r.sign[0] === -1.2 && r.store > 5 && l.some((d) => d === null), { ...r, ledge: l }); }
