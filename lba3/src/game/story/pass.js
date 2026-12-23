@@ -19,6 +19,7 @@ import { FLOW613C, FLOW1512 } from '../hint613.js';   // (FLOW-613 wave 3; wave 
 
 const FIRST = ['lhar1', 'lhar2'], SECOND = ['yorna', 'pim', 'lhar3'];
 
+const HALLREAD = !/^(old|.*\bold-hall\b.*)$/.test(typeof location === 'undefined' ? '' : (/[?&]stutter2212=([\w,-]+)/.exec(location.search)?.[1] || ''));   // (STUTTER-2212: place() reads an area only for those who stand in it; `old-hall`: as before)
 export class Pass extends ChapterBase {
   get M() { return this.game.rooms.hamalayi; }
   // CAMPAIGN-5: the pulse on the lift's line, the trips in the quiet, the upper brake (passline.js; one thread for 6 and 7)
@@ -74,6 +75,8 @@ export class Pass extends ChapterBase {
     if (!mine.includes(id) && id !== 'hesk') return undefined;
     // (LAZY-REGIONS: the area is read only for this chapter's own cast: an NPC whose spot is in an area not built
     //  yet waits for it, Story.refreshCast)
+    // (STUTTER-2212: and not for Yorna in her own house, chapters 8 and 9: a load made in there had her wait for the Hamalayi)
+    if (HALLREAD && id === 'yorna' && this.story.index > this.pos && ['evacuation', 'council'].includes(this.story.cur?.key)) return this.story.hlife.home('yorna');
     const M = this.M;
     if (!M) return undefined;
     { const tp = this.ps.place(id); if (tp !== undefined) return tp; }   // (CAMPAIGN-5: riders boarded; Yorna at the top crank)
