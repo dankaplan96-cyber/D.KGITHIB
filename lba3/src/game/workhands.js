@@ -274,10 +274,40 @@ function headPts(rig) {
   rig._hp613 = out.length ? out : null;
   return rig._hp613;
 }
+// STUTTER-2212 (docs/lba-maturity/STUTTER-2212.md; `?stutter2212=old` or `=old-hands`: as before): the search for the
+// head's lift took 20-30 ms in one frame, in play: up to ten lifts, two rays for each of some sixty points of the head,
+// each against every triangle gathered round the hands. The same answer with less work: a lift is given up at the first
+// point past `enough` (liftFor1 asks only whether it clears), and the rays cross only the triangles that lie in the box
+// round all of a lift's rays (ray() passes over the others anyway, one test at a time)
+const LIFTNEAR = typeof location === 'undefined' || !/[?&]stutter2212=(old(&|$)|[\w,-]*old-hands)/.test(location.search);
+let _sub = new Float32Array(9 * 512);
+// the gathered triangles within the box round the rays of these points: put in TRI's place while `f` runs
+function inBox(rig, pts, f) {
+  _ho.setFromMatrixPosition(rig.j.head.matrixWorld);
+  const r = rig.root.position, y = rig.root.rotation.y, fx = Math.sin(y), fz = Math.cos(y);
+  let x0 = _ho.x, x1 = x0, y0 = _ho.y, y1 = y0, z0 = _ho.z, z1 = z0;
+  for (let i = 0; i < pts.length; i++) {
+    _hv.copy(pts[i].p).applyMatrix4(pts[i].b.matrixWorld);
+    const b = Math.max(0, (_hv.x - r.x) * fx + (_hv.z - r.z) * fz), bx = _hv.x - fx * b, bz = _hv.z - fz * b;   // (level back to the body's line)
+    x0 = Math.min(x0, _hv.x, bx); x1 = Math.max(x1, _hv.x, bx); y0 = Math.min(y0, _hv.y); y1 = Math.max(y1, _hv.y); z0 = Math.min(z0, _hv.z, bz); z1 = Math.max(z1, _hv.z, bz);
+  }
+  const m = 0.06; x0 -= m; y0 -= m; z0 -= m; x1 += m; y1 += m; z1 += m;   // (0.05: how far past a point its rays go)
+  const all = TRI, n = NT; let c = 0;
+  for (let k = 0, K = n * 9; k < K; k += 9) {
+    if ((all[k] > x1 && all[k + 3] > x1 && all[k + 6] > x1) || (all[k] < x0 && all[k + 3] < x0 && all[k + 6] < x0)) continue;
+    if ((all[k + 1] > y1 && all[k + 4] > y1 && all[k + 7] > y1) || (all[k + 1] < y0 && all[k + 4] < y0 && all[k + 7] < y0)) continue;
+    if ((all[k + 2] > z1 && all[k + 5] > z1 && all[k + 8] > z1) || (all[k + 2] < z0 && all[k + 5] < z0 && all[k + 8] < z0)) continue;
+    if (c * 9 + 9 > _sub.length) { const t = new Float32Array(_sub.length * 2); t.set(_sub); _sub = t; }
+    for (let q = 0; q < 9; q++) _sub[c * 9 + q] = all[k + q];
+    c++;
+  }
+  TRI = _sub; NT = c;
+  try { return f(); } finally { TRI = all; NT = n; }
+}
 // the deepest a point of the head lies past what is gathered here: on its way out from the head bone (5 cm more: the
 // pose's own small movement, the skin round the point), and level from it back to the body's own line (a snout down
 // in a well's shaft or among a bed's flowers crosses nothing on its way out, but is behind the rim, the flower heads)
-function headPast(rig, pts) {
+function headPast(rig, pts, enough = Infinity) {
   _ho.setFromMatrixPosition(rig.j.head.matrixWorld);
   const r = rig.root.position, y = rig.root.rotation.y, fx = Math.sin(y), fz = Math.cos(y);
   let worst = 0;
@@ -288,6 +318,7 @@ function headPast(rig, pts) {
     if (t <= 1) worst = Math.max(worst, (L + 0.05) * (1 - t));
     const f = (_hv.x - r.x) * fx + (_hv.z - r.z) * fz;
     if (f > 0.05) { const b = ray(_hv.x + fx * 0.05, _hv.y, _hv.z + fz * 0.05, _hv.x - fx * f, _hv.y, _hv.z - fz * f); if (b <= 1) worst = Math.max(worst, (f + 0.05) * b); }
+    if (worst > enough) return worst;   // (deep enough to know)
   }
   return worst;
 }
@@ -313,7 +344,7 @@ function liftFor1(rig, lean) {
   for (const u of LIFTS) {
     if (u > cap + 1e-6) break;
     j.neck.rotation.x = n0 - u * NECK; j.head.rotation.x = h0 - u * (1 - NECK); j.torso.updateMatrixWorld(true);
-    const d = headPast(rig, pts);
+    const d = LIFTNEAR ? inBox(rig, pts, () => headPast(rig, pts, u ? 0.005 : GRAZE)) : headPast(rig, pts);
     if (d <= 0.005 || (!u && d <= GRAZE)) { best = u; break; }   // (a graze within the skin's 5 cm: a face is not turned for it)
   }
   j.torso.rotation.x = t0; j.neck.rotation.x = n0; j.head.rotation.x = h0; j.torso.updateMatrixWorld(true);

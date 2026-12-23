@@ -27,6 +27,7 @@ import { stepMat } from '../engine/textures.js';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { SCHOOL1912 } from './rooms161e.js';   // (SCHOOL-1912: the practice room opens on the study hall, at S33's door)
 import { basket, hanging, shelfGoods, sack, goodsShelf, boxStack } from './roomdress.js';
+import { wears, doorSill } from './roomkinds2312.js';   // (TEXROUND-2312: each kind of place its own wall and floor)
 
 export const R161D = {
   nbrhouse: { W: 11.3, D: 13.0, H: 3.4, door: { side: 'east', at: 0.1, w: 1.4 } },
@@ -36,7 +37,7 @@ export const R161D = {
 // ---------------------------------------------------------------- shared
 // a room's shell (rooms161c.js shellOf): the two far walls with their openings, the floor, and the two near rims drawn
 // with gaps for the near doors, a stone sill and two capped posts at each, so the gap reads as a way out
-function shellOf(B, { W, D, H, t = 0.4, floor, body, dado, cap, back = [], left = [], south = [], east = [], rimH = 0.45, slab = MAT.rubble('grey'), beam = MAT.wood('dark'), rail = MAT.wood('dark'), posts = null, postsAt = null, post = body }) {
+function shellOf(B, { W, D, H, t = 0.4, floor, body, dado, cap, back = [], left = [], south = [], east = [], rimH = 0.45, slab = MAT.rubble('grey'), beam = MAT.wood('dark'), rail = MAT.wood('dark'), posts = null, postsAt = null, post = body, sill = doorSill(B.room.id) }) {
   B.shell({ W, D, H, t, floor, slab, body, low: dado, dado: 0.95, rail, cap, beam, rimH: 0, back, left, posts, postsAt });
   const k = B.k;
   const runs = (a0, a1, gaps) => { const out = []; let a = a0; for (const [g0, g1] of [...gaps.map((g) => [g.at - g.w / 2, g.at + g.w / 2]).sort((p, q) => p[0] - q[0]), [a1, a1]]) { if (g0 - a > 0.02) out.push([a, g0]); a = g1; } return out; };
@@ -48,7 +49,6 @@ function shellOf(B, { W, D, H, t = 0.4, floor, body, dado, cap, back = [], left 
     k.add(new THREE.BoxGeometry(t, rimH, b - a), slab, W / 2 + t / 2, rimH / 2, (a + b) / 2);
     k.add(rbox(t + 0.1, 0.12, b - a, 0.055), cap, W / 2 + t / 2, rimH + 0.046, (a + b) / 2);
   }
-  const sill = MAT.stone('sand', 1);
   for (const g of south) { k.add(rbox(g.w + 0.1, 0.04, t + 0.1, 0.01), sill, g.at, 0.012, D / 2 + t / 2); for (const s of [-1, 1]) { k.add(rbox(0.32, 0.95, t + 0.06, 0.04), post, g.at + s * (g.w / 2 + 0.16), 0.475, D / 2 + t / 2); k.add(rbox(0.4, 0.1, t + 0.14, 0.04), cap, g.at + s * (g.w / 2 + 0.16), 0.99, D / 2 + t / 2); } }
   for (const g of east) { k.add(rbox(t + 0.1, 0.04, g.w + 0.1, 0.01), sill, W / 2 + t / 2, 0.012, g.at); for (const s of [-1, 1]) { k.add(rbox(t + 0.06, 0.95, 0.32, 0.04), post, W / 2 + t / 2, 0.475, g.at + s * (g.w / 2 + 0.16)); k.add(rbox(t + 0.14, 0.1, 0.4, 0.04), cap, W / 2 + t / 2, 0.996, g.at + s * (g.w / 2 + 0.16)); } }
 }
@@ -137,8 +137,8 @@ export function buildNbrHouse161(scene, physics, K) {
   const P = NBRHOUSE161, { W, D, LX, BZ, RX } = P, FZ = D / 2, H = R161D.nbrhouse.H, DZ = P.DOORZ;
   const B = new RoomBuilder(scene, physics, 'nbrhouse', K.at.x, K.at.z), R = B.room, k = B.k;
   R.view = 12; R.follow = 0.6; R.music = 'home';
-  const paper = MAT.paper('#4f6b6b', '#9cc4bc', 'diamond'), dark = MAT.wood('dark'), honey = MAT.wood('honey');
-  shellOf(B, { W, D, H, t: 0.4, floor: MAT.tiles('#ac866a', '#9a6e52', '#5e4232', false, 4), slab: MAT.rubble('grey'), body: paper, dado: MAT.wainscot('honey'), rail: dark, cap: dark, beam: dark,
+  const paper = wears('nbrhouse', 'wall', () => MAT.paper('#4f6b6b', '#9cc4bc', 'diamond')), dark = MAT.wood('dark'), honey = MAT.wood('honey');
+  shellOf(B, { W, D, H, t: 0.4, floor: wears('nbrhouse', 'floor', () => MAT.tiles('#ac866a', '#9a6e52', '#5e4232', false, 4)), slab: MAT.rubble('grey'), body: paper, dado: MAT.wainscot('honey'), rail: dark, cap: dark, beam: dark,
     posts: dark, postsAt: (L) => [0.48, L / 3, 2 * L / 3, L - 0.48], post: honey,
     back: [{ kind: 'window', at: 2.1, w: 1.0, h: 1.15, y0: 1.35, curtain: '#e8dcc0' }, { kind: 'window', at: -4.0, w: 0.9, h: 1.0, y0: 1.5, curtain: '#e8dcc0' }],
     left: [{ kind: 'window', at: 3.7, w: 1.0, h: 1.15, y0: 1.2, curtain: '#e8dcc0' }],
@@ -245,8 +245,8 @@ export function buildNellHouse161(scene, physics, K) {
   const P = NELLHOUSE161, { W, D, LX, BZ, RX, FZ } = P, H = 3.4, DX = P.DOORX;
   const B = new RoomBuilder(scene, physics, 'nellhouse', K.at.x, K.at.z), R = B.room, k = B.k;
   R.view = 12; R.follow = 0.6; R.music = 'home';
-  const paper = MAT.paper('#4f6b6b', '#9cc4bc', 'diamond'), dark = MAT.wood('dark'), honey = MAT.wood('honey');
-  shellOf(B, { W, D, H, t: 0.4, floor: MAT.tiles('#ac866a', '#9a6e52', '#5e4232', false, 4), slab: MAT.rubble('grey'), body: paper, dado: MAT.wainscot('honey'), rail: dark, cap: dark, beam: dark,
+  const paper = wears('nellhouse', 'wall', () => MAT.paper('#4f6b6b', '#9cc4bc', 'diamond')), dark = MAT.wood('dark'), honey = MAT.wood('honey');
+  shellOf(B, { W, D, H, t: 0.4, floor: wears('nellhouse', 'floor', () => MAT.tiles('#ac866a', '#9a6e52', '#5e4232', false, 4)), slab: MAT.rubble('grey'), body: paper, dado: MAT.wainscot('honey'), rail: dark, cap: dark, beam: dark,
     posts: dark, postsAt: (L) => [0.48, L / 3, 2 * L / 3, L - 0.48], post: honey,
     back: [{ kind: 'window', at: 3.4, w: 1.0, h: 1.15, y0: 1.35, curtain: '#e8dcc0' }, { kind: 'window', at: -4.55, w: 0.8, h: 1.0, y0: 1.5, curtain: '#e8dcc0' }],
     left: [{ kind: 'window', at: -3.5, w: 1.0, h: 1.15, y0: 1.2, curtain: '#e8dcc0' }],
@@ -430,10 +430,10 @@ export function buildSchoolPractice161(scene, physics, K) {
   const P = PRACTICE161, { W, D, LX, BZ, RX, FZ } = P, H = 6, DZ = P.DOORZ, DW = P.DOORW;
   const B = new RoomBuilder(scene, physics, 'schoolpractice', K.at.x, K.at.z), R = B.room, k = B.k;
   R.view = 13.5; R.follow = 0.75; R.music = 'school';
-  const stone = K.stone, cap = MAT.stone('grey', 1.2), iron = MAT.iron(), rough = MAT.rubble('grey'), dark = MAT.wood('dark');
+  const stone = wears('schoolpractice', 'wall', () => K.stone), cap = wears('schoolpractice', 'cap', () => MAT.stone('grey', 1.2)), capTop = wears('schoolpractice', 'cap', () => MAT.stone('grey', 0.9)), iron = MAT.iron(), rough = MAT.rubble('grey'), dark = MAT.wood('dark');
   const glass = MAT.glow('#9fe8e0', '#3fb8a8', 0.8);
   const win = (at) => ({ kind: 'window', at, w: 1.1, h: 2.1, y0: 3.3, frame: cap, sill: cap, mullion: iron, lining: stone, glass });
-  shellOf(B, { W, D, H, t: 0.6, floor: MAT.tiles('#9a958c', '#8a857c', '#3a3a3c', false, 2), slab: rough, body: stone, dado: stone, rail: iron, cap, beam: cap,
+  shellOf(B, { W, D, H, t: 0.6, floor: wears('schoolpractice', 'floor', () => MAT.tiles('#9a958c', '#8a857c', '#3a3a3c', false, 2)), slab: rough, body: stone, dado: stone, rail: iron, cap, beam: cap,
     back: [win(-4.6), win(-0.1), win(4.6)], left: [win(-4.6), win(4.1)], east: [{ at: DZ, w: DW }], rimH: 0.5 });
   // ---- the door (S33's gap in the east wall, plan z 4.3–7.8): out to the foyer (the rim's posts mark it, low: they
   //      never hide him)
@@ -452,7 +452,7 @@ export function buildSchoolPractice161(scene, physics, K) {
   k.at(RX - 1.0, 0.012, DZ, 0, () => rug(k, 1.4, 1.8, ['#7a2a2a', '#c8a050', '#2a5a6a', '#e8d8b0', '#3a1a14'], 5));
   // (FIXES-1712d: a stone frame on the door's posts, its lantern, and the hall's board over it: the way out read only by
   //  the rug and two stubs)
-  nearDoor(B, { side: 'east', at: DZ, w: DW, W, D, t: 0.6, jamb: cap, cap: MAT.stone('grey', 0.9), h: 2.45, sign: canvasTex(256, 72, (x, w, h) => {
+  nearDoor(B, { side: 'east', at: DZ, w: DW, W, D, t: 0.6, jamb: cap, cap: capTop, h: 2.45, sign: canvasTex(256, 72, (x, w, h) => {
     x.fillStyle = '#2a3a4a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#c8a050'; x.lineWidth = 3; x.strokeRect(5, 5, w - 10, h - 10);
     x.fillStyle = '#f2e2b0'; x.font = 'bold 26px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('PRACTICE HALL', w / 2, h / 2 + 1);
     x.fillStyle = '#c8a050'; for (const px of [16, w - 16]) { x.beginPath(); x.arc(px, h / 2, 4, 0, 7); x.fill(); }
@@ -461,7 +461,7 @@ export function buildSchoolPractice161(scene, physics, K) {
   for (const [b, top] of [[P.outer, P.outer.h], [P.inner, P.inner.h]]) {
     const w = b.x1 - b.x0, d = b.z1 - b.z0, x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2;
     k.add(rbox(w, top - 0.05, d, 0.02), cap, x, (top - 0.05) / 2, z);
-    k.add(rbox(w + 0.06, 0.07, d + 0.06, 0.025), MAT.stone('grey', 0.9), x, top - 0.035, z);
+    k.add(rbox(w + 0.06, 0.07, d + 0.06, 0.025), capTop, x, top - 0.035, z);
     B.col(x, z, w / 2, d / 2, top);
   }
   const star = canvasTex(256, 256, (x, S) => { x.clearRect(0, 0, S, S); x.strokeStyle = 'rgba(200,160,80,0.95)'; x.lineWidth = 8; x.beginPath(); x.arc(S / 2, S / 2, 112, 0, 7); x.stroke(); x.lineWidth = 6; x.beginPath(); for (let i = 0; i <= 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 4 / 5; x.lineTo(S / 2 + Math.cos(a) * 104, S / 2 + Math.sin(a) * 104); } x.stroke(); });
@@ -473,7 +473,7 @@ export function buildSchoolPractice161(scene, physics, K) {
   const targets = [];
   P.live.forEach(([tx, tz], i) => {
     const top = 1.05;
-    k.add(rbox(0.6, top, 0.6, 0.04), cap, tx, top / 2, tz); k.add(rbox(0.7, 0.08, 0.7, 0.03), MAT.stone('grey', 0.9), tx, top - 0.04, tz); B.col(tx, tz, 0.34, 0.34, top, { noStand: true });
+    k.add(rbox(0.6, top, 0.6, 0.04), cap, tx, top / 2, tz); k.add(rbox(0.7, 0.08, 0.7, 0.03), capTop, tx, top - 0.04, tz); B.col(tx, tz, 0.34, 0.34, top, { noStand: true });
     const v = B.mesh(vaseG, i === 1 ? clay2 : clay, tx, top, tz);
     const shards = new THREE.Group();
     const toMark = Math.atan2(P.mark.x - tx, P.mark.z - tz);
@@ -523,7 +523,7 @@ export function buildSchoolPractice161(scene, physics, K) {
   //      bench (plan x 3.5–6), the examiner's table on its step (plan x 7–9), the rack of the old blowguns over a chest
   //      (plan x 9.5–12); on the west wall the bench under the chalk tallies (plan z 4–6.3), the hourglass (plan z
   //      7.3–9), the rack of spare clay targets (plan z 10.3–12)
-  const plinth = (x, z, w, d, h) => { k.add(rbox(w, h, d, 0.03), cap, x, h / 2, z); k.add(rbox(w + 0.08, 0.08, d + 0.08, 0.03), MAT.stone('grey', 0.9), x, h - 0.04, z); B.col(x, z, w / 2 + 0.02, d / 2 + 0.02, h, { noStand: true }); };
+  const plinth = (x, z, w, d, h) => { k.add(rbox(w, h, d, 0.03), cap, x, h / 2, z); k.add(rbox(w + 0.08, 0.08, d + 0.08, 0.03), capTop, x, h - 0.04, z); B.col(x, z, w / 2 + 0.02, d / 2 + 0.02, h, { noStand: true }); };
   plinth(LX + 0.5, BZ + 1.05, 1.0, 2.1, 0.9);
   k.add(lathe([[0.001, 0], [0.2, 0], [0.3, 0.2], [0.32, 0.45], [0.22, 0.7], [0.25, 0.78], [0.001, 0.78]], 14), MAT.paint('#b8623a', 0.8), LX + 0.5, 0.9, BZ + 1.05);
   plinth(RX - 0.45, BZ + 1.05, 0.9, 2.1, 0.9);
@@ -615,7 +615,7 @@ export function buildCellar161(scene, physics, K) {
   const P = CELLAR161, { W, D, LX, BZ, RX, FZ, CZ, CX } = P, H = 2.8, t = 0.4, E = 0.01;
   const B = new RoomBuilder(scene, physics, 'cellar', K.at.x, K.at.z), R = B.room, k = B.k;
   R.view = 13.5; R.follow = 0.75;
-  const floor = MAT.tiles('#b8784a', '#a86a40', '#5a3a28', true, 6), slab = MAT.rubble('grey'), rim = MAT.stone('grey', 1.4);
+  const floor = wears('cellar', 'floor', () => MAT.tiles('#b8784a', '#a86a40', '#5a3a28', true, 6)), slab = MAT.rubble('grey'), rim = wears('cellar', 'rim', () => MAT.stone('grey', 1.4));
   const body = MAT.rubble('grey'), cap = MAT.wood('honey'), rail = MAT.wood('dark'), dark = MAT.wood('dark'), honey = MAT.wood('honey');
   // ---- the L's floor, its slab, its walls and rims (RoomBuilder.shell draws one box: an L is drawn here the same way)
   const parts = [[LX, BZ, RX, CZ], [LX, CZ, CX, FZ]];
@@ -691,7 +691,7 @@ export function buildCellar161(scene, physics, K) {
   // Funfrock's statue in the south-west corner under a dust sheet (S1's FunfrockStatue by the stairs): nobody wanted it,
   // nobody threw it out; the sheet slipped off his boots
   B.put(LX + 0.9, FZ - 0.85, 0.6, (kk) => {
-    kk.add(rbox(0.8, 0.3, 0.8, 0.03), MAT.stone('grey', 1.2), 0, 0.15, 0);
+    kk.add(rbox(0.8, 0.3, 0.8, 0.03), wears('cellar', 'stoneG', () => MAT.stone('grey', 1.2)), 0, 0.15, 0);
     for (const sx of [-0.12, 0.12]) kk.add(rbox(0.16, 0.2, 0.28, 0.04), MAT.paint('#5a5f66', 0.4), sx, 0.4, 0.04);
     kk.add(lathe([[0.001, 0.48], [0.34, 0.5], [0.38, 0.9], [0.33, 1.3], [0.36, 1.48], [0.22, 1.62], [0.24, 1.8], [0.16, 1.95], [0.001, 2.0]], 12), MAT.cloth('#d8d0c0', '#b8b0a0'), 0, 0, 0);
     for (let i = 0; i < 6; i++) { const a = i * 1.05; kk.add(rbox(0.05, 0.5, 0.12, 0.02), MAT.cloth('#d8d0c0', '#b8b0a0'), Math.sin(a) * 0.36, 0.72, Math.cos(a) * 0.36, a); }
@@ -778,7 +778,7 @@ export function buildCellar161(scene, physics, K) {
   // ---- FIXES-1712: the gap in the old foundations (the story's nook, drawn by story/arsenal.js at P.spots.cellarNook:
   //      its dark opening, rubble and loose stones, untouched) framed as a way through the old wall: dressed stone jambs,
   //      a lintel, a worn sill stone before it, an iron lantern on a bracket beside it. It read as a black hole in the wall
-  { const n = P.spots.cellarNook, st = MAT.stone('sand', 1.2), st2 = MAT.stone('sand', 0.9), iron = MAT.iron();
+  { const n = P.spots.cellarNook, st = wears('cellar', 'stone', () => MAT.stone('sand', 1.2)), st2 = wears('cellar', 'stone', () => MAT.stone('sand', 0.9)), iron = MAT.iron();
     for (const s2 of [-1, 1]) {
       const z = n.z + s2 * 0.62;
       [[0.3, 0.42], [0.22, 0.46], [0.3, 0.44], [0.24, 0.5]].reduce((y, [w, h], i) => { k.add(rbox(0.36, h - 0.02, w, 0.03), i % 2 ? st2 : st, LX + 0.18, y + h / 2, z + s2 * (w - 0.26) / 2); return y + h; }, 0);
@@ -847,7 +847,7 @@ export function buildCellar161(scene, physics, K) {
   B.giver('barrel', -0.15, -0.15, ['money', 'life', 'magic'], 3, { r: 1.1, top: 1.0 });
   for (const [x, z, sz] of [[-0.4, 3.5, 0.6], [0.2, 4.15, 0.5]]) B.put(x, z, 0.2, (kk) => PR.crate(kk, sz));
   B.giver('crates', -0.15, 3.75, ['life', 'magic'], 2, { r: 1.2, top: 0.7 });
-  k.add(rbox(0.6, 0.5, 1.6, 0.03), MAT.stone('grey', 1.2), CX - 0.32, 0.25, 1.6); B.col(CX - 0.32, 1.6, 0.3, 0.8, 0.5, { noStand: true });
+  k.add(rbox(0.6, 0.5, 1.6, 0.03), wears('cellar', 'stoneG', () => MAT.stone('grey', 1.2)), CX - 0.32, 0.25, 1.6); B.col(CX - 0.32, 1.6, 0.3, 0.8, 0.5, { noStand: true });
   for (let i = 0; i < 5; i++) jar(k, CX - 0.32, 0.5, 1.0 + i * 0.3, i % 2 ? 'jar' : 'urn', ['#c8a050', '#3f8a9a', '#b8623a', '#6a8a5a', '#c8a050'][i], 0.55);
   B.put(CX - 0.35, 6.4, -Math.PI / 2, (kk) => bench(kk, { w: 1.4 }));
   B.put(-1.7, FZ - 0.5, 0, (kk) => {

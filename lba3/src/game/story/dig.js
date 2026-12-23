@@ -42,6 +42,7 @@ import { DISCAIM, isDigDisc } from '../discaim2012.js';   // (DISCAIM-2012: a th
 import { GEARAIM, isPumpGear } from '../gearaim2212.js';   // (GEARAIM-2212: a throw at a gear is answered by that gear; ?gearaim2212=old)
 import { regionOf } from '../travel.js';   // (TEMPLE-163, ?temple163=old: the temple's part of the chapter in story/temple163.js)
 import { GuardWalk, GUARDWALK } from './guardwalk1912.js';   // (GUARD-WALK-1912: the gate guard walks to the bunk cabin in a storm and back; ?guardwalk=old)
+import { ROPE_STOP } from '../desertfix2312.js';   // (DESERTFIX-2312 part 11: sent back at the dig's shut gate under a fade)
 import { SPELLSUNIQUE } from '../spellsunique.js';   // (SPELLS-UNIQUE-2112: the floor's whole width counts as the bottom, for the fan of discs)
 const T163_IN = ['butemple', 'bu_cata', 'bu_old'];
 // (DIGGATE-2112: the rim rope now closes round to the gate, desert.js; ?diggate2112=old: as before)
@@ -636,8 +637,13 @@ export class Dig extends ChapterBase {
     // (DIGGATE-2112: a save from before, when he could walk round the shut gate, may stand inside the rim: out at the
     //  gate, never shut in; the code is still his to find)
     if (DIGGATE2112 && !f.c4_digOpen && g.state === 'play' && this.inD() && D.dig?.gate && Math.hypot(g.hero.pos.x - D.dig.x, g.hero.pos.z - D.dig.z) < 16.6) {
-      const gs = D.dig.gate; g.hero.pos.set(gs.x, g.physics.groundAt(gs.x, gs.z), gs.z); g.hero.vy = 0;
+      const gs = D.dig.gate, back = () => { g.hero.pos.set(gs.x, g.physics.groundAt(gs.x, gs.z), gs.z); g.hero.vy = 0; };
+      // (DESERTFIX-2312 part 11: under a short fade, facing the gate, with his own line at the shut gate while it holds: he
+      //  has not got the notebook. It was a jump cut of up to 36 m, in mid-air. ?desertfix2312=old-ropestop)
+      if (!ROPE_STOP) back();
+      else if (!g.trans) g.startTransition(() => { back(); g.hero.angle = Math.PI / 2; g.hero.onGround = true; g.hero.resetMotion(); g.camRig.snap(); this._sentBack = !f.c4_notebook; });
     }
+    if (this._sentBack && !g.trans && g.state === 'play') { this._sentBack = false; this.chain([['hero', 'c4_gate_locked']]); }
     // first steps down into the dig
     const h = g.hero;
     if (f.c4_digOpen && !f.c4_digSeen && g.state === 'play' && this.inD() && h.pos.y < D.dig.bottomY + 3.6 && Math.hypot(h.pos.x - D.dig.x, h.pos.z - D.dig.z) < 13) {

@@ -72,6 +72,7 @@ import * as UNDERGAS from './isles1912/undergas.js';
 import * as PLATFORM from './isles1912/platform.js';
 import * as LIFTDOCK from './isles1912/liftdock.js';
 import { MOSQ812 } from './isles1912/mosquibee.js';   // (MOSQ-812, moved there)
+import { warmFade } from '../engine/warmup.js';
 import { paving1912 } from './isles1912/otringal-paving.js';   // (ISLES-1912 I1a: Otringal's town paving)
 // (#17: a batch that keeps nothing: esmerBuilding asked where a house's door would be, nothing drawn)
 const NO_BATCH = { add() { return this; }, addM() { return this; } };
@@ -2436,6 +2437,7 @@ function buildIsland0(scene, physics, name, L, at) {
     passBatch.build();
     const A = { fader: faderOf(passGroup), f: 1, top: -Infinity, was: false }, vols = (R.occ?.list || []).filter((v) => v.walkUnder === passUnder);
     for (const v of vols) A.top = Math.max(A.top, v.top);
+    warmFade(A.fader.mats);   // (STUTTER-2212: the roof's see-through program ready before it first fades)
     const plain = Occluders.prototype.topAt;   // (a volume's own shape, whatever walkUnder says)
     const hides = (c, h) => {   // (the line from the camera to his chest through the passage's roof?)
       const dx = h.x - c.x, dy = h.y + 1.0 - c.y, dz = h.z - c.z, n = Math.ceil(Math.hypot(dx, dy, dz) / 0.25);

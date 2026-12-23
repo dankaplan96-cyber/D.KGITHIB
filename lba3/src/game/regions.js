@@ -24,6 +24,7 @@
 import { INTERIOR_BUILDERS } from './interiors.js';
 import { buildCellar161 } from './rooms161d.js';   // (ROOMS-161d: the cellar at LBA2's size; ?rooms161=old: interiors.js's)
 import { buildHouse161, buildTraluCave161 } from './rooms161g.js';
+import { buildWardCave, WC } from './wardcave2212.js';   // (WARDCAVE-2212)
 import { buildSpiderCave161, buildMonsterRoom161, CAVE161M } from './rooms161m.js';   // (ROOMS-161m: LBA2's spider cave and monster room, optional caves)   // (ROOMS-161g: Twinsen's house at LBA2's size; ?rooms161=old: interiors.js's)
 import { buildZeelichSteps } from './zeelich.js';
 import { buildUnderground } from './underground.js';
@@ -48,6 +49,7 @@ import { buildNbrHouseRoom } from './nbrhouse.js';
 import { occAuto } from './roomocc.js';
 import { rocksOutOfBuilt } from './rocksettle.js';
 import { bankMasonry } from '../engine/bank512.js';
+import { layShades } from './aobake.js';   // (DESERTAO-2212: the baked shade; ?desertao2212=old)
 import { retile } from '../engine/tex1712.js';   // (TEX-1712: the squashed textures; ?tex1712=old: as before)
 import { ZHOMES, ZHOME_AT, buildZHome } from './zhomes.js';
 import { IHOME_IDS, IHOME_AT, buildIHome, IH } from './ihomes.js';
@@ -77,7 +79,7 @@ import { buildBallastra, buildBallastraSteps } from './ballastra/harbor.js';   /
 import { buildArches, buildArchesSteps } from './ballastra/arches.js';   // (EXPANSION W-2: the Arch District, Ballastra)
 import { buildGardens, buildGardensSteps } from './ballastra/gardens.js';
 import { notch613 } from './notch613.js';   // (NOTCH-613: the slots judged to hold him, closed when the area is built)
-import { kits613For } from './props613.js';   // (PROPS-613: the Blender kits an area's builders draw from, fetched before it is built)
+import { kits613For, kitsNow613 } from './props613.js';   // (PROPS-613: the Blender kits an area's builders draw from, fetched before it is built)
 import { buildP68, P68_AT, P68_ROOMS } from './principal68.js';   // (#68, ORDER-89, ?principal68=1: Principal Island's blockout; registered always, so a save on it loads)   // (EXPANSION W-3: the Water Gardens, Ballastra)
 
 // Reference build times (ms, the development container, SwiftShader, quiet machine): only the loading card's pace,
@@ -102,6 +104,7 @@ for (const [k, v] of Object.entries(HAM_AT)) AT[k] = [v.x, v.z];   // (HAMALAYI-
 AT.pumproom = [PUMPROOM_AT.x, PUMPROOM_AT.z];
 for (const [k, v] of Object.entries(P68_ROOMS)) AT[k] = [v.x, v.z];   // (#68: the tavern and the Library, Principal Island's blockout)
 AT.cschool = [CSCHOOL_AT.x, CSCHOOL_AT.z]; REF.cschool = 70;
+AT.wardcave = [WC.AT.x, WC.AT.z]; REF.wardcave = 100;   // (WARDCAVE-2212)
 for (const [k, v] of Object.entries(CAVE161M)) { AT[k] = [v.AT.x, v.AT.z]; REF[k] = 140; }   // (ROOMS-161m)
 AT.schoolfoyer = [SCHOOL_FOYER_AT.x, SCHOOL_FOYER_AT.z]; AT.schoolpractice = [SCHOOL_PRACTICE_AT.x, SCHOOL_PRACTICE_AT.z]; REF.schoolfoyer = 30; REF.schoolpractice = 30;   // (DESERT-POLISH-1: the School's entrance hall and practice room)
 AT.esmerbase = [ESMER_EB.baseAt.x, ESMER_EB.baseAt.z]; AT.esmerdorm = [ESMER_EB.dormAt.x, ESMER_EB.dormAt.z]; AT.esmerlobby = [ESMER_EB.lobbyAt.x, ESMER_EB.lobbyAt.z]; AT.esmerhangar = [ESMER_EB.hangarAt.x, ESMER_EB.hangarAt.z]; REF.esmerbase = 200;   // (ESMERBASE-202: registered with or without ?esmer202=old, so a save inside loads; only the doors need the switch on)
@@ -198,6 +201,7 @@ function groupDefs() {
   add('otrhotel', ['otrhotel'], buildOtrHotelRoom);   // (ZEELICH-1: the Imperial Hotel's lobby at Otringal, after LBA2's scene 81)
   add('celtemple', ['celtemple'], buildCelTempleRoom);   // (ZEELICH-1: the Temple of the Dark Monk under Celebration's summit, after LBA2's scene 93)
   add('wanniemine', ['wm_landing', 'wm_gallery', 'wm_blow'], buildWannieMine);   // (WAVE6 H-16: the deep landing, the deep seam, the Blow)
+  add('wardcave', ['wardcave'], buildWardCave);   // (WARDCAVE-2212: the islet's cave; registered with ?wardcave=old too, so a save inside loads)
   add('spidercave', ['spidercave'], buildSpiderCave161);   // (ROOMS-161m: S51, its mouth by the fort's headland; shut with ?rooms161=old, registered so a save inside loads)
   add('monsterroom', ['monsterroom'], buildMonsterRoom161);   // (ROOMS-161m: S184, its mouth in the dome rock behind the Hacienda)
   add('kc_tunnel', ['kc_tunnel'], buildKcTunnel);   // (KEYS-CLOVER K1: FunFrock's old passage under the fort)
@@ -301,6 +305,10 @@ export class Regions {
     const G = this.groups.get(gid);
     if (!G || G.state !== 'unloaded') return false;
     G.state = 'loading'; G.c0 = this.P.colliders.length;
+    // KITWAIT-2312: Desert Island never without its files. In play the card waits for them (buildAsync). Under the tests'
+    // fixed stepping it is built on the spot, before they were asked for, and stood without Tarra's house, the street lamps,
+    // the breakwater, which no code draws in their place, and the town without its soft shade (aobake.js: "a block changed")
+    if (gid === 'desert' && globalThis.game?.testFreeze) kitsNow613(gid);
     const t0 = performance.now(), S = this.S, n0 = S.children.length, m = this.mode;
     this.mode = 'peek';   // (a builder never builds another area)
     let rooms;
@@ -342,7 +350,8 @@ export class Regions {
     // (TEX-1712: every textured face of the area at its texture's usual scale both ways, in the uv numbers, before the
     //  area is first drawn: engine/tex1712.js; the dressing the game's hook just put included)
     //  (and what the builder put on Citadel's ground beside them — a cave's crag over its door: only what no pass has seen)
-    { const t = performance.now(); G.tex1712 = Object.entries(rooms).map(([id, R]) => R?.group && retile(R.group, id)).filter(Boolean); if (this.citadelRoot) retile(this.citadelRoot, 'citadel', { fresh: true }); G.tex1712Ms = Math.round(performance.now() - t); }
+    { const t = performance.now(); G.tex1712 = Object.entries(rooms).map(([id, R]) => R?.group && retile(R.group, id)).filter(Boolean); if (this.citadelRoot) retile(this.citadelRoot, 'citadel', { fresh: true }); for (const R of Object.values(rooms)) if (R?.group) R.aoMs = layShades(R.group); G.tex1712Ms = Math.round(performance.now() - t); }
+    for (const R of Object.values(rooms)) R?.blendFar?.settle();   // (DESERTBLEND-2212: Desert Island's rock ring into its own batch, after every pass that reads or mends its mesh: desertblend2212.js)
     for (const id of Object.keys(rooms)) {
       const q = this.waits.get(id);
       if (q) { this.waits.delete(id); for (const fn of q) fn(rooms[id]); }

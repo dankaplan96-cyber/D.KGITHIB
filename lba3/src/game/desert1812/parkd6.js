@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { tm, pm, bbox, cyl, cached, ctex } from '../kit.js';
 import { kitMaterial } from '../kitpack.js';
+import { FIX2312 } from '../desertfix2312.js';
 import { textures } from '../../engine/textures.js';
 import { DESERT1812KIT } from './oasisd1.js';
 import { PARK_D6, BAL_RUNS, BAL_RY, BAL_CORNERS, BAL_POSTS, PARK_BILLBOARD, PARK_TREE, PARK_PALM, PARK_STALL, PARK_SQGATE, PARK_BEDS, PARK_FLOOR, PARK_SQUARE, PARK_CLEAR } from './park.js';
@@ -144,6 +145,7 @@ export function buildParkD6(C) {
     const f = E?.spots?.face;
     if (f) { const fx = x + f.p[0] * cs + (f.p[2] + 0.012) * sn, fz = z - f.p[0] * sn + (f.p[2] + 0.012) * cs;
       B.add(cached('d6-bb-face', () => new THREE.PlaneGeometry(f.w, f.h)), new THREE.MeshStandardMaterial({ map: billboardTex(), roughness: 0.9 }), fx, g + f.p[1], fz, 0, ry, 0);
+      if (FIX2312('billboard')) { const bx = x + f.p[0] * cs + (f.p[2] - 0.035) * sn, bz = z - f.p[0] * sn + (f.p[2] - 0.035) * cs; B.add(bbox(f.w, f.h, 0.05, 0.01, 2.2), tm('planks', { color: '#c8a070' }), bx, g + f.p[1], bz, 0, ry, 0); }   // (DESERTFIX-2312)
       out.billboard = { ...W(x, z), y: g, face: W(fx, fz) }; } }
 
   // ---------------------------------------------------------------- 3 the red-leaf tree, the palm, the stall

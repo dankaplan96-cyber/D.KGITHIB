@@ -24,6 +24,7 @@ import * as THREE from 'three';
 import { MAT, rbox, plane, cyl, sphere, lathe, torus, canvasTex, Kit } from './props.js';
 import * as P from './props.js';
 import { occOf } from '../engine/occlude.js';
+import { warmFade } from '../engine/warmup.js';
 import { cut203 } from './clutter203.js';   // (P203 CLUTTER-203)
 import { OW, pondWater, W1812, stillWater, stillRect, stillDisc } from './oldwater.js';   // (OLD-WATER: the pond's water; ?oldwater=old the flat disc. WATER-1812: the trough's)
 
@@ -342,6 +343,7 @@ export function buildTownLife(root, physics, W) {
     const roofM = MAT.planks('honey').clone(), signM = MAT.map(signTex(['NELL\'S REPAIRS', 'engines - pumps - shuttles'], '#c8602a', '#f8f0dc'), 0.7).clone(), boardM = MAT.wood('dark').clone();
     roofM.color.set('#c89478');
     const fadeM = [roofM, signM, boardM];
+    warmFade(fadeM);   // (STUTTER-2212: its see-through state's program prepared while the screen is black)
     {
       const rg = new THREE.Group(); rg.position.set(s.x, sy, s.z); rg.rotation.y = SRY; g.add(rg);
       const put = (geo, m, x, y, z, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(0, ry, rz); o.castShadow = o.receiveShadow = true; rg.add(o); };

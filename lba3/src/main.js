@@ -27,6 +27,7 @@ const WALL512 = (() => { try { return new URLSearchParams(globalThis.location?.s
 import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
+import { installDepthTwins } from './engine/depthtwins.js';
 import { Bench } from './engine/bench.js';
 import { StutterLog, STUTTER_URL } from './engine/stutterlog.js';   // (STUTTER-2212: the stutter recorder, off by default)
 import { arm613, save613, PERF613MENU } from './engine/perf613run.js';   // (PERF-RESEARCH-613: `?perf613run` starts the laptop's benchmark run once a game is in play)
@@ -41,6 +42,11 @@ import { Q294, MENU_QUALITIES, chipFor } from './engine/quality294.js';   // (QU
 import { presetKey, shownKey } from './engine/low613.js';   // (LOW-613: the menu's Low is the new Low, half way to Balanced; `?low613=old` the old one)
 // BENCH-613 (the user, 7.12): the benchmark under Settings → Display → Advanced; `?bench613=old`: only with ?bench / ?dev, as before
 const BENCH613 = typeof location === 'undefined' || !/[?&]bench613=old\b/.test(location.search);
+// (STUTTER-2212: every load shows the loading picture before the save is applied; `?stutter2212=old` or `old-loadpic`: only
+//  a load that builds the save's own areas did, and the title stood still through whatever else the load did)
+// (STUTTER-2212: the cast's definitions are read without building the areas they name; `old` or `old-cast`: as before)
+const CASTPEEK = !/^(old|.*\bold-cast\b.*)$/.test(typeof location === 'undefined' ? '' : (/[?&]stutter2212=([\w,-]+)/.exec(location.search)?.[1] || ''));
+const LOADPIC = !/^(old|.*\bold-loadpic\b.*)$/.test(typeof location === 'undefined' ? '' : (/[?&]stutter2212=([\w,-]+)/.exec(location.search)?.[1] || ''));
 const LOAD613 = typeof location === 'undefined' || !/[?&]perf613load=old\b/.test(location.search);   // (PERF-RESEARCH-613: a loaded save's new areas' programs made before its first frame)
 // AUTO-316 (the user, 3.12: "cancel Auto; I want the default to be Balanced"): Graphics has no Auto chip, a new player starts on
 // Balanced, and one time everyone still on Auto moves to Balanced (a preset picked by hand stays). `?auto316=old`: Auto as before.
@@ -65,7 +71,7 @@ import { TEXARRAY } from './engine/texarray.js';
 import { warmShadowPrograms, warmPassPrograms, syncWarm, warmMaterial } from './engine/warmup.js';
 import { PresetWarm, WARM309 } from './engine/warm309.js';   // (WARM-309: a preset's programs made before it is applied; `?warm309=old` as before)
 import { SKY261 } from './engine/sky261.js';
-import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE, PAD_KNOWN, PAD1412, padRecord } from './engine/input.js';
+import { Input, BACKDOOR, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE, PAD_KNOWN, PAD1412, padRecord } from './engine/input.js';
 import './game/text/controls90.js';
 import './game/text/pad1412.js';   // (PAD-1412: the pad's new rows: B interacts, R3 locks on)   // (ORDER-90: connecting a pad, its rebinding, its test strip)
 import { CameraRig, TALK266, TALKCUT613 } from './engine/camera.js';
@@ -119,11 +125,13 @@ import './game/text/controls157.js';
 import { Inventory } from './game/inventory.js';
 import { Tutorial } from './game/tutorial.js';   // (OPENING-TUT: the control tips)
 import { Setup248, SETUP248_FIRST } from './game/setup248.js';   // (SETUP-248: the Quick Setup screen; ?setup248=old the game before it)
-import { MENU296, buildSettings296, quickSetup296, migrateSettings, syncAutoFlags, AUTO_OF, DEVICE_PAIR, qualityAutoLine } from './game/menu296.js';   // (MENU-296: one Settings page; ?menu296=old the game before it)
+import { MENU296, buildSettings296, quickSetup296, migrateSettings, syncAutoFlags, camReturnRow, AUTO_OF, DEVICE_PAIR, qualityAutoLine } from './game/menu296.js';   // (MENU-296: one Settings page; ?menu296=old the game before it)
 import { FoundObject } from './game/found.js';
 import { stage as itemStage } from './game/itemlook.js';
+import { warmHud } from './game/hudwarm.js';   // (FIGHTLABEL-2312: the weapon's label painted once while the game loads)
 import { warmStage } from './engine/stagewarm.js';   // (STUTTER-2212: the item viewer made ready while the game loads)
 import { Story, ORDER, OLD_ORDER, EXP_KEYS, chapterNumber } from './game/story/index.js';
+import { CONTPEOPLE, FRAMES as CONT_FRAMES, lateModels, latePeople, paintSeen, PicKeys } from './game/contpeople2312.js';   // (CONTPEOPLE-2312: Continue on Principal Island: its people under the picture; no key under it)
 import { castReady, readyCast } from './game/story/ballastra.js';   // (EXP-2: the Ballastra cast's models, on demand)
 import { MAGIC_STEPS } from './game/story/magic.js';
 import { CRYSTAL_WORLD, CRYSTAL_TOTAL, crystalsIn } from './game/crystals.js';
@@ -440,7 +448,7 @@ const R3_AGAIN = 0.35;   // s (PAD-1412, Lock-on: Hold): R3 pressed again this s
 const R3_LETGO = 0.5;    // s (PAD-1412, Lock-on: Toggle): R3 held this long after a switch lets go of the lock
 // CONTROLS-157 (P157): each device's own camera tuning and the pad's button names (Settings → Controls → Advanced).
 // The defaults are the game's rates before: sensitivity 1, nothing inverted, the sticks' dead zone 0.18.
-const CAM_TUNE_DEFAULTS = { kbCamSens: 1, kbInvert: 'off', padCamSens: 1, padInvert: 'off', padDead: 0.18, padGlyphs: 'auto', padRumble: 'on' };   // (ORDER-90: padRumble; on by default since the user's 30.11, rumbleV below)
+const CAM_TUNE_DEFAULTS = { kbCamSens: 1, kbInvert: 'off', padCamSens: 1, padInvert: 'off', padDead: 0.18, padGlyphs: 'auto', padRumble: 'on', camReturn: 'on' };   // (ORDER-90: padRumble; on by default since the user's 30.11, rumbleV below)
 const INVERTS = ['off', 'y', 'x', 'xy'];
 function checkCamTune(s) {
   const num = (k, lo, hi) => { const v = +s[k]; s[k] = Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v * 100) / 100)) : CAM_TUNE_DEFAULTS[k]; };
@@ -448,6 +456,7 @@ function checkCamTune(s) {
   for (const k of ['kbInvert', 'padInvert']) if (!INVERTS.includes(s[k])) s[k] = 'off';
   if (!['auto', 'xbox', 'ps'].includes(s.padGlyphs)) s.padGlyphs = 'auto';
   if (!['off', 'on'].includes(s.padRumble)) s.padRumble = 'on';
+  if (!['off', 'on'].includes(s.camReturn)) s.camReturn = 'on';   // (PADCAM-2312: Free comes round behind him by itself, on a pad)
   // (ORDER-90: the pad's rebound buttons { action: button 0..11 }; anything else is dropped)
   const pk = s.padKeys && typeof s.padKeys === 'object' && !Array.isArray(s.padKeys) ? s.padKeys : {};
   // (PAD-1412: the names of both layouts are kept — a save made in one still loads in the other; each reads its own)
@@ -606,6 +615,7 @@ class Game {
     warmMark(warmMaterial);   // (the enemies' "?" / "!" sprites: noticemark.js)
     this.renderer.warmSync = () => syncWarm(this.scene);   // (PERF-167 A: materials drawn only later, prepared with the scene: warmup.js)
     this.perf = new Perf(this.renderer.renderer); this.perf.game = this;
+    installDepthTwins(this.renderer.renderer);   // (PERF-613: the shadow pass's depth program worked out once per kind of caster)
     // (PERF-BATTERY: the static casters drawn into a cached shadow map only when needed: engine/shadowcache.js)
     this.shadowCache = new ShadowCache(this.renderer.renderer, this.env.sun, () => this.shadowCull.area, () => LOD_BATCHES.map((b) => b.mesh));
     // (PERF-BATTERY-2: still instanced casters join the cache, but not the vegetation tiles that switch detail with distance)
@@ -660,7 +670,7 @@ class Game {
     this.regions = new Regions(S, P, (gid, rooms, why) => this.regionBuilt(gid, rooms, why));
     this.regions.afterBuilt = (gid, rooms) => this.regionReady(gid, rooms);
     this.regions.citadelRoot = this.world.root;   // (TEX-1712: what an area's builder puts on Citadel: regions.js finish)
-    this.regions.paint = nextPaint;   // (TITLE-LOAD: an area built in steps paints between them: regions.js buildAsync)
+    this.regions.paint = () => this.paint();   // (TITLE-LOAD: an area built in steps paints between them: regions.js buildAsync)
     this.regions.speed = Math.min(30, Math.max(0.2, L.citadel / CITADEL_REF));
     this.rooms = this.regions.rooms;
     for (const id of areas[0] === '*' ? [...this.regions.groups.values()].map((G) => G.rooms[0]) : areas) {
@@ -704,6 +714,8 @@ class Game {
     this.camRig = new CameraRig(this.camera, this.world.camGround || this.terrain, this.physics);   // (STONE-1512: the ground with Citadel's cliff rocks on it, world.js camGround1512; ?stone1512=old: the terrain)
     this.camRig.occ = () => (this.room ? (this.room.occ || null) : this.world.occ);   // the scenery volumes for the play camera: Citadel's (Game.occluders), an outdoor room's own (game/roomocc.js)
     this.camRig.relative = () => this.settings.controls !== 'classic';   // (CAM-2: camera-relative controls: the free orbit never turns by itself)
+    // (PADCAM-2312: Free comes round behind him by itself: not in a fight, a blow or a throw)
+    this.camRig.returns = () => { const c = this.hero?.combat; return this.settings.camReturn !== 'off' && this.state === 'play' && !c?.busy && !c?.holding && !this.reveal?.on && !this.inFight(); };
     // (CAM-FOLLOW: with a lock-on the Follow camera stands behind his shoulder on the line from the target, framing both)
     this.camRig.lockOn = () => { const e = this.targeting?.lock; return e && e.alive !== false && e.present !== false && e.pos ? e.pos : null; };
     // (P94: the ball held and aimed with the mouse cursor: the Follow camera keeps its heading until it is thrown — camera.js _chase)
@@ -993,6 +1005,7 @@ class Game {
     await nextPaint(); lap('paint');
     this.audio.prepare?.();
     warmStage(itemStage, () => this.state === 'loading' || this.state === 'title').then((r) => { this.loadTimes.itemStage = r; }, () => { /* made on its first use, as before */ });   // (STUTTER-2212: not waited for; never in play or a film)
+    warmHud(() => [this.hud.weaponCopy(WEAPONS.map((w) => this.hud.wpIcon({ magicLevel: 1 }, w))), this.hud.selectorCopy()], ([el]) => el.querySelector('.name')).then((r) => { this.loadTimes.hudWarm = r; }, () => { /* drawn first where it is first shown, as before */ });   // (FIGHTLABEL-2312)
     // (P156: and the title's track decoded on it now, from the bytes fetched as the page started: ready before the title)
     this.titleMusic = this.audio.music?.preload?.(this.audio._pre) || Promise.resolve(null);
     lap('audioContext');
@@ -1109,13 +1122,16 @@ class Game {
     if (s) out.push(...this.saveAreas(s));
     return out;
   }
+  // (CONTPEOPLE-2312: the paint a load waits for; with the tab in the background, where nothing is painted, at once)
+  paint() { return CONTPEOPLE && this._loadingAreas ? paintSeen(nextPaint) : nextPaint(); }
   // builds the areas not built yet under the loading screen (a load, the benchmark); resolves when done (under the
   // tests' fixed stepping: at once)
-  buildAreas(ids, text = 'Loading…') {
+  // (`shown`: the caller's own picture, up already, and hidden by the caller)
+  buildAreas(ids, text = 'Loading…', shown = null) {
     if (!this.regions.missing(ids).length) return Promise.resolve();
     if (this.testFreeze) { for (const id of ids) this.regions.ensure(id, 'load'); return Promise.resolve(); }
-    const card = new ArriveCard(text, true);
-    return this.regions.buildAsync(ids, 'load', async (i, n, gid, est) => { card.step(i, n, est); await nextPaint(); }).finally(() => card.hide());
+    const card = shown || new ArriveCard(text, true);
+    return this.regions.buildAsync(ids, 'load', async (i, n, gid, est) => { card.step(i, n, est); await this.paint(); }).finally(() => { if (!shown) card.hide(); });
   }
   // the areas a save needs as it loads: the room it stands in and the areas of its chapter
   saveAreas(s) { return [...(s?.room ? [s.room] : []), ...(CHAPTER_AREAS[s?.flags?.chapterKey] || [])]; }
@@ -1156,7 +1172,13 @@ class Game {
     if (wait.size) setTimeout(() => LATE_POLYS.push(...wait), 1000);   // (one in a conversation: a second later)
   }
   // the cast of an area just built: NPCs that waited for its spots go there, its enemies are made
+  // (STUTTER-2212: always read without building: regionBuilt did, but a call from the story (life165.js, on the first room
+  //  after a load; ballastra.js, balances.js) read `rooms.zeelich` and the like for the others' places and built up to ten
+  //  areas on the spot. Someone whose area is not built waits hidden and is placed with its build, as at startup)
   addActors() {
+    if (CASTPEEK) this.regions.peek(() => this.addActorsNow()); else this.addActorsNow();
+  }
+  addActorsNow() {
     this._acWarm = true;   // (ARM-COST: their body profiles, ahead of their first poses)
     for (const d of this.story.npcDefs()) {
       const n = this.npcs.find((x) => x.def.id === d.id);
@@ -1292,6 +1314,7 @@ class Game {
       if (T.failed) { T.card?.hide(); T.card = null; }   // (stays where he was)
       else {
         T.mid(); this.warmPeople(); this.warmScene(T);
+        if (BACKDOOR && this.hero) this.hero.heldBack = this.input.moveY < 0 ? this.input.moveN : -1;   // (BACKDOOR-2312: doors, stairs, gates, ladders: every one comes through here)
         // PERF-SUBMIT: the settle frames below for every scene change, not only after a shader hold. Without a hold (a
         // place visited before: nothing left to compile) the new scene's first frame — its static shadow cache, its
         // geometry's first draw — came in the fade's first visible frames: the swap happens inside a catch-up step
@@ -2091,14 +2114,37 @@ class Game {
     this.beginPlay();
     this.story.start();
   }
+  // STUTTER-2212: once a frame of play is on the canvas (the frames wait while a load's programs are made: gfxHold)
+  // (the tests' fixed stepping, which only they set: no frame is drawn by itself then, so a load's picture, and the keys it
+  //  holds back, stayed up to 6 s: it ends with the freeze. CONTPEOPLE-2312)
+  get testFreeze() { return !!this._testFreeze; }
+  set testFreeze(v) { this._testFreeze = !!v; if (v && this._whenDrawn) { this._whenDrawn(); this.picKeys = null; } }
+  // (CONTPEOPLE-2312: `n` of them, where people are built in the first; time away in another tab doesn't count: a gap is 1 s at most)
+  whenDrawn(fn, n = 1) {
+    let t0 = performance.now(), left = 6000; this._draws = 0;
+    if (this.testFreeze) { fn(); this.picKeys = null; return; }
+    const end = this._whenDrawn = () => { if (this._whenDrawn === end) { this._whenDrawn = null; fn(); } };
+    const look = () => { if (this._whenDrawn !== end) return; const now = performance.now(); left -= CONTPEOPLE ? Math.min(now - t0, 1000) : now - t0; t0 = now; if (this._draws >= n || left < 0) end(); else requestAnimationFrame(look); };
+    requestAnimationFrame(look);
+  }
   // loads the autosave, or a manual slot's key (SAVE-SLOTS: Load Game); either goes through the same migration
-  startContinue(key = SAVE_KEY) {
+  startContinue(key = SAVE_KEY, ready = false) {
+    if (LOADPIC && this._loadingAreas && !ready) return;   // (a second press while the picture is up: that load is on its way)
     const raw = store.get(key);
     let s = null; try { s = migrateSave(raw); } catch { s = null; }
     // LAZY-REGIONS: the areas the save stands in that are not built yet are built first, under the loading screen
     // (the newest save's are built at startup: Continue goes straight on; under the tests' fixed stepping: at once)
     // (EXP-2: a save from chapter 11 on in the expanded campaign: the Ballastra cast's models too, story/ballastra.js)
     const cast = !!s?.flags && !s.flags.exp_base && ORDER.indexOf(s.flags.chapterKey) >= ORDER.indexOf('ballastra') && !castReady();
+    // (STUTTER-2212: the picture first, painted, whatever the load then has to do; gone with the first frame of play)
+    if (LOADPIC && s && !this.testFreeze && !ready) {
+      const build = this.regions.missing(this.saveAreas(s)).length > 0 || cast, pic = new ArriveCard('Loading…', true, true);
+      const late = lateModels(s), keys = CONTPEOPLE ? (this.picKeys = new PicKeys()) : null;   // (CONTPEOPLE-2312)
+      this._loadingAreas = true; if (build) this._loadBuilt613 = true;   // (PERF-RESEARCH-613, as below)
+      this.paint().then(() => Promise.all([this.buildAreas(this.saveAreas(s), 'Loading…', pic), cast ? (late ? latePeople(null, readyCast) : readyCast()) : null, late && latePeople(late)])).catch((e) => console.warn('area build failed', e))
+        .then(() => { try { this.startContinue(key, true); } finally { this._loadingAreas = false; this.whenDrawn(() => { pic.clear(); keys?.lift(); }, late ? CONT_FRAMES : 1); } });
+      return;
+    }
     if (s && !this.testFreeze && !this._loadingAreas && (this.regions.missing(this.saveAreas(s)).length || cast)) {
       this._loadingAreas = true; this._loadBuilt613 = true;   // (PERF-RESEARCH-613: areas built by this load: their programs are made below)
       Promise.all([this.buildAreas(this.saveAreas(s)), cast ? readyCast() : null]).catch((e) => console.warn('area build failed', e))
@@ -2530,6 +2576,7 @@ class Game {
 
   // (P172: the menu's own actions may change the state while it is up: setState knows them by _inAct)
   act(a, btn) {
+    if (this.picKeys?.up) return;   // (CONTPEOPLE-2312: Enter on a button that kept the focus under a load's picture)
     this._inAct = (this._inAct || 0) + 1;
     try { return this._act(a, btn); } finally { this._inAct--; }
   }
@@ -2887,6 +2934,7 @@ class Game {
 
   syncSettingsUI() {
     const s = this.settings, L = (a) => keyLabel(keyFor(a));
+    camReturnRow(s);   // (PADCAM-2312: its row only while a pad has the Free camera)
     const segVal = (k) => (k === 'quality' ? (s.qualityAuto ? 'auto' : chipFor(s.quality)) : String(s[k]));   // (QUALITY-294: a preset off the menu lights the chip above it)
     // (MENU-296: Movement and Camera light Auto where the row has the chip; Quick Setup's cards, without one, the value in use)
     const val = (g) => (MENU296 && AUTO_OF[g.dataset.setting] && s[AUTO_OF[g.dataset.setting]] === 'on' && g.querySelector('[data-v="auto"]') ? 'auto' : segVal(g.dataset.setting));
@@ -2912,6 +2960,7 @@ class Game {
       textSize: () => t('set_h_tsz'),
       setup248: () => t('su_set_h'),   // (SETUP-248: the Quick Setup button)
       shake: () => t('set_h_shake'),
+      camReturn: () => t('m296_h_camret'),   // (PADCAM-2312)
       padRumble: () => t('set_h_rumble'),   // (ORDER-90)
       keys: () => t('set_h_keys'),
       bench: () => t(PERF613MENU ? 'set_h_bench613' : 'set_h_bench'),
@@ -4431,6 +4480,7 @@ class Game {
     if (this.played != null && PLAYED.has(this.state)) this.played += dt;   // (SAVE-SLOTS: play time, shown in the save slots)
     const input = this.input;
     input.update(dt);   // (dt: the pad's map button, a tap or a hold)
+    if (this.picKeys?.frame(input)) this.picKeys = null;   // (CONTPEOPLE-2312: nothing pressed under a load's picture acts)
     this.controlsByDevice();
     this.deviceHints();
 
@@ -4549,7 +4599,7 @@ class Game {
     if (render && !this.trans?.hold && !(this.gfxHold && performance.now() - this.gfxHold.t < 4000)) {
       const t0 = performance.now();
       C168.frame(this);   // (CHARS-168: High's grain; the close-up geometry in a dialogue or a cinematic; off, nothing)
-      this.renderer.render();
+      this.renderer.render(); this._draws++;   // (whenDrawn)
       this.behMenu.render(this.renderer.renderer, dt);
       this._renderMs = performance.now() - t0;
     }
@@ -4634,14 +4684,14 @@ class Game {
       if (press && !T.lock) {
         if (R.since < R3_AGAIN && R.last?.alive && this.enemies.includes(R.last)) { const s = R.last; T.lock = s; T.losT = 0; T.cycle(1); if (T.lock === s) this.audio.play('lockOn'); }
         else T.toggleLock(aim);
-        if (!T.lock) this.camRig.recenter();
+        if (!T.lock) this.camRig.recenter('r3');
       } else if (!down && R.was && T.lock) { R.last = T.lock; R.since = 0; T.release(); }
       R.was = down;
       return;
     }
     if (press) {
       R.held = 0;
-      if (!T.lock) { T.toggleLock(aim); R.fresh = true; if (!T.lock) this.camRig.recenter(); }
+      if (!T.lock) { T.toggleLock(aim); R.fresh = true; if (!T.lock) this.camRig.recenter('r3'); }
       else { const was = T.lock; T.cycle(1); R.fresh = false; if (T.lock === was) { T.release(); R.held = -1; } }
     } else if (down && R.held >= 0) {
       R.held += dt;
@@ -4697,13 +4747,13 @@ class Game {
       if (lockHold) { if (input.down('focus') && !T.lock) T.toggleLock(aim); else if (!input.down('focus') && T.lock) T.release(); }
       else if (input.pressed('focus')) T.toggleLock(aim);
       if (input.pressed('tswitch') && T.lock) T.cycle(input.wheelSteps < 0 ? -1 : 1);
-      if (input.pressed('recenterPad') && !T.lock) this.camRig.recenter();
+      if (input.pressed('recenterPad') && !T.lock) this.camRig.recenter('r3');
     }
     // hit-stop: a few frames of near-stillness on a solid sword hit (input is still read)
     const stopped = this.hitStop > 0;
     if (stopped) { this.hitStop -= dt; dt *= 0.1; }
     this.combatDir.update(dt);
-    if (input.pressed('recenter')) this.camRig.recenter();
+    if (input.pressed('recenter')) this.camRig.recenter('enter');
     if (input.pressed('view')) this.camRig.toggleView();
     this.saveTimer -= dt;
     this.doorCool -= dt;
@@ -4909,15 +4959,23 @@ class BootBar {
 const inText = (id) => placeName(id).replace(/^The /, 'the ');   // (a place's name inside a sentence)
 const arriveText = (id) => (REGION_KEY[id] || /^isle_/.test(id) ? `Arriving at ${inText(id)}…` : `Entering ${inText(id)}…`);
 class ArriveCard {
-  constructor(text, now = false) {
+  constructor(text, now = false, whole = false) {
     this.el = document.querySelector('#loading'); this.text = text;
     const f = document.querySelector('#load-fill'); if (f) { f.style.transition = 'none'; f.style.transform = 'scaleX(0.03)'; void f.getBoundingClientRect(); }   // (the bar starts from the left, not from the last load's end)
     loadingStep(text);
-    this.el?.classList.add('art', 'arrive'); this.el?.classList.toggle('now', now); this.el?.classList.remove('hidden');
+    this.el?.classList.add('art', 'arrive'); this.el?.classList.toggle('now', now); this.el?.classList.toggle('whole', whole); this.el?.classList.toggle('up', whole && !this.el.classList.contains('hidden') && !this.el.classList.contains('leave')); this.el?.classList.remove('leave'); if (this.el) this.el.style.opacity = ''; clearTimeout(ArriveCard.gone); this.el?.classList.remove('hidden');
   }
   step(i, n, est) { loadingStep(this.text); loadBar(0.05 + 0.85 * ((i + 1) / n), Math.max(150, est)); }
   fail(msg) { loadingStep(msg); }
-  hide() { this.el?.classList.add('hidden'); this.el?.classList.remove('arrive', 'now'); }
+  hide() { this.el?.classList.add('hidden'); this.el?.classList.remove('arrive', 'now', 'whole', 'up', 'leave'); }
+  // (a load's: clears over the first moments of play, from as far as it had come in; another card meanwhile takes over)
+  clear() {
+    const L = this.el; if (!L) return;
+    const o = +getComputedStyle(L).opacity; clearTimeout(ArriveCard.gone);
+    if (o < 0.03) { this.hide(); return; }   // (a quick load: it never showed)
+    L.style.transition = 'none'; L.style.opacity = o; L.classList.add('leave'); void L.offsetWidth; L.style.transition = ''; L.style.opacity = '';
+    ArriveCard.gone = setTimeout(() => this.hide(), 270);
+  }
 }
 // MEA Studio's logo plays first (2.6 s) while the assets download; the automated tests skip it
 const SPLASH_MS = (navigator.webdriver && !/[?&]splash/.test(location.search)) || /[?&]nosplash/.test(location.search) ? 0 : 2600;

@@ -23,6 +23,7 @@ import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, railing, noticeBoard } from './props.js';
 import { SIGNFACE512_OLD } from './signface512.js';
 import { boxStack, sackPile, hanging } from './roomdress.js';
+import { wears } from './roomkinds2312.js';
 import { C72, paleStone } from './citadel72.js';   // (CITADEL-72, ?citadel72=new)
 import { ROOMS161 } from './rooms161.js';
 import { BAGGAGE161, buildBaggage161, buildBagdown161 } from './rooms161j.js';   // (ROOMS-161j: the claim hall and its downstairs at LBA2's size)
@@ -82,7 +83,9 @@ export function buildBaggageRoom(scene, physics) {
   if (ROOMS161) {   // (ROOMS-161j: LBA2's scenes 5 and 6 at their size, in this room's kit; ?rooms161=old: below)
     const stone = C72 ? paleStone() : M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; });
     const K = { stone, rough: MAT.rubble('grey'), cap: MAT.stone('grey', 1.4), floor: MAT.tiles('#a7a5a0', '#9a9893', '#3c3c40', false, 6), RED, TEAL, METAL, DARK, bench, crate, drum, belt, postLamp, C72 };
-    return { baggage: buildBaggage161(scene, physics, { ...K, at: BAGGAGE_AT }), bagdown: buildBagdown161(scene, physics, { ...K, at: BAGDOWN_AT }) };
+    // (TEXROUND-2312: the hall and its sorting floor no longer wear the tavern's wall and floor, nor each other's)
+    const own = (id) => ({ ...K, stone: wears(id, 'wall', () => K.stone), floor: wears(id, 'floor', () => K.floor), cap: wears(id, 'cap', () => K.cap) });
+    return { baggage: buildBaggage161(scene, physics, { ...own('baggage'), at: BAGGAGE_AT }), bagdown: buildBagdown161(scene, physics, { ...own('bagdown'), at: BAGDOWN_AT }) };
   }
   const B = new RoomBuilder(scene, physics, 'baggage', BAGGAGE_AT.x, BAGGAGE_AT.z);
   const R = B.room, k = B.k;

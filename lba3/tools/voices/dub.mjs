@@ -39,7 +39,7 @@
 // A line with a placeholder ({name}) or markup is not dubbed (its words change at run time): counted as `exempt`.
 import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { assignment } from './dub-all.mjs';
 import { glebObj } from '../../src/game/story/gleb613.js';
@@ -108,9 +108,9 @@ let STR = null, voiceFor = null;
 export async function text() {
   if (STR) return STR;
   const T = join(LBA3, 'src/game/text');
-  for (const f of readdirSync(T).filter((x) => x.endsWith('.js'))) await import(join(T, f));
-  ({ STR } = await import(join(LBA3, 'src/game/i18n.js')));
-  ({ voiceFor } = await import(join(LBA3, 'src/engine/voice.js')));
+  for (const f of readdirSync(T).filter((x) => x.endsWith('.js'))) await import(pathToFileURL(join(T, f)).href);   // (a file: address: import() takes no Windows drive path)
+  ({ STR } = await import(pathToFileURL(join(LBA3, 'src/game/i18n.js')).href));
+  ({ voiceFor } = await import(pathToFileURL(join(LBA3, 'src/engine/voice.js')).href));
   // (DUB-ALL, 30.11: a module outside src/game/text that adds English lines of its own, Object.assign(STR.en, {...})
   //  (dinofly.js: df_hi, df_rest), cannot be imported here (three.js, the DOM): its object literal is read from the
   //  source and evaluated alone. Before this, those lines were not in the text and never dubbed)

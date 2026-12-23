@@ -40,6 +40,10 @@ if (typeof window !== 'undefined') window.__h292 = H292;
 
 // the Rabbibunnies (characters.js B175: CHARS-175's row 2 + 3)
 export const MODELS_292 = ['mira', 'pippa', 'odile', 'farmerB', 'farmerB_b', 'weaver', 'ilka', 'lharElder', 'bersimon', 'magus', 'hesk'];
+// CHARROUND-2312 (the owner, 23.12): the Rabbibunnies made later (ORDER-119, 122, 124, 137, 144) get the same hands. Built on
+// the current skeleton, so only their size is done. `?charround2312=old` or `old-hands`: as loaded
+export const LATER_2312 = /[?&]charround2312=([^&#]*,)?old(-hands)?(,|&|#|$)/.test(Q) ? [] : ['farmerB_c', 'ilka_c', 'lharElder_c', 'bunnyKid1', 'bunnyKid2', 'p68Merrow', 'p68Corvel'];
+const HANDS = [...MODELS_292, ...LATER_2312];
 // the hand bone (the left's; the right mirrored in x) of skeletons.json before CHARS-175, where handpass laid their hands
 const STALE = { mira: 0.242, ilka: 0.242, pippa: 0.27, farmerB: 0.27, farmerB_b: 0.27, weaver: 0.27, bersimon: 0.27, magus: 0.27 };
 const STALE_Y = 0.91, STALE_Z = 0.03;
@@ -119,7 +123,7 @@ const aoOf = (P, v) => P.aoMap?.get(aoKey(P.pos[v * 3], P.pos[v * 3 + 1], P.pos[
 // One model. bones: the current skeleton (characters.js design(): name → { pos }); ref: Odile's model as loaded (the
 // occlusion of a hand hanging free). Returns a new model (the file's arrays untouched) or the same one.
 export function hands292(P0, name, bones, ref = null, scale = H292.scale) {
-  if (!MODELS_292.includes(name) || !P0?.si) return P0;
+  if (!HANDS.includes(name) || !P0?.si) return P0;
   const P = { ...P0, pos: Array.from(P0.pos), nrm: Array.from(P0.nrm) };
   const moved = new Map();   // vertex → its place before (for the occlusion)
   const st = { tris: P0.tris };
@@ -239,5 +243,5 @@ export function hands292All(POLY, bonesOf) {
     aoRefs = {};
     for (const s of ['L', 'R']) { const hb = R.bones.indexOf('hand' + s); aoRefs[s] = hb < 0 ? [] : handVerts(R, hb).map((v) => aoOf(R, v)); }
   }
-  for (const n of MODELS_292) if (POLY[n]) POLY[n] = hands292(POLY[n], n, bonesOf(n));
+  for (const n of HANDS) if (POLY[n]) POLY[n] = hands292(POLY[n], n, bonesOf(n));
 }

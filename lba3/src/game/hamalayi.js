@@ -37,6 +37,7 @@ import { rng, smoothstep, distToSegment } from '../engine/math.js';
 import { rockGeometry, treeGeometry } from './vegetation.js';
 import { tm, pm, ctex, cached, bbox, cyl, lathe, tube, Batch, member, rod, mesh, instances, lodInstances, BATCH } from './kit.js';
 import { viewCull } from '../engine/viewinst.js';
+import { warmFade } from '../engine/warmup.js';
 import { Plume } from '../engine/softfx.js';
 import { Kit, MAT, barrel, crate, handCart } from './props.js';
 import { oldGate, waystone } from './props-lba1hamalayi.js';
@@ -774,6 +775,7 @@ export function* buildHamalayiSteps(scene, physics) {
         const mats = new Map();
         hall.porchRoof.traverse((q) => { if (q.isMesh) q.material = [q.material].flat().map((mm) => { if (!mats.has(mm)) mats.set(mm, mm.clone()); return mats.get(mm); })[0]; });
         const A = { mats: [...mats.values()], f: 1 };
+        warmFade(A.mats);   // (STUTTER-2212: its see-through state's program prepared while the screen is black)
         let snap = false;
         const prevReset = R.resetCut;
         R.resetCut = () => { snap = true; prevReset?.(); };

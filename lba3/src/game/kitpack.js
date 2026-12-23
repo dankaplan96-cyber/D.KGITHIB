@@ -1,7 +1,8 @@
 // ORDER-126: the reader of the packed kits built in Blender (tools/blender/kit122_poly.py run(): kit122.json for ORDER-122,
 // kit126.json for ORDER-126), shared by kit122.js and kit126.js so both are read the same way. Nothing here places a piece.
 //   makeKit(url, tag)   → { load(), groups(), geometry(name, kind), piece(name), data() }
-//     load()            fetch the export once (a promise of the data; nothing is fetched at the game's start)
+//     load()            fetch the export once (a promise of the data; nothing is fetched at the game's start). Given the
+//                       parsed export in place of an address, it takes that (props613.js kitsNow613)
 //     piece(name)       a THREE.Group of the piece: one mesh per material it uses (wood, stone, metal, cloth), each on the
 //                       shared vertex-colour material of its kind (kit.js pm: four materials for every kit, so the pieces
 //                       merge into a few batches). userData: { piece, colliders, spots, bounds, tris }
@@ -13,6 +14,7 @@
 import { kitWater } from './oldwater.js';   // (WATER-1812: the pieces' basins laid as Citadel's still water; ?water1812=old as before)
 import * as THREE from 'three';
 import { pm } from './kit.js';
+import { POLY_RETRY, kitRetry } from './fetchretry.js';   // (KITWAIT-2312: a kit whose request fails is asked for again, as the models; ?polyretry=old, once)
 import { ZFIGHT1812 } from './zfight1812.js';   // (ZFIGHT-1812: a piece's twin faces drawn once; ?zfight1812=old)
 
 const ROUGH = { wood: 0.85, stone: 0.78, metal: 0.5, cloth: 0.95, glass: 0.3 };
@@ -52,7 +54,11 @@ export function makeKit(url, tag) {
     TWIN.set(name, out);
     return out;
   }
-  const load = (u = url) => (LOADING ||= fetch(u).then((r) => (r.ok ? r.json() : null)).then((d) => (DATA = d)));
+  // (KITWAIT-2312: a request that failed for good is forgotten, so that the next caller asks again; a kit that is here stays)
+  const load = (u = url) => {
+    if (u && typeof u === 'object') { DATA ||= u; return (LOADING = Promise.resolve(DATA)); }
+    return (LOADING ||= (POLY_RETRY ? kitRetry(u) : fetch(u).then((r) => (r.ok ? r.json() : null))).then((d) => { DATA ||= d; if (POLY_RETRY && !DATA) LOADING = null; return DATA; }));
+  };
   function geometry(name, kind) {
     const key = name + '/' + kind;
     if (GEO.has(key)) return GEO.get(key);

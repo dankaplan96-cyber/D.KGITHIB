@@ -37,6 +37,7 @@
 import * as THREE from 'three';
 import { crystalGeo as cryGeo, crystalMats, addCrystal, gemGeo } from './crystallook.js';
 import { RoomBuilder, glowSprite, twoSided, sag } from './interiors.js';
+import { CAVES2312, rockSlabs } from './rockfloor2312.js';
 import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, pipe, slab, canvasTex } from './props.js';
 import * as P from './props.js';
 import { rng, smoothstep, lerp } from '../engine/math.js';
@@ -112,6 +113,7 @@ export const floorTex = (base, alt, key) => M('ugfloortex' + key, () => tiled(ca
     for (const ox of [-W, 0, W]) for (const oy of [-H, 0, H]) { x.save(); x.translate(ox, oy); x.fillStyle = g; x.fillRect(px - rr, py - rr, rr * 2, rr * 2); x.restore(); }
   }
   // flat slabs of rock with dark seams
+  if (CAVES2312) rockSlabs(x, W, H, r, { m: 3 }); else   // (TEXROUND-2312: slabs that share their joints)
   for (let i = 0; i < 34; i++) {
     const px = r() * W, py = r() * H, n = 5 + Math.floor(r() * 3), rad = 26 + r() * 40;
     x.beginPath();

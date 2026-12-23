@@ -5,6 +5,7 @@
 // before the island's batch is merged; the plan's numbers are desert1812/oasis.js's. `?desert1812=old`: none of it.
 import * as THREE from 'three';
 import { kitMaterial } from '../kitpack.js';
+import { FIX2312 } from '../desertfix2312.js';
 import { roomOcc, occCollider } from '../roomocc.js';
 import { quiet613 } from '../doors613.js';
 import { KESH_D2 } from './kesh.js';
@@ -12,6 +13,7 @@ import { OASIS_D1, OASIS, POOL, poolSdX, poolOut, poolRim, TORCH_GATE, S36, PUMP
 import { pm, TILE } from '../kit.js';
 import { textures } from '../../engine/textures.js';
 import { DL2112 } from '../desertleft2112.js';
+import { granite2212 } from '../deserthouses2212.js';   // (DESERTHOUSES-2212: S36's walls, bands and window; ?deserthouses2212=old)
 
 // the kit (assets/poly/desert1812kit.json, DESERT-1812-KIT.md), fetched with the desert (props613.js kitsFor613)
 // (DESERT-1812 D5a: one wiring of the kit, desert1812plan.js's, as the cloud asked; these names stay for D1/D2's readers)
@@ -125,12 +127,14 @@ export function buildOasisD1(C) {
   if (DL2112.mud) out.mud = mudLook(C.group);   // (DESERTLEFT-2112: the dry bed's calm mud look)
   const D = DESERT1812KIT.data();
   const camVol = (c, name) => occCollider(roomOcc(R, physics.terrain), c, { name });
+  let ours = false;   // (DESERTHOUSES-2212 drew S36's house: its cornice has a top of its own; its door frame is the kit's, open at the corners)
   // a kit piece at (x, y, z) turned ry, its box colliders with it (the kit's frame: +z its front; three.js's turn)
   // (mirror: the piece's left and right swapped, its x × −1, before the turn: S36's door at the east end, as the original's)
   const place = (name, x, y, z, ry, mirror = false) => {
     const E = D?.pieces?.[name]; if (!E) return null;
     const m = mirror ? -1 : 1;
-    for (const kind of Object.keys(E.slots)) B.add(DESERT1812KIT.geometry(name, kind), kitMaterial(kind), x, y, z, 0, ry, 0, m, 1, 1);
+    if (name === 'graniteHouse') ours = granite2212(B, x, y, z, ry, m);
+    if (!(name === 'graniteHouse' && ours)) for (const kind of Object.keys(E.slots)) B.add(DESERT1812KIT.geometry(name, kind), kitMaterial(kind), x, y, z, 0, ry, 0, m, 1, 1);
     const cs = Math.cos(ry), sn = Math.sin(ry);
     for (const k of E.colliders) {
       const kx = k.x * m;
@@ -152,6 +156,7 @@ export function buildOasisD1(C) {
   // R.shutDoors: the goods and plants seed from that one (dress139world.js, nature142world.js), and a door more there
   // would move them all over the island
   const Hs = place('graniteHouse', S36.x, S36.y, S36.z, S36.ry, S36.mirror);
+  if (Hs && FIX2312('tarra')) B.add(houseGaps(!ours), kitMaterial('stone'), S36.x, S36.y, S36.z, 0, S36.ry, 0);
   const face = spot(Hs, S36, 'doorFace'), stand = spot(Hs, S36, 'door');
   if (face) {
     const fx = Math.sin(S36.ry), fz = Math.cos(S36.ry), dx = face.x + fx * 0.5, dz = face.z + fz * 0.5;
@@ -183,4 +188,21 @@ export function buildOasisD1(C) {
     return null;
   };
   return out;
+}
+
+// (DESERTFIX-2312: the two places graniteHouse leaves open (tools/blender/desert1812kit_poly.py: HW 4.05, D 2.45, H 3.2, the
+//  door's axis 2.9): the cornice's top, a flat ring from the parapet's inner line out to its edge; and the door frame's two
+//  upper corners, which the frame's strip cuts across: a teal triangle just behind it in each (S36 stands mirrored: −x). 10 triangles;
+//  ring false: the corners alone, for the new house, which has the same frame and a closed cornice)
+function houseGaps(ring = true) {
+  const S = DESERT1812KIT.geometry('graniteHouse', 'stone'), sp = S.attributes.position, sn = S.attributes.normal, sc = S.attributes.color;
+  const tint = (is) => { let k = 0; while (k < sp.count - 1 && !is(k)) k++; return [sc.getX(k), sc.getY(k), sc.getZ(k)]; };
+  const pale = tint((k) => sn.getY(k) < -0.9 && Math.abs(sp.getY(k) - 3.2) < 0.01), teal = tint((k) => sn.getZ(k) > 0.9 && Math.abs(sp.getZ(k) - 2.48) < 0.005 && sp.getY(k) > 2.9);
+  const P = [], N = [], C = [], I = [];
+  if (ring) for (const [x, z] of [[-4.17, -2.57], [4.17, -2.57], [4.17, 2.57], [-4.17, 2.57], [-3.85, -2.25], [3.85, -2.25], [3.85, 2.25], [-3.85, 2.25]]) { P.push(x, 3.34, z); N.push(0, 1, 0); C.push(...pale); }
+  if (ring) for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; I.push(i, i + 4, j, j, i + 4, j + 4); }
+  for (const [x, y] of [[-2.1, 3], [-2.6, 3], [-2.1, 2.5], [-3.7, 3], [-3.7, 2.5], [-3.2, 3]]) { I.push(P.length / 3); P.push(x, y, 2.47); N.push(0, 0, 1); C.push(...teal); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
+  return g;
 }

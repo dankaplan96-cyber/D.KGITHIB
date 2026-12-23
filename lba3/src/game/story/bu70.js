@@ -20,11 +20,12 @@ import { ChapterBase } from './base.js';
 import { BU70, BUT_DOOR } from '../bu70.js';
 import { ROOMS161 } from '../rooms161.js';   // (ROOMS-161 step 2: the temple at LBA2's size, temple161.js)
 import { T161_ROOMS, PARK_DOOR, spotOf } from '../temple161plan.js';
+import { KIT2312 } from '../npckit179.js';   // (CHARROUND-2312: one hat on Odo's head, the body's own, in straw)
 import { P170 } from '../park170.js';   // (PARK-170: Odo's line about the corner he tends)
 
 export const BU70_PAY = 10;
 const CAST = [
-  { id: 'bu_odo', char: 'farmerA', colors: { tunic: '#b8603a', tunicTrim: '#f2d8a0', pants: '#6a5a4a', belt: '#4a3020' }, kit: ['strawHat'], color: '#f0c090' },
+  { id: 'bu_odo', char: 'farmerA', colors: { tunic: '#b8603a', tunicTrim: '#f2d8a0', pants: '#6a5a4a', belt: '#4a3020', ...(KIT2312 ? { hat: '#e8cf7a' } : {}) }, kit: KIT2312 ? [] : ['strawHat'], color: '#f0c090' },
   { id: 'bu_vera', char: 'archivist', colors: { tunic: '#4a7a8a', tunicTrim: '#e8c070', pants: '#3a4a52' }, kit: ['roundSpecs', 'notebook'], color: '#a8d8e8' },
   { id: 'bu_dunya', char: 'lharWoman', colors: { tunic: '#c86a3a', tunicTrim: '#f2e2b0', belt: '#6a3a1a', pants: '#c86a3a' }, kit: ['strawHat'], color: '#ffb890' },
   { id: 'bu_tobi', char: 'desertkid', colors: { tunic: '#6a9ac8', tunicTrim: '#f2e2b0', belt: '#c86a3a', pants: '#8a6a4a' }, kit: [], color: '#b8e0ff' },
