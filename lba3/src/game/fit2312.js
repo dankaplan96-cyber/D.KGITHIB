@@ -179,7 +179,7 @@ function frontAt(P, T) {
   };
 }
 const aoAt = (P, w) => { let s = 0, n = 0; for (const [v, k] of w) { const f = P.aoMap?.get(aoKey(at(P, v))); if (f !== undefined) { s += f * k; n += k; } } return n ? s / n : undefined; };
-const FACE = 0.010, ON = 0.005, PATCH = 0.014, PATCH_LONG = 0.024, HALF = 0.014, LAY = 0.006, HEM = 0.006;   // (m: the face off the cloth, the hem and the pocket off the face, half a strap, a strap off the cloth, Dusa's hem off the face)
+const FACE = 0.010, ON = 0.005, PATCH = 0.014, PATCH_LONG = 0.024, HALF = 0.014, LAY = 0.006, HEM = 0.006, STRING = 0.004;   // (m: the face off the cloth, the hem and the pocket off the face, half a strap, a strap off the cloth, Dusa's hem off the face, her string off the belt)
 
 function apron(M, name, L) {
   const P = M.mine(), color = num(L.apron), leg = P.bones.map((b) => /^(knee)/.test(b)), T = [];
@@ -251,6 +251,15 @@ function apron(M, name, L) {
   for (const s of parts.short) {
     const board = frontAt(P, s.t); let d = 0; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 6; j++) { const x = s.x[0] + ((s.x[1] - s.x[0]) * i) / 4, y = s.y[0] + ((s.y[1] - s.y[0]) * j) / 6, c = cloth(x, y), m = board(x, y); if (c && m) d = Math.max(d, c.z + ON - m.z); }
     for (const t of s.t) for (let v = t; v < t + 3; v++) { const c = cloth(P.pos[v * 3], P.pos[v * 3 + 1]); move(M, v, [P.pos[v * 3], P.pos[v * 3 + 1], P.pos[v * 3 + 2] + d], c && blend(P, c.w)); }
+  }
+  // Dusa's apron string lay over the belt; the belt, out of the cloth now, stood before it but for a splinter or two: on the belt
+  // again, with it
+  if (legs) {
+    const B = beltOf(P, num(L.belt))[0], zc = B && (B.z[0] + B.z[1]) / 2, out = B && clothAt(P, B.t, zc);
+    if (B) for (const s of pieces(P, body.filter((v) => shadeOf(P, v, color, 0.85))).filter((s) => s.y[1] - s.y[0] < 0.03 && s.y[0] > B.y[0] && s.y[1] < B.y[1])) {
+      for (const t of s.t) for (let v = t; v < t + 3; v++) { const x = P.pos[v * 3], y = P.pos[v * 3 + 1], z = P.pos[v * 3 + 2] - zc, a = Math.atan2(x, z), h = out(y, a); if (h) move(M, v, [Math.sin(a) * (h.r + STRING), y, zc + Math.cos(a) * (h.r + STRING)], blend(P, h.w)); }
+      relight(P, s.t);
+    }
   }
   // Dusa's hem was one flat board across an apron that folds down its middle: it stood 7 cm before the edges. A piece on each half
   // now, on the face and with it; the two triangles more come from the belt, where the bib hides it

@@ -6,7 +6,8 @@
 //       nobody's belt is worse in any pose than it was
 //   F3  no cloth stands before an apron, standing, talking, walking and at work; nowhere more than before
 //   F7  Dusa's apron as the player sees it, from the front and up to 50 degrees to either side: no hip, no leg before it through the
-//       whole stride (0.1 % at most), and no place of the band at its foot is more than 15 mm off it
+//       whole stride (0.1 % at most), no place of the band at its foot is more than 15 mm off it, and
+//       its string lies on the belt, not in it
 //   F4  a Rabbibunny's glasses are before the face all round, rim and bridge
 //   F6  no pocket on a skirt's or an apron's front is under the cloth on the walk (12 % at most), and no flap under its own pocket (9 %)
 //   F5  the eyes' mark: on everybody's but Twinsen's and Zoé's; without it the shader's light is the old one, word for word
@@ -133,18 +134,21 @@ check(`F6  no flap under its own pocket, standing or walking (${fl} flaps; befor
   const tris = (W, l) => l.map((t) => { const q = [0, 1, 2].map((k) => [W[(t * 3 + k) * 3], W[(t * 3 + k) * 3 + 1], W[(t * 3 + k) * 3 + 2]]); return [q[0], q[1].map((x, i) => x - q[0][i]), q[2].map((x, i) => x - q[0][i])]; });
   const hit = (o, d, B, far) => B.some(([T, e, f]) => { const q = [d[1] * f[2] - d[2] * f[1], d[2] * f[0] - d[0] * f[2], d[0] * f[1] - d[1] * f[0]], D = e[0] * q[0] + e[1] * q[1] + e[2] * q[2]; if (Math.abs(D) < 1e-12) return false; const m = [0, 1, 2].map((k) => o[k] - T[k]), u = (m[0] * q[0] + m[1] * q[1] + m[2] * q[2]) / D; if (u < 0 || u > 1) return false; const g = [m[1] * e[2] - m[2] * e[1], m[2] * e[0] - m[0] * e[2], m[0] * e[1] - m[1] * e[0]], v = (d[0] * g[0] + d[1] * g[1] + d[2] * g[2]) / D; if (v < 0 || u + v > 1) return false; const k = (f[0] * g[0] + f[1] * g[1] + f[2] * g[2]) / D; return k > 0 && k < far; });
   const spots = (N) => { const l = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= N - i; j++) l.push([0.004 + 0.99 * i / N, 0.004 + 0.985 * j / N]); return l.filter(([a, b]) => a + b <= 1); }, FINE = spots(12), at = ([T, e, f], [a, b], d) => [0, 1, 2].map((k) => T[k] + e[k] * a + f[k] * b + d[k] * 2e-4);
+  const string = (X) => count(X, 0.85).filter((t) => [0, 1, 2].every((k) => { const y = X.pos[t * 9 + k * 3 + 1]; return y > 0.7 && y < 0.73; }) && Math.min(...[0, 1, 2].map((k) => Math.abs(X.pos[t * 9 + k * 3]))) > 0.045), belly = (X) => sets(X).body.filter((t) => X.pos[t * 9 + 1] > 0.55);
   const view = [-0.87, -0.45, 0, 0.45, 0.87].map((a) => [Math.sin(a) * 0.99, 0.14, Math.cos(a) * 0.99]), res = {};
   for (const [w, X] of [['was', P], ['is', Q]]) {
-    const S = sets(X); let hip = [0, ''], off = [0, ''];
+    const S = sets(X), S5 = string(X), S6 = belly(X); let hip = [0, ''], off = [0, ''], str = [0, ''];
     for (let f = 40; f <= 103; f += w === 'is' ? 3 : 9) {
       const W = skin(X, bones(n, 'walk:' + f, X)), B = tris(W, S.body), C = tris(W, S.face), H = tris(W, S.hem);
+      { const Y = tris(W, S6); let a = 0, c = 0; for (const T of tris(W, S5)) { const [, e, g] = T, m = [e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0]], l = Math.hypot(...m); if (l < 1e-9) continue; const d = m.map((q) => q / l); for (const q of spots(5)) { a += l; if (hit(at(T, q, d), d, Y, 0.05)) c += l; } } if (100 * c / a > str[0]) str = [100 * c / a, 'walk:' + f]; }
       for (const d of view) { let a = 0, h = 0; for (const T of C) { const e = T[1], g = T[2], c = (e[1] * g[2] - e[2] * g[1]) * d[0] + (e[2] * g[0] - e[0] * g[2]) * d[1] + (e[0] * g[1] - e[1] * g[0]) * d[2]; if (c <= 1e-9) continue; for (const q of FINE) { a += c; if (hit(at(T, q, d), d, B, 0.05)) h += c; } } if (100 * h / a > hip[0]) hip = [100 * h / a, 'walk:' + f]; }
       // (the band's corners and the middles of its edges: how far from the nearest place of the apron)
       const G = spots(20).flatMap((q) => C.map((T) => at(T, q, [0, 0, 0]))); for (const T of H) for (const q of [[0, 0], [1, 0], [0, 1], [0.5, 0], [0, 0.5], [0.5, 0.5]]) { const p = at(T, q, [0, 0, 0]); let m = 9; for (const g of G) m = Math.min(m, Math.hypot(g[0] - p[0], g[1] - p[1], g[2] - p[2])); if (m * 1000 > off[0]) off = [m * 1000, 'walk:' + f]; }
     }
-    res[w] = { hip, off, hem: S.hem.length };
+    res[w] = { hip, off, str, hem: S.hem.length, string: S5.length };
   }
   check(`F7  no hip and no leg before Dusa's apron as the player sees it, the whole stride (before: up to ${res.was.hip[0].toFixed(0)} %)`, res.is.hip[0] <= 0.1, `${res.is.hip[0].toFixed(2)} % ${res.is.hip[1]}`);
+  check('F7  its string lies on the belt, all of it to be seen at the sides', res.is.string >= 8 && res.is.str[0] <= 1, `${res.is.string} triangles, ${res.is.str[0].toFixed(1)} % ${res.is.str[1]}`);
   check(`F7  the band at its foot lies on it (before: up to ${res.was.off[0].toFixed(0)} mm off it)`, res.is.off[0] <= 15 && res.is.hem === 4, `${res.is.off[0].toFixed(0)} mm ${res.is.off[1]}`);
 }
 // ---- F4
