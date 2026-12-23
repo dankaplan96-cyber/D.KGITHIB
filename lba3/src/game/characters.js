@@ -18,7 +18,7 @@ import { H292, hands292All, hands292, LATER_2312 } from './hands292.js';   // (H
 import { S2312, sleeve2312, hollowTone } from './sleeve2312.js';   // (CHARROUND-2312: a sleeve that reaches the wrist reads as an opening, not a plate; ?charround2312=old-sleeve, as loaded)
 import { CAPS2312, caps2312 } from './caps2312.js';   // (CHARROUND-2312: a cap sits over the brows, not over the eyes; ?charround2312=old-caps, as loaded)
 import { fit2312, eyeMark, shaderEyes } from './fit2312.js';   // (CHARROUND-2312: belts, aprons, pockets and glasses lie on what they are worn on; the eyes' light; ?charround2312=old-belts, -aprons, -pockets, -glasses, -eyes, as before)
-import { eyes2312, wear2312, TWIN_POLYS } from './twins2312.js';   // (CHARROUND-2312: the look-alikes' new shapes; ?charround2312=old-twins)
+import { eyes2312, wear2312, TWIN_GONE, TWIN_POLYS } from './twins2312.js';   // (CHARROUND-2312: the look-alikes' new shapes; ?charround2312=old-twins)
 import { shape2312 } from './shape2312.js';   // (CHARROUND-2312: the shapes the owner chose: short hair for the tufts, one beard for the wizards, a robe that goes with the legs; ?charround2312=old-hair, -beard, -robe, as loaded)
 import { POPIN } from './popin240.js';
 import { POLY_RETRY, jsonRetry } from './fetchretry.js';   // (POLY-RETRY, row 356: a failed model request asked again; ?polyretry=old, once)   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
@@ -920,7 +920,7 @@ for (const [n, [base, o]] of Object.entries(V144)) LOOKS[n] = { ...LOOKS[base], 
 // V144 woman or child fits a row, it serves (docs/lba-maturity/SHAPES-137.md has the table). Loaded on demand.
 const V137 = {
   // Citadel: bu_odo, a short broad farmer, his hair in a short tail, a cream apron over a brown smock, no hat
-  farmerA_d: ['farmerA', { hat: undefined, hairStyle: 'tail', hair: '#5a3a1c', belt: '#5a3a18', tunic: '#8a5a3a', tunicTrim: '#5a3a1a', pants: '#5a6a7a', apron: '#e8dcc0', bulk: 1.3, belly: 0.14, hem: 0.66, height: 0.93 }],
+  farmerA_d: ['farmerA', { hat: '#e8d090', hairStyle: 'tail', hair: '#5a3a1c', belt: '#5a3a18', tunic: '#8a5a3a', tunicTrim: '#5a3a1a', pants: '#5a6a7a', apron: '#e8dcc0', bulk: 1.3, belly: 0.14, hem: 0.66, height: 0.93 }],
   // gurt: a shorter, heavier Grobo than Hesk's body, bare-headed, no goggles, a long blue coat
   hesk_g_c: ['hesk_g', { goggles: undefined, tunic: '#3a5a7a', tunicTrim: '#1e3a52', belt: '#2a2a2a', buckle: '#b8b8b0', pants: '#4a4a52', girth: 1.12, height: r3(LOOKS.hesk_g.height * 0.9) }],
   // tilde: a rounder Rabbibunny woman in a long green dress, no spectacles, no collar
@@ -941,7 +941,7 @@ const V137 = {
   // zp_tosk: the Spaceport's ground crew, broader, an orange short robe, gloves, a satchel
   xil_c: ['xil', { slim: undefined, hem: 0.42, belly: 0.06, tunic: '#d0702a', tunicTrim: '#2a2a2a', belt: '#2a2a2a', gloves: '#3a3a3a', height: 1.02 }],
   // dg_clerk: a bald, round desert clerk, spectacles, a cream shirt and a waistcoat, no hat
-  archivist_c: ['archivist_b', { hat: undefined, hairStyle: 'bald', glasses: true, tunic: '#e8dcc0', tunicTrim: '#8a7a5a', vest: '#6a5a3a', belly: 0.12, hem: 0.5, height: 0.93 }],
+  archivist_c: ['archivist_b', { hat: '#d8c490', hairStyle: 'bald', glasses: true, tunic: '#e8dcc0', tunicTrim: '#8a7a5a', vest: '#6a5a3a', belly: 0.12, hem: 0.5, height: 0.93 }],
   // sc_pupb: a rounder, shorter pupil, a school cap, a white shirt, dark trousers
   tim_c: ['tim', { hairStyle: 'cap', cap: '#3a5a9a', tunic: '#eae6dc', tunicTrim: '#3a5a9a', belt: '#3a3a4a', pants: '#3a3a4a', bulk: 1.1, height: 0.58 }],
   // ow_tali: a taller girl, two plaits, a green dress, no bow
@@ -2484,7 +2484,7 @@ function round2312(j, n) {
   j = shape2312(eyes2312(j, n), n, LOOKS[n]);
   if (S2312.on) j = sleeve2312(j, n);
   if (CAPS2312.on) j = caps2312(j, n);
-  return wear2312(fit2312(j, n, LOOKS[n]), n);
+  return wear2312(fit2312(j, n, LOOKS[n]), n, POLY);
 }
 // (a model fetched on demand takes them too, and a later Rabbibunny's hands at the family's size)
 function fetched2312(j, n) {
@@ -2562,7 +2562,7 @@ export async function preloadCharacters() {
   let names = ['twinsen'];
   if (POLY_RETRY) names = (await jsonRetry('assets/poly/index.json')) || names;   // (POLY-RETRY: the list too: without it everyone but him is a stand-in)
   else try { const r = await fetch('assets/poly/index.json'); if (r.ok) names = await r.json(); } catch { /* twinsen only */ }
-  names = [...new Set([...names, ...(DUSA2312 ? WORN_EARLY : TWIN_POLYS)])];
+  names = [...new Set([...names, ...(DUSA2312 ? WORN_EARLY : TWIN_POLYS)])].filter((n) => !TWIN_GONE.includes(n));
   await Promise.all(names.map(async (n) => {
     const url = `assets/poly/${n}${A104_OLD && n === 'arthur' ? '_a175' : G120_OLD && G120_SET.has(n) ? '_o120' : ACT_OLD && ACT_SET.has(n) ? '_act0' : ''}.json`;
     if (POLY_RETRY) { const j = await jsonRetry(url, { late: (j) => lateModel(n, j, true) }); if (j) POLY[n] = j; return; }

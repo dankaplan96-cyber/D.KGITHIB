@@ -5,7 +5,10 @@
 //   Nine take the shape with its clothes: Gurt, Tilde, Tosk, Yarra, Tuppa, the old wise man, Joss, Tali, Bibi.
 //   Six only the shape, in the clothes' colours they wear today: Gleb (with his spectacles, notebook and satchel), Brask, Dunya,
 //   Kesa, Imre (dg_clerk), Odo. What the shape put on over them (an apron, a waistcoat, a satchel, gloves) is left off its model.
+//   A hat is part of the clothes: Dunya keeps her straw hat (kit), Odo and Imre theirs, which are parts of today's bodies: their
+//   triangles are taken over (hat2312 below), for as many the hat hides on the head.
 // Anatole, Kroptman, Leone and Carlo stay as they are (the owner; Kroptman was never shown).
+import { aoKey } from './sleeve2312.js';
 const Q = typeof location === 'undefined' ? '' : (/[?&]charround2312=([^&#]*)/.exec(location.search || '') || [])[1] || '';
 export const TWINS2312 = { on: !/(^|,)old(-twins)?(,|$)/.test(decodeURIComponent(Q)) };
 
@@ -16,12 +19,15 @@ export const TWIN = {
   gleb: { char: 'sphero2_c', today: true, kit: ['roundSpecs', 'notebook', 'satchel'] },
   zr_brask: { char: 'oku_d', today: true },
   bu_dunya: { char: 'lharWoman_d', today: true, kit: ['strawHat'], colors: { hair: '#1a1210', shoes: '#3a2a1b' } },   // (her straw hat, over her own dark hair; her shoes named, or they would be taken for a shade of the hair)
-  kesa: { char: 'lharWoman_c', today: true },
-  dg_clerk: { char: 'archivist_c', today: true },
-  bu_odo: { char: 'farmerA_d', today: true, colors: { hair: '#5a3a1a' } },
+  kesa: { char: 'lharWoman_c', today: true },   // (the shape's headscarf, in the blue of her dress: WEAR)
+  dg_clerk: { char: 'archivist_c', today: true },   // (his turquoise hat)
+  bu_odo: { char: 'farmerA_d', today: true, colors: { hair: '#a39c90', shoes: '#3a2a1b' } },   // (the straw hat; what shows of the hair is grey, "the old man and his tickets"; the shoes named, as Dunya's)
 };
 // their models: everybody's body is built at the game's start, hidden until their place is there, so these come with the start's list
 export const TWIN_POLYS = TWINS2312.on ? [...new Set(Object.values(TWIN).map((t) => t.char))] : [];
+// a body of the start's list (assets/poly/index.json) that only one of the fifteen wore: not fetched any more (tests/twins2312.mjs T7: the
+// other thirteen are still worn by somebody)
+export const TWIN_GONE = TWINS2312.on ? ['zmole2_h'] : [];
 
 // the people's list (story.npcDefs, after peoples512.js): `dressOf`: the same person in a second place (Odo in his shop)
 export function twinCast(list, dressVariant) {
@@ -37,13 +43,13 @@ export function twinCast(list, dressVariant) {
 }
 
 // what the six shapes put on over today's clothes: pieces of their own on a closed body, `off`. `ink`: a colour and its shades in
-// another colour of the model. `part`: a part that shares its colour with another, in one of its own, so that it can be dressed
+// another colour of the model. `bare`: without the tail (it would come through the hat's brim). `part`: a part that shares its colour with another, in one of its own, so that it can be dressed
 // (characters.js LOOKS has the same colours)
 const WEAR = {
-  lharWoman_c: { off: ['ece4d0', 'd4cdbb', 'cfc8b7', 'bcb6a6'] },   // the apron, its straps, pocket and hem
-  farmerA_d: { off: ['e8dcc0', 'd0c6ac', 'ccc1a8', 'b9b099'],       // the apron
+  lharWoman_c: { off: ['ece4d0', 'd4cdbb', 'cfc8b7', 'bcb6a6'], ink: [['c84a3a', '2f4d86']] },   // the apron, its straps, pocket and hem; the headscarf in her dress's blue
+  farmerA_d: { hat: 'farmerA', bare: true, off: ['e8dcc0', 'd0c6ac', 'ccc1a8', 'b9b099'],       // the apron
     part: [['5a3a1a', '5a3a1c', (b) => /^(head|tail\d)$/.test(b)], ['5a3a1a', '5a3a18', (b, y) => /^(hips|torso)$/.test(b) && y > 0.95 && y < 1.06]] },   // the hair; the belt
-  archivist_c: { off: ['6a5a3a', '3f3622'] },                       // the waistcoat and its buttons
+  archivist_c: { hat: 'archivist_b', off: ['6a5a3a', '3f3622'] },                       // the waistcoat and its buttons
   oku_d: { off: ['372b1f', '4a3a2a'], ink: [['6a5a4a', 'd97c38']] },   // the satchel and its strap; the gloves: bare hands
   lharWoman_d: { ink: [['3a6a8a', '6a4a2a']] },                     // the knit cap: hair, under the straw hat
   sphero2_c: { seat: { of: '5a4a3a', below: 1.35, on: '3a6a9a' } },   // the flat cap: its lowest ring down onto the coat (the crown falls away under it, 4-5 cm of air)
@@ -59,18 +65,39 @@ function seat(P, { of, below, on }) {
   for (let v = 0; v < pos.length / 3; v++) { if (ink(Math.floor(v / 3)) !== hat || pos[v * 3 + 1] > below) continue; const y = top(pos[v * 3], pos[v * 3 + 2]); if (y > below - 0.2 && y - 0.01 < pos[v * 3 + 1]) pos[v * 3 + 1] = y - 0.01; }
   return pos;
 }
-export function wear2312(P0, name, on = TWINS2312.on) {
+// ---- a hat that is a part of today's body, taken over to the shape's head. The two heads are the same, corner for corner (cast_poly.py),
+// so it sits as it does today, with the shade it throws on the brow. Never seen under it, from anywhere, and left out: the skull
+// above the band, and the crown's lower end inside the head (tests/twins2312.mjs T6 looks).
+export const HATS = { farmerA: ['e8d090', '7f724f'], archivist_b: ['d8c490', '766b4f'] };   // (the hat; its band)
+const HAT = { skull: 1.98, end: 1.93 };
+function hat2312(P, name, donor) {
+  const inks = HATS[donor.name].map(num), D = donor.P, ink = (Q, t) => (Q.col[t * 9] << 16) | (Q.col[t * 9 + 1] << 8) | Q.col[t * 9 + 2], y = (Q, t) => [1, 4, 7].map((k) => Q.pos[t * 9 + k]);
+  const head = P.bones.indexOf('head'), own = D.bones.indexOf('head'), from = [], keep = [];
+  for (let t = 0; t < D.pos.length / 9; t++) if (D.si[t * 12] === own && inks.indexOf(ink(D, t)) >= 0 && Math.min(...y(D, t)) > 1.85) {
+    const [a, b, c] = [0, 3, 6].map((k) => D.pos.slice(t * 9 + k, t * 9 + k + 3)), down = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+    if (!(Math.max(...y(D, t)) < HAT.end && down < 0)) from.push(t);
+  }
+  if (from.length < 300) return P;
+  for (let t = 0; t < P.pos.length / 9; t++) if (P.si[t * 12] !== head || P.sw[t * 12] < 0.99 || Math.min(...y(P, t)) < HAT.skull) keep.push(t);
+  const Q = only({ ...P }, keep);
+  for (const k of ['pos', 'nrm', 'col', 'sw']) for (const t of from) for (let i = t * PER[k]; i < (t + 1) * PER[k]; i++) Q[k].push(D[k][i]);
+  for (const t of from) for (let i = t * 12; i < t * 12 + 12; i++) Q.si.push(D.sw[i] ? P.bones.indexOf(D.bones[D.si[i]]) : 0);
+  if (D.aoMap && P.aoMap) { Q.aoMap = new Map(P.aoMap); for (const Z of [D, Q]) for (let v = 0; v < Z.pos.length / 3; v++) { if (Z.pos[v * 3 + 1] < 1.6) continue; const q = aoKey([Z.pos[v * 3], Z.pos[v * 3 + 1], Z.pos[v * 3 + 2]]), f = D.aoMap.get(q); if (f !== undefined) Q.aoMap.set(q, f); } }
+  return Q;
+}
+export function wear2312(P0, name, POLY = {}, on = TWINS2312.on) {
   const W = on && WEAR[name]; if (!W || !P0?.pos) return P0;
   const off = new Set((W.off || []).map(num)), P = { ...P0, col: Array.from(P0.col) }, keep = [];
   if (W.seat) P.pos = seat(P0, W.seat);
   for (let t = 0, T = P0.pos.length / 9; t < T; t++) {
-    const i = t * 9, q = [P0.col[i], P0.col[i + 1], P0.col[i + 2]], c = (q[0] << 16) | (q[1] << 8) | q[2]; if (off.has(c)) continue; keep.push(t);
+    const i = t * 9, q = [P0.col[i], P0.col[i + 1], P0.col[i + 2]], c = (q[0] << 16) | (q[1] << 8) | q[2]; if (off.has(c) || (W.bare && /^tail/.test(P0.bones[P0.si[t * 12]]))) continue; keep.push(t);
     let to = null;
     for (const [a, b, at] of W.part || []) if (c === num(a) && at(P0.bones[P0.si[t * 12]], P0.pos[i + 1])) to = rgb(num(b));
     for (const [a, b] of W.ink || []) { const k = shade(q, rgb(num(a))); if (k) to = rgb(num(b)).map((x) => Math.round(x * k)); }
     if (to) for (let k = 0; k < 9; k++) P.col[i + k] = to[k % 3];
   }
-  return off.size ? only(P, keep) : P;
+  const Q = keep.length < P0.pos.length / 9 ? only(P, keep) : P;
+  return W.hat && POLY[W.hat] ? hat2312(Q, name, { name: W.hat, P: POLY[W.hat] }) : Q;   // (that body is in the start's list before the shapes)
 }
 // Gleb: today's body has its eyes as parts of their own (ORDER-145: they blink, and his spectacles hang on them); in the shape they
 // are in the head, the same triangles at the same places: taken out of it, as in his body
