@@ -8,6 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as mod from 'node:module';
+import { TWIN_POLYS } from '../src/game/twins2312.js';
 const ME = fileURLToPath(import.meta.url), ROOT = fileURLToPath(new URL('../', import.meta.url)).replace(/\\/g, '/'), DIR = ROOT + 'assets/poly/';
 if (process.argv[2] === 'dusa') {   // (a process of its own for each state of the switch, read once when the module loads)
   const V = new URL('../vendor/three/', import.meta.url).href;
@@ -25,6 +26,7 @@ const few = (l) => (l.length ? l.slice(0, 6).join('; ') + (l.length > 6 ? ` … 
 {
   const start = new Set(JSON.parse(readFileSync(DIR + 'index.json', 'utf8'))), src = readFileSync(ROOT + 'src/game/characters.js', 'utf8');
   const early = [...(/export const WORN_EARLY = \[([^\]]*)\]/.exec(src)?.[1] || '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  if (/WORN_EARLY = \[[^\]]*\.\.\.TWIN_POLYS/.test(src)) early.push(...TWIN_POLYS);   // (the look-alikes' shapes, twins2312.js)
   const late = readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).filter((n) => !start.has(n) && !early.includes(n) && new RegExp(`^\\s+${n}: [[{]`, 'm').test(src));
   // (these hold their people back until loadPolys has brought the figures: ballastra.js READY, p68.js, ch17entry.js, principal68s3.js `ready`)
   const WAIT = /story\/(ballastra|balances|p68|ch17entry|ch18trial)\.js$|principal68s[357]\.js$|peoples512\.js$|(characters|hands292|caps2312|sleeve2312|fit2312)\.js$|engine\/rig\.js$|\/text\/|he-text/;

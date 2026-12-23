@@ -18,6 +18,7 @@ import { H292, hands292All, hands292, LATER_2312 } from './hands292.js';   // (H
 import { S2312, sleeve2312, hollowTone } from './sleeve2312.js';   // (CHARROUND-2312: a sleeve that reaches the wrist reads as an opening, not a plate; ?charround2312=old-sleeve, as loaded)
 import { CAPS2312, caps2312 } from './caps2312.js';   // (CHARROUND-2312: a cap sits over the brows, not over the eyes; ?charround2312=old-caps, as loaded)
 import { fit2312, eyeMark, shaderEyes } from './fit2312.js';   // (CHARROUND-2312: belts, aprons, pockets and glasses lie on what they are worn on; the eyes' light; ?charround2312=old-belts, -aprons, -pockets, -glasses, -eyes, as before)
+import { eyes2312, wear2312, TWIN_POLYS } from './twins2312.js';   // (CHARROUND-2312: the look-alikes' new shapes; ?charround2312=old-twins)
 import { shape2312 } from './shape2312.js';   // (CHARROUND-2312: the shapes the owner chose: short hair for the tufts, one beard for the wizards, a robe that goes with the legs; ?charround2312=old-hair, -beard, -robe, as loaded)
 import { POPIN } from './popin240.js';
 import { POLY_RETRY, jsonRetry } from './fetchretry.js';   // (POLY-RETRY, row 356: a failed model request asked again; ?polyretry=old, once)   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
@@ -919,7 +920,7 @@ for (const [n, [base, o]] of Object.entries(V144)) LOOKS[n] = { ...LOOKS[base], 
 // V144 woman or child fits a row, it serves (docs/lba-maturity/SHAPES-137.md has the table). Loaded on demand.
 const V137 = {
   // Citadel: bu_odo, a short broad farmer, his hair in a short tail, a cream apron over a brown smock, no hat
-  farmerA_d: ['farmerA', { hat: undefined, hairStyle: 'tail', hair: '#5a3a1a', tunic: '#8a5a3a', tunicTrim: '#5a3a1a', pants: '#5a6a7a', apron: '#e8dcc0', bulk: 1.3, belly: 0.14, hem: 0.66, height: 0.93 }],
+  farmerA_d: ['farmerA', { hat: undefined, hairStyle: 'tail', hair: '#5a3a1c', belt: '#5a3a18', tunic: '#8a5a3a', tunicTrim: '#5a3a1a', pants: '#5a6a7a', apron: '#e8dcc0', bulk: 1.3, belly: 0.14, hem: 0.66, height: 0.93 }],
   // gurt: a shorter, heavier Grobo than Hesk's body, bare-headed, no goggles, a long blue coat
   hesk_g_c: ['hesk_g', { goggles: undefined, tunic: '#3a5a7a', tunicTrim: '#1e3a52', belt: '#2a2a2a', buckle: '#b8b8b0', pants: '#4a4a52', girth: 1.12, height: r3(LOOKS.hesk_g.height * 0.9) }],
   // tilde: a rounder Rabbibunny woman in a long green dress, no spectacles, no collar
@@ -2480,10 +2481,10 @@ export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'docker
   ...Object.keys(V144), ...Object.keys(V137)];   // (ORDER-144: the women and children; ORDER-137: the second round of shapes)
 // (CHARROUND-2312: the steps of the characters' round on a model as loaded: the shapes, the sleeve's end, the cap off the eyes, belts, aprons, glasses)
 function round2312(j, n) {
-  j = shape2312(j, n, LOOKS[n]);
+  j = shape2312(eyes2312(j, n), n, LOOKS[n]);
   if (S2312.on) j = sleeve2312(j, n);
   if (CAPS2312.on) j = caps2312(j, n);
-  return fit2312(j, n, LOOKS[n]);
+  return wear2312(fit2312(j, n, LOOKS[n]), n);
 }
 // (a model fetched on demand takes them too, and a later Rabbibunny's hands at the family's size)
 function fetched2312(j, n) {
@@ -2496,7 +2497,7 @@ function fetched2312(j, n) {
 // never added: she wore the sculpted stand-in, 85,988 triangles for her model's 3,220, and it was sculpted again at every
 // start (the bake is older than her look). They are fetched with the startup's list: there before anyone sees them.
 // `?charround2312=old-dusa`: as before.
-export const WORN_EARLY = ['ztri4'];
+export const WORN_EARLY = ['ztri4', ...TWIN_POLYS];   // (and the look-alikes' shapes, twins2312.js)
 const DUSA2312 = !/(^|,)old(-dusa)?(,|$)/.test(S2312.q);
 // (these can arrive in play, chapter 17 on: the 1-3 ms a model takes are spent in a frame's spare time, one model at a time)
 // CONTWAIT-2312 (registry row 472): not under a load's picture: there is no play to keep smooth, and he waits for exactly these. And
@@ -2561,7 +2562,7 @@ export async function preloadCharacters() {
   let names = ['twinsen'];
   if (POLY_RETRY) names = (await jsonRetry('assets/poly/index.json')) || names;   // (POLY-RETRY: the list too: without it everyone but him is a stand-in)
   else try { const r = await fetch('assets/poly/index.json'); if (r.ok) names = await r.json(); } catch { /* twinsen only */ }
-  if (DUSA2312) names = [...new Set([...names, ...WORN_EARLY])];
+  names = [...new Set([...names, ...(DUSA2312 ? WORN_EARLY : TWIN_POLYS)])];
   await Promise.all(names.map(async (n) => {
     const url = `assets/poly/${n}${A104_OLD && n === 'arthur' ? '_a175' : G120_OLD && G120_SET.has(n) ? '_o120' : ACT_OLD && ACT_SET.has(n) ? '_act0' : ''}.json`;
     if (POLY_RETRY) { const j = await jsonRetry(url, { late: (j) => lateModel(n, j, true) }); if (j) POLY[n] = j; return; }

@@ -1,0 +1,45 @@
+// CHARROUND-2312, the look-alikes (src/game/twins2312.js): fifteen residents in a shape of their own. In node, no browser.
+//   T1  each new body is no heavier than today's: triangles, meshes; its model is in the start's list; every pose finite
+//   T2  the six of "only the shape": today's colours, no apron, waistcoat, satchel or gloves on them; Gleb's eyes as in his body today
+//   T3  the people's list: only these fifteen (and Odo's second place) change; Anatole, Kroptman, Leone, Carlo, Twinsen and Zoé do not
+//   T4  their names, ids and voices stay
+//   node tests/twins2312.mjs
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import * as mod from 'node:module';
+const ROOT = fileURLToPath(new URL('../', import.meta.url)).replace(/\\/g, '/');
+if (!mod.registerHooks) { console.log('SKIP  this node has no module hooks'); process.exit(0); }
+const V3 = new URL('../vendor/three/', import.meta.url).href;
+mod.registerHooks({ resolve: (s, c, next) => (s === 'three' ? { url: V3 + 'build/three.module.min.js', shortCircuit: true } : s.startsWith('three/addons/') ? { url: V3 + 'addons/' + s.slice(13), shortCircuit: true } : next(s, c)) });
+globalThis.fetch = async (u) => { const f = ROOT + String(u).replace(/^\.\//, '').split('?')[0]; if (!existsSync(f)) return { ok: false, status: 404, json: async () => null, text: async () => '' }; const b = readFileSync(f, 'utf8'); return { ok: true, status: 200, json: async () => JSON.parse(b), text: async () => b }; };
+console.warn = () => {};
+const THREE = await import('three'), CH = await import('../src/game/characters.js'), KIT = await import('../src/game/npckit179.js'), { TWIN, TWIN_POLYS, twinCast } = await import('../src/game/twins2312.js'), VO = await import('../src/engine/voice.js');
+let bad = 0; const check = (n, ok, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${info ? '  [' + info + ']' : ''}`); };
+// today's lines, as story.npcDefs gives them before the step (roomlife.js, walkrounds.js, storylife.js, zeelife.js, offwall.js, npcs179.js, bu70.js; the dresses numbered by DRESS-1)
+const du = { tunic: '#c86a3a', tunicTrim: '#f2e2b0', belt: '#6a3a1a', pants: '#c86a3a' }, od = { tunic: '#b8603a', tunicTrim: '#f2d8a0', pants: '#6a5a4a', belt: '#4a3020', hat: '#e8cf7a' };
+const WAS = () => [
+  { id: 'gurt', char: 'hesk_g', dress: 1 }, { id: 'tilde', char: 'ilka', dress: 1 }, { id: 'zp_tosk', char: 'xil', dress: 0, colors: { tunic: '#c8783a', tunicTrim: '#5a3a2a', belt: '#5a3a2a' } },
+  { id: 'zr_yarra', char: 'nara_b', dress: 0, colors: { tunic: '#3f8a66', tunicTrim: '#f2c45a', belt: '#7a4a2a' } }, { id: 'zr_tuppa', char: 'zmole2_h', dress: 1 },
+  { id: 'wiseman', char: 'lharElder', dress: 0, colors: { tunic: '#e2d4b4', tunicTrim: '#a8763a', belt: '#7a4a2a', pants: '#8a7a5a' }, kit: ['stick'] }, { id: 'sc_pupb', char: 'tim', dress: 2 }, { id: 'ow_tali', char: 'lulu_b', dress: 1 }, { id: 'bibi', char: 'pim', dress: 3 },
+  { id: 'gleb', char: 'sphero2', dress: 0, colors: { tunic: '#4a6a8a', tunicTrim: '#c8a868', shoes: '#3a2a1a' }, kit: ['roundSpecs', 'notebook', 'satchel'] }, { id: 'zr_brask', char: 'oku_b', dress: 0, colors: { tunic: '#e8dcc4', tunicTrim: '#3a6a80', pants: '#5a6a8a' } },
+  { id: 'bu_dunya', char: 'lharWoman', dress: 0, colors: du, kit: ['strawHat'] }, { id: 'kesa', char: 'lharWoman', dress: 3 }, { id: 'dg_clerk', char: 'archivist_b', dress: 1 }, { id: 'bu_odo', char: 'farmerA', dress: 0, colors: od, kit: [] },
+  { id: 'l165_odo2', dressOf: 'bu_odo', char: 'farmerA', dress: 0, colors: od, kit: [] },
+];
+const was = WAS(), now = twinCast(WAS(), CH.dressVariant), of = (l, id) => l.find((d) => d.id === id);
+await CH.preloadCharacters(); await CH.loadPolys(was.map((d) => d.char));
+const make = (d, p = 'idle') => { const r = CH.createCharacter(d.char, d.colors || CH.dressVariant(d.char, d.dress)); if (d.kit?.length) KIT.attachKit(r, d.kit, d.char + d.id); r.blinkT = 99; r.fidgetT = 99; r.play(p); for (let i = 0; i < 40; i++) r.update(1 / 60, p === 'walk' ? 1 : 0); r.root.updateMatrixWorld(true); return r; };
+const weigh = (r) => { let t = 0, m = 0; r.root.traverse((o) => { if (o.isMesh) { m++; t += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } }); return [Math.round(t), m]; };
+{ const R = was.map((d, i) => { const a = make(d), b = make(now[i]), w = weigh(a), v = weigh(b); let fin = !b.standIn;
+    for (const p of ['walk', 'talk', 'put', 'reach', 'kneelWork', 'browse', 'sit']) { const r = make(now[i], p); r.root.traverse((o) => { if (![...o.position, ...o.quaternion].every(Number.isFinite)) fin = false; }); }
+    return [d.id, w, v, v[0] <= w[0] && v[1] <= w[1] && fin]; });
+  check('T1  nobody heavier, every pose finite', R.every((r) => r[3]), R.map(([id, w, v, ok]) => `${ok ? '' : '! '}${id} ${w.join('/')} -> ${v.join('/')}`).join(', '));
+  check('T1  the shapes come with the start\'s list', TWIN_POLYS.length === 15 && TWIN_POLYS.every((n) => CH.WORN_EARLY.includes(n))); }
+const cols = (r) => { const m = new Map(), c = new THREE.Color(); r.root.traverse((o) => { const a = o.isSkinnedMesh && o.geometry.attributes.color; if (!a) return; for (let v = 0; v < a.count; v += 3) { c.fromBufferAttribute(a, v); const h = c.getHexString(THREE.SRGBColorSpace); m.set(h, (m.get(h) || 0) + 1); } }); return m; };
+{ const six = Object.keys(TWIN).filter((id) => TWIN[id].today), R = six.map((id) => { const a = of(was, id), n = of(now, id), C = cols(make(n)), T = a.colors || CH.dressVariant(a.char, a.dress); return [id, ['tunic', 'tunicTrim'].every((k) => C.has(T[k].slice(1))), ['ece4d0', 'e8dcc0', '6a5a3a', '372b1f', '4a3a2a', '6a5a4a'].filter((h) => C.has(h) && !Object.values(T).includes('#' + h))]; });
+  check('T2  today\'s colours, nothing worn over them', R.length === 6 && R.every(([, t, o]) => t && !o.length), R.map(([id, t, o]) => `${id} ${t ? 'its colours' : 'OTHER COLOURS'}${o.length ? ' still ' + o.join(' ') : ''}`).join(', '));
+  const g = [was, now].map((l) => make(of(l, 'gleb'))), e = g.map((r) => r.j.eyes?.[0] && r.j.eyes.length); check('T2  Gleb\'s eyes are parts of their own, as today', !!e[1] && e[0] === e[1], e.join(' / ')); }
+{ const O = [['anatole', 'sphero1'], ['kroptman', 'sphero1'], ['leone', 'sphero2'], ['carlo', 'lharMan_b'], ['zoe', 'zoe'], ['twinsen', 'twinsen'], ['oda', 'lharWoman'], ['farmer1', 'farmerA'], ['zed', 'hesk_g']].map(([id, char], i) => ({ id, char, dress: i % 3, kit: ['stick'] })), s = JSON.stringify(O);
+  check('T3  nobody else changes', JSON.stringify(twinCast(O, CH.dressVariant)) === s && was.every((d, i) => now[i].char !== d.char));
+  const a = of(now, 'bu_odo'), b = of(now, 'l165_odo2'); check('T3  Odo the same in his second place', a.char === b.char && JSON.stringify(a.colors) === JSON.stringify(b.colors)); }
+check('T4  ids stay, voices too', was.every((d, i) => { const v = VO.voiceFor?.('n_' + d.id), w = VO.voiceFor?.('n_' + now[i].id); return now[i].id === d.id && JSON.stringify(v) === JSON.stringify(w); }));
+console.log(`VERDICT: ${bad ? 'FAIL' : 'PASS'}`); process.exit(bad ? 1 : 0);
