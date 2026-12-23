@@ -58,7 +58,7 @@
 import * as THREE from 'three';
 import { clamp, lerp, smoothstep, damp, dampAngle, angleDiff, noise2 } from './math.js';
 import { EYE } from './occlude.js';
-import { PAD_R3, PAD_L3, PAD_LEAP, PAD_OVER, PAD_RETURN } from './padcam2312.js';
+import { PAD_R3, PAD_ENTER, PAD_L3, PAD_LEAP, PAD_OVER, PAD_RETURN } from './padcam2312.js';
 
 // LIFTCAM-244 (P244, the user on a pad at Citadel's cargo lift: "when the lift finishes, the screen jumps"). A ride's
 // held shot (an override) let go with handBack() is eased into the camera's own view over HAND_BACK_S instead of cut to it.
@@ -662,7 +662,7 @@ export class CameraRig {
   }
 
   // CAM-FOLLOW: the Follow camera's distance and height (Settings → Camera distance: near, medium, far)
-  setFollowDistance(d) { this.chName = CH_DIST[d] ? d : 'medium'; this.chDist = CH_DIST[d] ?? CH_DIST.medium; this.isoMax = ISO_MAX[d] ?? ISO_MAX.far; }
+  setFollowDistance(d) { this.chName = CH_DIST[d] ? d : 'medium'; this.chDist = CH_DIST[d] ?? CH_DIST.medium; this.chEase = false; this.isoMax = ISO_MAX[d] ?? ISO_MAX.far; }
   setMode(m) { this.mode = m === 'free' || m === 'follow' ? m : 'lba'; this.lba.init = false; this._back = null; if (this.fr) this.fr.init = false; if (this.ch) this.ch.init = false; }
   // Interiors: fixed isometric view rotated 45°, like LBA2's indoor scenes.
   setIso(room) { this.iso = room; this.snap(); }
@@ -688,12 +688,13 @@ export class CameraRig {
     if (this.iso || this.override) return;
     const next = (d) => DIST_ROUND[(DIST_ROUND.indexOf(d) + 1) % DIST_ROUND.length];
     if (this.mode === 'free') this.freeDist = next(this.freeDist ?? 'medium');
-    else this.chDist = CH_DIST[(this.chName = next(this.chName ?? 'medium'))];
+    else { this.chDist = CH_DIST[(this.chName = next(this.chName ?? 'medium'))]; this.chEase = true; }   // (chEase: come to over DIST_S; one from Settings is taken at once, as before)
   }
-  recenter() {
+  recenter(by) {
     this.lba.behind = true;
-    // (PADCAM-2312: only Fixed reads that; Free and Follow swing round behind him. Not with a lock-on, whose shot it would break)
-    if (PAD_R3 && this.mode !== 'lba' && !this.iso && !this.override && !this.lockOn?.() && !this.aimHold?.()) { this._back = { s: 0, t: 0, off: null, to: null }; this.backN = (this.backN || 0) + 1; }
+    // (PADCAM-2312: only Fixed reads that; Free and Follow swing round behind him for R3 — and for Enter with ?padcam2312=enter;
+    //  a scene's own call, story/life.js's bench, asks neither. Not with a lock-on, whose shot it would break)
+    if ((by === 'enter' ? PAD_ENTER : by === 'r3' && PAD_R3) && this.mode !== 'lba' && !this.iso && !this.override && !this.lockOn?.() && !this.aimHold?.()) { this._back = { s: 0, t: 0, off: null, to: null }; this.backN = (this.backN || 0) + 1; }
   }
   // the heading a stick pushed now is read against: the view's, or the one a swing behind him ends on (Hero.inputYaw)
   get stickYaw() { return this._back?.to ?? this.yaw; }
@@ -1902,13 +1903,13 @@ export class CameraRig {
     const T = (C.T ??= new THREE.Vector3()).set(hero.x, C.h, hero.z);
     // the spring arm: the line from his pivot out to the camera (and a little past it) cut by a wall, a cliff or the
     // scenery draws it in, quickly; out again slowly once the way has stayed clear. Drawn in, the view tilts up.
-    // (PADCAM-2312: another distance chosen as he plays: eased to it over DIST_S)
+    // (PADCAM-2312, L3: another distance chosen as he plays: eased to it over DIST_S)
     const cd = this.chDist ?? CH_DIST.medium;
-    if (fresh || !C.dist || !PAD_L3) { C.dist = cd; C.dz = null; }
+    if (fresh || !C.dist || !this.chEase) { C.dist = cd; C.dz = null; }
     else if (C.dist !== cd && C.dz?.to !== cd) C.dz = { to: cd, arm: C.dist.arm, pitch: C.dist.pitch, t: 0 };
     if (C.dz) { const Z = C.dz, k = (Z.t += dt) >= DIST_S ? 1 : smoothstep(0, DIST_S, Z.t); C.dist = k >= 1 ? cd : { arm: lerp(Z.arm, cd.arm, k), pitch: lerp(Z.pitch, cd.pitch, k) }; if (k >= 1) C.dz = null; }
     const { arm: CH_ARM, pitch: CH_PITCH } = C.dist, full0 = C.full;
-    const full = CH_ARM + (lock ? Math.min(CH_LOCK_ARM_MAX, lockD * CH_LOCK_ARM) : 0), a0 = C.arm ?? full, grown = !fresh && C.arm != null && full > full0 && C.arm >= full0 - 0.05 && C.dist !== C.full1;   // (grown: the arm at its whole length goes out with it)
+    const full = CH_ARM + (lock ? Math.min(CH_LOCK_ARM_MAX, lockD * CH_LOCK_ARM) : 0), a0 = C.arm ?? full, grown = !fresh && this.chEase && C.arm != null && full > full0 && C.arm >= full0 - 0.05 && C.dist !== C.full1;   // (grown: the arm at its whole length goes out with it)
     C.full = full; C.full1 = C.dist;
     // (the tilt as it comes in keeps the camera's height about level near the full arm: an arm drawn in a little by a
     // passing house neither bobs nor nods the view much)

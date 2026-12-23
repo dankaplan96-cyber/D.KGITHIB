@@ -4639,14 +4639,14 @@ class Game {
       if (press && !T.lock) {
         if (R.since < R3_AGAIN && R.last?.alive && this.enemies.includes(R.last)) { const s = R.last; T.lock = s; T.losT = 0; T.cycle(1); if (T.lock === s) this.audio.play('lockOn'); }
         else T.toggleLock(aim);
-        if (!T.lock) this.camRig.recenter();
+        if (!T.lock) this.camRig.recenter('r3');
       } else if (!down && R.was && T.lock) { R.last = T.lock; R.since = 0; T.release(); }
       R.was = down;
       return;
     }
     if (press) {
       R.held = 0;
-      if (!T.lock) { T.toggleLock(aim); R.fresh = true; if (!T.lock) this.camRig.recenter(); }
+      if (!T.lock) { T.toggleLock(aim); R.fresh = true; if (!T.lock) this.camRig.recenter('r3'); }
       else { const was = T.lock; T.cycle(1); R.fresh = false; if (T.lock === was) { T.release(); R.held = -1; } }
     } else if (down && R.held >= 0) {
       R.held += dt;
@@ -4702,13 +4702,13 @@ class Game {
       if (lockHold) { if (input.down('focus') && !T.lock) T.toggleLock(aim); else if (!input.down('focus') && T.lock) T.release(); }
       else if (input.pressed('focus')) T.toggleLock(aim);
       if (input.pressed('tswitch') && T.lock) T.cycle(input.wheelSteps < 0 ? -1 : 1);
-      if (input.pressed('recenterPad') && !T.lock) this.camRig.recenter();
+      if (input.pressed('recenterPad') && !T.lock) this.camRig.recenter('r3');
     }
     // hit-stop: a few frames of near-stillness on a solid sword hit (input is still read)
     const stopped = this.hitStop > 0;
     if (stopped) { this.hitStop -= dt; dt *= 0.1; }
     this.combatDir.update(dt);
-    if (input.pressed('recenter')) this.camRig.recenter();
+    if (input.pressed('recenter')) this.camRig.recenter('enter');
     if (input.pressed('view')) this.camRig.toggleView();
     this.saveTimer -= dt;
     this.doorCool -= dt;

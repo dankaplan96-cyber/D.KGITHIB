@@ -7,7 +7,7 @@ Registry row 446. Code: `src/engine/padcam2312.js` (the switches), `src/engine/c
 | Part | What it does | Switch |
 | --- | --- | --- |
 | 1 | A direction held through a door keeps his way under Free, as under Follow | `old-line` |
-| 2 | R3 with nothing to lock on to, and Enter, swing Free and Follow behind him in a third of a second | `old-r3` |
+| 2 | R3 with nothing to lock on to swings Free and Follow behind him in a third of a second. Enter does it only with `?padcam2312=enter` | `old-r3` |
 | 3 | L3 and Q go through near, medium and far in Free and Follow | `old-l3` |
 | 4 | Modern's left stick goes the way it points; its dead zone no longer turns a push near straight onto the axis | `old-dead` |
 | 5 | By a building too tall to look over, Free comes in along its arm instead of going up onto the roof | `old-leap` |
@@ -15,9 +15,24 @@ Registry row 446. Code: `src/engine/padcam2312.js` (the switches), `src/engine/c
 | 7 | Where a wall leaves the Free arm under 4 m, the view rises over him | `old-over` |
 | 8 | Free comes round behind him by itself | `old-return` |
 
-Classic with the Fixed view, rooms' own views and dialogue views are as they were. With the keyboard and mouse too, in Free: Q goes
-through the three distances, Enter swings the view behind him, a direction held through a door keeps his way, and by a tall wall the
-view comes in and rises over him. The view never comes round by itself (part 8) with keyboard, mouse or touch.
+Classic with the Fixed view, rooms' own views and dialogue views are as they were.
+
+## Without a pad
+
+Follow, and Fixed with Classic, are as before on every frame, to the last digit (test part 10; not run yet). What acts without a pad, and the
+order behind it:
+
+| What | Where | The order |
+| --- | --- | --- |
+| Q goes through the three distances | Free, Follow | 23.12, part 3: "L3 goes through the distances in Free and Follow; Q the same" |
+| A key held through a door keeps his way | Free | Part 1, approved with the keyboard's before side; row 446 names the keyboard |
+| The same, and while the view turns by itself | Fixed with Modern | The cloud, 23.12: "Fixed with Modern: yes, the same rule"; it names the stick, not the keys |
+| By a tall wall the arm comes in, and the view rises over him | Free | Part 5, and the order for "a steep look down on him" of 23.12; neither names a device |
+| Pushed off that wall, the arm is eased out | Free | "The leap by the tall wall ... keyboard and pad" |
+
+Two things had no order and are out until the owner has seen them: Enter's swing (`?padcam2312=enter` shows it), and Settings' Camera
+Distance easing in (it is taken at once, as before). A scene's own `recenter()` (the workshop's bench, `story/life.js`) does not swing Free
+or Follow either. The view never comes round by itself (part 8) with keyboard, mouse or touch.
 
 ## The view over him by a wall (part 7)
 
