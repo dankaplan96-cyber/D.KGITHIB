@@ -13,7 +13,7 @@ export const NEW1912 = isle1912('undergas');
 // ISLES-1912 (docs/lba-maturity/ISLES-1912.md, Under Celebration): the pump engine by the gas holder is ours only (the
 // original has nothing there: LBA2-AUDIT-1912 section 8, "ours with nothing under it"); its story role (the fitter tends
 // it, islandlife.js) keeps it. The owner (19.12): it moves to free ground within 8 m of its old spot, PUMP_OLD -> PUMP1912:
-// 5.4 m north-west, from the paved yard's south rim, where its plinth stood half on the bank, onto the yard's level middle
+// 3 m north, from the paved yard's south rim, where its plinth stood half on the bank, onto the yard's level middle
 export const PUMP_OLD = { x: -13, z: -17.5 }, PUMP1912 = { x: -13.0, z: -20.5 };
 // the island's places (island-local metres): the gas works (the arrival faces it), its pump engine and gas holder, the lookout
 export const ANCHORS = {
@@ -258,6 +258,19 @@ function channels1912({ B, stoneM, gy, land }) {
 // the strays on the slopes and the hilltop left out
 const UND_DROP167 = [[1, 17.58, -15.74], [2, 10.1, -13.61], [2, 20.83, 22.92], [1, 49.32, 28.65], [1, 23.11, 1.79]];
 const undLayout167 = (L) => ({ ...L, decor: L.decor.filter((o) => !UND_DROP167.some(([b, x, z]) => at167(o, b, x, z))) });
+// ISLES-1912: the first pump engine moved to PUMP1912 and its pipe's end with it, the second engine (ours only, nothing of
+// the story by it) cut: the owner, 19.12. Done on the finished plan (zislands.js, after S.dress), as SIGNS-613 takes a bin
+// out: the island's pieces are dealt by one seeded draw, so moving the engine before it dealt every lamp, crate and sign
+// of the yard anew. This way every other piece stands where it stood.
+function settle1912(items) {
+  const p = items.find((q) => q.kind === 'pump' && Math.hypot(q.x - PUMP_OLD.x, q.z - PUMP_OLD.z) < 2.6);
+  if (!p) return;
+  const end = { x: p.x - 2.4, z: p.z - 1.4 }, dx = PUMP1912.x - p.x, dz = PUMP1912.z - p.z;
+  const pipe = items.find((q) => q.kind === 'pipe' && Math.hypot(q.pts.at(-1).x - end.x, q.pts.at(-1).z - end.z) < 0.05);
+  p.x = PUMP1912.x; p.z = PUMP1912.z;
+  if (pipe) { const P = pipe.pts; P[1].z += dz / 2; P[2].x += dx; P[2].z += dz / 2; P[3].x += dx; P[3].z += dz; pipe.x = P[2].x; pipe.z = P[2].z; }
+  const i = items.findIndex((q) => q !== p && q.kind === 'pump'); if (i >= 0) items.splice(i, 1);
+}
 export const STYLE = {   // Under Celebration: the gas works — a gas holder and a pump engine, pipes, caged lamps, a dimmer sky
   trees: '#d8d0e8', ground: ['#c8c8a8', '#b8bca0', '#c8b8a8'], pave: 'concrete', paveAt: (x, z) => Math.hypot(x + 17, z + 28) < 15,
   walls: ['#d8d0d8', '#c8c8d0', '#d8c8c0'], domes: [['#4a5a6a', '#a8b8c8'], ['#2f8a9a', '#a8e8ee']],
@@ -272,7 +285,7 @@ export const STYLE = {   // Under Celebration: the gas works — a gas holder an
   landmark(api) {
     const pois = [{ ...api.S.target }];
     const g = api.near('gasHolder', A.holder.x, A.holder.z, 0, { r: 2.6, h: 5.2 }, 3);
-    const p = api.near('pump', A.pump.x, A.pump.z, Math.PI / 2, {}, 2.5);
+    const p = api.near('pump', PUMP_OLD.x, PUMP_OLD.z, Math.PI / 2, {}, 2.5);   // (ISLES-1912: dealt where it was, moved by settle1912 below)
     if (g && p) api.pipe([{ x: g.x - 3.0, z: g.z + 1.5, h: 1.2 }, { x: g.x - 3.0, z: (g.z + p.z) / 2, h: 2.6 }, { x: p.x - 2.4, z: (g.z + p.z) / 2, h: 2.6 }, { x: p.x - 2.4, z: p.z - 1.4, h: 1.0 }]);
     if (g) pois.push({ x: g.x - 4.4, z: g.z, word: 'PUMP HOUSE', at: g });
     const g2 = api.near('gasHolder', -24, -41, 0, { r: 2.0, h: 4.2 }, 4);
@@ -282,15 +295,14 @@ export const STYLE = {   // Under Celebration: the gas works — a gas holder an
   dress(api) {
     api.open('bottles', 4, { lo: 1.2, space: 5, around: { x: -18, z: -26, r: 16 }, opts: (i) => ({ n: 3 + (i % 3) }) });
     api.open('cageLamp', 8, { lo: 1.5, space: 7, around: { x: -22, z: -28, r: 22 } });
-    // (ISLES-1912: the second pump engine, ours only with nothing of the story by it, is cut (the owner, 19.12). With it
-    //  gone and the first moved, the free ground differs, so the yard's own pieces below are dealt again by the island's
-    //  seeded draw: the same kinds and counts in the same areas, not on the same spots)
-    api.open('pump', NEW1912 ? 0 : 1, { lo: 2.5, space: 8, around: { x: -30, z: -40, r: 10 } });
+    // (ISLES-1912: the second engine is dealt here as before and taken out by settle1912 below, so the pieces after it keep their spots)
+    api.open('pump', 1, { lo: 2.5, space: 8, around: { x: -30, z: -40, r: 10 } });
     api.open('crates', 4, { lo: 1.4, space: 5, around: { x: -20, z: -30, r: 18 }, opts: (i) => ({ kind: 'cargo', n: 2 + (i % 2), seed: i + 9 }) });
     api.open('barrels', 4, { lo: 1.3, space: 5, around: { x: -22, z: -26, r: 18 } });
     api.open('warn', 3, { lo: 1.2, space: 8, around: { x: -14, z: -26, r: 10 }, face: api.spawn, opts: (i) => ({ text: ['NO NAKED FLAMES', 'KEEP CLEAR', 'MIND THE EDGE'][i % 3] }) });
     api.street({ benches: 2, clutter: 8, kinds: ['barrels', 'crates', 'bottles', 'bin'], lamps: 0, cage: 10, doors: 0.8, banners: 0, lines: false });
     api.signs([{ word: 'LOOKOUT', x: A.lookout.x, z: A.lookout.z }]);
   },
+  settle1912: NEW1912 ? settle1912 : null,
 };
 

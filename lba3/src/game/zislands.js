@@ -116,7 +116,7 @@ export function planOf(name) {
   if (S.layout) L = S.layout(L);
   if (W167 && S.w167?.layout) L = S.w167.layout(L);
   if (S.decks) L = deckLayout(L, S);
-  const A = analyse(L, S), P = planIsland(name, L, A, true);
+  const A = analyse(L, S), P = planIsland(name, L, dealt1912(L, S, A), true);
   return { L, A: { w: A.w, d: A.d, main: A.main, comp: Array.from(A.comp), H: A.H, mid: A.mid, decor: A.decor.map((o) => ({ x: o.x, z: o.z, y: o.y, sx: o.sx, sy: o.sy, sz: o.sz, body: o.body, kind: o.kind, shape: o.shape, solid: !!o.solid, bury: o.bury, face: o.face, noDoor: o.noDoor })) }, P };
 }
 export function buildIslands(scene, physics) {
@@ -130,6 +130,11 @@ export function buildIsle(scene, physics, n) {
   EP.setSignWords(ESMER_WORDS);
   return buildIsland(scene, physics, n, LAYOUTS[n], ISLE_AT(SLOTS.indexOf(n)));
 }
+
+// (ISLES-1912, S.settle1912: the island's pieces are dealt over the ground as it was with the door on its old wall, then
+//  the style moves what its branch moves: the door's kept ground is part of the seeded draw, so dealing with the door on
+//  its new wall gave the planters, benches and lamps far from it other places)
+const dealt1912 = (L, S, A) => (S.settle1912 ? analyse(L, { ...S, face1912: null }) : A);
 
 // ================================================================== layout analysis (on the data grid)
 // heights in metres (sea = null); the objects with a footprint the hero can't walk through; the landing pad:
@@ -1091,6 +1096,7 @@ function planIsland(name, L, A, debug = false) {
     if (p) { const it = near('signpost', p.x + 2.2, p.z + 1.0, 0, { boards: null }, 1.6); if (it) it.o = { boards: boards(it) }; }
   };
   if (S.dress) S.dress(api);
+  S.settle1912?.(items);   // (ISLES-1912: Under Celebration's pump engine moved and the second one cut, once every piece is dealt)
   // (SIGNS-613: one litter bin, not two side by side. The street rules put a bin beside a bin (the fill's pair, 1.7 m:
   //  Otringal, twice Under Celebration) or one at each end of a bench (Celebration, 3.8 m). Of two bins within BIN_GAP the
   //  later one is taken out here, after everything is placed: its ground stays reserved, so no other piece moves.
@@ -1196,7 +1202,7 @@ function buildIsland0(scene, physics, name, L, at) {
   if (W167 && S.w167?.layout) L = S.w167.layout(L);   // (WORLD-167z: the style's own moves of the original's objects)
   if (S.decks) L = deckLayout(L, S);   // (the Lift Dock: its decks are its ground)
   const A = analyse(L, S), { w, d, cx, cz, gx, gz } = A, H = S.paveFlat ? paveFlat(A, L, S.paveFlat) : A.H;   // (OTRINGAL-37: the street's bumps cut down)
-  const plan = planIsland(name, L, A), pad = plan.pad;
+  const plan = planIsland(name, L, dealt1912(L, S, A)), pad = plan.pad;
   // (WEDGE-612 (3)/(4): two of the original's objects moved after the plan, so no planned piece moves for them.
   //  Knartas: the jar by the west shore stood 0.74 m from the lamp beside it; their chamfer met the shore's brink at 32°.
   //  It stands 0.3 m further from both, more than 0.9 m from each. The lift dock: the small crate by the north rail
