@@ -3,10 +3,10 @@
 //   T2  the six of "only the shape": today's colours, no apron, waistcoat, satchel or gloves on them; Gleb's eyes as in his body today
 //   T3  the people's list: only these fifteen (and Odo's second place) change; Anatole, Kroptman, Leone, Carlo, Twinsen and Zoé do not
 //   T6  Odo's and Imre's hats are today's, corner for corner, and what is left out under them cannot be seen from anywhere
-//   T7  the bodies left behind: one nobody wears any more is out of the start's list, the others have wearers
+//   T7  the bodies left behind are still fetched at the start: others wear every one of them
 //   T4  their names, ids and voices stay   T5  no new kind of shader program at the first meeting (a stutter)
 //   node tests/twins2312.mjs
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as mod from 'node:module';
 const ROOT = fileURLToPath(new URL('../', import.meta.url)).replace(/\\/g, '/');
@@ -15,7 +15,7 @@ const V3 = new URL('../vendor/three/', import.meta.url).href;
 mod.registerHooks({ resolve: (s, c, next) => (s === 'three' ? { url: V3 + 'build/three.module.min.js', shortCircuit: true } : s.startsWith('three/addons/') ? { url: V3 + 'addons/' + s.slice(13), shortCircuit: true } : next(s, c)) });
 globalThis.fetch = async (u) => { const f = ROOT + String(u).replace(/^\.\//, '').split('?')[0]; if (!existsSync(f)) return { ok: false, status: 404, json: async () => null, text: async () => '' }; const b = readFileSync(f, 'utf8'); return { ok: true, status: 200, json: async () => JSON.parse(b), text: async () => b }; };
 console.warn = () => {};
-const THREE = await import('three'), CH = await import('../src/game/characters.js'), KIT = await import('../src/game/npckit179.js'), { TWIN, TWIN_GONE, TWIN_POLYS, HATS, twinCast, wear2312 } = await import('../src/game/twins2312.js'), VO = await import('../src/engine/voice.js');
+const THREE = await import('three'), CH = await import('../src/game/characters.js'), KIT = await import('../src/game/npckit179.js'), { TWIN, TWIN_POLYS, HATS, twinCast, wear2312 } = await import('../src/game/twins2312.js'), VO = await import('../src/engine/voice.js');
 let bad = 0; const check = (n, ok, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${info ? '  [' + info + ']' : ''}`); };
 // today's lines, as story.npcDefs gives them before the step (roomlife.js, walkrounds.js, storylife.js, zeelife.js, offwall.js, npcs179.js, bu70.js; the dresses numbered by DRESS-1)
 const du = { tunic: '#c86a3a', tunicTrim: '#f2e2b0', belt: '#6a3a1a', pants: '#c86a3a' }, od = { tunic: '#b8603a', tunicTrim: '#f2d8a0', pants: '#6a5a4a', belt: '#4a3020', hat: '#e8cf7a' };
@@ -28,7 +28,6 @@ const WAS = () => [
   { id: 'l165_odo2', dressOf: 'bu_odo', char: 'farmerA', dress: 0, colors: od, kit: [] },
 ];
 const was = WAS(), now = twinCast(WAS(), CH.dressVariant), of = (l, id) => l.find((d) => d.id === id);
-const GONE = TWIN_GONE.splice(0);   // (here the body left behind is fetched with the start's list all the same, to be weighed as it was)
 await CH.preloadCharacters(); await CH.loadPolys(was.map((d) => d.char));
 const make = (d, p = 'idle') => { const r = CH.createCharacter(d.char, d.colors || CH.dressVariant(d.char, d.dress)); if (d.kit?.length) KIT.attachKit(r, d.kit, d.char + d.id); r.blinkT = 99; r.fidgetT = 99; r.play(p); for (let i = 0; i < 40; i++) r.update(1 / 60, p === 'walk' ? 1 : 0); r.root.updateMatrixWorld(true); return r; };
 const weigh = (r) => { let t = 0, m = 0; r.root.traverse((o) => { if (o.isMesh) { m++; t += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } }); return [Math.round(t), m]; };
@@ -59,11 +58,10 @@ check('T4  ids stay, voices too', was.every((d, i) => { const v = VO.voiceFor?.(
     if (seen) bad6.push(`${shape} ${seen} of ${gone.length} left out could be seen`); out.push(`${shape}: ${got} of the hat's ${hat.length} triangles, ${gone.length} hidden ones left out`);
   }
   check('T6  the two hats are today\'s, and nothing seen is missing under them', !bad6.length, bad6.concat(out).join('; ')); }
-// T7: who else is given one of the bodies they leave: every line of src/ with its name in quotes, but for the look's own files and the fifteen's lines
-{ const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(d + e.name + '/') : e.name.endsWith('.js') ? [d + e.name] : [])), left = [...new Set(was.map((d) => d.char))], ids = new RegExp(`'(${was.map((d) => d.id).join('|')})'`);
-  const L = walk(ROOT + 'src/').filter((f) => !/\/(characters|twins2312|shape2312|sleeve2312|caps2312|fit2312|charsharp|hands292)\.js$/.test(f)).flatMap((f) => readFileSync(f, 'utf8').split('\n')).filter((l) => !ids.test(l) && !/^\s*\/\//.test(l));
-  const worn = left.filter((n) => L.some((l) => l.includes(`'${n}'`))), free = left.filter((n) => !worn.includes(n));
-  check('T7  the bodies left behind', JSON.stringify(free) === JSON.stringify(GONE) && free.length === 1, `nobody else's: ${free.join(' ')}; still worn: ${worn.join(' ')}`); }
+// T7: nobody of the whole cast (every id the recasts know) may be given a body the start does not fetch: the start's list keeps every body
+// the fifteen leave (the hooded one is a digger's too, by peoples512.js outdoorWannie: without it he is built in the heavy stand-in)
+{ const idx = new Set(JSON.parse(readFileSync(ROOT + 'assets/poly/index.json', 'utf8'))), src = readFileSync(ROOT + 'src/game/characters.js', 'utf8'), names = /names = \[\.\.\.new Set\(\[\.\.\.names, [^;]*;/.exec(src)?.[0] || '';
+  const left = [...new Set(was.map((d) => d.char))].filter((n) => !idx.has(n)); check('T7  the bodies left behind stay in the start\'s list', !left.length && names && !/filter/.test(names), left.join(' ')); }
 // T5: what decides a shader program (three's WebGLPrograms: the material's kind and switches, skinning, colours, how many morphs, maps, its own shader code)
 const prog = (r) => { const S = new Set(); r.root.traverse((o) => { if (!o.isMesh) return; const g = o.geometry, M = g.morphAttributes; for (const m of [o.material].flat()) S.add([m.type, !!o.isSkinnedMesh, !!o.isInstancedMesh, !!g.attributes.color && m.vertexColors, g.attributes.color?.itemSize, !!g.attributes.tangent, (M.position || M.normal || M.color || []).length, !!M.normal, !!M.color, ...['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'bumpMap', 'alphaMap', 'envMap', 'lightMap'].map((k) => !!m[k]), m.flatShading, m.side, m.transparent, m.alphaTest > 0, m.fog, m.toneMapped, m.opacity < 1, m.customProgramCacheKey?.() || '', JSON.stringify(m.defines || null), o.receiveShadow].join('|')); }); return S; };
 { const today = new Set(was.flatMap((d) => [...prog(make(d))])), R = now.map((d) => [d.id, [...prog(make(d))].filter((k) => !today.has(k))]);

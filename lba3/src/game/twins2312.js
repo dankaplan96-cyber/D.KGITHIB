@@ -25,9 +25,6 @@ export const TWIN = {
 };
 // their models: everybody's body is built at the game's start, hidden until their place is there, so these come with the start's list
 export const TWIN_POLYS = TWINS2312.on ? [...new Set(Object.values(TWIN).map((t) => t.char))] : [];
-// a body of the start's list (assets/poly/index.json) that only one of the fifteen wore: not fetched any more (tests/twins2312.mjs T7: the
-// other thirteen are still worn by somebody)
-export const TWIN_GONE = TWINS2312.on ? ['zmole2_h'] : [];
 
 // the people's list (story.npcDefs, after peoples512.js): `dressOf`: the same person in a second place (Odo in his shop)
 export function twinCast(list, dressVariant) {

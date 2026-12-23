@@ -19,13 +19,13 @@ if (process.argv[2] === 'dusa') {   // (a process of its own for each state of t
   console.log('DUSA ' + JSON.stringify({ standIn: r.standIn || null, tris: Math.round(t) })); process.exit(0);
 }
 mod.registerHooks({ resolve: (s, c, next) => (s === 'three' ? { url: new URL('../vendor/three/build/three.module.min.js', import.meta.url).href, shortCircuit: true } : next(s, c)) });
-const { TWIN_GONE, TWIN_POLYS } = await import('../src/game/twins2312.js');   // (here only: the child above sets the address first, and the switches are read once)
+const { TWIN_POLYS } = await import('../src/game/twins2312.js');   // (here only: the child above sets the address first, and the switches are read once)
 let bad = 0;
 const check = (n, ok, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${info ? '  [' + info + ']' : ''}`); };
 const few = (l) => (l.length ? l.slice(0, 6).join('; ') + (l.length > 6 ? ` … ${l.length}` : '') : '');
 // D1: the looks with a finished figure that the start does not fetch, and who wears them
 {
-  const start = new Set(JSON.parse(readFileSync(DIR + 'index.json', 'utf8')).filter((n) => !TWIN_GONE.includes(n))), src = readFileSync(ROOT + 'src/game/characters.js', 'utf8');
+  const start = new Set(JSON.parse(readFileSync(DIR + 'index.json', 'utf8'))), src = readFileSync(ROOT + 'src/game/characters.js', 'utf8');
   const early = [...(/export const WORN_EARLY = \[([^\]]*)\]/.exec(src)?.[1] || '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
   if (/WORN_EARLY = \[[^\]]*\.\.\.TWIN_POLYS/.test(src)) early.push(...TWIN_POLYS);   // (the look-alikes' shapes, twins2312.js)
   const late = readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).filter((n) => !start.has(n) && !early.includes(n) && new RegExp(`^\\s+${n}: [[{]`, 'm').test(src));
