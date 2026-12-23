@@ -234,6 +234,7 @@ Object.assign(STR.en, {
   // BOOT-FAIL (P73): the start failed (main.js startupFailed)
   boot_fail_gfx: "The game couldn't start 3D graphics in this browser. Retry, or restart the browser.",
   boot_fail: "The game couldn't start. Retry, or reload the page.",
+  load_slow: 'Still loading… {n} s', load_lacks: "{place} couldn't be loaded. Your save hasn't changed; try again in a moment.",   // (LOADLIMIT-2312: an area whose layout file has not come)
   boot_retry: 'Retry', boot_copy: 'Copy diagnostics', boot_copied: 'Copied',
   title_sub: 'An unofficial fan sequel to Little Big Adventure 2',
   to_title: 'Main Menu', quit_game: 'Quit Game',
