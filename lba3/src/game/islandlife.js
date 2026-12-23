@@ -38,10 +38,12 @@ import { Kit, MAT, rbox, cyl } from './props.js';
 import { skiff as eSkiff } from './props-esmer.js';   // (PLACES-164 §13: the skiff that waits off Knartas' harbour)
 import { PLACES164 } from './places164.js';   // (PLACES-164 §13: Knartas' boat comes in by the light; Mosquibee's shuttle shadow)
 import { isle1912 } from './isles1912/common.js';
+import { NEW1912 as UG1912, ANCHORS as UG_A } from './isles1912/undergas.js';   // (ISLES-1912 Under Celebration: the pump engine moved, the second one cut)
 // ISLESTOPS-2112: two residents' stops on the planner's ground again after the islands as the original's (ISLES-1912): the
 // porter's knock at the hotel's moved door stood 1 m off it, Quill's "boats" stop over the clouds where Knartas' basin
 // now is; ?islestops2112=old: as before
 const ISLESTOPS2112 = typeof location === 'undefined' || !/[?&]islestops2112=old\b/.test(location.search);
+const UG_PUMP = UG_A.pump, UG_BOARD = { x: -40.08, z: -34.82 };
 
 const PI = Math.PI;
 const idx = (S, key) => S.chapters.findIndex((c) => c.key === key);
@@ -183,12 +185,15 @@ export const ISLE_PEOPLE = {
     } },
   ], avoid: [[2.2, 0.6, 5.0]] },   // (the figure's base)
   // ---------------------------------------------------------------- Under Celebration: the gas works (GAS WORKS −18.8, −24.3; PUMP HOUSE −16.8, −32.8)
+  // (ISLES-1912: the fitter tends the pump engine where it now stands (isles1912/undergas.js ANCHORS.pump); the second
+  //  engine, by which the foreman browsed, is cut: he reads the departures board by the shuttle instead (zislands.js's
+  //  board, at (-40.08, -34.82)); ?isles1912undergas=old: as before)
   undergas: { people: [
     { id: 'ug_foreman', char: 'zmole1', tint: '#f0f0ff', color: '#b0b0e0', speed: 0.75, rounds: {
-      ord: [at('uf_works', -18.8, -24.3, 'stand', [12, 18], { d: 1.0, gest: ['nod'] }), at('uf_pump', -30.3, -34.3, 'browse', [8, 12], { d: 1.4 }), at('uf_sign', -22.3, -26.3, 'stand', [5, 8], { d: 1.2 })],
+      ord: [at('uf_works', -18.8, -24.3, 'stand', [12, 18], { d: 1.0, gest: ['nod'] }), UG1912 ? at('uf_board', UG_BOARD.x, UG_BOARD.z, 'browse', [8, 12], { d: 1.4 }) : at('uf_pump', -30.3, -34.3, 'browse', [8, 12], { d: 1.4 }), at('uf_sign', -22.3, -26.3, 'stand', [5, 8], { d: 1.2 })],
     } },
     { id: 'ug_fitter', char: 'zmole1_b', tint: '#fff0e6', color: '#e0b090', speed: 0.8, start: 1, rounds: {
-      ord: [at('fi_pump', -13, -17.5, 'tend', [14, 20], { d: 1.6 }), at('fi_holder', -12.5, -33, 'tend', [8, 12], { d: 3.2 })],
+      ord: [at('fi_pump', UG_PUMP.x, UG_PUMP.z, 'tend', [14, 20], { d: 1.6 }), at('fi_holder', -12.5, -33, 'tend', [8, 12], { d: 3.2 })],
     } },
     { id: 'ug_carrier', char: 'zmole2_b', tint: '#fff8f0', color: '#f0c0a0', speed: 0.8, rounds: {
       ord: [at('ca_a', -29.3, -31.3, 'put', [5, 7], { carry: 'crate', d: 1.0 }), at('ca_b', -14.8, -23.3, 'put', [5, 7], { carry: null, d: 1.0 }), at('ca_barrel', -24.3, -30.8, 'dip', [5, 7], { d: 0.9 })],

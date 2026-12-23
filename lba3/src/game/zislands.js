@@ -117,7 +117,7 @@ export function planOf(name) {
   if (S.layout) L = S.layout(L);
   if (W167 && S.w167?.layout) L = S.w167.layout(L);
   if (S.decks) L = deckLayout(L, S);
-  const A = analyse(L, S), P = planIsland(name, L, A, true);
+  const A = analyse(S.grade1912 ? S.grade1912(L) : L, S), P = planIsland(name, L, dealt1912(L, S, A), true);
   return { L, A: { w: A.w, d: A.d, main: A.main, comp: Array.from(A.comp), H: A.H, mid: A.mid, decor: A.decor.map((o) => ({ x: o.x, z: o.z, y: o.y, sx: o.sx, sy: o.sy, sz: o.sz, body: o.body, kind: o.kind, shape: o.shape, solid: !!o.solid, bury: o.bury, face: o.face, noDoor: o.noDoor })) }, P };
 }
 export function buildIslands(scene, physics) {
@@ -131,6 +131,11 @@ export function buildIsle(scene, physics, n) {
   EP.setSignWords(ESMER_WORDS);
   return buildIsland(scene, physics, n, LAYOUTS[n], ISLE_AT(SLOTS.indexOf(n)));
 }
+
+// (ISLES-1912, S.settle1912: the island's pieces are dealt over the ground as it was with the door on its old wall, then
+//  the style moves what its branch moves: the door's kept ground is part of the seeded draw, so dealing with the door on
+//  its new wall gave the planters, benches and lamps far from it other places)
+const dealt1912 = (L, S, A) => (S.settle1912 ? analyse(L, { ...S, face1912: null }) : A);
 
 // ================================================================== layout analysis (on the data grid)
 // heights in metres (sea = null); the objects with a footprint the hero can't walk through; the landing pad:
@@ -1092,6 +1097,7 @@ function planIsland(name, L, A, debug = false) {
     if (p) { const it = near('signpost', p.x + 2.2, p.z + 1.0, 0, { boards: null }, 1.6); if (it) it.o = { boards: boards(it) }; }
   };
   if (S.dress) S.dress(api);
+  S.settle1912?.(items);   // (ISLES-1912: Under Celebration's pump engine moved and the second one cut, once every piece is dealt)
   // (SIGNS-613: one litter bin, not two side by side. The street rules put a bin beside a bin (the fill's pair, 1.7 m:
   //  Otringal, twice Under Celebration) or one at each end of a bench (Celebration, 3.8 m). Of two bins within BIN_GAP the
   //  later one is taken out here, after everything is placed: its ground stays reserved, so no other piece moves.
@@ -1196,8 +1202,9 @@ function buildIsland0(scene, physics, name, L, at) {
   if (S.layout) L = S.layout(L);   // (Celebration: its later state's figure)
   if (W167 && S.w167?.layout) L = S.w167.layout(L);   // (WORLD-167z: the style's own moves of the original's objects)
   if (S.decks) L = deckLayout(L, S);   // (the Lift Dock: its decks are its ground)
-  const A = analyse(L, S), { w, d, cx, cz, gx, gz } = A, H = S.paveFlat ? paveFlat(A, L, S.paveFlat) : A.H;   // (OTRINGAL-37: the street's bumps cut down)
-  const plan = planIsland(name, L, A), pad = plan.pad;
+  const A = analyse(S.grade1912 ? S.grade1912(L) : L, S), { w, d, cx, cz, gx, gz } = A,   // (ISLES-1912, S.grade1912: the banks of Under Celebration's ways eased; the pieces dealt over the ground as it was)
+     H = S.paveFlat ? paveFlat(A, L, S.paveFlat) : A.H;   // (OTRINGAL-37: the street's bumps cut down)
+  const plan = planIsland(name, L, dealt1912(L, S, A)), pad = plan.pad;
   // (WEDGE-612 (3)/(4): two of the original's objects moved after the plan, so no planned piece moves for them.
   //  Knartas: the jar by the west shore stood 0.74 m from the lamp beside it; their chamfer met the shore's brink at 32°.
   //  It stands 0.3 m further from both, more than 0.9 m from each. The lift dock: the small crate by the north rail
@@ -1281,7 +1288,9 @@ function buildIsland0(scene, physics, name, L, at) {
       const [r, p] = bare(x, z); if (r > 0) c.lerp(BG.col, r); if (p > 0 && !PATCH) c.lerp(COL.earth, p * smoothstep(0.95, 0.75, slope));
       const e = Math.max(earthSq(x, z, slope), earthPatch(x, z, h, slope, true)); if (e > 0) c.lerp(COL.earth, e);
     } else if (BG && h >= 0.8) { const [r, p] = bare(x, z); if (r + p > 0) c.lerp(BG.col, Math.min(1, r + p)); }   // WA-11 (proto)
+    if (CRUST) { const k = S.crust1912(x, z, slope), w = S.way1912(x, z); if (k > 0) c.lerp(CRUST, k); if (w > 0) c.lerp(COL.path, w * 0.8); }   // (ISLES-1912: Under Celebration's cooled channels, isles1912/undergas.js)
   };
+  const CRUST = S.crust1912 ? C(S.crustCol) : null;
   // #17b: the village square's earth share at x, z (an organic edge: the ellipse wobbled by the patch noise; flat ground only)
   const earthSq = (x, z, slope) => {
     if (!PAL || paved(x, z)) return 0;
@@ -1357,6 +1366,7 @@ function buildIsland0(scene, physics, name, L, at) {
       if (!land(x, z) || heightFn(x, z) < 0.8) ex[k] = 1;
       else if (ptSlope(x, z) > 0.92) ex[k] = 3;   // (0.92: the splat's own rock, smoothstep(0.65, 1.2, slope), takes over: no paving drawn there)
       else if (Math.hypot(x - pad.x, z - pad.z) < PAD_JOIN || paved(x, z)) ex[k] = 2;
+      if (ex[k] === 0 && S.offPave1912?.(x, z)) ex[k] = 3;   // (ISLES-1912: no paving piece on Under Celebration's cooled channels nor on the ways over them; a piece ends 1 m short, with its kerb)
       P[k] = pv(x, z); Rv[k] = rv(x, z);
     }
     // (a piece keeps 1 m off such a steep crease: across it the splat's rock cut it in two, one side a speck)
@@ -1473,6 +1483,11 @@ function buildIsland0(scene, physics, name, L, at) {
     // screen. The rock's share a little less, sized to cancel that (it recovers about a third of it on screen: KNARTAS-PALETTE.md)
     if (PAL?.granite) wt[2] *= 0.81;
     if (S.turfRock) { wt[2] += wt[0]; wt[0] = 0; }   // (ZEELICH-2: no grass: the turf is the island's granite)
+    if (CRUST) {   // (ISLES-1912: the crust the island's quiet granite; the ways across it a trodden track)
+      const k = S.crust1912(x, z, slope), w = S.way1912(x, z);
+      if (k > 0) { wt[2] = Math.max(wt[2], k); wt[0] *= 1 - k; wt[1] *= 1 - k; wt[3] *= 1 - k; }
+      if (w > 0) { wt[0] *= 1 - w; wt[1] *= 1 - w; wt[2] *= 1 - w; wt[3] = Math.max(wt[3], w * 1.2); }
+    }
   };
   // (EDGES-168: the sea's points beside a cliff drawn deep under the clouds, a low shore's just under them (as walked
   //  where the clouds lie far below, the Platform's), a harbour's as walked)
@@ -2411,7 +2426,7 @@ function buildIsland0(scene, physics, name, L, at) {
     (R.shutDoors ||= []).push({ id: `${name}-x1912-${scene}-${Math.round(x)}-${Math.round(z)}`, x: ox + dx, y: fy, z: oz + dz, ry, sill: { x: ox + wx, z: oz + wz }, w: 1.0, d: 0.3, h: 2.2, role: 'house', sign: null, domed: false, extra1912: true, signOut: 0.06 });
   }
   // (CELEB-166 pass 2: an island's own ground pieces after its objects, on the built terrain: Celebration's lava channels)
-  if (S.extra) S.extra({ group, gy: tgy, land, paved, pad, routes: plan.routes, items: plan.items, decor: A.decor, updaters });
+  if (S.extra) S.extra({ group, gy: tgy, land, paved, pad, routes: plan.routes, items: plan.items, decor: A.decor, updaters, R });   // (ISLES-1912: R for Under Celebration's channels)
   B.build();
   // (WORLD-POLISH 3: a gatehouse's passage roof fades while he stands under it — see 'gate' above —, and stays so just out
   //  of it while it still stands between the camera and him (the camera trails over the roof as he comes out: the dome
@@ -2527,7 +2542,8 @@ function buildIsland0(scene, physics, name, L, at) {
         stones.push([mx - nx * 0.1, y, mz - nz * 0.1, Math.atan2(bx - ax, bz - az), len + 0.02]);
       }
     }
-    if (stones.length) {
+    if (stones.length && R.channels1912) R.channels1912.kerbs(stones);   // (ISLES-1912 Under Celebration: in the lava's mesh, one draw for both)
+    else if (stones.length) {
       const im = new THREE.InstancedMesh(cached('isle-kerb', () => new THREE.BoxGeometry(0.2, 0.16, 1)), pm(new THREE.Color(BARE[name].stone).lerp(new THREE.Color('#ffffff'), 0.18).getStyle(), 0.9), stones.length);
       const o = new THREE.Object3D();
       stones.forEach(([x, y, z, a, len], i) => { o.position.set(x, y + 0.02, z); o.rotation.set(0, a, 0); o.scale.set(1, 0.875, len); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
@@ -2628,7 +2644,9 @@ function buildIsland0(scene, physics, name, L, at) {
     shuttleTraffic(group, updaters, { cx: 0, cz: 0, y: 30 + L.maxH, r: Math.max(w, d) * 0.7 + 30, n: 2, speed: 0.04 });
   }
   // (STONE-1512: ORDER-154's relief at the ways' grass edges, after every collider is in: kept off them)
-  R.relief1512 = relief1512(terrain, { seed: 1512 + SLOTS.indexOf(name), clear: physicsClear(physics, ox, oz, terrain) });
+  //  (ISLES-1912: nor on Under Celebration's cooled channels and the ways over them)
+  const clear1512 = physicsClear(physics, ox, oz, terrain);
+  R.relief1512 = relief1512(terrain, { seed: 1512 + SLOTS.indexOf(name), clear: S.offPave1912 ? (x, z, r) => !S.offPave1912(x, z) && clear1512(x, z, r) : clear1512 });
   // ISLES-1912 I1a: Otringal's town paving over the ground, on its walked height (isles1912/otringal-paving.js; ?isles1912=old: none)
   if (name === 'otringal' && OTRINGAL.NEW1912) R.paving1912 = paving1912({ group, heightAt: (x, z) => terrain.heightAt(x, z), land, pad });
   if (name === 'celebration') R.templePortal = buildCelPortal(group, physics);   // (ZEELICH-1: the Dark Monk's temple's portal on the plaza; the hall is celtemple.js)

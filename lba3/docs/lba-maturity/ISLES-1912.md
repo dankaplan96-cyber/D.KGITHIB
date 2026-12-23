@@ -366,6 +366,106 @@ One frame from the arrival: 139 now, 139 with `?isles1912celebration=old`.
 - The compare sheet, outside the repo (ours before | ours after | the original, red rings on the original's doors, blue
   dots on ours): `C:\Users\danka\dev\setup\lba2study\celebration\celebration-compare-1912.jpg`.
 
+## Under Celebration
+
+21.12.2026, local agent (RTX 4060 desktop), branch `local/isles-1912-undergas` (cut from `origin/ccr-c1c2c4b9-dep6ed`
+at `b701b6d00`). Switch: `?isles1912=old` or `?isles1912undergas=old` give Under Celebration as before
+(`src/game/isles1912/undergas.js` `NEW1912`). Finished 23.12.2026 in the cloud
+(SwiftShader) on `cloud/undergas-2312`, on `4c43d2345`.
+
+### The original's doors, and how they were read
+
+Read from lba2remake.net as Mosquibee's were (MAP-ORIG.md): scene 131 (the island's outdoor cube, which loads 130 and
+132 as its side scenes) and scene 219 (131's later twin), with a hook in the fetched bundle's physics frame (in memory
+only), and each scene's zones of type 0 (TELEPORT) read off. Into island-local metres: x = r.z x 1.3697,
+z = 55.646 - r.x x 1.3697 (the zone's middle plus its scene's node). The offset was checked on the island's own objects
+in the same load: all 61 sit on `undergas.json`'s decor within 0.007 m. Nothing read from lba2remake is in the repo.
+
+| scene | zone | island-local (x, z) | height | what it is |
+|---|---|---|---|---|
+| 131, 219 | to 129 | (10.70, -38.95) | 9.36 m | **the one door**: the east wall of the original's building (body 0; ours `undergas-8--39`, the gauge room) |
+| 131, 219 | to 132 | (41.52, -0.43) | 0 | a section-edge strip (19.4 m long): the walk on into the next section, not a door |
+| 130 | to 131 | (-0.43, -27.39) | 0 | a section-edge strip (40 m) |
+| 132 | to 131 | (39.81, 0.43) | 0 | a section-edge strip (20.6 m) |
+| 219 | to 130 | (0.43, -27.39) | 0 | a section-edge strip (40 m): 219's extra zone (LBA2-AUDIT-1912 13.2) is a section edge, not a door |
+
+So the original has one outdoor door on Under Celebration, and it is on a building we have. No door is lacking: no SHUT
+door is added, and no new line or IHOMES entry is needed.
+
+### The door on the original's spot
+
+| door | old (x, z) | new (x, z) | the original's spot | off in plan |
+|---|---|---|---|---|
+| `undergas-8--39`, the gauge room (room `ih_undergas_8_m39`) | (8.13, -41.79), the north wall | (9.98, -38.95), the east wall | 129: (10.70, -38.95), 9.36 m up | 0.72 m (was 3.83 m); our floor 8.78 m |
+
+The id, the room, the route and saves are as they were. The ground before it is level.
+
+### The pump engine
+
+Both engines are ours only (the owner, 19.12: move the one the fitter tends to free ground, cut the other).
+
+- The first: (-13, -17.5), half on the bank at the yard's south rim -> (-12.5, -20.0) on the yard's level ground, its pipe's
+  end with it. The fitter tends it there. Every side of it can be walked.
+- The second, at (-30.29, -34.29), is cut. The foreman, who stood by it, reads the shuttle's board instead.
+- **Nothing else moved.** The first pass moved the engine before the island's pieces were dealt. One seeded draw deals them
+  all, so every lamp, sign, planter and bin after it went elsewhere, a lamp and a planter onto the lava. Now the
+  yard is dealt as before (with the door on its old wall, `dealt1912` in `zislands.js`) and `settle1912` moves the engine
+  and takes the second out afterwards. One bin, which stood on what is now crust, went onto the bank: (38.21, -26.29) ->
+  (44.79, -23.9).
+- One crate is gone: it leaned on the engine's old side, and goods stand only against something (PLACE-325), so the build
+  leaves it out now. The two crates by the south-east way are solid now, as they look (their footing no longer
+  counts as steep beside the ramp; he passes them both ways).
+- **The story's old mine and its seam** (`story/arsenal.js`, `story/wave5.js`) look for clear ground when the island is
+  built. With the second engine gone they jumped 17 m, onto its spot. `R.cut1912` keeps that ground counted as taken: the
+  mine is at (-36.72, -19.35), as before.
+
+### The cooled channels (the owner, 19.12: the lava cooled, on the original's layout)
+
+- The layout (`CHANNELS1912`) is the original's lava cells on its own ground grid, numbers only.
+- The crust is one sheet laid on the ground: dark plates of uneven size with ropy streaks, dark joints, a dim orange ember
+  in some of them (the tile is painted in code, 512 px for 6.4 m, warped so it does not repeat by eye). It ends plate by
+  plate. It casts no shadow, gives no light and has no collider. The first pass's crack lines and red-brown tint read as dirt.
+- It ends at the foot of the banks (no part of it lies on a face steeper than 0.8). Only on the fall from the high yard's
+  east edge (x -2 to 11.5, z -32 to -22.4), where the original's lava came down, does it run down the face, its plates laid
+  along the slope.
+- No paving piece lies on the crust or on a way over it (`offPave1912`): the old patches' kerbs stood up through it.
+
+### The three ways across
+
+The first pass's crossings stood 5 to 11 m from where anyone walks, two of them between banks of slope 2 that he cannot climb.
+They are now on the walks' own lines:
+
+| way | where it crosses | length on the crust |
+|---|---|---|
+| the lookout <-> the gauge room's door | (16.27, -27.5), north-south | 5.8 m |
+| the lookout <-> the east shore | (34.0, 5.14), east-west | 12.8 m |
+| the lookout <-> the south-east pool | (36.8, 30.82), east-west | 1.6 m |
+
+Each is a trodden earth track between two rows of low stones (0.14 m, lying with the ground, no collider), 3 m on up each bank. The original's
+banks there rise up to 1.7 (he walks straight up 1.1). `grade1912` makes each an even ramp between a foot and a top at the
+ground's own height: 22 of the ground's points moved, at most 2.2 m, the steepest metre 1.06. The tops stand clear of the
+big jar at (19.5, 3.1) and the crates at (30.4, 32.1), so nothing is left hanging. Without the ways the door, the east shore
+and the south-east are cut off from the gas works, so these are the three the island needs.
+
+### Kept as it is, decided
+
+- The south cape: the harness's walk to it stalls between the tree at (27.7, 41.5) and the pit west of it, the same with the
+  switch off; the ground east of the tree is 3 m wide and clear.
+- Ground cover ours (the owner, 19.12). The paved yard is level and unchanged (2673 paved cells both ways).
+
+### Cost (one frame, SwiftShader)
+
+From the arrival 85 draw calls now, 87 before; 309,317 triangles now, 320,141 before; 342 lights both ways. In nine views of the
+channel, the door and the yard: the same or one draw more (the shadow of the door's small props, which stand on this side
+of the house now), 7,000 triangles fewer each. The kerbs round the island's paving pieces and the ways' stones are in the
+lava's own mesh (`channels1912().kerbs`), so the lava adds no draw. Its tile takes about 0.1 s to paint when the island
+is built.
+
+### Pictures
+
+Outside the repo, for the owner (the play camera, 2x, `?isles1912undergas=old` against the new): the channel, the door, the
+east crossing, the yard and the basin as pairs; the crossing to the door and one wide view from the east shore.
+
 ## The I0 compare after the merge
 
 `tests/isles1912i0.mjs` now also dumps the far-side story spots on each island (`story/depth.js` `FARS`, exported for
@@ -457,3 +557,19 @@ Automated runtime only.
 | `island-people` | 57 PASS, 8 FAIL (Otringal, Knartas, the Platform; Celebration's 6 PASS) |
 | `module-parse` | PASS |
 | `dialogue-check` | stops at tools/he-bundle.mjs (`he/answer.js`), as above |
+
+Under Celebration, 23.12.2026: cloud container, headless Chromium on SwiftShader, `SERVE=1 node tests/<x>.mjs`, one browser
+at a time. Automated runtime only. The first three rows ran before the last change of the look (`fc746eae8`: where the crust
+ends, the kerbs in the lava's mesh, no pebbles on the ways), the rest on it. feedback-guard, `world167z` and the other suites
+that visit the island were not run (the owner, 23.12: only the suites of what changed).
+
+| test | result |
+|---|---|
+| `island-doors` `REGIONS=isle_undergas` | PASS 4/4 |
+| `zislands` | PASS 13/13 |
+| `island-people` | 64 PASS, 1 FAIL: the Platform's Father Umber, the same on v249's code (KNOWN-FAULTS.md); Under Celebration's own checks PASS |
+| `isles1912undergas` (switch both ways; the landing; the door on the original's; level ground before it; the engine and its fitter; the crust's colour, the sheet on the ground, no light; the ways' stones and banks; draw calls; paving; what moved, every dealt piece, the old mine and the seam; INPUT: the door in and out, the engine, each crossing there and back; feet on the floor) | PASS 20/20 |
+| `isles1912i0` against `4c43d2345` (= v249's `src/`; `I0REF`, recorded on it; `I0CHANGED=undergas`) | PASS 43/43 (the six others as they were; all seven with `?isles1912=old`) |
+| `wave5` `ONLY=S` (the seam) | PASS 6/6 |
+| `arsenal` (the old mine) | PASS 34/34 |
+| `module-parse`, `dialogue-check` | PASS |

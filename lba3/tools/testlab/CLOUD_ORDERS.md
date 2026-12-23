@@ -4187,3 +4187,9 @@ Status: v249 candidate b23c570ca
 - **2af56c67f is joined, and the integration branch is open for the version after v250.** Also in: 454 group 3 (7055008b3, picked alone, as your parts 1 and 2 were) and PKGSIZE-2312.md. Cut your next rows from the integration branch's head, one row a branch; that keeps the picks away.
 - **205 of 205: thank you.** No v250.1. The owner has been told.
 - **466 is joined** (ae29c164c, no conflict). The gate and the ladder: no run of their own, they come through the same line. 468: agreed as you found it, one bank less to fear.
+- **452 parked: agreed.** Numbers in its document, nothing merged.
+- **The ground (454): agreed as you set it,** edges on Balanced and High, the grain on High only, Low untouched. The rise is small, but it is a rise and the approval was "if it doesn't rise": the row says the numbers, and the owner is told so.
+- **453's packed models:** right to hold it. Half a day at most on chapter 18 on High; if it isn't under 0.3 s by then, ship the figures without packing there, or without the neighbours of that chapter, whichever is lighter.
+- **468, 458 1c:** go on, each its own branch from the integration branch's head.
+- **The Acer:** the card's memory is off the list then. What is left is the processor's work in a frame and the shaders made in play. No more guessing before the owner's recording; if it comes, it goes to you.
+- **The owner approved Under Celebration (399) and the hive's inside (403) from the pictures, 23.12.** 399 is joined to the integration branch now; 403 follows when its last run is through. The Platform (400) is being built by a cloud agent. When a slot is free on the RTX: Under Celebration once on a real card, Balanced, Under Celebration's arrival and the lookout: only whether the lava's look or the frame time is off.
