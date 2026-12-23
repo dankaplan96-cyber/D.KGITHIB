@@ -55,7 +55,7 @@ const helpers = () => ev(async () => {
     let t = null; if (Math.hypot(e.x - G.hero.pos.x, e.z - G.hero.pos.z) < 4) { const r0 = G.room.id; P.face(e.x, e.z); for (let k = 0; k < 35 && !G.trans && G.room?.id === r0; k++) P.holdFor(['ArrowUp'], 0.1); if (G.trans || G.room?.id !== r0) t = { r: 'transition' }; }
     t ??= P.through(e.x, e.z); P.settle(); G.step(0.3); return { r: t.r, to: G.room?.id }; };
   window.cellOf = (room, x, z) => { const Q = MQ[room], G = Q.G; return [Math.floor((x - Q.at.x) / 0.87 + G.NI / 2), Math.floor((z - Q.at.z) / 0.87 + G.NJ / 2)]; };
-  window.mqRoute = (room, from, to, floor0 = false) => {   // (floor0: the well's floor, at 0 under every open cell, walked too)
+  window.mqRoute = (room, from, to, floor0 = false, loose = false) => {   // (floor0: the well's floor, at 0 under every open cell, walked too)
     const Q = MQ[room], G = Q.G, Pl = G.P, key = (i, j) => i + ',' + j, Hh = (i, j) => G.h(i, j) ?? (floor0 && i >= 0 && j >= 0 && i < G.NI && j < G.NJ ? 0 : null);
     const adj = new Map(), under = new Set(), F = [], VIA = new Map();
     const add = (a, b) => { if (!adj.has(a)) adj.set(a, []); adj.get(a).push(b); };
@@ -74,9 +74,9 @@ const helpers = () => ev(async () => {
         for (let k = kk + 1; k < kk + 6; k++) { const bi = ti + di * k, bj = tj + dj * k; if (Hh(bi, bj) === lo) { F.push([key(ti, tj), key(bi, bj)]); break; } }
       }
     }
-    // (a cell with something standing in its middle, a pod, a lamp, someone, is walked round)
+    // (a cell with something standing in its middle, a pod, a lamp, someone, is walked round; loose: where that leaves no way, not)
     const ends = [key(...from), key(...to)], taken = (i, j) => { if (ends.includes(key(i, j))) return false; const c = Q.cell(i, j); const y = (Hh(i, j) ?? 0) * 0.434; return game.physics.blockedAt(c.x, c.z, y, 0.3) || game.npcs.some((n) => n.present && Math.abs(n.pos.y - y) < 1 && Math.hypot(n.pos.x - c.x, n.pos.z - c.z) < 0.95); };
-    for (let j = 0; j < G.NJ; j++) for (let i = 0; i < G.NI; i++) if (Hh(i, j) != null && !under.has(key(i, j)) && !F.some((f) => f.includes(key(i, j))) && taken(i, j)) under.add(key(i, j));
+    if (!loose) for (let j = 0; j < G.NJ; j++) for (let i = 0; i < G.NI; i++) if (Hh(i, j) != null && !under.has(key(i, j)) && !F.some((f) => f.includes(key(i, j))) && taken(i, j)) under.add(key(i, j));
     for (let j = 0; j < G.NJ; j++) for (let i = 0; i < G.NI; i++) {
       const h = Hh(i, j); if (h == null || under.has(key(i, j))) continue;
       for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const h2 = Hh(i + di, j + dj); if (h2 != null && !under.has(key(i + di, j + dj)) && Math.abs(h2 - h) <= 1) add(key(i, j), key(i + di, j + dj)); }
@@ -84,7 +84,7 @@ const helpers = () => ev(async () => {
     for (const [a, b] of F) { add(a, b); add(b, a); }
     const s = key(...from), goal = key(...to), prev = new Map([[s, null]]), qu = [s];
     while (qu.length) { const c = qu.shift(); if (c === goal) break; for (const n of adj.get(c) || []) if (!prev.has(n)) { prev.set(n, c); qu.push(n); } }
-    if (!prev.has(goal)) return null;
+    if (!prev.has(goal)) return loose ? null : mqRoute(room, from, to, floor0, true);
     const path = []; for (let c = goal; c; c = prev.get(c)) path.unshift(c.split(',').map(Number));
     const pts = [];
     for (let q = 0; q < path.length; q++) {
@@ -135,7 +135,7 @@ const helpers = () => ev(async () => {
     for (const f of Pl.P.flights) { if (f[0] === 'P') { const [, i, j, di, dj, , hi, lo] = f, kk = Math.floor((hi - lo - 1) * 0.37 / 0.87); for (let k = 0; k <= kk; k++) under.add(key(i + di * k, j + dj * k)); continue; }
       const [i, j, di, dj, w, hi, lo] = f, vx = Math.abs(dj), vz = Math.abs(di), kk = Math.floor((hi - lo - 1) * 0.42 / 0.87 - 0.05);
       for (let q = 0; q < w; q++) for (let k = 0; k <= kk + 1; k++) under.add(key(i + vx * q + di * k, j + vz * q + dj * k)); }
-    const open = (i, j) => i >= 0 && j >= 0 && i < Pl.NI && j < Pl.NJ && !under.has(key(i, j)) && (Pl.h(i, j) == null || Pl.h(i, j) * L - 0.25 > 1.75);
+    const open = (i, j) => i >= 0 && j >= 0 && i < Pl.NI && j < Pl.NJ && !under.has(key(i, j)) && (Pl.h(i, j) == null || Pl.h(i, j) * L - 0.25 > 1.75) && !G.physics.blockedAt(Q.cell(i, j).x, Q.cell(i, j).z, 0, 0.36);   // (and no stilt in its middle)
     const s = cellOf(room, h.pos.x, h.pos.z), prev = new Map([[key(...s), null]]), qu = [s]; let goal = null, step = null;
     while (qu.length && !goal) { const [a, b] = qu.shift(); for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = a + di, z = b + dj;
       if (Pl.h(x, z) === 1) { goal = [a, b]; step = [x, z]; break; } if (open(x, z) && !prev.has(key(x, z))) { prev.set(key(x, z), key(a, b)); qu.push([x, z]); } } }
