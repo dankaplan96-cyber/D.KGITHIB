@@ -514,16 +514,22 @@ an ore cart that went back up (`ip_chap_2b`, English and Hebrew; not recorded ye
 
 ### The road to the village (the walk that stopped at the barrels)
 
-It was the game's fault, not the test's. One key held down the road, in 17 lanes 0.6 m apart from 10 m wide of brink to
-brink: before, one lane went through (the strip 0.6 m wide between the ore cart and the west brink); the others stopped at
-the mine, its cart or its barrels, and the east side was shut. A player could get by, but had to find that strip, on the
-side away from the signs. Now all 17 go through. With the switch off the road is as it was.
+It was the game's fault, not the test's. The road is about 10 m wide there. One key held straight down it, from 17 places
+0.6 m apart: before, one of them got through (by a strip 0.6 m wide between the ore cart and the west brink), the others
+stopped at the mine, its cart or its barrels, and the east side was shut. A player could get by, but had to find that strip,
+on the side away from the signs. Now all 17 get through. With the switch off the road is as it was.
+
+### Old saves
+
+A save made on what was open yard, where the mine, the lift tower or their goods stand now, wakes on the open ground beside
+them (`saneSpot1912`). Tried first without it: behind the mine he was shut in, and in the middle of it he woke at the mine's door
+and went in.
 
 ### Seen, not changed
 
 The hill's own bank (up to our home `platform--24--27` and the shut door) is steep, as before: straight up it from the east no
 one key held gets him there, and the harness's walk needs 47 s or gives up. A run and a jump (Athletic) at z -37.6 is up in 5 s.
-Coming down is easy, and nothing in the story is up there. The ground is the original's; no ramp was added (not in the plan).
+The same with the switch off (the same test, the same figures). Coming down is easy, and nothing in the story is up there. The ground is the original's; no ramp was added (not in the plan).
 
 ### Cost (one frame from the arrival, SwiftShader)
 

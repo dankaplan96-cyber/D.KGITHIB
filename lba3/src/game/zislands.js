@@ -2653,6 +2653,8 @@ function buildIsland0(scene, physics, name, L, at) {
   // ZEELICH-1 item 5: the Wannies' island's handles (world coordinates): where the lift sets him down, the mine's mouth,
   // the chapel's door, the ore crates by the lift's foot, and six people's places
   if (name === 'platform') {
+    // (ISLES-1912: an old save where the mine, the lift or their goods stand now: main.js applySave)
+    if (PLATFORM.NEW1912) R.saneSpot = (at) => { const q = PLATFORM.saneSpot1912(at.x - ox, at.z - oz); return q && { ...at, x: ox + q.x, z: oz + q.z }; };
     const find = (k) => plan.items.find((it) => it.kind === k), W2 = (x, z, a = 0) => ({ x: ox + x, z: oz + z, a });
     const fr = (it, d, side = 0) => { const fx = Math.sin(it.ry), fz = Math.cos(it.ry); return [it.x + fx * d + fz * side, it.z + fz * d - fx * side]; };
     const m = find('mineMouth'), lf = find('liftTower');

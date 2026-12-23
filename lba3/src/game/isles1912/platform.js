@@ -43,6 +43,18 @@ const MOVED1912 = [
   ['warn', 30.21, -13.79, 23.6, -44.4, 1.94], ['warn', 24.21, -7.29, 19.4, -24.2, 0.7], ['warn', 31.21, -5.79, 18.0, -39.9, 2.13],
   ['bin', 16.21, -48.79, 25.2, -47.9, 0],
 ];
+// an old save made on what was open yard, where one of these stands now (zislands.js R.saneSpot): out to the open ground
+// beside it. Without it he woke in the hand's breadth between the mine and the rim, shut in, or on the mine's own door.
+// Island-local; null: the spot is kept
+export function saneSpot1912(x, z) {
+  if (x < 14.5) return null;
+  if ((x < 19.9 && z > -50 && z < -43) || Math.hypot(x - 19.8, z + 46.2) < 1.0) return { x: 20.4, z: -42.3 };   // the mine
+  if (x < 19.2 && z > -30.1 && z < -26.1) return { x: 17.9, z: -25.3 };   // the lift tower: its foot
+  if (x < 15.95 && z > -41.5 && z < -36.3) return { x: 19.2, z };         // behind the barrels
+  if (x < 15.95 && z > -33.1 && z < -30.0) return { x: 19.2, z };         // behind the crates
+  if (x < 15.95 && z > -25.5 && z < -22.4) return { x: 17.7, z };
+  return null;
+}
 // Done on the finished plan (zislands.js, after S.dress), as Under Celebration's: the island's pieces are dealt by one
 // seeded draw, so moving the two before it dealt every lamp, bench and sign anew. The two sights (the map's names) and the
 // signposts' arrows follow; the post at the road's head points down the road to the VILLAGE, in place of the company (in

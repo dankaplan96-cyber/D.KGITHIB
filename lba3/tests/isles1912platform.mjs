@@ -9,8 +9,9 @@
 //   - INPUT (the harness's walk, by the keys): from the arrival to the mine, to the lift's foot, to the Building Company's
 //     door, down the road to the village without going in at the mine's door, up to Father Umber; his line; the clapper; the
 //     shut door up on the hill and its line; in at the mine's mouth and out again; the two miners' and the foreman's places; his feet on
-//     the floor.
-// SERVE=1 answers this checkout. Two loads. Automated runtime only (SwiftShader).
+//     the floor;
+//   - an old save made where the mine stands now: he wakes on open ground and walks on.
+// SERVE=1 answers this checkout. Three loads. Automated runtime only (SwiftShader).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -55,8 +56,11 @@ const state = (page) => page.evaluate(async () => {
   const rr = G.renderer.renderer; rr.info.autoReset = false; rr.info.reset(); G.renderer.render(); const cost = [rr.info.render.calls, rr.info.render.triangles]; rr.info.autoReset = true;
   return { spots, mine: one('mineMouth'), lift: one('liftTower'), boards, doors: d, left: (R.leftOut || []).filter((q) => /door/.test(q.why || '')).length, cost };
 });
-let old;
-{ const { browser, page } = await load('&isles1912platform=old'); old = await state(page); await browser.close(); }
+let old, oldSave;
+{ const { browser, page } = await load('&isles1912platform=old'); old = await state(page);
+  // (a save made on the open yard where the back of the mine stands now)
+  oldSave = await page.evaluate(() => { const G = game, o = G.rooms.isle_platform.group.position, h = G.hero; h.pos.set(o.x + 16.4, G.physics.groundAt(o.x + 16.4, o.z - 46.2, 60), o.z - 46.2); G.step(0.6); G.save(false); return localStorage.getItem('lba3_save_v1'); });
+  await browser.close(); }
 const { browser, page } = await load('');
 const s = await state(page), D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 console.log(`one frame from the arrival: ${s.cost[0]} draw calls, ${s.cost[1]} triangles; ?isles1912platform=old ${old.cost[0]}, ${old.cost[1]}`);
@@ -120,5 +124,9 @@ check(`INPUT: he can walk up to where the miners and the foreman work now (${st.
 check('INPUT: up the hill (a run and a jump up its bank) to the shut door; Action: its own line, not "Locked."', L('up the bank').r === 'up' && ok('shut door') && L('shut door opened').r === 'used' && !/(^|\| )Locked\.?( \||$)/.test(heard), walk.filter((w) => /shut|bank|hill/.test(w.k)));
 check('INPUT: in at the mine\'s mouth (the Wannies\' seam) and out again before it', L('through the mine').inside === 'wm_gallery' && L('through the mine').out === 'isle_platform' && L('through the mine').fromMouth <= 2, L('through the mine'));
 check('INPUT: his feet on the floor at every stop (within 3 cm)', walk.every((w) => w.feet == null || Math.abs(w.feet) <= 0.03), walk.filter((w) => w.feet != null && Math.abs(w.feet) > 0.03));
+// ---------------------------------------------------------------- an old save where the mine stands now
+await page.evaluate((v) => localStorage.setItem('lba3_save_v1', v), oldSave); await open(page, '?nocine'); await menu(page, 'continue');
+const woke = await page.evaluate(() => { P.settle(); const G = game, R = G.rooms.isle_platform, o = R.group.position, h = G.hero; G.step(0.5); const at = [+(h.pos.x - o.x).toFixed(1), +(h.pos.z - o.z).toFixed(1)], room = G.room?.id, g = P.go(R.spawn.x, R.spawn.z, { tol: 0.9, maxT: 60 }); return { room, at, r: g.r, end: G.room?.id }; });
+check('an old save made where the mine stands now: Continue puts him on the open yard and he walks on (INPUT), to the shuttle', woke.room === 'isle_platform' && woke.r === 'arrived' && woke.end === 'isle_platform', woke);
 await browser.close();
 done();
