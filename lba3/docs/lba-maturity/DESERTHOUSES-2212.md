@@ -74,12 +74,16 @@ every collider within 7 m and the door's numbers with the switch off.
 
 ## How it is made
 - `tools/blender/deserthouses2212_poly.py` → `assets/poly/deserthouses2212.json` (414 KB, the seven houses), the kits' format (`kitpack.js`),
-  with two slots more, `plaster` and `rubble`.
+  with slots more: `plaster`, `rubble`, `ashlar` and `dark`.
 - `src/game/deserthouses2212.js` paints the plaster, puts UVs in metres on the two slots and adds the house to its own batch.
   `desert.js` calls it in the village's loop (4 lines); without the model or with the switch the boxes are drawn as before.
   `props613.js` fetches the file with the desert.
-- Five faces inside the house, never seen, stop the sun: the shadow map draws the faces turned from the light, and an open
-  shell let it shine onto the window reveals of the shaded sides.
+- Five faces inside each house (the slot `dark`) stop the sun: the shadow map draws the faces turned from the light, and an open
+  shell let it shine onto the window reveals of the shaded sides. They cast and are not drawn: in a lane the play camera passes
+  through a house, and the night look of 22.12 found them there as a black block. Their material is not visible, so the main pass has
+  no draw of them; `engine/shadowcull.js` casts a still mesh by its triangles. `?deserthouses2212=old-dark` draws them again.
+  In the model file only these ten triangles of each house moved to their own slot; a new build in Blender gives the same triangles
+  with the baked shading's noise rolled again.
 - **For pictures:** `G.renderer.render()` straight after `G.step()` leaves out the shadows of everything static. Call
   `G.shadowCull.update(room.group, G.camera, G.hero.pos)` first. The pictures here do; older ones of the town do not.
 
@@ -101,8 +105,28 @@ and look at the window, his Talk came instead of the read at 35 of 53, and comes
 Run on this mark (automated runtime, RTX 4060): broskmark2212 9/9, desert-bar 18/18, desert1812d2 24/24, deserthouses2212 38/38, module-parse PASS.
 Two suites are red with and without the change (compared on 62426fbb7):
 - `ownerplay1212`: from the counter's west end no Talk (Twinsen stops at the same spot, 2.64 m from the old mark, 3.33 m from the new; reach 2.6);
-  chapter 4's voices with a stalled pack. Its old side's 1b (pinned inside the counter, `?stall1212=old`) no longer shows with Brosk moved.
+  chapter 4's voices with a stalled pack. Its old side's 1b (pinned inside the counter, `?stall1212=old`) runs with `?deserthouses2212=old`: with Brosk moved it no longer shows.
 - `cast-rounds`: 10 failures, none Brosk's, the same 10 without the change. Without it an 11th: his wares stop 0.33 m from the window's read. It is clear now.
+
+## The black block inside the houses (22.12, the night look)
+All seven houses had it, not Baldino's alone. Sixteen walks by the keys round each house, some 530 m each, with the Follow camera at its far
+distance, once with the inner boxes drawn (`=old-dark`) and once as now; the largest black share of the screen, in %, from one and the same camera:
+
+| House | Boxes drawn | Now |
+|---|---|---|
+| S40 | 17.9 | 0 |
+| By the oasis | 13.4 | 0 |
+| S36 | 11.4 | 0.8 |
+| Building 27 | 10.3 | 1.6 |
+| S38, he stands in the lane | 10.1 | 0.3 |
+| S35 | 5.0 | 0.1 |
+| S39, the camera put there by hand | 4.8 | 0.2 |
+
+- He walked on all four sides of each house. The play camera came into the house, or against its wall, from every side but these: S35 east, S39 north,
+  east and west, building 27 west, the oasis house north and west, S40 north.
+- The shadow batches hold the same 314,276 triangles in 120 batches, compared triangle by triangle; the draw calls at four views are the same.
+- The shadows from above at noon, sunset and night: the same pictures but for the fountain's water and a campfire's coals.
+- `tests/deserthouses2212.mjs` part 6 keeps one camera per house: 40/40, and with `Q=old-dark` its two checks fail. Picture 20, before over now.
 
 ## Cost
 Counted in the installed Chrome (RTX 4060, Balanced, 1248 x 617 at 1.5, `base-07-dig`), medians of real drawn frames at four headings
@@ -124,3 +148,22 @@ Counted in the installed Chrome (RTX 4060, Balanced, 1248 x 617 at 1.5, `base-07
   (about 1.3 MB each on the card with its mipmaps, 2.7 MB together). The textures on the island's materials are 98 as before. No new shader
   program was counted (147 in both).
 - The model file: `assets/poly/deserthouses2212.json`, 414 KB, fetched with the desert.
+
+## The stall's awning over Brosk's head in his talk (AWNING-HEAD-2212, `?awninghead2212=old`)
+When a talk starts the play camera goes round from Twinsen's back to the two of them in 1.5 s. The stall's canvas fades while
+it stands before a face, but it watched 1.5 m over the speaker's feet and Brosk's head is at 2.0 m: it turned solid over
+his hat and brow on the way. It now uses `awningfade.js`'s `head` (his head joint and his chest). Brosk's stall only: the café's awning,
+the bazaar's canvases and `awningfade.js` are as before.
+
+Seconds with the canvas more than half solid over his head, 15 talks a side, Twinsen walking up by the keys (0.10 s is the fade itself):
+
+| | the front | front-west corner | front-east corner |
+|---|---|---|---|
+| before, the old mark (the counter's middle) | 0.12 to 0.27 | up to 0.17 | 0.18 to 0.38 |
+| before, his mark now (0.9 m east) | 0.10 to 0.43 | 0.10 to 0.25 | up to 0.57 |
+| now, either mark, and 0.45 m | 0.10 | 0.10 | 0.10 |
+
+- The mark stays. In the held shot a stall post covers the middle of his face in about as many talks wherever he stands (front and
+  front-west corner together): 5 of 25 at the old mark, 4 of 27, 4 of 28, 5 of 28, 5 of 30 at 0.3, 0.45, 0.6 and 0.75 m, 4 of 30 at
+  his mark now; none from the front-east corner. That is the camera's choice of shot; left as it is.
+- `tests/broskmark2212.mjs` part 7 checks it, and that the old switch still shows the fault: 11/11. `ownerplay1212` part 1: only the known 1c, the west end, fails.

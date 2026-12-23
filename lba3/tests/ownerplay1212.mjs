@@ -80,9 +80,7 @@ const shot = async (page, name) => { await page.evaluate(() => { game.frame?.(1 
 // ------------------------------------------------------------------------------------------------ 1. Brosk's stall
 async function part1(side) {
   const q = side === 'old' ? '?stall1212=old&pinch1212=old&awning1212=old' : '';
-  const { browser, page } = await boot(q, 'base-06');
-  await installLook(page);
-  const r = await page.evaluate(() => {
+  const measure = () => {
     const G = game, h = G.hero, b = G.npcs.find((n) => n.def.id === 'dtrader'), D = G.regions.built('desert');
     const spot = D.npcSpots.trader, sx = G.regions.built('desert').group.position.x - 43.1, sz = spot.z + 1.4;   // (the counter's middle, kesh.js STALL.x: Brosk stands 1.4 m north of it, since DESERTHOUSES-2212 0.9 m east of that)
     const r2 = (v) => +v.toFixed(2);
@@ -113,7 +111,15 @@ async function part1(side) {
     }
     b.placeAt({ x: spot.x, z: spot.z, a: 0 });
     return out;
-  });
+  };
+  // (1b's old side on a page of its own, ?deserthouses2212=old: the fault was the two of them against the counter with
+  //  Brosk at its middle, his mark until then. Only 1b: with the new mark 1a's jump still lands inside, with the old it may not)
+  let insideOld = null;
+  if (side === 'old') { const M = await boot(q + '&deserthouses2212=old', 'base-06'); insideOld = (await M.page.evaluate(measure)).inside; await M.browser.close(); }
+  const { browser, page } = await boot(q, 'base-06');
+  await installLook(page);
+  const r = await page.evaluate(measure);
+  if (insideOld) r.inside = insideOld;
   if (side === 'old') check('1a [old] reproduces: a running jump at the counter lands inside it', r.jumps.some((j) => j.landedIn), r.jumps);
   else check('1a [new] a running jump at the counter never lands inside it', !r.jumps.some((j) => j.landedIn), r.jumps);
   if (side === 'old') check('1b [old] reproduces: inside the counter beside Brosk, some heading does not move him (< 0.1 m)', r.inside.some((w) => w.d.some((d) => d < 0.1)), r.inside);

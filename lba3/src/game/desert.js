@@ -145,6 +145,10 @@ export const DESERT_DOCK = D5 ? { x: DESERT.x + LANDING.x, z: DESERT.z + LANDING
 // (STALL-1212 and AWNING-1212, the owner's play 12.12: below, at the stall)
 const STALL1212 = typeof location === 'undefined' || !/[?&]stall1212=old\b/.test(location.search);
 const AWNING1212 = typeof location === 'undefined' || !/[?&]awning1212=old\b/.test(location.search);
+// (AWNING-HEAD-2212: at Kesh's stall the fade watches the head and the chest of whoever talks (awningfade.js `head`), not
+//  1.5 m over his feet: Brosk's head is at 2.0 m, and the canvas turned solid over it while the camera went round to the
+//  two of them. This canvas only. ?awninghead2212=old: 1.5 m)
+const AWNINGHEAD2212 = typeof location === 'undefined' || !/[?&]awninghead2212=old\b/.test(location.search);
 // KP-1912 (the owner, 19.12, chapter 4: "the code panel is unclear, it stands crooked and strange; it should be somewhere
 // more prominent"): the dig gate's keypad post stood on the ground of the barrier's middle, not its own (on the rim's
 // slope: sunk on one side, floating on the other), and its panel was a hand's width, at the hip. Now the post stands on
@@ -155,7 +159,7 @@ const KP1912 = typeof location === 'undefined' || !/[?&]kp1912=old\b/.test(locat
 // AWNING-1212: the canvas `aw` faded to a quarter while it stands between the play camera and Twinsen's chest or head, or
 // in a talk the speaker's head (the line's own length: a canvas behind him never fades); back up as soon as it doesn't.
 // (STALL-SPREAD, row 355: the code is awningfade.js's now, shared with the other stalls; here exactly as before)
-const awningFade = (aw, updaters) => awningFadeShared(aw, updaters, { room: 'desert', shoulders: DBRK });
+const awningFade = (aw, updaters, head = false) => awningFadeShared(aw, updaters, { room: 'desert', shoulders: DBRK, head });
 // how far (x, z) is outside Baldino's house (negative inside)
 function baldinoOut(x, z) {
   const B = BALDINO, c = Math.cos(B.ry), s = Math.sin(B.ry), dx = x - B.x, dz = z - B.z, lx = Math.abs(c * dx - s * dz) - B.w / 2, lz = Math.abs(s * dx + c * dz) - B.w / 2;
@@ -1191,7 +1195,7 @@ export function* buildDesertSteps(scene, physics) {
     // (AWNING-1212, owner's rule J: the canvas never hides Twinsen or the one talking to him. It fades to a quarter while
     //  the line from the lens to his chest or head (or, in a talk, to the speaker's head) passes through it, as the
     //  Zeelich derrick and porches fade. ?awning1212=old: always opaque)
-    if (AWNING1212) { aw.userData.keep = true; awningFade(aw, updaters); }
+    if (AWNING1212) { aw.userData.keep = true; awningFade(aw, updaters, AWNINGHEAD2212); }
     // (CAM-COVER, release audit v75 F-8: the awning is a scenery volume for the play camera, as the research post's are —
     //  passed through while he stands under it: by the trader the camera stood over it, the cloth between it and him)
     roomOcc(R, physics.terrain).add({ kind: 'box', x: ox + sx, z: oz + sz, hw: 1.65, hd: 0.85, y0: gy + 2.25, y1: gy + 2.7, walkUnder: true, name: 'stall awning' });

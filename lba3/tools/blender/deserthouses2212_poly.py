@@ -32,9 +32,9 @@ from kit153_poly import Stone, shade  # noqa: E402
 from lbapoly import hexrgb  # noqa: E402
 
 TAG = 'deserthouses2212'
-KINDS = tuple(kit122_poly.KINDS) + ('plaster', 'rubble', 'ashlar')
+KINDS = tuple(kit122_poly.KINDS) + ('plaster', 'rubble', 'ashlar', 'dark')
 kit153_poly.KINDS = KINDS
-CREASE = {'wood': 30, 'stone': 40, 'metal': 45, 'cloth': 60, 'plaster': 60, 'rubble': 50, 'ashlar': 50}
+CREASE = {'wood': 30, 'stone': 40, 'metal': 45, 'cloth': 60, 'plaster': 60, 'rubble': 50, 'ashlar': 50, 'dark': 60}
 
 # ---------------------------------------------------------------- tones (vertex colours; plaster and rubble tint a painted texture)
 PLASTER, PLASTER_L = '#e2d2b4', '#efe2c8'     # the house's lime plaster; a fresh break and the reveals
@@ -55,7 +55,7 @@ GLAZE = '#3f7e8a'
 class House(Stone):
     def __init__(self, name):
         super().__init__(name, floor=True)
-        for k in ('plaster', 'rubble', 'ashlar'):
+        for k in ('plaster', 'rubble', 'ashlar', 'dark'):
             self.s[k] = Slot(k)
 
 
@@ -403,14 +403,16 @@ def flat_house():
             poly(S, [f(u + a[0] * 0.75, 3.092 + a[1], 0), f(u + b[0] * 0.75, 3.092 + b[1], 0), f(u + b[0] * 0.75, 3.062 + b[1], 0.3), f(u + a[0] * 0.75, 3.062 + a[1], 0.3)], CLAY_D, f.dir(-o[0], -o[1]))
         poly(C, [f(u + a, 3.08 + b, 0.004) for a, b in q], INSIDE, f.n)
 
-    # ---- the dark of the house: five faces turned inward behind every opening, never seen. The game's shadow map draws the
-    # faces turned from the sun, so without them the sun shone through the walls onto the reveals of the shaded sides
+    # ---- the dark of the house: five faces turned inward behind every opening, a slot of their own that the game puts in the
+    # shadow map only (deserthouses2212.js darkM): the play camera passes through a house, and saw them black there. The
+    # shadow map draws the faces turned from the sun, so without them the sun shone through the walls onto the reveals of
+    # the shaded sides
     ix, iz, iy = HW - 0.4, HD - 0.4, 3.0
     c = [(-ix, -iz), (ix, -iz), (ix, iz), (-ix, iz)]
     for i in range(4):
         (x0, z0), (x1, z1) = c[i], c[(i + 1) % 4]
-        poly(C, [(x0, 0.0, z0), (x1, 0.0, z1), (x1, iy, z1), (x0, iy, z0)], INSIDE, (-(x0 + x1), 0, -(z0 + z1)))
-    poly(C, [(x, iy, z) for x, z in c], INSIDE, (0, -1, 0))
+        poly(P.s['dark'], [(x0, 0.0, z0), (x1, 0.0, z1), (x1, iy, z1), (x0, iy, z0)], INSIDE, (-(x0 + x1), 0, -(z0 + z1)))
+    poly(P.s['dark'], [(x, iy, z) for x, z in c], INSIDE, (0, -1, 0))
 
     # ---- the door: a deep reveal, posts, an old beam over it, the plank leaf ajar as it was
     dp = -0.34
@@ -559,14 +561,14 @@ def body(P, HW, HD, TOP, PLY, rows, grid_y, tones, door=None, holes=None, breaks
         for i in range(3):
             for j in range(3):
                 poly(Pl, [(xs[i], ry, zs[j]), (xs[i + 1], ry, zs[j]), (xs[i + 1], ry, zs[j + 1]), (xs[i], ry, zs[j + 1])], rf, (0, 1, 0))
-    # (the dark of the house: the shadow map's faces, never seen; flat_house)
+    # (the dark of the house: for the shadow map only; flat_house)
     k = min(0.4, HD * 0.45)
     ix, iz, iy, i0 = HW - k, HD - k, TOP + 0.1, base or 0.0
     c = [(-ix, -iz), (ix, -iz), (ix, iz), (-ix, iz)]
     for i in range(4):
         (x0, z0), (x1, z1) = c[i], c[(i + 1) % 4]
-        poly(C, [(x0, i0, z0), (x1, i0, z1), (x1, iy, z1), (x0, iy, z0)], INSIDE, (-(x0 + x1), 0, -(z0 + z1)))
-    poly(C, [(x, iy, z) for x, z in c], INSIDE, (0, -1, 0))
+        poly(P.s['dark'], [(x0, i0, z0), (x1, i0, z1), (x1, iy, z1), (x0, iy, z0)], INSIDE, (-(x0 + x1), 0, -(z0 + z1)))
+    poly(P.s['dark'], [(x, iy, z) for x, z in c], INSIDE, (0, -1, 0))
     return FA
 
 
@@ -953,12 +955,12 @@ def granite_house():
     for i in range(3):
         for j in range(3):
             poly(Pl, [(xs[i], H + 0.14, zs[j]), (xs[i + 1], H + 0.14, zs[j]), (xs[i + 1], H + 0.14, zs[j + 1]), (xs[i], H + 0.14, zs[j + 1])], '#e6d6b8', (0, 1, 0))
-    ix, iz = HW - 0.42, HD - 0.42                    # (the dark of the house, for the shadow map)
+    ix, iz = HW - 0.42, HD - 0.42                    # (the dark of the house, for the shadow map only)
     c = [(-ix, -iz), (ix, -iz), (ix, iz), (-ix, iz)]
     for i in range(4):
         (x0, z0), (x1, z1) = c[i], c[(i + 1) % 4]
-        poly(C, [(x0, 0.0, z0), (x1, 0.0, z1), (x1, H, z1), (x0, H, z0)], INSIDE, (-(x0 + x1), 0, -(z0 + z1)))
-    poly(C, [(x, H, z) for x, z in c], INSIDE, (0, -1, 0))
+        poly(P.s['dark'], [(x0, 0.0, z0), (x1, 0.0, z1), (x1, H, z1), (x0, H, z0)], INSIDE, (-(x0 + x1), 0, -(z0 + z1)))
+    poly(P.s['dark'], [(x, H, z) for x, z in c], INSIDE, (0, -1, 0))
     P.top, P.foot = H + 0.2, 0.2                     # (the shade under the cornice and over the foot is on them, not spread over the wall)
     return P
 

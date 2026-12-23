@@ -9,6 +9,8 @@
 // and for S38, S36 and S40, drawn in the island's batch: its colliders, its door, its board's and letter box's reads as with
 // the switch off, each still answered from its place
 //   5  ?deserthouses2212=old: the stone boxes back, the model not fetched
+//   6  inside   each house's inner box (it stops the sun in the shadow map) casts and is not drawn: with the camera inside
+//               each house, where the play camera goes, no black block on the screen. Q=old-dark: this part fails, as it should
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
@@ -37,7 +39,7 @@ async function session(q) {
     const r3 = (v) => (typeof v === 'number' ? +v.toFixed(3) : v), res = {};
     for (const i of IDS) { const h = HOUSES[i], grp = D.group.children.find((g) => g.isGroup && Math.abs(g.position.x - h.x) < 0.01 && Math.abs(g.position.z - h.z) < 0.01);
       const out = { size: [h.w, h.d], meshes: 0, tris: 0, names: [], out: 0, body: null }, v = new THREE.Vector3(), B = new THREE.Box3(), du = h.du ?? 0.6;
-      grp.traverse((q) => { if (!q.isMesh) return; out.meshes++; const g = q.geometry, p = g.attributes.position; out.tris += (g.index ? g.index.count : p.count) / 3; out.names.push(q.material.map?.name || '');
+      grp.traverse((q) => { if (!q.isMesh || q.material.visible === false) return; out.meshes++; const g = q.geometry, p = g.attributes.position; out.tris += (g.index ? g.index.count : p.count) / 3; out.names.push(q.material.map?.name || '');
         // (the house's own frame, y from its floor: how far a point stands out of the walls between his knee and his head)
         for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k); const y = v.y - 0.3, d = Math.max(Math.abs(v.x) - h.w / 2, Math.abs(v.z) - h.d / 2); if (y > 0.4 && y < 1.9) { const post = v.z > h.d / 2 + 1.2, leaf = v.z > h.d / 2 && v.x > du - 0.7 && v.x < du + 0.4; if (!post && !leaf) out.out = Math.max(out.out, d); }
           if (y < h.h + 0.53 && y > 0 && d < 0.09 && !(y > 0.9 && y < h.h - 0.2)) B.expandByPoint(v); } });   // (the foot, the cornice and the coping; not the sills and shutters)
@@ -57,7 +59,7 @@ async function session(q) {
   return { browser, ev, asked, m };
 }
 
-const N = await session('');
+const N = await session(process.env.Q ? '&deserthouses2212=' + process.env.Q : '');
 // 3 along the walls by the keys: [from], the way
 const WAYS = {
   'S35 east wall': [[-54.85, -21.9], [[-54.85, -19], [-54.85, -17.6], [-54.6, -14.8], [-54, -12.5]]],
@@ -91,6 +93,27 @@ const askAll = (S) => S.ev(([BATCH, WINDOW]) => { const G = game, D = G.rooms.de
     const go = P.go(e.x, e.z, { tol: 0.35, maxT: 25 }); G.hero.angle = Math.atan2(o.x + tx - G.hero.pos.x, o.z + tz - G.hero.pos.z); const it = G.findInteractable(); r[id] = { it: it && (it.id || it.label || it.kind || true), clear: HT.clear(), go: go.r, at: HT.here() }; }
   return r; }, [BATCH, WINDOW]);
 const asks = await askAll(N);
+// 6 the camera inside each house. The Follow camera's own places, found by walking round every house (16 walks, some 530 m
+// each): [his x, z; the camera's x, y, z, its quaternion], and the black share of the screen there with the inner boxes drawn (=old-dark) and now,
+// in %. S38: where he stands in the lane. S39: the walks never brought the camera into it, so it is put there by hand.
+// LIMIT: every place is at 4.7 or more with the boxes drawn, and at 1.5 or less now (doorways and shade).
+const LIMIT = 3, INSIDE = {
+  'S38, he stands in the lane': [-53.6, -7.5, -44.166, 9.354, -7.498, -0.1736, 0.6854, 0.1735, 0.6855],   // 10.05 -> 0.34
+  'S35': [-62.1, -17.7, -61.37, 5.22, -20.08, -0.0516, 0.9247, 0.3519, 0.1356],   // 5.62 -> 0.72
+  'building 27': [-57.1, -4.3, -57.32, 6.09, -6.72, 0.0177, 0.9381, 0.3425, -0.0486],   // 10.19 -> 1.46
+  'the oasis house': [-49.1, 47.5, -47.13, 3.87, 46.05, -0.1474, 0.8419, 0.2869, 0.4327],   // 13.36 -> 0.04
+  'S36': [-50.0, -13.1, -49.66, 5.9, -15.47, -0.0167, 0.9493, 0.3099, 0.051],   // 11.46 -> 0.82
+  'S40': [-38.4, -33.9, -40.11, 6.19, -37.03, 0.0741, 0.9256, 0.2752, -0.2491],   // 17.92 -> 0
+  'S39, by hand': [-53.6, -7.5, -62.75, 4.6, -6.45, -0.0899, 0.8381, 0.1454, 0.518],   // 4.77 -> 0.15
+};
+const inner = await N.ev(async (INSIDE) => { const G = game, D = G.rooms.desert, o = HT.o, h = G.hero, r = G.renderer.renderer, gl = r.getContext(), c = G.camera;
+  window.__ls.sky.pin('noon'); HT.put(-53, -24); for (let i = 0; i < 10; i++) G.step(0.5); P.settle(); G.shadowCull.update(D.group, c, h.pos);
+  const A = G.shadowCull.area, box = A.members.filter((C) => C.o.material.name === 'dh2212-dark'), out = { boxes: box.reduce((n, C) => n + C.o.geometry.index.count / 30, 0), cast: box.length > 0 && box.every((C) => !C.solo && C.cells.length && C.cells.every((q) => q.mesh)), drawn: 0, black: {} };
+  const f = r.renderBufferDirect; r.renderBufferDirect = function (cam, s, g, m, ob, gr) { if (ob.material?.name === 'dh2212-dark') out.drawn++; return f.call(this, cam, s, g, m, ob, gr); };
+  for (const [n, [hx, hz, x, y, z, ...q]] of Object.entries(INSIDE)) { HT.put(hx, hz, 0, 5); G.step(0.05); c.position.set(o.x + x, y, o.z + z); c.quaternion.set(...q); c.updateMatrixWorld(true); G.shadowCull.update(D.group, c, h.pos); G.renderer.render(); G.renderer.render();
+    const W = gl.drawingBufferWidth, T = gl.drawingBufferHeight, px = new Uint8Array(W * T * 4); gl.readPixels(0, 0, W, T, gl.RGBA, gl.UNSIGNED_BYTE, px); let b = 0, m = 0; for (let j = 0; j < T; j += 6) for (let i = 0; i < W; i += 6) { const k = (j * W + i) * 4; m++; if (px[k] < 24 && px[k + 1] < 16 && px[k + 2] < 12) b++; }
+    out.black[n] = +(100 * b / m).toFixed(2); }
+  r.renderBufferDirect = f; return out; }, INSIDE);
 await N.browser.close();
 const O = await session('&deserthouses2212=old'), asksOld = await askAll(O);
 await O.browser.close();
@@ -109,5 +132,7 @@ for (const [id, q] of Object.entries(BATCH)) { const n = N.m[id], b = O.m[id];
   check(`2 ${id}: its reads and its door where they were`, n.ids === b.ids && !/null\]/.test(n.ids), { new: n.ids, old: b.ids }); }
 check('4 the reads and the shut doors answer from their places as they did', Object.entries(asks).every(([k, q]) => q.it && q.it === asksOld[k].it && q.clear < 0.05), { new: asks, old: asksOld });
 check('3 by the keys along the walls, free everywhere', Object.values(way).every((q) => q.r === 'arrived' && q.clear < 0.05), Object.fromEntries(Object.entries(way).filter(([, q]) => !(q.r === 'arrived' && q.clear < 0.05))));
+check('6 the seven inner boxes cast in the shadow batches and are never drawn', inner.boxes === 7 && inner.cast && inner.drawn === 0, { boxes: inner.boxes, cast: inner.cast, drawn: inner.drawn });
+check(`6 the camera inside each house: no black block (${LIMIT} % of the screen)`, Object.keys(inner.black).length === 7 && Object.values(inner.black).every((v) => v < LIMIT), inner.black);
 check('5 the old switch: the stone boxes back, the model not fetched', N.asked.length > 0 && O.asked.length === 0 && IDS.every((i) => !O.m[i].names.includes('dh2212-plaster') && O.m[i].meshes > 6), { asked: O.asked, meshes: IDS.map((i) => O.m[i].meshes) });
 done();
