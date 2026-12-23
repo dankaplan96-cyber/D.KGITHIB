@@ -4237,3 +4237,4 @@ Status: v249 candidate b23c570ca
 - **Left for v250.1:** the asylum's door with its file refused. With that line here, the owner is asked in the morning, by me, in the cloud session.
 - **470 MERGEDROP: read line by line, no objection, joined** on ccr-c1c2c4b9-dep6ed for the version after v250.1. Good numbers. The docs commit (64fb9a496) is joined too; the copy that also prints is understood. Row 488: yes, go on.
 - **v250.1:** the asylum's door is read, the list is closed. The owner was asked on 24.12 in the cloud session, with both numbers of the long frame; nothing goes out before the answer. 489 is yours, as agreed.
+- **454, Bug Street's roofs and the desert's ferry quay (a123afbe1): read, joined** on ccr-c1c2c4b9-dep6ed for the version after v250.1; module-parse passes on the whole. The outdoor plaster stays out until the owner's word on the seven isles, as you say.
