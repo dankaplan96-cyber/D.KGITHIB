@@ -379,6 +379,7 @@ const RETRY_KEY = 'lba3_retry';   // (sessionStorage: the Continue after a reloa
 // for one the same way (CTX_BOOT_WAIT ms) before the failure screen; a tab that lost its context CTX_LOOP times within
 // CTX_LOOP_MS stops reloading by itself (the failure screen, Retry). The save is kept throughout. `?ctx512=old`: as before.
 const CTX512 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('ctx512') !== 'old'; } catch { return true; } })();
+const CTXSAVE = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('ctxsave') !== 'old'; } catch { return true; } })();   // (CTXSAVE-2312: ?ctxsave=old)
 const CTX_KEY = 'lba3_ctx512';   // (sessionStorage: the times of this tab's reloads after a lost context)
 const CTX_WAIT = 10000, CTX_BOOT_WAIT = 30000, CTX_STEP = 1000, CTX_LOOP = 3, CTX_LOOP_MS = 180000;
 // can this page get a WebGL context now? (a throwaway canvas; its context released at once, so the check never holds one)
@@ -2512,7 +2513,9 @@ class Game {
       cv?.addEventListener('webglcontextlost', (e) => {
         e.preventDefault(); if (this._ctxLost) return; this._ctxLost = true;
         console.warn('P264: WebGL context lost; saving and reloading');
-        const inPlay = !!this.hero && this.state !== 'title';
+        // CTXSAVE-2312 (row 487): the menu, the start and a load's picture are the state 'loading': nothing is played yet, and
+        // the save written there was an empty new game over the autosave. The page comes back to the menu, the save as it was
+        const inPlay = !!this.hero && this.state !== 'title' && !(CTXSAVE && this.state === 'loading');
         try { if (inPlay && !this.cine && !this.trans) this.save(false); } catch { /* the last autosave stands */ }
         const mode = inPlay && store.get(SAVE_KEY) ? 'continue' : 'title';
         if (!CTX512) { this.reloadInto(mode); return; }
