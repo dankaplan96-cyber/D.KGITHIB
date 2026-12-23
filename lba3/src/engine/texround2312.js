@@ -1,6 +1,7 @@
 // TEXROUND-2312 (row 454): the texture round's switch, in one place. Everything on unless the address says otherwise:
 //   ?texround2312=old            every part as before
 //   ?texround2312=old-rooms      one part as before (more: old-rooms,old-ground)
+//   roofs    architecture.js hipRoof: Bug Street's two pale roofs, one size of slab on every slope
 // Read once, at load. The parts: rooms (src/game/roomkinds2312.js: each kind of place its own wall and floor; props.js:
 // no pink and green stains on tiles and blocks).
 const Q = (() => { try { return (new URLSearchParams(globalThis.location?.search || '').get('texround2312') || '').split(','); } catch { return []; } })();
