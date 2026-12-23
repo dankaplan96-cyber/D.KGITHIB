@@ -437,9 +437,24 @@ def car():  # a round little city car
     glass = lambda P: (lambda q: smax(box(np.column_stack([np.abs(P[:, 0]) / (1 - .22 * np.clip(P[:, 1] - .9, 0, 1)), P[:, 1], P[:, 2] / (1 - .3 * np.clip(P[:, 1] - .9, 0, 1))]), (0, 1.12, -.15), (.735, .435, 1.1), .25), np.maximum(np.abs(P[:, 1] - 1.2) - .19, -mn(np.maximum(np.abs(P[:, 2] + .12) - .035, .3 - np.abs(P[:, 0])), np.hypot(np.abs(P[:, 0]) - .62, np.abs(P[:, 2] + .15) - .88) - .13)), .02))(0); w = lambda P: mn(*[torus(P, (s * .72, .34, z), .23, .12, 1, 0, 0) if False else ring(P, (s * .72, .34, z), .22, .12, .12, 0, .05) for s in (-1, 1) for z in (-1.1, 1.12)], box(P, (0, .42, 1.74), (.7, .1, .07), .04), box(P, (0, .42, -1.74), (.7, .1, .07), .04)); c = lambda P: mn(*[cyl(P, (s * .76, .34, z), .13, .1, .03, 0) for s in (-1, 1) for z in (-1.1, 1.12)], *[ell(P, (s * .92, 1.0, .72), (.1, .07, .05)) for s in (-1, 1)]); l = lambda P: mn(*[ell(P, (s * .55, .72, 1.68), (.15, .12, .1)) for s in (-1, 1)])
     return [R(body, GLOW2, (-.95, .28, -1.85), (.95, 1.65, 1.85), .055, 900), R(glass, BELLY, (-.85, .95, -1.35), (.85, 1.45, 1.1), .04, 420), R(w, STEEL_D, (-.9, -.04, -1.85), (.9, .75, 1.85), .042, 460), R(c, STEEL, (-1.05, .15, -1.3), (1.05, 1.1, 1.3), .03, 260), R(l, GLOW, (-.72, .58, 1.55), (.72, .86, 1.8), .032, 80)]
 
+@thing
+def minecart():  # a riveted tub full of glowing stones
+    fl = lambda P: 1 + .2 * np.clip(P[:, 1] - .5, -.2, .8)
+    q = lambda P: np.column_stack([P[:, 0] / fl(P), P[:, 1], P[:, 2] / fl(P)])
+    tub = lambda P: smax(box(q(P), (0, .82, 0), (.6, .42, 1.0), .16), -box(q(P), (0, 1.12, 0), (.52, .42, .92), .12), .03)
+    band = lambda P: mn(smax(np.abs(box(q(P), (0, 1.17, 0), (.6, .06, 1.0), .05)) - .05, -box(q(P), (0, 1.17, 0), (.53, .3, .93), .08), .02), *[smax(box(q(P), (0, .8, z), (.64, .4, .07), .03), -box(q(P), (0, 1.12, z), (.52, .42, .3), .1), .02) for z in (-.55, .55)], *[ell(q(P), (sx * .65, y, z), (.05, .05, .05)) for sx in (-1, 1) for z in (-.55, .55) for y in (.55, .8, 1.05)], box(P, (0, .36, 0), (.42, .05, 1.1), .03), tube(P, [(0, .4, 1.05), (0, .38, 1.35), (0, .5, 1.42)], [.05, .045, .04]))
+    wh = lambda P: mn(*[(lambda r: smax(np.abs(r - .22) - .07, np.abs(np.abs(P[:, 0]) - .56) - .06, .02))(np.hypot(P[:, 1] - .28, P[:, 2] - z)) for z in (-.62, .62)], *[smax(np.hypot(P[:, 1] - .28, P[:, 2] - z) - .09, np.abs(P[:, 0]) - .64, .02) for z in (-.62, .62)])
+    def cr(P):
+        d = ell(P, (0, 1.0, 0), (.56, .2, .95))
+        for i in range(15):
+            x, z = -.4 + .8 * hsh(i, 4), -.8 + 1.6 * hsh(i, 5); h = .22 + .3 * hsh(i, 6); w = .09 + .05 * hsh(i, 7); t = rot3(P, (x, 1.12, z), (hsh(i, 8) - .5) * 1.1, i * 1.7, (hsh(i, 9) - .5) * 1.1)
+            r = np.maximum(np.maximum(np.abs(t[:, 0]), np.abs(t[:, 0] * .5 + t[:, 2] * .866)), np.abs(t[:, 0] * .5 - t[:, 2] * .866)); c = np.maximum(r - w, (r + np.maximum(t[:, 1] - h * .55, 0) * .42) - w); c = np.maximum(np.maximum(c, -t[:, 1] - .2), t[:, 1] - h); d = np.minimum(d, c)
+        return d
+    return [R(tub, WOOD, (-.95, .3, -1.35), (.95, 1.35, 1.35), .034, 420), R(band, STEEL_D, (-.95, .2, -1.35), (.95, 1.35, 1.55), .026, 620), R(wh, STEEL, (-.72, -.04, -1.0), (.72, .62, 1.0), .024, 380), R(cr, GLOW2, (-.8, .85, -1.15), (.8, 1.75, 1.15), .03, 520)]
+
 # ==================== the same things from far away: a quarter of the triangles ====================
 def far(n): f = T[n]; T[n + '_lo'] = lambda: (lambda B, rs: (B, [dict(r, tris=max(36, int(r['tris'] * .24)), h=r['h']) for r in rs]))(*f())
-for n in 'tree treet cypress treeb mush crystals lamp bench bin cab planter crates car cart kiosk cafe scooter filing desk door shelf press cottage papers balus pillar gate scrap'.split(): far(n)
+for n in 'tree treet cypress treeb mush crystals lamp bench bin cab planter crates car cart minecart kiosk cafe scooter filing desk door shelf press cottage papers balus pillar gate scrap'.split(): far(n)
 
 def run(names, data):
     for n in names: B, rs = T[n](); data[n] = pack(n, B, rs)

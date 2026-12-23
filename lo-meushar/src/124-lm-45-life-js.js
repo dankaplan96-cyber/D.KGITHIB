@@ -278,10 +278,11 @@
     if(th.ground&&L.length){
       L.forEach(l=>{ taken.push([l.x,l.z,2.2]); W3.colliders.push(l.ax==='z'?{x:l.x,z:l.z,hw:.95,hd:1.9,l45:true}:{x:l.x,z:l.z,hw:1.9,hd:.95,l45:true}); });
       const P=(l,a,y,c,sx,sy,sz)=>l.ax==='z'?M(l.x+c,y,l.z+a,sx,sy,sz):M(l.x+a,y,l.z+c,sz,sy,sx); // a: along, c: across
-      if(bt&&th.ground!=='mine'){
+      if(bt){
         const cc=[0xe0485a,0x3f8ae0,0xf4efe6,0x46406a,0xf4b83c,0x3fb88a,0x8c7ae6];
         L.forEach((l,i)=>{ const ry=(l.ax==='z'?0:Math.PI/2)+(rand()<.5?Math.PI:0);
           if(th.ground==='cars') bt.put('car',l.x,l.z,{ry,pal:{GLOW2:cc[(i*3+id.length)%7]},shadow:true});
+          else if(th.ground==='mine') bt.put('minecart',l.x,l.z,{ry,s:1.15,pal:{GLOW2:[0x4fd0ff,0xb98cff,0x5fe8c0][i%3]},shadow:true});
           else if(th.ground==='carts'){ bt.put('cart',l.x,l.z,{ry:ry+Math.PI/2,s:1.08,pal:{GLOW2:cc[[0,1,4,5,6][i%5]]},shadow:true}); const bal=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),std(new THREE.Color(pick(PAL)).getHex(),{roughness:.3})); bal.position.set(l.x+.5,3.9,l.z+.4); root.add(bal); L45.balloons.push({m:bal,x:bal.position.x,y:3.9,z:bal.position.z,ph:rand()*6}); }
           else [-1.05,0,1.05].forEach((d,k)=>bt.put('planter',l.x+(l.ax==='z'?0:d),l.z+(l.ax==='z'?d:0),{s:1+.1*k,ry:i+k,pal:Object.assign({GLOW2:[0xff4fa3,0xffd84a,0xffffff,0xb18cff,0xff9f43][(i+k)%5]},LM55.foliage(id,k))})); });
       } else if(th.ground==='cars'){
