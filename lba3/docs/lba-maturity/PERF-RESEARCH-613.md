@@ -840,3 +840,24 @@ change was taken out.
 
 `tests/perf613-depth.mjs` (SERVE=1).
 
+## 17. Merging the pieces still drawn alone (23.12): measured, nothing worth taking
+
+*Automated runtime only (SwiftShader): draw counts and pixels, Balanced, Follow camera.* The user approved "go on and merge
+the pieces" (23.12). Sized again on the tree of that day before building:
+
+- **§14's two buckets are not there.** Clamp-wrapped and far-mips pieces merged by 48 m cell, texture size and state: at
+  most 1 (street), 1 (lane), 4 (plateau), 2 (depot), 4 (station) draws at the worst heading, 7 on any heading. The clamp
+  pieces are signs with canvas sizes of their own, spread over the cells; the far-mips pieces (4–7 in view) are each in
+  another cell. §14's −25 / −39 does not hold.
+- **The existing `?loose` (lone pieces joined over 144 m):** over 96 views in Citadel 141.0 → 136.4 draws a view (worst
+  headings −20 to −28), differing pixels 6.6 a view on average, 60 at most of 230,400, largest patch 26. It keeps no draw
+  order for them, and a batched piece escapes the distance detail (2 px at Balanced), so small far things come back.
+- **An order-safe version** (array pieces joined by `overlapRuns`' own rule, pieces under 0.6 m radius left alone),
+  built, measured and taken out again: 140.8 → 139.7 draws a view (−1.1; up to −12 at a heading), 1.8 pixels a view, 40
+  at most. Not worth it.
+- **Lone pieces with the game's own shader:** those sharing a material are mostly parts of animated people and dogs
+  (heads, torsos) with the ramp light: they move, so no area batch takes them. Merging the rigid parts inside one rig is
+  untried (at most about 16 draws at the street's worst heading; which parts move against each other is not checked).
+
+בקצרה: איחוד החלקים שנשארו לבד כמעט לא חוסך ציורים (בממוצע כ-1 לזווית בגרסה ששומרת על התמונה), ולכן לא נשאר בקוד.
+
