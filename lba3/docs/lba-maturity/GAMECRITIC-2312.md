@@ -165,3 +165,19 @@ down, then.") (F1). Zoé comparing the timetable with the driver's route is a re
 | E4 | The pump-room roof fills half the picture while the group speaks at the landing (F5). | It hides Zoé and the gate. | Let the talk camera avoid the roof, or start from the lane's side. **S** | played at reading pace |
 | E5 | "Full depth in three days", and from here on every side quest is still open. | The clock means nothing. | Say "when the third pillar is out", or something else the player causes. **S**, words only | read |
 | E6 | Again a pipe, a cock and "wait for the rest" (as in chapters 2, 4 and 6). | The same act for the fourth time, in the same room as chapter 2. | Keep it, since he knows the room, but let Zoé knock the time from above. **S** | played |
+
+### Chapter 9: The Council (the petition, the archive, the vote, the stop)
+Played at reading pace: 14 minutes for the script, 5.4 acting and 8.1 in talk, 84 lines, 600 metres.
+
+**Strengths.** **The best turn of the story.** He wins the vote, throws the stop himself, and Mill Lane loses its
+water, just as Vesk had written on the door. Winning has a price, and the villain was honest. Kell opens the back way
+because of chapter 3, so an old kindness pays. The forms and stamps are good comedy. The archive can be done by hiding or by the coat.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| N1 | 84 lines, with more time in talk than in play. The two council scenes and the stop hold 40 of them. | Interest drops in the chapter that matters most. | Cut a third. Let him lay the papers on the table himself, one act per proof, so that each councillor turns when he does it. **M** | played |
+| N2 | At the console a potted plant covers Twinsen and Baldino for seven lines, while the lane loses its water and Vesk speaks (H1). | The price of his act is hidden twice: he can't see the talkers or the lane. | Move the plant. Cut to Kell's lift stopping for "Not a drop". **S** | played at reading pace |
+| N3 | Both hearings are filmed from the far corner. The council is the size of a thumbnail (H2). | Three councillors with three minds can't be told apart. | Being mended (room talks). This scene should come second, after Vesk's introduction. | played |
+| N4 | The archive is a large bare floor with six shelves and some crates (H3). | "The archive of the Project" should be a maze of paper; it is also easier to hide in. | Two more rows of shelves, a ladder, paper towers, half the floor. **M** | seen |
+| N5 | The three mills again: brake them in chapter 3, loosen them in chapter 9, with the same three throws. | Six throws at the same targets. | Skip it for those who freed them in chapter 3 (the game does this), and let Oku loosen two while he does one. **S** | played |
+| N6 | After the climax he gets a lesson at Baldino's bench: clip on, watch, clip off, ten lines. | The tension is gone in a minute. | Two lines at the bench, and learn the rest on Kell's box. **S** | played |
