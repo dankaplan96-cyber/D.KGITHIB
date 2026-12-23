@@ -28,7 +28,7 @@ async function once(url, ms, bell = null) {
   } catch { return {}; } finally { clearTimeout(tm); bell?.delete(cut); }
 }
 const PAUSE = [...NOW, 6000, 12000, 20000];
-export async function jsonNeeded(url, hold = false) {
+export async function jsonNeeded(url, hold = false, first = null) {
   NEEDED.add(url); if (hold) HOLD.add(url);
   try {
     for (let i = 0, bad = 0, n = asks; ; i++) {
@@ -36,11 +36,15 @@ export async function jsonNeeded(url, hold = false) {
       if (r.json) return r.json;
       if (r.bad) bad++;
       if (r.gone || r.no || bad > 3) return null;   // (not there, or not that file: as before, the game goes on without it)
+      first?.();
       if (n === asks) await new Promise((ok) => { const f = () => { clearTimeout(tm); bells.delete(f); ok(); }, tm = setTimeout(f, PAUSE[Math.min(i, PAUSE.length - 1)]); bells.add(f); });
       if (n !== asks) { n = asks; i = -1; }   // (someone waits for it now: from the start again)
     }
   } finally { NEEDED.delete(url); HOLD.delete(url); }
 }
+// an area's layout, asked for until it comes: got(json) when it is here. → the first try is over: the start waits for no
+// more than that (a file that is refused would hold it for QUIET_MS), and whoever goes there waits for it then (needed)
+export const layout = (url, got) => new Promise((first) => { jsonNeeded(url, false, first).then((j) => { if (j) got(j); }).catch((e) => console.warn('layout', url, e)).finally(first); });
 // KITWAIT-2312: a kit's file (kitpack.js), which an area's loading card waits for: the same four tries with an end in time.
 // KIT_QUIET is that end, and the one place to set it: the longest a card stays with nothing coming in at all. The clock
 // counts from the request and starts again with every bit of any kit's file that arrives, so a slow line is never cut and
