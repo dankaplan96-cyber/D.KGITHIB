@@ -172,6 +172,10 @@ After the deck's bake was taken out: `module-parse` PASS, `aoalive2212` 5/5, `de
 
 With Low built plain: `module-parse` PASS, `aoalive2212` 7/7 (two new: Low), `desertao2212` 17/17, `feedback-guard` in chapter 4 (`ONLY=SHADE`) PASS.
 
+On the merge with ea9445100, with the coffins (ce2f1b4e2, 23.12, on the graphics card): `module-parse` PASS, `aoalive2212` 8/8, `desertao2212` 17/17,
+`desertbits2112` 12/12, `desertfix2312` all passed. Its check 9 (Tarra's ledge as before) takes both old switches: DESERTHOUSES-2212's house closes the ledge by itself. Its check 4 (the
+dig's ramps) fails now and then, on 16dce54c5 before this merge too: not this work.
+
 `chapter4`'s stuck walk was looked into after all: he had run out of magic before the crystal mites' nest on the second terrace, which
 opens only to the lightning (SPELLS-UNIQUE-2112). Not this work, and not the ground.
 
@@ -216,7 +220,9 @@ face by itself, smeared the piles' grain. `desertao2212.mjs` measures this for e
 approved soft shade (the bake's rule, 0.8 m), laid on the points of its model: a byte a point (`coffinao2212.js`, 2.8 kB), not one new
 triangle or draw. `node tools/desertao2212_coffin.mjs` works it out with rays, without Blender: run it again when the coffin's model
 changes; until then the coffin is built without it, with a warning. Off on Low, as the rest. No point is taken as more shut in than
-0.35 open: a point sunk into the lid would else blacken its whole triangle. **Not yet looked at in the game.**
+0.35 open: a point sunk into the lid would else blacken its whole triangle.
+Looked at in the game from three places, at noon and at dusk (23.12): the arms, the robe and the feet stand off the lid and the sides darken
+towards the ground, with no hard triangle. On Low the same pictures with and without.
 
 ## Pictures (`captures/desertao-2212/`, before over after)
 
@@ -228,5 +234,4 @@ shadows out: DESERTHOUSES' doc): `apron`, and the review cameras' `window`, `fou
 
 | Piece | How | What it would gain |
 |---|---|---|
-| The School's two coffins (`desertbits2112build.js` `COFFIN`) | one kit piece placed twice: bake it once in its own frame with the ground under it; its cloth and stone already take vertex colours | the most: the lid's steps, the figure on the lid and the foot are flat now |
 | The plaza's stair | stands on the shaded paving but is flat itself; its steps come from `stair1812` | small, seen from the plaza |
