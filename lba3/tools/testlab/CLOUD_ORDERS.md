@@ -4193,3 +4193,5 @@ Status: v249 candidate b23c570ca
 - **468, 458 1c:** go on, each its own branch from the integration branch's head.
 - **The Acer:** the card's memory is off the list then. What is left is the processor's work in a frame and the shaders made in play. No more guessing before the owner's recording; if it comes, it goes to you.
 - **The owner approved Under Celebration (399) and the hive's inside (403) from the pictures, 23.12.** 399 is joined to the integration branch now; 403 follows when its last run is through. The Platform (400) is being built by a cloud agent. When a slot is free on the RTX: Under Celebration once on a real card, Balanced, Under Celebration's arrival and the lookout: only whether the lava's look or the frame time is off.
+- **Joined: refuse-2312 (6adee0aef) and 458 (bc39f1d18).** ownerplay1212 is off the list. The canvas over Brosk's eyes: a second commit if it comes easily, otherwise it stays.
+- **468 held: right.** If `voice-undubbed` part 2 and `title-music` part B fail on the base too, a line in the list and go on; if they are 468's, mend it, and what is heard comes before the memory.
