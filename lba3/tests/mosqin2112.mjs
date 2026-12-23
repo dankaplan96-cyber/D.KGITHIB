@@ -160,7 +160,7 @@ const old = await ev(() => { const G = game, f = G.flags; toIsle('mosquibee');
 await ev(() => { const Z = P.npc('il_zuzz'); return P.talk('il_zuzz').r; });
 const oldZ = await said();
 check('?mosqin=old: the switch reads off; the keepers\' hall has its street door only (no door into the hive)', old.on === false && old.exits.length === 1 && /-out$/.test(old.exits[0]), old);
-check('?mosqin=old: Zuzz says one of his own lines, not the way into the hive', linesOf(oldZ, 'il_zuzz').length > 0 && !has(oldZ, /Up through the comb/), { oldZ });
+check('?mosqin=old: Zuzz says one of his own lines, not the way into the hive', linesOf(oldZ, 'il_zuzz').length > 0 && !has(oldZ, /up through the comb/i), { oldZ });
 // a save made inside the Nest (with the switch on) loads under the switch too and leads out: below, after the climb
 await browser.close();
 ({ browser, context, page } = await launch({ width: 1280, height: 720 }));
@@ -181,7 +181,7 @@ const wayL = await said();
 check('switch on: the island\'s outdoor doors are the same (ids and places)', JSON.stringify(way.doors) === JSON.stringify(old.doors), { on: way.doors.length, old: old.doors.length });
 check('the way in (INPUT): the honey hoist down, the keepers\' hall by its door; a second door in its back wall leads into the hive', way.hoist.join() === 'arrived,used' && way.hall === 'ih_mosquibee_26_15' && way.exits.includes('mq_nest') && way.exits.length === 2, way);
 check('the hall\'s pieces stand where they stood with the switch off, and Zuzz\'s work spots are the same', JSON.stringify(way.placed) === JSON.stringify(old.placed) && JSON.stringify(way.zuzz) === JSON.stringify(old.zuzz) && JSON.stringify(way.stops) === JSON.stringify(old.stops), { on: way.placed, old: old.placed, zuzz: [way.zuzz, old.zuzz], stops: [way.stops, old.stops] });
-check('Zuzz (INPUT): "The Queen sees visitors. Up through the comb. Do not touch the warm ones."', way.tk === 'talked' && linesOf(wayL, 'il_zuzz').some((l) => /The Queen sees visitors\. Up through the comb\. Do not touch the warm ones\./.test(l)), { tk: way.tk, zuzz: linesOf(wayL, 'il_zuzz') });
+check('Zuzz (INPUT): "The Queen sees visitors. Follow the lamps up through the comb. Do not touch the warm ones."', way.tk === 'talked' && linesOf(wayL, 'il_zuzz').some((l) => /The Queen sees visitors\. Follow the lamps up through the comb\. Do not touch the warm ones\./.test(l)), { tk: way.tk, zuzz: linesOf(wayL, 'il_zuzz') });
 await shot('mosqin-01-hall-door');
 
 const nest = await ev(() => { const G = game; const t = exitTo('mq_nest'); const a = here();
@@ -312,6 +312,15 @@ const budget = await ev(() => { const G = game, out = {}, r = G.renderer.rendere
     for (const [k, p] of pts) { const gy = G.physics.groundAt(p.x, p.z, p.y + 0.5); if (Math.abs(gy - p.y) > 0.06) out.floor.push([room, k, +p.y.toFixed(2), +gy.toFixed(2)]); } }
   return out; });
 check('every spot, bonus pot and person of the three rooms stands on the floor under it', budget.floor.length === 0, budget.floor);
+// no crack: across every joint between two cells he can step between, every centimetre holds him (a hair between two pads
+// let him through to the well's floor: 23.12)
+const cracks = await ev(() => { const G = game, out = []; let n = 0;
+  for (const room of ['mq_nest', 'mq_queen', 'mq_arena']) { const Q = MQ[room], g = Q.G;
+    for (let j = 0; j < g.NJ; j++) for (let i = 0; i < g.NI; i++) for (const [di, dj] of [[1, 0], [0, 1]]) { const a = g.h(i, j), b = g.h(i + di, j + dj); if (a == null || b == null || Math.abs(a - b) > 1) continue;
+      const c = Q.cell(i + di / 2, j + dj / 2), lo = Math.min(a, b) * 0.434, hi = Math.max(a, b) * 0.434; n++;
+      for (let s = -20; s <= 20; s++) { const y = G.physics.groundAt(c.x + di * s / 100, c.z + dj * s / 100, hi + 0.1); if (y < lo - 0.05) { out.push([room, i, j, di ? 'x' : 'z', s, +y.toFixed(2)]); break; } } } }
+  return { n, out: out.slice(0, 12), bad: out.length }; });
+check('no crack: every joint between two cells of the three rooms holds him, sampled each centimetre', cracks.n > 1000 && cracks.bad === 0, cracks);
 const LIM = { mq_nest: [95, 250000], mq_queen: [85, 200000], mq_arena: [95, 250000] };
 for (const room of Object.keys(LIM)) check(`budget (SwiftShader, 1280x720, ${budget.quality}): ${room} at six spots within ${LIM[room][0]} draw calls and ${LIM[room][1]} triangles`, budget[room].every(([, c, t]) => c <= LIM[room][0] && t <= LIM[room][1]), budget[room]);
 

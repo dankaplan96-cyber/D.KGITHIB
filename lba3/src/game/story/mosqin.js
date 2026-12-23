@@ -13,6 +13,7 @@
 // Flags (saved): mq_zuzz (Zuzz said the way), mq_asked (her outdoor word), mq_met, mq_open (the gate), mq_door (0-2, the
 // prize's door this visit), mq_lock (a wrong door this visit), mq_tries, mq_won, mq_paid (kashes instead of the Blowtron).
 // `?mosqin=old`: no door into the rooms, none of the words; a save inside still loads (regions.js) and leads out.
+import * as THREE from 'three';
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import { MOSQIN, MQ } from '../mosqin.js';
@@ -29,7 +30,7 @@ const CAST = {
   mq_guard1: { room: () => 'mq_queen', spot: 'mq_guard1', anim: 'stand', def: { char: 'zbee1', colors: { tunic: '#8a2a2a', tunicTrim: '#e8c060' }, color: '#e0a040' } },
   mq_guard2: { room: () => 'mq_queen', spot: 'mq_guard2', anim: 'stand', def: { char: 'zbee1', colors: { tunic: '#8a2a2a', tunicTrim: '#e8c060' }, color: '#e0a040' } },
   mq_w1: { room: () => 'mq_nest', spot: 'mq_w1', anim: 'tend', def: { char: 'zbee1_b', tint: '#fff8e0', color: '#e8c060' } },
-  mq_w2: { room: () => 'mq_nest', spot: 'mq_w2', anim: 'tend', def: { char: 'zbeeW1', color: '#f0b050' } },
+  mq_w2: { room: () => 'mq_nest', spot: 'mq_w2', anim: 'tend', def: { char: 'zbee1_c', tint: '#ffe8d0', color: '#f0b050' } },
   mq_bzzra: { room: () => 'mq_arena', spot: 'mq_bzzra', anim: 'stand', def: { name: 'n_mb_bzzra', char: 'zbee2', tint: '#fff4d8', color: '#f0c050', dress: 0, dressOf: 'mb_bzzra' } },
 };
 // their outdoor selves, away while he is inside
@@ -158,10 +159,22 @@ export class MosqIn extends ChapterBase {
     const g = this.game, f = this.f, h = g.hero;
     switch (it.kind) {
       case 'mq_look': g.say('n_hero', [t(it.key)], null, h); return true;
-      case 'mq_peek': g.say('n_hero', [t(f.mq_door === it.n ? 'mq_peek_prize' : 'mq_peek_empty')], null, h); return true;
+      case 'mq_peek': return this.peek(it.n);
       case 'mq_door': return this.tryDoor(it.n);
     }
     return false;
+  }
+  // a look down a grate: the view from over his shoulder, through the bars onto that alcove's cushion (the room's lens is
+  // a long one, 9 degrees: so from 7 m up, past the front of him), while he says what is
+  // there; then back to the room's own view
+  peek(n) {
+    const g = this.game, f = this.f, h = g.hero, D = MQ.mq_arena?.doors[n], C = g.camRig;
+    const key = f.mq_door === n ? 'mq_peek_prize' : 'mq_peek_empty';
+    if (!D?.grate || !C || C.override) { g.say('n_hero', [t(key)], null, h); return true; }
+    const G = D.grate, look = new THREE.Vector3(G.x, D.y + 0.86, G.cz + 0.14), pos = new THREE.Vector3(G.x, D.y + 7.6, G.cz - 0.24), ov = { pos, look };
+    C.override = ov; g.camera.position.copy(pos); C.look?.copy?.(look); g.camera.lookAt(look);
+    g.say('n_hero', [t(key)], () => { if (C.override === ov) { C.override = null; C.snap(); } }, h);
+    return true;
   }
   tryDoor(n) {
     const g = this.game, f = this.f, A = MQ.mq_arena, D = A?.doors[n];
@@ -195,6 +208,6 @@ export class MosqIn extends ChapterBase {
   journal() {
     const f = this.f;
     if (!MOSQIN || !(f.mq_asked || f.mq_open || f.mq_won)) return [];
-    return [{ where: whereOf('mosquibee'), title: t('mq_j_title'), lines: [{ key: 'mq_j_trial', done: !!f.mq_won }] }];
+    return [{ where: whereOf('mosquibee'), title: t('mq_j_title'), lines: [{ key: 'mq_j_trial', done: !!(f.mq_open || f.mq_won) }, ...(f.mq_open || f.mq_won ? [{ key: 'mq_j_doors', done: !!f.mq_won }] : [])] }];
   }
 }

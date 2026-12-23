@@ -11,7 +11,7 @@ Object.assign(STR.en, {
   mq_p_open: 'Open', mq_p_peek: 'Look down',
 
   // the keepers' hall
-  mq_zuzz_way: 'The Queen sees visitors. Up through the comb. Do not touch the warm ones.',
+  mq_zuzz_way: 'The Queen sees visitors. Follow the lamps up through the comb. Do not touch the warm ones.',
   // the Nest
   mq_w1_ord: 'Bzz. Brood pods, warm side up. Mind the planks. They bounce.',
   mq_w1_crisis: 'Bzz. The floor hums on the east side. We moved the pods west. Twice.',
@@ -20,7 +20,7 @@ Object.assign(STR.en, {
   mq_w2_crisis: "Half the comb goes to the Project's ships now. The Queen counts every cell.",
   mq_w2_after: "Feast honey, all of it. Don't tell the Project.",
   mq_pod: 'A brood pod, warm to the touch. Something inside hums back.',
-  mq_well: "Far below, the well's floor of dark wax. The lowest pad has steps down to it, and back up.",
+  mq_well: "Far below, the well's floor of dark wax. Whoever falls follows the bright cells to the steps back up.",
   // the Queen's hall
   mq_guard: "Bzz. The Queen's hall. Wipe your feet.",
   mq_wax: 'The old passage behind the throne, walled up with wax. Nobody has gone that way in years.',
@@ -31,8 +31,8 @@ Object.assign(STR.en, {
   mq_as_invite: "You passed my test once. The young ones don't believe it.",
   mq_tw_test: "What's the test?",
   mq_as_rule: 'Take what is behind one door. How you do it is your business.',
-  mq_as_open: "The gate is open. They're already in the stands.",
-  mq_as_go: 'The doors are waiting. So is my hive.',
+  mq_as_open: "The gate is open. Follow the lamps to it. They're already in the stands.",
+  mq_as_go: 'The arena gate is at the end of the lamps. The doors are waiting. So is my hive.',
   mq_as_won: 'Now the young ones believe it. They talk of nothing else.',
   mq_as_won_crisis: "The arena holds honey for the Project's ships now. Barrels where the crowd stood.",
   mq_as_won_after: "The arena feasts today. You're expected. You'll be fed too much.",
@@ -42,10 +42,11 @@ Object.assign(STR.en, {
   mq_out_wait: 'My hall, Twinsen. Zuzz knows the way.',
   mq_j_title: "The Queen's trial",
   mq_j_trial: "Queen Astrid has a test for me in her hall, inside the hive. Zuzz knows the way in.",
+  mq_j_doors: 'The prize is behind one of three barred doors in the arena, past the hall. The gallery runs right over them.',
   // the arena
   mq_crowd_laugh: 'The crowd laughs. The bars drop back.',
-  mq_ar_wrong: 'Not that one. Go out, catch your breath, then try again.',
-  mq_door_locked: "The bars won't move. Up in the stands they're still giggling.",
+  mq_ar_wrong: 'Not that one. From the gallery you can see down into all three. Go out to my hall, then try again.',
+  mq_door_locked: "The bars won't move while they're giggling up there. Out to the hall, then back in.",
   mq_crowd_cheer: 'The stands roar.',
   mq_ar_win: "The hive's own Blowtron. Our best work. Keep it.",
   mq_ar_win_paid: 'You bought one from Nara already? Then have its price back.',

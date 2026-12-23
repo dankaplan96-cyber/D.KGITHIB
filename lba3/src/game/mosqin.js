@@ -23,7 +23,8 @@
 //     peeks, prize, crowd, dress } for story/mosqin.js and the tests
 import * as THREE from 'three';
 import { RoomBuilder } from './interiors.js';
-import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex } from './props.js';
+import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex, barrel, crate } from './props.js';
+import * as A from './mosqinart.js';
 import { MQ_CELL as C, MQ_LAYER as L, MQ_PLAN } from './mosqinplan.js';
 import './text/mosqin.js';
 
@@ -92,6 +93,9 @@ export function mqCut(R, p) {
   return Math.hypot(p.x - a.x - d.x * t, p.y - a.y - d.y * t, p.z - a.z - d.z * t) < 1.4 + 1.6 * t;
 }
 
+// the rooms' own light: the sun's direction from the camera's side, so the faces he sees are lit; the lamps over it
+const LIGHT = { sunDir: [0.42, 0.78, 0.46], sun: 0.42, hemi: 0.72 };
+
 // ---------------------------------------------------------------- the pads, their stilts, the flights
 function grid(id) {
   const P = MQ_PLAN[id], rows = P.rows, NJ = rows.length, NI = rows[0].length;
@@ -119,15 +123,23 @@ function pads(B, G, M, { skip = () => false, stiltTo = 0 } = {}) {
     // (a pad high enough to walk under is its top alone, 0.25 m, and its stilts: from the well's floor after a fall he
     //  walks under it, as its stilts show, to the low step up; a lower one is solid to the floor)
     const hollow = top - 0.25 > 1.75;
-    B.col(cx, cz, w / 2 + 0.04, d / 2 + 0.04, top, hollow ? { seeThrough: true, bottom: top - 0.25 } : { seeThrough: true });
+    // (its solid 0.12 m wider than its top each way: physics.js holds a man only 5 cm inside a brick's edge, and closes the
+    //  hair between two bricks only over nothing. Here the well's floor lies under all: edge to edge, every joint between
+    //  two pads was a crack 1-2 cm wide that dropped him into the well)
+    B.col(cx, cz, w / 2 + 0.12, d / 2 + 0.12, top, hollow ? { seeThrough: true, bottom: top - 0.25 } : { seeThrough: true });
     const bridge = Math.min(r.w, r.d) <= 2 && Math.max(r.w, r.d) >= 2;
     if (bridge) {   // planks across the walk, two stringers under it
       const along = r.w > r.d, n = Math.max(1, Math.round((along ? w : d) / 0.3));
       for (let q = 0; q < n; q++) { const o = -((along ? w : d) / 2) + ((along ? w : d) / n) * (q + 0.5); k.add(rbox(along ? (w / n) - 0.03 : w - 0.04, 0.12, along ? d - 0.04 : (d / n) - 0.03, 0), M.plank, along ? cx + o : cx, top - 0.06, along ? cz : cz + o); }
-      for (const s of [-1, 1]) k.add(rbox(along ? w : 0.12, 0.2, along ? 0.12 : d, 0.02), M.wood, along ? cx : cx + s * (w / 2 - 0.15), top - 0.2, along ? cz + s * (d / 2 - 0.15) : cz);
+      for (const s of [-1, 1]) k.add(rbox(along ? w : 0.12, 0.2, along ? 0.12 : d, 0), M.wood, along ? cx : cx + s * (w / 2 - 0.15), top - 0.2, along ? cz + s * (d / 2 - 0.15) : cz);
     } else {
-      k.add(rbox(w - 0.06, 0.16, d - 0.06, 0.03), M.wicker, cx, top - 0.08, cz);
-      for (const s of [-1, 1]) { k.add(rbox(w, 0.14, 0.1, 0.02), M.wood, cx, top - 0.1, cz + s * (d / 2 - 0.05)); k.add(rbox(0.1, 0.14, d, 0.02), M.wood, cx + s * (w / 2 - 0.05), top - 0.1, cz); }
+      k.add(rbox(w - 0.06, 0.16, d - 0.06, 0), M.wicker, cx, top - 0.08, cz);
+      for (const s of [-1, 1]) { k.add(rbox(w + 0.04, 0.2, 0.14, 0), M.rim, cx, top - 0.09, cz + s * (d / 2 - 0.05)); k.add(rbox(0.14, 0.2, d + 0.04, 0), M.rim, cx + s * (w / 2 - 0.05), top - 0.09, cz); }
+    }
+    // honey that has run over the edge and hangs there, on the two sides the camera sees
+    if (hollow) for (let q = 0, n = 1 + ((r.i * 7 + r.j * 3) % 4); q < n; q++) {
+      const e = (r.i + r.j + q) % 2, u = ((r.i * 13 + r.j * 29 + q * 37) % 97) / 97 - 0.5, len = 0.22 + ((r.i * 5 + q * 11) % 7) * 0.06;
+      k.add(cyl(0.05, 0.004, len, 5), M.amber, cx + (e ? u * (w - 0.4) : w / 2), top - 0.17 - len / 2, cz + (e ? d / 2 : u * (d - 0.4)));
     }
     // stilts: the corners, then every 3.5 m or less along the edges; a cross brace between the corner pairs
     const nx = Math.max(1, Math.ceil(w / 3.5)), nz = Math.max(1, Math.ceil(d / 3.5)), y0 = stiltTo, hgt = top - 0.18 - y0;
@@ -135,7 +147,9 @@ function pads(B, G, M, { skip = () => false, stiltTo = 0 } = {}) {
     const pts = new Set();
     for (let a = 0; a <= nx; a++) for (const b of [0, nz]) pts.add((-w / 2 + 0.12 + (w - 0.24) * a / nx).toFixed(2) + ',' + (-d / 2 + 0.12 + (d - 0.24) * b / nz).toFixed(2));
     for (let b = 0; b <= nz; b++) for (const a of [0, nx]) pts.add((-w / 2 + 0.12 + (w - 0.24) * a / nx).toFixed(2) + ',' + (-d / 2 + 0.12 + (d - 0.24) * b / nz).toFixed(2));
-    for (const p of pts) { const [ox, oz] = p.split(',').map(Number); k.add(cyl(0.075, 0.09, hgt, 7), M.stilt, cx + ox, y0 + hgt / 2, cz + oz); if (hollow) B.ccol(cx + ox, cz + oz, 0.1, top - 0.25, { noStand: true, seeThrough: true }); }
+    for (const p of pts) { const [ox, oz] = p.split(',').map(Number); k.add(cyl(0.085, 0.11, hgt, 7), M.stilt, cx + ox, y0 + hgt / 2, cz + oz); if (hgt > 1.2) k.add(cyl(0.115, 0.115, 0.16, 7, true), M.rope, cx + ox, top - 0.32, cz + oz);
+      // (its solid ends 1 m under the top: up to the rim it stood in the way of a flight's head beside it)
+      if (hollow) B.ccol(cx + ox, cz + oz, 0.1, top - 1.0, { noStand: true, seeThrough: true }); }
     if (hgt > 1.6) for (const s of [-1, 1]) k.add(rbox(w - 0.2, 0.07, 0.07, 0), M.stilt, cx, y0 + hgt * 0.45, cz + s * (d / 2 - 0.12), 0, { rz: (s * 0.5) * Math.min(1, hgt / w) });
   }
 }
@@ -144,7 +158,7 @@ function pads(B, G, M, { skip = () => false, stiltTo = 0 } = {}) {
 function flights(B, G, M, list) {
   const k = B.k, out = [];
   for (const f of list) {
-    const along = f[0] === 'P', [i, j, di, dj, w, hi, lo] = along ? f.slice(1) : f, run = along ? 0.37 : 0.42, n = hi - lo - 1;
+    const along = f[0] === 'P', [i, j, di, dj, w, hi, lo, run0] = along ? f.slice(1) : f, run = run0 || (along ? 0.37 : 0.42), n = hi - lo - 1;
     if (n < 1) continue;
     // the face's middle point and the axes: u down the flight, v across it
     const ux = along ? -di : di, uz = along ? -dj : dj, vx = Math.abs(uz), vz = Math.abs(ux), wd = w * C;
@@ -154,7 +168,10 @@ function flights(B, G, M, list) {
     } else { fx = G.X(i) + di * (C / 2) + vx * (wd - C) / 2; fz = G.Z(j) + dj * (C / 2) + vz * (wd - C) / 2; }
     for (let t = 1; t <= n; t++) {
       const top = (hi - t) * L, a = (t - 0.5) * run, x = fx + ux * a, z = fz + uz * a;
-      B.col(x, z, (vx * wd) / 2 + 0.01 + ux * ux * (run / 2 + 0.12), (vz * wd) / 2 + 0.01 + uz * uz * (run / 2 + 0.12), top, { seeThrough: true, stair: true });   // (a stair brick: the height under the feet decides; overlapping, no seam: baggage.js)
+      // (a stair brick: the height under the feet decides; overlapping, no seam: baggage.js. Along a face it runs 0.14 m
+      //  on under the pad beside it: ending at the face it left a 5 cm crack between them, neither tread nor pad under him)
+      const lap = along ? 0.14 : 0, wx = vx * lap, wz = vz * lap;
+      B.col(x - wx / 2, z - wz / 2, (vx * wd + wx) / 2 + 0.01 + ux * ux * (run / 2 + 0.12), (vz * wd + wz) / 2 + 0.01 + uz * uz * (run / 2 + 0.12), top, { seeThrough: true, stair: true });
       k.add(rbox(vx ? wd - 0.04 : run - 0.02, 0.07, vz ? wd - 0.04 : run - 0.02, 0), M.plank, x, top - 0.035, z);
       k.add(rbox(vx ? wd - 0.1 : 0.05, top - lo * L - 0.07 > 0.05 ? Math.min(0.3, top - lo * L) : 0.05, vz ? wd - 0.1 : 0.05, 0), M.wood, x + ux * run * 0.45, top - 0.07 - Math.min(0.3, top - lo * L) / 2, z + uz * run * 0.45);
     }
@@ -172,81 +189,89 @@ function flights(B, G, M, list) {
         B.col(qx, qz, (ux ? lr / 2 : 0.05), (uz ? lr / 2 : 0.05), hi * L + 0.9, { noStand: true, seeThrough: true, bottom: (hi - nr - 1) * L + 0.5 });
       }
     }
+    // a flight along a face ends on a landing of its own, one cell at the pad's height, a rail on its open side
+    if (along) {
+      const lx = fx - ux * C / 2, lz = fz - uz * C / 2, y = hi * L;
+      k.add(rbox(C, 0.12, C, 0), M.plank, lx, y - 0.06, lz); for (const s of [-1, 1]) k.add(rbox(ux ? C : 0.1, 0.18, uz ? C : 0.1, 0), M.wood, lx + vx * s * (C / 2 - 0.08), y - 0.2, lz + vz * s * (C / 2 - 0.08));
+      B.col(lx, lz, C / 2 + 0.12, C / 2 + 0.12, y, { seeThrough: true, bottom: y - 0.25 });
+      const ex = lx + vx * (C / 2 + 0.02), ez = lz + vz * (C / 2 + 0.02);
+      for (const s of [-1, 1]) k.add(cyl(0.035, 0.04, 0.95, 6), M.wood, ex + ux * s * (C / 2 - 0.05), y + 0.47, ez + uz * s * (C / 2 - 0.05));
+      k.add(rbox(ux ? C : 0.06, 0.06, uz ? C : 0.06, 0), M.rail, ex, y + 0.95, ez); B.col(ex, ez, ux ? C / 2 : 0.05, uz ? C / 2 : 0.05, y + 0.95, { noStand: true, seeThrough: true, bottom: y - 0.2 });
+    }
     out.push({ fx: B.cx + fx, fz: B.cz + fz, ux, uz, n, run, hi, lo });
   }
   return out;
 }
-// the dark wax walls on the two far sides (north, west), with their doorways [{ side, at (cell), w (cells), y0, h }]
-function hiveWalls(B, G, M, { H, doors = [] }) {
-  const k = B.k, t = 0.6, W = G.W, D = G.D;
+// the hive's walls on the two far sides (north, west): old dark wax, its cells standing out of it (mosqinart.js wallComb),
+// with their doorways [{ side, at (cell), w (cells), y0, h, royal }]; near: [{ side, at, v, r }] where the cells are full
+function hiveWalls(B, G, M, { H, doors = [], near = [], seed = 1 }) {
+  const k = B.k, t = 0.6, W = G.W, D = G.D, sides = [];
   for (const side of ['north', 'west']) {
-    const len = side === 'north' ? W + t : D, gaps = doors.filter((d) => d.side === side).map((d) => {
-      const c = side === 'north' ? G.X(d.at) + W / 2 + t : G.Z(d.at) + D / 2; return { a: c - d.w * C / 2, b: c + d.w * C / 2, y0: d.y0, h: d.h };
-    }).sort((p, q) => p.a - q.a);
+    const north = side === 'north', len = north ? W + t : D, uOf = (at) => (north ? G.X(at) + W / 2 + t : G.Z(at) + D / 2);
+    const mine = doors.filter((d) => d.side === side), gaps = mine.map((d) => ({ a: uOf(d.at) - d.w * C / 2, b: uOf(d.at) + d.w * C / 2, y0: d.y0, h: d.h })).sort((p, q) => p.a - q.a);
     const seg = (a, b, y0, y1) => {
       if (b - a < 0.02 || y1 - y0 < 0.02) return;
       const m = (a + b) / 2, l = b - a;
-      if (side === 'north') { k.add(new THREE.BoxGeometry(l, y1 - y0, t), M.wall, -W / 2 - t + m, (y0 + y1) / 2, -D / 2 - t / 2); B.col(-W / 2 - t + m, -D / 2 - t / 2, l / 2, t / 2, y1, { bottom: y0 - 0.01 }); }
+      if (north) { k.add(new THREE.BoxGeometry(l, y1 - y0, t), M.wall, -W / 2 - t + m, (y0 + y1) / 2, -D / 2 - t / 2); B.col(-W / 2 - t + m, -D / 2 - t / 2, l / 2, t / 2, y1, { bottom: y0 - 0.01 }); }
       else { k.add(new THREE.BoxGeometry(t, y1 - y0, l), M.wall, -W / 2 - t / 2, (y0 + y1) / 2, -D / 2 + m); B.col(-W / 2 - t / 2, -D / 2 + m, t / 2, l / 2, y1, { bottom: y0 - 0.01 }); }
     };
     let a = 0;
     for (const g of gaps) { seg(a, g.a, -1, H); seg(g.a, g.b, -1, g.y0); seg(g.a, g.b, g.y0 + g.h, H); a = g.b; }
     seg(a, len, -1, H);
     // a rounded wax lip along the top
-    if (side === 'north') k.add(cyl(t * 0.6, t * 0.6, W + t, 10), M.wallCap, -t / 2, H, -D / 2 - t / 2, 0, { rz: Math.PI / 2 });
+    if (north) k.add(cyl(t * 0.6, t * 0.6, W + t, 10), M.wallCap, -t / 2, H, -D / 2 - t / 2, 0, { rz: Math.PI / 2 });
     else k.add(cyl(t * 0.6, t * 0.6, D, 10), M.wallCap, -W / 2 - t / 2, H, 0, 0, { rx: Math.PI / 2 });
+    // the comb's frame: along the wall from its left as he sees it (the west wall's left is its south end)
+    const m = north ? new THREE.Matrix4().makeTranslation(-W / 2, 0, -D / 2) : new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(-W / 2, 0, D / 2), u = (at) => (north ? G.X(at) + W / 2 : D / 2 - G.Z(at));
+    sides.push({ m, W: north ? W : D, H: H - 0.2, doors: mine.map((d) => ({ u: u(d.at), w: d.w * C, y0: d.y0, h: d.h })), near: near.filter((o) => o.side === side).map((o) => ({ u: u(o.at), v: o.v, r: o.r })) });
   }
-  // each doorway: a wax arch and a dark beyond
+  A.wallComb(B.group, sides, seed);
   for (const d of doors) {
-    const n = d.side === 'north', c = n ? G.X(d.at) : G.Z(d.at), w = d.w * C;
-    k.at(n ? c : -W / 2 - t / 2, d.y0, n ? -D / 2 - t / 2 : c, n ? 0 : Math.PI / 2, () => {
-      for (const s of [-1, 1]) k.add(rbox(0.3, d.h, t + 0.16, 0.08), M.arch, s * (w / 2 + 0.1), d.h / 2, 0);
-      k.add(lathe([[w / 2 + 0.25, 0], [w / 2 + 0.25, 0.08], [w / 2 - 0.05, 0.5], [w / 2 - 0.05, 0.6]].map(([r, y]) => [r, y]), 3), M.arch, 0, d.h, 0, 0, { rz: 0 });
-      k.add(rbox(w + 0.8, 0.3, t + 0.2, 0.1), M.arch, 0, d.h + 0.15, 0);
-      k.add(plane(w, d.h), M.dark, 0, d.h / 2, -t / 2 - 0.02);
-    });
+    const n = d.side === 'north', c = n ? G.X(d.at) : G.Z(d.at);
+    k.at(n ? c : -W / 2 - t / 2, d.y0, n ? -D / 2 - t / 2 : c, n ? 0 : Math.PI / 2, () => A.arch(k, M, d.w * C - 0.1, d.h, { t: t + 0.24, royal: d.royal, dark: d.dark !== false }));
   }
-}
-// a brood pod: a bell of soft green-gold wax on a three-legged stand
-function pod(k, M, s = 1) {
-  for (let i = 0; i < 3; i++) { const a = i * 2.094; k.add(cyl(0.025, 0.03, 0.62 * s, 5), M.wood, Math.sin(a) * 0.22 * s, 0.31 * s, Math.cos(a) * 0.22 * s, 0, { rx: Math.cos(a) * 0.2, rz: -Math.sin(a) * 0.2 }); }
-  k.add(lathe([[0.001, 0], [0.2, 0.02], [0.34, 0.25], [0.36, 0.55], [0.26, 0.85], [0.08, 0.98], [0.001, 1.0]].map(([r, y]) => [r * s, y * s]), 12), M.pod, 0, 0.55 * s, 0);
-  k.add(cyl(0.05 * s, 0.07 * s, 0.1 * s, 8), M.podCap, 0, 1.58 * s, 0);
-}
-// a comb rack: a cage of sticks holding three slabs of comb
-function rack(k, M) {
-  for (const x of [-0.6, 0.6]) for (const z of [-0.2, 0.2]) k.add(cyl(0.03, 0.03, 1.5, 5), M.wood, x, 0.75, z);
-  for (const y of [0.4, 1.45]) k.add(rbox(1.3, 0.05, 0.46, 0.01), M.wood, 0, y, 0);
-  for (let i = 0; i < 3; i++) k.add(rbox(0.32, 0.9, 0.06, 0.02), M.comb, -0.4 + i * 0.4, 0.92, 0);
-  return { hw: 0.65, hd: 0.25, top: 1.5 };
-}
-// a Mosquibee of the crowd, a little figure: a striped body, a head with two feelers, wings (a statue's detail: the
-// crowd stands far up the stands; the people he talks to are the game's own)
-function spectator(k, M, seed) {
-  const s = 0.85 + ((seed * 37) % 7) / 40;
-  k.add(lathe([[0.001, 0], [0.16, 0.05], [0.22, 0.3], [0.2, 0.62], [0.12, 0.8], [0.001, 0.84]].map(([r, y]) => [r * s, y * s]), 10), M.body, 0, 0, 0);
-  for (const y of [0.3, 0.5]) k.add(cyl(0.215 * s, 0.215 * s, 0.07 * s, 10, true), M.stripe, 0, y * s, 0);
-  k.add(sphere(0.17 * s, 10, 8), M.head, 0, 0.98 * s, 0.02);
-  for (const x of [-1, 1]) { k.add(sphere(0.06 * s, 6, 5), M.eye, x * 0.08 * s, 1.0 * s, 0.14 * s); k.add(cyl(0.012, 0.012, 0.22 * s, 4), M.stripe, x * 0.07 * s, 1.18 * s, 0.03, 0, { rz: -x * 0.4 }); }
-  for (const x of [-1, 1]) k.add(plane(0.22 * s, 0.42 * s), M.wing, x * 0.16 * s, 0.7 * s, -0.12 * s, x * 0.9, { rz: x * 0.5 });
 }
 function mats(R) {
-  const cut = cutter(R);
-  const wicker = std({ map: wickerTex(), roughness: 0.95 }, 1.3), comb = std({ map: combTex(), roughness: 0.6, color: '#c8a070' }, 2.2);
+  const cut = cutter(R), v = (c, r = 0.6, o = {}) => cut(std({ color: c, roughness: r, ...o }));
   return {
-    wicker: cut(wicker), plank: cut(std({ map: MAT.planks('honey').map, roughness: 0.8, color: '#e0b884' }, 2)), wood: cut(std({ map: MAT.wood('dark').map, roughness: 0.7, color: '#a07850' }, 1)),
-    stilt: cut(std({ map: MAT.wood('dark').map, roughness: 0.8, color: '#8a6a48' }, 1)), rail: cut(std({ color: '#b88a50', roughness: 0.6 })),
-    wall: std({ map: combTex(), roughness: 0.7, color: '#9a7850' }, 2.6), wallCap: std({ color: '#6a4820', roughness: 0.5 }), arch: std({ color: '#c08a3a', roughness: 0.45 }),
-    dark: MAT.flat('#0b0806', 0.95), floor: std({ map: combTex(), roughness: 0.6, color: '#3a2a18' }, 3),
-    pod: cut(std({ color: '#b8c860', roughness: 0.45, emissive: '#3a4a10', emissiveIntensity: 0.35 })), podCap: cut(std({ color: '#e0b040', roughness: 0.4 })), comb: cut(comb),
-    carpet: MAT.cloth('#9a1e22', '#c8402a'), red: MAT.cloth('#8a1a1e', '#b8302a'), curtain: MAT.cloth('#5a1a3a', '#7a2a4a'), gold: MAT.brass(), wax: std({ color: '#e8c060', roughness: 0.35 }),
-    body: MAT.paint('#e8b830', 0.6), stripe: MAT.paint('#3a2a1a', 0.6), head: MAT.paint('#d8a020', 0.55), eye: MAT.paint('#2a1a3a', 0.3), wing: MAT.glass('#e8f4ff', 0.45), iron: MAT.iron(),
+    wicker: cut(std({ map: wickerTex(), roughness: 0.95, color: '#ffdca4' }, 1.3)), plank: cut(std({ map: MAT.planks('honey').map, roughness: 0.8, color: '#dcae72' }, 2)), wood: cut(std({ map: MAT.wood('dark').map, roughness: 0.7, color: '#b98a5c' }, 1)),
+    rim: cut(std({ map: MAT.wood('honey').map, roughness: 0.7, color: '#b07a44' }, 1)), stilt: cut(std({ map: MAT.wood('dark').map, roughness: 0.85, color: '#a07c58' }, 1)), rail: v('#c89a5a'), rope: v('#c8b088', 0.95), redRope: v('#a8282c', 0.8),
+    wall: std({ map: combTex(), roughness: 0.8, color: '#6a4a2c' }, 2.6), wallCap: std({ color: '#7a5226', roughness: 0.55 }), arch: v('#c88c30', 0.5), arch2: v('#7a4a1c', 0.55), archU: std({ color: '#c88c30', roughness: 0.5 }), arch2U: std({ color: '#7a4a1c', roughness: 0.55 }), amberU: std({ color: '#ffbc00', roughness: 0.25, emissive: '#d89000', emissiveIntensity: 0.8 }),
+    dark: MAT.flat('#0b0806', 0.95), pod: v('#a8c05a', 0.42, { emissive: '#4a5a14', emissiveIntensity: 0.45 }), podCap: v('#e0b040', 0.4), comb: cut(std({ map: combTex(), roughness: 0.6, color: '#f0c080' }, 1.1)),
+    amber: v('#ffbc00', 0.25, { emissive: '#d89000', emissiveIntensity: 0.8 }), wax: v('#e8b850', 0.42), alc: std({ map: combTex(), roughness: 0.6, color: '#d09a58' }, 1.4), gold: cut(std({ map: MAT.brass().map, color: '#e8b850', roughness: 0.34, metalness: 0.6 }, 0.5)), gold2: cut(std({ map: MAT.brass().map, color: '#e8b850', roughness: 0.34, metalness: 0.6, side: THREE.DoubleSide }, 0.5)),
+    carpet: MAT.cloth('#9a1e22', '#c8402a'), red: MAT.cloth('#8a1a1e', '#b8302a'), cloth2: MAT.cloth('#c89a4a', '#e0b86a'), curtain: MAT.cloth('#5a1a3a', '#7a2a4a'),
+    mat: std({ map: A.matTex(), roughness: 0.95, alphaTest: 0.5 }), wing: MAT.glass('#cfeee8', 0.5), iron: MAT.iron(),
   };
 }
-// a room's floor of the well: dark wax at 0 under the whole plan, with its solid
-function wellFloor(B, G, M) {
-  B.k.add(new THREE.BoxGeometry(G.W + 0.6, 0.1, G.D + 0.6), M.floor, 0, -0.05, 0);
+// the well's floor at 0 under the whole plan: its solid, its cells, and a line of bright cells from its far corners
+// (`from`: cells) to the low step up, `step`: over the floor he can walk, round the low pads and the flights
+function wellFloor(B, G, M, step, from = []) {
+  B.k.add(new THREE.BoxGeometry(G.W + 0.6, 0.1, G.D + 0.6), M.wall, 0, -0.05, 0);
   B.col(0, 0, G.W / 2 + 0.3, G.D / 2 + 0.3, 0, { seeThrough: true, bottom: -1 });
+  const key = (i, j) => j * G.NI + i, shut = new Set();
+  for (const f of G.P.flights) { const along = f[0] === 'P', [i, j, di, dj, w, hi, lo] = along ? f.slice(1) : f, n = Math.ceil((hi - lo) * 0.42 / C); for (let q = 0; q < w; q++) for (let a = 0; a <= n; a++) shut.add(key(i + (dj ? q : 0) + di * a, j + (di ? q : 0) + dj * a)); }
+  const ok = (i, j) => i >= 0 && j >= 0 && i < G.NI && j < G.NJ && !shut.has(key(i, j)) && (G.h(i, j) == null || G.h(i, j) * L - 0.25 > 1.75);
+  const prev = new Map([[key(...step), null]]), qu = [step], trail = [];
+  while (qu.length) { const [i, j] = qu.shift(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = i + a, z = j + b; if (ok(x, z) && !prev.has(key(x, z))) { prev.set(key(x, z), [i, j]); qu.push([x, z]); } } }
+  for (const c of from) for (let q = prev.has(key(...c)) ? c : null; q; q = prev.get(key(...q))) trail.push({ x: G.X(q[0]), z: G.Z(q[1]) });
+  A.floorComb(B.group, G.W, G.D, trail);
+}
+// the lamps of a room: honey lanterns at cells, each with its light, and one set of halos for all
+function lamps(B, G, M, list, { k: K = 4.2, dist = 10 } = {}) {
+  const H = [];
+  for (const [i, j] of list) { const y = (G.h(Math.floor(i + 0.5), Math.floor(j + 0.5)) ?? 0) * L, x = G.X(i), z = G.Z(j); B.k.at(x, y, z, (i * 3 + j) % 2, () => A.lantern(B.k, M)); B.ccol(x, z, 0.12, y + 2.4, { noStand: true, bottom: y - 0.2 }); B.light('#ffb860', K, dist, x, y + 2.35, z); H.push([x, y + A.LH, z]); }
+  return H;
+}
+// a strip of red carpet over cells (i to i + w - 1, j0 to j1), each at its own height
+function runner(B, G, M, i, w, j0, j1, skip = () => false) {
+  for (let j = j0; j <= j1; j++) { const h = G.h(Math.floor(i + 0.5), j); if (h == null || skip(j)) continue; B.k.add(rbox(w * C * 0.8, 0.03, C + 0.01, 0), M.carpet, G.X(i + (w - 1) / 2), h * L + 0.012, G.Z(j)); for (const s of [-1, 1]) B.k.add(rbox(0.07, 0.034, C + 0.01, 0), M.cloth2, G.X(i + (w - 1) / 2) + s * w * C * 0.4, h * L + 0.012, G.Z(j)); }
+}
+// a piece on a pad: at a cell, its solid from the pad's top up only (he walks under the pad)
+const onPad = (B, G, i, j, ry, fn) => { const y = (G.h(Math.floor(i + 0.5), Math.floor(j + 0.5)) ?? 0) * L; return B.put(G.X(i), G.Z(j), ry, (kk) => fn(kk), { y }, { noStand: true, bottom: y - 0.1 }); };
+// a rope rail along an edge of a walk: points in cells at a height, thin solids between them
+function rail(B, G, M, pts, y) {
+  const P = pts.map(([i, j]) => [G.X(i), y, G.Z(j)]); A.ropeRail(B.k, M, P);
+  for (let q = 1; q < P.length; q++) { const a = P[q - 1], b = P[q]; B.col((a[0] + b[0]) / 2, (a[2] + b[2]) / 2, Math.abs(a[0] - b[0]) / 2 + 0.05, Math.abs(a[2] - b[2]) / 2 + 0.05, y + 0.9, { noStand: true, seeThrough: true, bottom: y - 0.1 }); }
 }
 const reg0 = (id, B, G) => {
   const R = B.room;
@@ -262,15 +287,15 @@ const look = (Q, key, i, j, r = 1.5, y = null) => { const c = Q.cell(i, j); Q.lo
 // ================================================================ the Nest (106)
 function nest(scene, physics) {
   const id = 'mq_nest', G = grid(id), at = MQ_AT[id], B = new RoomBuilder(scene, physics, id, at.x, at.z), R = B.room, k = B.k;
-  R.view = 15; R.follow = 0.85; R.music = 'cave'; R.surface = 'wood'; R.indoor = { sun: 0.18, hemi: 0.42 };
+  R.view = 15; R.follow = 0.85; R.music = 'cave'; R.surface = 'wood'; R.indoor = LIGHT;
   const M = mats(R), Q = reg0(id, B, G);
-  wellFloor(B, G, M);
+  wellFloor(B, G, M, [24, 54], [[3, 12], [40, 6], [42, 48], [4, 52]]);
   // the decks over the walkway (the brood's: pods on them; he walks under them), their own solid
   const deckKey = (i, j) => (G.P.deck[j]?.[i] === 'g' ? 'g' : null);
   for (const r of rects(G, deckKey)) {
     const top = 16 * L, w = r.w * C, d = r.d * C, cx = G.X(r.i) + (r.w - 1) * C / 2, cz = G.Z(r.j) + (r.d - 1) * C / 2;
-    k.add(rbox(w - 0.06, 0.16, d - 0.06, 0.03), M.wicker, cx, top - 0.08, cz);
-    for (const s of [-1, 1]) { k.add(rbox(w, 0.14, 0.1, 0.02), M.wood, cx, top - 0.1, cz + s * (d / 2 - 0.05)); k.add(rbox(0.1, 0.14, d, 0.02), M.wood, cx + s * (w / 2 - 0.05), top - 0.1, cz); }
+    k.add(rbox(w - 0.06, 0.16, d - 0.06, 0), M.wicker, cx, top - 0.08, cz);
+    for (const s of [-1, 1]) { k.add(rbox(w, 0.18, 0.12, 0), M.rim, cx, top - 0.1, cz + s * (d / 2 - 0.05)); k.add(rbox(0.12, 0.18, d, 0), M.rim, cx + s * (w / 2 - 0.05), top - 0.1, cz); }
     B.col(cx, cz, w / 2, d / 2, top, { bottom: top - 0.3, seeThrough: true });
   }
   for (const r of rects(G, (i, j) => (deckKey(i, j) && !G.h(i, j) ? 'g' : null))) {   // (the deck's stilts where no walk runs under it)
@@ -279,34 +304,46 @@ function nest(scene, physics) {
   }
   pads(B, G, M);
   const F = flights(B, G, M, G.P.flights);
-  hiveWalls(B, G, M, { H: 13.5, doors: [{ side: 'west', at: 34, w: 3, y0: 13 * L, h: 2.6 }, { side: 'north', at: 25.5, w: 4, y0: 9 * L, h: 2.6 }] });
-  // pods on the decks and on the high pads; comb racks along the walks; a lamp of wax on a post here and there
-  const podsAt = [[24.5, 12.6], [27.2, 12.4], [25.6, 15.2], [40.4, 36.6], [43, 36.5], [41.6, 39.3], [16.2, 4.2], [19.1, 4.6], [1.6, 23.4], [3.2, 27.2], [10.2, 9.6], [35, 17.6], [33.6, 20.4]];
+  hiveWalls(B, G, M, { H: 13.5, seed: 4, doors: [{ side: 'west', at: 34, w: 2.6, y0: 13 * L, h: 2.6 }, { side: 'north', at: 25.5, w: 3, y0: 9 * L, h: 2.8, royal: true }],
+    near: [{ side: 'north', at: 25.5, v: 9 * L + 1.6, r: 4.4 }, { side: 'west', at: 34, v: 13 * L + 1.4, r: 3.2 }] });
+  // the way to the Queen is lit: honey lanterns from the keepers' door to hers, each seen from the one before it (story:
+  // Zuzz's line says so), the red carpet over the last of it. Off that way no lamp, but the one by the well's steps up
+  const H = lamps(B, G, M, [[3, 35.2], [11.2, 35.2], [12, 40], [20, 43.2], [27.8, 43.2], [35.2, 40], [32, 35.2], [35.2, 30], [35.2, 23.2], [27.2, 23.2], [24, 15.2], [28.4, 8.2], [24, 6], [24, 1], [27, 1], [23, 55.1]]);
+  A.halos(B.group, H);
+  runner(B, G, M, 25, 2, 0, 19);
+  for (const [i, j, r] of [[9.5, 33.5, 1.3], [13.5, 41.5, 1.3], [33.5, 33.5, 1.2], [33.5, 29.5, 1.2], [25.5, 21.5, 1.35], [2, 33.9, 1.0]]) A.mat6(k, M, G.X(i), G.h(Math.floor(i + 0.5), Math.floor(j + 0.5)) * L, G.Z(j), r);
+  // who lives here, a part each: the nursery's pods (the two decks, the ground pad's edge), the wax store (north-west), the
+  // drying racks (west), the kitchens (east), the night shift's bed on the top pad, what came down from the keepers' hall
+  const podsAt = [[24.5, 12.6], [27.2, 12.4], [25.6, 15.2], [40.4, 36.6], [43, 36.5], [41.6, 39.3], [16.2, 4.2], [19.1, 4.4], [6.4, 23.1], [3, 28.2], [35.6, 18], [25.6, 40.1], [29.4, 40.1], [30.8, 40.2], [21.2, 36.1]];
   for (const [i, j] of podsAt) {
     const onDeck = deckKey(Math.floor(i + 0.5), Math.floor(j + 0.5)), y = onDeck ? 16 * L : (G.h(Math.floor(i + 0.5), Math.floor(j + 0.5)) ?? 0) * L;
-    k.at(G.X(i), y, G.Z(j), (i * 3 + j) % 6, () => pod(k, M, onDeck ? 1.15 : 0.95));
-    if (!onDeck) B.ccol(G.X(i), G.Z(j), 0.36, y + 1.6, { noStand: true });
+    k.at(G.X(i), y, G.Z(j), (i * 3 + j) % 6, () => A.pod(k, M, onDeck ? 1.15 : 1));
+    if (!onDeck) B.ccol(G.X(i), G.Z(j), 0.38, y + 1.6, { noStand: true, bottom: y - 0.1 });
   }
   Q.pods = podsAt.map(([i, j]) => Q.cell(i, j));
-  for (const [i, j, ry] of [[29.5, 40.6, 0], [6.6, 38.4, Math.PI / 2], [22, 33.5, Math.PI / 2], [35.5, 12.2, 0]]) {
-    const y = (G.h(Math.floor(i + 0.5), Math.floor(j + 0.5)) ?? 0) * L; B.put(G.X(i), G.Z(j), ry, (kk) => rack(kk, M), { y });
-  }
-  for (const [i, j] of [[2, 35], [12.5, 45.8], [26.4, 6.6], [31, 44], [21.6, 54.6], [9.5, 14.5], [24.2, 30.3]]) {
-    const y = (G.h(Math.floor(i + 0.5), Math.floor(j + 0.5)) ?? 0) * L, x = G.X(i), z = G.Z(j);
-    k.add(cyl(0.05, 0.06, 2.1, 6), M.wood, x, y + 1.05, z); k.add(sphere(0.2, 10, 8), MAT.glow('#ffd070', '#ffa020', 1.6), x, y + 2.25, z);
-    B.ccol(x, z, 0.1, y + 2.2, { noStand: true });
-    B.light('#ffc870', 2.6, 11, x, y + 2.4, z);
+  const PI2 = Math.PI / 2;
+  for (const [i, j, ry, f] of [[4, 20.2, 0, A.rack], [6.2, 20.2, 0, A.rack], [17.5, 20.2, 0, A.rack], [19.8, 20.2, 0, A.rack], [20.2, 32.8, PI2, A.rack], [8.3, 8.2, 0, A.waxStack], [10.2, 8.2, 0.1, A.waxStack], [8.2, 10, PI2, A.waxStack], [12.3, 8.2, 0, A.waxStack],
+    [32.4, 16.2, 0, A.honeyTable], [42.9, 34.9, PI2, A.honeyTable], [20.1, 6.1, PI2, A.hammock], [0.2, 18, PI2, A.rack]]) onPad(B, G, i, j, ry, (kk) => f(kk, M));
+  for (const [i, j, s] of [[10.8, 40.2, 0], [9.8, 40.15, 0.4], [8.2, 43.1, 0.2], [16.4, 48.3, 0], [17.4, 48.2, 0.5]]) onPad(B, G, i, j, s, (kk) => barrel(kk, { r: 0.34, h: 0.9 }));
+  for (const [i, j, s] of [[9.3, 43, 0.3], [18.6, 48.3, 0.1]]) onPad(B, G, i, j, s, (kk) => crate(kk, 0.62));
+  // old comb hung on ropes in the far corners, behind the pads as he sees them (none on the camera's side of a walk)
+  for (const [i, j, y, ry, l, h] of [[3.4, 4, 9.6, 0.6, 4.2, 3.0], [10.5, 2.4, 11, 0.15, 3.2, 2.4], [35, 3, 8.2, -0.1, 4.6, 3.4], [41, 2.6, 7.4, -0.1, 3.4, 2.8]]) k.at(G.X(i), y, G.Z(j), ry, () => A.hangingComb(k, M, l, h, 14.5 - y - h / 2));
+  // three Mosquibees at work in the air between the pads (little figures, round and round; the two he talks to stand)
+  {
+    const fly = [[13, 16, 9.6, 5.5, 3.6, 0.42, 0], [30, 12, 8.2, 5, 3.2, -0.5, 2], [17, 46, 6.2, 7, 3, 0.36, 4]].map(([i, j, y, rx, rz, w, ph], n) => {
+      const g = new THREE.Group(), kk = new (B.k.constructor)(g); A.spectator(kk, n * 3 + 1); A.wings(kk, M, n, 1.25); kk.add(rbox(0.3, 0.22, 0.24, 0.05), MAT.paint('#e0b050', 0.6), 0, 0.12, 0.28); kk.flush(); g.scale.setScalar(1.15); B.group.add(g); return { g, x: G.X(i), z: G.Z(j), y, rx, rz, w, ph };
+    });
+    let t = 0;
+    R.updaters.push((dt) => { t += dt || 0; for (const f of fly) { const a = t * f.w + f.ph, s = Math.sign(f.w); f.g.position.set(f.x + Math.cos(a) * f.rx, f.y + Math.sin(t * 2.2 + f.ph) * 0.25, f.z + Math.sin(a) * f.rz); f.g.rotation.set(0.18, Math.atan2(-Math.sin(a) * f.rx * s, Math.cos(a) * f.rz * s), Math.sin(t * 40 + f.ph) * 0.03); } });
   }
   // the bonus pots on the high pads (LBA2's Nest had five): kashes on the top pad, life and magic on the far ones
-  const pots = [['mq_pot_top', 18, 5, ['money'], 5], ['mq_pot_west', 2, 24, ['life'], 1], ['mq_pot_east', 34, 18, ['magic', 'money'], 3], ['mq_pot_south', 43, 38.5, ['life', 'money'], 2]];
+  const pots = [['mq_pot_top', 18, 4.6, ['money'], 5], ['mq_pot_west', 0.2, 22.7, ['life'], 1], ['mq_pot_east', 35.6, 15.5, ['magic', 'money'], 3], ['mq_pot_south', 43, 38.5, ['life', 'money'], 2]];
   for (const [pid, i, j, kinds, n] of pots) {
     const c = Q.cell(i, j);
     k.at(G.X(i), c.y, G.Z(j), 0.3, () => { k.add(lathe([[0.001, 0], [0.2, 0], [0.3, 0.2], [0.26, 0.45], [0.16, 0.55], [0.18, 0.62], [0.001, 0.62]], 12), M.wax, 0, 0, 0); });
-    B.ccol(G.X(i), G.Z(j), 0.3, c.y + 0.62, { noStand: true });
+    B.ccol(G.X(i), G.Z(j), 0.3, c.y + 0.62, { noStand: true, bottom: c.y - 0.1 });
     R.givers.push({ id: pid, x: c.x, z: c.z, y: c.y, r: 1.1, top: 0.7, kinds, n });
   }
-  // light: a warm glow from the pods' side, the dark well below
-  B.light('#ffd890', 3.0, 26, 0, 12, 0); B.light('#f0b060', 2.2, 18, G.X(25), 7, G.Z(8)); B.light('#f0b060', 2.0, 18, G.X(20), 5, G.Z(44));
   // the ways: the keepers' hall (west wall), the Queen's hall (north wall)
   const st = spot(Q, 'street', 1.3, 34, Math.PI / 2), qd = spot(Q, 'queen', 25.5, 1.4, 0);
   R.exits.push({ x: B.cx + G.X(0) - C * 0.55, z: B.cz + G.Z(34), y: 13 * L, r: 0.8, room: 'ih_mosquibee_26_15' });
@@ -325,12 +362,12 @@ function nest(scene, physics) {
 // ================================================================ the Queen's hall (104)
 function queen(scene, physics) {
   const id = 'mq_queen', G = grid(id), at = MQ_AT[id], B = new RoomBuilder(scene, physics, id, at.x, at.z), R = B.room, k = B.k;
-  R.view = 14; R.follow = 0.8; R.music = 'cave'; R.surface = 'wood'; R.indoor = { sun: 0.2, hemi: 0.45 };
+  R.view = 14; R.follow = 0.8; R.music = 'cave'; R.surface = 'wood'; R.indoor = LIGHT;
   const M = mats(R), Q = reg0(id, B, G), gi = (x) => x - G.P.x0, gj = (z) => z - G.P.z0;
-  wellFloor(B, G, M);
-  pads(B, G, M, { skip: (i, j) => G.h(i, j) === 23 });   // (the survey's top of the throne's back: the throne stands there)
+  wellFloor(B, G, M, [17, 30], [[2, 4], [38, 30], [6, 34]]);
+  pads(B, G, M);
   const F = flights(B, G, M, G.P.flights);
-  hiveWalls(B, G, M, { H: 11.5, doors: [{ side: 'north', at: gi(25.5), w: 3, y0: 12 * L, h: 2.6 }] });
+  hiveWalls(B, G, M, { H: 11.5, seed: 9, doors: [{ side: 'north', at: gi(25.5), w: 2.8, y0: 12 * L, h: 2.6, dark: false }], near: [{ side: 'north', at: gi(20.5), v: 12 * L + 2.4, r: 4.2 }] });
   // the walled passage behind the throne, at the dais's back right: its doorway filled with old wax, comb pressed into it
   {
     const x = G.X(gi(25.5));
@@ -339,72 +376,61 @@ function queen(scene, physics) {
     look(Q, 'mq_wax', gi(25.5), 0.6, 1.8, 12 * L);
     Q.wax = Q.cell(gi(25.5), 0.6);
   }
-  // the throne: a high back of woven wicker and gold on the top cells, its seat, the step up to it; two red banners
+  // the throne on its stand under the brightest cells of the wall, a banner either side
   {
-    const x = G.X(gi(20.5)), z = G.Z(gj(25)), y = 12 * L;
-    k.add(rbox(3.2, 0.6, 2.2, 0.1), M.gold, x, y + 0.3, z);
-    k.add(rbox(1.6, 0.55, 1.2, 0.12), M.red, x, y + 0.85, z + 0.2);
-    k.add(lathe([[0.001, 0], [1.4, 0], [1.5, 1.4], [1.1, 2.9], [0.4, 3.5], [0.001, 3.6]], 16), M.wicker, x, y + 0.6, z - 0.75, 0, { sx: 1, sz: 0.25 });
-    k.add(torusish(1.2), M.gold, x, y + 3.2, z - 0.75);
-    B.col(x, z, 1.6, 1.1, y + 0.6, { noStand: false });
-    B.col(x, z - 0.75, 1.5, 0.35, y + 4.2, { noStand: true });
-    for (const s of [-1, 1]) {
-      const bx = x + s * 3.0, bz = z - 1.2;
-      k.add(cyl(0.05, 0.05, 5.4, 6), M.gold, bx, y + 2.7, bz); k.add(rbox(1.2, 0.05, 0.05, 0.01), M.gold, bx, y + 5.3, bz);
-      k.add(plane(1.1, 3.4), M.red, bx, y + 3.5, bz + 0.04); k.add(sphere(0.12, 8, 6), M.gold, bx, y + 5.5, bz);
-      B.ccol(bx, bz, 0.08, y + 5.4, { noStand: true });
-    }
+    const x = G.X(gi(20.5)), z = G.Z(gj(24.75)), y = 12 * L;
+    k.at(x, y, z, 0, () => A.throne(k, M));
+    B.col(x, z, 1.65, 1.35, y + 1.3, { noStand: true, bottom: y - 0.1 });
+    for (const s of [-1, 1]) A.banner(k, M, x + s * 3.0, y + 4.3, -G.D / 2 + 0.3, 1.3, 3.6);
   }
-  // the red carpet from the walk's top up to the throne's step
-  for (const [j0, j1] of [[gj(27), gj(43)]]) for (let j = j0; j <= j1; j++) {
-    const h = G.h(gi(19), j) ?? G.h(gi(20), j); if (h == null) continue;
-    k.add(rbox(2 * C, 0.025, C + 0.01, 0.005), M.carpet, G.X(gi(20.5)), h * L + 0.012, G.Z(j));
-  }
-  // pods in their stands at the walls, as the original's; lamps
-  for (const [x, z] of [[12.5, 25.5], [28.5, 25.5], [12.5, 30], [28.5, 30], [16, 46], [33, 46]]) { const c = Q.cell(gi(x), gj(z)); if (!G.h(gi(Math.floor(x + 0.5)), gj(Math.floor(z + 0.5)))) continue; k.at(G.X(gi(x)), c.y, G.Z(gj(z)), x, () => pod(k, M, 0.9)); B.ccol(G.X(gi(x)), G.Z(gj(z)), 0.32, c.y + 1.5, { noStand: true }); }
-  for (const [x, z] of [[15.5, 33.5], [29.5, 33.5], [21.5, 50], [12.5, 44.5], [36.5, 32.5]]) {
-    const c = Q.cell(gi(x), gj(z)); k.add(cyl(0.05, 0.06, 2.1, 6), M.wood, G.X(gi(x)), c.y + 1.05, G.Z(gj(z))); k.add(sphere(0.2, 10, 8), MAT.glow('#ffd070', '#ffa020', 1.6), G.X(gi(x)), c.y + 2.25, G.Z(gj(z)));
-    B.ccol(G.X(gi(x)), G.Z(gj(z)), 0.1, c.y + 2.2, { noStand: true }); B.light('#ffc870', 2.4, 11, G.X(gi(x)), c.y + 2.4, G.Z(gj(z)));
-  }
-  B.light('#ffe0b0', 3.0, 22, G.X(gi(20.5)), 9, G.Z(gj(28)));
+  // the red carpet from the Nest's door up to the throne's stand, over the flight's treads too
+  const onF = (j) => j >= gj(44) && j <= gj(47);
+  runner(B, G, M, gi(20), 2, gj(27), gj(62), onF);
+  { const f = F.find((q) => q.hi === 10 && q.lo === 2); for (let t = 1; t <= f.n; t++) { const y = (f.hi - t) * L, a = (t - 0.5) * f.run; k.add(rbox(2 * C * 0.8, 0.03, f.run, 0), M.carpet, f.fx - B.cx, y + 0.012, f.fz - B.cz + a); k.add(rbox(2 * C * 0.8, L - 0.07, 0.03, 0), M.carpet, f.fx - B.cx, y - L / 2, f.fz - B.cz + a + f.run / 2 - 0.0); } }
+  // the entry walk's rope rails (a gap at the low step, the way back up), lanterns along the carpet, pods in their cradles
+  rail(B, G, M, [[gi(22.4), gj(52)], [gi(22.4), gj(55)], [gi(22.4), gj(58)], [gi(22.4), gj(61.4)]], 2 * L);
+  rail(B, G, M, [[gi(18.6), gj(56.2)], [gi(18.6), gj(58.8)], [gi(18.6), gj(61.4)]], 2 * L);
+  const H = lamps(B, G, M, [[gi(19), gj(52)], [gi(18.8), gj(62.8)], [gi(22.2), gj(62.8)], [gi(19), gj(40.8)], [gi(22.2), gj(40.8)], [gi(18), gj(32)], [gi(23), gj(32)], [gi(15.4), gj(27)], [gi(28.6), gj(27.2)], [gi(12.4), gj(43.6)], [gi(35), gj(32)], [gi(37.8), gj(34.9)], [gi(34), gj(40.2)]]);
+  A.halos(B.group, H);
+  for (const [x, z] of [[12.3, 25.2], [13.3, 25.2], [28.8, 25.2], [12.3, 30], [28.8, 30], [14.1, 40.6], [11.2, 36.4], [34, 46.9], [33, 46.9]]) { const c = Q.cell(gi(x), gj(z)); k.at(G.X(gi(x)), c.y, G.Z(gj(z)), x, () => A.pod(k, M, 0.95)); B.ccol(G.X(gi(x)), G.Z(gj(z)), 0.36, c.y + 1.5, { noStand: true, bottom: c.y - 0.1 }); }
+  for (const [x, z, ry, f] of [[12.5, 32.3, 0, A.rack], [27.3, 42.6, 0, A.honeyTable], [28.4, 40.2, 0, A.waxStack]]) onPad(B, G, gi(x), gj(z), ry, (kk) => f(kk, M));
+  for (const [x, z, r] of [[13, 33.5, 1.2], [29, 33.5, 1.2], [12.5, 45.4, 1.1], [33, 33.5, 1.0]]) { const h = G.h(gi(Math.floor(x + 0.5)), gj(Math.floor(z + 0.5))); if (h != null) A.mat6(k, M, G.X(gi(x)), h * L, G.Z(gj(z)), r); }
+  for (const [x, z, y, ry, l, h] of [[4, 27.4, 8.2, 0.6, 4.4, 3.2], [36.4, 26.4, 8.0, -0.05, 4.4, 3.2]]) k.at(G.X(gi(x)), y, G.Z(gj(z)), ry, () => A.hangingComb(k, M, l, h, 12.5 - y - h / 2));
   // the arena's gate in the east (the corridor's end): bars that lift when the Queen opens it
   {
     const x = G.X(gi(42)) + C * 0.35, z = G.Z(gj(33.5)), y = 10 * L, g = new THREE.Group(); g.position.set(x, y, z); B.group.add(g);
     for (let q = 0; q < 7; q++) { const m = new THREE.Mesh(cyl(0.04, 0.04, 2.5, 6), M.iron); m.position.set(0, 1.25, -1.5 + q * 0.5); g.add(m); }
     const cross = new THREE.Mesh(rbox(0.08, 0.1, 3.4, 0.02), M.iron); cross.position.set(0, 2.3, 0); g.add(cross);
-    for (const s of [-1, 1]) k.add(rbox(0.4, 3.0, 0.4, 0.08), M.arch, x, y + 1.5, z + s * 1.9);
-    k.add(rbox(0.5, 0.4, 4.2, 0.1), M.arch, x, y + 3.1, z);
+    k.at(x, y, z, Math.PI / 2, () => A.arch(k, { ...M, arch: M.archU, arch2: M.arch2U, amber: M.amberU }, 3.4, 2.7, { dark: false }));
     const col = B.col(x, z, 0.12, 1.8, y + 2.6, { noStand: true, bottom: y - 0.5 });
     Q.gate = { g, col, x: B.cx + x, z: B.cz + z, y, open: false };
     R.exits.push({ x: B.cx + x + 0.55, z: B.cz + z, y, r: 0.75, room: 'mq_arena' });
   }
   // the ways
   const nd = spot(Q, 'nest', gi(20.5), gj(62.4), Math.PI), ad = spot(Q, 'arena', gi(40.2), gj(33.5), -Math.PI / 2);
-  k.add(rbox(4 * C + 0.6, 0.3, 0.4, 0.1), M.arch, G.X(gi(20.5)), 2 * L + 2.75, G.D / 2 + 0.2);
-  for (const s of [-1, 1]) k.add(rbox(0.35, 2.8, 0.4, 0.08), M.arch, G.X(gi(20.5)) + s * (2 * C + 0.2), 2 * L + 1.4, G.D / 2 + 0.2);
+  k.at(G.X(gi(20.5)), 2 * L, G.D / 2 - 0.1, 0, () => A.gatePosts(k, M, 4 * C - 0.6));
   R.exits.push({ x: B.cx + G.X(gi(20.5)), z: B.cz + G.D / 2 + 0.25, y: 2 * L, r: 0.85, room: 'mq_nest' });
   R.spawn = { x: nd.x, z: nd.z, a: nd.a };
   R.entries = { mq_nest: { ...R.spawn }, mq_arena: { x: ad.x, z: ad.z, a: ad.a } };
   // the Queen before her throne, her two guards on the dais
-  spot(Q, 'mq_astrid', gi(20.5), gj(27.6), 0);
+  spot(Q, 'mq_astrid', gi(20.5), gj(27.9), 0);
   spot(Q, 'mq_guard1', gi(16.9), gj(30.1), 0.4); spot(Q, 'mq_guard2', gi(25.1), gj(30.1), -0.4);
   look(Q, 'mq_gate_shut', gi(40.6), gj(33.5), 1.5);
   Q.flights = F;
   return B.finish();
 }
-const torusish = (r) => new THREE.TorusGeometry(r, 0.07, 6, 18, Math.PI);
 
 // ================================================================ the arena (128)
 function arena(scene, physics) {
   const id = 'mq_arena', G = grid(id), at = MQ_AT[id], B = new RoomBuilder(scene, physics, id, at.x, at.z), R = B.room, k = B.k;
-  R.view = 14; R.follow = 0.8; R.music = 'cave'; R.surface = 'wood'; R.indoor = { sun: 0.22, hemi: 0.5 };
+  R.view = 14; R.follow = 0.8; R.music = 'cave'; R.surface = 'wood'; R.indoor = LIGHT;
   const M = mats(R), Q = reg0(id, B, G), gi = (x) => x - G.P.x0, gj = (z) => z - G.P.z0;
-  wellFloor(B, G, M);
+  wellFloor(B, G, M, [15, 22], [[1, 22], [25, 6]]);
   // the alcoves (x 43-44, 47-48, 51-52; z 39-41): their floors are pads; a lid over each at the gallery's height
   const ALC = [gi(43), gi(47), gi(51)], AJ0 = gj(39), AJ1 = gj(41);
   pads(B, G, M);
   const F = flights(B, G, M, G.P.flights);
-  hiveWalls(B, G, M, { H: 10.5, doors: [] });
+  hiveWalls(B, G, M, { H: 10.5, seed: 14, doors: [], near: [{ side: 'west', at: gj(47.5), v: 15 * L + 1.6, r: 3 }] });
   Q.doors = []; Q.peeks = [];
   ALC.forEach((i0, n) => {
     const cx = G.X(i0) + C / 2, z0 = G.Z(AJ0) - C / 2, z1 = G.Z(AJ1) + C / 2, top = 10 * L, cz = (z0 + z1) / 2, w = 2 * C;
@@ -412,24 +438,39 @@ function arena(scene, physics) {
     k.add(rbox(w + 0.1, 0.14, z1 - z0 - 0.9, 0.02), M.wicker, cx, top - 0.07, cz + 0.45);
     for (let q = 0; q < 7; q++) k.add(rbox(0.05, 0.06, 0.9, 0), M.iron, cx - w / 2 + 0.1 + q * (w - 0.2) / 6, top - 0.03, z0 + 0.45);   // (the grate: bars, the alcove seen between them)
     for (const s of [-1, 1]) k.add(rbox(w + 0.1, 0.06, 0.05, 0), M.iron, cx, top - 0.03, z0 + 0.45 + s * 0.43);
-    B.col(cx, cz, w / 2 + 0.05, (z1 - z0) / 2, top, { bottom: top - 0.3, seeThrough: true });
-    // the front: white wax panels either side of the door, the barred door itself
-    for (const s of [-1, 1]) k.add(rbox(0.32, top - 0.9, 0.3, 0.05), M.wax, cx + s * (w / 2 - 0.1), 0.9 * 0 + 2 * L + (top - 2 * L) / 2, z1);
-    k.add(rbox(w + 0.1, 0.5, 0.32, 0.05), M.wax, cx, top - 0.25, z1);
+    B.col(cx, cz, w / 2 + 0.12, (z1 - z0) / 2 + 0.05, top, { bottom: top - 0.3, seeThrough: true });
+    // closed in: a wall of wax each side and at the back, so that from the floor nobody sees which cushion is bare; two
+    // cells of honey in the back wall light it, the same in all three
+    for (const s of [-1, 1]) { k.add(new THREE.BoxGeometry(0.16, top - 0.16 - 2 * L, z1 - z0), M.alc, cx + s * (w / 2 + 0.02), (top - 0.16 + 2 * L) / 2, cz); B.col(cx + s * (w / 2 + 0.02), cz, 0.08, (z1 - z0) / 2, top - 0.3, { noStand: true, bottom: 2 * L - 0.4 }); }
+    k.add(new THREE.BoxGeometry(w + 0.2, top - 0.16 - 2 * L, 0.16), M.alc, cx, (top - 0.16 + 2 * L) / 2, z0 + 0.02); B.col(cx, z0 + 0.02, w / 2, 0.08, top - 0.3, { noStand: true, bottom: 2 * L - 0.4 });
+    for (const s of [-1, 1]) k.add(cyl(0.24, 0.24, 0.08, 6), M.amber, cx + s * 0.4, 2 * L + 1.5, z0 + 0.12, 0, { rx: Math.PI / 2 });
+    B.light('#ffc060', 3, 3.0, cx, 2 * L + 2.2, cz - 0.1);
+    // the front: a frame of wax round the barred door, and its number in honey cells over it (one, two, three), the same
+    // cells set in the gallery's floor by its grate
+    for (const s of [-1, 1]) k.add(rbox(0.3, 2.5, 0.42, 0.08), M.arch, cx + s * (w / 2 - 0.06), 2 * L + 1.25, z1);
+    k.add(rbox(w + 0.36, 0.34, 0.46, 0.08), M.arch, cx, 2 * L + 2.52, z1);
+    for (let q = 0; q <= n; q++) { const ox = (q - n / 2) * 0.46; k.add(cyl(0.21, 0.21, 0.12, 6), M.arch2, cx + ox, 2 * L + 3.02, z1 + 0.16, 0, { rx: Math.PI / 2 }); k.add(cyl(0.15, 0.15, 0.18, 6), M.amber, cx + ox, 2 * L + 3.02, z1 + 0.16, 0, { rx: Math.PI / 2 }); k.add(cyl(0.15, 0.15, 0.03, 6), M.arch2, cx + (q - n / 2) * 0.36, top + 0.01, z0 - 0.3); k.add(cyl(0.11, 0.11, 0.04, 6), M.amber, cx + (q - n / 2) * 0.36, top + 0.015, z0 - 0.3); }
     const g = new THREE.Group(); g.position.set(cx, 2 * L, z1); B.group.add(g);
     for (let q = 0; q < 5; q++) { const m = new THREE.Mesh(cyl(0.035, 0.035, 2.3, 6), M.iron); m.position.set(-0.6 + q * 0.3, 1.15, 0); g.add(m); }
     const bar = new THREE.Mesh(rbox(1.4, 0.08, 0.06, 0.01), M.iron); bar.position.set(0, 1.9, 0); g.add(bar);
     const cur = new THREE.Mesh(plane(w - 0.12, 2.3), M.curtain); cur.position.set(0, 1.15, -0.09); g.add(cur);   // (a curtain behind the bars: from the floor nobody sees in)
     const col = B.col(cx, z1, w / 2, 0.12, 2 * L + 2.4, { noStand: true, bottom: 2 * L - 0.4 });
     // what sits inside: a cushion on a stand; the prize (story/mosqin.js shows it in one of them)
-    k.add(cyl(0.3, 0.34, 0.7, 10), M.wood, cx, 2 * L + 0.35, cz - 0.2); k.add(rbox(0.7, 0.14, 0.5, 0.06), M.red, cx, 2 * L + 0.77, cz - 0.2);
-    const prize = new THREE.Group(); prize.position.set(cx, 2 * L + 0.9, cz - 0.2); prize.visible = false; B.group.add(prize);
-    { const a = new THREE.Mesh(cyl(0.05, 0.06, 0.9, 8), MAT.brass()); a.rotation.z = Math.PI / 2; prize.add(a); const b = new THREE.Mesh(cyl(0.11, 0.08, 0.26, 10), MAT.paint('#3a7ac8', 0.4)); b.rotation.z = Math.PI / 2; b.position.x = -0.32; prize.add(b); const c2 = new THREE.Mesh(sphere(0.09, 8, 6), MAT.glow('#fff0a0', '#ffc040', 1.4)); c2.position.x = 0.46; prize.add(c2); }
+    k.add(cyl(0.34, 0.46, 0.68, 6), M.arch, cx, 2 * L + 0.34, z0 + 0.78); k.add(rbox(1.2, 0.16, 0.62, 0.07), M.red, cx, 2 * L + 0.76, z0 + 0.78);
+    const prize = new THREE.Group(); prize.position.set(cx, 2 * L + 0.9, z0 + 0.78); prize.visible = false; B.group.add(prize);
+    { const pk = new (B.k.constructor)(prize); A.blowtron(pk); pk.flush(); }
     const fs = spot(Q, 'door' + n, i0 + 0.5, AJ1 + 1.7, Math.PI);
-    Q.doors.push({ n, g, col, x: B.cx + cx, z: B.cz + z1, y: 2 * L, front: fs, prize, open: false });
+    Q.doors.push({ n, g, col, x: B.cx + cx, z: B.cz + z1, y: 2 * L, front: fs, prize, open: false, grate: { x: B.cx + cx, y: top, z: B.cz + z0 + 0.45, cz: B.cz + z0 + 0.78 } });
     const ps = spot(Q, 'peek' + n, i0 + 0.5, AJ0 - 0.6, 0);
     Q.peeks.push({ n, x: ps.x, z: ps.z, y: 10 * L });
   });
+  // between the doors and past them: a wall of wax comb to the gallery's height, and the gallery's rope rail over it
+  {
+    const z1 = G.Z(AJ1) + C / 2, top = 10 * L, xs = [G.X(gi(42)) - C / 2, ...ALC.flatMap((i0) => [G.X(i0) - C / 2, G.X(i0 + 1) + C / 2]), G.X(gi(53)) + C / 2];
+    for (let q = 0; q < xs.length; q += 2) { const a = xs[q], b = xs[q + 1], m = (a + b) / 2; k.add(new THREE.BoxGeometry(b - a, top - 0.2 - 2 * L, 0.3), M.alc, m, (top - 0.2 + 2 * L) / 2, z1 - 0.02); B.col(m, z1 - 0.02, (b - a) / 2, 0.15, top - 0.3, { noStand: true, bottom: 2 * L - 0.4 });
+      if (b - a > 1.5) for (const [u, v, f] of [[0, 1.5, M.amber], [-0.42, 2.23, M.wax], [0.42, 2.23, M.wax], [-0.42, 0.77, M.wax], [0.42, 0.77, M.wax], [0, 2.96, M.wax]]) { k.add(cyl(0.44, 0.44, 0.1, 6), M.arch2, m + u, 2 * L + v, z1 + 0.14, 0, { rx: Math.PI / 2 }); k.add(cyl(0.34, 0.34, 0.16, 6), f, m + u, 2 * L + v, z1 + 0.14, 0, { rx: Math.PI / 2 }); } }
+    k.add(rbox(xs[7] - xs[0] + 0.1, 0.2, 0.36, 0.05), M.arch, (xs[0] + xs[7]) / 2, top - 0.1, z1);
+  }
   // the stands: the crowd on the four rows behind the gallery, in two groups that sway out of step and jump when he wins
   {
     const crowd = [new THREE.Group(), new THREE.Group()], kits = crowd.map((g) => { B.group.add(g); return new (B.k.constructor)(g); });
@@ -437,9 +478,9 @@ function arena(scene, physics) {
     for (let jr = 0; jr < 4; jr++) for (let i = gi(42); i <= gi(53); i += 1) {
       if ((i + jr) % 2) continue;
       if (jr === 2 && i === gi(44)) continue;   // (Bzzra's place)
-      const y = (G.h(i, jr) ?? 0) * L, gk = kits[n % 2];
-      gk.at(G.X(i) + ((i * 13 + jr * 7) % 5 - 2) * 0.05, y, G.Z(jr) + 0.1, ((i * 3 + jr) % 5 - 2) * 0.12, () => spectator(gk, M, i * 5 + jr));
-      B.ccol(G.X(i), G.Z(jr) + 0.1, 0.25, y + 1.1, { noStand: true });
+      const y = (G.h(i, jr) ?? 0) * L, gk = kits[n % 2], sd = i * 5 + jr * 11;
+      gk.at(G.X(i) + ((i * 13 + jr * 7) % 5 - 2) * 0.05, y, G.Z(jr) + 0.1, ((i * 3 + jr) % 5 - 2) * 0.14, () => { A.spectator(gk, sd, n % 3 === 0); A.wings(gk, M, sd); });
+      B.ccol(G.X(i), G.Z(jr) + 0.1, 0.25, y + 1.1, { noStand: true, bottom: y - 0.1 });
       n++;
     }
     for (const gk of kits) gk.flush();
@@ -461,13 +502,13 @@ function arena(scene, physics) {
     k.add(rbox(0.06, 0.5, z1 - z0, 0.02), M.red, x1, y + 0.25, (z0 + z1) / 2);
     B.col(x1, (z0 + z1) / 2, 0.06, (z1 - z0) / 2, y + 0.5, { noStand: true });
   }
-  // banners on the far wall, lamps
-  for (const x of [gi(38), gi(41)]) { k.add(plane(1.0, 2.6), M.red, G.X(x), 8, -G.D / 2 + 0.05); k.add(cyl(0.04, 0.04, 1.3, 6), M.gold, G.X(x), 9.35, -G.D / 2 + 0.1, 0, { rz: Math.PI / 2 }); }
-  for (const [x, z] of [[gi(42.2), gj(42.2)], [gi(53.2), gj(42.2)], [gi(42.2), gj(53.2)], [gi(53.2), gj(53.2)]]) {
-    const y = (G.h(Math.floor(x + 0.5), Math.floor(z + 0.5)) ?? 2) * L; k.add(cyl(0.05, 0.06, 2.1, 6), M.wood, G.X(x), y + 1.05, G.Z(z)); k.add(sphere(0.2, 10, 8), MAT.glow('#ffd070', '#ffa020', 1.6), G.X(x), y + 2.25, G.Z(z));
-    B.ccol(G.X(x), G.Z(z), 0.1, y + 2.2, { noStand: true });
-  }
-  B.light('#ffe0b0', 3.2, 22, G.X(gi(47.5)), 8, G.Z(gj(46))); B.light('#ffc870', 2.4, 14, G.X(gi(47.5)), 6, G.Z(gj(38)));
+  // banners on the far wall, garlands of little lights over the floor, lamps at its corners and along the gallery
+  for (const x of [38.4, 40.2]) A.banner(k, M, G.X(gi(x)), 9.4, -G.D / 2 + 0.3, 1.2, 3.2);
+  A.mat6(k, M, G.X(gi(47.5)), 2 * L, G.Z(gj(47.5)), 2.3);
+  const H = lamps(B, G, M, [[gi(42), gj(42.1)], [gi(53), gj(42.1)], [gi(42), gj(53)], [gi(53), gj(53)], [gi(38), gj(50.6)], [gi(39), gj(38)], [gi(34.2), gj(38)], [gi(38), gj(42.4)]]);
+  { const P = (i, j) => [G.X(gi(i)), 2 * L + 2.55, G.Z(gj(j))]; A.garland(k, M, P(42, 42.1), P(42, 53)); A.garland(k, M, P(42, 53), P(53, 53)); A.garland(k, M, P(53, 42.1), P(53, 53)); }
+  A.halos(B.group, H);
+  B.light('#ffe0b0', 5, 20, G.X(gi(47.5)), 7, G.Z(gj(47))); B.light('#ffc870', 4, 14, G.X(gi(47.5)), 7.6, G.Z(gj(38.4)));
   // the dressing of the later states (story/mosqin.js shows one): honey barrels for the Project's ships ('crisis'), a
   // feast table under garlands ('after')
   {
@@ -486,9 +527,7 @@ function arena(scene, physics) {
   }
   // the ways: the Queen's hall (west, the entry platform's face), in from it on the platform
   const qd = spot(Q, 'queen', gi(39.6), gj(47.5), Math.PI / 2);
-  for (const s of [-1, 1]) k.add(rbox(0.3, 2.8, 0.35, 0.08), M.arch, G.X(gi(38)) - C / 2 - 0.1, 6 * L + 1.4, G.Z(gj(47.5)) + s * (C + 0.15));
-  k.add(rbox(0.4, 0.3, 2 * C + 0.7, 0.1), M.arch, G.X(gi(38)) - C / 2 - 0.1, 6 * L + 2.9, G.Z(gj(47.5)));
-  k.add(plane(2 * C, 2.6), M.dark, G.X(gi(38)) - C / 2 - 0.3, 6 * L + 1.3, G.Z(gj(47.5)), Math.PI / 2);
+  k.at(G.X(gi(38)) - C / 2 - 0.12, 6 * L, G.Z(gj(47.5)), Math.PI / 2, () => A.arch(k, M, 2 * C + 0.2, 2.6));
   B.col(G.X(gi(38)) - C / 2 - 0.25, G.Z(gj(47.5)), 0.1, C + 0.3, 6 * L + 3, { noStand: true, bottom: 6 * L - 0.2 }).enabled = true;
   R.exits.push({ x: B.cx + G.X(gi(38)) - C * 0.2, z: B.cz + G.Z(gj(47.5)), y: 6 * L, r: 0.7, room: 'mq_queen' });
   R.spawn = { x: qd.x, z: qd.z, a: qd.a };
