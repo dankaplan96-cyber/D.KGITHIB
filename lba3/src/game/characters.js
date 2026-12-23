@@ -2497,10 +2497,15 @@ function fetched2312(j, n) {
 export const WORN_EARLY = ['ztri4'];
 const DUSA2312 = !/(^|,)old(-dusa)?(,|$)/.test(S2312.q);
 // (these can arrive in play, chapter 17 on: the 1-3 ms a model takes are spent in a frame's spare time, one model at a time)
+// CONTWAIT-2312 (registry row 472): not under a load's picture: there is no play to keep smooth, and he waits for exactly these. And
+// in play each waits 1.5 s at most in all: a frame that had some time to spare, but under 4 ms, used to start the 1.5 s again, so where
+// every frame is like that (the picture's own movement, a fast screen) a model was not taken in at all. `?contwait=old`: as before.
+const CONTWAIT = typeof location === 'undefined' || !/[?&]contwait=old\b/.test(location.search), SPARE_MS = 1500;
 const spare2312 = () => new Promise((done) => {
-  if (!S2312.on || typeof requestIdleCallback !== 'function') return done();
-  const go = (d) => (d.didTimeout || d.timeRemaining() > 4 ? done() : requestIdleCallback(go, { timeout: 1500 }));
-  requestIdleCallback(go, { timeout: 1500 });
+  if (!S2312.on || typeof requestIdleCallback !== 'function' || (CONTWAIT && globalThis.game?._loadingAreas)) return done();
+  const t0 = performance.now(), left = () => (CONTWAIT ? Math.max(1, SPARE_MS - (performance.now() - t0)) : SPARE_MS);
+  const go = (d) => (d.didTimeout || d.timeRemaining() > 4 || (CONTWAIT && performance.now() - t0 >= SPARE_MS) ? done() : requestIdleCallback(go, { timeout: left() }));
+  requestIdleCallback(go, { timeout: SPARE_MS });
 });
 export async function loadPolys(names = ONDEMAND_POLYS) {
   // (ONDINE-FACE: ?ondineface=old fetches the models of P349 as they were before row 349, <name>_f0.json)
