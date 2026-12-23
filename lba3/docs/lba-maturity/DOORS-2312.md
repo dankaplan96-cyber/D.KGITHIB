@@ -51,7 +51,9 @@ door). The first pictures saw them from the side, so they are not judged here.
 ### The causes, and the fix prepared for each
 
 On the branch `cloud/doors-2312`, on by default, `?doors=old` for the game before it. All of it is in one file,
-`src/game/doors2312.js`; `temple161.js` and `temple163.js` hold small hooks. Exits, arrival spots, colliders and lamps are as they were.
+`src/game/doors2312.js`; `temple161.js` and `temple163.js` hold small hooks. Exits, arrival spots and lamps are as they were. So is
+what he can walk on: 87,000 points over the seven rooms give the same floor height and the same blocked or free as `?doors=old`
+(node, no browser). A few walls are now stored as more, smaller boxes (1420 against 1410), with the same outline.
 
 - **A. A black sheet for a doorway** (T03, T04, T06, T20, T25, T26). `T.portal` drew two posts, a lintel and one flat dark
   plane 25 cm behind them: no depth, no light, the same picture whether it leads to the desert at noon or to a catacomb,
