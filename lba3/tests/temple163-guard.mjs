@@ -16,7 +16,7 @@ const { check } = checker({ info: 'always' });
 let { browser, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
 const fixture = (name) => JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/' + name, import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
-const boot = async (name, q = '') => { const v = fixture(name); await open(page, '?nocine' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), v); await open(page, '?nocine' + q); await menu(page, 'continue'); await ev(() => { P.settle(); }); };
+const boot = async (name, q = '') => { const v = fixture(name); await open(page, '?nocine&rlens=old&bumaze=old' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), v); await open(page, '?nocine&rlens=old&bumaze=old' + q); await menu(page, 'continue'); await ev(() => { P.settle(); }); };
 // a save in chapter 4 in the temple with the steps before done: him at (room, cell). keep: c4 flags as they are
 const into = (room, cell, flags, { carving = false } = {}) => ev(async ({ room, cell, flags, carving }) => {
   const { cellWorld } = await import('/src/game/temple161plan.js');
