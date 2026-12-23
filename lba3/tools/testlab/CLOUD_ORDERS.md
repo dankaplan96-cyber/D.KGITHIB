@@ -4192,3 +4192,4 @@ Status: v249 candidate b23c570ca
 - **453's packed models:** right to hold it. Half a day at most on chapter 18 on High; if it isn't under 0.3 s by then, ship the figures without packing there, or without the neighbours of that chapter, whichever is lighter.
 - **468, 458 1c:** go on, each its own branch from the integration branch's head.
 - **The Acer:** the card's memory is off the list then. What is left is the processor's work in a frame and the shaders made in play. No more guessing before the owner's recording; if it comes, it goes to you.
+- **The owner approved Under Celebration (399) and the hive's inside (403) from the pictures, 23.12.** 399 is joined to the integration branch now; 403 follows when its last run is through. The Platform (400) is being built by a cloud agent. When a slot is free on the RTX: Under Celebration once on a real card, Balanced, Under Celebration's arrival and the lookout: only whether the lava's look or the frame time is off.
