@@ -58,7 +58,7 @@
 import * as THREE from 'three';
 import { clamp, lerp, smoothstep, damp, dampAngle, angleDiff, noise2 } from './math.js';
 import { EYE } from './occlude.js';
-import { PAD_R3, PAD_L3, PAD_LEAP } from './padcam2312.js';
+import { PAD_R3, PAD_L3, PAD_LEAP, PAD_OVER } from './padcam2312.js';
 
 // LIFTCAM-244 (P244, the user on a pad at Citadel's cargo lift: "when the lift finishes, the screen jumps"). A ride's
 // held shot (an override) let go with handBack() is eased into the camera's own view over HAND_BACK_S instead of cut to it.
@@ -145,6 +145,10 @@ const DIST_ROUND = ['far', 'near', 'medium'], FREE_DIST = { near: 7, medium: 9.5
 // (Free by a scenery volume too tall to rise over, _tallArm: the margin kept from it and the least held at once, each less
 // where he stands closer to it himself; how far ahead of its turn it looks, s; how fast it comes in; the arm over his head; the most it rises over a roof instead)
 const TV_GAP = 1.0, TV_HARD = 0.3, TV_AHEAD = [0, 0.12, 0.24, 0.36], TV_IN_V = 16, TV_IN_A = 80, TV_CAP_V = 40, TV_OVER = 3.2, TV_MIN = 0.35, TV_RISE = 1.5;
+// (Free over him where a wall leaves it little room: on with it under OV_ON m from him and him not walking off from it (the arm
+// lets out by itself then: out of a door), off once the arm is over OV_OFF for OV_HOLD s; it looks OV_FORE of its rise ahead of him; how far off him it
+// stands then; its speed and acceleration; the room kept under what hangs over the way; none in the first OV_WAIT s out of a door)
+const OV_ON = 4, OV_OFF = 5.2, OV_HOLD = 0.5, OV_R = 7.5, OV_V = 7, OV_A = 30, OV_GAP = 1.1, OV_SIDE = 0.6, OV_WAIT = 1.2, OV_AHEAD = [0, 0.15, 0.3, 0.45], OV_CAP_V = 20, OV_FORE = 0.3, OV_ROUND = [0.15, 0.3, 0.45, 0.6, 0.75, 0.9];
 const BACK_S = 0.33, BACK_ARM = 4, BACK_STEP = Math.PI / 18, BACK_FAR = Math.PI / 2, BACK_IN_V = 40;
 const OCC_IN_V = 8, OCC_OUT_V = 2.5, OCC_HOLD = 0.7, OCC_A = 30, OCC_A_OUT = 5, OCC_DELAY = 0.2, TALL_FREE = 1.0;
 // CAM-FOLLOW, the chase camera (_chase): the arm from his pivot (CH_PIVOT m over the ground under him) is CH_DIST's arm
@@ -796,6 +800,29 @@ export class CameraRig {
       }
     }
     return Math.max(TV_MIN, d);
+  }
+
+  // PADCAM-2312, the free orbit risen over him: the height it may have h m out on heading yaw and stay OV_GAP m under every roof,
+  // eave, bridge and crown over the way from him (t) to there; what it stands over already (y, its height now) is no roof to it:
+  // _ovLow, the least it may have to stay over that
+  _overCap(t, yaw, h, y) {
+    const P = this.physics, occ = this.occ?.(), s = Math.sin(yaw), c0 = Math.cos(yaw), piv = t.y + 1.4;
+    let cap = Infinity;
+    this._ovLow = -Infinity;
+    for (let k = 0.25; k <= 1; k += 0.25) {
+      const x = t.x + s * h * k, z = t.z + c0 * h * k, at = (y0, y1) => { const yl = piv + (y - piv) * k; if (y0 <= piv + 0.6) return; if (k < 1) { if (yl < y0) cap = Math.min(cap, piv + (y0 - 0.3 - piv) / k); } else if (yl > (y0 + y1) / 2) this._ovLow = Math.max(this._ovLow, y1 + 0.6); else cap = Math.min(cap, y0 - OV_GAP); };
+      if (P) { const sv = ++_stamp; for (let q = 0; q < 4; q++) { const L = P.near(x + GAP4[q][0] * OV_SIDE, z + GAP4[q][1] * OV_SIDE); for (let i = 0; i < L.length; i++) {
+        const c = L[i];
+        if (c._cam === sv) continue;
+        c._cam = sv;
+        if (!c.enabled) continue;
+        if (c.sight && Math.hypot(x - c.x, z - c.z) < c.sight.r + OV_SIDE) at(c.sight.y0, c.sight.y1);
+        if (!(c.camSkip && occ) && c.bottom > piv + 0.6 && P._inside(c, x, z, OV_SIDE)) at(c.bottom, c.top);
+      } } }
+      const vs = this._volsNear(t);
+      for (let i = 0; i < vs.length; i++) if (vs[i].y0 > piv + 0.6 && volAt(occ, vs[i], x, z)[0] < OV_SIDE) at(vs[i].y0, vs[i].top);
+    }
+    return cap;
   }
 
   // CAM-2, the free orbit: how far out along its line (from t, heading yaw) the camera may stand and keep TALL_FREE m
@@ -3103,7 +3130,7 @@ export class CameraRig {
         if (up <= 0) continue;
         const s = outside(c, x, z);
         if (s >= CLEAR_R) continue;
-        if (up > LIFT_MAX) { if (s < CLEAR_IN) tall?.push(c); continue; }
+        if (up > LIFT_MAX || (this._ovY != null && c.top + top - this._ovY > LIFT_MAX)) { if (s < CLEAR_IN) tall?.push(c); continue; }
         need = Math.max(need, up * W(s));
       } }
     }
@@ -3366,7 +3393,7 @@ export class CameraRig {
     this.target.z += (focus.z - this.target.z) * (1 - Math.exp(-dt * 10));
     this.target.y += (gy - this.target.y) * (1 - Math.exp(-dt * 4));
     const t = this.target, tv = PAD_LEAP && !!this.occ?.();   // (PADCAM-2312: scenery volumes to mind, _tallArm)
-    let tNow = Infinity;
+    let tNow = Infinity, arm = Infinity, turnV = 0;
     const cp = Math.cos(this.pitch), sp2 = Math.sin(this.pitch);
     this._tvY = tv ? t.y + 1.4 + sp2 * this.dist : null;
     // PADCAM-2312: the swing behind him, by the shorter way; the way he faces now, so a turn he is in is followed
@@ -3387,12 +3414,13 @@ export class CameraRig {
       if (tv) {
         // (a wall too tall to look over: seen ahead of the view's turn and his walk, and come in for at once and quicker)
         const turn = snap || A.yawP == null ? 0 : clamp(angleDiff(A.yawP, this.yaw) / dt, -8, 8);
-        let ta = Infinity;
+        let ta = Infinity; turnV = turn;
         for (const T of TV_AHEAD) { const r = tall(this.yaw + turn * T, _tvT.set(t.x + A.vx * T, t.y, t.z + A.vz * T)); if (!T) tNow = r; ta = Math.min(ta, r); }
         A.yawP = this.yaw;
         if (ta < Math.min(want + 0.05, this.occDist - 0.05)) { A.blockT = Infinity; IN_V = TV_IN_V; IN_A = TV_IN_A; }
         want = Math.min(want, ta);
       }
+      arm = want;
       if (this.dist > dist0 && this.occDist >= dist0 - 0.05 && this.occDist <= dist0 + 0.5) this.occDist = Math.max(this.occDist, want);   // (L3, further: out with it)
       if (B) {
         // (it comes in over the swing to what the rest of the way round leaves it, never past a wall on the way)
@@ -3418,7 +3446,26 @@ export class CameraRig {
     const x = t.x + Math.sin(this.yaw) * cp * dist;
     const z = t.z + Math.cos(this.yaw) * cp * dist;
     let y = t.y + 1.4 + sp2 * dist;
-    if (tv) {
+    if (tv && PAD_OVER) {
+      // (little room behind him: over him, OV_R m off, under whatever hangs there; seen ahead of the turn and his walk)
+      const U = snap || !A.up ? (A.up = { on: false, t: 0, wait: 0, lift: 0, vlift: 0 }) : A.up, h = cp * dist, r = Math.min(OV_R, this.dist), a = Math.min(this.dist, A.blockT > OCC_DELAY ? Math.min(arm, this.occDist) : this.occDist);
+      const off0 = Math.hypot(cp * a, sp2 * a + A.lift), away = -(A.vx * Math.sin(this.yaw) + A.vz * Math.cos(this.yaw));
+      if ((U.wait += dt) > OV_WAIT && (U.on ? a < OV_ON : off0 < OV_ON && away < 1)) { U.on = true; U.t = 0; } else if (U.on && a > OV_OFF) { if ((U.t += dt) > OV_HOLD) U.on = false; } else U.t = 0;
+      let up = U.on ? Math.max(0, Math.sqrt(Math.max(0, r * r - h * h)) - sp2 * dist) : 0;
+      // (the roofs round the circle it turns on, seen ahead: what they ask of the arm as it is)
+      let round = 0;
+      if (Math.abs(turnV) > 0.3) for (const T of OV_ROUND) { const yw = this.yaw + turnV * T; round = Math.max(round, this._clearance(t.x + A.vx * T + Math.sin(yw) * h, y, t.z + A.vz * T + Math.cos(yw) * h, null, 0.8)); }
+      A.round = round;
+      if (up > 0 || U.lift > 0) {
+        let cap = Infinity, now = Infinity, low = -Infinity;
+        for (const T of OV_AHEAD) { const c = this._overCap(_tvT.set(t.x + A.vx * T, t.y, t.z + A.vz * T), this.yaw + turnV * T, h, y + U.lift); if (!T) { now = c; low = this._ovLow; } cap = Math.min(cap, c); }
+        up = clamp(cap - y, 0, Math.max(up, low - y, U.lift > 0 ? round : 0));
+        this._ease(U, up, dt, OV_V, OV_A);
+        if (y + U.lift > now) { U.lift = Math.max(0, now - y, U.lift - OV_CAP_V * dt); U.vlift = Math.min(0, U.vlift); }
+        this._ovY = y;   // (_clearance: too tall to rise over is still measured from the arm as it was)
+        y += U.lift;
+      }
+    } else if (tv) {
       // (drawn in under TV_OVER m by such a wall: over his head, that far off)
       const o = smoothstep(TV_OVER + 1, TV_OVER, tNow), h = cp * dist;
       A.over = snap || A.over == null ? o : damp(A.over, o, 8, dt);
@@ -3433,6 +3480,7 @@ export class CameraRig {
       if (n > need) need = n;
     }
     need = Math.max(need, 0.8 - y);
+    if (tv && PAD_OVER) need = Math.max(need, A.round - A.up.lift);   // (PADCAM-2312: a roof the turn is coming to)
     // (CAM-2: looking down its own way as the remaster follow does — drawn in toward a roof, it starts rising before it,
     // instead of the hard floor lifting it a metre in one frame)
     if (A.pv && !snap) {
@@ -3460,7 +3508,8 @@ export class CameraRig {
       A.vlift = Math.max(0, A.vlift);
     } else if (hard > A.lift) { A.lift = hard; A.vlift = Math.max(0, A.vlift); }   // (CAM-2: and let down eased, as in _lba)
     A.hv = hv;
-    this._tvY = null;
+    this._tvY = this._ovY = null;
+    if (tv && PAD_OVER && A.up.lift > 0) { const f = OV_FORE * A.up.lift; this.look.x -= Math.sin(this.yaw) * f; this.look.z -= Math.cos(this.yaw) * f; }
     if (B && bf >= 1) this._back = null;
     { const ko = [cam.position.x - x, cam.position.y - y - A.lift, cam.position.z - z], k0 = this._ko || ko; W.keep = Math.hypot(ko[0] - k0[0], ko[1] - k0[1], ko[2] - k0[2]); this._ko = ko; }
     cam.lookAt(this.look);

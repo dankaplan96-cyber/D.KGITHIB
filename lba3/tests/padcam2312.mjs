@@ -22,11 +22,15 @@
 //  6  Fixed with Modern (?padcam2312=old-fixed): the stick, or the arrows, held through the same doors keeps his way, in and out;
 //     while the view turns by itself (Enter) he goes straight on; let go and pushed again it reads the view; a room's own angle the
 //     same; Classic to the same places as with the old switch; the old switch: out of S40 the held stick turns him over 45 degrees off his way
+//  7  over him where a wall leaves the Free arm no room (?padcam2312=old-over): the same turns and walks by the temple, no step over
+//     0.85 m, in anything solid no more than with the old switch (2 frames of 3,330: the temple's corner), he fills the picture (under 4 m) in under 1 frame of 50 where he did in 1 of 8; a walk along
+//     the wall and a fight with his back to it: up once, no bobbing, his foes in the frame; out of two houses of Citadel and down its
+//     lanes, and in a room's corner, the camera as with the old switch
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
-const PARTS = (process.env.PART || '1,2,3,4,5,6').split(',');
+const PARTS = (process.env.PART || '1,2,3,4,5,6,7').split(',');
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07-dig.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 async function session(q = '') {
   const { browser, page } = await launch({ width: 960, height: 540 }); const ev = (f, a) => page.evaluate(f, a);
@@ -148,11 +152,12 @@ if (PARTS.includes('4')) {
   check('4 the right stick and Classic as with the old switch', JSON.stringify([n.right, n.classic]) === JSON.stringify([old.right, old.classic]) && n.right[1] === 0 && n.classic === 0, { now: [n.right, n.classic], old: [old.right, old.classic] });
   check('4 ?padcam2312=old-dead: 5 and 10 give 0, 80 and 85 give 90', old.way[5] === 0 && old.way[10] === 0 && old.way[80] === 90 && old.way[85] === 90, old.way);
 }
-if (PARTS.includes('5')) {
-  const LEAP = () => {
+let LEAP = null;
+if (PARTS.includes('5') || PARTS.includes('7')) {
+  LEAP = () => {
     const G = game, h = G.hero, R = G.camRig, W = G.rooms.desert.group.position, PH = G.physics, out = { walks: [], spots: [] }; T.mode('free'); T.put('desert');
     const put = (x, z, a) => { T.off(); PAD.axes[2] = 0; h.pos.set(W.x + x, PH.groundAt(W.x + x, W.z + z, 40), W.z + z); h.angle = a; h.vy = 0; h.resetMotion?.(); h.vel.set(0, 0); R.snap(); T.f(1.5); if (G.state !== 'play') P.settle(); };
-    const rec = () => { const r = { step: 0, solid: 0, up: 0, low: 99, n: 0 }; let p = G.camera.position.clone(); r.look = () => { const c = G.camera.position, d = c.distanceTo(p); p.copy(c); r.n++; if (d > r.step) { r.step = d; r.at = [h.pos.x - W.x, h.pos.z - W.z, (R.yaw * 180) / Math.PI].map((v) => +v.toFixed(1)); } if (R._solidAt(c, 0)) r.solid++; r.up = Math.max(r.up, c.y - (R.target.y + 1.4 + Math.sin(R.pitch) * R.dist)); r.low = Math.min(r.low, c.distanceTo(h.pos)); }; r.done = () => ({ step: +r.step.toFixed(2), at: r.at, solid: r.solid, up: +r.up.toFixed(1), near: +r.low.toFixed(1), n: r.n }); return r; };
+    const rec = () => { const r = { step: 0, solid: 0, up: 0, low: 99, n: 0, close: 0 }; let p = G.camera.position.clone(); r.look = () => { const c = G.camera.position, d = c.distanceTo(p); p.copy(c); r.n++; if (d > r.step) { r.step = d; r.at = [h.pos.x - W.x, h.pos.z - W.z, (R.yaw * 180) / Math.PI].map((v) => +v.toFixed(1)); } if (R._solidAt(c, 0)) r.solid++; r.up = Math.max(r.up, c.y - (R.target.y + 1.4 + Math.sin(R.pitch) * R.dist)); r.low = Math.min(r.low, c.distanceTo(h.pos)); if (c.distanceTo(h.pos) < 4) r.close++; }; r.done = () => ({ step: +r.step.toFixed(2), at: r.at, solid: r.solid, up: +r.up.toFixed(1), near: +r.low.toFixed(1), close: r.close, n: r.n }); return r; };
     h.setBehaviour('athletic');
     for (const g of [[60, -80, 74, -88], [74, -88, 58, -84], [56, -86, 72, -84]]) { put(g[0], g[1], Math.atan2(g[2] - g[0], g[3] - g[1])); const r = rec(); for (let i = 0; i < 240; i++) { const dx = W.x + g[2] - h.pos.x, dz = W.z + g[3] - h.pos.z; if (Math.hypot(dx, dz) < 1) break; T.toward(Math.atan2(dx, dz)); PAD.axes[2] = i % 80 < 40 ? 0.7 : -0.7; G.frame(1 / 60, false); r.look(); } out.walks.push(r.done()); }
     const vols = R.occ().list.filter((v) => v.name === 'desert1812 buTemple' && v.top > 10), far = (x, z) => Math.min(...vols.map((v) => { const dx = x - v.x, dz = z - v.z, lx = dx * v.cos - dz * v.sin, lz = dx * v.sin + dz * v.cos; return Math.hypot(Math.max(0, Math.abs(lx) - v.hw), Math.max(0, Math.abs(lz) - v.hd)); }));
@@ -160,7 +165,9 @@ if (PARTS.includes('5')) {
     for (const off of [1.2, 4]) for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + 0.3; let r = 0, x, z, y; for (r = 30; r > 0; r -= 0.1) { x = cx + Math.sin(a) * r; z = cz + Math.cos(a) * r; if (far(x, z) < off) break; } y = PH.groundAt(x, z, 40); if (PH.blockedAt(x, z, y, 0.4) || y > 4) { out.spots.push({ off, k, skip: 1 }); continue; }
       put(x - W.x, z - W.z, a); const q = rec(); for (const v of [1, -1]) { PAD.axes[2] = v; for (let i = 0; i < 145; i++) { G.frame(1 / 60, false); q.look(); } } PAD.axes[2] = 0; out.spots.push({ off, k, ...q.done() }); }
     T.off(); return out; };
-  const N = await session(), n = await N.ev(LEAP); await N.browser.close();
+}
+if (PARTS.includes('5')) {
+  const N = await session('&padcam2312=old-over'), n = await N.ev(LEAP); await N.browser.close();
   const O = await session('&padcam2312=old-leap'), old = await O.ev(LEAP); await O.browser.close();
   const turned = n.spots.filter((s) => !s.skip), sum = (l, k) => l.reduce((s, r) => s + (r[k] || 0), 0);
   check('5 the walks behind the temple, the view turned to and fro: no step over 0.9 m, not up onto its roof', n.walks.every((r) => r.step <= 0.9 && r.up <= 5), n.walks);
@@ -182,5 +189,26 @@ if (PARTS.includes('6')) {
   check('6 the view turning by itself does not turn him; let go and pushed again, the stick reads it', Math.abs(n.turning.view) > 45 && n.turning.him <= 1 && n.again <= 5, { turning: n.turning, again: n.again });
   check('6 Classic to the same places as with the old switch', JSON.stringify(n.classic) === JSON.stringify(old.classic), { now: n.classic, old: old.classic });
   check('6 ?padcam2312=old-fixed: out of S40 he is turned over 45 degrees off his way, and the view turning turns him', old.doors['pad ih_house_s40 out'].off > 45 && old.turning.him > 45, { s40: old.doors['pad ih_house_s40 out'], turning: old.turning });
+}
+if (PARTS.includes('7')) {
+  const OVER = async () => {
+    const G = game, h = G.hero, R = G.camRig, PH = G.physics, o = {}, W = G.rooms.desert.group.position, V = (v) => [v.x, v.y, v.z].map((x) => +x.toFixed(2));
+    const rec = () => { const r = { n: 0, step: 0, solid: 0, close: 0, hidden: 0, ups: 0 }; let p = G.camera.position.clone(), a = 0, d0 = 0; r.look = () => { const c = G.camera.position, d = c.distanceTo(p), l = R.fr?.up?.lift || 0; r.n++; if (d > r.step) { r.step = +d.toFixed(3); r.at = { i: r.n, state: G.state, hurt: +(h.hurtT || 0).toFixed(2), shake: +c.distanceTo(R.base).toFixed(2), occ: +R.occDist.toFixed(2), up: +l.toFixed(2), lift: +R.fr.lift.toFixed(2), hero: V(h.pos), cam: V(c), was: V(p) }; } p.copy(c); if (R._solidAt(c, 0)) r.solid++; if (c.distanceTo(h.pos) < 4) r.close++; if (!R._seesHead(c, h.pos)) r.hidden++; const s = l - a > 0.02 ? 1 : l - a < -0.02 ? -1 : 0; if (s > 0 && d0 <= 0) r.ups++; if (s) d0 = s; a = l; }; r.run = (s) => { for (let i = 0; i < Math.round(s * 60); i++) { G.doorCool = 9; G.frame(1 / 60, false); r.look(); } return r; }; return r; };
+    const put = (x, z, a, y) => { T.off(); h.pos.set(x, PH.groundAt(x, z, 60), z); h.angle = a; h.vy = 0; h.vel.set(0, 0); R.snap(); if (y != null) R.yaw = y; T.f(1.5); if (G.state !== 'play') P.settle(); };
+    h.setBehaviour('normal'); T.mode('free'); T.put('desert'); put(W.x + 61.9, W.z - 82, Math.PI); R.yaw = -Math.PI / 2; T.f(1); { const r = rec(); T.toward(Math.PI); r.run(4); T.off(); r.run(2); o.wall = r; }
+    const { createEnemy } = await import(new URL('src/game/enemies.js', document.baseURI).href), foes = (x, z, a) => { const L = [0, 1, 2].map((i) => createEnemy(G, { id: 'pc' + i + Math.round(x), kind: 'mite', x: x + Math.sin(a) * 4 + (i - 1) * 2, z: z + Math.cos(a) * 4, group: 'pc', hp: 6 })); G.enemies.push(...L); L.forEach((e) => { e.setPresent(true); e.state = 'chase'; }); return L; };
+    put(W.x + 61.6, W.z - 88, Math.PI / 2, -Math.PI / 2); { const L = foes(h.pos.x, h.pos.z, Math.PI / 2), r = rec(), v = h.pos.clone(); let see = 0, n = 0; for (let i = 0; i < 300 && G.state === 'play'; i++) { h.hp = Math.max(h.hp, 6); r.run(1 / 60); for (const e of L) { v.copy(e.pos); v.y += 0.4; v.project(G.camera); n++; if (Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1) see++; } } r.foes = Math.round((100 * see) / n); L.forEach((e) => e.setPresent(false)); G.enemies = G.enemies.filter((e) => !L.includes(e)); o.fight = r; }
+    T.put('ih_house_s40'); T.stick(-45); T.f(2.5); T.off(); T.f(1); o.room = [G.room.id, !!R.iso, V(h.pos), V(G.camera.position)];
+    const H = G.world.houses.filter((q) => ['twinsen', 'shop'].includes(q.id || q.kind)); o.doors = []; for (const q of H) { const a = Math.atan2(q.door.x - (q.x ?? q.pos.x), q.door.z - (q.z ?? q.pos.z)); G.exitRoom({ x: q.door.x + Math.sin(a), z: q.door.z + Math.cos(a), a }, true, true); G.doorCool = 9; T.f(0.1); T.toward(a); rec().run(2.5); T.off(); o.doors.push(V(G.camera.position)); if (G.state !== 'play') P.settle(); }
+    put(-38, 4, Math.PI); { const r = rec(); for (const [x, z] of [[-42, -4], [-58, -6], [-66, -18], [-50, -8], [-38, 2]]) for (let i = 0; i < 480 && Math.hypot(x - h.pos.x, z - h.pos.z) > 1; i++) { T.toward(Math.atan2(x - h.pos.x, z - h.pos.z)); r.run(1 / 60); if (G.state !== 'play') P.settle(); } T.off(); o.lanes = r; o.lanesEnd = V(h.pos); }
+    return JSON.parse(JSON.stringify(o)); };
+  const N = await session(), nl = await N.ev(LEAP), n = await N.ev(OVER); await N.browser.close();
+  const O = await session('&padcam2312=old-over'), ol = await O.ev(LEAP), old = await O.ev(OVER); await O.browser.close();
+  const all = (l) => [...l.walks, ...l.spots.filter((s) => !s.skip)], sum = (l, k) => all(l).reduce((s, r) => s + r[k], 0);
+  check('7 by the temple: no step over 0.85 m, no more in anything solid than before (2 frames), under 4 m from him in under 1 frame of 50', all(nl).every((r) => r.step <= 0.85) && sum(nl, 'solid') <= Math.min(2, sum(ol, 'solid')) && sum(nl, 'close') * 50 < sum(nl, 'n'), { step: Math.max(...all(nl).map((r) => r.step)), solid: sum(nl, 'solid'), close: sum(nl, 'close'), of: sum(nl, 'n'), worst: all(nl).filter((r) => r.step > 0.6 || r.solid) });
+  check('7 a walk along its wall and a stand: up once at the most, no bobbing, he is seen', n.wall.step <= 0.85 && n.wall.solid === 0 && n.wall.ups <= 1 && n.wall.close * 20 < n.wall.n && n.wall.hidden === 0, { now: n.wall, old: old.wall });
+  check('7 a fight with his back to it: up once, his foes in the frame', n.fight.step <= 0.85 && n.fight.solid === 0 && n.fight.ups <= 1 && n.fight.foes >= 80 && n.fight.foes >= old.fight.foes - 5, { now: n.fight, old: old.fight });
+  check("7 out of two houses of Citadel, down its lanes and in a room's corner: as with the old switch", JSON.stringify([n.doors, n.room]) === JSON.stringify([old.doors, old.room]) && Math.hypot(...n.lanesEnd.map((v, i) => v - old.lanesEnd[i])) < 1 && n.lanes.step <= 0.85 && n.lanes.solid === 0 && n.lanes.ups <= 1, { now: [n.lanesEnd, n.lanes, n.doors, n.room], old: [old.lanesEnd, old.lanes, old.doors, old.room] });
+  check('7 ?padcam2312=old-over: he fills the picture there', sum(ol, 'close') * 8 > sum(ol, 'n'), { close: sum(ol, 'close'), of: sum(ol, 'n') });
 }
 done();

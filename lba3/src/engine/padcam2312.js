@@ -14,9 +14,12 @@
 //   leap   Free by a building too tall to look over (Desert's temple, 14 m): turned into it from the side, the camera went up
 //          onto its roof, 7 m eased and the last 2.6 m in one frame. Now it comes in along its arm in front of the wall, ahead
 //          of the turn, and over his head where the wall leaves it less than 3.2 m (camera.js _tallArm). A roof up to 1.5 m over it, it still rises over
+//   over   and where a wall leaves the Free arm under 4 m, the view rises over him as it comes in, to a steep look down from 7.5 m,
+//          eased, under any roof, eave or crown over the way (camera.js _overCap), and comes down once the arm has had over
+//          5.2 m for half a second. With the old switch he fills the picture there, 2.7 m off
 //   fixed  Fixed with Modern too: a direction held, keys or stick, keeps the line it was pushed under through a scene change and
 //          while the view turns by itself (round behind him where he is hidden, Enter), until let go or turned 20 degrees, as
 //          under Follow (actors.js Hero.inputYaw). Classic reads no view
 const Q = (() => { try { return (new URLSearchParams(globalThis.location?.search || '').get('padcam2312') || '').split(','); } catch { return []; } })();
 export const padcam = (part) => !Q.includes('old') && !Q.includes('old-' + part);
-export const PAD_LINE = padcam('line'), PAD_R3 = padcam('r3'), PAD_L3 = padcam('l3'), PAD_DEAD = padcam('dead'), PAD_LEAP = padcam('leap'), PAD_FIXED = padcam('fixed');
+export const PAD_LINE = padcam('line'), PAD_R3 = padcam('r3'), PAD_L3 = padcam('l3'), PAD_DEAD = padcam('dead'), PAD_LEAP = padcam('leap'), PAD_FIXED = padcam('fixed'), PAD_OVER = PAD_LEAP && padcam('over');
