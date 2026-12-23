@@ -31,6 +31,7 @@
 import * as THREE from 'three';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex, cargoCrate, barrel, chest } from './props.js';
+import { drawShip, SHIP_AT, SHIP_SOLID, OLDSHIP_KIT, OLDSHIP } from './oldship2312.js';   // (OLDSHIP-2312)
 import { wears } from './roomkinds2312.js';   // (TEXROUND-2312)
 import { planGrid, reach, CELL, LAYER, T161_AT, T161_GRID, TDOORS, TPIT, T161_SPOT } from './temple161plan.js';
 import { friezeTex, reliefTex } from './temple.js';
@@ -155,8 +156,9 @@ function cutaway(m, U, NI, NJ, mode = 0) {
     if (prev !== THREE.Material.prototype.onBeforeCompile) prev.call(m, sh, r);
     Object.assign(sh.uniforms, U);
     sh.vertexShader = V[0] + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + V[1]);
-    sh.fragmentShader = FS(NI, NJ, mode) + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + cutDiscard(mode));
-    if (TLIGHT && m.lights !== false && m.isMeshStandardMaterial) sh.fragmentShader = LIGHT_F(NI, NJ, CELL) + lightIn(sh.fragmentShader);
+    const lit = TLIGHT && m.lights !== false && m.isMeshStandardMaterial;   // (its functions after the cutaway's: they read its uT161O)
+    sh.fragmentShader = FS(NI, NJ, mode) + (lit ? LIGHT_F(NI, NJ, CELL) : '') + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + cutDiscard(mode));
+    if (lit) sh.fragmentShader = lightIn(sh.fragmentShader);
   };
   m.customProgramCacheKey = () => `t161cut${mode}${ck}${TLIGHT ? 'tl' : ''}|${NI}x${NJ}|` + (prevKey !== THREE.Material.prototype.customProgramCacheKey ? prevKey.call(m) : '');
   m.userData.t161Mode = mode;   // (tests/cutdance1912.mjs: a ray's hit on this material is cut as the shader cuts it)
@@ -1328,7 +1330,17 @@ function buildShipHall(scene, physics) {
   T.box(25.6, 39.5, 0.12, 1.0, 2.4); T.reserve(25.5, 39.5, 1);
   T.read('bu161_water', 24.0, 40.8, 1.0);
   // the Esmers' old transport on its pad (in: bu_craft): our own hull, a hatch on its east, a ramp down
-  {
+  if (OLDSHIP && OLDSHIP_KIT.data()) {
+    // (OLDSHIP-2312: a real model; he goes in at the ramp's foot)
+    const { i, j } = SHIP_AT, y = Y(13.5, 18.5);
+    T.at(i, j, 0, drawShip, y);
+    for (const [x, z, w, d, h] of SHIP_SOLID) B.col(X(i) + x, Z(j) + z, w, d, y + h, { noStand: true });
+    T.reserve(i, j, 5);
+    T.exit(i + (SHIP_AT.foot + 0.3) / CELL, j, 0.7, { room: 'bu_craft' });
+    R.entries.bu_craft = TDOORS ? T.spot(22.45, 21.0, Math.PI / 2) : T.spot(18.5, 15.0, Math.PI / 2);
+    const s = glowSprite('#ffd890', 1.5, 0.5); s.position.set(X(i) + SHIP_AT.lamp[0] + 0.12, y + SHIP_AT.lamp[1], Z(j)); B.group.add(s);
+    T.lamp(16.5, 15.5, '#ffdca8');
+  } else {
     const i = 13.0, j = 18.5, y = Y(13.5, 18.5), hull = MAT.plates('#7a8a92', 1), dark = MAT.plates('#3a4248', 1);
     T.at(i, j, 0, (kk) => {
       kk.add(sphere(3.2, 20, 12), hull, 0, 1.6, 0, 0, { sx: 1.1, sy: 0.55, sz: 1.35 });
