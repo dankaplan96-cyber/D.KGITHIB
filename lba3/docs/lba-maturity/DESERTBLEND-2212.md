@@ -121,6 +121,31 @@ merged batches and so add calls in both passes, on a laptop whose processor time
 rocks 25, the palms 287. `desertblend2212_trim.py` leaves out what the game never reads or draws; what is drawn is the same
 to the bit (the built geometry's hashes compared).
 
+## On the v249 candidate (23.12, ce7e3483e merged in)
+
+The ground under the ring is the same (`desertblend2212_ground.json` unchanged), so nothing was made again. Counted as above
+against ce7e3483e itself, at 14 places (one more, the dig's east side), four headings each:
+
+| New against ce7e3483e, the middle of 56 views | Triangles, main pass | Triangles, the whole shadow map | Draw calls |
+|---|---|---|---|
+| A save loaded on the island, the pool full | +13.9 k, +6.0 % | +3.4 k, +4.1 % | 0 |
+| After leaving the island and coming back | +6.6 k, +2.8 % | +3.6 k, +4.0 % | -1 |
+
+By the lists of drawn meshes, the batches and the fronds only (people walk in and out of the counts), after coming back:
+
+| Place | Triangles, four headings | Draw calls |
+|---|---|---|
+| Dig | -2.8 k, -1.2 k, +9.4 k, +14.6 k | -1, 0, -1, -1 |
+| Harbour quay | +6.2 k, +11.3 k, +11.5 k, +7.7 k | -1 each |
+| North-west ring's plain | +8.6 k, +19.1 k, +9.7 k, +4.6 k | -1, 0, -1, -1 |
+| Hacienda's approach, the most | +23.3 k, +6.9 k, +5.1 k, +18.4 k | +1, -1, -1, +1 |
+
+The extra draw at the Hacienda's approach is the ring's northern cell (7,861 triangles), in view there; the old rocks' cell, 3 m
+narrower, was culled. No palm or rock falls into a cell of another neighbourhood, and no shared cell grew by more than 2 m.
+
+The only ground painted here is under and round the ring (`desertrim2112.js` `rockHere`). Nothing is painted at the School's
+forecourt or on the dig's ramps; the nearest palms stand 40 m from the School's middle and 43 m from the dig's.
+
 ## After a merge: does the ring need making again?
 
 af0a94fd0 (DESERTBITS-2112) is merged in, and the ring is laid out on its new deck's ground and trimmed colliders.
@@ -151,6 +176,9 @@ Automated runtime only, headless Chromium on the graphics card (RTX 4060), 22.12
 All seven on the last state of the code, bc0deb0e4 (the smaller kit, the fronds' mark, the new check of the cells), the evening
 of 22.12, each passing on its first run.
 
+On the v249 candidate (merge 7eff7a3d2, 23.12): module-parse PASS, desertblend2212 12/12, desert-break 12/12, chapter4 62/62, each
+on its first run.
+
 - **A check that changed.** `desertblend2212` first asked that no rock stand more than 0.2 m outside the ring's colliders, and
   failed on the ridge's foot (0.47 m), on ground too steep to stand on. It now measures what matters: at every place he can
   stand beside the ring (2,069, every 0.15 m), how far the drawn rock rises over his feet. 10 of them over 3 cm, 0.20 m at
@@ -163,3 +191,6 @@ of 22.12, each passing on its first run.
 
 `lba3/captures/desertblend-2212/`, before on top, after below: the ring from the harbour arm, close and at the bell deck; the
 spotted rocks; a palm close (eye level); the lawn; the oasis full; the islet. 9 and 10 are the Blender sheets.
+
+`v249-1` to `v249-4`: the ring from the harbour arm and at the bell deck, the spotted rocks and the lawn again on the v249
+candidate, same cameras. Left `?desertblend2212=old`, right on; noon above, night below.
