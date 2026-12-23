@@ -2483,6 +2483,14 @@ function fetched2312(j, n) {
   if (H292.on && LATER_2312.includes(n) && LOOKS[n]) j = hands292(j, n, design({ ...LOOKS[n] }).bones);
   return round2312(j, n);
 }
+// DUSA-2312 (CHARROUND-2312; the owner, 23.12, sent back Dusa's picture: "problem"): the on-demand looks worn by someone whose
+// body is built at the game's start (story.npcDefs: everybody, in every chapter, hidden until their place is built). Dusa of
+// Zeelich's old mill (PLACES-164) was given ztri4, but the call that fetches it (SUPS-143: "needs their loadPolys call") was
+// never added: she wore the sculpted stand-in, 85,988 triangles for her model's 3,220, and it was sculpted again at every
+// start (the bake is older than her look). They are fetched with the startup's list: there before anyone sees them.
+// `?charround2312=old-dusa`: as before.
+export const WORN_EARLY = ['ztri4'];
+const DUSA2312 = !/(^|,)old(-dusa)?(,|$)/.test(S2312.q);
 // (these can arrive in play, chapter 17 on: the 1-3 ms a model takes are spent in a frame's spare time, one model at a time)
 const spare2312 = () => new Promise((done) => {
   if (!S2312.on || typeof requestIdleCallback !== 'function') return done();
@@ -2541,6 +2549,7 @@ export async function preloadCharacters() {
   let names = ['twinsen'];
   if (POLY_RETRY) names = (await jsonRetry('assets/poly/index.json')) || names;   // (POLY-RETRY: the list too: without it everyone but him is a stand-in)
   else try { const r = await fetch('assets/poly/index.json'); if (r.ok) names = await r.json(); } catch { /* twinsen only */ }
+  if (DUSA2312) names = [...new Set([...names, ...WORN_EARLY])];
   await Promise.all(names.map(async (n) => {
     const url = `assets/poly/${n}${A104_OLD && n === 'arthur' ? '_a175' : G120_OLD && G120_SET.has(n) ? '_o120' : ACT_OLD && ACT_SET.has(n) ? '_act0' : ''}.json`;
     if (POLY_RETRY) { const j = await jsonRetry(url, { late: (j) => lateModel(n, j, true) }); if (j) POLY[n] = j; return; }
