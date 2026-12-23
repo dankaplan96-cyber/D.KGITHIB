@@ -13,7 +13,7 @@ const CHARS = {
       {id:"key", lvl:2, name:"סמל: מפתח", icon:"🗝️", kind:"debuff", eff:"stun", target:"e", pig:-3, anx:+6, desc:"כולא אויב לסיבוב אחד."},
       {id:"spray", lvl:3, name:"תרסיס רחב", icon:"🎇", kind:"atk", pow:0.7, target:"ae", pig:-3, anx:+5, desc:"נזק לכל האויבים."},
       {id:"cat", lvl:4, name:"סמל: חתול", icon:"🐾", kind:"buff", eff:"shield", target:"a", pig:-2, desc:"חתול צל חוסם את המכה הבאה על בן ברית."},
-      {id:"heart", lvl:5, name:"סמל: לב", icon:"💗", kind:"heal", pow:1.4, target:"a", pig:-3, desc:"ריפוי + מוריד 10 חרדה ל-אורי."},
+      {id:"heart", lvl:5, name:"סמל: לב", icon:"💗", kind:"heal", pow:1.4, target:"a", pig:-3, desc:"ריפוי + מוריד 10 חרדה לאורי."},
       {id:"gear", lvl:6, name:"סמל: גלגל שיניים", icon:"⚙️", kind:"buff", eff:"haste", target:"a", pig:-4, anx:+4, desc:"בן ברית מקבל תור נוסף בסיבוב הזה. נגד מכונות: נזק במקום."},
       {id:"muralw", lvl:8, name:"מורל מלחמה", icon:"🖼️", kind:"buff", eff:"muralw", target:"aa", pig:-6, anx:+8, req:"anx31", desc:"דורש חרדה 31+. כל הקבוצה: +הגנה +נזק ל-3 סיבובים."},
       {id:"vein", lvl:10, name:"צבע אחרון", icon:"🎨", kind:"atk", pow:3.2, target:"e", pig:-5, anx:+16, req:"anx71", desc:"דורש חרדה 71+. מכה אדירה — אך עלולה להוביל לקיפאון."},
@@ -50,7 +50,7 @@ const CHARS = {
   miko: { name:"מיקה", face:"🌙", color:"#9be15d", hp:70, atk:7, spd:6, mp:12,
     tag:"ילדת חלום · רגישת זיכרון",
     abil:[
-      {id:"light", lvl:1, mp:3, name:"אור קטן", icon:"🕯️", kind:"heal", pow:1.1, target:"a", anxdown:14, desc:"ריפוי + מוריד 14 חרדה ל-אורי."},
+      {id:"light", lvl:1, mp:3, name:"אור קטן", icon:"🕯️", kind:"heal", pow:1.1, target:"a", anxdown:14, desc:"ריפוי + מוריד 14 חרדה לאורי."},
       {id:"sense", lvl:2, mp:3, name:"חוש חסר", icon:"💭", kind:"special", eff:"sense", target:"e", und:12, desc:"מזהה מה חסר לאויב. רמז לפתרון הרגשי."},
       {id:"blanket", lvl:4, mp:4, name:"שמיכת חלום", icon:"🌌", kind:"buff", eff:"calmall", target:"aa", desc:"מגן רגשי לקבוצה + ‑20 חרדה."},
       {id:"hand", lvl:6, mp:6, name:"יד קטנה", icon:"🤝", kind:"special", eff:"unfreeze", target:"a", desc:"מבטלת קיפאון של אורי מיידית. היא פשוט מחזיקה לו את היד."},
@@ -106,8 +106,8 @@ const COMBOS = [
 /* ---------- פריטים ---------- */
 const ITEMS = {
   paint:   {name:"צבע מרפא", icon:"🧴", price:6,  desc:"מחזיר 45 נקודות חיים.", use:"heal", val:45},
-  quiet:   {name:"בקבוק שקט", icon:"🫙", price:5,  desc:"מוריד 35 חרדה ל-אורי.", use:"anx", val:35},
-  pigment: {name:"פיגמנט טהור", icon:"🎨", price:7, desc:"+6 פיגמנט ל-אורי.", use:"pig", val:6},
+  quiet:   {name:"בקבוק שקט", icon:"🫙", price:5,  desc:"מוריד 35 חרדה לאורי.", use:"anx", val:35},
+  pigment: {name:"פיגמנט טהור", icon:"🎨", price:7, desc:"+6 פיגמנט לאורי.", use:"pig", val:6},
   spring:  {name:"קפיץ תחייה", icon:"🌀", price:14, desc:"מחזיר חבר קבוצה שנפל עם חצי חיים.", use:"revive", val:.5},
   cake:    {name:"עוגת שוק הפליז", icon:"🍰", price:9, desc:"מרפא 30 לכל הקבוצה.", use:"healall", val:30},
   anchor_pablo:{name:"פסטה של אמא", icon:"🍝", key:true, desc:"עוגן זיכרון של פיץ. אף אחד לא יודע מאיפה.", use:"none"},

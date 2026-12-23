@@ -246,8 +246,8 @@
             if(window.CB&&CB.uniqueBossMech&&CB.uniqueBossMech.approval!=null) CB.uniqueBossMech.approval=Math.max(0,CB.uniqueBossMech.approval-(good?24:10));
             if(typeof qStart==='function') qStart('q_dbt_intro');
             if(typeof qDone==='function' && Object.keys(G.dbt.done).length>=2 && G.quests && G.quests.q_dbt_intro!=='done') qDone('q_dbt_intro');
-            const response=good?ctx.win:(ok?ctx.miss:'התגובה לא הייתה מושלמת. אבל היא עצרה את האוטומט. זה מספיק כדי לבחור שוב אחרת בפעם הבאה.');
-            const result='תוצאה: חרדה -'+drop+(good?' · השיחה נפתחת':' · המשחק ממשיך בלי עונש כבד');
+            const response=good?ctx.win:(ok?ctx.miss:'זה יצא קצת עקום. בפעם הבאה אפשר לנסות אחרת.');
+            const result=good?'החרדה ירדה. גם הכתפיים.':(ok?'החרדה ירדה קצת. זה נחשב.':'לא משהו. אבל הפעם הוא לפחות עצר לשנייה.');
             loopSuccess('dbt',contextId+tool); tryBond('dbt',{});
             // closeModal() never existed, so the choice window stayed up and hid the reply dialogue
             { const m=document.getElementById('modal'); if(m) m.classList.add('hidden'); }

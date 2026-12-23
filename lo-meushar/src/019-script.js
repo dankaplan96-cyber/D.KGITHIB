@@ -1883,7 +1883,7 @@ const MENU_RENDER = {
       const raw=storGet(slotKey(n));
       let meta=null; try{ meta=raw?JSON.parse(raw).meta:null; }catch(e){}
       const card=el("div","card save-slot");
-      card.appendChild(el("div",null,`<b>${n==="auto"?"🔄 שמירה אוטומטית":"💾 חריץ "+n}</b><div class="meta">${meta?`${esc(meta.loc)} · רמה ${meta.lvl} · ${meta.party} חברים · ${meta.pct}% · ${esc(meta.time)}`:"— ריק —"}</div>`));
+      card.appendChild(el("div",null,`<b>${n==="auto"?"שמירה אוטומטית":"מקום "+n}</b><div class="meta">${meta?`${esc(meta.loc)} · רמה ${meta.lvl} · ${meta.party>1?meta.party+" בחבורה":"לבד בינתיים"} · ${meta.pct}%<br>${esc(String(meta.time).replace(/:\d\d$/,""))}`:"ריק"}</div>`));
       const acts=el("div","slot-actions");
       if(n!=="auto"){
         const sv=el("button",null,"שמירה");
@@ -1905,7 +1905,7 @@ const MENU_RENDER = {
       }
       card.appendChild(acts); body.appendChild(card);
     });
-    const io=el("div","card","<h3>📦 גיבוי חיצוני</h3><p style='color:var(--paper-dim)'>ייצוא וייבוא של קובץ שמירה — להעברה בין מכשירים או לגיבוי.</p>");
+    const io=el("div","card","<h3>גיבוי לקובץ</h3><p style='color:var(--paper-dim)'>ייצוא וייבוא של קובץ שמירה — להעברה בין מכשירים או לגיבוי.</p>");
     const acts=el("div","slot-actions");
     const ex=el("button",null,"📤 ייצוא לקובץ"); tapBtn(ex, exportSave);
     const im=el("button",null,"📥 ייבוא מקובץ");
