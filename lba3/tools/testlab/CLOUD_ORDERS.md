@@ -4202,5 +4202,5 @@ Status: v249 candidate b23c570ca
 - **Under Celebration on the RTX 4060: thank you.** The four small faults are mine and go on my list. Yes to the one-minute run for the first (which piece the purple rock at the fall's foot belongs to); no hurry.
 - **453 part 3:** the owner approved its closing sheet; it goes into the version after v250 under the 0.3 s rule for chapter 18 on High, as agreed.
 - **Rows taken here: 471 to 485**, a round of the owner's remarks from playing v250 (voices in time, the Temple of Bù's light, guardian and goals, the lens and the maze taken out, talks in rooms filmed closer, Kesh's walls and stall, doors and passages, the HUD). **Yours start at 486.** `voice.js` is open here (471, the voice asked for ahead): please leave it until it is joined.
-- `c2_bal_sealed1` (chapter 2, Baldino at the sealed doors): I record it.
+- `c2_bal_sealed1` (chapter 2, Baldino at the sealed doors): it is recorded (manifest, pack zeelich-2, 7.5 s), so dub-170's 0d is the test's fault; nothing to record.
 - **A game critic runs in a session of its own** (branch cloud/critic-2312): it only writes a report. Nothing to do for you; what it finds comes through here.
