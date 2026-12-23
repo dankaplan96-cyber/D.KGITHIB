@@ -4,10 +4,11 @@
 // no file in assets/poly changed.
 //   ?charround2312=old-belts    the belts as loaded         (old: every step of the round off)
 //   ?charround2312=old-aprons   the aprons as loaded
+//   ?charround2312=old-pockets  the skirts' pockets as loaded
 import { S2312, sub, cross, norm, at, key, aoKey } from './sleeve2312.js';
 
 const off = (part) => new RegExp(`(^|,)old(-${part})?(,|$)`).test(S2312.q);
-export const FIT2312 = { belts: !off('belts'), aprons: !off('aprons'), stats: {}, ms: 0 };
+export const FIT2312 = { belts: !off('belts'), aprons: !off('aprons'), pockets: !off('pockets'), stats: {}, ms: 0 };
 if (typeof window !== 'undefined') window.__fit2312 = FIT2312;
 
 const PAIR = new Set(['twinsen', 'twinsen_fig', 'zoe']);                         // (the approved pair: as they are)
@@ -23,6 +24,7 @@ export function fit2312(P0, name, L, on = FIT2312) {
   const t0 = performance.now(), M = { P0, P: null, mine: () => (M.P ||= { ...P0, pos: Array.from(P0.pos), nrm: Array.from(P0.nrm), col: Array.from(P0.col), si: Array.from(P0.si), sw: Array.from(P0.sw), aoMap: P0.aoMap && new Map(P0.aoMap) }) };
   if (on.belts && !OVER.has(name)) belt(M, name, L);
   if (on.aprons && L.apron) apron(M, name, L);
+  if (on.pockets) pockets(M, name, L);
   FIT2312.ms += performance.now() - t0;
   return M.P || P0;
 }
@@ -315,4 +317,30 @@ function relight(P, T) {
     for (let v = t; v < t + 3; v++) { const m = [P.nrm[v * 3], P.nrm[v * 3 + 1], P.nrm[v * 3 + 2]], k = key(at(P, v)); let l = g.get(k); if (!l) g.set(k, (l = [])); let e = l.find((x) => x.m[0] * m[0] + x.m[1] * m[1] + x.m[2] * m[2] > 0.995); if (!e) l.push((e = { m, s: [0, 0, 0], v: [] })); for (let q = 0; q < 3; q++) e.s[q] += n[q]; e.v.push(v); }
   }
   for (const l of g.values()) for (const e of l) { if (Math.hypot(...e.s) < 1e-12) continue; const n = norm(e.s); for (const v of e.v) for (let q = 0; q < 3; q++) P.nrm[v * 3 + q] = n[q]; }
+}
+
+// ---- The pockets on a skirt's or a coat's front: one flat board each (and its flap), 4 mm off the cloth,
+// so on the walk the skirt came through them in splinters. Now they follow its bends and lie clear of them; their weights stay
+// (as the aprons': a little ahead of the cloth on purpose).
+const POCKET = 0.014, FLAP = 0.004;   // (m off the cloth; a flap off its pocket)
+function pockets(M, name, L0) {
+  const P0 = M.P || M.P0, body = trunk(P0), all = pieces(P0, body), top = waistOf(P0) + 0.02;
+  const board = all.filter((s) => s.t.length === 2 && s.y[1] < top && s.x[1] - s.x[0] < 0.17 && s.y[1] - s.y[0] < 0.17 && s.x[1] - s.x[0] > 0.02 && s.z[0] > 0 && s.t.every((v) => P0.nrm[v * 3 + 2] > 0.45));
+  const own = num(L0.apron), flat = board.filter((s) => own < 0 || ![1, 0.9, 0.88, 0.85, 0.8, 0.75].some((k) => shadeOf(P0, s.t[0], own, k)));   // (an apron's pocket: laid with it)
+  if (!flat.length) return;
+  const cloth = frontAt(P0, all.filter((s) => s.t.length > 60).flatMap((s) => s.t).filter((v) => hi(P0, v, 2) > 0));
+  const mid = (s) => [(s.x[0] + s.x[1]) / 2, (s.y[0] + s.y[1]) / 2], L = [];
+  for (const s of flat) { const [x, y] = mid(s), c = cloth(x, y), f = frontAt(P0, s.t)(x, y); if (c && f && Math.abs(f.z - c.z) < 0.016) L.push({ s, off: f.z - c.z }); }   // (under an apron, or over a bag: left)
+  let most = 0;
+  for (const { s, off } of L.sort((a, b) => a.off - b.off)) {
+    const over = L.some((o) => o.s !== s && o.off < off - 5e-4 && o.s.x[0] < s.x[1] && o.s.x[1] > s.x[0] && o.s.y[0] < s.y[1] && o.s.y[1] > s.y[0]);
+    const P = M.mine(), T = s.t.map((t) => [0, 1, 2].map((k) => { const p = at(P, t + k), c = cloth(p[0], p[1]); return c && { v: t + k, p, c }; }));
+    if (T.some((q) => q.some((c) => !c))) continue;
+    let d = 0; const N = 5;
+    for (const q of T) for (let i = 0; i <= N; i++) for (let j = 0; j <= N - i; j++) { const w = [i / N, j / N, 1 - (i + j) / N], g = (f) => w[0] * f(q[0]) + w[1] * f(q[1]) + w[2] * f(q[2]), c = cloth(g((e) => e.p[0]), g((e) => e.p[1])); if (c) d = Math.max(d, c.z - g((e) => e.c.z)); }
+    d += POCKET + (over ? FLAP : 0);
+    for (const q of T) for (const e of q) { most = Math.max(most, e.c.z + d - e.p[2]); move(M, e.v, [e.p[0], e.p[1], e.c.z + d]); }
+    relight(M.P, s.t);
+  }
+  if (L.length) FIT2312.stats[name] = { ...FIT2312.stats[name], pockets: L.length, pocketOut: +most.toFixed(4) };
 }
