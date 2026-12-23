@@ -1,7 +1,7 @@
 /* Builds any area of the game in 3D straight from the game's own grid. Nothing here decides rules:
    every state (a painted door, a pushed crate, a sleeping porter) is read from the game each frame. */
 import * as THREE from 'three';
-import { surface, tex, rnd, board, sign, he, time, step, noise, cl, mix, C, damp, ease, person, enemyActor, pose, Pal } from './main.js';
+import { surface, tex, rnd, board, sign, he, time, step, noise, cl, mix, C, damp, ease, person, enemyActor, pose, Pal, kill } from './main.js';
 const V3 = THREE.Vector3;
 const { sin, cos, PI, min, max, abs, floor } = Math;
 const PC = {}, geoCache = {}, matCache = {};                   // pieces by name: { kind: { p, n, c, i } }
@@ -242,7 +242,7 @@ export function people(M) {
 }
 const zed = o => { const s = ['z', 'z', 'Z'].map((c, i) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(48, 48, g => { g.font = '900 40px Arial'; g.fillStyle = '#7dd3fc'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c, 24, 26); }), transparent: true, depthWrite: false })); m.userData.own = 1; o.add(m); return m; }); return T => s.forEach((m, i) => { const k = (T * .4 + i / 3) % 1; m.position.set(-.3 + k * .25, .8 + k * .7, .1); m.scale.setScalar(.12 + k * .16); m.material.opacity = sin(k * PI); }); };
 const wallAt = (M, x, y) => M.at(x, y) === '#' && !(M.S.rock), wallSide = (M, x, y) => M.at(x - 1, y) === '#' && M.at(x + 1, y) === '#', turnTo = (X, Z) => Math.atan2(step.value.x - X, step.value.z - Z);
-export function freeArea(M) { if (!M) return; M.g.traverse(o => { if (o.userData.own) { o.geometry && o.geometry.dispose(); const m = o.material; if (m && !Object.values(matCache).includes(m)) { m.map && m.map.dispose(); m.bumpMap && m.bumpMap.dispose(); m.dispose(); } } }); M.g.removeFromParent(); }
+export function freeArea(M) { if (!M) return; for (const q of [M.folk, M.foes]) for (const k in q || {}) { const A = q[k] && (q[k].root ? q[k] : q[k].A); if (A) kill(A); } M.g.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.userData.own) { o.geometry && o.geometry.dispose(); const m = o.material; if (m && !Object.values(matCache).includes(m)) { m.map && m.map.dispose(); m.bumpMap && m.bumpMap.dispose(); m.dispose(); } } }); M.g.removeFromParent(); }
 /* ------------------------------------------------ places to fight in: small stages with the same furniture */
 const FL = '..............', BK = '##############', AG = [BK, BK, FL, FL, FL, FL, FL, FL, FL, FL, FL, FL];
 const wat = [BK, '..............', '..............', FL, FL, FL, FL, 'wwwwwwwwwwwwww', 'wwwwwwwwwwwwww', 'wwwwwwwwwwwwww', 'wwwwwwwwwwwwww', 'wwwwwwwwwwwwww'];
@@ -259,5 +259,5 @@ export const ARENA = {
   tower: { grid: ['##############', '##############', FL, FL, '..GGGGGGGGGG..', '..GGGGGGGGGG..', '..GGGGGGGGGG..', FL, FL, FL, FL, FL], props: [['bust', 2, 2.6, 0, 0, 1, '#efe8da'], ['bust', 12, 2.6, 0, 0, 1, '#efe8da'], ['stanchion', 4.8, 2.7], ['stanchion', 9.4, 2.7], ['mobile', 7, 2.6]] },
   reef: { grid: [BK, FL, '.GG........GG.', FL, FL, FL, FL, FL, FL, FL, FL, FL], props: [['chest', 9.6, 1.8, -.2], ['coral1', 1, 2, 0, 0, .8], ['coral3', 13, 2.2, 1, 0, .8], ['shipwreck', 5.6, -.8, 1.35, 0, 1.2], ['starfish', 4.6, 3]] },
   title: { cat: 'roof', grid: [FL, FL, FL, FL, FL, FL, FL, FL, FL, FL, FL, FL], props: [['easel', 5.15, 4.0, -.75], ['watertank', 11.6, 2.2], ['solar', 9.2, 1.9], ['laundry', 2.2, 1.8], ['antenna', 6.9, 1.4], ['lamp', 12.9, 3.6], ['planter', 1.3, 3.2], ['barrel', 3.2, 3.4, 0, 0, .8, '#38a8e0']].concat([0, 1, 2, 3, 4, 5, 6, 7].map(i => ['nighthouse', i * 2.6 - 2, -2.4 - i % 3 * 1.2, 0, -2.4 + (i * 5) % 3 * .8])) },
-  storm: { cat: 'roof', grid: ['##############', FL, FL, FL, FL, FL, FL, FL, FL, FL, FL, FL], props: [['antenna', 2, 1.6], ['antenna', 12, 1.6], ['vent', 4.4, 1.5], ['acbox', 9.8, 1.5]].concat([0, 1, 2, 3, 4, 5, 6].map(i => ['nighthouse', i * 2.5 - .6, -2.2 - i % 3, 0, -1.6 + i % 2])) }
+  storm: { cat: 'roof', grid: [FL, FL, FL, FL, FL, FL, FL, FL, FL, FL, FL, FL], props: [['antenna', 2, 1.4], ['antenna', 12.6, 1.6], ['vent', 4.4, 1.3], ['acbox', 11, 1.3], ['watertank', .8, 1.6], ['solar', 6.4, 1.2]].concat([0, 1, 2, 3, 4, 5, 6].map(i => ['nighthouse', i * 2.5 - .6, -2.2 - i % 3, 0, -1.6 + i % 2])) }
 };

@@ -15,7 +15,7 @@ export const S = window.S3 = { on: true, ready: false, dusk: 0, duskTo: 0 };
 const host = document.getElementById('screen-area'), cv2 = document.getElementById('gameCanvas'), cv = document.createElement('canvas');
 cv.id = 'gl3d'; cv.style.cssText = 'position:absolute;pointer-events:none;z-index:0'; host.insertBefore(cv, cv2); cv2.style.background = 'transparent'; if (getComputedStyle(cv2).position === 'static') cv2.style.position = 'relative'; cv2.style.zIndex = 1;
 export const R = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.info.autoReset = false;
-const TIERS = [{ pr: 2, sh: 2048, post: 1, msaa: 4 }, { pr: 1.6, sh: 2048, post: 1, msaa: 4 }, { pr: 1.3, sh: 1024, post: 1, msaa: 2, slowShadow: 2 }, { pr: 1, sh: 1024, post: 0, msaa: 0, slowShadow: 2 }, { pr: .75, sh: 1024, post: 0, msaa: 0, slowShadow: 4 }];
+const TIERS = [{ pr: 2, sh: 2048, post: 1, msaa: 4 }, { pr: 1.6, sh: 2048, post: 1, msaa: 4, slowShadow: 2 }, { pr: 1.3, sh: 1024, post: 1, msaa: 2, slowShadow: 2 }, { pr: 1, sh: 1024, post: 0, msaa: 0, slowShadow: 2 }, { pr: .75, sh: 1024, post: 0, msaa: 0, slowShadow: 4 }];
 let tier = Q.has('q') ? +Q.get('q') : matchMedia('(pointer: coarse)').matches ? 1 : 0, slow = 0, seen = 0; const fixed = Q.has('q');
 export const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 2, .5, 80); scene.fog = new THREE.Fog('#cfe3ee', 20, 46); scene.background = C('#cfe3ee');
 export const sun = new THREE.DirectionalLight('#fff0d2', 3.3); sun.position.set(-4.5, 11, 11); sun.target.position.set(6, 0, 4); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 9, bottom: -8, near: 1, far: 34 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .025; sun.shadow.radius = 3.2; sun.shadow.mapSize.set(2048, 2048);
@@ -39,7 +39,7 @@ vec2 q=u-.5;c*=1.-dot(q,q)*.42;c*=1.-dim;c=mix(c*12.92,1.055*pow(max(c,0.),vec3(
 function targets(w, h) { const q = TIERS[tier], o = { type: THREE.HalfFloatType }; [rt, ra, rb].forEach(r => r && r.dispose()); rt = new THREE.WebGLRenderTarget(w, h, { ...o, samples: q.msaa }); ra = new THREE.WebGLRenderTarget(max(1, w >> 2), max(1, h >> 2), { ...o, depthBuffer: false }); rb = ra.clone(); }
 let box = '';
 function fit() {
-  const w = cv2.clientWidth, h = cv2.clientHeight, q = TIERS[tier], pr = min(devicePixelRatio || 1, 2.5) * q.pr / 2, p = max(q.pr < 1 ? .7 : 1, pr), k = [w, h, cv2.offsetLeft, cv2.offsetTop, tier, p].join(); if (k === box || !w) return; box = k;
+  const w = cv2.clientWidth, h = cv2.clientHeight, q = TIERS[tier], pr = min(devicePixelRatio || 1, 2.5) * q.pr / 2, p = Q.has('px') ? +Q.get('px') : max(q.pr < 1 ? .7 : 1, pr), k = [w, h, cv2.offsetLeft, cv2.offsetTop, tier, p].join(); if (k === box || !w) return; box = k;
   Object.assign(cv.style, { left: cv2.offsetLeft + 'px', top: cv2.offsetTop + 'px', width: w + 'px', height: h + 'px' }); const W = Math.round(w * p), H = Math.round(h * p); R.setPixelRatio(1); R.setSize(W, H, false); targets(W, H); camera.aspect = w / h;
   if (sun.shadow.mapSize.x !== q.sh) { sun.shadow.mapSize.set(q.sh, q.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
 }
@@ -207,7 +207,7 @@ const built = new Map(); export const show = M => { if (cur && cur !== M) cur.g.
 function area(mi) { if (cur && cur.mi === mi && !cur.arena) return cur; let M = mi === 1 ? streetArea : built.get(mi); if (!M) { M = buildArea(MAPS[mi], mi); built.set(mi, M); for (const [k, o] of built) if (built.size > 2 && k !== mi && (!cur || k !== cur.mi)) { freeArea(o); built.delete(k); } } show(M); snap = true; M.fresh = 1; lifeA.forEach(kill); lifeA.clear(); return M; }
 function perf(ms) { if (fixed || document.hidden || ms > 400) return; if (++seen < 50) return; slow = max(0, slow + (ms > 23 ? 1 : -.7)); if (slow > 45 && tier < TIERS.length - 1) { tier++; slow = 0; seen = 0; } }
 /* ------------------------------------------------ walking about */
-const aimT = new V3(), eyeT = new V3(); export const hero2 = () => window.__hero(); export function kill(A) { if (A.root) A.root.removeFromParent(); (A.mats || []).forEach(m => m.dispose && m.dispose()); }
+const aimT = new V3(), eyeT = new V3(); export const hero2 = () => window.__hero(); export function kill(A) { if (A.root) { A.root.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); A.root.removeFromParent(); } (A.mats || []).forEach(m => m.dispose && m.dispose()); }
 const wet = (x, y) => isWaterTile(tileAt(currentMap, x, y)), smooth = (o, k, v, r, dt) => o[k] = damp(o[k] ?? v, v, r, dt);
 function world(dt) {
   const M = area(currentMap), map = M.map, t = time.value, h = hero2(), hx = h.x / T, hz = h.y / T, walking = h.moving, run = walking && isRunning(), talk = !!dialogue; hero.root.visible = true; puddle.visible = false;
