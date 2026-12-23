@@ -10,6 +10,6 @@ await open(page, '?nocine'); await ev((v) => localStorage.setItem('lba3_save_v1'
 await ev(async () => { await game.regions.buildAsync(['desert'], 'export'); });
 const sets = await ev(() => Object.values(globalThis.__AO));
 for (const s of sets) for (const i of s.items) console.log(s.id, i.key, i.pos.length / 3, 'points', i.idx.length / 3, 'triangles, built as', i.was);
-console.log(await ev(async () => { const D = game.rooms.desert, { shade } = await import('./src/game/desertquay2112.js'); return JSON.stringify([D.hac.ao, shade, D.dt2.ao]); }));
+console.log(await ev(async () => { const D = game.rooms.desert, { shade } = await import('./src/game/desertquay2112.js'); return JSON.stringify([D.hac.ao, shade, D.dt2.ao, D.deckAo]); }));
 await browser.close();
 fs.writeFileSync(process.argv[2], JSON.stringify(sets));

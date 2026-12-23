@@ -25,7 +25,7 @@ import { AO2212 } from './desertao2212data.js';
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || ''); } catch { return new URLSearchParams(); } })();
 export const DAO = Q.get('desertao2212') !== 'old', HOUSES = DAO && Q.get('hachouse2212') !== 'old';   // (?hachouse2212=old: the Hacienda's two houses unshaded, the rest as it is)
-export const HARBOUR = DAO && Q.get('harbourao2212') !== 'old', TOWN = DAO && Q.get('townao2212') !== 'old';   // (Desert Island's quay ring; its town's walls and lanes)
+export const HARBOUR = DAO && Q.get('harbourao2212') !== 'old', TOWN = DAO && Q.get('townao2212') !== 'old', DECKAO = DAO && Q.get('deckao2212') !== 'old';   // (Desert Island's quay ring; its town's walls and lanes; the bell's deck)
 
 // ------------------------------------------------------------------ cutting, for the bake's tool only: a list of triangles,
 // eight numbers a corner (place, normal, uv), then where it lies in the uncut geometry: three weights and the triangle
