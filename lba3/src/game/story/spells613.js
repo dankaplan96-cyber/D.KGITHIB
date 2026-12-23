@@ -532,8 +532,10 @@ export class Spells613 extends ChapterBase {
       if (!f.a_pearl) return room === 'school' ? this.stars(this.starNpc('magus')) : this.stars(WIZ.school.door);
       return room === 'wtent' ? this.stars(this.starNpc('bersimon')) : this.stars(WIZ.tent.door || WIZ.tent);
     }
-    if (this.needMp() && !room) return this.stars(this.starNpc('ilka'));   // (NESTMAGIC-2312)
-    if (this.c4Guard() && this.nest() && !room) return this.stars(this.nest());   // (SPELLS-UNIQUE-2112: the nest on the last ramp)
+    // (NESTMAGIC-2312: Desert Island is a room of its own, so with `!room` neither star ever showed: the chapter's own stood
+    //  over the pit's middle instead)
+    if (this.needMp()) return this.stars(this.starNpc('ilka'));
+    if (this.c4Guard() && this.nest() && (NESTMAGIC || !room)) return this.stars(this.nest());   // (SPELLS-UNIQUE-2112: the nest on the last ramp)
     if (this.c10Open() && f.sp_c10learn && this.fort && !room) return this.stars(...(!f.sp_c10fire ? [this.fort.fireAt] : []), ...(!f.sp_c10fan ? [this.fort.ventAt] : []));
     return null;
   }
