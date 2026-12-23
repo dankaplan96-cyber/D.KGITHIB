@@ -7,6 +7,9 @@
 //   store     the core store's front: the ridge's slope came up through the doorway; the ground is cut to the sill as far
 //             as the front's own body, which stands over the cut
 //   ridge     the ridge behind the town's spotted rocks: rock over its crest as the original's (only its slopes were, a thin grey V)
+//   ropestop  the rim rope before the code: an Athletic jump cleared its 1.3 m stop, and the chapter's guard (story/dig.js)
+//             put him back at the gate in mid-air. A second stop over the ropes and the gate's pole, gone once the gate is
+//             open and none to the ball; a save inside the rope loads at the gate; the guard, if ever, moves him under a fade
 //   tours     the tours board beside the core store: its line ran out over both ends of the board; the same words, sized to it
 //   dig       the dig's board walls: he walked through them. The two inner walls are solid, up and down; the ramps between
 //             them stay open (DIG_RAMPS), the ball flies over as before. The outer wall stays as it was: the rope's straight
@@ -61,4 +64,15 @@ export function digWallSpot(at, D, ox, oz, onRamp) {
   const dx = at.x - ox - D.x, dz = at.z - oz - D.z, r = Math.hypot(dx, dz), a = Math.atan2(dz, dx);
   for (let k = DIG_WALL.from; k < 3; k++) { const rk = D.r - 4 * k; if (r > rk - 0.85 && r < rk + 0.75 && !onRamp(a, k)) { const q = rk + 0.9; return { x: ox + D.x + dx / r * q, z: oz + D.z + dz / r * q, a: at.a ?? 0 }; } }
   return null;
+}
+
+// the rim rope before the code. ROPE_STOP: how far over the rim the second stop reaches (his jump, 1.2 m, off anything there)
+export const ROPE_STOP = FIX2312('ropestop') ? 4 : 0;
+// a save inside the rope while the gate is shut: at the gate, outside. `line`: the rope's posts and the pole's two ends, in
+// order round the rim (island-local)
+export function ropeSpot(at, line, open, spot, ox, oz) {
+  if (!ROPE_STOP || open) return null;
+  const x = at.x - ox, z = at.z - oz; let inn = false;
+  for (let i = 0, j = line.length - 1; i < line.length; j = i++) { const [ax, az] = line[i], [bx, bz] = line[j]; if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) inn = !inn; }
+  return inn ? { ...spot, a: Math.PI / 2 } : null;
 }

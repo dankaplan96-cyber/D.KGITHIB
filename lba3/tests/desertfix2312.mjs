@@ -3,7 +3,7 @@
 //   the inner gate's way; 3 the core store's doorway clear down to its sill, still the way in; 4 the dig's board walls solid
 //   up and down, the ramps the way down to the last terrace and back, saves on the walls free; 5 the boulders over the
 //   monster cave solid from above and the sides, nowhere stuck; 6 the billboard's back; 7 the cornice's top on Tarra's
-//   house; 8 the lamp mast solid; 10 the ridge behind the spotted rocks rock over its crest; 9 ?desertfix2312=old: as before
+//   house; 8 the lamp mast solid; 10 the ridge behind the spotted rocks rock over its crest; 11 the rim rope before the code; 9 ?desertfix2312=old: as before
 //   SERVE=1 node tests/desertfix2312.mjs [ONLY=4,5]
 import fs from 'node:fs';
 import { launch, open, menu, checker, done } from './lib/boot.mjs';
@@ -11,18 +11,19 @@ const { check } = checker({ info: 'always' });
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), want = (k) => !ONLY.length || ONLY.includes(String(k));
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07-dig.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 async function session(q) {
-  const { browser, page } = await launch(), ev = (f, a) => page.evaluate(f, a);
-  const load = async (v) => { await page.addInitScript((x) => localStorage.setItem('lba3_save_v1', x), v); await open(page, '?nocine' + q); await menu(page, 'continue'); };
-  await page.addInitScript(() => {
+  // (each save in a browser of its own: reloaded in one page, the game's old pages piled up to 6 GB)
+  let browser = null, page = null; const ev = (f, a) => page.evaluate(f, a);
+  const load = async (v, q1 = q) => { await browser?.close(); ({ browser, page } = await launch()); await helpers(); await page.addInitScript((x) => localStorage.setItem('lba3_save_v1', x), v); await open(page, '?nocine' + q1); await menu(page, 'continue'); };
+  const helpers = () => page.addInitScript(() => {
     // his walk by the held key toward each point in turn; stops when he no longer moves
     window.WK = (pts, max = 14) => { const G = game, o = G.rooms.desert.group.position, h = G.hero, out = []; let low = 99;
       for (const [x, z] of pts) { let t = 0, d = 9, lx = 1e9, lz = 1e9, still = 0; for (; t < max; t += 1 / 30) { if (G.state !== 'play') { G.input.keys.delete('ArrowUp'); P.settle(); still = 0; } const dx = o.x + x - h.pos.x, dz = o.z + z - h.pos.z; d = Math.hypot(dx, dz); if (d < 0.45) break; h.angle = Math.atan2(dx, dz); G.input.keys.add('ArrowUp'); G.step(1 / 30); low = Math.min(low, h.pos.y); if (Math.hypot(h.pos.x - lx, h.pos.z - lz) < 0.003) { if (++still > 15) break; } else still = 0; lx = h.pos.x; lz = h.pos.z; } G.input.keys.delete('ArrowUp'); for (let i = 0; i < 4; i++) G.step(1 / 30); out.push({ at: [+(h.pos.x - o.x).toFixed(2), +h.pos.y.toFixed(2), +(h.pos.z - o.z).toFixed(2)], ok: d < 0.45 }); if (G.room?.id !== 'desert') break; }
       return { out, low: +low.toFixed(2), state: G.state, hp: h.hp, room: G.room?.id }; };
     window.PUT = (x, z, y = null) => { const G = game, D = G.rooms.desert, o = D.group.position; if (G.room !== D) { G.enterRoom('desert', { x: o.x + x, z: o.z + z, a: 0 }, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); } const h = G.hero; h.pos.set(o.x + x, y ?? G.physics.groundAt(o.x + x, o.z + z, 40), o.z + z); h.vy = 0; h.onGround = true; h.invuln = 9e9; };
   });
-  await load(SAVE);
-  await ev(async () => { P.settle(); await game.regions?.ensure?.('desert', 'test'); PUT(4, -3); P.settle(); });
-  return { browser, ev, load };
+  const fresh = async () => { await load(SAVE); await ev(async () => { P.settle(); await game.regions?.ensure?.('desert', 'test'); PUT(4, -3); P.settle(); }); };
+  await fresh();
+  return { close: async () => { await browser?.close(); browser = null; }, ev, load, fresh };
 }
 const S = await session('');
 if (want(1)) { const r = await S.ev(async () => { const C = await import('./src/game/crater1912.js'), F = await import('./src/game/desertfix2312.js'), o = game.rooms.desert.group.position, L = F.LANE_SLAB, H = (x, z) => game.physics.terrain.heightAt(o.x + x, o.z + z); let paint = 0, floor = 0, under = 0; for (let z = -11; z <= 1; z++) for (let x = -5; x <= 8; x++) { if (C.craterPave(x, z, 0.3) > 0) paint++; const h = H(x, z); if (h < L.y + 0.02) floor++; if (h < L.y - 0.005) under++; } return { paint, floor, under, y: L.y }; });
@@ -48,6 +49,7 @@ if (want(4)) {
   check('4 the ball: the walls are no solid to it (as before)', b.walls > 50 && b.stop === 0, b);
   check('4 the ramps: down to the last terrace\'s foot and back up to the rim, on foot', !r.dn.bad.length && Math.hypot(r.back.end[0] - r.gate[0] + 0.6, r.back.end[2] - r.gate[1]) < 0.7 && r.back.state === 'play', { gate: r.gate, down: r.dn, back: r.back });
 }
+if (!ONLY.length) await S.fresh();
 if (want(5)) { const r = await S.ev(async () => { const D = game.rooms.desert, o = D.group.position, G = game; for (let i = 0; i < 20; i++) G.step(0.1); const M = [29.0, -97.0], H = (x, z) => G.physics.terrain.heightAt(o.x + x, o.z + z), res = [];
     // (the mouth faces −x; u along z, v out of it: the rock is v −4.6 … −0.1, |u| 3.6)
     const inRock = () => { const v = -(G.hero.pos.x - o.x - M[0]), u = G.hero.pos.z - o.z - M[1]; return v < -0.8 && v > -4.1 && Math.abs(u) < 3.0; };
@@ -65,8 +67,35 @@ if (want(4) || want("4s")) { const sv = []; for (const [a, q] of [[3.4, 11.8], [
   check('4 saves made on the walls: beside where he stood, free, and he walks', sv.every((s) => s.d < 2.4 && s.ov < 0.03 && s.state === 'play' && s.walks && s.open), sv); }
 // (behind the inner walls the sand's step is drawn from the metre grid: pushed at the boards from the terrace above, all round, he can always walk back)
 if (want('4') || want('4d')) { await S.load(SAVE); const r = await S.ev(() => { const G = game, h = G.hero, o = G.rooms.desert.group.position, R = [0.35, 2.55, 4.6], bad = []; let n = 0; P.settle(); for (const k of [1, 2]) for (let i = 0; i < 48; i++) { const rk = 16 - 4 * k, a = i / 48 * 2 * Math.PI + 0.1; if (Math.abs(((a - R[k] + Math.PI * 3) % (2 * Math.PI)) - Math.PI) < 0.62) continue; n++; const p = (q) => [64 + Math.cos(a) * q, 28 + Math.sin(a) * q]; PUT(...p(rk + 1.6)); WK([p(rk - 3)], 2.5); const d = Math.hypot(h.pos.x - o.x - 64, h.pos.z - o.z - 28); const b = WK([p(rk + 2)], 3).out[0]; if (d < rk - 0.1 || !b.ok) bad.push([k, +a.toFixed(2), +d.toFixed(2), b.at]); } return { n, bad }; }); check('4 pushed at the inner walls from the terrace above, all round: never through, and always back', r.n > 60 && !r.bad.length, r); }
+if (!ONLY.length) await S.fresh();
 if (want(10)) { const r = await S.ev(() => { const D = game.rooms.desert, o = D.group.position, H = (x, z) => game.physics.terrain.heightAt(o.x + x, o.z + z); let top = 0, sand = []; for (let x = -59; x <= -43; x++) for (let z = 7; z <= 13; z++) { if (H(x, z) < 5.85) continue; top++; if (D.rockWeight(o.x + x, o.z + z) < 0.5) sand.push([x, z]); } return { top, sand }; }); check('10 the ridge behind the spotted rocks: rock over its whole crest, no sand between its two faces', r.top > 30 && !r.sand.length, r); }
-await S.browser.close();
-if (want(9)) { const O = await session('&desertfix2312=old'), r = await O.ev(async () => { const F = await import('./src/game/desertfix2312.js'), { SCHOOL_SIGN: G } = await import('./src/game/desert1812/crater.js'), o = game.rooms.desert.group.position; return { slab: F.LANE_SLAB, dig: F.DIG_WALL, sign: [G.x, G.z], store: +game.physics.terrain.heightAt(o.x + 35, o.z + 57).toFixed(2) }; }), l = await ledge(O.ev); await O.browser.close();
+// 11: the rim rope before the code: nobody over it; saves inside it at the gate; the guard under a fade; the ball and the way in as before
+const SHUT = (x = 44, z = 19.5, open = false) => { const s = JSON.parse(SAVE); s.room = 'desert'; s.flags.c4_digOpen = open; delete s.flags.c4_digSeen; delete s.flags.c4_bottom; Object.assign(s.hero, { x: 3400 + x, y: 5, z }); return JSON.stringify(s); };
+const ropeBall = (ev) => ev(() => { const Q = game.physics, o = game.rooms.desert.group.position, out = []; for (let i = 0; i < 180; i++) { const a = i / 90 * Math.PI; for (const q of [16.6, 17, 17.45, 17.8]) for (let y = 5.3; y < 9.2; y += 0.3) out.push(Q.solidAt(o.x + 64 + Math.cos(a) * q, o.z + 28 + Math.sin(a) * q, y) ? 1 : 0); } return out.join(''); });
+const gateWay = (ev) => ev(() => { const G = game, h = G.hero, o = G.rooms.desert.group.position, out = []; P.settle(); for (let z = -2.6; z <= 2.61; z += 0.2) { PUT(46.6, 20.26 + z); let ok = false; for (let i = 0; i < 40 && !ok; i++) { h.angle = Math.PI / 2; G.input.keys.add('ArrowUp'); G.step(1 / 30); if (G.state !== 'play') P.settle(); ok = h.pos.x - o.x > 48.75; } G.input.keys.delete('ArrowUp'); if (ok) out.push(+z.toFixed(1)); } return out; });
+const openGate = (ev) => ev(() => { const G = game; G.flags.c4_digOpen = G.flags.c4_digSeen = G.flags.sp_c4clear = true; G.rooms.desert.dig.gate.open(); });
+if (want(11)) {
+  await S.load(SHUT());
+  const r = await S.ev((all) => { const G = game, h = G.hero, o = G.rooms.desert.group.position, K = G.input.keys, res = { open: G.rooms.desert.dig.gate.isOpen, modes: {}, laps: [] }; P.settle(); h.invuln = 9e9;
+    const pol = () => { const x = h.pos.x - o.x - 64, z = h.pos.z - o.z - 28; return [Math.atan2(z, x), Math.hypot(x, z)]; }, rope = (a) => { const d = (((a - 0.2) % (Math.PI / 5)) + Math.PI / 5) % (Math.PI / 5); return 17.5 * Math.cos(Math.PI / 10) / Math.cos(d - Math.PI / 10); };
+    const inside = () => { const [a, r] = pol(); return Math.abs(a + Math.PI * 2 - 3.6) < 0.32 ? h.pos.x - o.x > 48.5 && r < 17.6 : r < rope(a) - 0.2; };
+    const drive = (jump, on) => { if (on) K.add('ArrowUp'); else K.delete('ArrowUp'); if (jump) { K.add('Space'); G.input.taps?.add?.('Space'); } else K.delete('Space'); if (on) { G.step(1 / 30); if (G.state !== 'play') P.settle(); } };
+    for (const beh of ['normal', 'athletic', 'aggressive', 'discreet']) { const m = res.modes[beh] = { n: 0, past: [] };
+      for (let i = 0; i < 72; i++) { if (!all && beh !== 'athletic' && i % 6) continue; const a = i / 72 * 2 * Math.PI + 0.03, off = i % 2 ? 0.4 : 0; if (Math.abs(a - 3.6) < 0.16) continue; m.n++; PUT(64 + Math.cos(a) * 19.3, 28 + Math.sin(a) * 19.3); h.behaviour = beh; for (let t = 0; t < 80; t++) { const [b] = pol(); h.angle = Math.atan2(-Math.cos(b + off), -Math.sin(b + off)); drive(t % 20 === 6, true); if (inside() || G.trans) { m.past.push([+a.toFixed(2), pol().map((v) => +v.toFixed(2))]); while (G.trans) G.step(1 / 30); P.settle(); break; } } drive(false, false); } }
+    for (const s of [1, -1]) for (const ph of [9, 22]) { const a0 = 3.6 + s * 0.5; PUT(64 + Math.cos(a0) * 19, 28 + Math.sin(a0) * 19); h.behaviour = 'athletic'; let turn = 0, [b0] = pol(), hit = null; for (let i = 0; i < 2600 && Math.abs(turn) < 5.2; i++) { const [b] = pol(); turn += ((b - b0 + Math.PI * 3) % (2 * Math.PI)) - Math.PI; b0 = b; const w = b + s * Math.PI / 2, k = i % 40 < 26 ? 0.55 : -0.25; h.angle = Math.atan2(Math.cos(w) - Math.cos(b) * k, Math.sin(w) - Math.sin(b) * k); drive(i % 30 === ph, true); if (inside() || G.trans) { hit = pol(); break; } } drive(false, false); res.laps.push([+turn.toFixed(1), hit]); while (G.trans) G.step(1 / 30); P.settle(); }
+    h.behaviour = 'normal'; return res; }, !!process.env.ALL);
+  check('11 before the code: jumps at the rope all round the rim in every mode, and along it both ways: never past it', !r.open && r.modes.athletic.n >= 65 && Object.values(r.modes).every((m) => !m.past.length) && r.laps.every((l) => !l[1] && Math.abs(l[0]) > 5), r);
+  const g = await S.ev(() => { const G = game, h = G.hero, D = G.rooms.desert, gs = D.dig.gate, run = (note) => { G.flags.c4_notebook = note; const lines = [], says = G.hud.say || null; let dark = 0, line = '', t = 0; PUT(64 + 15, 28); const at0 = [h.pos.x, h.pos.z]; for (; t < 3 && !line; t += 1 / 30) { G.step(1 / 30); dark = Math.max(dark, G._fadeOp || 0); if (G.state === 'dialog') { for (let i = 0; i < 60; i++) G.step(1 / 30); line = document.body.innerText.match(/keypad on the barrier/i)?.[0] || 'dialog'; } } const out = { dark, line, t: +t.toFixed(1), d: +Math.hypot(h.pos.x - gs.x, h.pos.z - gs.z).toFixed(2), y: +h.pos.y.toFixed(2), moved: Math.hypot(h.pos.x - at0[0], h.pos.z - at0[1]) > 5 }; P.settle(); out.state = G.state; out.trans = !!G.trans; return out; }; const n0 = G.flags.c4_notebook; const a = run(false), b = run(true); G.flags.c4_notebook = n0; return { a, b }; });
+  check('11 the guard inside the rope: back at the gate under a full fade, with his line at the shut gate while he has no notebook', g.a.dark === 1 && g.b.dark === 1 && /keypad/.test(g.a.line) && !g.b.line && g.a.d < 0.6 && g.b.d < 0.6 && g.a.state === 'play' && !g.b.trans, g);
+}
+if (want(11) || want('11b')) {
+  await S.load(SHUT()); const b0 = await ropeBall(S.ev); await openGate(S.ev); const b1 = await ropeBall(S.ev), w1 = await gateWay(S.ev), left = await S.ev(() => { const o = game.rooms.desert.group.position; return game.physics.near(o.x + 64, o.z + 28).length + '/' + [...new Set(Array.from({ length: 60 }, (_, i) => game.physics.near(o.x + 64 + Math.cos(i / 30 * Math.PI) * 17.2, o.z + 28 + Math.sin(i / 30 * Math.PI) * 17.2)).flat())].filter((c) => c.enabled && c.top === 9).length; });
+  await S.load(SHUT(), '&desertfix2312=old-ropestop'); const c0 = await ropeBall(S.ev); await openGate(S.ev); const c1 = await ropeBall(S.ev), w0 = await gateWay(S.ev);
+  check('11 the ball meets the same as before over the rope, the gate shut and open; after the code the way in as wide and nothing of the stop left', b0 === c0 && b1 === c1 && w1.length >= w0.length && w1.length > 12 && left.endsWith('/0'), { ball: [b0 === c0, b1 === c1], w1: w1.length, w0: w0.length, left });
+}
+if (want(11) || want('11s')) { const sv = []; for (const [a, q, open] of [[0.83, 17, 0], [2.08, 16.9, 0], [4.6, 17, 0], [5.23, 17, 0], [1.1, 14, 0], [1.46, 19, 0], [0.83, 17, 1], [4.6, 17, 1]]) { const x = 64 + Math.cos(a) * q, z = 28 + Math.sin(a) * q; await S.load(SHUT(x, z, !!open)); sv.push(await S.ev(([x, z, a, q, open]) => { const G = game, h = G.hero, o = G.rooms.desert.group.position, gs = G.rooms.desert.dig.gate; P.settle(); const l = [h.pos.x - o.x, h.pos.z - o.z]; const ov = +G.physics.overlapAt(h.pos.x, h.pos.z, h.pos.y, h.radius || 0.4).toFixed(3); const w = WK([open ? [64 + Math.cos(a) * 14, 28 + Math.sin(a) * 14] : [l[0] - 3, l[1]]], 3); return { a, q, open, d: +Math.hypot(l[0] - x, l[1] - z).toFixed(2), gate: +Math.hypot(h.pos.x - gs.x, h.pos.z - gs.z).toFixed(1), gd: +Math.hypot(o.x + l[0] - gs.x, o.z + l[1] - gs.z).toFixed(1), ov, st: G.state, went: +Math.hypot(h.pos.x - o.x - l[0], h.pos.z - o.z - l[1]).toFixed(1) }; }, [x, z, a, q, open])); }
+  check('11 saves inside the rope: before the code at the gate, outside it, free to walk; outside it or after the code, where he saved', sv.every((s) => s.ov < 0.03 && s.st === 'play' && (s.open || s.q > 18 ? s.d < 0.6 : s.gd < 0.6 && s.went > 1.5)), sv); }
+await S.close();
+if (want(9)) { await S.close(); const O = await session('&desertfix2312=old'), r = await O.ev(async () => { const F = await import('./src/game/desertfix2312.js'), { SCHOOL_SIGN: G } = await import('./src/game/desert1812/crater.js'), o = game.rooms.desert.group.position; return { slab: F.LANE_SLAB, dig: F.DIG_WALL, sign: [G.x, G.z], store: +game.physics.terrain.heightAt(o.x + 35, o.z + 57).toFixed(2) }; }), l = await ledge(O.ev); await O.close();
   check('9 ?desertfix2312=old: as before', r.slab === null && r.dig === null && r.sign[0] === -1.2 && r.store > 5 && l.some((d) => d === null), { ...r, ledge: l }); }
 done();
