@@ -24,9 +24,6 @@ export const STEP_UP = 0.55;     // max height you can walk onto
 export const STAIRBACK613 = typeof location === 'undefined' || !/[?&]stairback613=old\b/.test(location.search);
 // NOTCHES-275 escape: ?notches275=old leaves corners and gaps as they were (no chamfers, seams bridged from 0.6 m)
 const NOTCH_OLD = typeof location !== 'undefined' && /[?&]notches275=old\b/.test(location.search);
-const PERF613GC_OLD = typeof location !== 'undefined' && /[?&]perf613gc=old\b/.test(location.search);
-// (a chamfer's solid as it was when the chamfer was sealed: [solid, x, z, rot, top, r, hw])
-const asSealed = (s) => { const c = s[0]; return !!c.enabled && c.x === s[1] && c.z === s[2] && (c.rot || 0) === s[3] && c.top === s[4] && c.r === s[5] && c.hw === s[6]; };
 // STUCK-282 escape: ?stuck282=old (or ?notches275=old) leaves STUCK-282's moved props and closed slots as they were
 export const STUCK282_OLD = NOTCH_OLD || (typeof location !== 'undefined' && /[?&]stuck282=old\b/.test(location.search));
 // PERF-284 (on by default; `?perf284notch=old` as before): NOTCHES-275's pass as a generator (notchesGen), so main.js runs
@@ -458,11 +455,7 @@ export class Physics {
       f.par = [a, b];
       const snap = [a, b].map((c) => [c, c.x, c.z, c.rot || 0, c.top, c.r, c.hw]);
       f.off = false;
-      // (PERF-613 GC: the two solids checked by index, no destructured for-of: its iterators were garbage at every read, read
-      //  for every chamfer the camera, the walkers and the hero pass; the same answer. ?perf613gc=old: as before)
-      Object.defineProperty(f, 'enabled', { configurable: true, get: PERF613GC_OLD
-        ? function () { if (this.off) return false; for (const [c, x, z, rt, t, rr, hw] of snap) if (!c.enabled || c.x !== x || c.z !== z || (c.rot || 0) !== rt || c.top !== t || c.r !== rr || c.hw !== hw) return false; return true; }
-        : function () { return !this.off && asSealed(snap[0]) && asSealed(snap[1]); } });
+      Object.defineProperty(f, 'enabled', { configurable: true, get() { if (this.off) return false; for (const [c, x, z, rt, t, rr, hw] of snap) if (!c.enabled || c.x !== x || c.z !== z || (c.rot || 0) !== rt || c.top !== t || c.r !== rr || c.hw !== hw) return false; return true; } });
       return f;
     };
     // a slot between a and b narrower than him (the tips `all` at its mouths): filled along its length, so a drop into it
