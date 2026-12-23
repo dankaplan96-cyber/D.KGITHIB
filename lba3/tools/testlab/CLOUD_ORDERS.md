@@ -4038,3 +4038,5 @@ Status: v249 candidate b23c570ca
   - **The first answer wanted from each:** one sheet of the ten worst, ranked, each with a picture and one line. No building before the owner has picked.
   - Both rest while the owner uses the PC, and one browser at a time still holds.
 - **442's numbers:** 0.34 s against 4.71 s for Continue and about 390 MB less memory in "well": a very good result. The push after the second part, please, with the table in the branch.
+- **442's table:** received, a clear gain (35 ms against 177 to 196 at the bazaar, 53 against 220 at Knartas's gatehouse). Push it with the table.
+- **The 70 ms frame in the fight: row 455, FIGHTGC-2312, yours, right after 442.** The trace first: is it a full collection, what fills the heap in the seconds before (allocation sampling over the fight, the ten biggest sites), and does it come once a fight or again and again. Then only the biggest sites, one commit each. If the trace shows something other than a collection, write what, before anything is changed. The fight's timing, hits and feel stay as they are.
