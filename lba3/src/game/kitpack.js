@@ -13,7 +13,6 @@
 import { kitWater } from './oldwater.js';   // (WATER-1812: the pieces' basins laid as Citadel's still water; ?water1812=old as before)
 import * as THREE from 'three';
 import { pm } from './kit.js';
-import { unzipKit } from './kitzip.js';   // (KITZIP-2312: a kit whose arrays are written small)
 import { ZFIGHT1812 } from './zfight1812.js';   // (ZFIGHT-1812: a piece's twin faces drawn once; ?zfight1812=old)
 
 const ROUGH = { wood: 0.85, stone: 0.78, metal: 0.5, cloth: 0.95, glass: 0.3 };
@@ -32,7 +31,7 @@ const GLASS_KIT = () => {
 };
 export const kitMaterial = (kind) => (kind === 'glass' ? GLASS_KIT() : pm('#ffffff', ROUGH[kind] ?? 0.85, { vertexColors: true, ...(kind === 'metal' ? { metalness: 0.35 } : {}) }));
 
-const unb64 = (s, T) => { if (typeof s !== 'string') return s.slice(); const b = Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); return new T(b.buffer, b.byteOffset, b.byteLength / T.BYTES_PER_ELEMENT); };
+const unb64 = (s, T) => { const b = Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); return new T(b.buffer, b.byteOffset, b.byteLength / T.BYTES_PER_ELEMENT); };
 const _c = new THREE.Color();
 
 export function makeKit(url, tag) {
@@ -53,7 +52,7 @@ export function makeKit(url, tag) {
     TWIN.set(name, out);
     return out;
   }
-  const load = (u = url) => (LOADING ||= fetch(u).then((r) => (r.ok ? r.json() : null)).then((d) => (d?.z ? unzipKit(d).catch((e) => { console.warn(tag + ': not unpacked', e); return null; }) : d)).then((d) => (DATA = d)));
+  const load = (u = url) => (LOADING ||= fetch(u).then((r) => (r.ok ? r.json() : null)).then((d) => (DATA = d)));
   function geometry(name, kind) {
     const key = name + '/' + kind;
     if (GEO.has(key)) return GEO.get(key);

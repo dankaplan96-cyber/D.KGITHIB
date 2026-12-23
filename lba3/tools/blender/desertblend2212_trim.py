@@ -59,9 +59,6 @@ def trim(D):
 if __name__ == '__main__':
     f = sys.argv[1]
     a = os.path.getsize(f)
-    D = json.load(open(f))
-    if 'z' in D:
-        sys.exit('a packed kit: node tools/kit-zip.mjs -d <file> first, and pack it again after')
-    D = trim(D)
+    D = trim(json.load(open(f)))
     json.dump(D, open(f, 'w'), separators=(',', ':'))
     print('%s: %d -> %d KB' % (os.path.basename(f), a // 1024, os.path.getsize(f) // 1024))

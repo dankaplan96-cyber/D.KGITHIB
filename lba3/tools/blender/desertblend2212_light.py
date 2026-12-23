@@ -8,7 +8,6 @@
 #              one for each leaflet and side, so that its edge stays notched; a trunk of four sides
 # Colours and baked shading: the mean of the full piece's round each point, on the same side of it.
 #   blender -b --factory-startup -P tools/blender/desertblend2212_light.py -- assets/poly/desertblend2212.json [ring triangles]
-# (KITZIP-2312: the file in the repo is packed: `node tools/kit-zip.mjs -d <file>` before, the same without -d after)
 import json
 import math
 import os
@@ -314,8 +313,6 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     a = os.path.getsize(KIT)
     D = json.load(open(KIT))
-    if 'z' in D:
-        sys.exit('a packed kit: node tools/kit-zip.mjs -d <file> first, and pack it again after')
     for n in [n for n in D['pieces'] if n.startswith('ringL') or n.endswith('Light')]:
         del D['pieces'][n]
     ring(D)
