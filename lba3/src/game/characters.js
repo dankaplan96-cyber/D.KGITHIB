@@ -14,7 +14,8 @@ import { LS } from '../engine/lightspec.js';
 import { C168, classify, shader168, RAMP168, register } from './chars168.js';   // (CHARS-168: ?chars168=new; off, nothing)
 import { CS, shaderCS, eyeTone, formFor } from './charsharp.js';   // (CHAR-SHARP: ?charsharp=1; off, nothing)
 import { H276, neck246, seatMouth247, hood276 } from './heads276.js';   // (CHARS-276: the Francos' neck, Twinsen's mouth, the Wannies' hood; ?neck246=old, ?mouth247=old, ?hood276=old)
-import { H292, hands292All, hands292 } from './hands292.js';   // (HANDS-292: the Rabbibunnies' hands where their arms end, a size for the fuller arm; ?hands292=old, as loaded)
+import { H292, hands292All, hands292, LATER_2312 } from './hands292.js';   // (HANDS-292: the Rabbibunnies' hands where their arms end, a size for the fuller arm; ?hands292=old, as loaded)
+import { S2312, sleeve2312, hollowTone } from './sleeve2312.js';   // (CHARROUND-2312: a sleeve that reaches the wrist reads as an opening, not a plate; ?charround2312=old-sleeve, as loaded)
 import { POPIN } from './popin240.js';
 import { POLY_RETRY, jsonRetry } from './fetchretry.js';   // (POLY-RETRY, row 356: a failed model request asked again; ?polyretry=old, once)   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
 
@@ -1955,6 +1956,7 @@ function polyGeometry(def, P, rec = null, L = null) {
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(P.nrm, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(polyColors(P.col, rec), 3));
   applyAO(geo, P);   // (CHARS-SOFT 3)
+  if (P.hollow) hollowTone(geo.attributes.color.array, P);   // (CHARROUND-2312: the inside of a sleeve, a dark tone of its cloth as worn)
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute((FS?.si || P.si).map((i) => Math.max(0, map[i])), 4));
   geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(FS?.sw || P.sw, 4));
   if (C168.on && L) geo.setAttribute('lbaMat', new THREE.BufferAttribute(classify(L.bakedLook || L, P, L.poly), 1));   // (CHARS-168: skin, cloth, fur; CLOTHES-177: by the baked colours)
@@ -2470,13 +2472,24 @@ export function addSilhouette(rig, color = SIL2312 ? '#52c4ff' : '#40c8ff') {
 export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'docker1_b', 'docker1_c', 'arch1', 'arch2', 'arch3', 'reed1', 'reed2', 'reed3',   // (ORDER-121: the arch dwellers and the reed people)
   'ztri3', 'ztri4', 'ztri5', 'ztri6', 'ztri7', 'ztri8', 'ztri9', 'ztri10',   // (ORDER-143: the Sups beyond ztri1/ztri2)
   ...Object.keys(V144), ...Object.keys(V137)];   // (ORDER-144: the women and children; ORDER-137: the second round of shapes)
+// (CHARROUND-2312: a model fetched on demand takes the two steps too: a later Rabbibunny's hands at the family's size, the sleeve's end)
+function fetched2312(j, n) {
+  if (H292.on && LATER_2312.includes(n) && LOOKS[n]) j = hands292(j, n, design({ ...LOOKS[n] }).bones);
+  return S2312.on ? sleeve2312(j, n) : j;
+}
+// (these can arrive in play, chapter 17 on: the 1-3 ms a model takes are spent in a frame's spare time, one model at a time)
+const spare2312 = () => new Promise((done) => {
+  if (!S2312.on || typeof requestIdleCallback !== 'function') return done();
+  const go = (d) => (d.didTimeout || d.timeRemaining() > 4 ? done() : requestIdleCallback(go, { timeout: 1500 }));
+  requestIdleCallback(go, { timeout: 1500 });
+});
 export async function loadPolys(names = ONDEMAND_POLYS) {
   // (ONDINE-FACE: ?ondineface=old fetches the models of P349 as they were before row 349, <name>_f0.json)
   // (ISLAND-FACES: the models of P353 not in use, ?islandfaces=old, likewise: <name>_f0.json)
   await Promise.all(names.filter((n) => !POLY[n]).map(async (n) => {
     const url = `assets/poly/${n}${(!ONDINE349 && n in P349) || (n in P353 && !ON353.has(n)) ? '_f0' : ''}.json`;
-    if (POLY_RETRY) { if (POLY[n]) return; const j = await jsonRetry(url, { late: (j) => lateModel(n, j, false) }); if (j && !POLY[n]) { POLY[n] = j; POLY[n].aoMap = aoMapOf(POLY[n]); } return; }
-    try { const r = await fetch(url); if (r.ok) { POLY[n] = await r.json(); POLY[n].aoMap = aoMapOf(POLY[n]); } } catch { /* falls back to the sculpt */ }
+    if (POLY_RETRY) { if (POLY[n]) return; const j = await jsonRetry(url, { late: (j) => lateModel(n, j, false) }); if (j && !POLY[n]) { j.aoMap = aoMapOf(j); await spare2312(); POLY[n] ??= fetched2312(j, n); } return; }
+    try { const r = await fetch(url); if (r.ok) { const j = await r.json(); j.aoMap = aoMapOf(j); await spare2312(); POLY[n] ??= fetched2312(j, n); } } catch { /* falls back to the sculpt */ }
   }));
 }
 // POLY-RETRY (registry row 356; VISUAL-SPREAD.md item 5): a model whose request failed at startup (preloadCharacters) or
@@ -2495,7 +2508,8 @@ function lateModel(n, j, pre) {
     if (H276.hood && ['zmole1_h', 'zmole2_h', 'zmole2_c'].includes(n)) j = hood276(j, n, hex3(HOOD175));
     if (H276.neck && Object.entries(LOOKS).some(([k, L]) => L.face175 && ('poly' in L ? L.poly : k) === n)) j = neck246(j, n);
     if (H292.on && LOOKS[n]) j = hands292(j, n, design({ ...LOOKS[n] }).bones);
-  } else j.aoMap = ao;
+    if (S2312.on) j = sleeve2312(j, n);
+  } else { j.aoMap = ao; j = fetched2312(j, n); }
   POLY[n] = j;
   LATE_POLYS.push(n);
 }
@@ -2540,6 +2554,8 @@ export async function preloadCharacters() {
   if (H276.neck) for (const n of new Set(Object.entries(LOOKS).filter(([, L]) => L.face175).map(([k, L]) => ('poly' in L ? L.poly : k)))) if (POLY[n]) POLY[n] = neck246(POLY[n], n);
   // (HANDS-292: the Rabbibunnies' hands on the current skeleton, design()'s, at a size for their arms; ?hands292=old: as loaded)
   if (H292.on) hands292All(POLY, (n) => design({ ...LOOKS[n] }).bones);
+  // (CHARROUND-2312: after the hands, whose size the openings are drawn to)
+  if (S2312.on) for (const n of names) if (POLY[n]) POLY[n] = sleeve2312(POLY[n], n);
 }
 // TWINSEN-ZOE-LOOK (the user, 22.11: Twinsen and Zoé "more like the original … keep the current one and we'll compare";
 // then the focus: Twinsen from behind under the Follow camera, "the hair is a bit too pixelated, but I'm not sure"; then
