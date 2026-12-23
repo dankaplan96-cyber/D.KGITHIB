@@ -21,7 +21,7 @@ const IDS = [0, 1, 3, 4], NAME = { 0: 'S39', 1: 'building 27', 3: 'the oasis hou
 // their reads and shut doors
 const BATCH = { S38: { at: [-47.81, -4.02, 3.3, 3.3, 2.2, 12.6], reads: ['baldnote', 'baldwin'], shut: ['kesh-baldino'], most: 4500 },
   S36: { at: [-45.42, -15.99, 4.4, 2.9, 1.5, 6.6], reads: [], shut: [], door: 'kesh-house2', most: 1800, less: false },
-  S40: { at: [-35.5, -38.9, 4.1, 3.4, 0.3, 9.0], reads: ['tickets73'], shut: [], door: 'house s40', most: 3000, less: false } };   // (less: false: the kit's house and the plain adobe box had few triangles; most is the bound)
+  S40: { at: [-35.5, -38.9, 4.1, 3.4, 0.3, 9.0], reads: [], shut: [], door: 'house s40', most: 3000, less: false } };   // (less: false: the kit's house and the plain adobe box had few triangles; most is the bound. S40's old FERRY TICKETS board and its read are gone since v249, HEDGE-2312, row 448)
 const WINDOW = { baldwin: [-44.7, -2.12] };   // (a read of something on the house: where that is, for him to look at)
 
 async function session(q) {

@@ -62,6 +62,19 @@ profiled turn, the gatehouse and the ferry `old-fade`). Longest frame, every run
 | Turns beside people in Citadel | 19 to 36 ms | 19 to 36 ms: no late frame fewer |
 | The fight beside the pump's fence | 70 to 72 ms, and in four runs of five a second of 35 | 70 to 89 ms, no second |
 
+**Continue from chapter 17 on** (23.12, 11:52 to 12:03, `contlate.mjs`; not the quiet window: two or three other tests were running;
+the same PC, 1366x768; two runs a side for the middle of chapter 17, one for the others; "before" is `?stutter2212=old`). Longest frame after the press:
+
+| Save | Before | Now |
+| --- | --- | --- |
+| Chapter 17, in its middle (Principal Island) | 9.82, 10.02 s | 0.69 s, under the loading picture; 0.77 s, once play was on |
+| Chapter 17, Citadel | 9.33 s, once play was on | 0.79 s, once play was on |
+| Chapter 18, the festival's morning | 9.51 s | 0.98 s, under the loading picture |
+| Chapter 19 | 12.40 s | 0.37 s, under the loading picture |
+| Balances (Ballastra) | 12.18 s | 0.52 s, under the loading picture |
+
+What is left there is the island's residents, whose models are only asked for after the load (row 461, CONTPEOPLE-2312).
+
 Most in any one frame: the hands 21 to 34 ms before, 2 to 12 now (bazaar); the aim 9 to 13 before, 1 to 2 now (fight).
 One frame of 0.46 to 0.57 s while the save is prepared, behind the title, is there on both sides.
 
