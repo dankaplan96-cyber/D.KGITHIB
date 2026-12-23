@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { textures, keyJSON, withWallNormal } from '../engine/textures.js';
 import { rng } from '../engine/math.js';
+import { texround } from '../engine/texround2312.js';   // (TEXROUND-2312)
 import { geo613, mat613, K138 } from './props613.js';   // (PROPS-138B: ORDER-138's window box; ?props138b=old: the code-built one)
 
 const cache = new Map();
@@ -387,7 +388,8 @@ function hipRoof(g, o, HP, tileMat, coping) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  mesh(geo, tileMat, g);
+  const slabs = mesh(geo, tileMat, g);
+  if (o.roof === 'stone' && texround('roofs')) slabs.userData.tex1712 = false;   // (TEXROUND-2312: the pale slabs stay 1.4 m to the repeat; the tile-size pass took some of them to the walls' stone, five times as big)
   // the eaves' boards round the edge, the ridge cap and the hips' caps
   for (const sz of [-1, 1]) mesh(new THREE.BoxGeometry(A * 2 + 0.06, 0.2, 0.07), coping, g, 0, eaveY - 0.06, sz * (Bd + 0.005)).castShadow = false;
   for (const sx of [-1, 1]) mesh(new THREE.BoxGeometry(0.07, 0.2, Bd * 2 + 0.06), coping, g, sx * (A + 0.005), eaveY - 0.06, 0).castShadow = false;
