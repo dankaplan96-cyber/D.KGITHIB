@@ -29,8 +29,8 @@ const few = (l) => (l.length ? l.slice(0, 6).join('; ') + (l.length > 6 ? ` … 
   const early = [...(/export const WORN_EARLY = \[([^\]]*)\]/.exec(src)?.[1] || '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
   if (/WORN_EARLY = \[[^\]]*\.\.\.TWIN_POLYS/.test(src)) early.push(...TWIN_POLYS);   // (the look-alikes' shapes, twins2312.js)
   const late = readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).filter((n) => !start.has(n) && !early.includes(n) && new RegExp(`^\\s+${n}: [[{]`, 'm').test(src));
-  // (these hold their people back until loadPolys has brought the figures: ballastra.js READY, p68.js, ch17entry.js, principal68s3.js `ready`)
-  const WAIT = /story\/(ballastra|balances|p68|ch17entry|ch18trial)\.js$|principal68s[357]\.js$|peoples512\.js$|(characters|hands292|caps2312|sleeve2312|fit2312)\.js$|engine\/rig\.js$|\/text\/|he-text/;
+  // (these hold their people back until loadPolys has brought the figures: ballastra.js READY, p68.js, ch17entry.js, principal68s3.js `ready`; contpeople2312.js only fetches, under the loading picture)
+  const WAIT = /story\/(ballastra|balances|p68|ch17entry|ch18trial)\.js$|principal68s[357]\.js$|(peoples512|contpeople2312)\.js$|(characters|hands292|caps2312|sleeve2312|fit2312)\.js$|engine\/rig\.js$|\/text\/|he-text/;
   const trap = [], walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = d + '/' + e.name; if (e.isDirectory()) walk(p); else if (e.name.endsWith('.js') && !WAIT.test(p)) readFileSync(p, 'utf8').split('\n').forEach((l, i) => { for (const m of l.replace(/^\s*\/\/.*/, '').matchAll(/['"](\w+)['"]/g)) if (late.includes(m[1])) trap.push(`${m[1]} in ${p.slice(ROOT.length)}:${i + 1}`); }); } };
   walk(ROOT + 'src');
   check('D1  nobody wears a figure that nothing fetches in time', late.length > 60 && early.includes('ztri4') && !trap.length, `${late.length} on-demand looks; early: ${early.join(' ')}${trap.length ? '; ' + few(trap) : ''}`);
