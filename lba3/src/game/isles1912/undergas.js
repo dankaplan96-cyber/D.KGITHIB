@@ -228,8 +228,8 @@ export const CRUST1912 = '#453c3e';
 // (seeded noise: the same island every load)
 const rnd1912 = (seed) => { let t = seed >>> 0; return () => { t = (t + 0x6d2b79f5) >>> 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; };
 // the cooled lava as a painted tile, 512 px for LAVA_M m, seamless: dark plates (the Voronoi cells of a jittered 6 x 6
-// lattice, a quarter of its points left out so some are twice the others, their lines wavered), each its own grey-brown with ropy streaks and a paler broken rim; the joints between them dark
-// grooves, some with a thin orange core. Alpha: a plate's own number, 0.55-1: with the sheet's alpha falling at the
+// lattice, a quarter of its points left out so some are twice the others, their lines wavered), each
+// its own grey with ropy streaks and a paler rim; the joints between them dark grooves, some with a thin orange core. Alpha: a plate's own number, 0.55-1: with the sheet's alpha falling at the
 // channel's edge and an alpha test at 0.5, the crust ends plate by plate, not in a line
 const LAVA_M = 6.4;
 let lavaM = null;
@@ -238,28 +238,36 @@ function lavaMat() {
   const S = 512, G = 6, r = rnd1912(1912), px = [], tone = [], al = [], hot = [];
   for (let k = 0; k < G * G; k++) { px.push(r() < 0.24 ? null : [(k % G + 0.03 + 0.94 * r()) / G, (Math.floor(k / G) + 0.03 + 0.94 * r()) / G]); tone.push(r()); al.push(0.55 + 0.45 * r()); hot.push(r()); }
   const T = Math.PI * 2, wave = (a, b, p) => Math.sin(T * (a + p)) * Math.cos(T * (b - p));
-  // (value noise on an n x n lattice, seamless)
-  const vn = (n, seed) => { const q = rnd1912(seed), v = Array.from({ length: n * n }, q), f = (t) => t * t * (3 - 2 * t); return (a, b) => { const x = a * n, y = b * n, i = Math.floor(x), j = Math.floor(y), u = f(x - i), w = f(y - j), g = (c, d) => v[(((d % n) + n) % n) * n + (((c % n) + n) % n)]; return (g(i, j) * (1 - u) + g(i + 1, j) * u) * (1 - w) + (g(i, j + 1) * (1 - u) + g(i + 1, j + 1) * u) * w; }; };
-  const n1 = vn(16, 3), n2 = vn(48, 5), n3 = vn(5, 7), n4 = vn(110, 9);
+  // (value noise on an n x n lattice, seamless, drawn once for every point of the tile)
+  const vn = (n, seed) => {
+    const q = rnd1912(seed), v = Float64Array.from({ length: n * n }, q), F = new Float32Array(S * S), I = new Int32Array(S), J = new Int32Array(S), U = new Float64Array(S);
+    for (let x = 0; x < S; x++) { const a = (x / S) * n, i = Math.floor(a), t = a - i; I[x] = i % n; J[x] = (i + 1) % n; U[x] = t * t * (3 - 2 * t); }
+    for (let y = 0; y < S; y++) { const p = I[y] * n, o = J[y] * n, w = U[y]; for (let x = 0; x < S; x++) { const i = I[x], j = J[x], u = U[x]; F[y * S + x] = (v[p + i] * (1 - u) + v[p + j] * u) * (1 - w) + (v[o + i] * (1 - u) + v[o + j] * u) * w; } }
+    return F;
+  };
+  const N1 = vn(16, 3), N2 = vn(48, 5), N3 = vn(5, 7), N4 = vn(110, 9);
+  // (the plates' points round each cell of the lattice, over the tile's edges)
+  const near = []; for (let cj = -1; cj <= G; cj++) for (let ci = -1; ci <= G; ci++) { const L = []; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const i = ci + a, j = cj + b, k = (((j % G) + G) % G) * G + (((i % G) + G) % G); if (px[k]) L.push(px[k][0] + Math.floor(i / G), px[k][1] + Math.floor(j / G), k); } near.push(Float64Array.from(L)); }
   const c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d'), im = g.createImageData(S, S), D = im.data, im2 = g.createImageData(S, S), M = im2.data;
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-    const u0 = x / S, v0 = y / S, u = u0 + (n1(u0, v0) - 0.5) * 0.045 + (n2(u0, v0) - 0.5) * 0.012, v = v0 + (n1(v0, u0) - 0.5) * 0.045 + (n2(v0, u0) - 0.5) * 0.012;
-    const ci = Math.floor(u * G), cj = Math.floor(v * G);
+    const u0 = x / S, v0 = y / S, h = y * S + x, h2 = x * S + y, n1 = N1[h], n2 = N2[h], n3 = N3[h];
+    const u = u0 + (n1 - 0.5) * 0.045 + (n2 - 0.5) * 0.012, v = v0 + (N1[h2] - 0.5) * 0.045 + (N2[h2] - 0.5) * 0.012;
+    const L = near[(Math.floor(v * G) + 1) * (G + 2) + Math.floor(u * G) + 1];
     let d1 = 9, d2 = 9, k1 = 0, k2 = 0, ax = 0, ay = 0, bx = 0, by = 0;
-    for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) {
-      const i = ci + a, j = cj + b, k = (((j % G) + G) % G) * G + (((i % G) + G) % G); if (!px[k]) continue; const qx = px[k][0] + Math.floor(i / G), qy = px[k][1] + Math.floor(j / G), d = (qx - u) ** 2 + (qy - v) ** 2;
+    for (let m = 0; m < L.length; m += 3) {
+      const qx = L[m], qy = L[m + 1], k = L[m + 2], d = (qx - u) * (qx - u) + (qy - v) * (qy - v);
       if (d < d1) { d2 = d1; k2 = k1; bx = ax; by = ay; d1 = d; k1 = k; ax = qx; ay = qy; } else if (d < d2) { d2 = d; k2 = k; bx = qx; by = qy; }
     }
     const l = Math.hypot(bx - ax, by - ay) || 1, e = ((d2 - d1) / (2 * l)) * LAVA_M;   // (m from the joint between the two nearest plates)
     // the plate: its own tone, ropy streaks bent round it, a paler rim just in from the joint
-    const rope = Math.sin(26 * Math.hypot(u - ax - 0.06, v - ay + 0.05) * (1 + 0.5 * n3(u0, v0)) * T / 3 + 5 * n1(u0, v0)) * 0.5 + 0.5;
-    let t = 0.2 + 0.1 * tone[k1] + 0.035 * rope + 0.05 * (n2(u0, v0) - 0.5) + 0.05 * (n4(u0, v0) - 0.5) + 0.03 * wave(u0, v0, 0.2);
+    const rope = Math.sin(26 * Math.hypot(u - ax - 0.06, v - ay + 0.05) * (1 + 0.5 * n3) * T / 3 + 5 * n1) * 0.5 + 0.5;
+    let t = 0.2 + 0.1 * tone[k1] + 0.035 * rope + 0.05 * (n2 - 0.5) + 0.05 * (N4[h] - 0.5) + 0.03 * wave(u0, v0, 0.2);
     t += 0.07 * smooth(0.05, 0.1, e) * smooth(0.24, 0.1, e);
     const joint = smooth(0.08, 0.03, e); t *= 1 - 0.75 * joint;
     // the ember in a joint: some joints only (the pair's own number), fading along it
-    const w = smooth(0.42, 0.75, (hot[k1] + hot[k2]) / 2 * 0.55 + n3(v0, u0) * 0.6), em = w * smooth(0.036, 0.008, e);
-    const o = (y * S + x) * 4;
+    const w = smooth(0.42, 0.75, (hot[k1] + hot[k2]) / 2 * 0.55 + N3[h2] * 0.6), em = w * smooth(0.036, 0.008, e);
+    const o = h * 4;
     D[o] = 255 * Math.min(1, t * 1.03 + em * 0.5); D[o + 1] = 255 * Math.min(1, t * 0.98 + em * 0.14); D[o + 2] = 255 * Math.min(1, t + em * 0.03); D[o + 3] = 255 * al[k1];
     M[o] = 255 * em; M[o + 1] = 255 * em * 0.42; M[o + 2] = 255 * em * 0.12; M[o + 3] = 255;
   }
