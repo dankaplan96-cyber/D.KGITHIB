@@ -167,13 +167,13 @@ export class Spells613 extends ChapterBase {
   }
   c4Guard() { return SPELLSUNIQUE && this.on && this.key === 'dig' && !!this.f.c4_digOpen && !this.guardOver() && this.isTwinsen(); }
   guardIds() { return ['dmite0', 'dmite1', 'dmite2']; }
-  // (NESTMAGIC-2312) out of magic for the lightning while the nest holds, for a moment (`_dry`: the last cast may still
-  // be killing the last of them), and Ilka there to give it back
+  // (NESTMAGIC-2312) out of magic for the lightning while the nest holds, for a moment (`_dry`, 2.5 s: a dead mite's magic may be on its way to him, or the last cast
+  // still killing the last of them), and Ilka there to give it back
   needMp() { return NESTMAGIC && !!this._dry && this.c4Guard(); }
   dryTick(dt) {
     const g = this.game, dry = NESTMAGIC && !!this.A.lightning && this.c4Guard() && g.hero.mp < BOLT_MP && !!this.npc('ilka')?.present;
     this._dryT = dry ? (this._dryT || 0) + dt : 0;
-    const now = dry && (this._dry || this._dryT > 1.2);
+    const now = dry && (this._dry || this._dryT > 2.5);
     if (now === !!this._dry) return;
     this._dry = now; g.updateObjective();
     if (now && g.state === 'play') g.hud.toast('su_c4_mp_toast', null, 4600);
