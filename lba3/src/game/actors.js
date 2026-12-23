@@ -229,6 +229,7 @@ export class Hero extends Actor {
     this.combat = new HeroCombat(this);
     this.speed = 0; this.stepAcc = 0;
     this.vel = new THREE.Vector2();
+    this.heldBack = -1;   // (BACKDOOR-2312: Input.moveN of the Back held through the last scene change, -1: none)
     this.fwdSpeed = 0;   // Classic: the speed along the facing (signed; the tank moves only along it)
     // What the body really did this frame, for the animator, the camera and the sounds (CTRL-1): resolved speed
     // (m/s, the ground actually covered: zero against a wall), its forward / sideways parts relative to the facing,
@@ -381,7 +382,10 @@ export class Hero extends Actor {
         // the ball to aim plants the feet: left/right turn the aim (90°/s, as LBA2 turns him while aiming), release
         // throws. The turn starts and stops on the frame of the key (a stick turns in proportion to its tilt); the
         // walk ramps up in a beat and stops short (GAITS). He moves only along his facing, so a turn never drifts.
-        const ax = Math.abs(mv.x), ky = Math.abs(mv.y) > 0.3 ? Math.sign(mv.y) : 0;
+        const ax = Math.abs(mv.x);
+        let ky = Math.abs(mv.y) > 0.3 ? Math.sign(mv.y) : 0;
+        // (BACKDOOR-2312: Back held since before the scene changed: nothing, until it is let go or another direction is pressed)
+        if (this.heldBack >= 0) { if (g.input.moveN !== this.heldBack || g.input.moveY >= 0) this.heldBack = -1; else if (ky < 0) ky = 0; }
         const kx = mv.analog ? Math.sign(mv.x) * clamp((ax - 0.2) / 0.6, 0, 1) : (ax > 0.3 ? Math.sign(mv.x) : 0);
         const planted = cs.anim === 'charge';
         const walking = ky !== 0 && !planted;

@@ -71,7 +71,7 @@ import { TEXARRAY } from './engine/texarray.js';
 import { warmShadowPrograms, warmPassPrograms, syncWarm, warmMaterial } from './engine/warmup.js';
 import { PresetWarm, WARM309 } from './engine/warm309.js';   // (WARM-309: a preset's programs made before it is applied; `?warm309=old` as before)
 import { SKY261 } from './engine/sky261.js';
-import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE, PAD_KNOWN, PAD1412, padRecord } from './engine/input.js';
+import { Input, BACKDOOR, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE, PAD_KNOWN, PAD1412, padRecord } from './engine/input.js';
 import './game/text/controls90.js';
 import './game/text/pad1412.js';   // (PAD-1412: the pad's new rows: B interacts, R3 locks on)   // (ORDER-90: connecting a pad, its rebinding, its test strip)
 import { CameraRig, TALK266, TALKCUT613 } from './engine/camera.js';
@@ -1314,6 +1314,7 @@ class Game {
       if (T.failed) { T.card?.hide(); T.card = null; }   // (stays where he was)
       else {
         T.mid(); this.warmPeople(); this.warmScene(T);
+        if (BACKDOOR && this.hero) this.hero.heldBack = this.input.moveY < 0 ? this.input.moveN : -1;   // (BACKDOOR-2312: doors, stairs, gates, ladders: every one comes through here)
         // PERF-SUBMIT: the settle frames below for every scene change, not only after a shader hold. Without a hold (a
         // place visited before: nothing left to compile) the new scene's first frame — its static shadow cache, its
         // geometry's first draw — came in the fade's first visible frames: the swap happens inside a catch-up step
