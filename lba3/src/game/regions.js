@@ -48,6 +48,7 @@ import { buildNbrHouseRoom } from './nbrhouse.js';
 import { occAuto } from './roomocc.js';
 import { rocksOutOfBuilt } from './rocksettle.js';
 import { bankMasonry } from '../engine/bank512.js';
+import { layShades } from './aobake.js';   // (DESERTAO-2212: the baked shade; ?desertao2212=old)
 import { retile } from '../engine/tex1712.js';   // (TEX-1712: the squashed textures; ?tex1712=old: as before)
 import { ZHOMES, ZHOME_AT, buildZHome } from './zhomes.js';
 import { IHOME_IDS, IHOME_AT, buildIHome, IH } from './ihomes.js';
@@ -342,7 +343,7 @@ export class Regions {
     // (TEX-1712: every textured face of the area at its texture's usual scale both ways, in the uv numbers, before the
     //  area is first drawn: engine/tex1712.js; the dressing the game's hook just put included)
     //  (and what the builder put on Citadel's ground beside them — a cave's crag over its door: only what no pass has seen)
-    { const t = performance.now(); G.tex1712 = Object.entries(rooms).map(([id, R]) => R?.group && retile(R.group, id)).filter(Boolean); if (this.citadelRoot) retile(this.citadelRoot, 'citadel', { fresh: true }); G.tex1712Ms = Math.round(performance.now() - t); }
+    { const t = performance.now(); G.tex1712 = Object.entries(rooms).map(([id, R]) => R?.group && retile(R.group, id)).filter(Boolean); if (this.citadelRoot) retile(this.citadelRoot, 'citadel', { fresh: true }); for (const R of Object.values(rooms)) if (R?.group) R.aoMs = layShades(R.group); G.tex1712Ms = Math.round(performance.now() - t); }
     for (const R of Object.values(rooms)) R?.blendFar?.settle();   // (DESERTBLEND-2212: Desert Island's rock ring into its own batch, after every pass that reads or mends its mesh: desertblend2212.js)
     for (const id of Object.keys(rooms)) {
       const q = this.waits.get(id);

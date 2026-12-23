@@ -42,6 +42,8 @@ async function session(q) {
     //  its own material: the arm's coping stone, copied with polygonOffset)
     const tex = (h) => { if (!h) return null; const m = h.object.material, la = h.object.geometry.attributes.layer; return la ? (m.userData?.arr ?? '') + '#' + la.getX(h.face.a) : m.map?.uuid ?? null; };   // (a twin's texture: its array and the face's layer)
     const armHit = down(-81.5, -60), armTex = tex(armHit);
+    // (DESERTAO-2212: shaded, the floor joins a texture-array batch: there its layer is the arm's coping stone's)
+    const layerOf = (h) => h.object.geometry.attributes.layer?.getX(h.face.a), armLayer = armHit && layerOf(armHit);
     const all = (x, z) => { ray.set(new THREE.Vector3(o.x + x, 4, o.z + z), new THREE.Vector3(0, -1, 0)); ray.far = 8; return ray.intersectObjects(meshes, false); };
     let n = 0, onMat = 0, worst = 0, stood = 0, over = 0, layers = 0;
     for (const p of Q) for (let x = p.x0 + 0.7; x <= p.x1 - 0.7; x += 0.5) for (let z = p.z0 + 0.7; z <= p.z1 - 0.7; z += 0.5) {
@@ -50,7 +52,7 @@ async function session(q) {
       // its one floor: the drawn surfaces from 0.5 m under its top to 5 cm over it, the ground's own (0.3 m under it) aside
       const L2 = hs.filter((h) => h.object.name !== 'terrain' && h.point.y > p.top - 0.5 && h.point.y < p.top + 0.05);
       if (L2.length !== 1) { layers++; continue; }
-      const fm = L2[0].object.material; if (fm.polygonOffset && fm.map === coping.map && fm.color.equals(coping.color)) onMat++;   // (its own copy of the arm's coping stone, drawn over the ground) else if (!out.bad) out.bad = { m: L2[0].object.material.name, po: L2[0].object.material.polygonOffset, t: tex(L2[0]), armTex };
+      const fm = L2[0].object.material; if (fm.polygonOffset && ((fm.map === coping.map && fm.color.equals(coping.color)) || (fm.userData?.arr && layerOf(L2[0]) === armLayer))) onMat++;   // (its own copy of the arm's coping stone, drawn over the ground) else if (!out.bad) out.bad = { m: L2[0].object.material.name, po: L2[0].object.material.polygonOffset, t: tex(L2[0]), armTex };
       worst = Math.max(worst, Math.abs(L2[0].point.y - p.top));
       over = Math.max(over, H(x, z) - p.top);
     }

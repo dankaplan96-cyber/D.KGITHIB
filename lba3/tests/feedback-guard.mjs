@@ -39,6 +39,9 @@
 //            he stands in, as this chapter has it, no textured upright face hidden by a thin, steep skin of drawn ground
 //            in front of it (a bank), no surface lying in the drawn ground, no terrain triangle taken out with nothing
 //            in its place (tests/lib/bankface.js, as tests/bank-face.mjs runs it over every area). N/A in a room
+//   SHADE    DESERTAO-2212 (row 432): the soft shade baked for Desert Island's pieces is laid in every area it was baked for.
+//            An area whose geometry changed is built without it, unseen but for a flatter look; here it fails, by name,
+//            with the reason. N/A until Desert Island is built (tests/aoalive2212.mjs asks this alone)
 //   STUCK    P224/P234/P241/P242/P254, STUCK-282..288, PIER-301, STUCK-111 ("make sure nobody gets stuck anywhere"):
 //            the stuck sweep's flood fill and walk-out (tests/lib/stucksweep.js) on a patch round him and each
 //            objective star (outdoors 7 m round each; a room whole): no trapped spot outside
@@ -77,7 +80,7 @@ const { check, done } = checker();
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIX = path.join(HERE, 'fixtures/campaign');
 const KN = JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures/stuck-sweep-known.json'), 'utf8'));
-const ONLY = (process.env.ONLY || 'MENU,EN,TALKSIL,EPICK,LAMPS,WALK,TALKS,TROUGH,BANK,STUCK,TALKVIEW,SCENE,PEOPLES').split(',');
+const ONLY = (process.env.ONLY || 'MENU,EN,TALKSIL,EPICK,LAMPS,WALK,TALKS,TROUGH,BANK,SHADE,STUCK,TALKVIEW,SCENE,PEOPLES').split(',');
 const on = (k) => ONLY.includes(k);
 const FRESH = !!process.env.FRESH;
 const STUCKMS = +(process.env.STUCKMS || 12000);
@@ -628,6 +631,10 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
   await guard(c, 'WALK', async () => { const r = await cWalk(WALKS); if (r.na) row(c, 'WALK', 'N/A', r.na); else row(c, 'WALK', r.big === 0 ? 'PASS' : 'FAIL', r); });
   await guard(c, 'TROUGH', async () => { const r = await cTrough(); if (r.na) row(c, 'TROUGH', 'N/A', r.na); else if (!r.edges) row(c, 'TROUGH', 'N/A', `no brick edge with land a step up beyond it here (${r.boxes} boxes)`); else row(c, 'TROUGH', r.found === 0 ? 'PASS' : 'FAIL', r); });
   await guard(c, 'BANK', async () => { const r = await cBank(); if (r.na) row(c, 'BANK', 'N/A', r.na); else if (!r.terrains || !r.faces) row(c, 'BANK', 'N/A', `${r.area}: ${r.terrains ? 'no face over the terrain' : 'no terrain'}`); else row(c, 'BANK', !r.banks && !r.fights && !r.holes ? 'PASS' : 'FAIL', r); });
+  await guard(c, 'SHADE', async () => {
+    const r = await ev(async () => (await import('./src/game/aobake.js')).shadeState());
+    if (r.every((a) => a.why === 'never built')) row(c, 'SHADE', 'N/A', 'Desert Island is not built here'); else row(c, 'SHADE', r.length > 2 && r.every((a) => a.on) ? 'PASS' : 'FAIL', r.filter((a) => !a.on).length ? { off: r.filter((a) => !a.on) } : r.map((a) => `${a.id} ${a.laid}/${a.baked}`));
+  });
   await guard(c, 'STUCK', async () => {
     const r = await cStuck(STUCKMS);
     const errs = r.runs.filter((x) => x.err).map((x) => x.err);
