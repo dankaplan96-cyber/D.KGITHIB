@@ -800,6 +800,15 @@ const TD_OLD = typeof location !== 'undefined' && /[?&]talkdelay268=old\b/.test(
 // Expressive voice, as before
 const V302_OLD = typeof location !== 'undefined' && /[?&]voice302=old\b/.test(location.search);
 const quietUndubbed = () => !V302_OLD && REAL && !!DUB_URL;
+// MEMVOICE-2312 (registry row 468, docs/lba-maturity/MEMVOICE-2312.md): so with English voices no phrase bank is ever heard:
+// every way to one (_expr, from _line and from pump) stands behind quietUndubbed. They were unpacked all the same, once a
+// second for Twinsen, Zoé, Arthur and everyone within 20 m: 115 to 255 MB. Now they stay packed (their files are fetched
+// ahead as before, 7 MB in all), and those unpacked are let go when English voices are chosen in play; with Expressive voices
+// everything is as before, from the first frame after the choice (driveMouth). `?memvoice=old`: unpacked always; the title's
+// tune, too, is kept for the whole game (main.js)
+export const MEMVOICE = typeof location === 'undefined' || !/[?&]memvoice=old\b/.test(location.search);
+const banksRest = () => MEMVOICE && quietUndubbed();
+export const banksUnpacked = () => [...BANKS].filter(([, b]) => b.buf).map(([k]) => k);   // (tests)
 export const talkDelayOld = () => TD_OLD;
 // VOICE-1212 (the owner's play 12.12: "in chapter 4 nobody speaks, text but no voices; after I refreshed the page the
 // voices came back"). Nothing here gave up on a request that never answered: a pack's fetch that stalls (a dropped
@@ -1270,6 +1279,7 @@ export class Babble {
     const go = () => {
       // (in the game, once the manifest is in: every bank's file fetched ahead, one after another; P163)
       if (this.audio.ctx && !isOffline(this.audio.ctx)) prefetch();
+      if (banksRest()) { for (const [k, b] of BANKS) if (b.state === 'ready') BANKS.delete(k); return Promise.resolve([]); }   // (MEMVOICE-2312)
       return Promise.all(keys.map((k) => { const b = modeBank(voiceFor(k)); return b ? loadBank(b[0], sr, b[2]) : null; }));
     };
     if (modeReady()) return o.wait ? go() : (go(), null);
@@ -1549,6 +1559,7 @@ export function driveMouth(game) {
   dubPrefetch(game);   // (VOICE-PACKS: the voice packs of the chapter about to be played, fetched ahead)
   const B = game.audio?.babble, v = B?.v;
   if (B) B.mt = game.time;
+  if (B && B._rest !== banksRest()) { B._rest = banksRest(); B._nearT = 0; }   // (MEMVOICE-2312: the Voice Style chosen in play: at once, not within the second)
   // VOICE-PHRASE: once a second, the phrase banks of the family and of the people near Twinsen load ahead of their lines
   // (P163: by the name their lines are said under, def.name, where it differs from n_<id>)
   if (B && game.audio.ctx && !(game.time < (B._nearT ?? 0))) {
