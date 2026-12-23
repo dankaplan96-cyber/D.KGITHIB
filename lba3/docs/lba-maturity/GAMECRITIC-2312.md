@@ -85,7 +85,7 @@ right. The confrontation at the beam is staged well (B3).
 | P9 | After the confrontation come the home radio, Doran, a form from Ama, and Doran again. Home is visited three times. | The story has just caught fire, and he is sent on errands. | Let the radio call reach him at the beam, and let Doran wait with the ship ready. Keep Ama's form as a joke he can meet later. **M** | played |
 
 ### Zeelich: the upper town, Irsa, Baldino, the mills, the lighthouse
-Played at reading pace: 13 minutes for the script, 7 acting and 5.5 in talk, 64 lines, 500 metres.
+Played at reading pace: 16 minutes for the script, 7.6 acting and 7.9 in talk, 90 lines, 580 metres.
 
 **Strengths.** The town has a face of its own: blue tile, domes, finials, roofs with steps (B6). **Irsa's bench is the
 best way the game tells its secret**: he cranks a pump himself and sees that it pushes, while his strip was pushed (B7).
@@ -101,4 +101,6 @@ when the mills stop, and says so. Talks outdoors are filmed well.
 | Z5 | Three mills, three targets, the same line three times: "The sails slow down... and stop." | The second and third add nothing. | Three different brakes (a still target, one seen only between the sails, one from above), or one mill that stops all. **M** | played |
 | Z6 | The lighthouse dials: the log gives the order (B11), then the same order stands beside the dials (B12), and Zoé says it aloud. | Nothing is left to work out in Zoé's own scene. | Remove the cards beside the dials. Let the log show the signs in the view from the windows. **S** | played |
 | Z7 | The workshop and the lamp room stand in a black field that takes more than half the screen (B8). | Pretty rooms are seen as miniatures. | Room camera nearer; a soft tint outside the walls instead of black. **M**, helps every small room | seen |
-
+| Z8 | The goal says "Stop Vesk on the platform". Then he talks, and Vesk leaves through the floor. | After a chapter of work for this meeting, the player does nothing in it. | Give him one act: a last throw that jams the hatch and wins a prize (Vesk drops the survey sheet), whether or not Vesk gets away. **M** | played |
+| Z9 | The console scene starts with a gate lamp in the lens (B13), and three lines are spoken from behind the barrier (B14). | It is the turn of the story: the shaft is sealed. | A fixed camera over the console, from the street side. **S** | played at reading pace |
+| Z10 | From the shield to the desert there are 26 lines with one short walk between them. Then two days of travel pass in one sentence. | It is the longest stretch without a decision so far. | Cut the console talk by half (Arthur's radio line is the strong one) and show the ferry at sea for five seconds. **S** | played |
