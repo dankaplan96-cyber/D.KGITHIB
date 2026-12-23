@@ -519,6 +519,12 @@ brink: before, one lane went through (the strip 0.6 m wide between the ore cart 
 the mine, its cart or its barrels, and the east side was shut. A player could get by, but had to find that strip, on the
 side away from the signs. Now all 17 go through. With the switch off the road is as it was.
 
+### Seen, not changed
+
+The hill's own bank (up to our home `platform--24--27` and the shut door) is steep, as before: straight up it from the east no
+one key held gets him there, and the harness's walk needs 47 s or gives up. A run and a jump (Athletic) at z -37.6 is up in 5 s.
+Coming down is easy, and nothing in the story is up there. The ground is the original's; no ramp was added (not in the plan).
+
 ### Cost (one frame from the arrival, SwiftShader)
 
 115 draw calls now, 114 before; 562,519 triangles now, 560,739 before (the mine is in sight there now).
@@ -635,3 +641,22 @@ that visit the island were not run (the owner, 23.12: only the suites of what ch
 | `wave5` `ONLY=S` (the seam) | PASS 6/6 |
 | `arsenal` (the old mine) | PASS 34/34 |
 | `module-parse`, `dialogue-check` | PASS |
+
+The Platform, 23.12.2026: cloud container, headless Chromium on SwiftShader, `SERVE=1 node tests/<x>.mjs`, one browser at a
+time. Automated runtime only.
+
+| test | result |
+|---|---|
+| `isles1912platform` (new: the switch; the landing; every door in its place and the one more; what names the mine and the lift goes with them; nothing else moved; INPUT: mine, lift, company, the road, Father Umber and his line, the clapper, the crew's six places, the shut door, in and out of the mine; feet on the floor) | PASS 14/14 |
+| `isles1912i0` against `30e881028` (`I0REF`, recorded on it), with `I0NOW=&isles1912platform=old` and `I0CHANGED=` empty | PASS 59/59: all seven islands as they were to the mm with `?isles1912platform=old`, and with `?isles1912=old` |
+| `isles1912i0`, the first run | 3 FAIL on `room.aoMs`, a time in ms and not a place; the test leaves such values out now |
+| `world167z` | PASS 25/25 (the first run: 1 FAIL, the handle for the lift's crates lay inside a crate; moved) |
+| `zislands` | PASS 13/13 |
+| `island-doors` `REGIONS=isle_platform` | PASS 12/12 |
+| `island-people` | 63 PASS, 0 FAIL, then cut by a 540 s limit: the save-and-reload check and the draw count did not run. Father Umber's check passes: the test closes his lines before it reads the flag (off KNOWN-FAULTS.md) |
+| `wave6-mine` | part A 5/5 lines, D 14/14, B alone 8/8. A and then B in one page stops in Otringal's hotel, see below; C and E not run |
+| `module-parse`, `dialogue-check` | PASS |
+
+`wave6-mine` with parts A and B in one page stops at part B's hotel register ("Cannot read properties of undefined"), the same on
+`30e881028`; B alone passes on both (KNOWN-FAULTS.md). On `30e881028` part A also fails: the walk to Mother Pudd in the village is
+"stuck" (the mine on the road). It passes now.
