@@ -152,10 +152,17 @@ if (!ONLY) check('every door of the island in chapter 4 was toured (17 doors, th
 if (!ONLY || ONLY.has('ih_kesh_house2')) {
   const t = await ev(async () => {
     const G = game, { IH } = await import(location.origin + '/src/game/ihomes.js'); DR.out(); G.hero.hp = G.hero.maxHp;
-    // (after the tour he stands on Bald Mountain's lid. Up its ramp and off the top first, then on to town, all on foot: a
-    //  straight plan from the lid to town cuts the ramp's corner over DESERTWALK-2112's cheek, too high to step onto there,
-    //  and the walker keeps pushing at it. Measured at that spot: 15 of 16 ways are open to a player, only the cheek's not)
-    const o0 = G.regions.centreOf('desert'), up = P.go(-12.6 + o0.x, -70 + o0.z, { tol: 0.8, maxT: 60, fight: false }).r;
+    // (after the tour he stands on Bald Mountain's lid. Off it as a player goes: up its ramp, round the guard rail's end
+    //  (DESERTSEAM-2112), over the top to its north-west corner, down the climb past the landing to the camp's path, then
+    //  on to town, all on foot. Until 23.12 this stepped off the top's south edge, a 10 m drop; the rail stands there now)
+    let up = 'not on the lid';
+    if (game.room?.id === 'desert' && G.hero.pos.y > 9) {
+      const { EB } = await import(location.origin + '/src/game/esmer202.js'), o0 = G.regions.centreOf('desert'), S = EB.spiral, M = EB.mound;
+      const at = (u) => { const a = S.a0 + (S.a1 - S.a0) * u, r = S.r0 + (S.r1 - S.r0) * u + (u > 0.55 && u < 0.7 ? 0.9 : 0); return [M.x + r * Math.sin(a), M.z + r * Math.cos(a)]; };
+      const way = [[-16.5, -73.6], [M.x - 4.6, M.z - 5.4], ...[1, 0.95, 0.88, 0.76, 0.68, 0.62, 0.56, 0.5, 0.38, 0.25, 0.12, 0.02].map(at), EB.lead[2]];
+      up = 'arrived';
+      for (const [x, z] of way) { const w = P.go(x + o0.x, z + o0.z, { tol: 0.5, maxT: 40, fight: false }); P.settle(); if (w.r !== 'arrived') { up = `${w.r} to ${x.toFixed(1)}, ${z.toFixed(1)} at ${(G.hero.pos.x - o0.x).toFixed(1)}, ${G.hero.pos.y.toFixed(1)}, ${(G.hero.pos.z - o0.z).toFixed(1)}`; break; } }
+    }
     const e = P.enter('ih_kesh_house2'); P.settle();
     if (G.room?.id !== 'ih_kesh_house2') return { e: e.r, up, size: [0, 0], walk: [], looks: [], out: G.room?.id };
     const b = [].concat(G.room.bounds)[0], c = { x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 };
@@ -171,7 +178,7 @@ if (!ONLY || ONLY.has('ih_kesh_house2')) {
   });
   if (OLD) check('?desertrooms2112=old: Tarra\'s house is the small generic room again (under 6 m a side)', t.size[0] < 6 && t.size[1] < 7 && t.out === 'desert', t);
   else {
-    if (!ONLY) check('from the hangar\'s lid on Bald Mountain: up its ramp and down off the top, on foot', t.up === 'arrived', t.up);
+    if (!ONLY || ONLY.has('esmerhangar')) check('from the hangar\'s lid on Bald Mountain: up its ramp, over the top and down the climb to the camp\'s path, on foot', t.up === 'arrived', t.up);
     check('fix 1: Tarra\'s house is S36 at its size (12.0 × 12.0 m of floor, LBA2 13 × 13 wall to wall with its pilasters)', t.size[0] === 12 && t.size[1] === 12, t.size);
     check('fix 1: walked round it by input: the door\'s corner, the shrine, the platform, the store, the bench, through the counter\'s flap and behind it', t.walk.every((w) => w.ok), t.walk);
     check('fix 1: Jorr stands behind the counter and talks; the room\'s look (the mats) and the jars\' look are offered; out by its door', t.tk === 'talked' && t.jin && t.looks.length === 2 && t.looks.every((l) => l.got === l.key) && t.out === 'desert', t);

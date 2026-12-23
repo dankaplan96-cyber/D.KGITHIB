@@ -35,7 +35,8 @@ import { lifeClear } from './townlife.js';
 import { buildHarbourZeelich, zhClear } from './harbourzeelich.js';
 import { W260 } from '../engine/water260.js';
 import { trees167 } from './world167t.js';   // (WORLD-167t: the glider field's pine; ?world167=old)
-import { ASYLUM_DOOR, climbPaveDist, climbClear, climbDropRock, climbShelfRows, climbRampFill, CLIMB_RAMP, CLIMB_JOG, CLIMB_STRAIGHT, CLIMB_FOOT, CLIMB_FOOT_Y } from './lba1places.js';
+import { ASYLUM_DOOR, climbPaveDist, climbClear, climbDropRock, climbShelfRows, climbRampFill, climbPaved, climbLevel, CLIMB_LEVEL_BOXES, CLIMB_WALL, CLIMB_RAMP, CLIMB_JOG, CLIMB_STRAIGHT, CLIMB_FOOT, CLIMB_FOOT_Y } from './lba1places.js';
+import { CIT2212 } from './finishcit2212.js';
 import { BRIDGE } from './spaceport.js';
 import { HATCHES } from './sewers.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_STAIR, PROM_WALLS, PLAZA, flatClear, LAWN, lawnClear, V143_EAST, PROM_EDGE, PIPE_METER } from './citadel-layout.js';
@@ -200,7 +201,8 @@ const GRID_STREETS = [
   [-52.0, -15.8, -52.0, 2.9, 3.0],
   [-32.5, -15.8, -32.5, -4.0, 3.0],
   // FLAT-TOWN: the street down to the harbour's end (town.js STREETS, x −64) on to the foot of the promenade's flight
-  [-63.5, -4.16, -66.0, -4.16, 3.2],
+  // (FINISHCIT-2212: from the ring's street east of it: the town's own street came in askew under it, 0.28 m off at x -63.6)
+  [CIT2212.foot ? -58.9 : -63.5, -4.16, -66.0, -4.16, 3.2],
 ];
 // (AUDIT-FIX, the user's P49: from the quay's east face, x0 QUAY.x1 − 0.5 — it began at −104.5 and the quay's paving stopped
 //  at −108, so between them, by the PIER signpost and the ferry's board, the old harbour path's dirt and the grass beside it
@@ -683,7 +685,7 @@ export function islandHeight(x, z) {
   // (the climb's ramp level across to its wall, lba1places.js: after the house pads, whose ease ran under its east edge)
   // (FLAT-TOWN: then the promenade's flight and the promenade itself, over the house floors' eases)
   // (FLAT-TOWN-2: then the south block's lawns)
-  return lawns(x, z, promenade(x, z, promStair(x, z, plaza(x, z, waterKnoll(x, z, climbGround(x, z, climbRampFill(x, z, houseFlats(x, z, islandHeight0(x, z)), rampAxisHeight)))))));
+  return citLevel(x, z, lawns(x, z, promenade(x, z, promStair(x, z, plaza(x, z, waterKnoll(x, z, climbGround(x, z, climbRampFill(x, z, houseFlats(x, z, islandHeight0(x, z)), rampAxisHeight))))))));
 }
 
 // REVIEW-CITADEL-ART (c): the knoll north of the water office (the first shelf's outline, its wobble, citadel-layout.js)
@@ -737,7 +739,7 @@ function waterKnoll(x, z, h) {
 // same heightfield the paving is painted on. (CLIMB_OFF: the ground as it stood before, for the scatter's view of it)
 let CLIMB_OFF = false, CLIMB_PROF = null, CLIMB_PROF_ON = null, CLIMB_PROF_OFF = null;   // (FLAT-TOWN: one for the ground as it stood, FLAT_OFF)
 const CLIMB_S0 = 10.6, CLIMB_FULL = 1.8, CLIMB_EASE = 2.6, CLIMB_DS = 0.25;
-const CLIMB_BOX = [-41.8, -38.4, -29.0, -11.6];   // (CLOUD_ORDERS 17: to the straight's east side, x −29.98; the scatter's view of it as it stood)
+const CLIMB_BOX = [CIT2212.road ? -43.4 : -41.8, -38.4, -29.0, -11.6];   // (CLOUD_ORDERS 17: to the straight's east side, x −29.98; the scatter's view of it as it stood)
 function climbLocal(x, z) {
   let best = 1e9, bs = 0, s0 = 0;
   for (let i = 0; i < CLIMB_RAMP.length - 1; i++) {
@@ -762,7 +764,22 @@ function climbProfile() {
   CLIMB_OFF = false;
   for (let pass = 0; pass < 4; pass++) p = p.map((v, i) => { let a = 0, c = 0; for (let j = -6; j <= 6; j++) { const k = i + j; if (k >= 0 && k < n) { a += p[k]; c++; } } return a / c; });
   for (let i = 1; i < n; i++) p[i] = Math.max(p[i], p[i - 1]);
+  if (CIT2212.road && !FLAT_OFF) roadEven(p);
   return { p, L };
+}
+// FINISHCIT-2212 (the owner, 22.12: "one even slope"): the road up from the square climbed in three pieces, nearly level,
+// 1 in 1.2, nearly level again. One line now from the square's north edge (ROAD_A, where its level paving ends) to the
+// landing's foot (its height there as it was: the landing, the straight and the stair do not move), the bend at each end
+// rounded over ROAD_SOFT m. (Its ground alone; the scatter keeps the ground as it stood: FLAT_OFF.)
+const ROAD_AZ = -17.3, ROAD_SOFT = 1.4, ROAD_HEAD = 1.0;
+function roadEven(p) {
+  const [ax, az] = CLIMB_RAMP[0], [bx, bz] = CLIMB_RAMP[1], [cx, cz] = CLIMB_RAMP[2], ta = (ROAD_AZ - az) / (bz - az), tb = (CLIMB_JOG[3] - bz) / (cz - bz);
+  const L0 = Math.hypot(bx - ax, bz - az), sA = ta * L0, sB = L0 + tb * Math.hypot(cx - bx, cz - bz), at = (s) => p[Math.min(p.length - 1, Math.round(s / CLIMB_DS))], yA = TOWN_FLAT, yB = at(sB), k0 = (yB - yA) / (sB - sA);
+  const kE = Math.max(0, (at(sB + 1) - at(sB)) / 1);   // (the landing's own slope at its foot: the line comes into it)
+  for (let i = 0; i < p.length; i++) { const s = i * CLIMB_DS; if (s >= sB) continue; if (s <= sA - ROAD_SOFT / 2) { if (s > 10.2) p[i] = yA; continue; }
+    let y = yA + k0 * Math.max(0, s - sA); const h = ROAD_SOFT / 2; if (Math.abs(s - sA) < h) y = yA + k0 * (s - sA + h) ** 2 / (4 * h); p[i] = y; }
+  // (the top end: eased into the landing's slope over ROAD_HEAD m)
+  for (let i = 0; i < p.length; i++) { const u = (i * CLIMB_DS - (sB - ROAD_HEAD / 2)) / ROAD_HEAD; if (u > 0 && u < 1) { const h = ROAD_HEAD, x0 = -h / 2, x = u * h; p[i] = yB + k0 * x0 + k0 * x + (kE - k0) * x * x / (2 * h); } }
 }
 const climbProfAt = (s) => { const P = CLIMB_PROF.p, f = Math.max(0, s) / CLIMB_DS, i = Math.min(P.length - 2, Math.floor(f)); return P[i] + (P[i + 1] - P[i]) * Math.min(1, f - i); };
 // CLOUD_ORDERS 17: the landing at the yard's edge, the straight on the flight's axis and the square landing at its foot
@@ -803,12 +820,25 @@ function climbGround(x, z, h) {
   CLIMB_PROF = FLAT_OFF ? (CLIMB_PROF_OFF ??= climbProfile()) : (CLIMB_PROF_ON ??= climbProfile());
   const [s, o, L] = climbLocal(x, z);
   let r = h;
-  if (o < CLIMB_EASE && s >= CLIMB_S0 && s <= L) {
-    const w = (1 - smoothstep(CLIMB_FULL, CLIMB_EASE, o)) * smoothstep(CLIMB_S0, CLIMB_S0 + 1.6, s) * (1 - smoothstep(L - 1.2, L, s));
+  // (FINISHCIT-2212: where the even road lies over or under the old bank by more than a step, the land eases to it over as
+  //  much width as that asks, 1 in 1.6 at most: no cut bank. East of it
+  //  only up to its wall: behind that the stone house's yard keeps its ground)
+  let wide = CLIMB_EASE;
+  if (CIT2212.road && !FLAT_OFF) {
+    const [ax, az] = CLIMB_RAMP[0], [bx, bz] = CLIMB_RAMP[1], [cx, cz] = CLIMB_RAMP[2], xm = z > bz ? ax + (bx - ax) * (z - az) / (bz - az) : bx + (cx - bx) * (z - bz) / (cz - bz);
+    const k = x > xm ? 1 - smoothstep(1.2, -0.4, z - (bz - CLIMB_WALL.s0)) : 1;
+    wide = CLIMB_FULL + Math.max(CLIMB_EASE - CLIMB_FULL, 2.4 * k * Math.abs(climbProfAt(s) - h));
+  }
+  if (o < wide && s >= CLIMB_S0 && s <= L) {
+    const w = (1 - smoothstep(CLIMB_FULL, wide, o)) * smoothstep(CLIMB_S0, CLIMB_S0 + 1.6, s) * (1 - smoothstep(L - 1.2, L, s));
     r = lerp(h, climbProfAt(s), w);
   }
   return climbNorth(x, z, r);
 }
+// (FINISHCIT-2212: the ground under the terrace's and the shelf's paved floors; LEVEL_OFF: as it stood, for the scatter)
+let LEVEL_OFF = false;
+const citLevel = (x, z, h) => (LEVEL_OFF || FLAT_OFF || PRE80 ? h : climbLevel(x, z, h));
+climbPaved.at = (x, z) => gridPaveDist(x, z); climbPaved.gate = [POI.fort.x - POI.fort.half - 5, POI.fort.z - 3.95, POI.fort.x - POI.fort.half - 0.9, POI.fort.z + 4.5];   // (FINISHCIT-2212: the climb's kerbs keep off the town's own paving)
 export const debugHeight = islandHeight;
 
 // Vertex tint: subtle painterly variation + darkening in hollows (like
@@ -829,6 +859,9 @@ function islandColor(x, z, h, slope, c) {
     c.multiplyScalar(Math.max(0.86, Math.min(1.06, 1 + cv * -0.1)));
   }
   if (slope > 0.9) c.multiplyScalar(0.92 + Math.min(0.1, (h % LEVEL_STEP) * 0.03));
+  // (FINISHCIT-2212: the way to the museum's door lies in its house's shade, day and night, where the bare earth
+  //  went nearly black at night: paler, dry earth there, by the step, easing out before the sunlit part)
+  if (CIT2212.doors) { const d = Math.hypot(x - DOOR_WAYS[1][0][0], z - DOOR_WAYS[1][0][1]); if (d < 3.2) c.multiplyScalar(1 + 0.7 * smoothstep(1.15, 0.7, doorWayDist(x, z)) * smoothstep(3.2, 1.8, d)); }
 }
 
 // CLIMB-1: the cliff rocks where masonry now stands (the asylum's climb, lba1places.js) are left out whole, after they are
@@ -955,11 +988,17 @@ function islandSplat(x, z, h, slope, w) {
     w[3] = Math.max(w[3], soil * 2.5); w[0] *= 1 - soil * 0.95;
     w[2] = Math.max(w[2], rock * 1.2);
   }
+  // (FINISHCIT-2212: the three doors that stood in the grass, a trodden way each to the street or the square, as the others')
+  if (CIT2212.doors && h > 1.2) { const e = smoothstep(1.15, 0.7, doorWayDist(x, z) + n * 0.3); if (e > 0) { w[3] = Math.max(w[3], e * 2.5); w[0] *= 1 - e * 0.95; } }
   // (LAWN-EDGES: the plots' earth band along the paving, TOWN_BLOCKS' before, is the shader's: townBandW)
   if (flatClear(x, z, 0.6)) w[2] = 0;   // (FLAT-TOWN: no cliff rock at a wall's or the flight's foot: the steep bank is inside the masonry)
   { const pave = 1 - Math.min(1, w[4] / 1.5); w[3] *= pave; w[0] *= pave; w[1] *= pave; w[2] *= pave; } // paving covers paths, soil and grass
   if (w[2] > 0) { w[0] *= 1 - Math.min(1, w[2]); w[3] *= 1 - Math.min(1, w[2]); w[1] *= 1 - Math.min(1, w[2]); }
 }
+
+// (FINISHCIT-2212: from the step to the way's earth band: the water office, the museum, the stone house)
+const DOOR_WAYS = [[[-65.3, 11.0], [-62.8, 11.1], [-60.8, 11.7]], [[-66.0, 41.1], [-63.2, 41.0], [-60.8, 40.4]], [[-26.8, -19.9], [-27.9, -17.9], [-31.0, -16.6]]];
+function doorWayDist(x, z) { if (x < -69 || x > -24 || z < -23 || z > 44) return 9; let d = 9; for (const p of DOOR_WAYS) for (let i = 0; i + 1 < p.length; i++) d = Math.min(d, distToSegment(x, z, p[i][0], p[i][1], p[i + 1][0], p[i + 1][1])); return d; }
 
 // WA-12 (proto): LBA2's Citadel is mostly bare ground outside the town: broad patches (~20 m) of brown soil and of grey
 // rock showing through the grass, kept off the town, the fort and a little way off the paths. Returns [soil, rock] 0..1.
@@ -1011,6 +1050,7 @@ function scatterGround(T) {
   };
   view(PRE80_BOXES, (v) => { PRE80 = v; });
   view([CLIMB_BOX], (v) => { CLIMB_OFF = v; });   // (CLIMB-2: and the ramp's corridor as it stood before its even incline, so no random draw moves)
+  view(CLIMB_LEVEL_BOXES, (v) => { LEVEL_OFF = v; });   // (FINISHCIT-2212)
   view([KNOLL_BOX], (v) => { KNOLL_OFF = v; });   // (REVIEW-CITADEL-ART c: and the water office's knoll as it stood before its east face was cut back)
   view([BRINK_BOX], (v) => { BRINK_OFF = v; });   // (HARBOUR-BRINK: and the ground by the harbour platform's sea walls as it stood before the brink was made level)
   // (FLAT-TOWN: and the town's ground, the promenade, its flight and the house floors as they stood before they were made level)
@@ -1727,7 +1767,7 @@ export function* buildWorldSteps(parentScene) {
   for (const t of [...grass, ...flowers]) if (!t.gone && zhClear(t.x, t.z, 0.2)) { t.s = 1e-4; t.gone = true; }   // (WA-15)
   for (const t of [...grass, ...flowers]) if (!t.gone && blockDist(t.x, t.z) < 0) { t.s = 1e-4; t.gone = true; }   // (TREES-1: none in a floor; at a wall's foot they stay)
   for (const t of [...grass, ...flowers]) if (!t.gone && climbClear(t.x, t.z, 0.2)) { t.s = 1e-4; t.gone = true; }   // (CLIMB-1)
-  for (const t of [...grass, ...flowers]) if (!t.gone && (gridPaveDist(t.x, t.z) < 0.5 || flatClear(t.x, t.z, 0.3) || lawnClear(t.x, t.z, 0.3) || onTownBand(t.x, t.z, H(t.x, t.z), 0.15) || townPaveDist(t.x, t.z, H(t.x, t.z)) < 0.3 || fenceDist(t.x, t.z) < 0.35)) { t.s = 1e-4; t.gone = true; }   // (MAP-ORIG: none on the new paving; LAWN-EDGES: nor on the plots' earth band)
+  for (const t of [...grass, ...flowers]) if (!t.gone && (CIT2212.doors && doorWayDist(t.x, t.z) < 0.9 || gridPaveDist(t.x, t.z) < 0.5 || flatClear(t.x, t.z, 0.3) || lawnClear(t.x, t.z, 0.3) || onTownBand(t.x, t.z, H(t.x, t.z), 0.15) || townPaveDist(t.x, t.z, H(t.x, t.z)) < 0.3 || fenceDist(t.x, t.z) < 0.35)) { t.s = 1e-4; t.gone = true; }   // (MAP-ORIG: none on the new paving; LAWN-EDGES: nor on the plots' earth band)
   for (const t of [...grass, ...flowers]) if (!t.gone && (inNewHouse(t.x, t.z, 0.4) || isletSteep(t.x, t.z, 0.6) || keepClearNew(t.x, t.z, -0.6))) { t.s = 1e-4; t.gone = true; }   // (WORLD-80)
   // (OVERLAP-SWEEP: none where the ground is drawn as paving — the terrain's own cobble weight at the tuft's foot, the
   //  nearest vertex of the grid as drawn; 289 tufts and flowers stood on painted cobbles. Filtered after the scatter)
@@ -2276,6 +2316,10 @@ function gridKerbs(W) {
     line(B.x0 - e, B.z0 - o, 1, 0, W2, 0, -1); line(B.x0 - e, B.z1 + o, 1, 0, W2, 0, 1);
     line(B.x0 - o, B.z0 - e, 0, 1, D2, -1, 0); line(B.x1 + o, B.z0 - e, 0, 1, D2, 1, 0);
   }
+  // (FINISHCIT-2212: at the promenade's flight the run stopped 0.5 m short, where the ground's bank by the stair begins: one
+  //  stone on to the stair's cheek, on the same line)
+  if (CIT2212.foot) { const zk = -4.16 + 1.6 + o, R = out.filter((k) => Math.abs(k[2] - zk) < 0.03 && k[0] < -62 && k[0] > PROM_STAIR.xa), x1 = Math.min(...R.map((k) => k[0] - k[4] / 2)), x0 = PROM_STAIR.xa, L = x1 - x0;
+    if (R.length && L > 0.1 && L < 0.8) out.push([(x0 + x1) / 2, H(x1, zk), zk, Math.PI / 2, L - 0.002, 0]); }
   W.lawnEdges = { ...(W.lawnEdges || {}), kerbs: out.length, streetKerbs: (W.kerbStones || []).length, bridged1512: bridgedAt.length };
   W.kerbBridged1512 = bridgedAt;
   W.kerbStops = stops.map(([x, z, w, c]) => ({ x: +x.toFixed(2), z: +z.toFixed(2), why: w, type: c?.type, cx: c?.x, cz: c?.z, r: c?.r ?? null, hw: c?.hw ?? null, hd: c?.hd ?? null, top: c ? +(c.top - H(x, z)).toFixed(2) : null, seeThrough: !!c?.seeThrough }));

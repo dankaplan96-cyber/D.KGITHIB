@@ -6,6 +6,8 @@ import { tm, pm, bbox, cyl, lathe, rod, cached, mergeGeos, ctex, wrap9 } from '.
 import { DESERT1812K_KIT } from './desert1812plan.js';
 import { kitMaterial } from './kitpack.js';
 import { DK } from './desertbits2112.js';
+import { DAO, LIN, onLow, print } from './aobake.js';   // (DESERTAO-2212: the coffins' soft shade; ?desertao2212=old, or ?coffinao2212=old for them alone)
+import { COFFINAO } from './coffinao2212.js';
 
 export function buildDeck({ B, col, H, W }, M, { solid, reads, opens }) {
   const { x0, x1, z, w, top, pileX, pileZ, gate } = DK, len = x0 - x1, cx = (x0 + x1) / 2;
@@ -84,12 +86,25 @@ function robe() {
 }
 function ball(x, y, z, rx, ry, rz, seg = 12) { const g = new THREE.SphereGeometry(1, seg, Math.max(6, seg - 4)); g.scale(rx, ry, rz); g.translate(x, y, z); return g; }
 function arm(s) { const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.72, 0.13, 0.34], [-0.42, 0.13, 0.4], [-0.14, 0.24, 0.2], [-0.1, 0.3, 0.09]].map(([x, y, z]) => new THREE.Vector3(x, LID + y, z * s))), 8, 0.075, 7); return g; }
+// (DESERTAO-2212: the soft shade laid into the colours of the points it has: no new triangle. Not on Low, as the rest. The
+//  print: the model it was worked out for; changed, the coffin is built without it: node tools/desertao2212_coffin.mjs)
+const COFFIN_AO = DAO && (typeof location === 'undefined' || !/[?&]coffinao2212=old\b/.test(location.search));
+export const coffinPrint = (g) => [g.attributes.position.count, ...print(g, new THREE.Matrix4())];
+export const coffinShade = { on: false, why: 'not built' };
+function shadeCoffin(g) {
+  const p = coffinPrint(g), why = !COFFIN_AO ? 'old' : onLow() ? 'built on Low: plain' : !p.every((v, i) => Math.abs(v - COFFINAO.print[i]) < 2e-3) ? 'the model changed' : '';
+  Object.assign(coffinShade, { on: !why, why });
+  if (why) { if (why === 'the model changed') console.warn('aobake: the coffins\' shade is off (the model changed): node tools/desertao2212_coffin.mjs'); return g; }
+  const f = Uint8Array.from(atob(COFFINAO.f), (c) => c.charCodeAt(0)), c = g.attributes.color;
+  for (let i = 0; i < c.count; i++) { const k = LIN[f[i]]; c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); }
+  return g;
+}
 export const COFFIN = {
   slots: { stone: 1 }, bounds: [-1.65, -0.15, -0.95, 1.65, 1.53, 0.95],
   colliders: [{ type: 'box', x: 0, y: -0.15, z: 0, w: 3.3, h: 1.7, d: 1.9, ry: 0, noStand: true }],
   spots: { lid: { p: [0, LID, 0] } },
   material: () => STONE(),
-  geo: () => cached('db-coffin', () => {
+  geo: (bare = false) => cached(bare ? 'db-coffin-bare' : 'db-coffin', () => {
     const hood = new THREE.ConeGeometry(0.22, 0.42, 12); hood.rotateZ(Math.PI / 2 - 0.1); hood.translate(-1.28, LID + 0.18, 0);
     const brim = new THREE.TorusGeometry(0.2, 0.035, 6, 14); brim.rotateY(Math.PI / 2); brim.rotateZ(-0.1); brim.translate(-1.08, LID + 0.18, 0);
     const beard = new THREE.SphereGeometry(1, 12, 8); beard.scale(0.26, 0.05, 0.13); { const p = beard.attributes.position; for (let i = 0; i < p.count; i++) if (p.getX(i) > 0) p.setZ(i, p.getZ(i) * (1 - 2.6 * p.getX(i))); } beard.rotateZ(-0.06); beard.computeVertexNormals(); beard.translate(-0.78, LID + 0.25, 0);
@@ -105,5 +120,5 @@ export const COFFIN = {
         let v = y < LID ? 0.72 + 0.22 * Math.min(1, Math.max(0, (y + 0.1) / 0.5)) : 0.8 + 0.24 * Math.min(1, (y - LID) / 0.16); if (y > 0.83 && y < 0.88) v = 0.42; if (ay > 0.8 && y > 0.9 && y <= LID + 0.001) v = y > LID - 0.01 ? 0.74 : 0.9;
         c[i * 3] = v; c[i * 3 + 1] = v; c[i * 3 + 2] = v * 0.985; }
       g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return [g, new THREE.Matrix4()]; });
-    const g = mergeGeos(list, true); g.computeBoundingSphere(); return g; }),
+    const g = mergeGeos(list, true); g.computeBoundingSphere(); return bare ? g : shadeCoffin(g); }),
 };

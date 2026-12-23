@@ -23,6 +23,7 @@ if (process.env.PROBE) {
 const SHOTS = [
   ['front', 48.5, -107.6, Math.PI], ['gate', 45.5, -112.2, Math.PI], ['courtyard', 47.9, -116.6, -2.3], ['court-east', 44.7, -120.6, 1.1], ['apron', 58.2, -112.6, -2.3], ['north', 46.5, -125.6, 0.5], ['west', 34.6, -124.0, 0.9], ['door', 59.2, -118.4, -1.5],
   ['top', null, 'top'], ['ob-south', null, [48, 2, -118, 0, 38, 30]], ['ob-east', null, [48, 2, -118, 50, 30, 28]], ['ob-north', null, [48, 2, -118, 180, 35, 28]], ['ob-court', null, [46.5, 2, -119, 20, 55, 14]],
+  ['roofs', null, [46.5, 4, -118.5, 25, 42, 17]], ['cope', null, [47, 4.6, -115.2, 0, 60, 4]], ['front2', 48.4, -111.4, Math.PI], ['apron2', 56.2, -111.0, -2.75], ['ao-window', null, [46.85, 3.1, -122, 25, 12, 3.6]], ['ao-fountain', null, [46.05, 2.0, -119, 35, 28, 4.6]], ['ao-gate', null, [46.6, 2.9, -115, -20, 14, 7]], ['ao-west', null, [36.9, 4.2, -119.3, -62, 14, 6]],   // (DESERTAO-2212: close, over the shade)
 ].filter(([n]) => !ONLY || ONLY.includes(n));
 for (const [name, x, z, a] of SHOTS) {
   await ev(([x, z, a]) => { const G = game, D = G.rooms.desert, o = D.group.position, h = G.hero, cam = G.camera;
@@ -35,6 +36,7 @@ for (const [name, x, z, a] of SHOTS) {
     const set = () => { cam.fov = 42; cam.far = 1500; cam.up.set(0, top ? 0 : 1, top ? -1 : 0); cam.position.set(t[0] + Math.sin(y) * Math.cos(p) * d, t[1] + Math.sin(p) * d, t[2] + Math.cos(y) * Math.cos(p) * d); cam.lookAt(...t); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); };
     for (let i = 0; i < 6; i++) { G.step(0.05); set(); } G.renderer.render(); set(); G.renderer.render(); cam.up.set(0, 1, 0); }, [x, z, a]);
   await ev(() => { for (const e of document.querySelectorAll('div')) if (/^Learned along the way/.test(e.textContent || '') && e.children.length === 0) e.style.visibility = 'hidden'; });
+  if (process.env.NOHUD) await page.addStyleTag({ content: 'body *{visibility:hidden!important} body canvas{visibility:visible!important}' });
   await page.screenshot({ path: path.join(OUT, name + '.jpg'), type: 'jpeg', quality: 88, timeout: 180000 }); console.log('shot', name);
 }
 await browser.close();
