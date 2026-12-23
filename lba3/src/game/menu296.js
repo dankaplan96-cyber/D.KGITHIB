@@ -17,6 +17,7 @@
 // everyone. index.html keeps that page's markup as it was; with this on, buildSettings296 re-parents its rows once at
 // startup (before wireUI binds the sliders and before the first applySettings fills the words).
 import './text/menu296.js';
+import { PAD_RETURN } from '../engine/padcam2312.js';
 
 const SEARCH = typeof location !== 'undefined' ? location.search : '';
 export const MENU296 = !/[?&]menu296=old\b/.test(SEARCH);
@@ -29,7 +30,7 @@ const MAIN = ['lang', 'textSize', 'difficulty', 'controls', 'camera', 'quality']
 const MORE = [['m296_g_dialogue', ['autoTalk', 'textSpeed', 'voiceMode', 'music', 'sfx', 'voice']],
   ['m296_g_comfort', ['shake', 'camDist', 'aimAssist', 'lockMode', 'tips']],
   ['m296_g_picture', ['fps', 'hud', 'weather', 'visual', 'minimap', 'perf', 'bench', 'stutter', 'stuttersave']]];   // (BENCH-613: the benchmark, last)
-const KBD = ['kbCamSens', 'kbInvert'], PAD = ['padCamSens', 'padInvert', 'padDead', 'padRumble', 'padGlyphs'];
+const KBD = ['kbCamSens', 'kbInvert'], PAD = ['padCamSens', 'padInvert', 'camReturn', 'padDead', 'padRumble', 'padGlyphs'];
 
 // Settings saved before MENU-296 (menuV < 1) take their two Auto flags from Controls by Device; the master Volume starts
 // at full (the sound as it was); the overlay's switch off. Called by main.js's constructor on the settings as loaded.
@@ -60,6 +61,16 @@ export function syncAutoFlags(s) {
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
+// PADCAM-2312: "Camera returns behind you" is there only while a pad has the Free camera with Modern (on Auto it does)
+const CR = { row: null, before: null };
+export function camReturnRow(s) {
+  if (!CR.row) return;
+  CR.before ??= CR.row.previousElementSibling;
+  const on = (s.camAuto === 'on' || s.camera === 'free') && (s.moveAuto === 'on' || s.controls === 'modern');
+  if (on === CR.row.isConnected) return;
+  if (on) CR.before?.after(CR.row); else CR.row.remove();
+}
+
 export function buildSettings296() {
   if (!MENU296 || typeof document === 'undefined') return;
   const S = document.querySelector('#settings'); if (!S || S.dataset.m296) return;
@@ -81,6 +92,12 @@ export function buildSettings296() {
   stut.dataset.hint = 'stutter';
   const stSave = el('button', 'set-row set-link', '<span class="set-label" data-i18n="st_savelabel"></span><span class="set-go" data-i18n="st_go"></span>');
   stSave.dataset.act = 'stuttersave'; stSave.dataset.hint = 'stuttersave';
+  // (PADCAM-2312: Free comes round behind him by itself: under the stick's camera rows; camReturnRow)
+  if (PAD_RETURN) {
+    const cr = (CR.row = el('div', 'set-row', '<span class="set-label" data-i18n="m296_camret"></span><div class="seg" data-setting="camReturn"><button data-v="off" data-i18n="m296_perf_off"></button><button data-v="on" data-i18n="m296_perf_on"></button></div><p class="set-hint"></p>'));
+    cr.dataset.hint = 'camReturn';
+    S.querySelector('.set-panel').append(cr);
+  }
   S.querySelector('.set-panel').append(perf, stut, stSave);   // (found below with the others)
   // one page: the seven rows, the two links, the fold
   const page = el('section', 'set-page on');

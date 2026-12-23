@@ -58,7 +58,7 @@
 import * as THREE from 'three';
 import { clamp, lerp, smoothstep, damp, dampAngle, angleDiff, noise2 } from './math.js';
 import { EYE } from './occlude.js';
-import { PAD_R3, PAD_L3, PAD_LEAP, PAD_OVER } from './padcam2312.js';
+import { PAD_R3, PAD_L3, PAD_LEAP, PAD_OVER, PAD_RETURN } from './padcam2312.js';
 
 // LIFTCAM-244 (P244, the user on a pad at Citadel's cargo lift: "when the lift finishes, the screen jumps"). A ride's
 // held shot (an override) let go with handBack() is eased into the camera's own view over HAND_BACK_S instead of cut to it.
@@ -149,6 +149,10 @@ const TV_GAP = 1.0, TV_HARD = 0.3, TV_AHEAD = [0, 0.12, 0.24, 0.36], TV_IN_V = 1
 // lets out by itself then: out of a door), off once the arm is over OV_OFF for OV_HOLD s; it looks OV_FORE of its rise ahead of him; how far off him it
 // stands then; its speed and acceleration; the room kept under what hangs over the way; none in the first OV_WAIT s out of a door)
 const OV_ON = 4, OV_OFF = 5.2, OV_HOLD = 0.5, OV_R = 7.5, OV_V = 7, OV_A = 30, OV_GAP = 1.1, OV_SIDE = 0.6, OV_WAIT = 1.2, OV_AHEAD = [0, 0.15, 0.3, 0.45], OV_CAP_V = 20, OV_FORE = 0.3, OV_ROUND = [0.15, 0.3, 0.45, 0.6, 0.75, 0.9];
+// PADCAM-2312, Free round behind him by itself (a pad, Modern): after RT_IDLE s of walking with the right stick let go and his way
+// straight RT_STEADY s (in a curve, under RT_CURVE rad behind it, the view rests: the stick is read against it); off his back by RT_MIN or more, until RT_OFF; RT_V rad/s at the most, RT_A its easing (RT_STOP where it must
+// rest). Over RT_BACK off (he comes toward the camera): after RT_BACK_IDLE s of that, and at RT_BACK_V. Not where RT_LOOK further round has RT_ROOM m less room: it rests RT_REST s
+const RT_IDLE = 1, RT_STEADY = 0.4, RT_CURVE = 0.07, RT_MIN = (20 * Math.PI) / 180, RT_OFF = (2 * Math.PI) / 180, RT_V = (50 * Math.PI) / 180, RT_A = (70 * Math.PI) / 180, RT_STOP = (500 * Math.PI) / 180, RT_BACK = (120 * Math.PI) / 180, RT_BACK_IDLE = 2.5, RT_BACK_V = (28 * Math.PI) / 180, RT_LOOK = [0.2, 0.45, 0.8], RT_ROOM = 1, RT_ARM = 4, RT_REST = 1.5;
 const BACK_S = 0.33, BACK_ARM = 4, BACK_STEP = Math.PI / 18, BACK_FAR = Math.PI / 2, BACK_IN_V = 40;
 const OCC_IN_V = 8, OCC_OUT_V = 2.5, OCC_HOLD = 0.7, OCC_A = 30, OCC_A_OUT = 5, OCC_DELAY = 0.2, TALL_FREE = 1.0;
 // CAM-FOLLOW, the chase camera (_chase): the arm from his pivot (CH_PIVOT m over the ground under him) is CH_DIST's arm
@@ -643,6 +647,7 @@ export class CameraRig {
     this._hb = null;              // (LIFTCAM-244: the hand-back in progress)
     this.occ = null;      // () → the scenery volumes in force (Citadel outdoors), or null (main.js)
     this.relative = false; // () → true when the controls are camera-relative (Modern): the free orbit never turns by itself (main.js)
+    this.returns = null;   // (PADCAM-2312) () → true while Free may come round behind him by itself: the setting on, no fight, no throw (main.js)
     this.lockOn = null;    // () → the locked target's position, or null: the Follow camera frames both (main.js)
     this.isoPair = null;   // (FIGHT-1812c) () → a second point a room's fixed view keeps in the frame with him (a boss he fights there), or null: _iso
     this.aimHold = null;   // () → true while the ball is held and aimed with the mouse cursor: the Follow camera keeps its heading (main.js)
@@ -3344,7 +3349,7 @@ export class CameraRig {
 
   _free(dt, focus, heroAngle, moving, input, snap = false) {
     const cam = this.cam, P = this.physics;
-    dt = Math.max(dt, 1e-4);
+    dt = this.freeDt = Math.max(dt, 1e-4);
     const d = input ? input.camera(dt) : { dx: 0, dy: 0 };
     const W = this.why, o0 = this.occDist, A = (this.fr ??= { init: false });
     W.user = Math.abs(d.dx) + Math.abs(d.dy);
@@ -3372,7 +3377,26 @@ export class CameraRig {
     const sp = Math.hypot(A.vx, A.vz), way = Math.atan2(A.vx, A.vz);
     if (sp > 0.8) { A.steadyT = Math.abs(angleDiff(A.head, way)) < 0.25 ? A.steadyT + dt : 0; A.head = dampAngle(A.head, way, 3, dt); } else A.steadyT = 0;
     // round behind him by itself (tank controls only): see AUTO_*; started, it eases on until it is nearly behind him
-    {
+    const rel = typeof this.relative === 'function' ? this.relative() : this.relative;
+    let seek = 0;
+    if (PAD_RETURN && rel) {
+      const Z = snap || !A.ret ? (A.ret = { walk: 0, keep: 0, back: 0, on: false, side: 1, rest: 0, n: 0 }) : A.ret, pad = input?.lastDevice === 'pad';
+      Z.walk = moving && sp > 0.8 && !B ? Z.walk + dt : 0;
+      Z.rest = Math.max(0, Z.rest - dt);
+      let gap = angleDiff(this.yaw, A.head + Math.PI);
+      Z.keep = Z.walk && Math.abs(angleDiff(A.head, way)) < RT_CURVE ? Z.keep + dt : 0;
+      Z.back = Z.walk && Math.abs(gap) > RT_BACK ? Z.back + dt : 0;
+      const may = pad && Z.walk > RT_IDLE && this.idleT > RT_IDLE && !this.lockOn?.() && !this.aimHold?.() && !!this.returns?.();
+      const ok = may && Z.rest === 0 && Z.keep > RT_STEADY && (Z.on || !Z.back || Z.back > RT_BACK_IDLE);
+      if (!ok || Math.abs(gap) < RT_OFF) Z.on = false; else if (!Z.on && Math.abs(gap) > RT_MIN) { Z.on = true; Z.side = Math.sign(gap); Z.n = 0; }
+      if (Z.on && Math.abs(gap) > 2.6 && Math.sign(gap) !== Z.side) gap += Z.side * 2 * Math.PI;   // (nearly straight behind: the side it began on)
+      const v = Math.abs(gap) > RT_BACK ? RT_BACK_V : RT_V, want = Z.on ? clamp(gap * 1.3, -v, v) : 0, a = (Z.on || may ? RT_A : RT_STOP) * dt;
+      A.yawV += clamp(want - A.yawV, -a, a);
+      if (this.idleT === 0 || !pad || B || snap) A.yawV = 0;   // (his hand on the camera, or another device, wins at once)
+      this.yaw += A.yawV * dt; W.auto = A.yawV * dt;
+      this.retYaw = (this.retYaw || 0) + A.yawV * dt;   // (Hero.inputYaw)
+      if (Z.on) seek = gap;
+    } else {
       const gap = angleDiff(this.yaw, A.head + Math.PI), ok = !(typeof this.relative === 'function' ? this.relative() : this.relative) && moving && sp > 0.8 && this.idleT > AUTO_IDLE && A.steadyT > STEADY && Math.abs(gap) < AUTO_MAX;
       if (!ok || Math.abs(gap) < AUTO_OFF) A.on = false; else if (Math.abs(gap) > AUTO_MIN) A.on = true;
       const want = A.on ? clamp(gap * 1.2, -AUTO_V, AUTO_V) : 0, a = (A.on || moving ? AUTO_A : 3 * AUTO_A) * dt;   // (he stops: so does it, quickly)
@@ -3421,6 +3445,8 @@ export class CameraRig {
         want = Math.min(want, ta);
       }
       arm = want;
+      // (coming round by itself: not toward a spot with less room than here)
+      if (seek && A.ret.n++ % 6 === 0) { const s = Math.sign(seek); for (const q of RT_LOOK) if (q < Math.abs(seek) + 0.2 && reach(this.yaw + s * q) < Math.min(arm - RT_ROOM, RT_ARM)) { A.ret.on = false; A.ret.rest = RT_REST; break; } }
       if (this.dist > dist0 && this.occDist >= dist0 - 0.05 && this.occDist <= dist0 + 0.5) this.occDist = Math.max(this.occDist, want);   // (L3, further: out with it)
       if (B) {
         // (it comes in over the swing to what the rest of the way round leaves it, never past a wall on the way)

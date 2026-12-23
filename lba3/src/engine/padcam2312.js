@@ -17,9 +17,13 @@
 //   over   and where a wall leaves the Free arm under 4 m, the view rises over him as it comes in, to a steep look down from 7.5 m,
 //          eased, under any roof, eave or crown over the way (camera.js _overCap), and comes down once the arm has had over
 //          5.2 m for half a second. With the old switch he fills the picture there, 2.7 m off
+//   return  Free comes round behind him by itself, with a pad in use and Modern (the owner's choice; Settings, Camera returns behind you):
+//          after a second's steady walk with the right stick let go, softly; coming toward the camera later and slower; never while
+//          he stands, talks, aims, is locked on or fights, nor toward less room than it has (camera.js _free, RT_*). A stick held
+//          keeps his way while the view comes round; one moved brings its reading back to the view without a jump (actors.js inputYaw)
 //   fixed  Fixed with Modern too: a direction held, keys or stick, keeps the line it was pushed under through a scene change and
 //          while the view turns by itself (round behind him where he is hidden, Enter), until let go or turned 20 degrees, as
 //          under Follow (actors.js Hero.inputYaw). Classic reads no view
 const Q = (() => { try { return (new URLSearchParams(globalThis.location?.search || '').get('padcam2312') || '').split(','); } catch { return []; } })();
 export const padcam = (part) => !Q.includes('old') && !Q.includes('old-' + part);
-export const PAD_LINE = padcam('line'), PAD_R3 = padcam('r3'), PAD_L3 = padcam('l3'), PAD_DEAD = padcam('dead'), PAD_LEAP = padcam('leap'), PAD_FIXED = padcam('fixed'), PAD_OVER = PAD_LEAP && padcam('over');
+export const PAD_LINE = padcam('line'), PAD_R3 = padcam('r3'), PAD_L3 = padcam('l3'), PAD_DEAD = padcam('dead'), PAD_LEAP = padcam('leap'), PAD_FIXED = padcam('fixed'), PAD_OVER = PAD_LEAP && padcam('over'), PAD_RETURN = PAD_LINE && padcam('return');
