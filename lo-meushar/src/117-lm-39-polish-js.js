@@ -20,7 +20,7 @@
       [...acts.querySelectorAll(':scope > .menu-btn')].forEach(x=>{ if(/איך משחקים|על המשחק|קרדיטים|מסך מלא/.test(x.textContent)) r.appendChild(x); });
       [...r.querySelectorAll('.menu-btn')].forEach(x=>{ const t=x.id==='btn-credits'?'📜 קרדיטים':x.id==='btn-fullscreen'?'⛶ מסך מלא':/איך משחקים|עזרה/.test(x.textContent)?'❔ עזרה':null; if(t&&x.textContent!==t) x.textContent=t; }); };
     fix(); let n=0; const iv=setInterval(()=>{ fix(); if(++n>20) clearInterval(iv); },400);
-    const ts=$id('title-screen'); if(ts&&!$id('lm39-foot')){ const f=document.createElement('div'); f.id='lm39-foot'; f.textContent='MEA STUDIO  ·  v0.53'; ts.appendChild(f); }
+    const ts=$id('title-screen'); if(ts&&!$id('lm39-foot')){ const f=document.createElement('div'); f.id='lm39-foot'; f.textContent='MEA STUDIO  ·  v0.54'; ts.appendChild(f); }
   }
   function rotate(){ if($id('lm39-rotate')) return; const d=document.createElement('div'); d.id='lm39-rotate'; d.innerHTML='<i>📱</i><div>המשחק נבנה למסך לאורך.<br>סובבו את הטלפון.</div>'; document.body.appendChild(d); }
   function haptics(){

@@ -160,7 +160,7 @@
         let m=null; try{ m=typeof buildBoss==='function'?buildBoss(L.boss):null; }catch(e){ m=null; }
         if(!m||!m.children.length){ m=mobModel('censor'); }
         // keep huge bosses readable in the street
-        try{ const bb=new THREE.Box3().setFromObject(m), h=bb.max.y-bb.min.y, w=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z); const k=Math.min(1,3.6/Math.max(h,.01),3.4/Math.max(w,.01)); m.scale.multiplyScalar(k); }catch(e){}
+        try{ const bb=new THREE.Box3().setFromObject(m), h=Math.min(bb.max.y-bb.min.y,(m.userData.battleHeight||99)*1.02), w=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z); const k=Math.min(1,3.6/Math.max(h,.01),3.4/Math.max(w,.01)); m.scale.multiplyScalar(k); }catch(e){}
         if(hid==='wall') m.position.z=.7;
         // a boss is solid: the hero stops in front of it instead of walking into the model
         W3.colliders=(W3.colliders||[]).filter(c=>!(c.f37boss&&c.hid===hid)); W3.colliders.push({x:it.x,z:it.z+(hid==='wall'?.7:0),hw:.75,hd:.75,f37:true,f37boss:true,hid});

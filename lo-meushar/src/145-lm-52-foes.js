@@ -57,7 +57,7 @@
 
   const GROW={imp:1.24,beetle:1.22,hound:1.16,wraith:1.1,mimic:1.16,eye:1.1,serpent:1.1,blob:1.18,officer:1.12,golem:1.02}; // the street sizes, against heroes 2.3 tall
   function creature(n,pal,o){ o=o||{}; const g=new THREE.Group(), m=body(n,pal), b=m.userData.b, s={}; const kk=(o.s||1)*(o.h||(o.s||1)>1.25?1:GROW[n]||1); m.scale.setScalar(kk); if(o.x||o.z) m.position.set(o.x||0,0,o.z||0); if(o.ry) m.rotation.y=o.ry; g.add(m); if(o.dress) o.dress(b,m,pal||{});
-    const ph=o.ph||0, H=(mod(n).box.max.y)*kk; g.userData.f37=(t,mv)=>{ const A=act(g.userData.root52||g,s,t+ph,mv); AN[o.an||n](b,t+ph,A); if(o.tick) o.tick(b,t+ph,A,m); }; g.userData.battleHeight=o.h||H; g.userData.lm52=true; g.userData.lm46=true; g.userData.lm41sid=true; g.userData.bones52=b; if(b.head||b.ball) g.userData.focus50=b.head||b.ball; g.userData.focR52=.62*kk; try{ g.userData.f37(0,false); }catch(e){ console.warn('[LM52]',e); } return g; }
+    const ph=o.ph||0, H=(mod(n).box.max.y)*kk; g.userData.f37=(t,mv)=>{ const A=g.userData.A54=act(g.userData.root52||g,s,t+ph,mv); AN[o.an||n](b,t+ph,A); if(o.tick) o.tick(b,t+ph,A,m); }; g.userData.battleHeight=o.h||H; g.userData.lm52=true; g.userData.lm46=true; g.userData.lm41sid=true; g.userData.bones52=b; if(b.head||b.ball) g.userData.focus50=b.head||b.ball; g.userData.focR52=.62*kk; try{ g.userData.f37(0,false); }catch(e){ console.warn('[LM52]',e); } return g; }
   function pack(list){ const g=new THREE.Group(); let H=0; list.forEach(c=>{ g.add(c); c.userData.root52=g; H=Math.max(H,c.userData.battleHeight+c.position.y); }); g.userData.f37=(t,mv)=>list.forEach(c=>c.userData.f37(t,mv)); g.userData.battleHeight=H; g.userData.lm52=true; g.userData.lm46=true; g.userData.lm41sid=true; return g; }
   const at=(c,x,y,z,ry)=>{ c.position.set(x,y,z); c.rotation.y=ry||0; return c; };
 
@@ -148,7 +148,7 @@
       const g=pack([mk(0xd8508a,0x5a1848,-1.15,.2,1.45,.25,0,0xffd84a),mk(0x5a5ae0,0x1c1c68,0,-.35,1.85,0,1.2,0x7af0ff),mk(0x2aa88a,0x0e4a44,1.15,.2,1.45,-.25,2.4,0xff8ac8)]); g.userData.battleHeight=4.2; const run=g.userData.f37, k=cloud(g,12,(t,i)=>{ const q=(t*.25+i/12)%1; return [Math.sin(i*2.4+t*.4)*1.7,2.2+q*2.1,.4,.8,(1-q)*Math.min(1,q*5)]; },[0xffd84a,0x7af0ff,0xff8ac8],.22,.9); g.userData.f37=(t,mv)=>{ run(t,mv); k(t); }; return g; }
   });
   function install(){ if(window.LM52F) return; if(!(window.LM41&&window.LM52FOES&&window.__LM50X__&&window.LM50&&typeof window.buildBoss==='function')){ setTimeout(install,60); return; }
-    window.LM52F={MOB,BOSS,AN,creature,body,pack,halo,BASE,mod};
+    window.LM52F={MOB,BOSS,AN,creature,body,pack,halo,BASE,mod,rot,up,prop,cloud,boss,still};
     const raw=window.LM41.mob; window.LM41.mob=function(id){ if(MOB[id]) try{ return MOB[id](); }catch(e){ console.warn('[LM52 mob '+id+']',e); } return raw.apply(this,arguments); };
     const rb=window.buildBoss; window.buildBoss=function(id){ if(BOSS[id]) try{ return BOSS[id](); }catch(e){ console.warn('[LM52 boss '+id+']',e); } return rb.apply(this,arguments); }; }
   const later=()=>setTimeout(()=>setTimeout(install,40),0);

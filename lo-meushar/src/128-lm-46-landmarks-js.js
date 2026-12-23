@@ -55,12 +55,12 @@
       // platform canopy and departure board
       k.add(G.box,0x3a4a56,V(0,4.3,-2),null,V(20,.2,4.6)).add(G.box,brass,V(0,4.18,.3),null,V(20,.12,.1));
       [-9,-3,3,9].forEach(x=>k.add(G.cyl(.12,.14,4.1,10),0x2a3438,V(x,2.15,-4.1)).add(G.box,0x2a3438,V(x,4.0,-3.2),[.6,0,0],V(.1,.1,1.8)));
-      k.add(G.cyl(.04,.04,.8,6),0x2a2a2a,V(-1.6,3.8,-1.6)).add(G.cyl(.04,.04,.8,6),0x2a2a2a,V(1.6,3.8,-1.6));
+      k.add(G.cyl(.04,.04,.8,6),0x2a2a2a,V(4.4,3.8,-1.6)).add(G.cyl(.04,.04,.8,6),0x2a2a2a,V(7.6,3.8,-1.6));
       g.add(k.mesh(SH));
       const lamp=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),basic(0xfff3c0)); lamp.position.set(-8.3,1.85,-6); g.add(lamp);
       const board=new THREE.Mesh(new THREE.PlaneGeometry(3.6,1.2),basic(0xffffff,{map:tex('dep46',512,170,(c,w,h)=>{ c.fillStyle='#0b1214'; c.fillRect(0,0,w,h); c.fillStyle='#ffb000'; c.font='700 26px monospace'; c.textAlign='right'; c.direction='rtl'; c.fillText('יציאות',w-14,30);
         c.font='600 22px system-ui'; [['17:40','הרכבת שלא קיימת','בוטלה'],['--:--','הלוך-חזור לאתמול','בזמן'],['07:07','תחנה הבאה: אולי','מתעכבת']].forEach(([t,d,s],i)=>{ const y=68+i*36; c.fillStyle='#ffd25a'; c.textAlign='right'; c.fillText(t+'   '+d,w-14,y); c.textAlign='left'; c.fillStyle=s==='בוטלה'?'#ff6b6b':'#7ef0a6'; c.fillText(s,14,y); }); })}));
-      board.position.set(0,3.15,-1.6); g.add(board);
+      board.position.set(6,3.15,-1.6); g.add(board);
       if(W3.colliders) W3.colliders.push({x:-9.2,z:-6,hw:4.6,hd:1.05,l46:true});
       const steam=puffs(g,6,0xe8eef0); L.anim.push(t=>steam.forEach((m,i)=>{ const k2=(t*.15+i/6)%1; m.position.set(-9.2+k2*2,3.8+k2*4,-6-k2); const s=.4+k2*1.6; m.scale.set(s,s,s); m.material.opacity=(1-k2)*.35; })); },
     roof(g){ hide(o=>(o.geometry.type==='BoxGeometry'&&near(o,6,1.5,-4,.4))||(o.geometry.type==='SphereGeometry'&&near(o,6,4.5,-4,.4)));

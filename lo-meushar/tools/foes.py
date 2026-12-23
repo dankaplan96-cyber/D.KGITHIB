@@ -64,7 +64,7 @@ def pack(name, bones, regions):
         kids = [c for c in bones if c[1] == b[0]]; end[b[0]] = b[3] if len(b) > 3 else (kids[0][2] if len(kids) == 1 else b[2])
     regs = []
     for r in regions:
-        q = Region(r['f'], r['pal'], r['lo'], r['hi'], r['h'], r['tris'], r['hide'], r['paint']); regs.append(q)
+        h = r['h']; q = Region(r['f'], r['pal'], tuple(c - 2 * h for c in r['lo']), tuple(c + 2 * h for c in r['hi']), h, r['tris'], r['hide'], r['paint']); regs.append(q)
     parts = bake(regs, []); I, Wb = [], []
     for (v, *_), r in zip(parts, regions):
         use = r['bones'] or names; use = [use] if isinstance(use, str) else use
@@ -607,6 +607,272 @@ def keeper():  # the threshold: a gate knight, half of him stone and half of him
     hands = lambda P: np.minimum(ell(P, (1.0, 1.56, .55), (.12, .11, .13)), smin(ell(P, (-1.0, 1.66, .58), (.12, .13, .13)), box(P, (-1.0, 1.66, .68), (.09, .12, .05), .03), .03))
     return B, [R(core, BODY, (-1.16, 0, -.34), (1.16, 3.02, .64), .024, 1400, [b[0] for b in B if b[0] not in ('head', 'cape1', 'cape2', 'cape3', 'handL', 'handR')]), R(armour, PLATE, (-1.24, 0, -.54), (1.24, 3.0, .74), .0205, 4600, [b[0] for b in B if b[0] not in ('head', 'cape1', 'cape2', 'cape3', 'handL', 'handR')], ap_), R(helm, PLATE, (-.34, 2.66, -.3), (.34, 3.56, .5), .0145, 1300, ['head'], hl), R(eyes, GLOW, (-.23, 3.0, .17), (.23, 3.19, .31), .012, 160, ['head']), R(wingsH, TRIM, (-.64, 3.04, -.42), (.64, 3.96, .14), .0135, 800, ['head']), R(cape, CLOTH_D, (-1.06, .2, -1.24), (1.06, 2.74, .1), .021, 2000, ['cape1', 'cape2', 'cape3']), R(halberd, WOOD, (-1.08, 0, .54), (-.92, 3.78, .7), .016, 260, ['handR']), R(blade, STEEL, (-1.5, 2.9, .2), (-.4, 4.26, 1.0), .0145, 1100, ['handR']), R(shield, STEEL_D, (.5, .74, .3), (1.7, 2.44, 1.0), .0165, 900, ['handL']), R(srim, TRIM, (.44, .7, .26), (1.76, 2.48, 1.04), .0155, 1000, ['handL']), R(arch, GLOW, (.78, 1.1, .56), (1.46, 2.0, .92), .0125, 700, ['handL']), R(hands, STEEL_D, (-1.16, 1.4, .36), (1.16, 1.84, .78), .015, 420, ['handL', 'handR'])]
 
+# ==================== the last five ====================
+@creature
+def drinker():  # the memory drinker: a glass bell in a porcelain cage, a mourner's mask, and what it drank still lit inside
+    B = sided([('root', None, (0, 2.5, 0), (0, 2.6, 0)), ('bell', 'root', (0, 2.6, 0), (0, 3.6, 0)), ('head', 'root', (0, 2.6, .72), (0, 2.45, .98)), ('jaw', 'head', (0, 2.22, .8), (0, 1.98, 1.05)), ('arm*', 'root', (.85, 2.4, .2)), ('fore*', 'arm*', (1.42, 1.95, .4)), ('hand*', 'fore*', (1.32, 1.36, .95), (1.2, 1.15, 1.2)),
+               ('fa*', 'root', (.42, 2.3, .3)), ('fb*', 'fa*', (.52, 1.6, .4)), ('fc*', 'fb*', (.42, .95, .28), (.62, .25, .45)), ('ma*', 'root', (.8, 2.3, -.15)), ('mb*', 'ma*', (1.02, 1.6, -.25)), ('mc*', 'mb*', (.86, .9, -.3), (1.12, .15, -.35)), ('ba*', 'root', (.35, 2.3, -.5)), ('bb*', 'ba*', (.46, 1.55, -.75)), ('bc*', 'bb*', (.3, .85, -.8), (.5, .1, -1.0)), ('v1', 'root', (0, 2.3, 0)), ('v2', 'v1', (0, 1.6, 0)), ('v3', 'v2', (0, .95, 0), (0, .35, 0))])
+    D = lambda P, g=0: ell(P, (0, 2.55, 0), (1.12 + g, 1.2 + g, 1.08 + g)); A10 = [i * math.pi / 5 for i in range(10)]
+    def ribs(P):
+        a = np.arctan2(P[:, 0], P[:, 2]); r = np.hypot(P[:, 0], P[:, 2]); y = P[:, 1]; k = np.abs(((a / (2 * math.pi) * 10 + .5) % 1) - .5) / 10 * 2 * math.pi * r
+        d = smax(np.abs(D(P)) - .05, k - .04 - .022 * np.clip(y - 2.6, 0, 1), .02); cap = smax(np.abs(D(P, .03)) - .05, 3.55 - .09 * np.cos(a * 10) - y, .02); rim = smax(np.abs(D(P, .02)) - .06, np.abs(y - 2.56 - .06 * np.cos(a * 10)) - .085, .02); return smax(np.minimum(np.minimum(d, cap), rim), 2.46 - y, .02)
+    def gold(P):
+        d = np.minimum(torus(P, (0, 2.47, 0), 1.13, .042, 1, .965), tube(P, [(0, 3.7, 0), (0, 3.98, 0), (0, 4.34, 0)], [.13, .06, .004])); d = np.minimum(d, torus(P, (0, 3.72, 0), .24, .045))
+        for i, a in enumerate(A10):
+            s, c = math.sin(a), math.cos(a); d = np.minimum(d, ell(P, (1.17 * s, 2.62, 1.13 * c), (.06, .075, .06)))
+            if i % 2 == 0: d = np.minimum(d, tube(P, [(.24 * s, 3.72, .24 * c), (.4 * s, 3.86, .4 * c), (.44 * s, 4.1, .44 * c)], [.05, .04, .004], 3))
+        return d
+    def petals(P):
+        d = None
+        for i, a in enumerate(A10):
+            if i in (0, 9): continue
+            t = a + math.pi / 10; e = slab(loc(P, (1.1 * math.sin(t), 2.47, 1.06 * math.cos(t)), .22, t), [(-.27, .03), (.27, .03), (.25, -.18), (.1, -.36), (0, -.46), (-.1, -.36), (-.25, -.18)], .022, .5); d = e if d is None else np.minimum(d, e)
+        return d
+    def under(P):
+        d = ell(P, (0, 2.42, 0), (1.03, .26, .99)); d = smin(d, tube(P, [(0, 2.5, 0), (.04, 2.78, .02), (0, 2.9, 0)], [.2, .1, .12]), .1)
+        for i in range(5): a = i * 1.257 + .3; s, c = math.sin(a), math.cos(a); d = np.minimum(d, tube(P, [(.1 * s, 3.05, .1 * c), (.34 * s, 3.2, .3 * c), (.5 * s, 3.5, .48 * c)], [.05, .028, .02], 3))
+        return d
+    core = lambda P: ell(P, (0, 3.0, 0), (.27, .3, .25)) + .035 * np.sin(P[:, 0] * 17 + 1) * np.sin(P[:, 1] * 19) * np.sin(P[:, 2] * 16 + 2)
+    face0 = lambda P: union([ell(P, (0, 2.58, .98), (.38, .41, .27)), ell(P, (0, 2.32, 1.0), (.27, .27, .23))], .09)
+    EY = lambda P, z: loc(mir(P), (.16, 2.55, z), 0, .35, -.32)
+    def mask(P):
+        M = mir(P); d = smin(face0(P), tube(P, [(0, 2.66, 1.21), (0, 2.46, 1.3), (0, 2.39, 1.26)], [.03, .042, .04]), .03); d = smin(d, tube(M, [(.05, 2.76, 1.19), (.17, 2.73, 1.18), (.33, 2.58, 1.04)], [.03, .042, .018]), .03)
+        d = smax(d, -ell(EY(P, 1.2), (0, 0, 0), (.12, .066, .15)), .012); return smax(smax(d, 2.25 + .55 * P[:, 0] ** 2 - P[:, 1], .012), .84 - P[:, 2], .02)
+    def mp(v, pal): pal[v[:, 1] > 2.83 - .3 * v[:, 0] ** 2] = CLOTH; pal[(np.abs(v[:, 0]) < .1 - 1.4 * np.maximum(v[:, 1] - 2.25, 0)) & (v[:, 1] < 2.31) & (v[:, 2] > 1.1)] = GLOW2; return pal
+    diadem = lambda P: smax(strip(face0(P), np.maximum(np.abs(P[:, 1] - 2.82 + .3 * P[:, 0] ** 2) - .026, .86 - P[:, 2]), .026), -9. + 0 * P[:, 0], .01)
+    jp = lambda v, pal: np.where((np.abs(v[:, 0]) < .085) & (v[:, 1] > 2.18) & (v[:, 2] > 1.1), GLOW2, pal).astype(np.uint8)
+    eyes = lambda P: ell(EY(P, 1.105), (0, 0, 0), (.125, .08, .075))
+    tears = lambda P: strip(face0(P), np.maximum(np.abs(np.abs(P[:, 0]) - .17 - .012 * np.sin(P[:, 1] * 30)) - .017, np.maximum(np.maximum(2.29 - P[:, 1], P[:, 1] - 2.49), .9 - P[:, 2])), .014)
+    def rimm(P): a = np.arctan2(P[:, 0], P[:, 1] - 2.55); return np.minimum(smax(np.abs(face0(P) - .015) - .035, np.abs(P[:, 2] - .92) - .04, .015) + 9. * (P[:, 1] < 2.27), np.minimum(slab(loc(P, (0, 2.94, 1.1), -.35), [(-.08, -.08), (.08, -.08), (.14, .1), (0, .34), (-.14, .1)], .03), ell(mir(P), (.36, 2.5, .95), (.06, .06, .06))))
+    jaw = lambda P: smax(smax(union([ell(P, (0, 2.16, .99), (.235, .19, .2)), ell(P, (0, 2.03, 1.09), (.1, .09, .09))], .07), P[:, 1] - 2.238 - .55 * P[:, 0] ** 2, .012), -ell(P, (0, 2.27, 1.0), (.17, .13, .17)), .012)
+    mouth = lambda P: ell(P, (0, 2.23, .94), (.2, .14, .15))
+    def teeth(P):
+        d = None
+        for i in range(5):
+            for g in (1, -1): x = (i - 2) * .062; z = 1.115 - 2.2 * x * x; y = 2.245 + .55 * x * x; e = cone(P, (x + (.03 if g < 0 else 0), y + g * .02, z), (x * .8 + (.03 if g < 0 else 0), y - g * (.075 if i % 2 else .1), z - .01), .024, .002); d = e if d is None else np.minimum(d, e)
+        return d
+    def veils(P):
+        M = mir(P); d = None
+        for x, z, L, s in ((.4, .92, 1.72, 0), (.5, .82, 1.95, 1)): e = tube(M, [(x - .04, 2.72, z - .02), (x + .05, 2.4, z + .08), (x - .02, 2.1, z + .1), (x + .06, L, z + .02)], [.05, .06, .05, .012]); d = e if d is None else np.minimum(d, e)
+        return d
+    def arms(P): M = mir(P); return smin(tube(M, [(.6, 2.44, .1), (.95, 2.36, .24), (1.42, 1.95, .4), (1.34, 1.4, .9)], [.2, .17, .125, .085]), claws(M, (1.3, 1.34, .98), [(1.0, 1.2, 1.32), (1.14, 1.02, 1.36), (1.36, 1.02, 1.34), (1.54, 1.2, 1.22)], .052, .35), .04)
+    def suck(P):
+        M = mir(P); S = spline([(.95, 2.36, .24), (1.42, 1.95, .4), (1.34, 1.4, .9)], 6); d = None
+        for i, p in enumerate(S[1:-1]): r = .05 - .002 * i; q = np.array(p) + np.array([-.35, -.45, .8]) * (.14 - .005 * i); e = ell(M, tuple(q), (r, r, r)); d = e if d is None else np.minimum(d, e)
+        return d
+    bands = lambda P: np.minimum(tube(mir(P), [(1.0, 2.33, .25), (1.07, 2.28, .27)], [.185, .18]), tube(mir(P), [(1.38, 1.6, .72), (1.37, 1.54, .77)], [.125, .12]))
+    T = [([(.42, 2.4, .3), (.52, 1.6, .4), (.42, .95, .28), (.62, .3, .45), (.52, .14, .55)], .1), ([(.8, 2.4, -.15), (1.02, 1.6, -.25), (.86, .9, -.3), (1.12, .22, -.35), (1.02, .08, -.3)], .12), ([(.35, 2.4, -.5), (.46, 1.55, -.75), (.3, .85, -.8), (.5, .16, -1.0), (.42, .04, -.95)], .11)]
+    tents = lambda P: np.minimum.reduce([tube(mir(P), p, [r, r * .85, r * .62, r * .36, .012], 6) for p, r in T])
+    def tp(v, pal): y = v[:, 1] + .05 * np.sin(v[:, 0] * 9); pal[(y < 1.15)] = MANE; pal[y < .62] = GLOW; return pal
+    rings = lambda P: np.minimum.reduce([tube(mir(P), [tuple(np.array(p[1]) * .93 + np.array(p[2]) * .07), tuple(np.array(p[1]) * 1.0)], [r * 1.02, r * 1.05]) for p, r in T])
+    veil = lambda P: robe(P, [(2.35, .5, .46, 0), (1.6, .36, .32, 0), (.95, .28, .25, 0), (.35, .17, .15, 0)], 7, .3, .4, 5, 1.3)
+    vp = lambda v, pal: np.where(v[:, 1] < .95 + .12 * np.sin(np.arctan2(v[:, 0], v[:, 2]) * 5), GLOW2, pal).astype(np.uint8)
+    TN = [f'{k}{j}{s}' for k in 'fmb' for j in 'abc' for s in 'LR']
+    return B, [R(ribs, PLATE, (-1.26, 2.4, -1.22), (1.26, 3.86, 1.22), .0195, 3000, ['bell']), R(gold, TRIM, (-1.28, 2.38, -1.24), (1.28, 4.38, 1.24), .0175, 1400, ['bell']), R(petals, PLATE, (-1.3, 1.92, -1.3), (1.3, 2.54, 1.3), .0165, 1500, ['root']), R(under, BODY, (-1.08, 2.1, -1.04), (1.08, 3.56, 1.04), .023, 900, ['root', 'bell']), R(core, GLOW2, (-.36, 2.62, -.34), (.36, 3.38, .34), .018, 700, ['bell']), R(mask, PLATE, (-.44, 2.18, .78), (.44, 3.04, 1.4), .0105, 1900, ['head'], mp), R(diadem, TRIM, (-.42, 2.7, .8), (.42, 2.9, 1.34), .009, 420, ['head']), R(eyes, GLOW, (-.32, 2.42, .96), (.32, 2.68, 1.2), .011, 200, ['head']), R(tears, GLOW, (-.24, 2.26, .92), (.24, 2.52, 1.3), .0075, 200, ['head']), R(rimm, TRIM, (-.48, 2.2, .82), (.48, 3.34, 1.3), .0105, 800, ['head']), R(jaw, PLATE, (-.28, 1.84, .74), (.28, 2.28, 1.24), .0105, 640, ['jaw'], jp), R(mouth, MOUTH, (-.24, 2.06, .76), (.24, 2.4, 1.12), .018, 160, ['head']), R(teeth, TOOTH, (-.2, 2.1, 1.0), (.2, 2.38, 1.22), .0075, 460, ['head', 'jaw']),
+               R(veils, CLOTH_D, (-.64, 1.66, .7), (.64, 2.82, 1.12), .012, 520, ['head']), R(arms, BODY, (-1.7, .94, -.14), (1.7, 2.7, 1.5), .0165, 1500, ['armL', 'foreL', 'handL', 'armR', 'foreR', 'handR']), R(suck, GLOW, (-1.6, 1.2, .1), (1.6, 2.5, 1.2), .0115, 700, ['armL', 'foreL', 'armR', 'foreR']), R(bands, TRIM, (-1.6, 1.36, 0), (1.6, 2.56, 1.0), .0145, 360, ['armL', 'foreL', 'armR', 'foreR']), R(tents, CLOTH, (-1.32, 0, -1.2), (1.32, 2.54, .7), .0175, 1800, TN, tp), R(rings, TRIM, (-1.24, 1.42, -1.0), (1.24, 1.86, .6), .0145, 420, TN), R(veil, CLOTH, (-.74, .3, -.68), (.74, 2.42, .68), .0195, 1500, ['v1', 'v2', 'v3'], vp)]
+
+@creature
+def engine():  # the silent train: a locomotive reared up like a snake on its own carriages, a tired mask on the smokebox door
+    path = [(-1.95, .34, .12), (-1.5, .5, -.5), (-.65, .58, -1.02), (.35, .62, -1.1), (1.02, 1.0, -.86), (1.0, 1.75, -.62), (.45, 2.38, -.52), (0, 2.66, -.35)]
+    B = sided([('base', None, (-.45, .58, -1.05), (.4, .62, -1.1)), ('tail', 'base', (-.95, .55, -.88), (-1.85, .4, .0)), ('n1', 'base', (.72, .78, -1.0), (1.02, 1.5, -.7)), ('n2', 'n1', (.88, 2.0, -.58), (.4, 2.45, -.5)), ('head', 'n2', (0, 2.6, -.4), (0, 2.65, .9)), ('jaw', 'head', (0, 2.38, .6), (0, 2.1, 1.5)), ('whF*', 'head', (.7, 2.2, .42), (.72, 2.2, .42)), ('whB*', 'head', (.7, 2.2, -.3), (.72, 2.2, -.3)), ('arm*', 'head', (.62, 2.86, -.05)), ('fore*', 'arm*', (1.32, 2.5, .12)), ('hand*', 'fore*', (1.3, 1.86, .82), (1.2, 1.7, 1.1))])
+    S = spline(path, 8); snake = lambda P: chain(P, [tuple(a) for a in S], [(.29 if i % 2 else .225) * min(1, .45 + i * .06) for i in range(len(S))])
+    rb = lambda P: np.hypot(P[:, 0], P[:, 1] - 2.65)
+    def slits(P): M = mir(P); return np.minimum.reduce([box(loc(M, (.52, 2.72, z), .35), (0, 0, 0), (.2, .2, .045), .02) for z in (-.02, .16, .34, .52)])
+    def boiler(P): d = smax(rb(P) - .56 + .02 * np.clip((P[:, 2] - .7) / .4, 0, 1), np.abs(P[:, 2] - .25) - .86, .07); d = smin(d, box(P, (0, 2.32, -.15), (.44, .26, .5), .09), .06); return smax(d, -slits(P), .012)
+    fire = lambda P: smax(rb(P) - .47, np.abs(P[:, 2] - .25) - .44, .03)
+    def gold(P):
+        r = rb(P); d = np.minimum.reduce([smax(np.abs(r - .575) - .035, np.abs(P[:, 2] - z) - .036, .015) for z in (-.16, .7)] + [smax(np.abs(r - .565) - .075, np.abs(P[:, 2] - 1.06) - .065, .03)]); M = mir(P)
+        d = np.minimum(d, smin(ell(P, (0, 3.2, .3), (.2, .24, .2)), smax(np.hypot(P[:, 0], P[:, 2] - .3) - .25, np.abs(P[:, 1] - 3.19) - .035, .02), .04)); d = np.minimum(d, ell(P, (0, 3.47, .3), (.05, .07, .05)))
+        ch = smax(np.abs(np.hypot(P[:, 0], P[:, 2] - .78) - .27) - .035, np.abs(P[:, 1] - 3.82) - .04, .015); d = np.minimum(d, ch)
+        for i in range(6): a = i * math.pi / 3 + .52; d = np.minimum(d, cone(P, (.27 * math.sin(a), 3.84, .78 + .27 * math.cos(a)), (.34 * math.sin(a), 4.05 + .06 * (i % 2), .78 + .34 * math.cos(a)), .045, .004))
+        d = np.minimum(d, smax(np.abs(np.hypot(M[:, 0] - .2, P[:, 1] - 2.79) - .155) - .026, np.abs(P[:, 2] - 1.235 + .25 * M[:, 0]) - .035, .012)); d = np.minimum(d, smax(np.abs(np.hypot(P[:, 0], P[:, 1] - 3.13) - .135) - .026, np.abs(P[:, 2] - 1.13) - .07, .012)); return d
+    def cab(P): d = box(P, (0, 2.86, -.66), (.62, .6, .3), .07); d = smax(d, -box(mir(P), (.62, 3.06, -.66), (.14, .18, .17), .04), .012); return smax(d, -box(P, (0, 3.0, -.98), (.4, .3, .1), .04), .012)
+    def roof(P): d = smax(ell(P, (0, 3.36, -.62), (.8, .26, .52)), 3.4 - P[:, 1], .02); d = np.minimum(d, slab(loc(P, (0, 3.5, -.62), 0, math.pi / 2), [(-.42, 0), (.42, 0), (.3, .12), (.18, .06), (.08, .26), (-.04, .1), (-.2, .3), (-.28, .08), (-.46, .22)], .03)); return d
+    rg = lambda P: smax(np.abs(ell(P, (0, 3.36, -.62), (.8, .26, .52)) - .005) - .03, np.abs(P[:, 1] - 3.42) - .035, .012)
+    win = lambda P: box(P, (0, 3.06, -.66), (.56, .2, .19), .03)
+    stack = lambda P: smax(np.minimum(cone(P, (0, 3.1, .78), (0, 3.62, .78), .16, .14), cone(P, (0, 3.6, .78), (0, 3.84, .78), .13, .27)), P[:, 1] - 3.83, .01)
+    face0 = lambda P: smin(ell(P, (0, 2.7, 1.0), (.53, .53, .28)), ell(mir(P), (.3, 2.52, 1.08), (.17, .14, .14)), .06)
+    def face(P):
+        M = mir(P); d = smin(face0(P), tube(P, [(0, 2.78, 1.24), (0, 2.62, 1.33), (0, 2.56, 1.28)], [.035, .055, .05]), .03); d = smin(d, tube(M, [(.05, 2.95, 1.23), (.2, 2.99, 1.22), (.38, 2.9, 1.1)], [.03, .05, .02]), .03); d = smax(d, -smax(np.hypot(M[:, 0] - .2, P[:, 1] - 2.79) - .13, .9 - P[:, 2], .01), .01); return smax(smax(d, 2.45 - .5 * P[:, 0] ** 2 - P[:, 1], .012), .98 - P[:, 2], .02)
+    fp = lambda v, pal: np.where((np.abs(np.abs(v[:, 0]) - .2) < .018) & (v[:, 1] < 2.62), INKL, pal).astype(np.uint8)
+    eyes = lambda P: np.minimum(smax(np.hypot(np.abs(P[:, 0]) - .2, P[:, 1] - 2.79) - .135, np.abs(P[:, 2] - 1.16) - .04, .02), smax(np.hypot(P[:, 0], P[:, 1] - 3.13) - .12, np.abs(P[:, 2] - 1.12) - .06, .03))
+    lids = lambda P: smax(ell(loc(mir(P), (.2, 2.79, 1.15), 0, .2), (0, 0, 0), (.15, .15, .1)), 2.8 + .25 * (np.abs(P[:, 0]) - .2) - P[:, 1], .008)
+    pup = lambda P: ell(mir(P), (.19, 2.745, 1.2), (.045, .045, .03))
+    mouth = lambda P: ell(P, (0, 2.4, .86), (.42, .16, .26))
+    ember = lambda P: ell(P, (0, 2.37, .98), (.28, .08, .17))
+    def teeth(P):
+        d = None; M = mir(P)
+        for i, x in enumerate((.055, .165, .27, .37)): z = 1.0 + .28 * math.sqrt(max(0, 1 - (x / .53) ** 2)) - .02; e = cone(M, (x, 2.46, z), (x * .97, 2.46 - (.17, .13, .18, .12)[i], z + .01), .046, .004); d = e if d is None else np.minimum(d, e)
+        return d
+    def catch(P):  # the cowcatcher is its lower jaw
+        d = None; M = mir(P)
+        for i in range(5): x = i * .105; e = tube(M, [(x, 2.32, 1.2 - x * .55), (x * 1.25, 2.16, 1.42 - x * .75), (x * 1.45, 1.92, 1.62 - x * .95)], [.05, .05, .016], 3); d = e if d is None else np.minimum(d, e)
+        return d
+    def jaw(P): M = mir(P); return np.minimum(tube(M, [(0, 2.28, 1.24), (.26, 2.29, 1.1), (.44, 2.33, .84), (.46, 2.4, .6)], [.075, .075, .08, .09]), tube(M, [(0, 2.05, 1.5), (.3, 2.06, 1.32), (.54, 2.12, 1.0)], [.04, .04, .03]))
+    horns = lambda P: tube(mir(P), [(.36, 3.02, .82), (.66, 3.2, .72), (.86, 3.56, .42), (.76, 3.98, .12)], [.12, .1, .065, .005])
+    hb = lambda v, pal: np.where(np.abs(np.sin(v[:, 1] * 17)) < .3, TRIM, pal).astype(np.uint8)
+    def wheels(P):
+        M = mir(P); d = None
+        for z in (.42, -.3):
+            y_, z_ = P[:, 1] - 2.2, P[:, 2] - z; r = np.hypot(y_, z_); a = np.arctan2(y_, z_); X = np.abs(M[:, 0] - .7); rim = smax(np.abs(r - .3) - .042, X - .06, .015); k = np.abs(((a / (2 * math.pi) * 7) % 1) - .5) / 7 * 2 * math.pi * r; sp = smax(smax(k - .024, r - .29, .01), X - .025, .01); e = np.minimum(np.minimum(rim, sp), ell(M, (.7, 2.2, z), (.1, .075, .075))); d = e if d is None else np.minimum(d, e)
+        return d
+    wp = lambda v, pal: np.where(np.minimum(np.hypot(v[:, 1] - 2.2, v[:, 2] - .42), np.hypot(v[:, 1] - 2.2, v[:, 2] + .3)) > .255, STEEL_D, pal).astype(np.uint8)
+    def pist(P): M = mir(P); return np.minimum.reduce([ell(M, (.66, 2.86, -.05), (.17, .17, .17)), cone(M, (.66, 2.86, -.05), (1.0, 2.68, .03), .105, .105), cone(M, (1.0, 2.68, .03), (1.32, 2.5, .12), .06, .06), cone(M, (1.32, 2.5, .12), (1.31, 2.2, .45), .095, .095), cone(M, (1.31, 2.2, .45), (1.3, 1.9, .78), .055, .055)])
+    knobs = lambda P: np.minimum(ell(mir(P), (1.32, 2.5, .12), (.125, .125, .125)), np.minimum(cone(mir(P), (.98, 2.69, .025), (1.05, 2.65, .04), .125, .125), cone(mir(P), (1.31, 2.22, .43), (1.31, 2.16, .49), .115, .115)))
+    hands = lambda P: smin(ell(mir(P), (1.29, 1.82, .88), (.14, .12, .14)), claws(mir(P), (1.29, 1.8, .9), [(.98, 1.72, 1.24), (1.12, 1.56, 1.36), (1.32, 1.52, 1.36), (1.52, 1.62, 1.24)], .066, .4), .03)
+    CARS = [((-1.42, .53, -.6), 0, -.86, 0), ((-.1, .62, -1.1), 0, math.pi / 2, 0), ((1.03, 1.34, -.75), -1.28, 0, 1)]
+    def Q(P, i): c, rx, ry, roll = CARS[i]; q = loc(P, c, rx, ry); return np.column_stack([q[:, 1], -q[:, 0], q[:, 2]]) if roll else q
+    allc = lambda f: (lambda P: np.minimum.reduce([f(Q(P, i)) for i in range(3)]))
+    W3_ = (-.25, 0, .25)
+    def car(q): d = smin(box(q, (0, .02, 0), (.36, .33, .46), .07), smax(ell(q, (0, .28, 0), (.42, .2, .52)), .28 - q[:, 1], .02), .02); return smax(d, -np.minimum.reduce([box(mir(q), (.38, .06, z), (.09, .13, .085), .03) for z in W3_]), .01)
+    glass = lambda q: box(q, (0, .06, 0), (.315, .15, .36), .02)
+    trim = lambda q: np.minimum.reduce([smax(np.abs(box(q, (0, .02, 0), (.37, .34, .47), .07)) - .02, np.abs(q[:, 1] - y) - .024, .008) for y in (-.14, .24)] + [smax(np.abs(np.abs(q[:, 2]) - .47) - .025, box(q, (0, .02, 0), (.4, .37, .6), .08), .01)])
+    trk = lambda q: np.minimum.reduce([smax(np.hypot(q[:, 1] + .33, q[:, 2] - z) - .13, np.abs(np.abs(q[:, 0]) - .33) - .045, .015) for z in (-.26, .26)])
+    lit = lambda k: (lambda P: glass(Q(P, k)))
+    lamp = lambda P: np.minimum(ell(P, (-2.0, .36, .2), (.12, .12, .12)), 9 + 0 * P[:, 0]); hook = lambda P: np.minimum(torus(P, (-1.93, .36, .1), .13, .035, 1, 1, 1.2), tube(P, [(-1.98, .46, .16), (-2.04, .7, .22), (-2.2, .78, .3), (-2.28, .66, .34)], [.035, .035, .03, .006]))
+    SB = ['base', 'tail', 'n1', 'n2', 'head']; AB = ['armL', 'foreL', 'handL', 'armR', 'foreR', 'handR']; CB = ['tail', 'base', 'n1']
+    return B, [R(snake, BODY, (-2.1, .02, -1.46), (1.36, 3.0, .3), .0235, 1700, SB), R(boiler, CLOTH, (-.66, 2.0, -.72), (.66, 3.26, 1.16), .0175, 2100, ['head']), R(fire, GLOW2, (-.5, 2.16, -.24), (.5, 3.14, .74), .03, 260, ['head']), R(gold, TRIM, (-.68, 2.0, -.24), (.68, 4.16, 1.32), .0145, 2500, ['head']), R(cab, CLOTH, (-.7, 2.2, -1.02), (.7, 3.52, -.3), .0175, 900, ['head']), R(roof, CLOTH_D, (-.86, 3.36, -1.2), (.86, 3.86, -.04), .0165, 560, ['head']), R(rg, TRIM, (-.88, 3.34, -1.2), (.88, 3.5, -.04), .0145, 420, ['head']), R(win, GLOW, (-.6, 2.82, -.88), (.6, 3.3, -.44), .02, 120, ['head']), R(stack, STEEL_D, (-.32, 2.96, .46), (.32, 3.88, 1.1), .0155, 420, ['head']), R(face, PLATE, (-.6, 2.36, .92), (.6, 3.28, 1.42), .0125, 1700, ['head'], fp), R(eyes, GLOW, (-.36, 2.62, 1.04), (.36, 3.28, 1.24), .0125, 360, ['head']), R(lids, PLATE, (-.38, 2.72, 1.02), (.38, 2.98, 1.3), .0095, 360, ['head']), R(pup, INKL, (-.26, 2.68, 1.14), (.26, 2.82, 1.26), .009, 120, ['head']), R(mouth, MOUTH, (-.46, 2.2, .56), (.46, 2.6, 1.14), .022, 200, ['head']), R(ember, GLOW2, (-.32, 2.26, .78), (.32, 2.48, 1.18), .016, 160, ['head']), R(teeth, TOOTH, (-.44, 2.24, 1.06), (.44, 2.52, 1.34), .0095, 420, ['head']), R(catch, PLATE, (-.72, 1.86, .7), (.72, 2.42, 1.72), .0115, 1300, ['jaw']), R(jaw, STEEL_D, (-.64, 1.96, .46), (.64, 2.54, 1.6), .0145, 700, ['jaw']),
+               R(horns, HORN, (-1.0, 2.86, .04), (1.0, 4.04, 1.0), .0145, 900, ['head'], hb), R(wheels, TRIM, (-.84, 1.82, -.68), (.84, 2.58, .8), .0125, 1500, ['whFL', 'whBL', 'whFR', 'whBR'], wp), R(pist, STEEL, (-1.48, 1.8, -.28), (1.48, 3.08, .9), .0155, 900, AB), R(knobs, TRIM, (-1.5, 2.0, -.12), (1.5, 2.84, .66), .0145, 460, AB), R(hands, BODY, (-1.66, 1.46, .7), (1.66, 2.02, 1.46), .0125, 1000, ['handL', 'handR']), R(allc(car), CLOTH, (-2.02, .14, -1.62), (1.56, 1.96, .02), .0185, 1900, CB), R(allc(trim), TRIM, (-2.04, .12, -1.64), (1.58, 1.98, .04), .0145, 1500, CB), R(allc(trk), STEEL_D, (-2.04, .02, -1.64), (1.6, 1.98, .06), .0165, 900, CB), R(lit(0), GLOW, (-2.0, .3, -1.2), (-.84, .84, 0), .022, 90, ['tail']), R(lit(1), MANE, (-.6, .4, -1.5), (.4, .92, -.7), .022, 90, ['base']), R(lit(2), GLOW, (.7, .86, -1.2), (1.36, 1.8, -.3), .022, 90, ['n1']), R(lamp, GLOW2, (-2.14, .22, .06), (-1.86, .5, .34), .014, 160, ['tail']), R(hook, TRIM, (-2.34, .16, -.08), (-1.74, .84, .42), .0115, 300, ['tail'])]
+
+@creature
+def nova():  # the fallen mirror ball: it used to light the street, now it bites. (its tiles are set in the game, one by one)
+    B = sided([('root', None, (0, 2.4, 0), (0, 2.45, 0)), ('head', 'root', (0, 2.4, -.62), (0, 3.1, .4)), ('jaw', 'root', (0, 2.4, -.62), (0, 1.8, .5)), ('ring', 'root', (0, 2.4, -.3), (0, 3.8, -.3)), ('ch1', 'head', (0, 3.42, 0)), ('ch2', 'ch1', (0, 3.86, 0), (.12, 4.4, 0)), ('arm*', 'root', (1.0, 2.38, 0)), ('fore*', 'arm*', (1.6, 1.95, .12)), ('hand*', 'fore*', (1.66, 2.5, .62), (1.62, 2.7, .82)), ('rb1', 'root', (0, 1.5, 0)), ('rb2', 'rb1', (0, 1.05, 0)), ('rb3', 'rb2', (0, .6, 0), (0, .15, 0))])
+    C = (0, 2.4, 0); S = lambda P, r: ell(P, C, (r, r, r))
+    up = lambda P: smax(smax(S(P, .965), -S(P, .87), .01), 2.45 - P[:, 1], .012)
+    lo = lambda P: smax(smax(S(P, .965), -S(P, .87), .01), P[:, 1] - 2.35, .012)
+    core = lambda P: S(P - V(0, 0, -.08), .5) - .1 * np.maximum(0, np.cos(np.arctan2(P[:, 0], P[:, 1] - 2.4) * 6)) ** 6
+    FO = [(-.6, 2.5), (-.72, 2.76), (-.6, 3.0), (-.34, 3.14), (0, 3.26), (.34, 3.14), (.6, 3.0), (.72, 2.76), (.6, 2.5), (.3, 2.47), (0, 2.53), (-.3, 2.47)]
+    EO = [(.1, 2.7), (.3, 2.86), (.56, 2.96), (.58, 2.8), (.44, 2.66), (.24, 2.62)]
+    face_ = lambda P: poly2(P[:, 0], P[:, 1], FO); eye_ = lambda P: poly2(np.abs(P[:, 0]), P[:, 1], EO); front = lambda P: .05 - P[:, 2]
+    def mask(P):
+        M = mir(P); d = smax(np.abs(S(P, 1.045)) - .045, face_(P), .015); d = smin(d, tube(P, [(0, 2.92, 1.0), (0, 2.74, 1.1), (0, 2.66, 1.09)], [.03, .055, .05]), .03); d = smin(d, tube(M, [(.08, 2.8, 1.05), (.3, 2.97, .96), (.62, 3.06, .64)], [.035, .05, .02]), .03); return smax(smax(d, -eye_(P), .008), front(P), .01)
+    eyes = lambda P: smax(smax(np.abs(S(P, .995)) - .02, eye_(P) - .02, .01), front(P), .01)
+    pup = lambda P: smax(smax(np.abs(S(P, 1.02)) - .016, np.hypot((np.abs(P[:, 0]) - .33) * 1.5, P[:, 1] - 2.785) - .062, .006), front(P), .01)
+    def gold(P):
+        d = smax(smax(np.abs(S(P, 1.055)) - .045, np.abs(face_(P) - .02) - .024, .01), front(P), .01) * .9; d = np.minimum(d, torus(P, (0, 2.475, 0), .985, .036)); M = mir(P)
+        q = loc(P, (0, 3.04, .92), -.68); a = np.arctan2(q[:, 0], q[:, 1]); r = np.hypot(q[:, 0], q[:, 1]); k = np.abs(((a / (2 * math.pi) * 5 + .5) % 1) - .5) * 2; d = np.minimum(d, smax((r - .15 * (1 - .52 * k)) * .7, np.abs(q[:, 2]) - .03, .008))
+        cap = smin(smax(ell(P, (0, 3.33, 0), (.36, .17, .36)), 3.31 - P[:, 1], .02), torus(P, (0, 3.52, 0), .07, .03, 1, 1, math.pi / 2), .02); return np.minimum(d, np.minimum(cap, ell(M, (1.0, 2.55, 0), (.1, .1, .1))))
+    gold2 = lambda P: np.minimum(np.minimum(torus(P, (0, 2.325, 0), .985, .036), torus(P, (0, 1.6, 0), .56, .03)), np.minimum(smax(ell(P, (0, 1.46, 0), (.3, .14, .3)), P[:, 1] - 1.48, .02), cone(P, (0, 1.36, 0), (0, 1.0, 0), .1, .006)))
+    def teeth(P):  # shards of its own mirror
+        d = None
+        for i in range(13):
+            a = (i - 6) * .225; s, c = math.sin(a), math.cos(a); L = .17 + .1 * abs(math.sin(i * 2.3)); e = cone(P, (.91 * s, 2.46, .91 * c), (.9 * s, 2.46 - L, .9 * c), .075, .004); b = a + .112; s, c = math.sin(b), math.cos(b); L = .14 + .1 * abs(math.sin(i * 1.7 + 1))
+            if i < 12: e = np.minimum(e, cone(P, (.84 * s, 2.34, .84 * c), (.83 * s, 2.34 + L, .83 * c), .07, .004))
+            d = e if d is None else np.minimum(d, e)
+        return d
+    def halo(P):  # the rays that used to be light
+        q = P - V(0, 2.4, -.3); r = np.hypot(q[:, 0], q[:, 1]); d = np.minimum(smax(np.abs(r - 1.22) - .04, np.abs(q[:, 2]) - .035, .012), smax(np.abs(r - 1.36) - .018, np.abs(q[:, 2]) - .025, .01))
+        for i in range(20):
+            if i in (4, 13): continue
+            a = i * math.pi / 10; L = (1.86 if i % 2 == 0 else 1.62) - (.2 if i in (5, 12) else 0); u, w = math.sin(a), math.cos(a); d = np.minimum(d, cone(q, (u * 1.2, w * 1.2, 0), (u * L, w * L, 0), .055, .004))
+        return d
+    gems = lambda P: np.minimum.reduce([ell(P, (1.36 * math.sin(i * math.pi / 5 + .157), 2.4 + 1.36 * math.cos(i * math.pi / 5 + .157), -.27), (.05, .05, .05)) for i in range(10)])
+    def link(P, x, y, r, t, turn): q = P - V(x, y, 0); u = q[:, 2] if turn else q[:, 0]; w = q[:, 0] if turn else q[:, 2]; return np.hypot(np.hypot(u, np.sign(q[:, 1]) * np.maximum(np.abs(q[:, 1]) - .05, 0)) - r, w) - t
+    chainl = lambda P: np.minimum.reduce([link(P, .012 * i * i * .25, 3.64 + i * .145, .062, .024, i % 2) for i in range(5)] + [tube(P, [(.1, 4.32, 0), (.02, 4.42, .02), (.12, 4.52, .02), (.24, 4.44, 0)], [.024, .024, .022, .006])])
+    def arms(P): M = mir(P); return smin(tube(M, [(.98, 2.38, 0), (1.3, 2.12, .04), (1.6, 1.95, .12), (1.68, 2.2, .4), (1.66, 2.5, .62)], [.13, .115, .1, .085, .06]), claws(M, (1.65, 2.54, .66), [(1.4, 2.78, .92), (1.54, 2.94, .96), (1.72, 2.96, .92), (1.88, 2.8, .82)], .05, .3), .03)
+    glov = lambda v, pal: np.where((v[:, 2] > .22) | ((np.abs(v[:, 0]) > 1.62) & (v[:, 1] > 1.95)), CLOTH, pal).astype(np.uint8)
+    bang = lambda P: np.minimum.reduce([ell(mir(P), (1.02, 2.38, 0), (.17, .17, .17)), cone(mir(P), (1.66, 2.02, .22), (1.67, 2.08, .28), .125, .125), cone(mir(P), (1.67, 2.36, .53), (1.665, 2.4, .56), .095, .095)])
+    def strands(P):
+        d = None
+        for i in range(9): a = i * .698 + .2; s, c = math.sin(a), math.cos(a); L = .12 + .3 * abs(math.sin(i * 2.1)); w = .12 * math.sin(i * 1.9); e = tube(P, [(.44 * s, 1.62, .44 * c), (.52 * s + w, 1.15, .5 * c), (.4 * s - w * .6, .72, .42 * c), (.5 * s + w * .7, L, .5 * c)], [.08, .1, .085, .012], 5); d = e if d is None else np.minimum(d, e)
+        return d
+    sp = lambda v, pal: np.where(np.sin(np.arctan2(v[:, 0], v[:, 2]) * 4.5 + .4) > .1, MANE, pal).astype(np.uint8)
+    def pend(P):
+        d = None
+        for i in range(9): a = i * .698 + .2; s, c = math.sin(a), math.cos(a); L = .12 + .3 * abs(math.sin(i * 2.1)); w = .12 * math.sin(i * 1.9); e = box(loc(P, (.5 * s + w * .7, L + .02, .5 * c), 0, a, .785), (0, 0, 0), (.07, .07, .018), .008); d = e if d is None else np.minimum(d, e)
+        return d
+    AB = ['armL', 'foreL', 'handL', 'armR', 'foreR', 'handR']
+    return B, [R(up, BODY, (-1.02, 2.4, -1.02), (1.02, 3.42, 1.02), .024, 1300, ['head']), R(lo, BODY, (-1.02, 1.38, -1.02), (1.02, 2.4, 1.02), .024, 1300, ['jaw']), R(core, GLOW, (-.7, 1.7, -.7), (.7, 3.1, .6), .03, 600, ['root']), R(mask, PLATE, (-.8, 2.4, 0), (.8, 3.36, 1.2), .0125, 1800, ['head']), R(eyes, GLOW2, (-.66, 2.56, .5), (.66, 3.02, 1.06), .0125, 360, ['head']), R(pup, TOOTH, (-.42, 2.68, .7), (.42, 2.88, 1.08), .0095, 160, ['head']), R(gold, TRIM, (-1.14, 2.36, -1.08), (1.14, 3.66, 1.16), .0135, 2000, ['head']), R(gold2, TRIM, (-1.06, .96, -1.06), (1.06, 2.4, 1.06), .0165, 1000, ['jaw']), R(teeth, TOOTH, (-1.02, 2.1, .02), (1.02, 2.66, 1.02), .0125, 1500, ['head', 'jaw']), R(halo, TRIM, (-1.94, .46, -.38), (1.94, 4.34, -.22), .0145, 1900, ['ring']), R(gems, GLOW2, (-1.46, .94, -.36), (1.46, 3.86, -.18), .0125, 500, ['ring']), R(chainl, STEEL_D, (-.12, 3.52, -.12), (.3, 4.56, .12), .0105, 1000, ['ch1', 'ch2']), R(arms, BODY, (-1.96, 1.78, -.16), (1.96, 3.02, 1.02), .0145, 1700, AB, glov), R(bang, TRIM, (-1.84, 1.84, -.2), (1.84, 2.6, .7), .0145, 600, AB), R(strands, CLOTH, (-.72, .04, -.68), (.72, 1.74, .68), .0155, 1700, ['rb1', 'rb2', 'rb3'], sp), R(pend, STEEL, (-.72, 0, -.68), (.72, .62, .68), .0125, 460, ['rb3'])]
+
+@creature
+def umbra():  # the shadow: what is behind him, much bigger than he is, wearing his face and a smile that is too wide
+    B = sided([('hips', None, (0, 1.0, -.4), (0, 1.5, -.38)), ('chest', 'hips', (0, 1.95, -.35), (0, 2.75, -.2)), ('heart', 'chest', (0, 2.2, .04), (0, 2.25, .1)), ('head', 'chest', (0, 3.05, .02), (0, 3.55, .1)), ('jaw', 'head', (0, 3.2, .1), (0, 2.98, .42)), ('hair', 'head', (0, 3.75, -.1), (0, 4.4, -.4)), ('arm*', 'chest', (.78, 2.72, -.25)), ('fore*', 'arm*', (1.58, 2.15, -.02)), ('hand*', 'fore*', (1.3, 1.62, .74), (1.1, 1.5, 1.05)), ('s1*', 'chest', (.45, 2.98, -.45)), ('s2*', 's1*', (1.15, 3.28, -.75)), ('s3*', 's2*', (1.75, 3.24, -.95), (2.35, 3.8, -1.1)), ('robe1', 'hips', (0, 1.05, -.42)), ('robe2', 'robe1', (0, .5, -.45), (0, .0, -.5))])
+    def body(P):
+        M = mir(P); d = union([ell(P, (0, 2.32, -.32), (.64, .62, .42)), ell(M, (.62, 2.74, -.28), (.36, .27, .31)), ell(P, (0, 1.62, -.38), (.44, .52, .34)), tube(P, [(0, 2.8, -.2), (0, 3.15, -.02)], [.26, .2])], .14); d = smin(d, tube(M, [(.72, 2.76, -.25), (1.2, 2.5, -.16), (1.58, 2.15, -.02), (1.45, 1.88, .38), (1.32, 1.66, .68)], [.24, .17, .15, .13, .09]), .08)
+        for a, b, r in (((.78, 2.9, -.3), (1.02, 3.28, -.5), .13), ((1.0, 2.72, -.28), (1.32, 2.98, -.5), .11), ((1.5, 2.2, -.08), (1.86, 2.22, -.38), .1), ((1.5, 2.0, .15), (1.8, 1.86, -.02), .07), ((1.3, 2.46, -.2), (1.62, 2.62, -.44), .08)): d = smin(d, cone(M, a, b, r, .004), .05)
+        return smax(d, -ell(P, (0, 2.22, .1), (.28, .32, .3)), .03)
+    def robe_(P):
+        d = robe(P, [(1.95, .48, .38, -.36), (1.3, .6, .5, -.38), (.6, .86, .74, -.42), (.04, 1.2, 1.05, -.42)], 9, .13, .06, 7, .7); a = np.arctan2(P[:, 0], P[:, 2] + .42); r = np.hypot(P[:, 0], (P[:, 2] + .42) * 1.1); pool = smax(r - 1.42 - .17 * np.sin(a * 5 + 1) - .1 * np.sin(a * 11), np.abs(P[:, 1] - .02) - .035, .03); return smin(d, pool, .12)
+    cl = [(2.86, .62, .42, -.3), (2.4, .78, .58, -.36), (1.5, .95, .78, -.46), (.35, 1.25, 1.05, -.55)]
+    cloak = lambda P: smax(shell(robe(P, cl, 8, .1, .6, 5, 2.0), .055), P[:, 2] + .2 - .35 * np.maximum(np.abs(P[:, 0]) - .5, 0), .03)
+    lining = lambda P: smax(shell(robe(P, cl, 8, .1, .6, 5, 2.0) + .06, .03), P[:, 2] + .24 - .35 * np.maximum(np.abs(P[:, 0]) - .5, 0), .02)
+    def heart(P):
+        q = P - V(0, 2.2, .06); H = [(0, -.2), (.13, -.06), (.17, .05), (.13, .14), (.06, .15), (0, .09), (-.06, .15), (-.13, .14), (-.17, .05), (-.13, -.06)]; return smax(poly2(q[:, 0], q[:, 1], H) - .012, np.abs(q[:, 2]) - .085 + .35 * np.hypot(q[:, 0], q[:, 1]) ** 2 * 2, .05)
+    def chn(P):  # it keeps the heart where nobody can break it
+        q = P - V(0, 2.2, .06); d = None
+        for k in (.75, -.75):
+            for i in range(7): t = (i - 3) * .062; c = (t * math.cos(k), t * math.sin(k), .1 - .9 * t * t); e = ell(loc(q, c, 0, 0, k), (0, 0, 0), (.04, .017 if i % 2 else .028, .026 if i % 2 else .014)); d = e if d is None else np.minimum(d, e)
+        return np.minimum(np.minimum(d, box(q, (0, -.01, .125), (.05, .045, .022), .012)), smax(np.abs(np.hypot(q[:, 0], q[:, 1] - .035) - .036) - .011, np.maximum(np.abs(q[:, 2] - .125) - .012, .03 - q[:, 1]), .004))
+    ribs = lambda P: np.minimum.reduce([tube(mir(P), [(.4 - i * .02, y, -.08), (.34 - i * .02, y - .03, .14), (.07, y - .1, .26)], [.05, .042, .022], 4) for i, y in enumerate((2.52, 2.36, 2.2, 2.05))] + [cone(P, (0, 2.62, .16), (0, 2.42, .22), .035, .02)])
+    skull = lambda P: ell(P, (0, 3.44, -.02), (.4, .42, .37))
+    face0 = lambda P: union([ell(P, (0, 3.44, .08), (.385, .4, .35)), ell(P, (0, 3.17, .2), (.2, .2, .2))], .1)
+    EY = lambda P, z: loc(mir(P), (.155, 3.37, z), 0, .35, .06); smile = lambda P: 3.135 + 1.9 * P[:, 0] ** 2
+    chip = lambda P: ell(loc(P, (.27, 3.66, .3), 0, 0, .5), (0, 0, 0), (.13, .17, .3)) + .02 * np.sin(P[:, 0] * 40) * np.sin(P[:, 1] * 36)
+    def mask(P):
+        d = smin(face0(P), ell(P, (0, 3.27, .435), (.028, .035, .03)), .02); d = smax(d, -face0(P) - .06, .01); d = smax(d, -ell(EY(P, .4), (0, 0, 0), (.105, .125, .2)), .012); d = smax(d, -chip(P), .008); return smax(smax(d, smile(P) + .012 - P[:, 1], .008), .1 - P[:, 2] + .25 * np.maximum(P[:, 1] - 3.5, 0), .012)
+    mp = lambda v, pal: np.where((np.abs(np.abs(v[:, 0]) - .24) < .05) & (np.abs(v[:, 1] - 3.21) < .028), PLATE_D, pal).astype(np.uint8)
+    jaw = lambda P: smax(smax(smax(face0(P), -face0(P) - .06, .01), P[:, 1] - smile(P) + .012, .008), .1 - P[:, 2], .012)
+    grin = lambda P: smax(smax(np.abs(face0(P) + .035) - .02, np.abs(P[:, 1] - smile(P)) - .035, .008), np.maximum(np.abs(P[:, 0]) - .235, .12 - P[:, 2]), .008)
+    iris = lambda P: ell(EY(P, .335), (0, 0, 0), (.06, .076, .05))
+    hol = lambda P: ell(EY(P, .3), (0, 0, 0), (.125, .145, .07))
+    def cracks(P):
+        d = None
+        for L in ([(.2, 3.52), (.25, 3.44), (.28, 3.33), (.23, 3.25), (.27, 3.17)], [(.28, 3.33), (.34, 3.29)], [(.12, 3.68), (.03, 3.62), (-.04, 3.66), (-.13, 3.58)], [(.03, 3.62), (.02, 3.53)]):
+            for a, b in zip(L, L[1:]): q = np.column_stack([P[:, 0], P[:, 1], 0 * P[:, 0]]); e = segdist(q, (*a, 0), (*b, 0)) - .011; d = e if d is None else np.minimum(d, e)
+        return smax(smax(np.abs(face0(P)) - .014, d, .004), .12 - P[:, 2], .01)
+    leak = lambda P: smax(smax(ell(P, (0, 3.44, .06), (.37, .385, .33)), chip(P) + .015, .01), .1 - P[:, 2], .01)
+    HAIR = [((0, 3.76, -.02), (.03, 4.12, -.06), (.12, 4.56, -.34), .15, 0), ((.15, 3.74, .0), (.32, 4.06, -.06), (.56, 4.38, -.36), .14, 1), ((.28, 3.62, -.03), (.56, 3.82, -.1), (.9, 3.94, -.4), .13, 1), ((.34, 3.44, -.08), (.6, 3.46, -.16), (.9, 3.36, -.4), .12, 1), ((.3, 3.26, -.12), (.46, 3.06, -.2), (.64, 2.84, -.36), .11, 1), ((.12, 3.62, -.25), (.26, 3.84, -.5), (.42, 3.8, -.9), .14, 1), ((0, 3.5, -.3), (0, 3.56, -.62), (.05, 3.36, -.96), .15, 0),
+            ((.06, 3.8, .16), (-.04, 3.76, .4), (-.13, 3.54, .47), .08, 0), ((-.12, 3.8, .16), (-.24, 3.72, .36), (-.31, 3.48, .38), .08, 0), ((.2, 3.78, .12), (.33, 3.7, .28), (.42, 3.5, .28), .075, 0), ((-.27, 3.68, .1), (-.39, 3.52, .22), (-.42, 3.22, .2), .07, 0), ((.33, 3.6, .08), (.42, 3.42, .16), (.44, 3.14, .14), .07, 0)]
+    def hair(P):
+        M = mir(P); d = smax(ell(P, (0, 3.5, -.06), (.43, .42, .4)), P[:, 2] - .12 + .55 * np.maximum(3.72 - P[:, 1], 0), .04)
+        for a, b, c, r, m in HAIR: d = smin(d, tube(M if m else P, [a, b, c], [r, r * .72, .005], 6), .03)
+        return d
+    def hp(v, pal): D = np.min([np.linalg.norm((np.column_stack([np.abs(v[:, 0]), v[:, 1:]]) if m else v) - V(*c), axis=1) / (1.7 * r) for a, b, c, r, m in HAIR], 0); pal[D < 1.0] = PLATE_D; return pal
+    hands = lambda P: smin(ell(mir(P), (1.27, 1.58, .82), (.17, .13, .17)), claws(mir(P), (1.25, 1.57, .84), [(.74, 1.46, 1.2), (.86, 1.24, 1.38), (1.08, 1.14, 1.46), (1.32, 1.18, 1.4), (1.02, 1.8, 1.12)], .078, .45), .04)
+    wrap = lambda P: smin(torus(P, (0, 3.0, -.12), .33, .115, 1.05, 1, .1), torus(P, (0, 2.88, -.12), .42, .11, 1.05, .95, -.14), .03) - .012 * np.sin(np.arctan2(P[:, 0], P[:, 2]) * 9 + P[:, 1] * 24)
+    WO = [(.3, 3.12), (.8, 3.5), (1.3, 3.5), (1.75, 3.72), (2.42, 4.1), (2.12, 3.6), (2.5, 3.46), (2.02, 3.3), (2.2, 3.02), (1.68, 3.06), (1.5, 2.86), (1.05, 3.02), (.72, 2.82), (.35, 2.82)]
+    def tails(P): M = mir(P); z = M[:, 2] + .36 + .38 * np.maximum(M[:, 0] - .3, 0) - .06 * np.sin(M[:, 0] * 7 + M[:, 1] * 3); return smax(poly2(M[:, 0], M[:, 1], WO), np.abs(z) - .028, .01) * .8
+    tp = lambda v, pal: np.where(np.abs(v[:, 0]) > 1.75 + .1 * np.sin(v[:, 1] * 14), CLOTH_D, pal).astype(np.uint8)
+    return B, [R(body, BODY, (-1.94, 1.06, -.86), (1.94, 3.38, .84), .0265, 2100, ['hips', 'chest', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR']), R(robe_, BODY, (-1.86, -.02, -1.98), (1.86, 2.0, 1.2), .0305, 1700, ['hips', 'robe1', 'robe2']), R(cloak, CLOTH, (-1.6, .3, -1.86), (1.6, 2.92, .12), .0245, 1600, ['chest', 'robe1', 'robe2']), R(lining, CLOTH_D, (-1.56, .3, -1.82), (1.56, 2.88, .1), .0265, 900, ['chest', 'robe1', 'robe2']), R(heart, GLOW2, (-.22, 1.94, -.08), (.22, 2.42, .2), .011, 420, ['heart']), R(chn, TRIM, (-.24, 1.96, 0), (.24, 2.44, .22), .0075, 1000, ['heart']), R(ribs, PLATE, (-.48, 1.88, -.16), (.48, 2.68, .32), .0125, 1200, ['chest']), R(skull, BODY, (-.44, 2.98, -.42), (.44, 3.9, .38), .022, 420, ['head']), R(mask, PLATE, (-.42, 3.1, .06), (.42, 3.88, .5), .0095, 1900, ['head'], mp), R(jaw, PLATE, (-.42, 2.92, .06), (.42, 3.36, .46), .0095, 760, ['jaw']), R(grin, MOUTH, (-.26, 3.06, .1), (.26, 3.3, .46), .0095, 240, ['head']), R(hol, INKL, (-.32, 3.2, .18), (.32, 3.54, .42), .013, 220, ['head']), R(iris, GLOW, (-.28, 3.24, .26), (.28, 3.5, .42), .0085, 240, ['head']), R(cracks, TRIM, (-.18, 3.12, .1), (.4, 3.72, .48), .0065, 700, ['head']), R(leak, GLOW2, (.08, 3.44, .08), (.46, 3.88, .4), .0125, 260, ['head']),
+               R(hair, BODY, (-.98, 2.8, -1.0), (.98, 4.62, .54), .0165, 2600, ['head', 'hair'], hp), R(hands, BODY, (-1.5, 1.08, .62), (1.5, 1.88, 1.54), .0135, 1700, ['handL', 'handR']), R(wrap, PLATE_D, (-.62, 2.7, -.68), (.62, 3.18, .42), .0165, 900, ['chest']), R(tails, PLATE_D, (-2.56, 2.76, -1.4), (2.56, 4.16, -.2), .0165, 1500, ['s1L', 's2L', 's3L', 's1R', 's2R', 's3R'], tp)]
+
+@creature
+def ash():  # Ash: the driver. Burnt down to embers, both hands on a wheel that steers nothing (his face is put on in the game)
+    B = sided([('hips', None, (0, 1.75, 0), (0, 2.0, 0)), ('chest', 'hips', (0, 2.15, 0), (0, 2.85, 0)), ('head', 'chest', (0, 3.08, .02), (0, 3.4, .05)), ('hair', 'head', (0, 3.65, -.05), (0, 4.2, -.25)), ('arm*', 'chest', (.52, 2.8, 0)), ('fore*', 'arm*', (.98, 2.22, .12)), ('hand*', 'fore*', (.6, 2.02, .72), (.52, 2.02, .86)), ('wheel', 'chest', (0, 2.02, .9), (0, 2.12, .9)), ('leg*', 'hips', (.2, 1.7, 0)), ('shin*', 'leg*', (.28, .95, .08)), ('foot*', 'shin*', (.28, .2, 0), (.32, .1, .32)), ('coat1', 'hips', (0, 1.75, -.2)), ('coat2', 'coat1', (0, 1.1, -.38), (0, .35, -.6)), ('sc1', 'chest', (-.18, 2.98, -.28)), ('sc2', 'sc1', (-.75, 3.0, -.62)), ('sc3', 'sc2', (-1.3, 2.8, -.85), (-1.9, 3.0, -1.0))])
+    core = lambda P: union([ell(P, (0, 2.52, 0), (.42, .42, .28)), ell(P, (0, 1.95, 0), (.3, .34, .24)), cone(P, (0, 2.75, 0), (0, 3.12, .03), .16, .125), tube(mir(P), [(.44, 2.8, 0), (.98, 2.22, .12), (.62, 2.02, .66)], [.17, .125, .1]), tube(mir(P), [(.18, 1.74, 0), (.28, .95, .08), (.28, .24, 0)], [.2, .135, .09])], .07)
+    def cracks(P): x, y, z = P[:, 0], P[:, 1], P[:, 2]; n = np.sin(x * 9 + 2.2 * np.sin(y * 6 + 1)) + np.sin(y * 10 + 2 * np.sin(x * 7 + z * 5)); return smax(smax(np.abs(core(P)) - .014, np.abs(n) * .045 - .012, .004), np.maximum(np.maximum(1.9 - y, y - 3.08), .02 - z), .01)
+    prof = [(2.92, .4, .29, 0), (2.55, .49, .36, 0), (2.05, .37, .31, 0), (1.72, .45, .4, -.03), (1.1, .64, .58, -.14), (.32, .88, .8, -.28)]
+    gap = lambda P: np.abs(P[:, 0]) - .1 - .22 * np.maximum(P[:, 1] - 2.05, 0) - .5 * np.maximum(2.0 - P[:, 1], 0)
+    coat = lambda P: smax(shell(robe(P, prof, 7, .1, .5, 5, 1.2), .055), -smax(gap(P), -P[:, 2], .02), .018)
+    def cp(v, pal): a = np.arctan2(v[:, 0], v[:, 2] + .28); t = .32 + .5 * (.5 + .5 * np.sin(a * 5 + 2.4)) * (.6 + .4 * np.sin(a * 2.3 + 1.2)); pal[(v[:, 1] < t + .16)] = MANE; pal[(v[:, 1] < t + .07)] = GLOW2; return pal
+    lining = lambda P: smax(smax(shell(robe(P, prof, 7, .1, .5, 5, 1.2) + .062, .025), P[:, 1] - 1.75, .01), -smax(gap(P), -P[:, 2], .02), .014)
+    def piping(P): d = robe(P, prof, 7, .1, .5, 5, 1.2); return strip(d + .014, np.maximum(np.abs(gap(P) - .025) - .022, np.maximum(.02 - P[:, 2], 1.0 - P[:, 1])), .042)
+    def collar(P): r = np.hypot(P[:, 0], P[:, 2] + .02); y = P[:, 1]; d = smax(np.abs(r - .25 - .32 * np.maximum(y - 2.9, 0)) - .03, np.maximum(2.82 - y, y - 3.3 + .5 * P[:, 2] - .07 * np.abs(np.sin(np.arctan2(P[:, 0], P[:, 2]) * 4))), .015); return smax(d, -smax(np.abs(P[:, 0]) - .1 - .5 * np.maximum(y - 2.86, 0), -P[:, 2], .01), .012)
+    belt = lambda P: strip(core(P), np.maximum(np.abs((P[:, 0] * .72 + (P[:, 1] - 2.42) * .62)) - .05, np.maximum(np.maximum(1.95 - P[:, 1], P[:, 1] - 2.86), .0 - P[:, 2])), .032)
+    def buckle(P): return np.minimum.reduce([box(loc(P, (.2, 2.19, .27), 0, .3, -.7), (0, 0, 0), (.085, .06, .035), .012), torus(P, (0, 1.86, 0), .36, .042, 1, .84), box(P, (0, 1.86, .31), (.085, .07, .03), .015), ell(mir(P), (.3, 2.9, .2), (.05, .05, .04))])
+    lampc = lambda P: smax(smin(ell(P, (.66, 2.94, .06), (.27, .25, .25)), torus(loc(P, (.72, 2.96, .22), 1.3, .0), (0, 0, 0), .2, .035), .02), -ell(P, (.72, 2.96, .36), (.17, .17, .16)), .01)
+    lens = lambda P: ell(P, (.715, 2.955, .22), (.17, .17, .09))
+    def plates(P): N = np.column_stack([-P[:, 0], P[:, 1], P[:, 2]]); d = np.minimum.reduce([smax(ell(N, (.62 + i * .1, 2.92 - i * .13, 0), (.27 - i * .02, .2, .27 - i * .02)), 2.86 - i * .14 - N[:, 1], .015) for i in range(3)]); return np.minimum(d, np.minimum(cone(N, (.66, 3.06, 0), (.82, 3.42, -.1), .06, .004), cone(N, (.8, 2.96, 0), (1.06, 3.2, -.08), .05, .004)))
+    def pipes(P): return np.minimum.reduce([smax(tube(P, [(x * .4, 2.3, -.3), (x * .8, 2.6, -.46), (x, 3.0, -.5), (x * 1.25, L, -.56)], [.07, .075, .08, .085], 5), P[:, 1] - L, .01) for x, L in ((.2, 3.62), (.42, 3.86), (-.3, 3.46))])
+    prim = lambda P: np.minimum.reduce([smax(np.abs(np.hypot(P[:, 0] - x * 1.25, P[:, 2] + .555) - .09) - .022, np.abs(P[:, 1] - L + .02) - .04, .01) for x, L in ((.2, 3.62), (.42, 3.86), (-.3, 3.46))])
+    cuffs = lambda P: tube(mir(P), [(.9, 2.17, .25), (.67, 2.05, .6)], [.135, .165])
+    def gloves(P): M = mir(P); d = smin(ell(M, (.58, 2.02, .78), (.11, .12, .11)), None, 0) if False else ell(M, (.58, 2.02, .78), (.115, .125, .11)); return smin(d, np.minimum.reduce([tube(M, [(.6, 2.02 + k, .84), (.5, 2.02 + k, 1.0), (.42, 2.02 + k * .9, .92)], [.042, .042, .03], 3) for k in (.085, .028, -.03, -.088)] + [tube(M, [(.55, 2.12, .8), (.45, 2.15, .86)], [.045, .035], 3)]), .015)
+    def boots(P): M = mir(P); d = tube(M, [(.28, .92, .08), (.28, .52, .04), (.28, .2, 0)], [.175, .15, .135]); d = smin(d, box(M, (.3, .09, .12), (.12, .09, .25), .06), .04); return np.minimum(d, smax(ell(M, (.28, .96, .14), (.17, .19, .14)), .84 - M[:, 1], .02))
+    bp = lambda v, pal: np.where((v[:, 1] > .86) | (np.abs(v[:, 1] - .4) < .03), TRIM, pal).astype(np.uint8)
+    FL = [((0, 3.95, .02), (.04, 4.25, .0), (.02, 4.62, -.2), .15, 0), ((.14, 3.93, .04), (.28, 4.2, .0), (.36, 4.52, -.18), .13, 1), ((.27, 3.8, .02), (.5, 4.0, -.04), (.66, 4.28, -.26), .12, 1), ((.34, 3.62, -.04), (.6, 3.72, -.12), (.86, 3.94, -.34), .11, 1), ((.32, 3.42, -.1), (.52, 3.36, -.2), (.76, 3.5, -.42), .1, 1), ((.14, 3.84, -.24), (.24, 4.1, -.48), (.34, 4.3, -.8), .14, 1), ((0, 3.6, -.32), (.02, 3.76, -.66), (.0, 3.96, -.98), .14, 0), ((.18, 3.4, -.26), (.26, 3.3, -.48), (.36, 3.42, -.74), .1, 1),
+          ((.03, 4.02, .16), (-.02, 3.93, .385), (-.07, 3.63, .435), .125, 0), ((-.12, 4.0, .15), (-.2, 3.89, .35), (-.26, 3.68, .385), .11, 0), ((.14, 4.0, .15), (.19, 3.91, .35), (.16, 3.67, .41), .11, 0), ((-.22, 3.95, .12), (-.34, 3.8, .25), (-.385, 3.47, .23), .1, 0), ((.24, 3.95, .12), (.34, 3.8, .25), (.39, 3.5, .22), .1, 0), ((.31, 3.8, .06), (.41, 3.62, .1), (.42, 3.3, .08), .06, 1)]
+    def hair(P):
+        P = P + V(0, .19, 0); M = mir(P); d = smax(ell(P, (0, 3.66, -.06), (.415, .43, .425)), P[:, 2] - .12 + .6 * np.maximum(3.9 - P[:, 1], 0) - 3 * np.maximum(P[:, 1] - 3.88, 0), .04)
+        for a, b, c, r, m in FL: d = smin(d, tube(M if m else P, [a, b, c], [r, r * .72, .005], 6), .025)
+        return d
+    def hp(v, pal): v = v + V(0, .19, 0); L = np.array([np.linalg.norm((np.column_stack([np.abs(v[:, 0]), v[:, 1:]]) if m else v) - V(*c), axis=1) / np.linalg.norm(np.array(c) - np.array(a)) for a, b, c, r, m in FL]).min(0); pal[L < .72] = MANE; pal[L < .4] = GLOW2; pal[L < .17] = GLOW; return pal
+    SO = [(0, 0), (.4, .16), (.9, .1), (1.35, .3), (1.95, .42), (1.62, .1), (1.86, -.08), (1.4, -.1), (.9, -.22), (.45, -.14), (0, -.22)]
+    def scarf(P): q = P - V(-.12, 3.02, -.24); x = -q[:, 0]; z = q[:, 2] + .42 * x - .07 * np.sin(x * 5); return smin(smax(poly2(x, q[:, 1] + .1 * np.sin(x * 3), SO), np.abs(z) - .03, .012) * .75, torus(P, (0, 2.98, -.01), .22, .075, 1.05, 1, .1), .03)
+    scp = lambda v, pal: np.where(v[:, 0] < -1.5 + .12 * np.sin(v[:, 1] * 16), GLOW2, pal).astype(np.uint8)
+    limbs = [b[0] for b in B if b[0][:3] in ('hip', 'che', 'arm', 'for', 'leg', 'shi', 'foo')]
+    return B, [R(core, BODY, (-1.16, .1, -.34), (1.16, 3.2, .8), .023, 1500, limbs), R(cracks, GLOW, (-.5, 1.86, 0), (.5, 3.12, .36), .0095, 1000, ['hips', 'chest']), R(coat, CLOTH, (-1.0, .28, -1.24), (1.0, 2.98, .62), .0205, 2400, ['chest', 'hips', 'coat1', 'coat2'], cp), R(lining, CLOTH_D, (-.96, .28, -1.2), (.96, 1.78, .58), .0245, 700, ['coat1', 'coat2']), R(piping, TRIM, (-1.0, .96, 0), (1.0, 2.96, .56), .0145, 760, ['chest', 'hips', 'coat1']), R(collar, CLOTH, (-.5, 2.76, -.5), (.5, 3.56, .42), .0145, 700, ['chest']), R(belt, STEEL_D, (-.5, 1.9, -.02), (.5, 2.92, .4), .0125, 460, ['chest', 'hips']), R(buckle, TRIM, (-.44, 1.76, -.36), (.44, 2.98, .4), .0125, 560, ['chest', 'hips']), R(lampc, STEEL, (.34, 2.64, -.24), (.98, 3.24, .4), .0135, 900, ['chest']), R(lens, GLOW, (.5, 2.74, .1), (.92, 3.16, .34), .014, 200, ['chest']), R(plates, PLATE, (-1.18, 2.52, -.32), (-.3, 3.46, .32), .0145, 900, ['chest']), R(pipes, STEEL_D, (-.52, 2.2, -.7), (.66, 3.9, -.2), .0145, 700, ['chest']), R(prim, TRIM, (-.52, 3.38, -.7), (.68, 3.92, -.42), .0105, 420, ['chest']),
+               R(cuffs, PLATE, (-1.1, 1.86, .06), (1.1, 2.36, .8), .0155, 460, ['foreL', 'foreR']), R(gloves, BODY, (-.74, 1.86, .62), (.74, 2.22, 1.08), .0105, 1100, ['handL', 'handR']), R(boots, HORN, (-.48, 0, -.18), (.48, 1.18, .4), .0165, 1000, ['shinL', 'footL', 'shinR', 'footR'], bp), R(hair, BODY, (-.92, 2.98, -1.02), (.92, 4.5, .54), .0155, 2700, ['head', 'hair'], hp), R(scarf, MANE, (-2.16, 2.66, -1.22), (.36, 3.6, .28), .0155, 1300, ['chest', 'sc1', 'sc2', 'sc3'], scp)]
+
 # ==================== the officers: one tall body, many faces and tools ====================
 @creature
 def officer():
@@ -755,6 +1021,22 @@ def mantle():  # what a small tyrant puts on: stacked plates, a feather collar, 
         for i in range(13): a = (i - 6) / 6 * 1.95 + math.pi; x, z = .17 * math.sin(a), .13 * math.cos(a) - .02; L = .34 + .05 * (i % 2); e = tube(P, [(x, .46, z), (x * 1.9, .46 + L * .5, z * 1.7), (x * 2.5, .46 + L, z * 2.5)], [.055, .06, .004], 3); d = e if d is None else np.minimum(d, e)
         return d
     return [R(plates, PLATE, (-.9, .12, -.3), (.9, .74, .3), .0165, 1100), R(rims, TRIM, (-.9, .12, -.3), (.9, .96, .3), .0135, 1100), R(feath, MANE, (-.5, .4, -.44), (.5, .92, .12), .0125, 1100)]
+
+@prop
+def pr_shell():  # an empty memory: a conch of clouded crystal, still faintly lit
+    pts = [(.0105 * i * math.sin(i * .95) * .8, .46 - .05 * i, .0105 * i * math.cos(i * .95) * .8) for i in range(15)]; rad = [.006 + .0088 * i for i in range(15)]; S = spline([(*a, r) for a, r in zip(pts, rad)], 3)
+    body = lambda P: smax(chain(P, [tuple(a[:3]) for a in S], [float(a[3]) for a in S]), -ell(P, (.07, -.27, .12), (.09, .13, .09)), .012)
+    spikes = lambda P: np.minimum.reduce([cone(P, tuple(np.array(S[k][:3]) * [1.6, 1, 1.6]), tuple(np.array(S[k][:3]) * [4.2, 1, 4.2] + np.array([0, .05, 0])), .02 + k * .0004, .003) for k in range(27, 42, 5)])
+    return [R(body, PLATE, (-.3, -.44, -.3), (.3, .5, .3), .0105, 560), R(spikes, TRIM, (-.62, -.4, -.62), (.62, .3, .62), .0095, 260), R(lambda P: ell(P, (.06, -.26, .1), (.075, .11, .075)), GLOW, (-.04, -.4, 0), (.16, -.12, .2), .011, 120)]
+@prop
+def wp_wheel():  # a steering wheel, torn off with the column still on it: a crescent moon where the horn should be
+    rim = lambda P: np.hypot(np.hypot(P[:, 0], P[:, 1]) - .54, P[:, 2]) - .055 - .006 * np.sin(np.arctan2(P[:, 0], P[:, 1]) * 40)
+    def gold(P): a = np.arctan2(P[:, 0], P[:, 1]); r = np.hypot(P[:, 0], P[:, 1]); d = np.minimum.reduce([smax(np.hypot(r - .54, P[:, 2]) - .07, np.abs(np.angle(np.exp(1j * (a - t)))) * .54 - .03, .012) for t in (0, 2.094, -2.094, math.pi, 1.047, -1.047)]); return np.minimum(d, smax(np.abs(r - .17) - .025, np.abs(P[:, 2] - .03) - .04, .01))
+    def spokes(P): d = np.minimum.reduce([smax(slab(loc(P, (0, 0, 0), 0, 0, t), [(-.07, .1), (.07, .1), (.035, .52), (-.035, .52)], .022), 0 * P[:, 0] - 9, .01) for t in (math.pi / 2, -math.pi / 2, math.pi)]); return np.minimum(d, smax(np.hypot(P[:, 0], P[:, 1]) - .17, np.abs(P[:, 2]) - .05, .03))
+    moon = lambda P: smax(smax(np.hypot(P[:, 0], P[:, 1]) - .115, .1 - np.hypot(P[:, 0] - .055, P[:, 1] - .03), .006), np.abs(P[:, 2] - .06) - .025, .008)
+    def col(P): d = smax(cone(P, (0, 0, -.02), (0, -.06, -.36), .06, .05), -.3 + .04 * np.sin(P[:, 0] * 60) - P[:, 2], .01); return d
+    wires = lambda P: np.minimum.reduce([tube(P, [(x, -.05, -.26), (x * 2.5, -.18, -.36), (x * 3 + s, -.42, -.3), (x * 4 - s, -.62, -.22)], [.014, .014, .012, .008], 4) for x, s in ((.02, .05), (-.025, .03), (.0, -.06))])
+    return [R(rim, CLOTH_D, (-.64, -.64, -.1), (.64, .64, .1), .0115, 1100), R(gold, TRIM, (-.64, -.64, -.1), (.64, .64, .1), .0105, 700), R(spokes, STEEL, (-.56, -.56, -.07), (.56, .2, .07), .0115, 460), R(moon, GLOW, (-.13, -.13, .02), (.13, .13, .1), .0085, 200), R(col, STEEL_D, (-.1, -.16, -.4), (.1, .1, 0), .0115, 200), R(wires, GLOW2, (-.22, -.68, -.42), (.22, 0, -.16), .0085, 360)]
 
 def run(names, out):
     for k in names: out[k] = pack(k, *MOD[k]())

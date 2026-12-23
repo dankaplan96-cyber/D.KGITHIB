@@ -90,6 +90,7 @@
   function directCamera(dt){
     if(!inCombat()||reduced()||typeof BattlePresentation==='undefined') return;
     const fit=BattlePresentation.cameraFit20; if(!fit||!W3.camera) return;
+    for(const k of ['eye','target']) if(fit[k]&&!fit[k].clone) fit[k]=new THREE.Vector3(fit[k].x,fit[k].y,fit[k].z); // the arena's own first fit is plain numbers
     if(DIR.epoch!==CB.epoch){ DIR.epoch=CB.epoch; DIR.t0=now(); DIR.focus=null; DIR.shot=null; DIR.mode=null; DIR.shake=0; }
     const t=now()-DIR.t0; const eye=fit.eye.clone(), target=fit.target.clone(); let changed=false;
     // closer, lower framing on a portrait phone, as tight as the formation allows
