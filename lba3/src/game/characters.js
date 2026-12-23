@@ -16,6 +16,7 @@ import { CS, shaderCS, eyeTone, formFor } from './charsharp.js';   // (CHAR-SHAR
 import { H276, neck246, seatMouth247, hood276 } from './heads276.js';   // (CHARS-276: the Francos' neck, Twinsen's mouth, the Wannies' hood; ?neck246=old, ?mouth247=old, ?hood276=old)
 import { H292, hands292All, hands292, LATER_2312 } from './hands292.js';   // (HANDS-292: the Rabbibunnies' hands where their arms end, a size for the fuller arm; ?hands292=old, as loaded)
 import { S2312, sleeve2312, hollowTone } from './sleeve2312.js';   // (CHARROUND-2312: a sleeve that reaches the wrist reads as an opening, not a plate; ?charround2312=old-sleeve, as loaded)
+import { CAPS2312, caps2312 } from './caps2312.js';   // (CHARROUND-2312: a cap sits over the brows, not over the eyes; ?charround2312=old-caps, as loaded)
 import { POPIN } from './popin240.js';
 import { POLY_RETRY, jsonRetry } from './fetchretry.js';   // (POLY-RETRY, row 356: a failed model request asked again; ?polyretry=old, once)   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
 
@@ -2472,10 +2473,15 @@ export function addSilhouette(rig, color = SIL2312 ? '#52c4ff' : '#40c8ff') {
 export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'docker1_b', 'docker1_c', 'arch1', 'arch2', 'arch3', 'reed1', 'reed2', 'reed3',   // (ORDER-121: the arch dwellers and the reed people)
   'ztri3', 'ztri4', 'ztri5', 'ztri6', 'ztri7', 'ztri8', 'ztri9', 'ztri10',   // (ORDER-143: the Sups beyond ztri1/ztri2)
   ...Object.keys(V144), ...Object.keys(V137)];   // (ORDER-144: the women and children; ORDER-137: the second round of shapes)
-// (CHARROUND-2312: a model fetched on demand takes the two steps too: a later Rabbibunny's hands at the family's size, the sleeve's end)
+// (CHARROUND-2312: the steps of the characters' round on a model as loaded: the sleeve's end, the cap off the eyes)
+function round2312(j, n) {
+  if (S2312.on) j = sleeve2312(j, n);
+  return CAPS2312.on ? caps2312(j, n) : j;
+}
+// (a model fetched on demand takes them too, and a later Rabbibunny's hands at the family's size)
 function fetched2312(j, n) {
   if (H292.on && LATER_2312.includes(n) && LOOKS[n]) j = hands292(j, n, design({ ...LOOKS[n] }).bones);
-  return S2312.on ? sleeve2312(j, n) : j;
+  return round2312(j, n);
 }
 // (these can arrive in play, chapter 17 on: the 1-3 ms a model takes are spent in a frame's spare time, one model at a time)
 const spare2312 = () => new Promise((done) => {
@@ -2508,7 +2514,7 @@ function lateModel(n, j, pre) {
     if (H276.hood && ['zmole1_h', 'zmole2_h', 'zmole2_c'].includes(n)) j = hood276(j, n, hex3(HOOD175));
     if (H276.neck && Object.entries(LOOKS).some(([k, L]) => L.face175 && ('poly' in L ? L.poly : k) === n)) j = neck246(j, n);
     if (H292.on && LOOKS[n]) j = hands292(j, n, design({ ...LOOKS[n] }).bones);
-    if (S2312.on) j = sleeve2312(j, n);
+    j = round2312(j, n);
   } else { j.aoMap = ao; j = fetched2312(j, n); }
   POLY[n] = j;
   LATE_POLYS.push(n);
@@ -2555,7 +2561,7 @@ export async function preloadCharacters() {
   // (HANDS-292: the Rabbibunnies' hands on the current skeleton, design()'s, at a size for their arms; ?hands292=old: as loaded)
   if (H292.on) hands292All(POLY, (n) => design({ ...LOOKS[n] }).bones);
   // (CHARROUND-2312: after the hands, whose size the openings are drawn to)
-  if (S2312.on) for (const n of names) if (POLY[n]) POLY[n] = sleeve2312(POLY[n], n);
+  for (const n of names) if (POLY[n]) POLY[n] = round2312(POLY[n], n);
 }
 // TWINSEN-ZOE-LOOK (the user, 22.11: Twinsen and Zoé "more like the original … keep the current one and we'll compare";
 // then the focus: Twinsen from behind under the Follow camera, "the hair is a bit too pixelated, but I'm not sure"; then

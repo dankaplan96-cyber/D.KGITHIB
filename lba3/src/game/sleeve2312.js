@@ -21,6 +21,7 @@
 const Q = typeof location !== 'undefined' ? location.search : '';
 const qv = (/[?&]charround2312=([^&#]*)/.exec(Q) || [])[1] || '';
 export const S2312 = {
+  q: qv,
   on: !/(^|,)old(-sleeve)?(,|$)/.test(qv),
   fit: 1.45, least: 0.68, depth: 0.62,
   // (the inside as a share of the sleeve's lightness as seen, at the rim and at the wrist: [a dark sleeve, a light one])
@@ -30,15 +31,15 @@ export const S2312 = {
 };
 if (typeof window !== 'undefined') window.__s2312 = S2312;
 
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const at = (P, v) => [P.pos[v * 3], P.pos[v * 3 + 1], P.pos[v * 3 + 2]];
+export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+export const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const at = (P, v) => [P.pos[v * 3], P.pos[v * 3 + 1], P.pos[v * 3 + 2]];
 // (a place as one number, to a tenth of a millimetre: half the cost of the step was text keys)
-const key = (p) => (Math.round(p[0] * 1e4) + 65536) * 68719476736 + (Math.round(p[1] * 1e4) + 65536) * 262144 + Math.round(p[2] * 1e4) + 65536;
-const aoKey = (p) => p[0] + ',' + p[1] + ',' + p[2];   // (characters.js aoKey)
+export const key = (p) => (Math.round(p[0] * 1e4) + 65536) * 68719476736 + (Math.round(p[1] * 1e4) + 65536) * 262144 + Math.round(p[2] * 1e4) + 65536;
+export const aoKey = (p) => p[0] + ',' + p[1] + ',' + p[2];   // (characters.js aoKey)
 
 // The flat lids on the forearm's bone: fans of 8 to 16 triangles round one middle point, their rim closed.
 export function lids(P, eb) {

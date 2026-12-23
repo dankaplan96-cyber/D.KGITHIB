@@ -13,6 +13,7 @@
 // and body (cached by the model and the scale), shared by everyone who wears it.
 import * as THREE from 'three';
 import { part, merge, M4, MATL } from './gulls.js';
+import { CAPS2312 } from './caps2312.js';   // (CHARROUND-2312: Ferdi's cap off his eyes; ?charround2312=old-caps)
 
 const PI = Math.PI;
 const cache = new Map();
@@ -76,12 +77,14 @@ const PIECES = {
   ]; } },
   sailorCap: { bone: 'head', build: (m) => PIECES.flatCap.build(m, '#2a3a5a') },
   // Ferdi's pilot cap: a leather dome with ear flaps' edge and goggles pushed up on its front
-  pilotCap: { bone: 'head', build: (m) => { const s = Math.min(m.w, m.d), p = hatAt(m, s * 0.16); return [
+  // (CHARROUND-2312: it sat so low on a Grobo's head that its edge hid both his eyes, and the dome cut the goggles' glass:
+  //  higher on the crown now, the goggles on its surface)
+  pilotCap: { bone: 'head', build: (m) => { const s = Math.min(m.w, m.d), up = CAPS2312.on, p = hatAt(m, s * (up ? 0.05 : 0.16)), gy = s * (up ? 0.07 : 0.05), gz = p.z + s * (up ? 0.385 : 0.33), ga = up ? -0.45 : -0.3; return [
     part(ball(s * 0.4, 12, 7), '#7a4a2a', M4(p.x, p.y, p.z, 0, 0, 0, 1, 0.5, 1)),
-    part(ring(s * 0.1, s * 0.025, 10), '#c8a050', M4(p.x - s * 0.13, p.y + s * 0.05, p.z + s * 0.33, -0.3)),
-    part(ring(s * 0.1, s * 0.025, 10), '#c8a050', M4(p.x + s * 0.13, p.y + s * 0.05, p.z + s * 0.33, -0.3)),
-    part(cyl(s * 0.09, s * 0.09, s * 0.02, 10), '#5a8ab0', M4(p.x - s * 0.13, p.y + s * 0.05, p.z + s * 0.33, PI / 2 - 0.3)),
-    part(cyl(s * 0.09, s * 0.09, s * 0.02, 10), '#5a8ab0', M4(p.x + s * 0.13, p.y + s * 0.05, p.z + s * 0.33, PI / 2 - 0.3)),
+    part(ring(s * 0.1, s * 0.025, 10), '#c8a050', M4(p.x - s * 0.13, p.y + gy, gz, ga)),
+    part(ring(s * 0.1, s * 0.025, 10), '#c8a050', M4(p.x + s * 0.13, p.y + gy, gz, ga)),
+    part(cyl(s * 0.09, s * 0.09, s * 0.02, 10), '#5a8ab0', M4(p.x - s * 0.13, p.y + gy, gz, PI / 2 + ga)),
+    part(cyl(s * 0.09, s * 0.09, s * 0.02, 10), '#5a8ab0', M4(p.x + s * 0.13, p.y + gy, gz, PI / 2 + ga)),
   ]; } },
   // Tabata's wizard hat: tall, a little crooked, deep blue with gold stars, a wide brim
   starHat: { bone: 'head', build: (m) => { const s = Math.min(m.w, m.d), p = hatAt(m, s * 0.14), h = s * 1.15, out = [
