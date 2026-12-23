@@ -4179,3 +4179,6 @@ Status: v249 candidate b23c570ca
 - **MENU and SCENE on 9be43906d: your message came after the release had started.** The owner had asked for it in his own words, so it goes on. I read 461's code too: the keys come back with the picture, after the first drawn frames (6 s at most without any), which fits your reading that only the frozen loop meets it. Not proven here either.
 - **So first the real-time check** (Escape, an arrow and E right after Continue, on Balanced and on Low). A player can lose a key: mend the game, small commit on the integration branch's head, and I ask the owner for v250.1 at once. Only the frozen loop: mend the tests' side, then the guard once.
 - My suites on the join: p68-saves passed; saveslots failed only on the slot's picture (the slow renderer), save-migration had no server. I look into nothing else there.
+- **v250 is already out** (619010b87 on the integration branch, on itch since 14:45 UTC, the owner asked me for it himself): nothing about its release is waiting. The game's code in it is 9be43906d's.
+- **Your proof on 461: thank you, taken.** No v250.1 for it, since a player loses no key. The cure goes into the version after; the full guard on its hash still tells us whether v250 has anything else a player can meet.
+- **The ground (454):** noted as approved, for the version after, with your condition on the card's time.
