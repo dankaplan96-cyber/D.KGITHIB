@@ -1,8 +1,8 @@
-// ROOMS-161 (ORDER-161 step 2, REF-160 Â§2): the Temple of BÃ¹ at LBA2's size. Five rooms, each a floor of 0.867 m cells
+// ROOMS-161 (ORDER-161 step 2, REF-160 §2): the Temple of Bù at LBA2's size. Five rooms, each a floor of 0.867 m cells
 // with a height per cell (temple161plan.js: our reading of our own diagrams of LBA2's plans, captures/ref-160/plan_N.png),
 // built here in our own art: the temple's slate, its sandstone caps, its pink-arch friezes, its urns and lamps (temple.js,
 // bu70.js). Nothing of LBA2's bricks, meshes, pictures, sounds or words.
-//   buhall    S10, the upper temple (55.5 Ã— 55.5 m): the way in from Temple-Park in the north (3.9 m up, as LBA2's); the
+//   buhall    S10, the upper temple (55.5 × 55.5 m): the way in from Temple-Park in the north (3.9 m up, as LBA2's); the
 //             entrance hall with Odo's ticket window and the Project's core racks (BU-70's things, moved out to the bigger
 //             plan); the tour ride's trench with its rails, forks and switches; the inner halls; the stair down to S11
 //             (BU-70's stair "that always ended in rock", cleared once chapter 4 is behind us); the ridge's way in (BU-70's
@@ -20,7 +20,7 @@
 // cutaway below), as LBA2's interiors take away the bricks in front of the hero.
 //
 // CONTRACT (as temple.js's and bu70.js's: dig.js, story/bu70.js, desertlife.js, lba1places.js read these)
-//   buildTemple161(scene, physics) â†’ { buhall, butemple, bu_ship, bu_craft, bu_well };  buildTemple161Side â†’ the last three
+//   buildTemple161(scene, physics) → { buhall, butemple, bu_ship, bu_craft, bu_well };  buildTemple161Side → the last three
 //   buhall: R.down {open, x, z, setOpen}, R.entries {butemple, bu_well, park}, R.reads (bu_map, bu_chalk, bu_stair,
 //           bu_table + ours), R.npcSpots {odo, vera}, R.table, exits 'bu70-out' (the ridge), 'bu161-park', room butemple
 //   butemple: R.carving, R.npcSpots {ilka, dallan}, R.mites, R.searches relief, exit 'bu-out', rooms bumaze, buhall,
@@ -483,7 +483,7 @@ function gridRoom(B, room, o = {}) {
   // column) the walls' tops and their cut low tops stepped down a cell at a time with it, a saw of teeth in the play
   // camera. Along each such side the cells between the flight's top and foot now slope as one wall, a straight stringer
   // from the wall's height over the landing above to its height over the landing below (the walls and rock a few cells
-  // out as well, each line its own). capS / lowS: cell â†’ [axis (0 x, 1 z), height at its low edge, at its high edge]
+  // out as well, each line its own). capS / lowS: cell → [axis (0 x, 1 z), height at its low edge, at its high edge]
   const capS = new Map(), lowS = new Map();
   {
     const good = (i, j) => isD(i, j) && !chamAt(i, j) && cap(i, j) >= 0;
@@ -855,7 +855,7 @@ function gridRoom(B, room, o = {}) {
       const c = B.col(X(i), Z(j), Math.abs(Math.cos(ry)) * w / 2 + 0.1, Math.abs(Math.sin(ry)) * w / 2 + 0.1, yy + h, { noStand: true });
       return { g, c, open: false, setOpen(b) { this.open = !!b; g.visible = !b; c.enabled = !b; } };
     },
-    rails(cells, cartAt = -1) {   // rails on sleepers along a list of cells [[i, j], â€¦] (each a step of one cell)
+    rails(cells, cartAt = -1) {   // rails on sleepers along a list of cells [[i, j], …] (each a step of one cell)
       const iron = T.railM || MAT.iron(), sl = MAT.wood('dark');
       for (let n = 0; n < cells.length; n++) {
         const [i, j] = cells[n], [pi, pj] = cells[Math.max(0, n - 1)], [ni, nj] = cells[Math.min(cells.length - 1, n + 1)];
@@ -865,7 +865,7 @@ function gridRoom(B, room, o = {}) {
       }
       if (cartAt >= 0) { const [i, j] = cells[cartAt], [ni, nj] = cells[Math.min(cells.length - 1, cartAt + 1)]; const a = Math.abs(ni - i) > Math.abs(nj - j) ? Math.PI / 2 : 0; T.at(i + 0.5, j + 0.5, a, cart); B.col(X(i + 0.5), Z(j + 0.5), 0.55, 0.75, Y(i + 0.5, j + 0.5) + 1.0, { rot: a, noStand: true }); reserve(i + 0.5, j + 0.5, 1); }
     },
-    // fill the open floor: on a lattice, where a 5 Ã— 5 of cells is flat, free and clear of the doors: pillars, the
+    // fill the open floor: on a lattice, where a 5 × 5 of cells is flat, free and clear of the doors: pillars, the
     // mushroom figures, urns; braziers along the walls
     dress({ step = 7, kinds = ['pillar', 'mush', 'urn'], wallEvery = 9, off = 3, pillarH = 6.0 } = {}) {
       const flat = (i, j, r) => { const h = v(i, j); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { if (v(i + a, j + b) !== h || isW(i + a, j + b) || busy[(j + b) * NI + i + a]) return false; } return true; };
@@ -935,7 +935,7 @@ function gridRoom(B, room, o = {}) {
     },
     // a tripod work lamp of the Project's, its cable along the floor
     worklamp(i, j, ry = 0) { T.put(i, j, ry, (kk) => { for (let n = 0; n < 3; n++) { const a = n * 2.094; kk.add(cyl(0.02, 0.02, 1.7, 4), MAT.steel(), Math.sin(a) * 0.22, 0.8, Math.cos(a) * 0.22, 0, { rx: Math.cos(a) * 0.14, rz: -Math.sin(a) * 0.14 }); } kk.add(rbox(0.3, 0.22, 0.2, 0.03), MAT.flat('#d8b030', 0.6), 0, 1.68, 0.05); kk.add(plane(0.24, 0.16), MAT.glow('#fff2c8', '#ffd890', 2.4), 0, 1.68, 0.16); kk.add(rbox(0.04, 0.02, 1.6, 0.005), MAT.flat('#1a1a1a', 0.9), 0.1, 0.01, 0.9); }, 0.3, 1.8); lamps.push({ x: X(i), y: Y(i, j) + 2.0, z: Z(j), c: '#fff0d0' }); },
-    // the Project's scaffold of poles and planks (a frame w Ã— d, h tall)
+    // the Project's scaffold of poles and planks (a frame w × d, h tall)
     scaffold(i, j, ry, w = 2.4, d = 1.2, h = 3.0) {
       T.at(i, j, ry, (kk) => {
         for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kk.add(cyl(0.05, 0.05, h, 6), MAT.wood('pale'), a * w / 2, h / 2, b * d / 2);
@@ -1102,7 +1102,7 @@ function buildUpper(scene, physics) {
     x.fillStyle = '#d8c8a8'; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(120,90,60,${(i % 6) * 0.02})`; x.fillRect((i * 97) % w, (i * 61) % h, 6, 3); }
     x.strokeStyle = '#6a4a3a'; x.lineWidth = 8; x.strokeRect(60, 60, 260, 180); x.strokeRect(320, 120, 120, 120);
-    x.fillStyle = '#6a4a3a'; x.font = 'bold 30px serif'; x.fillText('TEMPLE OF BÃ™', 120, 40);
+    x.fillStyle = '#6a4a3a'; x.font = 'bold 30px serif'; x.fillText('TEMPLE OF BÙ', 120, 40);
     x.setLineDash([12, 10]); x.strokeStyle = '#b8402a'; x.lineWidth = 6; x.beginPath(); x.moveTo(90, 220); x.lineTo(180, 150); x.lineTo(280, 200); x.lineTo(380, 180); x.stroke(); x.setLineDash([]);
     x.fillStyle = '#b8402a'; x.beginPath(); x.arc(380, 180, 12, 0, 7); x.fill();
     x.fillStyle = '#6a4a3a'; x.font = 'bold 40px serif'; x.fillText('?', 400, 300);
@@ -1110,7 +1110,7 @@ function buildUpper(scene, physics) {
   const chalk = MAT.map(canvasTex(512, 256, (x, w, h) => {
     x.fillStyle = '#2a3430'; x.fillRect(0, 0, w, h); x.strokeStyle = '#8a6a4a'; x.lineWidth = 12; x.strokeRect(0, 0, w, h);
     x.fillStyle = 'rgba(240,240,230,0.85)'; x.font = 'bold 34px sans-serif'; x.fillText('CORE STORE', 24, 50);
-    x.font = '22px sans-serif'; for (let i = 0; i < 6; i++) x.fillText(`BOX ${(LIFE165E_ON ? 16 : 12) + i * 3}   ${40 + i * 15} m   ${['âœ“', 'âœ“', 'âœ“', 'â€“', 'âœ“', '?'][i]}`, 30, 90 + i * 26);
+    x.font = '22px sans-serif'; for (let i = 0; i < 6; i++) x.fillText(`BOX ${(LIFE165E_ON ? 16 : 12) + i * 3}   ${40 + i * 15} m   ${['✓', '✓', '✓', '–', '✓', '?'][i]}`, 30, 90 + i * 26);
   }), 0.95);
   const wx = X(51) + 0.04;
   k.add(plane(2.6, 1.6), map, wx, Y(51.5, 4) + 2.3, Z(4.2), Math.PI / 2);
