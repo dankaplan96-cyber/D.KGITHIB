@@ -13,7 +13,7 @@
 // Flags: temple163.js's own (t163_guardA, t163_guardB, t163_guard) and t163_guardB1 (the second buttress cracked).
 export const GUARDIAN = typeof location === 'undefined' || !/[?&]guardian=old\b/.test(location.search);
 // (speeds in m/s, times in s; near: he hears a careless step from there, sight: he sees even a careful one before him)
-export const FIGHT = { walk: 1.7, charge: 8.6, home: 1.7, near: 11, sight: 3.2, aim: 0.85, fix: 0.5, rest: [2.0, 1.5], stun: 2.1, pain: 2.6, smash: 2.5, smashT: 0.75, hitR: 1.5, run: 11 };
+export const FIGHT = { walk: 1.7, charge: 8.6, home: 1.7, seek: 2.8, near: 11, sight: 3.2, aim: 0.85, fix: 0.5, rest: [2.0, 1.5], stun: 2.1, pain: 2.6, smash: 2.5, smashT: 0.75, hitR: 1.5, run: 11 };
 const LEG = 0.97, SCALE = 1.5, AREA = { i0: 30.9, i1: 41.4, j0: 46.7, j1: 56.0 }, PIT = [40.5, 54.7, 1.5];
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), lim = (v, m) => Math.max(-m, Math.min(m, v)), soft = (k, dt) => 1 - Math.exp(-k * dt);
 
@@ -49,7 +49,9 @@ export class Guardian2312 {
     const t = this.t, S = t.guard, f = t.f;
     if (!t.live() || !S || f.t163_guard || !(['kneel', 'rise', 'hunt', 'return', 'smash'].includes(S.st) || (S.st === 'tell' && why === 'chime'))) return false;
     if (why === 'chime') { const B = this.A.B; t.game.audio.play('tRing', { x: B.x - 0.2, y: this.A.y + 4.45, z: B.z }); t._ch = 1.4; }
-    S.to = { x: p.x, z: p.z }; S.why = why; this.set('tell'); this.play('rumble'); return true;
+    S.to = { x: p.x, z: p.z }; S.why = why; S.fixed = S.down = false;
+    // (the bell while the pipe stands between them: round it first, then the charge; a ring is never wasted)
+    this.set(why === 'chime' && !this.lane(S.x, S.z, p.x, p.z) ? 'seek' : 'tell'); this.play('rumble'); return true;
   }
   step(dt) {
     const t = this.t, g = t.game, S = t.guard, T = t.T, f = t.f, h = g.hero, A = this.A;
@@ -84,6 +86,9 @@ export class Guardian2312 {
       else if (aware && !this.wait && d > 3 && this.clear(S.x, S.z, h.pos.x, h.pos.z)) this.noise({ x: h.pos.x, z: h.pos.z }, 'step');
       else if (this.last && this.lost < 3.5) { if (d > 2.1) this.walkTo(this.last.x, this.last.z, FIGHT.walk, dt, 1.0); else { this.turn(to, 2.4, dt); this.sp += (0 - this.sp) * soft(6, dt); } }
       else { const R = [[38.6, 47.4], [32.0, 47.2], [31.6, 53.6], [37.5, 53.8]], p = this.w(...R[(this.leg ??= 0)]); if (this.walkTo(p.x, p.z, FIGHT.walk * 0.7, dt, 0.4)) this.leg = (this.leg + 1) % R.length; }
+    } else if (st === 'seek') {
+      const p = A.post, there = this.walkTo(p.x, p.z, FIGHT.seek, dt, 0.3);
+      if (there || S.t > 9 || (S.t > 0.3 && this.lane(S.x, S.z, S.to.x, S.to.z))) { this.set('tell'); this.play('rumble'); }
     } else if (st === 'tell') {
       this.sp += (0 - this.sp) * soft(8, dt);
       if (S.why === 'step' && S.t < FIGHT.aim && level) S.to = { x: h.pos.x, z: h.pos.z };
@@ -118,6 +123,12 @@ export class Guardian2312 {
   rest() { return FIGHT.rest[this.t.f.t163_guardB ? 1 : 0] + (this.hits >= 3 ? 1.2 : 0); }
   // nothing between the two (a charge into the step beside him tells the player nothing)
   clear(x0, z0, x1, z1) { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.5); for (let q = 1; q < n; q++) if (this.t.game.physics.blockedAt(x0 + (x1 - x0) * q / n, z0 + (z1 - z0) * q / n, this.A.y, 0.2)) return false; return true; }
+  // a charge from the one place to the other meets nothing before its last step (charge's own tests)
+  lane(x0, z0, x1, z1) {
+    const d = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / d, uz = (z1 - z0) / d;
+    for (let q = 0.2; q < d - 0.6; q += 0.25) { const x = x0 + ux * q, z = z0 + uz * q; if (!this.free(x, z, 0.2) || (q < d - 1.4 && this.t.game.physics.blockedAt(x + ux * 0.75, z + uz * 0.75, this.A.y, 0.35))) return false; }
+    return true;
+  }
   // he is hit: once, then a pause long enough to get well away
   blow(n, heavy) {
     const g = this.t.game, S = this.t.guard, h = g.hero, hp = h.hp; h.damage(n, { x: S.x, y: this.A.y, z: S.z }, heavy);
@@ -153,7 +164,7 @@ export class Guardian2312 {
     let rate = 14, legs = 40;
     if (kneel) { Object.assign(W, { hy: 0.55, l0: -1.2, l1: 0.4, y0: 0, y1: 0, tx: 0.5 + Math.sin(tt * 1.1) * 0.012, a0: -0.9, a1: -0.9, hx: 0.15 }); rate = 4; legs = 4; }
     else if (st === 'rise') { const q = Math.min(1, S.t / 1.3); W.tx = 0.5 * (1 - q); W.a0 = W.a1 = -0.6 * (1 - q); rate = 4; legs = 4; }
-    else if (st === 'hunt' || st === 'return') { W.hy2 = 0; if (this.lost > 1.2 && st === 'hunt') W.hyaw = Math.sin(tt * 1.3) * 0.5; W.o = 0.14; }
+    else if (st === 'hunt' || st === 'return' || st === 'seek') { W.hy2 = 0; if (this.lost > 1.2 && st === 'hunt') W.hyaw = Math.sin(tt * 1.3) * 0.5; W.o = 0.14; }
     else if (st === 'tell') { const q = Math.min(1, S.t / FIGHT.aim); W.tx = 0.12 + 0.34 * q; W.a0 = W.a1 = 0.55 * q; W.o = 0.3 * q; W.hx = -0.25 * q; W.hy -= 0.09 * q; W.l0 = -0.28 * q; W.l1 = 0.3 * q; W.y0 = W.y1 = 0; if (S.fixed) W.tz = Math.sin(tt * 34) * 0.012; rate = 9; legs = 9; }
     else if (st === 'charge') { W.tx = 0.52; W.hx = -0.35; W.a0 = 0.5 + 0.35 * sw; W.a1 = 0.5 - 0.35 * sw; W.o = 0.28; }
     else if (st === 'smash') { const q = S.t / FIGHT.smashT; if (q < 1) { const dr = Math.max(0, (q - 0.82) / 0.18) ** 2; W.a0 = W.a1 = -2.7 * Math.min(1, q * 1.6) + 1.75 * dr; W.tx = -0.16 + 0.7 * dr; W.hx = 0.2 * (1 - dr); rate = dr ? 30 : 9; } else { const b = Math.min(1, (S.t - FIGHT.smashT) / 0.9); W.a0 = W.a1 = -0.95 * (1 - b * b); W.tx = 0.62 * (1 - b * b); W.hy -= 0.12 * (1 - b); rate = 26; } }

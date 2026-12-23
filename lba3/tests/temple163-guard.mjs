@@ -52,14 +52,20 @@ r = await ev(() => { const G = game, t = G.story.t163, T = t.T, tg = T.chimeTarg
   const said = []; const sayT = () => { const d = document.getElementById('dialog'); if (G.state === 'dialog' && d) said.push(d.innerText.replace(/\s+/g, ' ').slice(0, 60)); };
   let went = P.go(B.x - 5.5, B.z + 1.5, { tol: 0.7, maxT: 20, fight: false }); sayT();
   for (let n = 0; n < 3 && went.r !== 'arrived'; n++) { P.settle(); went = P.go(B.x - 5.5, B.z + 1.5, { tol: 0.7, maxT: 20, fight: false }); sayT(); } let hits = 0; const on = tg.onHit, trace = []; tg.onHit = (...a) => { hits++; trace.push('hit:' + t.guard.st); const r = on(...a); trace.push('after:' + t.guard.st + ':' + JSON.stringify(t.guard.to && { x: +(t.guard.to.x - B.x).toFixed(2), z: +(t.guard.to.z - B.z).toFixed(2) })); return r; }; const hw = t.hitWall; t.hitWall = function () { trace.push('wall:' + (+(t.guard.x - B.x).toFixed(2)) + ',' + (+(t.guard.z - B.z).toFixed(2)) + ' t' + t.guard.t.toFixed(2)); return hw.call(this); };
-  for (let i = 0; i < 60 * 6 && !(t.guard.st === 'kneel'); i++) { G.step(1 / 60); if (G.state === 'dialog') P.settle(); }
-  P.throwAt(tg.x, tg.z); let hitAt = null;
-  for (let i = 0; i < 60 * 10 && !G.flags.t163_guardB; i++) { G.step(1 / 60); if (G.state === 'dialog') P.settle(); }
-  P.settle(); tg.onHit = on; delete t.hitWall; return { trace, B: !!G.flags.t163_guardB, latch: T.arena.latch.visible, st: t.guard.st, hp: G.hero.hp, went: went.r, said, hits, done: tg.done, d: +Math.hypot(G.hero.pos.x - tg.x, G.hero.pos.z - tg.z).toFixed(1) }; });
-check('ו the ball on the chime by the second buttress: it charges at the noise and breaks it; the latch on the ring shows', r.B && r.latch, r);
+  // (GUARDIAN-2312: he stays up, and the second buttress takes two charges: ring, let him come down, step back, ring again)
+  let rings = 0, cracked = 0;
+  for (; rings < 6 && !G.flags.t163_guardB;) {
+    for (let i = 0; i < 60 * 8 && !['hunt', 'kneel', 'return'].includes(t.guard.st); i++) { G.step(1 / 60); if (G.state === 'dialog') P.settle(); }
+    if (Math.hypot(G.hero.pos.x - (B.x - 5.5), G.hero.pos.z - (B.z + 1.5)) > 1) went = P.go(B.x - 5.5, B.z + 1.5, { tol: 0.7, maxT: 12, fight: false });
+    const n = hits; P.throwAt(tg.x, tg.z); for (let i = 0; i < 60 * 3 && hits === n; i++) G.step(1 / 60); if (hits === n) { rings += 0.5; continue; } rings++;
+    for (let i = 0; i < 60 * 14 && ['seek', 'tell', 'charge'].includes(t.guard.st); i++) { G.step(1 / 60); if (G.state === 'dialog') P.settle(); }
+    G.step(1 / 60); if (!cracked && G.flags.t163_guardB1) cracked = rings;
+  }
+  P.settle(); tg.onHit = on; delete t.hitWall; return { rings, cracked, trace: trace.slice(-8), B: !!G.flags.t163_guardB, latch: T.arena.latch.visible, st: t.guard.st, hp: G.hero.hp, went: went.r, said, hits, done: tg.done, d: +Math.hypot(G.hero.pos.x - tg.x, G.hero.pos.z - tg.z).toFixed(1) }; });
+check('ו the ball on the chime by the second buttress: two charges break it (every ring brings him), and the latch on the ring shows', r.B && r.latch && r.cracked <= 1 && r.rings <= 3, r);
 r = await ev(() => { const G = game, t = G.story.t163, T = t.T, tg = T.latchTarget;
-  for (let i = 0; i < 60 * 6 && (t.guard.st !== 'kneel' || G.state !== 'play'); i++) { G.step(1 / 60); if (G.state === 'dialog') P.settle(); }
-  P.throwAt(tg.x, tg.z); for (let i = 0; i < 60 * 12 && !(t.guard.st === 'hold'); i++) { G.step(1 / 60); if (G.state === 'dialog') P.settle(); }
+  for (let i = 0; i < 60 * 8 && (!['kneel', 'hunt'].includes(t.guard.st) || G.state !== 'play'); i++) { G.step(1 / 60); if (G.state === 'dialog') P.settle(); }
+  P.throwAt(tg.x, tg.z); for (let i = 0; i < 60 * 20 && !(t.guard.st === 'hold'); i++) { G.step(1 / 60); if (G.state === 'dialog') P.settle(); }
   P.settle(); const A = T.archway; const go = P.go(A.x, A.z - 2.2, { tol: 0.7, maxT: 25, fight: false });
   return { guard: !!G.flags.t163_guard, st: t.guard.st, open: A.open, through: go.r, z: +(G.hero.pos.z - A.z).toFixed(2) }; });
 check('ו the ball on the latch: the ring opens, the guardian goes and holds the cracked arch; he walks under it', r.guard && r.st === 'hold' && r.open && r.through === 'arrived', r);
