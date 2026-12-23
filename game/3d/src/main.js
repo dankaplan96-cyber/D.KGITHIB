@@ -103,15 +103,15 @@ export const damp = (a, b, r, dt) => mix(a, b, 1 - exp(-r * dt)), turn = (a, b, 
 const rot = (b, x, y = 0, z = 0) => b && b.rotation.set(x, y, z);
 /* one skeleton, many moods. a: {walk 0..1, run 0..1, ph, lean, armR:[x,z,bend], look:[pitch,yaw], wave, talk, crouch, twist} */
 export function pose(A, a, t) {
-  const s = sin(a.ph || 0), c = cos(a.ph || 0), w = a.walk || 0, r = a.run || 0, br = sin(t * 1.9 + A.seed), sw = w * mix(.55, .95, r), crouch = a.crouch || 0, b = A.b;
-  const hip = b('hips'); if (!A.hy) A.hy = hip.position.y; hip.position.y = A.hy + w * (abs(c) * .06 * (1 + r) - .03) - crouch * .2 + br * .004 * (1 - w); rot(hip, crouch * .2, s * .14 * w, c * .035 * w);
-  rot(b('spine'), .03 + w * (.05 + r * .2) + (a.lean || 0) + crouch * .25 + br * .012, -s * .24 * w + (a.twist || 0), (a.side || 0) + (1 - w) * sin(t * .7 + A.seed) * .012);
-  rot(b('head'), -.03 - w * r * .12 - crouch * .3 - (a.lean || 0) * .6 + (a.look ? a.look[0] : 0) + br * .012 + (a.talk ? sin(t * 9) * .05 : 0), s * .1 * w + (a.look ? a.look[1] : sin(t * .5 + A.seed) * .13 * (1 - w)) - (a.twist || 0) * .6, (a.talk ? sin(t * 5.3) * .05 : 0));
+  const s = sin(a.ph || 0), c = cos(a.ph || 0), w = a.walk || 0, r = a.run || 0, br = sin(t * 1.9 + A.seed), sw = w * mix(.5, .8, r), crouch = a.crouch || 0, b = A.b;
+  const hip = b('hips'); if (!A.hy) A.hy = hip.position.y; hip.position.y = A.hy + w * ((.5 - .5 * cos(2 * (a.ph || 0) + PI)) * .045 * (1 + r) - .03) - crouch * .2 + br * .004 * (1 - w); rot(hip, crouch * .2, -s * .12 * w, c * .03 * w);
+  rot(b('spine'), .03 + w * (.05 + r * .2) + (a.lean || 0) + crouch * .25 + br * .012, s * .2 * w + (a.twist || 0), (a.side || 0) + (1 - w) * sin(t * .7 + A.seed) * .012);
+  rot(b('head'), -.03 - w * r * .12 - crouch * .3 - (a.lean || 0) * .6 + (a.look ? a.look[0] : 0) + br * .012 + (a.talk ? sin(t * 9) * .05 : 0), -s * .08 * w + (a.look ? a.look[1] : sin(t * .5 + A.seed) * .13 * (1 - w)) - (a.twist || 0) * .6, (a.talk ? sin(t * 5.3) * .05 : 0));
   for (const [n, g] of [['L', 1], ['R', -1]]) {
-    const q = g * s, L = a['arm' + n];
-    rot(b('leg' + n), -q * sw - crouch * .85, 0, 0); rot(b('shin' + n), max(0, -g * c) * w * mix(.75, 1.35, r) + max(0, q) * .1 * w + crouch * 1.25, 0, 0); rot(b('foot' + n), max(0, g * c) * w * .12 - crouch * .5 + max(0, -q) * .35 * w, 0, 0);
+    const q = g * s, L = a['arm' + n], air = max(0, g * c), lift = air * air, land = max(0, q) * max(0, -g * c) * 2;
+    rot(b('leg' + n), -q * sw - crouch * .85, 0, 0); rot(b('shin' + n), (lift * mix(.8, 1.45, r) + land * .14 + max(0, -q) * .16) * w + crouch * 1.25, 0, 0); rot(b('foot' + n), (max(0, -q) * .38 - max(0, q) * .22 + lift * .1) * w - crouch * .5, 0, 0);
     if (L) { rot(b('arm' + n), L[0], 0, g * L[1]); rot(b('fore' + n), L[2], 0, g * (L[3] || 0)); }
-    else { rot(b('arm' + n), q * sw * .95 - w * r * .1, 0, g * (.56 - .1 * w + br * .015)); rot(b('fore' + n), -.18 - w * mix(.3, 1.15, r), 0, g * .12); } rot(b('hand' + n), 0, 0, 0);
+    else { rot(b('arm' + n), q * w * mix(.42, .75, r) - w * r * .1, 0, g * (.56 - .2 * w + br * .015)); rot(b('fore' + n), -.18 - w * (mix(.16, 1.05, r) + max(0, -q) * .3), 0, g * .12); } rot(b('hand' + n), 0, 0, 0);
   }
 }
 export const blend = (o, h, k) => [0, 1, 2, 3].map(i => mix(o[i] || 0, h[i] || 0, k)), REST = [0, .56, -.18, .12];
@@ -214,7 +214,7 @@ const wet = (x, y) => isWaterTile(tileAt(currentMap, x, y)), smooth = (o, k, v, 
 function world(dt) {
   const M = area(currentMap), map = M.map, t = time.value, h = hero2(), hx = h.x / T, hz = h.y / T, walking = h.moving, run = walking && isRunning(), talk = !!dialogue; hero.root.visible = true; puddle.visible = false;
   const tx = Math.floor(hx), ty = Math.floor(hz), here = tileAt(currentMap, px, py), next = moveAnim ? tileAt(currentMap, moveAnim.gx, moveAnim.gy) : null, onW = wet(px, py) || (moveAnim && wet(moveAnim.gx, moveAnim.gy)), under = map.cat === 'reef', air = here === 'V' || next === 'V', climb = here === 'L' || next === 'L';
-  hero.w = damp(hero.w, walking && !onW && !air ? 1 : 0, 14, dt); hero.rx = damp(hero.rx, run ? 1 : 0, 9, dt); hero.ph = h.walkPhase * (run ? 1.25 : 1); hero.yaw = turn(hero.yaw, climb ? PI : YAW[h.facing] || 0, 15, dt); let y = 0, P; const bob = sin(t * 3.8) * .03;
+  hero.w = damp(hero.w, walking && !onW && !air ? 1 : 0, 11, dt); hero.rx = damp(hero.rx, run ? 1 : 0, 7, dt); hero.ph = h.walkPhase; hero.yaw = turn(hero.yaw, climb ? PI : YAW[h.facing] || 0, 15, dt); let y = 0, P; const bob = sin(t * 3.8) * .03;
   const w = smooth(hero, 'wetK', onW ? 1 : 0, 10, dt), a = smooth(hero, 'airK', air ? 1 : 0, 7, dt), u = smooth(hero, 'swimK', under ? 1 : 0, 20, dt);
   if (climb) { const L = here === 'L' ? [px, py] : [moveAnim.gx, moveAnim.gy], k = cl(1.6 - abs(hz - L[1] - .5) * 1.8, 0, 1); y = .7 * k; const s = sin(hero.ph * 1.5) * (walking ? 1 : 0); P = { walk: .5 * (walking ? 1 : 0), ph: hero.ph * 1.5, armR: [-2.5 + s * .35, .15, -.6], armL: [-2.5 - s * .35, .15, -.6], lean: .1 }; }
   else if (onW) { P = { crouch: .18, armL: [-.2, .95 + bob * 2, -.4], armR: [-.2, .95 - bob * 2, -.4], side: sin(t * 2) * .05, lean: walking ? .1 : 0 }; }
@@ -279,6 +279,7 @@ let rainM, ringM; export const noRain = () => { if (rainM) rainM.visible = ringM
 hook('drawWeather', () => { if (dayTheme().weather !== 'rain') base.drawWeather(); });
 hook('drawHero', function (c, ...a) { if (inB && c === ctx) return; return base.drawHero(c, ...a); });
 hook('drawEnemy', function (c, e, ...a) { if (inB && c === ctx) return; return base.drawEnemy(c, e, ...a); });
+hook('worldToScreen', (x, y, up) => { const q = toScreen(x / T, up || 0, y / T); q.behind = tv.z > 1; return q; });
 hook('screenToWorld', p => { const g = toGround(p); return { x: g.x * T, y: g.z * T }; });
 Object.assign(S, { load, camera, scene, R, tier: () => tier, toScreen, area, get cur() { return cur; } });
 load().then(() => window.d3Ready && d3Ready()).catch(e => { console.error(e); S.on = false; window.d3Fail && d3Fail(e); });

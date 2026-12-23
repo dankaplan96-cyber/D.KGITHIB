@@ -14,6 +14,6 @@ module.exports = async (opts = {}) => {
   await p.evaluate(() => localStorage.clear()); await p.reload();
   await p.waitForTimeout(300); await p.mouse.click(450, 200); await p.waitForTimeout(5000); await p.mouse.click(450, 100); await p.waitForTimeout(1000);
   await p.evaluate(() => { newGame(); }); await p.waitForTimeout(300);
-  await p.evaluate(() => { if (film) endFilm(); if (cutscene) cutsceneSkip(); if (dialogue) closeDialogue(); player.story.prologue_done = true; });
+  await p.evaluate(() => { if (film) endFilm(); if (cutscene) cutsceneSkip(); if (dialogue) closeDialogue(); player.story.prologue_done = true; player.story.tut_done = true; });
   return { b, p, errs };
 };

@@ -492,7 +492,7 @@ body.force-land .game-menu-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
     </div>
   </div>
   <div id="screen-area"><canvas id="gameCanvas"></canvas>
-    <div id="quest-box"><strong>🎯</strong><span id="quest-text">בדוק את המראה, הפתק והקנבס בחדר</span></div>
+    <div id="quest-box"><strong>🎯</strong><span id="quest-text">מראה, מקרר, קנבס. החץ מראה לאן</span></div>
     <div id="move-info"></div>
     <button id="skip-btn" class="system-btn" onclick="cutsceneSkip()">⏭ דלג</button>
     <input type="file" id="save-file" accept=".json,application/json" style="display:none" onchange="importSaveFile(this)">
@@ -985,7 +985,6 @@ class SoundSystem {
   friend() { this.seq(['E5', 'A5', 'C#6', 'E6'], .07, { type: 'triangle', vol: .05, verb: .35 }); }
   irk(boss) { this.tone(boss ? 260 : 420, .12, { type: 'sine', vol: .07, slide: boss ? 520 : 840 }); this.tone(boss ? 520 : 840, .16, { type: 'sine', vol: .05, slide: boss ? 300 : 500, at: .12 }); }
   ma(k) { this.tone(380 + k * 110, .14, { type: 'square', vol: .045, slide: 520 + k * 140, lp: 3000 }); }
-  dice() { for (let i = 0; i < 6; i++) this.noise(.03, { f: 2500 + Math.random() * 1500, q: 5, vol: .06, at: i * .06 }); }
   huff() { this.tone(320, .4, { type: 'sawtooth', vol: .04, slide: 140, lp: 1200 }); this.noise(.3, { f: 900, fTo: 400, vol: .04, at: .05 }); }
   cash() { this.seq(['B6', 'E7'], .07, { type: 'square', vol: .035, len: .12, lp: 6000 }); this.noise(.15, { f: 4000, q: 3, vol: .03, at: .12 }); }
   faint() { this.tone(700, .6, { type: 'square', vol: .035, slide: 90, lp: 2500 }); this.noise(.5, { ft: 'lowpass', f: 2500, fTo: 200, vol: .08, at: .15 }); }
@@ -1303,7 +1302,7 @@ const MAPS = [
     doors: { "11,4": { toMap: 1, x: 1, y: 4 } },
     npc: { "3,2": ["המסכה ישרה. החולצה פחות. נסדר בדרך.","השיער נשאר מתחת למסכה. יתרון שלא חשבו עליו בעיצוב.","\"טוב. יוצאים לפני שאני מתיישב שוב.\"","\"מפתחות, תיק, מכחול. שכחתי משהו, בטוח.\""] },
     hotspots: {
-      "5,1": { kind: 'note', introFlag: 'intro_note', journal: 'goal',
+      "5,1": { kind: 'fridge', introFlag: 'intro_note', journal: 'goal',
         text: "פתק על המקרר: \"חמישה ימים, חמישה ציורים. ביום שישי תולים.\" בופי מן הקיף את התאריך. פעמיים." },
       "7,2": { kind: 'canvas', introFlag: 'intro_canvas', journal: 'canvas', flow: 8,
         text: "על הקנבס חסר רק הרקע. וגם החלון. בופי מן מעדיף כרגע לקרוא לזה \"כמעט גמור\"." }
@@ -1954,7 +1953,7 @@ const BALANCE = {
   masterHp: .9, masterAtk: .95,                 // masters: still the wall of each area, but one a careful player gets over
   trainerHp: 1.15, trainerAtk: 1.1,             // a named opponent is a step above the same creature in the wild
   blockPerfect: .65, blockGood: .85,            // what a timed guard leaves of an incoming blow
-  peeveMult: 2, annoyStreak: .2, waryMult: .6,  // nerves: the sore spot, the running gag, and an enemy who has already blown up once
+  peeveMult: 2, annoyStreak: .2, waryMult: .6, rattle: .7,  // nerves: the sore spot, the running gag, an enemy who has already blown up once, and how hard he hits while annoyed
   dazzleTurns: 2, dazzleAtk: .3
 };
 const FLOW_MAX = 100;
@@ -2546,7 +2545,7 @@ function defaultPlayer() {
     difficulty: pendingDifficulty || 'normal', reduceFx: false, grit: 0, pendingLearn: [], lastMove: 'punch',
     flow: 0, flowTurns: 0, evening: false, pp: {}, pstatus: { stress: 0, tired: 0, sleep: 0, para: 0, burn: 0, freeze: 0 },
     stats: { battles: 0, wins: 0, steps: 0, found: 0, time: 0 },
-    musicVol: .8, sfxVol: .9, ambVol: .7, timedHits: true, haptics: true, fastBattle: false, lowPower: false };
+    musicVol: .8, sfxVol: .9, ambVol: .7, timedHits: true, haptics: true, fastBattle: false, lowPower: false, guide: true };
 }
 function normalizePlayer(s) {
   const d = defaultPlayer();
@@ -2566,7 +2565,7 @@ function normalizePlayer(s) {
   p.assist = !!s.assist; p.highContrast = !!s.highContrast; p.autoBattle = !!s.autoBattle;
   p.textScale = [1, 1.15, 1.3].indexOf(+s.textScale) >= 0 ? +s.textScale : 1;
   p.ngPlus = Math.max(0, Math.min(99, s.ngPlus | 0));
-  p.haptics = s.haptics !== false; p.fastBattle = !!s.fastBattle; p.lowPower = !!s.lowPower; p.autoRun = !!s.autoRun;
+  p.haptics = s.haptics !== false; p.fastBattle = !!s.fastBattle; p.lowPower = !!s.lowPower; p.guide = s.guide !== false; p.autoRun = !!s.autoRun;
   p.grit = Math.max(0, Math.min(BALANCE.gritMax, s.grit | 0));
   p.flow = Math.max(0, Math.min(FLOW_MAX, s.flow | 0));
   p.flowTurns = 0;
@@ -3983,7 +3982,7 @@ function drawHeroLayer(map) {
   }
   if (tHere === 'L' || tNext === 'L') {
     // on the wall: back to the camera, arms and legs taking turns
-    drawHero(ctx, hero.x, hero.y + 2, 30, { facing: 'up', phase: hero.walkPhase * 1.5, walking: hero.moving });
+    drawHero(ctx, hero.x, hero.y + 2, 30, { facing: 'up', phase: hero.walkPhase, walking: hero.moving });
     return;
   }
   const running = hero.moving && isRunning();
@@ -3998,8 +3997,8 @@ function drawHeroLayer(map) {
     }
     ctx.restore();
   }
-  drawHero(ctx, hero.x, hero.y + 4 - (running ? Math.abs(Math.sin(hero.walkPhase * 1.6)) * 2 : 0), 30,
-    { facing: hero.facing, phase: running ? hero.walkPhase * 1.6 : hero.walkPhase, walking: hero.moving, pose: worldHeroPose() || heroIdlePose(renderDt) });
+  drawHero(ctx, hero.x, hero.y + 4 - (running ? Math.abs(Math.sin(hero.walkPhase)) * 2 : 0), 30,
+    { facing: hero.facing, phase: hero.walkPhase, walking: hero.moving, pose: worldHeroPose() || heroIdlePose(renderDt) });
 }
 
 /* =========================================================
@@ -4153,27 +4152,6 @@ function drawStatusFx(e, fx, fy, S) {
     ctx.globalAlpha = 1;
   }
 }
-
-const PIPS = { 1: [[0,0]], 2: [[-1,-1],[1,1]], 3: [[-1,-1],[0,0],[1,1]], 4: [[-1,-1],[1,-1],[-1,1],[1,1]],
-  5: [[-1,-1],[1,-1],[0,0],[-1,1],[1,1]], 6: [[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]] };
-function drawDie(d) {
-  const landed = d.t >= d.dur, S = BL.s;
-  const cx = FW / 2, cy = (FOE_HOME.y + HERO_HOME.y) / 2;        // inside the battle frame
-  const size = 44 * S * (landed ? 1 + Math.max(0, .25 - (d.t - d.dur) / 800) : 1);
-  const spin = landed ? 0 : Math.sin(d.t / 40) * .5;
-  ctx.save(); ctx.translate(cx, cy - (landed ? 0 : Math.abs(Math.sin(d.t / 120)) * 24 * S)); ctx.rotate(spin);
-  if (landed) { ctx.shadowColor = d.result > 3 ? '#4ade80' : '#f87171'; ctx.shadowBlur = 24; }
-  ctx.fillStyle = '#f8fafc'; roundRect(ctx, -size / 2, -size / 2, size, size, 9 * S); ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = landed ? (d.result > 3 ? '#16a34a' : '#dc2626') : '#94a3b8'; ctx.lineWidth = 3;
-  roundRect(ctx, -size / 2, -size / 2, size, size, 9 * S); ctx.stroke();
-  ctx.fillStyle = '#0f172a';
-  (PIPS[d.face] || PIPS[1]).forEach(([px, py]) => {
-    ctx.beginPath(); ctx.arc(px * size * .27, py * size * .27, size * .085, 0, 6.28); ctx.fill();
-  });
-  ctx.restore();
-}
-
 
 /* ---------------- battle backdrops that match where the fight happens ----------------
    grass (park, hill), city (streets, market), indoor (offices, galleries, the tower), cave (tunnel,
@@ -4405,7 +4383,6 @@ function renderBattle() {
   drawBattleVfx();
   drawTiming();
 
-  if (battle.dice) drawDie(battle.dice);
   ctx.restore();
 
   /* ---------- enemy plate (top, right-anchored) ---------- */
@@ -4493,6 +4470,7 @@ function hitCmdCell(p) {
 }
 function activateCmdCell(c) {
   if (!battle) return;
+  if (tutBlocks(c)) { sfx.bump(); return; }
   if (c.kind === 'back') { battleCancel(); return; }
   if (c.kind === 'menu') battle.menuIndex = c.i;
   else if (c.kind === 'annoy') battle.annoyIndex = c.i;
@@ -4662,7 +4640,7 @@ const JOURNAL = {
   teamlead: { t: 'הממונה על "עוד רגע"',
     x: "עומד מול המעלית עם משימה של שתי דקות. בופי מן כבר בדק: השעון שלו תקין." },
   ma: { t: '"מא??"',
-    x: "אומרים \"מא??\" שלוש פעמים ברצף ומגלגלים קובייה. על 4–6 יריב רגיל עוזב ובוס קופא לשני תורות. על 1–3 יריב רגיל ממשיך, ובוס מחלים קצת." },
+    x: "עובד על כולם, וכל \"מא??\" מעצבן יותר מהקודם. בפעם השלישית הם כבר עסוקים בשאלה, ושוכחים לתקוף. לא צריך להגיד אותם ברצף. מספיק להגיד אותם." },
   chalkkid: { t: 'הילדה עם הגיר',
     x: "בת שבע, מציירת דרקונים בגיר. נתנה לדרקון שש רגליים כי ככה הוא מגיע מהר יותר לבית הספר." },
   artstudent: { t: 'הסטודנטית בתחנה',
@@ -4751,7 +4729,7 @@ const JOURNAL = {
   expectation: { t: 'הציפייה', x: "מסגרת מוזהבת עם דרישות רבות. מחליפה סוג בכל שלב; כדאי לבדוק מחדש מה פוגע בה." },
   masterpiece: { t: 'יצירת המופת', x: "ציור העיר מהפסגה. מי שמופיע בו מתעקש שהוא נראה אחרת במציאות." },
   goal: { t: 'המטרה', x: 'בעלת הגלריה הקטנה ברובע צריכה חמישה ציורים בעוד חמישה ימים. ביום בופי מן עובד, בערב הוא מנצח את השחיקה ומצייר את הציור של אותו יום. כל יום שונה: גשם, דדליין, חום.' },
-  annoy: { t: 'לעצבן את האויב', x: 'בקרב אפשר גם לעצבן (😤): לפהק, להתעלם, בדיחה גרועה, לזמזם, "אתה בטוח?" ו"מא??". לכל אויב יש דבר אחד שמטריף אותו ודבר אחד שלא מזיז לו. חצי מד: הוא מתעצבן, מכה חזק יותר אבל נפתח. מד מלא: יוצא מהכלים וקופא. לכל בוס יש טריגר משלו: הפסקת קפה לשחיקה, "מספיק טוב" לציפייה, לתת בחינם לשוק, להיזכר בשמות לשכחה.' },
+  annoy: { t: 'לעצבן את האויב', x: 'בקרב אפשר גם לעצבן (😤): לפהק, להתעלם, בדיחה גרועה, לזמזם, "אתה בטוח?" ו"מא??". לכל אויב יש דבר אחד שמטריף אותו ודבר אחד שלא מזיז לו. כל עצבון ממלא את המד, מחזיר לך אנרגיה ומחליש את המכה הבאה שלו. חצי מד: ההגנה שלו יורדת והוא מפספס. מד מלא: יוצא מהכלים וקופא. התפרצות שנייה: הוא הולך, וזה ניצחון. לכל בוס יש טריגר משלו: הפסקת קפה לשחיקה, "מספיק טוב" לציפייה, לתת בחינם לשוק, להיזכר בשמות לשכחה.' },
   loop: { t: 'הלולאה', x: 'כשבופי מן נופל בקרב, הזמן חוזר: לבוקר של אותו יום בפרק הראשון, ולתחילת הפרק אחר כך. הכוחות, המאסטרים, היומן והטכניקות נשארים. רוב הרמות והכסף שהרוויח מאז הולכים. רבע מהניסיון נשאר כהד, כל שישה ניצחונות משאירים נקודה קבועה, והמאמנים של הפרק חוזרים. כל לולאה בפרק נותנת עוד 10% ניסיון, עד 50%.' },
   act4: { t: 'הפרק הרביעי: המעמקים', x: 'יונתן סיפר על צייר שנעלם בים לפני שנים: אמנון, המורה של בופי מן מהאקדמיה. מעבר לשובר הגלים של האי מתחיל הים הפתוח.' },
   sea: { t: 'הים הפתוח', x: "זרמים סוחפים עד קצה המסלול שלהם. כדאי לבדוק לאן הם מובילים לפני שנכנסים." },
@@ -5213,8 +5191,9 @@ function render() {
   if (player.evening && !(gameState === 'BATTLE' && battle)) renderNight();
   if (MAPS[currentMap].dark && !(gameState === 'BATTLE' && battle)) renderDark();
   if (player.evening && !(gameState === 'BATTLE' && battle)) drawFireflies();
-  if (!(gameState === 'BATTLE' && battle)) renderLocationBanner();
+  if (!(gameState === 'BATTLE' && battle)) { renderLocationBanner(); drawWay(); }
   renderScreenFloaters();
+  if (gameState === 'BATTLE' && battle) drawTut();
   renderScreenOverlay();
   if (dialogue && gameState !== 'BATTLE') renderDialogue();
   if (transition) renderTransition();
@@ -5760,18 +5739,19 @@ function stepWorld(dt) {
 
   if (moveAnim) {
     moveAnim.t += dt;
-    const k = clamp(moveAnim.t / moveAnim.dur, 0, 1);
-    const e = easeInOut(k);
-    hero.x = lerp(moveAnim.fx, moveAnim.tx, e);
-    hero.y = lerp(moveAnim.fy, moveAnim.ty, e);
-    hero.walkPhase += dt / 46;
-    hero.moving = true;
-    if (k >= 1) {
+    stepWalk();
+    if (moveAnim.t >= moveAnim.dur) {
+      const over = Math.min(40, moveAnim.t - moveAnim.dur);
       px = moveAnim.gx; py = moveAnim.gy;
       player.px = px; player.py = py; player.map = currentMap;
       worldStepContact(tileAt(currentMap, px, py));
       hero.moving = false; moveAnim = null;
       onTileEntered();
+      // still walking: the next tile starts in this very frame, so the pace never breaks between tiles
+      if (!moveAnim && gameState === 'OVERWORLD' && !dialogue && !transition && !powerGet && !cutscene) {
+        if (autoPath) { if (autoPath.steps.length) stepAutoPath(); } else if (heldDir) attemptMove(heldDir.dx, heldDir.dy);
+      }
+      if (moveAnim && !moveAnim.t) { moveAnim.t = over; stepWalk(); }
     }
   } else if (autoPath && gameState === 'OVERWORLD' && !dialogue && !transition && !powerGet && !bumpAnim) {
     stepAutoPath();
@@ -5781,8 +5761,16 @@ function stepWorld(dt) {
   }
 }
 
+// where he is along the tile, and how far his legs have turned: a stride belongs to the ground it covers
+function stepWalk() {
+  const k = clamp(moveAnim.t / moveAnim.dur, 0, 1), ox = hero.x, oy = hero.y;
+  hero.x = lerp(moveAnim.fx, moveAnim.tx, k); hero.y = lerp(moveAnim.fy, moveAnim.ty, k);
+  hero.walkPhase += Math.hypot(hero.x - ox, hero.y - oy) / TILE * (isRunning() ? 3.3 : 4);
+  hero.moving = true;
+}
 function stepBattle(dt) {
   const b = battle; if (!b) return;
+  if (b.tut) { if (tutStep(dt)) return; dt = tutDt(dt); }
   if (b.hitStop > 0) { b.hitStop -= dt; return; }           // the frame holds on a hard hit
   stepBattleFx(dt); stepBattleShow(dt);
   b.msgFade = Math.min(1, (b.msgFade || 0) + dt / 140);
@@ -5812,11 +5800,6 @@ function stepBattle(dt) {
   const lag = dt / 700;
   display.ehpG = Math.max(display.ehp, (display.ehpG == null ? 1 : display.ehpG) - lag);
   display.hpG = Math.max(display.hp, (display.hpG == null ? player.hp : display.hpG) - lag * player.maxHp);
-  if (b.dice) {
-    b.dice.t += dt; b.dice.tick += dt;
-    if (b.dice.t < b.dice.dur) { if (b.dice.tick > 70) { b.dice.tick = 0; b.dice.face = rollD6(); } }
-    else b.dice.face = b.dice.result;
-  }
 
   display.ehp = lerp(display.ehp, clamp(e.hp / e.maxHp, 0, 1), clamp(dt / 120, 0, 1));
   display.hp = lerp(display.hp, clamp(player.hp, 0, player.maxHp), clamp(dt / 120, 0, 1));
@@ -5902,6 +5885,7 @@ function stepGame(dt) {
     if (transition) stepTransition(dt); else stepCutscene(dt);
     syncScreenUI(); return;
   }
+  freshScreenInput();
   if (gameState === 'BATTLE') stepBattle(dt);
   else stepWorld(dt);
   stepTransition(dt);
@@ -6045,18 +6029,85 @@ function closeDialogue() {
   if (cb) cb();
 }
 
+/* =========================================================
+   THE WAY — a yellow arrow over the next thing to do: a person, a door, the easel. When it is off the
+   screen the arrow waits at the edge and points. Settings can turn it off.
+   ========================================================= */
+function wayDoors(mi) {                                        // every open way out of a map: [x, y, to]
+  const m = MAPS[mi], out = [];
+  for (const k in m.doors || {}) { const d = m.doors[k], [x, y] = k.split(',').map(Number);
+    if ((d.minDay && player.day < d.minDay) || (d.act2 && !player.endless) || (d.power && !hasPower(d.power)) || (d.need && !hasFlag(d.need))) continue;
+    if (mi === 2 && d.toMap === 3 && roadblockActive(2, SK(2, '27,5'))) continue;
+    if (d.toMap != null) out.push([x, y, d.toMap]); }
+  const tile = (ch, to) => m.grid.some((r, y) => { const x = r.indexOf(ch); if (x >= 0) out.push([x, y, to]); return x >= 0; });
+  if (mi === 3 && !elevatorDown()) tile('E', 4); if (mi === 19 && hasPower('dive')) tile('d', 20); if (mi === 20) tile('u', 19);
+  return out;
+}
+function wayTile(mi, ch) { const g = MAPS[mi].grid; for (let y = 0; y < g.length; y++) { const x = g[y].indexOf(ch); if (x >= 0) return [x, y]; } return [0, 0]; }
+function wayGoal() {                                           // [map, x, y, label] of what the story waits for
+  const at = (mi, k, label) => [mi].concat(k.split(',').map(Number), label), tile = (mi, ch, label) => [mi].concat(wayTile(mi, ch), label);
+  if (introActive()) return !hasFlag('intro_mirror') ? at(0, '3,2', 'המראה') : !hasFlag('intro_note') ? at(0, '5,1', 'המקרר') : !hasFlag('intro_canvas') ? at(0, '7,2', 'הקנבס') : at(0, '11,4', 'לרחוב');
+  if (player.evening) return at(0, '7,2', 'הקנבס');
+  if (!player.endless) {
+    if (currentMap === 2 && roadblockActive(2, SK(2, '27,5')) && !hasPower('light')) return at(2, '8,9', 'רותי, והפנס');
+    if (currentMap === 3 && !elevatorDown() && !hasFlag(trainerFlag(SK(3, '9,3')))) return at(3, '9,3', 'הממונה');
+    if (currentMap === 11 && !hasPower('cut')) return at(11, '12,19', 'משה');
+    if (currentMap === 4) { const l = gymGuardsLeft(4).map(k => k.split(',').map(Number)).sort((a, b) => Math.abs(a[0] - px) + Math.abs(a[1] - py) - Math.abs(b[0] - px) - Math.abs(b[1] - py)); if (l.length) return [4, l[0][0], l[0][1], 'שומר']; }
+    return tile(4, 'B', 'השחיקה');
+  }
+  const steps = [[hasPower('surf'), at(13, '26,11', 'חנה')], [hasPower('strength'), at(14, '17,4', 'יונתן')], [hasPower('climb'), at(15, '21,5', 'שירה')], [hasPower('kite'), at(16, '19,7', 'נועה')], [hasFlag('finale_won'), tile(16, 'F', 'הפסגה')],
+    [hasPower('tune'), at(17, '13,2', 'עמרי')], [hasPower('palette'), at(18, '16,14', 'לאה')], [hasFlag('market_won'), tile(18, 'M', 'אולם המכירות')], [hasPower('dive'), at(19, '11,9', 'דורית')], [trainerBeaten(20, SK(20, '17,3')), at(20, '17,3', 'אמנון')], [hasFlag('oblivion_won'), tile(20, 'O', 'הספינה')]];
+  const next = steps.find(q => !q[0]); return next ? next[1] : null;
+}
+let wayMemo = { at: -1e9, key: '', to: null };
+function wayNow() {                                            // the same, translated to something on this map
+  const key = currentMap + '|' + player.day + '|' + player.evening;
+  if (wayMemo.key === key && clock - wayMemo.at < 250 && clock >= wayMemo.at) return wayMemo.to;
+  const g = wayGoal(); let to = null;
+  if (g && g[0] === currentMap) to = { x: g[1], y: g[2], label: g[3] };
+  else if (g) { const seen = {}, q = [[currentMap, null]]; seen[currentMap] = 1;
+    while (q.length && !to) { const [m, first] = q.shift(); for (const d of wayDoors(m)) { if (seen[d[2]]) continue; seen[d[2]] = 1; const f = first || d; if (d[2] === g[0]) { to = { x: f[0], y: f[1], label: MAPS[f[2]].name, door: true }; break; } q.push([d[2], f]); } } }
+  wayMemo = { at: clock, key, to }; return to;
+}
+function worldToScreen(x, y, up) { return { x: x * cam.z + cam.tx, y: (y - (up || 0) * TILE) * cam.z + cam.ty }; }
+function drawWay() {
+  if (player.guide === false || gameState !== 'OVERWORLD' || dialogue || transition || powerGet || cutscene || player.name == null) return;
+  const to = wayNow(); if (!to) return;
+  const wx = to.x * TILE + 20, wy = to.y * TILE + 20, near = Math.abs(to.x - px) + Math.abs(to.y - py) <= 1, u = UIS, t = clock / 1000;
+  const top = worldToScreen(wx, wy, to.door ? .7 : 1.45), foot = worldToScreen(wx, wy + 8, 0), me = worldToScreen(hero.x, hero.y, .5), mx = 40 * u, y0 = 74 * u, y1 = VH - 34 * u;
+  const seen = !top.behind && foot.x > mx * .5 && foot.x < VW - mx * .5 && foot.y > y0 - 40 * u && foot.y < y1 + 20 * u;    // it is on the screen, even if there is no room above it
+  const inside = !top.behind && top.x > mx * .5 && top.x < VW - mx * .5 && top.y > y0 + 24 * u && top.y < y1, label = near && lastInput === 'touch' && !to.door ? 'הקש עליו' : to.label;
+  let x = top.x, y = top.y, a = Math.PI / 2;
+  if (!inside && seen && !to.door) {                           // no room above it, under the bar: point from the side
+    const side = foot.x < VW * .7 ? 1 : -1; a = side > 0 ? Math.PI : 0; x = foot.x + side * 26 * u; y = Math.max(y0 - 4 * u, (foot.y + top.y) / 2);
+  } else if (!inside) { const s0 = top.behind ? -1 : 1, dx = (foot.x - me.x) * s0, dy = (foot.y - me.y) * s0; let k = 1e9; if (dx > 1) k = Math.min(k, (VW - mx - me.x) / dx); if (dx < -1) k = Math.min(k, (mx - me.x) / dx); if (dy > 1) k = Math.min(k, (y1 - me.y) / dy); if (dy < -1) k = Math.min(k, (y0 + 22 * u - me.y) / dy);
+    k = Math.max(0, k); x = clamp(me.x + dx * k, mx, VW - mx); y = clamp(me.y + dy * k, y0 + 22 * u, y1); a = Math.atan2(dy, dx); }
+  const hop = Math.sin(t * 4.4) * 4 * u, still = player.reduceFx ? 0 : hop;
+  ctx.save();
+  if (inside && !to.door) { const s = Math.max(12, Math.abs(foot.y - top.y) * .34), p = player.reduceFx ? .5 : (t * .9) % 1; ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 2.4 * u; ctx.globalAlpha = (1 - p) * .85; ctx.beginPath(); ctx.ellipse(foot.x, foot.y, s * (.5 + p * .7), s * (.5 + p * .7) * .45, 0, 0, 6.29); ctx.stroke(); ctx.globalAlpha = 1; }
+  ctx.translate(x + Math.cos(a) * (inside ? 0 : still), y + (inside ? still - 4 * u : Math.sin(a) * still)); ctx.save(); ctx.rotate(a); ctx.scale(u, u);
+  const arrow = () => { ctx.beginPath(); ctx.moveTo(2, 0); ctx.lineTo(-12, -11); ctx.quadraticCurveTo(-9.4, -5, -9.4, -4.6); ctx.lineTo(-20, -4.6); ctx.quadraticCurveTo(-22, 0, -20, 4.6); ctx.lineTo(-9.4, 4.6); ctx.quadraticCurveTo(-9.4, 5, -12, 11); ctx.closePath(); };
+  ctx.lineJoin = 'round'; arrow(); ctx.strokeStyle = 'rgba(20,16,40,.85)'; ctx.lineWidth = 5; ctx.stroke(); ctx.fillStyle = hdLin(ctx, -20, 0, 2, 0, [[0, '#ffe680'], [1, '#ffb703']]); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+  setFont(12.5 * u, true); const w = Math.min(150 * u, ctx.measureText(label).width + 18 * u), h = 21 * u;
+  const lx = clamp(x + (inside ? 0 : -Math.cos(a) * (w / 2 + 28 * u)), w / 2 + 6, VW - w / 2 - 6) - x, ly = (inside ? -39 * u : Math.abs(Math.sin(a)) > .5 ? -Math.sin(a) * 36 * u : 0);
+  ctx.fillStyle = 'rgba(16,20,40,.86)'; roundRect(ctx, lx - w / 2, ly - h / 2, w, h, h / 2); ctx.fill(); ctx.strokeStyle = 'rgba(255,212,59,.75)'; ctx.lineWidth = 1.2; ctx.stroke();
+  heText(label, lx, ly + 4.4 * u, { align: 'center', size: 12.5 * u, bold: true, color: '#fff3bf', maxWidth: w - 12 * u }); ctx.restore();
+}
+
 /* Small things worth stopping for. These are deliberately not battles: posters, notes,
    benches, windows and bits of art make wandering useful without turning every detour into combat. */
 function hotspotAt(mi, x, y) {
   const m = MAPS[mi];
   return m && m.hotspots ? m.hotspots[x + ',' + y] : null;
 }
+// furniture you walk up to, not through
+function solidSpot(mi, x, y) { const h = hotspotAt(mi, x, y); return !!h && (h.kind === 'fridge' || (mi === 0 && h.kind === 'canvas')); }
 function introActive() { return player.day === 1 && currentMap === 0 && !hasFlag('prologue_done'); }
 function introObjective() {
-  if (!hasFlag('intro_mirror')) return 'הסתכל במראה';
-  if (!hasFlag('intro_note')) return 'קרא את הפתק שעל המקרר';
-  if (!hasFlag('intro_canvas')) return 'גש לקנבס שמחכה ליד המיטה';
-  return 'צא לרחוב. חמישה ימים מתחילים עכשיו';
+  if (!hasFlag('intro_mirror')) return 'לך למראה והסתכל בה';
+  if (!hasFlag('intro_note')) return 'לך למקרר וקרא את הפתק שעל הדלת';
+  if (!hasFlag('intro_canvas')) return 'גש לקנבס, הוא ליד המיטה';
+  return 'צא בדלת, לרחוב';
 }
 function maybeCompleteInteractiveIntro() {
   if (!introActive()) return;
@@ -6092,18 +6143,19 @@ function interactHotspot(mi, x, y) {
   return true;
 }
 
+const WALK = { step: 285, run: 175 };                    // milliseconds a tile
 function attemptMove(dx, dy) {
   if (gameState !== 'OVERWORLD' || moveAnim || transition || dialogue || powerGet) return;
   const map = MAPS[currentMap];
   hero.facing = dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : 'down';
   const nx = px + dx, ny = py + dy;
-  moveCooldown = isRunning() ? 60 : 120;
+  moveCooldown = 180;                                    // only a bump waits; a real step clears it below
   if (ny < 0 || ny >= map.grid.length || nx < 0 || nx >= map.grid[0].length) return;
   // absent people, trainers not here today and lifted roadblocks all read as floor
   let tile = tileAt(currentMap, nx, ny);
   const key = nx + ',' + ny;
 
-  if (interactIntent && hotspotAt(currentMap, nx, ny)) {
+  if ((interactIntent && hotspotAt(currentMap, nx, ny)) || solidSpot(currentMap, nx, ny)) {
     bumpAnim = { t: 0, dur: 180, bx: hero.x, by: hero.y, dx: dx * .35, dy: dy * .35 };
     interactHotspot(currentMap, nx, ny);
     return;
@@ -6481,9 +6533,9 @@ function attemptMove(dx, dy) {
     addRing(hero.x, hero.y, { maxR: 36, color: '#f9a8d4', width: 2, life: 500 });
   }
   const climbing = tile === 'L' || tileAt(currentMap, px, py) === 'L';
-  moveAnim = { t: 0, dur: climbing ? (isRunning() ? 150 : 230) : isRunning() ? 80 : 140, fx: hero.x, fy: hero.y,
+  moveAnim = { t: 0, dur: climbing ? (isRunning() ? 240 : 340) : isRunning() ? WALK.run : WALK.step, fx: hero.x, fy: hero.y,
     tx: nx * TILE + 20, ty: ny * TILE + 20, gx: nx, gy: ny };
-
+  moveCooldown = 0;
 }
 
 function onTileEntered() {
@@ -6505,7 +6557,7 @@ function onTileEntered() {
       hero.facing = cdx < 0 ? 'left' : cdx > 0 ? 'right' : cdy < 0 ? 'up' : 'down';
       addParticles(hero.x, hero.y + 12, 3, { color: '#e0f2fe', speed: 40, life: 400, size: 2, grav: 0 });
       px += cdx; py += cdy; hero.moving = true;
-      moveAnim = { t: 0, dur: 95, fx: hero.x, fy: hero.y, tx: px * TILE + 20, ty: py * TILE + 20, gx: px, gy: py };
+      moveAnim = { t: 0, dur: 140, fx: hero.x, fy: hero.y, tx: px * TILE + 20, ty: py * TILE + 20, gx: px, gy: py };
       autoPath = null;
       return;
     }
@@ -6569,7 +6621,7 @@ function encounterRoll(base) {
 }
 function startEncounter(key, opts) {
   encSteps = 0;
-  heldDir = null;
+  resetTransientInput();
   pendingEncounter = opts || null;
   sfx.encounter();
   addRing(hero.x, hero.y, { maxR: 120, color: '#fbbf24', life: 500, width: 5 });
@@ -6635,6 +6687,7 @@ function startBattle(key, opts) {
   // Abilities/gimmicks live on the enemy plate. The first message should get out of the player's way.
   if (enemy.ability === 'intimidate') battle.stages.patk = -1;
   battle.versus = !!(battle.trainer || enemy.boss || enemy.master || enemy.finale || battle.flagOnWin);
+  if (tutWanted(enemy, opts)) tutBegin(enemy);
   planIntent();
   battleMessage(intro, 620, () => { battle.phase = 'MENU'; });
 }
@@ -6676,6 +6729,7 @@ function afterPlayerAction(msg, dmg, big, healAmt) {
     dmg = e.hp - 1; e.sturdyUsed = true; msg += ' עקשנות! הוא נשאר עם נקודת חיים אחת.';
   }
   e.hp -= dmg;
+  if (battle.tut && battle.tut.i < 9) e.hp = Math.max(e.hp, Math.ceil(e.maxHp * .2));
   if (timed === 'perfect') gradeBook().perfect++;
   if (e.charging && e.hp > 0 && dmg > 0 && (timed === 'perfect' || battle.lastEff > 1)) msg += breakCharge();
   battle.lastEff = 1;
@@ -6758,11 +6812,8 @@ function enterFlow() {
 }
 
 function useTechnique(moveId) {
-  if (battle && moveId !== '__ma') battle.annoyStreak = 0;
   if (battle && blockedByStatus()) return;
   if (moveId === '__friend') { callFriend(); return; }
-  if (moveId === '__ma') { doMa(); return; }
-  if (battle) battle.maStreak = 0;
   if (moveId === '__flow') { if (flowReady() && !inFlow()) enterFlow(); return; }
   const mv = MOVES[moveId];
   if (!mv) return;
@@ -6881,7 +6932,7 @@ function nextFriend() { const a = availableFriends(); return a.length ? a[(playe
 function callFriend() {
   const id = nextFriend();
   if (!id || battle.friendUsed) return;
-  battle.friendUsed = true; battle.maStreak = 0;
+  battle.friendUsed = true;
   player.friendTurn = (player.friendTurn || 0) + 1;
   const f = FRIENDS[id], e = battle.enemy;
   sfx.friend(); battle.phase = 'ANIM'; battle.msg = '';
@@ -6903,69 +6954,13 @@ function callFriend() {
   schedule(260, () => afterPlayerAction('🤝 ' + f.line + ' ' + dmg + ' נזק!', dmg, true));
 }
 
-/* "מא??" — בופי מן's signature annoyance. Two in a row do nothing but annoy; the third
-   rolls a die. Regular enemies: 4-6 and they storm off. The boss is too stubborn to
-   leave, so for it a high roll means it freezes trying to work out the question, and
-   a low roll means it laughs it off and recovers a little. */
-function rollD6() { return 1 + Math.floor(Math.random() * 6); }
-const MA_LINES = ['"מא??"', '"מא???"', '"מאאאאא???"'];
-function doMa() {
-  const e = battle.enemy;
-  battle.maStreak = (battle.maStreak || 0) + 1;
-  const k = battle.maStreak;
-  addFlow(k === 3 ? 10 : 5); updateHUD();
-  sfx.ma(k);
-  battle.phase = 'ANIM'; battle.msg = '';
-  addFloater(HERO_HOME.x + 34 * BL.s, HERO_HOME.y - 48 * BL.s, 'מא' + '?'.repeat(k + 1),
-    { color: '#fde047', size: 16 + k * 3, life: 1100, vy: -16, rtl: true });
-  if (k < 3) {
-    const reactions = [' ' + e.name + ' מרים גבה.', ' ' + e.name + ' מתחיל להתעצבן...'];
-    battleMessage('בופי מן: ' + MA_LINES[k - 1] + reactions[k - 1], 800, () => enemyTurnSoon());
-    return;
-  }
-  // the third time: roll the die in the middle of the arena
-  battle.maStreak = 0;
-  const result = rollD6();
-  battle.dice = { t: 0, dur: 1000, result, face: 1, tick: 0 };
-  battleMessage('בופי מן: ' + MA_LINES[2] + ' הגורל על הקובייה...', 1250, () => resolveMa(result));
-}
-function resolveMa(result) {
-  if (!battle) return;
-  const e = battle.enemy, high = result > 3;
-  battle.dice = null;
-  const who = e.boss ? 'השחיקה' : e.name.split(',')[0];
-  if (!e.boss && !e.master && !e.finale) {
-    if (high) { enemyLeaves(result); return; }
-    battleMessage('יצא ' + result + '. ' + e.name + ' מגלגל עיניים וממשיך בקרב.', 900, () => enemyTurnSoon());
-    return;
-  }
-  if (high) {
-    e.stunTurns = 2; e.defMod = .8; e.exposedTurns = 2;
-    addRing(FOE_HOME.x, FOE_HOME.y, { maxR: 110, color: '#fde047', width: 5, life: 700 });
-    battleMessage('יצא ' + result + '! ' + who + ' מנסה להבין מה זה "מא??" ונתקע לשני תורות. ההגנה פתוחה.',
-      1300, () => { battle.phase = 'MENU'; });
-  } else {
-    const heal = Math.round(e.maxHp * .05);
-    e.hp = Math.min(e.maxHp, e.hp + heal);
-    addFloater(FOE_HOME.x, FOE_HOME.y - 20, '+' + heal, { color: '#4ade80', size: 16 });
-    battleMessage('יצא ' + result + '. ' + who + (e.boss ? " צוחקת: \"דווקא שמעתי מצוין.\" היא מתאוששת קצת." : ' מחייכת בסבלנות, ומתאוששת קצת.'),
-      1300, () => enemyTurnSoon());
-  }
-}
-function enemyLeaves(result) {
-  const e = battle.enemy;
-  e.leaving = { t: 0, dur: 850 };
-  battle.enemyLeft = true;
-  sfx.huff();
-  addJournal('ma');
-  battleMessage('יצא ' + result + '! ' + e.name + ' מתעצבן לגמרי, זורק "נו באמת!" והולך מהקרב.', 1300, winBattle);
-}
+/* "מא??" — בופי מן's signature annoyance. It works on everyone, a little more each time, and every
+   third one (attacks in between don't matter) leaves the enemy working out the question instead of hitting. */
+const MA_LINES = ['"מא??"', '"מא???"', '"מאאאאא???"'], MA_MULT = [.8, 1.2, 1.6];
 
 function doDefend() {
-  if (battle) battle.annoyStreak = 0;
   if (blockedByStatus()) return;
   sfx.guard();
-  battle.maStreak = 0;
   player.guarding = true;
   battle.heroAnim = { type: 'guard', t: 0, dur: 320 };
   battle.supportFx = { type: 'guard', t: 0, dur: 420 };
@@ -7018,6 +7013,7 @@ function enemyTurn() {
   const e = battle.enemy;
   if (battle.sold && battle.sold.turns > 0 && !battle.soldTicked) { battle.sold.turns--; }
   if (e.meltT > 0) e.meltT--;
+  const rattled = e.rattled; e.rattled = false;
   battle.soldTicked = false;
   // the finale changes shape each time a third of it cracks: read its new type and answer it
   if (e.shifts && e.hp > 0) {
@@ -7041,7 +7037,7 @@ function enemyTurn() {
   if (e.paintTurns > 0) {
     e.paintTurns--;
     const tick = Math.max(2, Math.round(e.maxHp * BALANCE.paintPct));
-    e.hp -= tick;
+    e.hp -= tick; if (battle.tut) e.hp = Math.max(1, e.hp);
     addFloater(FOE_HOME.x + 6, FOE_HOME.y - 10, '-' + tick, { color: '#ff5c9d', size: 15 });
     addParticles(FOE_HOME.x, FOE_HOME.y, 6, { color: '#ff5c9d', speed: 60, life: 500, size: 3 });
     if (e.hp <= 0) {
@@ -7117,6 +7113,7 @@ function enemyTurn() {
   const stg = battle.stages;
   let dmg = calcDamage(enemyOffense() * stageMult(stg.eatk) * (emv.power || 1) * (moodOn('cool') ? .92 : 1) * (e.dazzleTurns > 0 ? 1 - BALANCE.dazzleAtk : 1),
                        playerDefense(e.type) * stageMult(stg.pdef), 4);
+  if (rattled) dmg = Math.max(1, Math.round(dmg * BALANCE.rattle));
   if (e.dazzleTurns > 0) e.dazzleTurns--;
   const wasGuarding = player.guarding;
   if (player.guarding) { dmg = Math.round(dmg * (emv.heavy ? HEAVY.guard : .5)); player.guarding = false; }
@@ -7124,7 +7121,7 @@ function enemyTurn() {
   if (e.exposedTurns > 0) { e.exposedTurns--; if (e.exposedTurns <= 0) e.defMod = 1; }
   e.shake = 200;
   addParticles(FOE_HOME.x, FOE_HOME.y + 10, 10, { color: e.color, speed: 120, life: 420, size: 3, angle: Math.PI * .82, spread: .9 });
-  if (Math.random() < BALANCE.enemyMiss + (e.irkAngry ? .12 : 0)) {
+  if (!battle.tut && Math.random() < BALANCE.enemyMiss + (e.irkAngry ? .12 : 0)) {
     // a miss still costs the enemy its turn, and a guard stance is spent either way
     player.guarding = false;
     schedule(90, () => {
@@ -7224,9 +7221,10 @@ function resumePendingOutcome() {
 
 function winBattle() {
   if (!battle || battle.rewarded) return;
+  tutEnd();
   battle.rewarded = true;
   sfx.win();
-  const e = battle.enemy, wasBoss = e.boss, beatenTrainer = battle.trainer, left = !!battle.enemyLeft, towerF = battle.tower || 0, dailyK = battle.daily;
+  const e = battle.enemy, wasBoss = e.boss, beatenTrainer = battle.trainer, towerF = battle.tower || 0, dailyK = battle.daily;
   const finaleWon = e.key === 'expectation', marketWon = e.key === 'market', oblivionWon = e.key === 'oblivion';
   if (beatenTrainer) {                                   // a trainer who walks off still lets you pass
     const td = trainerAt(battle.trainerMap, beatenTrainer);
@@ -7239,23 +7237,23 @@ function winBattle() {
   else if (finaleWon) player.pendingOutcome = 'ending2';
   else if (marketWon) player.pendingOutcome = 'ending3';
   else if (oblivionWon) player.pendingOutcome = 'ending4';
-  if (player.stats && !left) player.stats.wins++;
-  if (moodOn('green') && !left) player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * .06));
+  if (player.stats) player.stats.wins++;
+  if (moodOn('green')) player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * .06));
   const nightK = player.evening ? .5 : 1;                 // night fights tire more than they teach
   const wild = !towerF && !dailyK && !beatenTrainer && !battle.flagOnWin && !e.boss;
   const gM = wild ? BALANCE.wildGoldMult : BALANCE.trainerGoldMult, xM = wild ? BALANCE.wildExpMult : BALANCE.trainerExpMult;
-  const rGold = Math.max(1, Math.round((left ? e.gold / 2 : e.gold) * nightK * gM * (dayMod().gold || 1) * (charmOn('magnet') ? 1.25 : 1) * (moodOn('mixed') ? 1.15 : 1)));
+  const rGold = Math.max(1, Math.round(e.gold * nightK * gM * (dayMod().gold || 1) * (charmOn('magnet') ? 1.25 : 1) * (moodOn('mixed') ? 1.15 : 1)));
   const loopBoost = (1 + .1 * Math.min(5, player.loopsInAct || 0)) * (1 + .2 * Math.min(4, player.ngPlus || 0));     // you know where the good fights are
-  const rExp = Math.max(1, Math.round((left ? e.exp / 2 : e.exp) * nightK * xM * loopBoost * (moodOn('mixed') ? 1.15 : 1)));
-  const irkK = left ? 1 : irkBonusFor(e);
-  const grade = left && !battle.irkWin ? 'C' : battleGrade(), gk = GRADES[grade].k;
+  const rExp = Math.max(1, Math.round(e.exp * nightK * xM * loopBoost * (moodOn('mixed') ? 1.15 : 1)));
+  const irkK = irkBonusFor(e);
+  const grade = battleGrade(), gk = GRADES[grade].k;
   const fGold = Math.round(rGold * irkK * gk), fExp = Math.round(rExp * irkK * gk), expFrom = clamp(player.exp / player.nextExp, 0, 1);
-  player.grades = player.grades || {}; if (!left && 'CBAS'.indexOf(grade) > 'CBAS'.indexOf(player.grades[e.key] || 'C')) player.grades[e.key] = grade;
+  player.grades = player.grades || {}; if ('CBAS'.indexOf(grade) > 'CBAS'.indexOf(player.grades[e.key] || 'C')) player.grades[e.key] = grade;
   player.gold += fGold; player.exp += fExp;
   if (irkK > 1 && player.stats) player.stats.irkWins = (player.stats.irkWins || 0) + 1;
   player.bestiary = player.bestiary || {};
-  if (!left) player.bestiary[e.key] = true;
-  let msg = battle.irkWin ? 'הדלת עוד רועדת.' : left ? 'הקרב נגמר בלי מנצח, רק עם מי שהלך. חצי פרס.' : pickLine(WIN_LINES);
+  player.bestiary[e.key] = true;
+  let msg = battle.irkWin ? 'הדלת עוד רועדת.' : pickLine(WIN_LINES);
   let leveled = false, learned = [], offered = [];
   while (player.exp >= player.nextExp) {
     player.exp -= player.nextExp; player.level++;
@@ -7584,6 +7582,13 @@ function annoyList() {
   const b = BOSS_IRK[e.key]; if (b) list.unshift(Object.assign({ boss: true }, b));
   return list;
 }
+// one line under each button: what it is worth against this enemy
+function annoyNote(a) {
+  const e = battle.enemy, pv = player.peeves || {};
+  if (a.boss) return '💢 נקודת התורפה';
+  if (a.ma) return ['עובד על כולם', 'הוא כבר מתחיל להתבלבל', 'עכשיו הוא יתבלבל'][(battle.maCount || 0) % 3];
+  return pv[e.key + ':peeve'] === a.id ? '⭐ הכי מעצבן אותו' : pv[e.key + ':meh'] === a.id ? 'לא מזיז לו' : 'עוד לא ניסית עליו';
+}
 function inCmdPhase() { return !!battle && (battle.phase === 'MENU' || battle.phase === 'MOVES' || battle.phase === 'ITEMS' || battle.phase === 'ANNOY'); }
 function irkAdd(amount, fromAnnoy) {
   const e = battle && battle.enemy; if (!e || e.hp <= 0) return '';
@@ -7593,8 +7598,7 @@ function irkAdd(amount, fromAnnoy) {
   if (before < 50 && e.irk >= 50 && !e.irkAngry) {
     e.irkAngry = true;
     battle.stages.edef = Math.max(-BALANCE.stageMax, (battle.stages.edef || 0) - 1);
-    battle.stages.eatk = Math.min(BALANCE.stageMax, (battle.stages.eatk || 0) + 1);
-    msg += ' 😠 ' + e.name + ' מתעצבן: מכה חזק יותר, אבל פותח את עצמו ומפספס יותר.';
+    msg += ' 😠 ' + e.name + ' מתעצבן: ההגנה שלו יורדת, והוא מתחיל לפספס.';
     addFloater(FOE_HOME.x + 30, FOE_HOME.y - 60, '😠', { size: 22, life: 1000 });
   }
   if (e.irk >= 100) {
@@ -7621,18 +7625,21 @@ function irkAdd(amount, fromAnnoy) {
 }
 function doAnnoy(act) {
   const e = battle.enemy;
-  if (act.ma) { irkAdd(12, true); useTechnique('__ma'); return; }
   battle.phase = 'ANIM'; battle.msg = '';
-  battle.annoyStreak = (battle.annoyStreak || 0) + 1;
-  let mult = 1, tag = '', flowGain = 5;
+  battle.annoyStreak = (battle.annoyStreak || 0) + 1;       // it adds up over the whole fight; attacks don't reset it
+  let mult = 1, tag = '', flowGain = 5, line = act.line, third = false;
   player.peeves = player.peeves || {};
   const peeve = !act.boss && act.id === peeveOf(e);
-  if (act.boss) { mult = 2.6; flowGain = 16; }
+  if (act.ma) {
+    const k = (battle.maCount = (battle.maCount || 0) + 1) - 1, n = k % 3, who = e.name.split(',')[0];
+    line = 'בופי מן: ' + MA_LINES[n]; mult = MA_MULT[Math.min(2, k)]; flowGain = [5, 7, 12][n]; third = n === 2;
+    tag = [' ' + who + ': מבט מוזר.', ' ' + who + ': "מה מא?"', ' ' + who + ' מנסה להבין מה השאלה, ושוכח לתקוף.'][n];
+  } else if (act.boss) { mult = 2.6; flowGain = 16; }
   else if (peeve) { mult = BALANCE.peeveMult; flowGain = 12; tag = ' זה בדיוק מה שמעצבן אותו!'; player.peeves[e.key + ':peeve'] = act.id; }
   else if (act.id === unfazedOf(e)) { mult = .35; flowGain = 2; tag = ' זה לא מזיז לו.'; player.peeves[e.key + ':meh'] = act.id; }
   // a running gag: every annoyance in a row lands harder than the last
   const streak = Math.min(3, battle.annoyStreak - 1);
-  if (streak > 0) { mult *= 1 + BALANCE.annoyStreak * streak; tag += ' (רצף ×' + (1 + BALANCE.annoyStreak * streak).toFixed(1) + ')'; }
+  if (streak > 0 && !act.ma) mult *= 1 + BALANCE.annoyStreak * streak;
   if (e.meltdowns && !e.boss && !e.finale && !e.master) { mult *= BALANCE.waryMult; tag += ' הוא כבר דרוך, זה נכנס לו פחות.'; }
   if (!act.boss) tag += counterEnemyGimmick(e, act.id);
   const amount = 22 * mult * (e.boss || e.finale ? .8 : 1) * (charmOn('chili') ? 1.35 : 1);
@@ -7641,24 +7648,28 @@ function doAnnoy(act) {
   if (apBack > 0) { player.ap += apBack; tag += ' (+' + apBack + ' AP)'; }
   addFlow(flowGain); updateHUD();
   if (act.heal) { const h = Math.round(player.maxHp * act.heal); player.hp = Math.min(player.maxHp, player.hp + h); tag += ' (+' + h + ' חיים)'; updateHUD(); }
-  sfx.irk(act.boss);
+  if (act.ma) sfx.ma((battle.maCount - 1) % 3 + 1); else sfx.irk(act.boss);
   addFloater(HERO_HOME.x + 30, HERO_HOME.y - 52, act.icon, { size: 26, life: 1000, vy: -22, pop: true });
   addFloater(HERO_HOME.x - 18, HERO_HOME.y - 42, '+' + flowGain + ' 🌈', { color: '#c4b5fd', size: 11, rtl: true, life: 900, vy: -14 });
   addFloater(FOE_HOME.x, FOE_HOME.y - 50, '+' + Math.round(amount) + ' 😤', { color: '#fb923c', size: 15, rtl: true, life: 1100, pop: peeve || streak > 0 });
   e.shake = Math.max(e.shake || 0, peeve ? 420 : 220);
+  e.rattled = true;                                       // whatever he does next, he does it badly
   let extra = irkAdd(amount, true);
+  if (third && !e.stormOff) e.stunTurns = Math.max(e.stunTurns || 0, 1);
   if (e.charging && (peeve || act.boss || e.stunTurns > 0)) extra += breakCharge();
   addJournal('annoy');
   if (e.stormOff) {                                       // the door slams: a win with everything in it
     battle.irkWin = true; e.leaving = { t: 0, dur: 850 };
-    battleMessage(act.line + tag + extra, 1500, winBattle);
+    addJournal('ma');
+    battleMessage(line + tag + extra, 1500, winBattle);
     return;
   }
   // hitting the sore spot can leave them too flustered to act
   if (peeve && !e.stunTurns && !(e.boss || e.finale || e.master) && Math.random() < .4) {
     e.stunTurns = 1; tag += ' הוא כל כך מתעצבן שהוא שוכח לתקוף.';
   }
-  battleMessage(act.line + tag + extra, 1200, () => enemyTurnSoon());
+  if (battle.annoyStreak === 1 && !e.stunTurns) tag += ' המכה הבאה שלו תצא חלשה.';
+  battleMessage(line + tag + extra, 1200, () => enemyTurnSoon());
 }
 function battleNav(dx, dy) {
   if (!battle) return;
@@ -7684,7 +7695,8 @@ function battleNav(dx, dy) {
   }
 }
 function battleConfirm() {
-  if (!battle) return;
+  if (!battle || tutTap()) return;
+  const lesson = tutNow(); if (lesson && lesson.go != null) battle.menuIndex = lesson.go;
   if (battle.timing && !battle.timing.res) { timingTap(); return; }
   if (battle.phase === 'MSG' && battle.pendingCb) {
     battle.msgTimer = null;
@@ -7736,7 +7748,6 @@ function enemyGoesFirst() {
 }
 // a move that would only bounce back to the menu (no AP, no PP, sold) must not hand the enemy a free turn
 function canAttemptMove(id) {
-  if (id === '__ma') return true;
   const mv = MOVES[id]; if (!mv) return false;
   if (battle.sold && battle.sold.turns > 0 && battle.sold.id === id) return false;
   if (!inFlow() && player.ap < mv.cost) return false;
@@ -7806,7 +7817,6 @@ function useItem(type, inBattle) {
   sfx.heal(); saveGame(); updateHUD();
   if (inBattle && battle) {
     battle.supportFx = { type: 'heal', t: 0, dur: 700 };
-    battle.maStreak = 0;
     addRing(HERO_HOME.x, HERO_HOME.y - 6, { maxR: 80, color: '#4ade80', width: 4, life: 560 });
     addParticles(HERO_HOME.x, HERO_HOME.y, 18, { color: '#4ade80', speed: 70, life: 900, size: 3, grav: -60 });
     addFloater(HERO_HOME.x, HERO_HOME.y - 40, label, { color: '#4ade80', size: 17, rtl: type === 'coffee' });
@@ -7987,7 +7997,7 @@ const MENU_HELP = [
   '<b>🛡️ הגנה</b><br>חוסם חצי מהמכה הבאה ומחזיר 15 AP. טוב כשהאנרגיה נגמרת.',
   '<b>🎒 פריט</b><br>משתמש במשהו מהתיק. זה לוקח תור.',
   '<b>🏃 בריחה</b><br>70% סיכוי להצליח. אי אפשר לברוח מבוס, מיריב מזומן או מדו-קרב.',
-  "<b>😤 לעצבן</b><br>מחזיר AP וממלא Flow. בנקודה הרגישה: פי 2.6, ולפעמים היריב שוכח לתקוף. רצף מגביר. 50%: היריב פתוח ומפספס. 100%: קפוא 2 תורות ומקבל +50% נזק. התפרצות שנייה: יריב רגיל עוזב, ניצחון מלא. ניצחון על יריב עצבני: עד ×1.6 פרס.",
+  "<b>😤 לעצבן</b><br>תמיד משתלם: ממלא את מד העצבים שלו, מחזיר לך אנרגיה ומחליש את המכה הבאה שלו. המד לא יורד, גם אם תוקפים באמצע.<br>חצי מד: ההגנה שלו יורדת. מד מלא: קפוא שני תורות, וכל מכה חזקה בחצי. התפרצות שנייה: הוא הולך וזה ניצחון מלא, עם פרס גדול יותר.",
   '<b>🤖 אוטו</b><br>בופי מן בוחר לבד: הטכניקה החזקה מול היריב, תרופה כשהחיים נמוכים, זרימה כשהיא מוכנה. נגיעה במסך עוצרת.'
 ];
 const ITEM_HELP = {
@@ -8004,7 +8014,7 @@ const FRIEND_HELP = {
   itai: 'איתי מכה מכה כפולה.'
 };
 function moveStatsLine(mv) {
-  if (mv.flow || mv.ma || mv.friend) return mv.friend ? 'פעם אחת בכל קרב' : 'חינם';
+  if (mv.flow || mv.friend) return mv.friend ? 'פעם אחת בכל קרב' : 'חינם';
   const ti = TYPE_INFO[mv.type] || TYPE_INFO.none;
   return ti.icon + ' ' + ti.name + ' · ' + (mv.cost ? mv.cost + ' AP' : 'בלי AP') +
     (mv.power ? ' · עוצמה ×' + mv.power : '') + ' · PP ' + ppOf(mv.id) + '/' + mv.pp;
@@ -8012,7 +8022,6 @@ function moveStatsLine(mv) {
 function moveEffectText(mv, enemy) {
   const parts = [];
   if (mv.flow) parts.push("3 תורות: נזק ×1.6, בלי עלות אנרגיה וסיכוי כפול לפגיעה קריטית.");
-  else if (mv.ma) parts.push('בלי נזק. בפעם השלישית ברצף מתגלגלת קובייה: על 4–6 היריב מתעצבן ועוזב (בוס קופא לשני תורות). על 1–3 כלום לא קורה (בוס מתאושש קצת).');
   else if (mv.friend) parts.push(FRIEND_HELP[nextFriend()] || '');
   else {
     if (mv.id === 'punch') parts.push('פגיעה בסיסית, לא עולה אנרגיה.');
@@ -8043,7 +8052,7 @@ function moveInfoHTML() {
   if (battle.phase === 'MENU') return MENU_HELP[battle.menuIndex] || '';
   if (battle.phase === 'ANNOY') {
     const act = annoyList()[battle.annoyIndex || 0];
-    return act ? '<b>' + act.icon + ' ' + act.name + '</b><br>' + act.line + '<br>מעלה את מד העצבים. לכל אויב רגישות אחרת.' : '';
+    return act ? '<b>' + act.icon + ' ' + act.name + '</b><br>' + (act.line || 'שאלה קצרה, בלי הסבר.') + '<br>' + annoyNote(act) + '. ממלא את מד העצבים, מחזיר אנרגיה ומחליש את המכה הבאה שלו.' : '';
   }
   if (battle.phase === 'ITEMS') {
     const it = availableBattleItems()[battle.itemIndex];
@@ -8220,6 +8229,9 @@ function renderSettingsBody() {
     optRow('timedHits', '⏱ תזמון מכות', 'טבעת נסגרת על היעד: הקשה בזמן מחזקת את המכה שלך או חוסמת חלק ממכת האויב') +
     optRow('autoBattle', '🤖 קרב אוטומטי', 'בופי מן בוחר לבד בקרבות. נגיעה במסך עוצרת. אפשר גם מתפריט הקרב') +
     optRow('autoRun', '🏃 ריצה אוטומטית', 'בופי מן רץ תמיד, גם בהליכה קצרה') +
+    optRow('guide', '🧭 חץ ליעד', 'חץ צהוב מעל המקום הבא בסיפור. כשהוא מחוץ למסך, הוא מצביע אליו') +
+    '<div class="panel-item"><div>🎓 הסבר על הקרב<br><small style="color:#94a3b8">שיעור קצר, צעד אחר צעד, בתוך הקרב הבא</small></div>' +
+    '<button class="system-btn' + (hasFlag('tut_replay') ? ' diff-sel' : '') + '" onclick="tutReplay()">' + (hasFlag('tut_replay') ? 'בקרב הבא' : 'הראה שוב') + '</button></div>' +
     optRow('fastBattle', '⚡ קרבות מהירים', 'ההודעות בקרב מתקדמות מהר יותר. הקשה עדיין מדלגת מיד') +
     sec('♿ נגישות ותצוגה') +
     '<div class="panel-item"><div>🔠 גודל טקסט<br><small style="color:#94a3b8">חלונות, דיאלוגים ושורת המשימה</small></div>' +
@@ -8555,7 +8567,7 @@ function newGame() {
   setCheckpoint('new'); if (JOURNAL.goal && player.journal.indexOf('goal') < 0) player.journal.push('goal'); saveGame(); finishBoot();
   updateQuestForMap(); updateHUD();
   playFilm(() => {
-    showDialogue("השעון שתק. עכשיו למראה, לפתק ולקנבס, לפני שיוצאים.");
+    showDialogue("השעון שתק. לפני שיוצאים: מראה, מקרר, קנבס. החץ הצהוב מראה לאן.");
   });
 }
 function continueGame() {
@@ -8683,6 +8695,7 @@ function eventToLogical(ev) {
 }
 function screenToWorld(p) { return { x: (p.x - cam.tx) / cam.z, y: (p.y - cam.ty) / cam.z }; }
 function pathOk(x, y) {
+  if (solidSpot(currentMap, x, y)) return false;
   const t = tileAt(currentMap, x, y), k = x + ',' + y;
   if (t === '.' || t === 'G') return true;
   if (t === 'I') return !(MAPS[currentMap].items || {})[k] || hasFlag(pickupFlag(currentMap, k, false));
@@ -8722,7 +8735,7 @@ function planPath(tx, ty) {
   if (!goal) return null;
   const steps = []; let c = goal;
   while (prev[c[0] + ',' + c[1]]) { const p = prev[c[0] + ',' + c[1]]; steps.unshift([c[0] - p[0], c[1] - p[1]]); c = p; }
-  return { steps, final: standOn ? null : { dx: tx - goal[0], dy: ty - goal[1], hidden }, run: steps.length > 5 };
+  return { steps, final: standOn ? null : { dx: tx - goal[0], dy: ty - goal[1], hidden }, run: steps.length > 8 };
 }
 function stepAutoPath() {
   const ap = autoPath;
@@ -8767,7 +8780,7 @@ function holdSteer() {
   const w = screenToWorld({ x: touch.x, y: touch.y }), dx = w.x - hero.x, dy = w.y - hero.y, dist = Math.hypot(dx, dy);
   if (dist < TILE * .6) { heldDir = null; runHeld = false; return; }
   const d = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
-  runHeld = dist > TILE * 3.2;
+  runHeld = dist > TILE * 4;
   if (!heldDir || heldDir.dx !== d[0] || heldDir.dy !== d[1]) {
     heldDir = { dx: d[0], dy: d[1] };
     if (!moveAnim) { moveCooldown = 0; attemptMove(d[0], d[1]); }
@@ -8789,6 +8802,7 @@ function touchDown(ev) {
   if (cutscene) { pressA(); armFF(); return; }
   if (gameState === 'BATTLE' && battle) {
     if (player.autoBattle) { setAutoBattle(false); return; }
+    if (tutTouch(p)) return;
     if (battle.timing && !battle.timing.res) { timingTap(); return; }
     if (!inCmdPhase()) {
       if (battle.phase === 'MSG' && battle.pendingCb) battleConfirm();
@@ -8834,6 +8848,15 @@ function resetTransientInput() {
   if (touch.id !== null) { try { canvas.releasePointerCapture(touch.id); } catch(e) {} }
   touch.id = null; touch.mode = null; touch.cellKey = null; touch.long = false; touch.timer = null;
   heldDir = null; autoPath = null; runHeld = false; ffHeld = false; ffTick = 0;
+}
+// A press belongs to the screen it was made on. When a fight, a talk or a cutscene begins or ends, whatever
+// was held or planned before it is dropped, so בופי מן never walks off on his own; a new press starts him again.
+let inputScreen = '';
+function freshScreenInput() {
+  const now = gameState + (dialogue ? '+talk' : '') + (powerGet ? '+gift' : '');
+  if (now === inputScreen) return;
+  const first = !inputScreen; inputScreen = now;
+  if (!first) resetTransientInput();
 }
 let wakeLock = null;
 function keepScreenOn() {
@@ -9093,7 +9116,7 @@ const ACHIEVEMENTS = [
   ['blank', '⬜', 'השכבה הראשונה', 'נצח את הקנבס הריק. האויב הכי גדול של כל צייר', () => hasFlag('blank_canvas')],
   ['loop', '🔁', 'עוד פעם מההתחלה', 'חזור בלולאה. כישלון הוא רק טיוטה עם תאריך', () => (player.loops || 0) >= 1],
   ['irk10', '😤', 'מומחה לעצבים', 'נצח 10 אויבים כשהם עצבניים. מסתבר שזה כישרון', () => ((player.stats || {}).irkWins || 0) >= 10],
-  ['ma', '🎲', 'מא???', 'גרום לאויב לעזוב בעצבים. ניצחון בלי מכה, הסוג האהוב על פילוסופים', () => (player.journal || []).indexOf('ma') >= 0],
+  ['ma', '💬', 'מא???', 'גרום לאויב לעזוב בעצבים. ניצחון בלי מכה, הסוג האהוב על פילוסופים', () => (player.journal || []).indexOf('ma') >= 0],
   ['gear', '🦺', 'מצויד היטב', 'שריון ועדשות ברמה 3. לא מושלם, אבל מוכן', () => player.armorLevel >= 3 && player.atkLevel >= 3],
   ['rich', '💰', 'חיסכון', '₪2,000 בכיס. הכסף לא קונה השראה, אבל קונה צבעים', () => player.gold >= 2000],
   ['rich2', '💎', 'אספן', '₪10,000 בכיס. כנראה שכחת שיש חנות', () => player.gold >= 10000],
@@ -9599,7 +9622,7 @@ function startNewGamePlus() {
   ngArm = false;
   const o = player, keep = ['level', 'exp', 'nextExp', 'maxHp', 'maxAp', 'atk', 'def', 'sat', 'sdf', 'spd', 'moves', 'inventory', 'gold', 'ach', 'tower', 'daily',
     'stats', 'bestiary', 'armorLevel', 'atkLevel', 'difficulty', 'musicVol', 'sfxVol', 'ambVol', 'soundOn', 'haptics', 'fastBattle', 'lowPower', 'reduceFx',
-    'autoRun', 'assist', 'textScale', 'highContrast', 'autoBattle', 'echoCount'];
+    'autoRun', 'guide', 'assist', 'textScale', 'highContrast', 'autoBattle', 'echoCount'];
   const p = defaultPlayer(); keep.forEach(k => { if (o[k] !== undefined) p[k] = JSON.parse(JSON.stringify(o[k])); });
   p.ngPlus = (o.ngPlus || 0) + 1; p.hp = p.maxHp; p.ap = p.maxAp;
   player = p;
@@ -9623,7 +9646,7 @@ function autoAct() {
   if (flowI >= 0) { b.phase = 'MOVES'; b.moveIndex = flowI; battleConfirm(); return; }
   let best = -1, bestScore = 0;
   list.forEach((m, i) => {
-    if (m.flow || m.friend || m.ma) return;
+    if (m.flow || m.friend) return;
     if (ppOf(m.id) <= 0 || (!inFlow() && m.cost > player.ap) || !canAttemptMove(m.id)) return;
     if (b.sold && b.sold.turns > 0 && b.sold.id === m.id) return;
     const off = isSpecial(m.type) ? player.sat : player.atk;
@@ -11672,11 +11695,107 @@ function charmTap(id) {
   saveGame(); updateHUD(); renderShopList();
 }
 /* =========================================================
+   THE FIRST FIGHT — a short lesson inside a real battle: one thing at a time, the rest of the screen
+   dimmed. The enemy is softer, nobody can lose, and "דלג" ends it. Settings can play it again.
+   ========================================================= */
+const TUT = [
+  { at: 'hero', text: 'זה אתה. הפס הירוק הוא החיים שלך, והכחול הוא האנרגיה לטכניקות.' },
+  { at: 'foe', text: 'וזה הוא. הפס הירוק הוא החיים שלו. כשהוא נגמר, ניצחת.' },
+  { at: 'intent', text: 'כאן תמיד כתוב מה הוא יעשה בתור שלו, וכמה זה יכאב. בלי הפתעות.' },
+  { at: 'menu0', go: 0, text: 'התור שלך. פתח את הטכניקות.' },
+  { at: 'cells', phase: 'MOVES', text: 'בחר אחת. מתחת לשם כתוב כמה אנרגיה היא עולה. "שרבוט מהיר" תמיד בחינם, וסימון ירוק אומר שזה חזק נגדו.' },
+  { at: 'foering', timing: 'atk', text: 'תכף תיסגר עליו טבעת. הקש כשהיא נוגעת בעיגול הלבן, והמכה תצא חזקה יותר. פספסת? המכה עדיין פוגעת.' },
+  { at: 'herering', timing: 'def', text: 'עכשיו הוא מכה. אותו דבר הפוך: הקש כשהטבעת נסגרת, ותחסום חלק מהמכה.' },
+  { at: 'menu4', go: 4, text: 'אפשר גם בלי לגעת בו. פתח את "לעצבן".' },
+  { at: 'cells', phase: 'ANNOY', text: 'בחר מה שבא לך. הכול עובד, אין פה הימור: מתמלא לו מד העצבים, חוזרת לך אנרגיה, והמכה הבאה שלו חלשה.' },
+  { at: 'irk', text: 'זה מד העצבים, והוא לא יורד. בחצי: ההגנה שלו יורדת. מלא: הוא קופא לשני תורות. מלא פעם שנייה: הוא פשוט הולך, וניצחת.' },
+  { at: 'menu1', text: 'באה מכה כבדה, או שנגמרה האנרגיה? הגנה. היא חוסמת חצי מהמכה וממלאת אנרגיה.' },
+  { at: null, text: 'זה הכול. אפשר לתקוף, אפשר לעצבן, והכי טוב לערבב. עכשיו לבד.' }
+];
+function tutWanted(e, opts) {
+  opts = opts || {}; if (hasFlag('tut_done') || player.autoBattle || opts.tower || opts.daily || opts.flagOnWin || e.boss || e.master || e.finale) return false;
+  return hasFlag('tut_replay') || !player.stats || player.stats.battles <= 3;
+}
+function tutBegin(e) {
+  battle.tut = { i: 0, t: 0, paused: false, slow: null }; e.maxHp = e.hp = Math.round(e.hp * 1.7); e.atk = Math.round(e.atk * .6); e.sat = Math.round((e.sat || e.atk) * .6); e.spd = 1;
+}
+function tutReplay() { delete player.story.tut_done; player.story.tut_replay = true; saveGame(); sfx.select(); renderSettingsBody(); }
+function tutEnd() {
+  if (!battle || !battle.tut) return; battle.tut = null; flag('tut_done'); delete player.story.tut_replay;
+  ['timing', 'annoy', 'guard'].forEach(k => flag('coach_' + k)); saveGame(); sfx.select();
+}
+// the step on screen right now, if its moment has come
+function tutNow() {
+  const b = battle, T = b && b.tut; if (!T || b.rewarded) return null; const d = TUT[T.i]; if (!d) return null;
+  if (d.timing) return T.paused ? d : null;
+  return b.phase === (d.phase || 'MENU') && (b.introT || 0) > 700 ? d : null;
+}
+function tutStep(dt) {                                          // true while the fight stands still for a line of text
+  const b = battle, T = b.tut; if (!T) return false; T.t += dt; const d = TUT[T.i], P = b.phase, was = T.i;
+  if (!d) { tutEnd(); return false; }
+  if (d.go != null) { if (P === (d.go === 0 ? 'MOVES' : 'ANNOY')) T.i++; }
+  else if (d.phase && P !== d.phase) { if (P === 'MENU') T.i--; else if (P !== 'ITEMS') T.i++; }
+  else if (d.timing && !T.paused) { if (b.timing && b.timing.kind === d.timing && b.timing.t > 60) { T.paused = true; T.t = 0; } else if (P === 'MENU') while (TUT[T.i].timing) T.i++; }
+  if (T.i !== was) T.t = 0;
+  return T.paused;
+}
+function tutDt(dt) { const b = battle, T = b.tut; return T && T.slow && b.timing && !b.timing.res && b.timing.kind === T.slow ? dt * .5 : dt; }
+// a tap, or the action key: true when the lesson used it
+function tutTap() {
+  const d = tutNow(); if (!d) return false;
+  if (d.go != null || d.phase) return false;                    // these wait for the real button
+  if (battle.tut.t < 250) return true;
+  if (d.timing) { battle.tut.paused = false; battle.tut.slow = d.timing; }
+  battle.tut.i++; battle.tut.t = 0; sfx.select(); if (!TUT[battle.tut.i]) tutEnd(); return true;
+}
+function tutTouch(p) {
+  if (!battle.tut) return false; const k = battle.tut.skip;
+  if (k && p.x >= k.x - 6 && p.x <= k.x + k.w + 6 && p.y >= k.y - 6 && p.y <= k.y + k.h + 6) { battle.tut.paused = false; tutEnd(); return true; }
+  return tutTap();
+}
+function tutBlocks(c) { const d = tutNow(); return !!d && d.go != null && c.kind === 'menu' && c.i !== d.go; }
+// where things are on the screen; the 3D edition has its own plates
+function tutRect(name) {
+  const b = battle, cell = c => ({ x: frameXB + c.x, y: BL.cmdTop + (c.y - 258) * BL.u, w: c.w, h: c.h * BL.u }), f = BL.u * BL.pw, h = BL.u * BL.hpw, n = BL.u * Math.min(1.1, BL.pw);
+  if (/^menu/.test(name)) { const c = cmdCells().find(q => q.kind === 'menu' && q.i === +name[4]); return c ? cell(c) : null; }
+  if (name === 'cells') { const l = cmdCells().filter(c => c.kind !== 'back').map(cell); if (!l.length) return null; const x = Math.min(...l.map(r => r.x)), y = Math.min(...l.map(r => r.y)); return { x, y, w: Math.max(...l.map(r => r.x + r.w)) - x, h: Math.max(...l.map(r => r.y + r.h)) - y }; }
+  if (name === 'foering' || name === 'herering') { const at = name === 'foering' ? FOE_HOME : HERO_HOME, r = 60 * BL.s; return { x: frameXB + at.x - r, y: at.y - 4 * BL.s - r, w: r * 2, h: r * 2 }; }
+  if (name === 'foe') return { x: frameXB + 10, y: BL.plateTop, w: 238 * f, h: 56 * f };
+  if (name === 'irk') return { x: frameXB + 10 + 14 * f, y: BL.plateTop + 55 * f, w: 222 * f, h: 14 * f };
+  if (name === 'hero') return { x: frameXB + FW - 10 - 176 * h, y: BL.heroPlateTop, w: 176 * h, h: 66 * h };
+  if (name === 'intent') return { x: frameXB + FW - 10 - 148 * n, y: BL.plateTop, w: 148 * n, h: 38 * n };
+  return null;
+}
+function drawTut() {
+  const T = battle.tut; if (!T) return; const d = tutNow(), u = UIS; T.skip = null;
+  const a = d ? clamp(T.t / 200, 0, 1) : 0, r = d && d.at ? tutRect(d.at) : null, p = 5 * u;
+  if (d) {
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(7,10,26,.62)'; ctx.beginPath(); ctx.rect(0, 0, VW, VH);
+    if (r) { const x = r.x - p, y = r.y - p, w = r.w + p * 2, h = r.h + p * 2, q = Math.min(12 * u, h / 2); ctx.moveTo(x + q, y); ctx.arcTo(x + w, y, x + w, y + h, q); ctx.arcTo(x + w, y + h, x, y + h, q); ctx.arcTo(x, y + h, x, y, q); ctx.arcTo(x, y, x + w, y, q); ctx.closePath(); }
+    ctx.fill('evenodd');
+    if (r) { ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = (2 + (player.reduceFx ? 0 : Math.sin(clock / 170) * .8)) * u; roundRect(ctx, r.x - p, r.y - p, r.w + p * 2, r.h + p * 2, Math.min(12 * u, r.h / 2 + p)); ctx.stroke(); }
+    // the words: next to what they are about, never on top of it
+    const W = Math.min(VW - 20, 400 * u), size = 14.5 * u, lh = 20 * u; setFont(size, true); const lines = []; let line = '';
+    d.text.split(' ').forEach(q => { const n = line ? line + ' ' + q : q; if (line && ctx.measureText(n).width > W - 34 * u) { lines.push(line); line = q; } else line = n; }); lines.push(line);
+    const tap = d.go == null && !d.phase, H = lines.length * lh + (tap ? 36 : 22) * u; let x = r ? clamp(r.x + r.w / 2 - W / 2, 10, VW - W - 10) : (VW - W) / 2, y = r ? (r.y + r.h + p + 12 * u + H < VH - 6 ? r.y + r.h + p + 12 * u : r.y - p - 12 * u - H) : (VH - H) / 2;
+    if (y < 6) { y = clamp(y, 6, VH - H - 6); if (r) x = r.x + r.w / 2 > VW / 2 ? Math.max(8, r.x - p - 10 * u - W) : Math.min(VW - W - 8, r.x + r.w + p + 10 * u); }
+    y += (1 - a) * 8; ctx.fillStyle = 'rgba(0,0,0,.35)'; roundRect(ctx, x, y + 3, W, H, 14 * u); ctx.fill(); ctx.fillStyle = '#fffaf0'; roundRect(ctx, x, y, W, H, 14 * u); ctx.fill(); ctx.fillStyle = '#ffb703'; roundRect(ctx, x + W - 7 * u, y + 11 * u, 3 * u, H - 22 * u, 1.5 * u); ctx.fill();
+    if (r) { const cx = clamp(r.x + r.w / 2, x + 20 * u, x + W - 20 * u), up = y > r.y; if (up || y + H < r.y) { const e = up ? y + 1 : y + H - 1, s = up ? -1 : 1; ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.moveTo(cx - 9 * u, e); ctx.lineTo(cx, e + s * 9 * u); ctx.lineTo(cx + 9 * u, e); ctx.fill(); } }
+    lines.forEach((l, i) => heText(l, x + W - 17 * u, y + 11 * u + (i + .76) * lh, { size, bold: true, color: '#1c2340', maxWidth: W - 30 * u, alpha: a }));
+    if (tap) { heText('הקש להמשך', x + 14 * u, y + H - 11 * u, { align: 'left', size: 11.5 * u, bold: true, color: '#b26a00', maxWidth: 120 * u, alpha: a * (player.reduceFx ? 1 : .6 + .4 * Math.sin(clock / 260)) }); numText((T.i + 1) + '/' + TUT.length, x + W - 17 * u, y + H - 11 * u, { align: 'right', size: 10.5 * u, bold: true, color: '#8a8fa6' }); }
+    ctx.restore();
+  }
+  // the way out of the lesson: always there, in the gap at the top
+  const w = 50 * u, h = 24 * u, foe = tutRect('foe'), left = foe.x < VW / 2 ? foe : tutRect('hero'), right = foe.x < VW / 2 ? tutRect('intent') : foe, sx = (left.x + left.w + right.x) / 2 - w / 2, sy = 8; T.skip = { x: sx, y: sy, w, h };
+  ctx.save(); ctx.fillStyle = 'rgba(16,20,40,.82)'; roundRect(ctx, sx, sy, w, h, h / 2); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 1; ctx.stroke(); heText('דלג', sx + w / 2, sy + h * .69, { align: 'center', size: 12 * u, bold: true, color: '#fff', maxWidth: w - 12 }); ctx.restore();
+}
+
+/* =========================================================
    COACH — a line of advice the first time it is useful, in the fight itself, once per save.
    ========================================================= */
 const COACH = {
   timing: '⏱ טבעת נסגרת על היעד. הקשה ברגע שהיא נסגרת: המכה שלך חזקה יותר, ושלו חלשה יותר.',
-  annoy: '😤 אפשר גם לעצבן: זה מחזיר אנרגיה, ומי שמתפרץ פעמיים פשוט הולך. לכל אחד יש נקודה רגישה.',
+  annoy: '😤 אפשר גם לעצבן: זה ממלא את המד הכתום שלו, מחזיר לך אנרגיה ומחליש את המכה הבאה. מד מלא, והוא קופא.',
   heavy: '💥 הוא אוסף כוח. מכה כבדה בדרך: הגנה סופגת כמעט את כולה, ומכה יעילה או בתזמון מושלם שוברת אותה.',
   mix: '🎨 הצבע נשאר על הפלטה. טכניקה מצבע אחר תתערבב איתו. הסמל על הכפתור מראה מה ייצא.',
   flow: '🌈 הזרימה מלאה. היא מחכה ברשימת הטכניקות, ושלושה תורות הכול חזק יותר.',
@@ -11697,7 +11816,7 @@ function coachStep(dt) {
   const el = document.getElementById('coach');
   if (coachT > 0) { coachT -= dt; if (coachT <= 0 || !battle) { coachT = 0; if (el) el.classList.remove('show'); } }
   const b = battle; if (!b) { coachTurns = 0; coachPhase = ''; return; }
-  if (b.tower || b.daily || player.autoBattle) return;
+  if (b.tower || b.daily || b.tut || player.autoBattle) return;
   if (b.phase !== coachPhase) { coachPhase = b.phase; if (b.phase === 'MENU') coachTurns++; }
   if (b.timing && b.timing.t < 80) coachSay('timing');
   if (b.phase !== 'MENU') return;
@@ -12464,6 +12583,11 @@ function drawHotspotDecor(map, x, y, sx, sy) {
     if (map.cat === 'room' && last) ctx.drawImage(artImage(last.day), cx - 10.8, by - 27.8, 21.6, 16.4); else { ctx.fillStyle = '#6fb6e0'; ctx.fillRect(cx - 9, by - 26, 12, 4); ctx.fillStyle = '#e8628f'; ctx.fillRect(cx - 2, by - 20, 10, 5); ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(cx + 6, by - 24, 2.4, 0, 6.29); ctx.fill(); }
     ppBox(cx - 13, by - 10, 26, 2.4, 1, '#7d4f2a', { v: 1 });
     if (map.cat === 'room' && player.evening) hdGlow(ctx, cx, by - 18, 34, 'rgba(255,220,130,A)', .28 + .14 * Math.sin(time * 3));
+  } else if (k === 'fridge') {
+    ppShadow(cx, by, 15); ppBox(cx - 13, by - 47, 26, 46, 4, '#8fc7bd'); ctx.fillStyle = 'rgba(20,52,56,.75)'; ctx.fillRect(cx - 12.4, by - 32.4, 24.8, 1.6);
+    ctx.fillStyle = 'rgba(255,255,255,.3)'; roundRect(ctx, cx - 11, by - 45, 3, 41, 1.5); ctx.fill(); ctx.fillStyle = '#eef3f2'; roundRect(ctx, cx + 7.4, by - 42, 2.4, 7, 1.2); ctx.fill(); roundRect(ctx, cx + 7.4, by - 28, 2.4, 12, 1.2); ctx.fill();
+    [-9, 9].forEach(d => { ctx.fillStyle = '#26303f'; ctx.fillRect(cx + d - 2, by - 2, 4, 2.4); });
+    ctx.save(); ctx.translate(cx - 1.6, by - 21); ctx.rotate(-.07 + Math.sin(time * 1.4) * .02); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(-5, -6, 11.6, 14); ctx.fillStyle = '#fff3c4'; ctx.fillRect(-6, -7, 11.6, 14); ctx.fillStyle = '#7a7568'; [-3.6, -1, 1.6, 4.2].forEach((ly, i) => ctx.fillRect(-4.4, ly, i % 2 ? 5.4 : 8.4, .9)); ppBall(0, -6.4, 1.7, '#e14b50'); ctx.restore();
   } else if (k === 'note' || k === 'poster') {
     const c = k === 'note' ? '#fdf0c4' : '#cfe3f4'; ctx.translate(cx, sy + 20); ctx.rotate(-.05 + Math.sin(time * 1.4 + x) * .02); ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.fillRect(-9, -10, 21, 25); ctx.fillStyle = PROP_OL; ctx.fillRect(-11, -13, 22, 26); ctx.fillStyle = hdLin(ctx, 0, -12, 0, 12, [[0, c], [1, shadeHex(c, .86)]]); ctx.fillRect(-10.2, -12.2, 20.4, 24.4);
     if (k === 'poster') { ctx.fillStyle = '#3f7fb0'; ctx.fillRect(-8, -9, 16, 9); ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(3, -5, 2.4, 0, 6.29); ctx.fill(); } ctx.fillStyle = '#6b7488'; (k === 'note' ? [-6, -2, 2, 6] : [3, 7]).forEach((ly, i) => ctx.fillRect(-7, ly, i % 2 ? 9 : 14, 1.2)); ppBall(0, -11, 2, '#e14b50');
@@ -12575,6 +12699,7 @@ const HEAVY = { chance: .24, power: 1.9, guard: .3, gap: 3 };
 function planIntent() {
   const b = battle, e = b && b.enemy; if (!e) return;
   b.round = (b.round || 0) + 1; b.peek = null;
+  if (b.tut) { b.intent = { kind: 'hit', power: 1 }; return; }   // the lesson: plain blows, nothing up his sleeve
   if (e.charging) { b.intent = { name: heavyName(e), kind: 'hit', power: HEAVY.power, heavy: true }; return; }
   const m = Object.assign({}, enemyPickMove(e)), ownBig = ['alarmClock', 'deadline', 'teamLead'].includes(e.key);
   b.intent = m;
@@ -13011,19 +13136,19 @@ function drawCmdCells() {
     } else if (c.kind === 'annoy') {
       const a = c.a, e = battle.enemy, pv = player.peeves || {}, tall = c.h >= 60, star = pv[e.key + ':peeve'] === a.id || a.boss, meh = pv[e.key + ':meh'] === a.id;
       cmdButton(c, star ? '#b07a22' : '#96682f', { pressed, sel, dim: meh, edge: star ? '#fbbf24' : null });
-      const note = a.boss ? '💢 נקודת תורפה' : a.ma ? (battle.maStreak ? battle.maStreak + '/3 🎲' : '🎲') : star ? '⭐ מעצבן במיוחד' : meh ? 'לא מזיז לו' : '';
+      const note = annoyNote(a);
       heText(a.icon + ' ' + a.name, R, note ? (tall ? mid - 2 : c.y + 16) : mid + 5, { size: tall ? 15 : 13, bold: true, maxWidth: CW(c.w - 18), color: meh ? '#94a3b8' : '#fff' });
       if (note) heText(note, R, c.y + c.h - 7, { size: 10, bold: true, color: star ? '#fde68a' : '#b8c0cc', maxWidth: CW(c.w - 18) });
     } else if (c.kind === 'item') {
       cmdButton(c, '#3c8a5c', { pressed, sel }); heText(c.it.label, R, c.y + 17, { size: 12.5, bold: true, maxWidth: CW(c.w - 18), color: '#fff' }); numText('x' + c.it.n, L, c.y + c.h - 7, { size: 11, bold: true, color: '#fde68a' });
     } else {
-      const mv = c.mv, ti = TYPE_INFO[mv.type] || TYPE_INFO.none, sold = battle.sold && battle.sold.turns > 0 && battle.sold.id === mv.id, special = mv.flow || mv.ma || mv.friend;
+      const mv = c.mv, ti = TYPE_INFO[mv.type] || TYPE_INFO.none, sold = battle.sold && battle.sold.turns > 0 && battle.sold.id === mv.id, special = mv.flow || mv.friend;
       const can = special || ((inFlow() || player.ap >= mv.cost) && ppOf(mv.id) > 0 && !sold), eff = typeEffectiveness(mv.type, battle.enemy.type), tall = c.h >= 60, mix = can && !special && mixPreview(mv.type);
       cmdButton(c, mv.flow ? '#a8861d' : mv.friend ? '#b07a22' : { vigor: '#b86a14', focus: '#1f7fb0', calm: '#2c8f55', none: '#596a82' }[mv.type] || '#596a82', { pressed, sel, dim: !can, edge: can && eff > 1 ? '#a3e635' : null });
-      heText(mv.icon + ' ' + mv.name + (mv.ma && battle.maStreak ? ' ' + battle.maStreak + '/3' : ''), R, tall ? mid - 2 : c.y + 16, { size: tall ? 15 : 12.5, bold: true, maxWidth: CW(c.w - 18) - (mix ? 20 : 0), color: can ? '#fff' : '#8391a5' });
+      heText(mv.icon + ' ' + mv.name, R, tall ? mid - 2 : c.y + 16, { size: tall ? 15 : 12.5, bold: true, maxWidth: CW(c.w - 18) - (mix ? 20 : 0), color: can ? '#fff' : '#8391a5' });
       if (mix) { const bx = L + 5, by = tall ? mid - 7 : c.y + 12; ctx.fillStyle = 'rgba(5,10,22,.62)'; ctx.beginPath(); ctx.arc(bx, by, 9.5, 0, 6.29); ctx.fill(); ctx.strokeStyle = mix.col; ctx.lineWidth = 1.2; ctx.stroke(); heText(mix.icon, bx, by + 4, { align: 'center', size: 11, maxWidth: 18 }); }
       const y2 = c.y + c.h - 7;
-      if (special) heText(mv.flow ? 'מוכן!' : mv.friend ? 'פעם אחת' : '🎲', R, y2, { size: 10, bold: true, color: '#fde68a', maxWidth: CW(c.w - 18) });
+      if (special) heText(mv.flow ? 'מוכן!' : 'פעם אחת', R, y2, { size: 10, bold: true, color: '#fde68a', maxWidth: CW(c.w - 18) });
       else if (sold) heText('🏷️ נמכר · ' + battle.sold.turns, R, y2, { size: 10, bold: true, color: '#fbbf24', maxWidth: CW(c.w - 18) });
       else {
         numText('PP ' + ppOf(mv.id), L, y2, { size: 10, bold: true, color: ppOf(mv.id) <= 0 ? '#fca5a5' : ppOf(mv.id) <= mv.pp / 4 ? '#fde68a' : 'rgba(255,255,255,.72)' });

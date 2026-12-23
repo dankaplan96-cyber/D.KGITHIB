@@ -121,6 +121,41 @@ const ok = (name, cond, info) => { checks.push([name, !!cond, info]); console.lo
     battle = null; gameState = 'OVERWORLD'; player.timedHits = true; return out; });
   ok('enemy intent', duel.peekPure && duel.charged, JSON.stringify(duel)); ok('heavy blow', duel.guard && duel.broken); ok('colour mixing', duel.mix && duel.rainbow); ok('technique art', duel.art.length === 0, duel.art.join()); ok('battle grade', duel.grade);
 
+  // 12. annoying always pays: the meter only climbs, attacks in between don't reset it, and the third "מא??" costs him a turn
+  const irk = await p.evaluate(() => { const out = { climbs: true };
+    const run = n => { for (let i = 0; i < n && battle; i++) { stepBattle(40); if (battle && battle.phase === 'MSG' && battle.pendingCb && !battle.rewarded) battleConfirm(); } }, toMenu = () => { let g = 0; while (battle && battle.phase !== 'MENU' && g++ < 400) run(1); };
+    battle = null; dialogue = null; transition = null; gameState = 'OVERWORLD'; player.timedHits = false; player.level = 15; player.maxHp = player.hp = 900; startBattle('busker', {}); toMenu(); battle.enemy.hp = battle.enemy.maxHp = 9000; battle.enemy.spd = 1;
+    const say = id => { battle.phase = 'ANNOY'; battle.annoyIndex = annoyList().findIndex(a => a.id === id); battleConfirm(); };
+    const meter = () => battle.enemy.irk + 1000 * (battle.enemy.meltdowns || 0);   // a full meter empties into an outburst
+    let last = 0; for (let i = 0; i < 3; i++) { say('__ma'); if (!(meter() > last)) out.climbs = false; last = meter(); out.third = battle.enemy.stunTurns; toMenu(); if (i < 2) { useTechnique('punch'); toMenu(); if (meter() < last) out.climbs = false; } }
+    for (const a of annoyList()) if (!annoyNote(a)) out.climbs = false;
+    battle = null; gameState = 'OVERWORLD'; player.timedHits = true; return out; });
+  ok('annoying always pays', irk.climbs && irk.third >= 1, JSON.stringify(irk));
+
+  // 13. a press made before a fight is forgotten when it ends, and a step is walked at a walking pace
+  await place(); const walk = await p.evaluate(() => { const out = {}; const sim = n => { for (let i = 0; i < n; i++) stepGame(33); };
+    battle = null; dialogue = null; transition = null; cutscene = null; moveAnim = null; bumpAnim = null; currentMap = 1; px = 3; py = 1; hero.x = 140; hero.y = 60; player.autoRun = false; sim(2);
+    let ms = 0; attemptMove(1, 0); while (moveAnim && ms < 2000) { stepGame(10); ms += 10; } out.pace = ms;
+    heldDir = { dx: 1, dy: 0 }; runHeld = true; autoPath = { steps: [[1, 0], [1, 0]], final: null, run: true }; touch.id = 5; touch.mode = 'hold'; startEncounter('busker'); sim(40); out.inFight = gameState === 'BATTLE';
+    battle.enemy.hp = 0; winBattle(); for (let i = 0; i < 400 && gameState === 'BATTLE'; i++) { stepGame(33); if (battle && (battle.phase === 'MSG' && battle.pendingCb || battle.result)) battleConfirm(); } if (gameState === 'LEARN') learnSkip();
+    const at = px + ',' + py; sim(40); out.still = gameState === 'OVERWORLD' && at === px + ',' + py && !heldDir && !autoPath && touch.mode === null; out.state = gameState; return out; });
+  ok('walking pace', walk.pace >= 240 && walk.pace <= 340, walk.pace + 'ms'); ok('old presses are dropped', walk.inFight && walk.still, JSON.stringify(walk));
+
+  // 14. the first fight teaches: every step comes up in turn, waits for its button, and ends
+  const les = await p.evaluate(() => { const seen = []; battle = null; dialogue = null; gameState = 'OVERWORLD'; delete player.story.tut_done; player.stats.battles = 0; player.pstatus = freshStatus(); player.moves = ['punch', 'vigor']; startBattle('busker');
+    let g = 0; while (battle && battle.tut && g++ < 4000) { const d = tutNow(); if (d && seen[seen.length - 1] !== battle.tut.i) seen.push(battle.tut.i); if (d && g % 12 === 0) { if (d.go === 0) { const c = cmdCells().find(c => c.i === 3); activateCmdCell(c); if (battle.phase !== 'MENU') seen.push('leak'); } if (d.at && !tutRect(d.at)) seen.push('no ' + d.at); render(); battleConfirm(); } stepGame(33); if (battle && battle.phase === 'MSG' && battle.pendingCb) battleConfirm(); }
+    const r = { seen: seen.join(), done: hasFlag('tut_done'), alive: !!battle && battle.enemy.hp > 0 }; battle = null; startBattle('busker'); r.once = !battle.tut; battle = null; gameState = 'OVERWORLD'; return r; });
+  ok('first fight lesson', les.seen === '0,1,2,3,4,5,6,7,8,9,10,11' && les.done && les.alive && les.once, JSON.stringify(les));
+
+  // 15. the yellow arrow always leads somewhere: follow it from the bedroom to the goal of every chapter
+  const way = await p.evaluate(() => { const bad = [], keep = JSON.stringify(player), follow = (name, from) => { currentMap = from; px = 1; py = 1; wayMemo.key = ''; const goal = wayGoal(); let hops = 0; if (!goal) { bad.push(name + ': no goal'); return; }
+        while (hops++ < 14) { wayMemo.key = ''; const g = wayGoal(), to = wayNow(); if (!to) { bad.push(name + ': lost on ' + currentMap); return; } if (!to.door) { const t = MAPS[currentMap].grid[to.y][to.x]; if (t === '#' || (t === '.' && !hotspotAt(currentMap, to.x, to.y))) bad.push(name + ': nothing at ' + to.label); if (currentMap === goal[0]) return; const kf = { 'רותי, והפנס': 'light', 'משה': 'cut' }[to.label]; if (kf) flag(FIELD_POWERS[kf].flag); else flag(trainerFlag(SK(3, '9,3'))); continue; } const d = wayDoors(currentMap).find(d => d[0] === to.x && d[1] === to.y); currentMap = d[2]; } bad.push(name + ': walks in circles'); };
+      player.evening = false; player.story = { prologue_done: true }; player.endless = false; for (let d = 1; d <= 5; d++) { player.day = d; player.story = { prologue_done: true }; follow('day ' + d, 0); player.evening = true; follow('evening ' + d, 4); player.evening = false; }
+      player.endless = true; player.day = 6; player.story = { prologue_done: true, power_light: true, power_cut: true, power_door: true, power_graffiti: true };
+      for (const f of ['surf', 'strength', 'climb', 'kite', '!finale_won', 'tune', 'palette', '!market_won', 'dive', '!tr_20_17,3', '!oblivion_won']) { follow('before ' + f, 0); if (f[0] === '!') flag(f.slice(1)); else flag(FIELD_POWERS[f].flag); } wayMemo.key = ''; if (wayGoal()) bad.push('still a goal at the end');
+      player = JSON.parse(keep); currentMap = 0; px = 5; py = 3; wayMemo.key = ''; return bad; });
+  ok('the arrow leads the way', way.length === 0, way.join(' | '));
+
   ok('no page errors', errs.length === 0, errs.join(' | ').slice(0, 400));
   await b.close();
   const failed = checks.filter(c => !c[1]).length;

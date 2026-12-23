@@ -14,7 +14,7 @@ const N = +process.argv[2] || 12, ONLY = process.argv[3] || '', [SH, OF] = (proc
     const out = [];
     const setup = (lv, day, map) => {
       newGame(); if (film) endFilm(); if (cutscene) endCutscene(); dialogue = null;
-      player.story.prologue_done = true; player.day = day; currentMap = map; player.timedHits = true; player.autoBattle = false;
+      player.story.prologue_done = true; player.story.tut_done = true; player.day = day; currentMap = map; player.timedHits = true; player.autoBattle = false;
       while (player.level < lv) { player.exp = player.nextExp; gainLevelsQuietly();
         (player.pendingLearn || []).forEach(id => { let wi = 0; player.moves.forEach((m, i) => { if ((MOVES[m].power || 0) < (MOVES[player.moves[wi]].power || 0)) wi = i; });
           if ((MOVES[id].power || 0) > (MOVES[player.moves[wi]].power || 0)) player.moves[wi] = id; }); player.pendingLearn = []; }
