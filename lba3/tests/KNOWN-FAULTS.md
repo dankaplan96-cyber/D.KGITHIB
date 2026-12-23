@@ -21,3 +21,4 @@ If a failure listed here is the game's own old fault, it says so and has, or get
 | saveslots (3: the slot picture) in the cloud | no picture taken | the software renderer's: the game drops the picture by design when taking it holds the page over 50 ms (237 there); to be judged on a real card |
 | save-migration run by a queue | connection refused at port 8123 | the way it is run: it starts no server of its own, so one must stand at port 8123 |
 | island-people (1: the Platform, Father Umber asks for the clapper) | `ask` false, the same on v249's code; the errand itself goes through (taken, the bell rung, 10 kashes) | looks like the test's: it reads the flag before it closes his lines; not looked into further |
+| isles-bar (the high town's clinic by its door from the lane) | the walker is "stuck" before the door, so Sister Ione isn't met; the other 12 pass | old: word for word the same on v250 (619010b87), 23.12; not sorted yet whether the test's or the game's |
