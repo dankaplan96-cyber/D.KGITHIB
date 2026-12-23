@@ -88,7 +88,7 @@ import { buildTown2, dt2H } from './deserttown2build.js';
 import { rimGround, rimSplat, rimColor, rimClear, rimSaneSpot } from './desertrim2112.js';   // (DESERTRIM-2112: the north-west plain's rock ring and earth; ?desertrim2112=old)
 import { bitsGround, bitsSaneSpot } from './desertbits2112.js';   // (DESERTBITS-2112: the bell deck, the lamp, the School's coffins; ?desertbits2112=old)
 import { buildRim } from './desertrim2112build.js';
-import { blendPalm, BLEND } from './desertblend2212.js';   // (DESERTBLEND-2212: rocks and palms from Blender; ?desertblend2212=old)
+import { blendPalm, blendFar, BLEND } from './desertblend2212.js';   // (DESERTBLEND-2212: rocks and palms from Blender; ?desertblend2212=old)
 import { hacGround, hacVisY, hacSplat, hacColor, hacClear, hacSaneSpot } from './deserthac2112.js';   // (DESERTHAC-2112: the Hacienda's apron, courtyard and arched windows; ?deserthac2112=old)
 import { buildHac } from './deserthac2112build.js';
 import { hfGround } from './desertflat.js';   // (HARBOURFLAT-2012: the harbour's sand and every paved area level, each one plane or one straight ramp; ?harbourflat=old: as before)
@@ -2571,6 +2571,7 @@ export function* buildDesertSteps(scene, physics) {
   { const s8 = R.saneSpot; R.saneSpot = (at) => greenSaneSpot(R.green, at, ox, oz) || bitsSaneSpot(at, ox, oz) || rimSaneSpot(R, at, ox, oz) || dt2SaneSpot(R, at, ox, oz) || s8(at); }   // (an old save where its walls or rocks stand now)
   buildHac({ R, B, col });   // (DESERTHAC-2112, deserthac2112build.js: the Hacienda's apron, courtyard walls, fountain and windows; ?deserthac2112=old none)
   { const s9 = R.saneSpot; R.saneSpot = (at) => hacSaneSpot(at, ox, oz) || s9(at); }
+  R.blendFar = blendFar({ B, group });   // (DESERTBLEND-2212: the ring in a batch of its own, light from far off; ?desertblend2212=old-ringfar)
   B.build();
 
   // ================================================================ people

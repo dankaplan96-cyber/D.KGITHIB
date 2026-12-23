@@ -5,14 +5,15 @@
 //   ?desertblend2212=old        none of it (the kit is not fetched)
 //   =old-rocks  =old-palms      the code-built rocks; ORDER-142's palms
 //   =old-ao                     the new pieces without their baked shading
+//   =old-ringfar                the ring in the island's merged batches, always whole (as before its far version)
 // What stands where, how high, and every collider are the builders' own, as before: only what is drawn changes.
 import * as THREE from 'three';
 import { makeKit } from './kitpack.js';
-import { mergeGeos } from './kit.js';
+import { mergeGeos, BATCH, LodBatch, LOD_BATCHES } from './kit.js';
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').getAll('desertblend2212').flatMap((v) => v.split(',')); } catch { return []; } })();
 const on = !Q.includes('old');
-export const BLEND = { rocks: on && !Q.includes('old-rocks'), palms: on && !Q.includes('old-palms'), ao: !Q.includes('old-ao') };
+export const BLEND = { rocks: on && !Q.includes('old-rocks'), palms: on && !Q.includes('old-palms'), ao: !Q.includes('old-ao'), ringFar: !Q.includes('old-ringfar') };
 export const KEYBLEND2212 = '2212', BLEND_URL = 'assets/poly/desertblend2212.json', BLEND_ON = BLEND.rocks || BLEND.palms;
 export const BLEND_KIT = makeKit(BLEND_URL, 'desertblend2212');
 
@@ -50,14 +51,19 @@ export function blendPalm(v, dry = false) {
 // terrain's scale (`tile` metres a repeat), and its tint (desertrim2112build.js); what lies under the ground is left out
 export function blendRing(H, tile, tint) {
   const D = BLEND.rocks && BLEND_KIT.data(); if (!D?.ring) return null;
+  const g = laid(D, D.ring, H, tile, tint); g.userData.ring2212 = { tile, tint };   // (blendFar)
+  return g;
+}
+// (H null: a light part, whole: its foot stands in the ground)
+function laid(D, list, H, tile, tint) {
   const one = srgb1(D.shade1), P = [], N = [], U = [], C = [], m = new THREE.Matrix4(), nm = new THREE.Matrix3(), p = new THREE.Vector3(), n = new THREE.Vector3(), e = new THREE.Vector3(), f = new THREE.Vector3();
-  for (const [name, x, y, z, a, sx, sy, sz, ao] of D.ring) {
-    const g = slot(name, 'stone', ao), hid = bytes(ao), gp = g.attributes.position, gn = g.attributes.normal, gc = g.attributes.color, I = g.index;
+  for (const [name, x, y, z, a, sx, sy, sz, ao] of list) {
+    const g = slot(name, 'stone', ao), hid = ao && bytes(ao), gp = g.attributes.position, gn = g.attributes.normal, gc = g.attributes.color, I = g.index;
     m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, a, 0)), new THREE.Vector3(sx, sy, sz)); nm.getNormalMatrix(m);
     const V = [], W = [], deep = [];
-    for (let i = 0; i < gp.count; i++) { p.fromBufferAttribute(gp, i).applyMatrix4(m); n.fromBufferAttribute(gn, i).applyMatrix3(nm).normalize(); V.push([p.x, p.y, p.z]); W.push([n.x, n.y, n.z]); deep.push(p.y < H(p.x, p.z) - 0.1); }
+    for (let i = 0; i < gp.count; i++) { p.fromBufferAttribute(gp, i).applyMatrix4(m); n.fromBufferAttribute(gn, i).applyMatrix3(nm).normalize(); V.push([p.x, p.y, p.z]); W.push([n.x, n.y, n.z]); deep.push(!!H && p.y < H(p.x, p.z) - 0.1); }
     for (let i = 0; i < I.count; i += 3) {
-      const q = [I.getX(i), I.getX(i + 1), I.getX(i + 2)]; if (q.every((k) => deep[k]) || q.every((k) => !hid[k])) continue;
+      const q = [I.getX(i), I.getX(i + 1), I.getX(i + 2)]; if (q.every((k) => deep[k]) || (hid && q.every((k) => !hid[k]))) continue;
       const [A, B, E] = q.map((k) => V[k]); e.fromArray(B).sub(p.fromArray(A)); f.fromArray(E).sub(p); e.cross(f);
       const ax = Math.abs(e.x), ay = Math.abs(e.y), az = Math.abs(e.z);
       for (const k of q) {
@@ -79,4 +85,69 @@ export function blendSpotted(k, tint) {
   for (let i = 0; i < C.count; i++) C.setXYZ(i, C.getX(i) / one * tint[0], C.getY(i) / one * tint[1], C.getZ(i) / one * tint[2]);
   GEO.set(name, g);
   return g;
+}
+
+// ------------------------------------------------------------------ far off: the light versions
+// (tools/blender/desertblend2212_light.py) The ring leaves the island's merged batch, where a cell is drawn whole
+// or not at all, for a batch of its own pieces (kit.js LodBatch: one draw, every piece culled by itself):
+//   the ring   in six parts, one draw where its two cells were two; light once he and the camera are FAR.ring m from it
+// What casts is always the full piece. Without WEBGL_multi_draw, or with the switch above: the island's batch, as before.
+// Nothing nearer than FAR changes; light from FAR + OUT, whole again at FAR + IN: a step to and fro on the line shows nothing.
+export const FAR = { ring: 70, IN: 1, OUT: 5 };
+
+// bm's pieces I { id, hi, lo, d(x, z): metres to it in bm's own axes, near }: each main pass chooses by where its camera and he
+// stand, each shadow pass draws the full pieces and leaves out what cannot throw a shadow into the view (as shadowcull.js does with the
+// cells they came from; a pass into the kept map, shadowcache.js, has no such camera and takes them all)
+const _F = new THREE.Frustum(), _M = new THREE.Matrix4(), _B = new THREE.Box3(), _S = new THREE.Sphere(), _D = new THREE.Vector3(), DROP = 8;   // (shadowcull.js SWEEP_DROP)
+function farBatch(bm, L) {
+  const P = THREE.BatchedMesh.prototype, him = { x: Infinity, z: Infinity }, eye = { x: Infinity, z: Infinity };
+  const put = (I, g) => { if (I.now !== g) { bm.setGeometryIdAt(I.id, g); I.now = g; } };
+  const look = () => { const at = bm.matrixWorld.elements; for (const I of L) { const d = Math.min(I.d(him.x - at[12], him.z - at[14]), I.d(eye.x - at[12], eye.z - at[14])); I.near = d < I.far + (I.near ? FAR.OUT : FAR.IN); I.whole = I.near; } };
+  // a piece's shadow: its sphere moved down the sun's way (the shadow camera's own axis) by its height and DROP
+  const reaches = (I) => { bm.getMatrixAt(I.id, _M).premultiply(bm.matrixWorld); bm.getBoundingSphereAt(I.hi, _S).applyMatrix4(_M); const H = bm.getBoundingBoxAt(I.hi, _B).max.y - _B.min.y + DROP, k = H / Math.max(_D.y, 0.05);
+    for (const P of _F.planes) { const d = P.distanceToPoint(_S.center); if (Math.max(d, d - k * P.normal.dot(_D)) < -_S.radius) return false; } return true; };
+  const cast = bm.onBeforeShadow;
+  bm.onBeforeShadow = function (r, o, cam, sun, ...a) { const view = cam?.isPerspectiveCamera;
+    if (view) { _F.setFromProjectionMatrix(_M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); _D.setFromMatrixColumn(sun.matrixWorld, 2).normalize(); for (const I of L) bm.setVisibleAt(I.id, reaches(I)); }
+    try { return cast.call(this, r, o, cam, sun, ...a); } finally { if (view) for (const I of L) bm.setVisibleAt(I.id, true); } };
+  bm.onBeforeRender = function (r, scene, cam, ...a) {   // (scene null: BatchedMesh.onBeforeShadow)
+    if (scene) { if (cam.isPerspectiveCamera) { const e = cam.matrixWorld.elements; eye.x = e[12]; eye.z = e[14]; } look(); for (const I of L) put(I, I.whole ? I.hi : I.lo); } else for (const I of L) put(I, I.hi);
+    return P.onBeforeRender.call(this, r, scene, cam, ...a);
+  };
+  const B = LOD_BATCHES.find((b) => b.mesh === bm), up = B.update.bind(B);
+  B.update = (focus, near) => { up(focus, near); him.x = focus.x; him.z = focus.z; };
+  return B;
+}
+// the merged batches a talk's camera keeps its shots clear of (camera.js, main.js camRig.batches) have these pieces no more: the
+// same triangles by the cell, drawn in no pass
+function forCamera(group, list) {
+  for (const L of list.values()) { const m = new THREE.Mesh(mergeGeos(L, false), new THREE.MeshBasicMaterial()); m.name = 'blendSight'; m.userData.drawBatch = m.userData.drawBatched = true; m.layers.disableAll(); m.matrixAutoUpdate = false; group.add(m); }
+}
+const part = (g, from) => {   // (the triangles `from` of a geometry whose corners are its own)
+  const q = new THREE.BufferGeometry(), I = g.index;
+  for (const [k, w] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) { const a = g.attributes[k].array, A = new Float32Array(from.length * 3 * w); let n = 0;
+    for (const t of from) for (let c = 0; c < 3; c++) { const v = I ? I.getX(t * 3 + c) : t * 3 + c; for (let j = 0; j < w; j++) A[n++] = a[v * w + j]; }
+    q.setAttribute(k, new THREE.BufferAttribute(A, w)); }
+  q.setIndex([...Array(from.length * 3).keys()]); return q;
+};
+
+// B: the island's batch before it is merged; returns { settle(): the ring's batch made, once the passes over a finished area
+// have run (regions.js finish: the bank behind the ring drawn as its rock is in its mesh) }
+export function blendFar({ B, group }) {
+  const D = BLEND_KIT.data(), out = { settle() {}, ring: null }; if (!BATCH.on || !D?.parts) return out;
+  const take = (f) => { const T = []; for (const [mat, list] of B.items) { const rest = list.filter((e) => !(f(e[0]) && T.push([...e, mat]))); if (rest.length < list.length) { if (rest.length) B.items.set(mat, rest); else B.items.delete(mat); } } return T; };
+  const own = BLEND.ringFar && [...B.items].find(([, l]) => l.length === 1 && l[0][0].userData.ring2212);
+  if (own) out.settle = () => {
+    const whole = group.children.find((q) => q.isMesh && !q.isBatchedMesh && q.material === own[0]); if (!whole || out.ring) return; whole.removeFromParent();
+    const mat = own[0], { tile, tint } = own[1][0][0].userData.ring2212, g = whole.geometry, p = g.attributes.position, n = g.index.count / 3, by = D.parts.map(() => []), box = D.parts.map(() => [9e9, 9e9, -9e9, -9e9]);
+    for (let t = 0; t < n; t++) { let x = 0, z = 0; const v = [0, 1, 2].map((c) => g.index.getX(t * 3 + c)); for (const c of v) { x += p.getX(c) / 3; z += p.getZ(c) / 3; }
+      let k = 0, best = 9e9; D.parts.forEach(([a, b], i) => { const d = (x - a) ** 2 + (z - b) ** 2; if (d < best) { best = d; k = i; } }); by[k].push(t);
+      const b = box[k]; for (const c of v) { b[0] = Math.min(b[0], p.getX(c)); b[1] = Math.min(b[1], p.getZ(c)); b[2] = Math.max(b[2], p.getX(c)); b[3] = Math.max(b[3], p.getZ(c)); } }
+    const far = (x, z) => { let d = Infinity; for (const [x0, z0, x1, z1] of box) d = Math.min(d, Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1))); return d; };   // (the whole ring at once: no part of it light beside a full one)
+    const L = new LodBatch(group, mat), id = new THREE.Matrix4(), S = new Map();
+    D.parts.forEach((o, k) => { const hi = part(g, by[k]), lo = laid(D, [['ringL' + k, o[0], 0, o[1], 0, 1, 1, 1, null]], null, tile, tint); L.add(hi, part(lo, [...Array(lo.attributes.position.count / 3).keys()]), id); S.set(k, [[hi, id]]); });
+    const bm = L.build(), I = L.inst.map((q) => ({ id: q.k, hi: q.hi, lo: q.lo, now: q.hi, near: true, far: FAR.ring, d: far })); L.lod = false; bm.name = 'ringBatch'; bm.userData.gpuGroup = 'scenery';
+    farBatch(bm, I); forCamera(group, S); out.ring = { mesh: bm, list: I };
+  };
+  return out;
 }
