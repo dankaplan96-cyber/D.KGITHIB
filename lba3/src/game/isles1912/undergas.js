@@ -13,8 +13,9 @@ export const NEW1912 = isle1912('undergas');
 // ISLES-1912 (docs/lba-maturity/ISLES-1912.md, Under Celebration): the pump engine by the gas holder is ours only (the
 // original has nothing there: LBA2-AUDIT-1912 section 8, "ours with nothing under it"); its story role (the fitter tends
 // it, islandlife.js) keeps it. The owner (19.12): it moves to free ground within 8 m of its old spot, PUMP_OLD -> PUMP1912:
-// 3 m north, from the paved yard's south rim, where its plinth stood half on the bank, onto the yard's level middle
-export const PUMP_OLD = { x: -13, z: -17.5 }, PUMP1912 = { x: -13.0, z: -20.5 };
+// 2.5 m north, from the paved yard's south rim, where its plinth stood half on the bank, onto the yard's level ground, 1.2 m
+// clear of the crate, the sign and the pipe round it
+export const PUMP_OLD = { x: -13, z: -17.5 }, PUMP1912 = { x: -12.5, z: -20.0 };
 // the island's places (island-local metres): the gas works (the arrival faces it), its pump engine and gas holder, the lookout
 export const ANCHORS = {
   gasWorks: { x: -15, z: -25 }, pump: NEW1912 ? PUMP1912 : PUMP_OLD, holder: { x: -12.5, z: -33 }, lookout: { x: 20, z: -10 },
@@ -178,80 +179,151 @@ const chan = () => {
 };
 // a cell of the channels at island-local x, z
 export const channelAt = (x, z) => { const P = CHANNELS1912, i = Math.floor((x - P.x0) / P.step), j = Math.floor((z - P.z0) / P.step); return i >= 0 && j >= 0 && i < P.n && j < P.n && chan()[j * P.n + i] === 1; };
-// the crust's share at a point of our terrain (its points sit on the corners of the plan's cells): the four cells round it
-export function crust1912(x, z) {
+const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+// the ways across, where people really cross (measured: the walks' own plans): from the lookout to the gauge room's door,
+// from the lookout to the east shore, and to the south-east pool. The first pass's rims stood 5-11 m from them, two of the
+// three between banks of slope 2 that nobody can walk. [a point on the way x, z, its direction x, z]
+export const CROSS1912 = [[16.27, -27.5, 0, 1], [34.0, 5.14, 1, 0], [36.8, 30.82, 1, 0]];
+const RIM_OUT = 1.18, BANK_RISE = 0.75, BANK_OUT = 9, WAY_ON = 3;
+let WAYS_ = null;
+// each way with where it meets the channel's two edges, u0 and u1 (m along it from its point)
+const ways1912 = () => WAYS_ ||= CROSS1912.map(([x, z, dx, dz]) => {
+  let u0 = 0, u1 = 0; while (u0 > -14 && channelAt(x + dx * (u0 - 0.2), z + dz * (u0 - 0.2))) u0 -= 0.2; while (u1 < 14 && channelAt(x + dx * (u1 + 0.2), z + dz * (u1 + 0.2))) u1 += 0.2;
+  return { x, z, dx, dz, u0: +u0.toFixed(2), u1: +u1.toFixed(2) };
+});
+const onWay = (w, x, z) => [(x - w.x) * w.dx + (z - w.z) * w.dz, (x - w.x) * -w.dz + (z - w.z) * w.dx];
+// the trodden track's share at a point (the terrain's earth and path tint): between the rims, and WAY_ON m on past each edge
+export function way1912(x, z) {
   if (!NEW1912) return 0;
-  const e = CHANNELS1912.step / 2;
-  return ((channelAt(x - e, z - e) ? 1 : 0) + (channelAt(x + e, z - e) ? 1 : 0) + (channelAt(x - e, z + e) ? 1 : 0) + (channelAt(x + e, z + e) ? 1 : 0)) / 4;
+  let k = 0;
+  for (const w of ways1912()) { const [u, v] = onWay(w, x, z); k = Math.max(k, smooth(1.9, 0.8, Math.abs(v)) * smooth(w.u0 - WAY_ON, w.u0 - WAY_ON + 1.5, u) * smooth(w.u1 + WAY_ON, w.u1 + WAY_ON - 1.5, u)); }
+  return k;
 }
-// the crust's colour: dark cooled rock, a little warm (the terrain's vertex colour over the island's quiet granite)
-export const CRUST1912 = '#5a4038';
-// the ways across (straight, level across: a channel's floor is the original's): where the walk from the gas works to the
-// lookout's yard, the east shore and the south-east pool crosses a channel. [middle x, z, the way's direction x, z]
-export const CROSS1912 = [[21.0, -27.0, 0, 1], [31.7, -5.0, 1, 0], [39.8, 20.0, 1, 0]];
-const WAY_HALF = 1.0, RIM_OUT = 1.18;
-// (seeded noise for the cracks: the same island every load)
-const rnd1912 = (seed) => { let t = seed >>> 0; return () => { t = (t + 0x6d2b79f5) >>> 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; };
-let crackM = null;
-// the cracks and the rims, on the built ground (zislands.js S.extra, after the island's objects): the cracks one strip
-// geometry with a dim orange emissive (the batch's per-vertex emissive: no light, no pass of its own), in the island's
-// batch with its pieces; the rims the island's calm stone. No collider: the crust is the terrain, walked as before; the
-// rims are 0.14 m (under a step). Returns the counts for the test.
-function channels1912({ B, stoneM, gy, land }) {
-  const P = CHANNELS1912, s = P.step, onWay = (x, z) => CROSS1912.some(([cx, cz, dx, dz]) => { const u = (x - cx) * dx + (z - cz) * dz, v = (x - cx) * -dz + (z - cz) * dx; return Math.abs(v) < WAY_HALF + 0.35 && Math.abs(u) < 9; });
-  // the plates' cracks: plate middles jittered on a 1.6 m lattice over the channels' inner cells (all eight round them
-  // channel and land, so not on the brink, where the drawn ground leaves the walked); a crack is the line between two
-  // neighbouring plates (the bisector, as a cooled crust breaks), in three wobbling pieces
-  const inner = (x, z) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (!channelAt(x + a * s, z + b * s) || !land(x + a * s, z + b * s)) return false; return gy(x, z) > 0.8; };
-  const r = rnd1912(1912), L = 2.1, pts = [];
-  for (let z = P.z0; z < P.z0 + P.n * s; z += L) for (let x = P.x0; x < P.x0 + P.n * s; x += L) { const px = x + r() * L, pz = z + r() * L; if (inner(px, pz) && !onWay(px, pz)) pts.push([px, pz]); }
-  const pos = [], col = [], idx = [], C0 = [0.16, 0.05, 0.02], C1 = [0.22, 0.07, 0.025];
-  const strip = (line, w) => {
-    const n = line.length, base = pos.length / 3;
-    for (let k = 0; k < n; k++) {
-      const [x, z] = line[k], a = line[Math.max(0, k - 1)], b = line[Math.min(n - 1, k + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, ww = w * (k === 0 || k === n - 1 ? 0.25 : 1);
-      const c = k % 2 ? C1 : C0;
-      for (const sg of [-1, 1]) { const px = x - (dz / l) * ww * sg, pz = z + (dx / l) * ww * sg; pos.push(px, gy(px, pz) + 0.04, pz); col.push(...c); }
+// the banks where the ways go down onto the channel: the original's rise up to 1.4 (he walks up 1.1), eased to 0.75 by
+// lowering the ground's points within 1.9 m of the way, only ever down (zislands.js: the built ground; the yard is dealt
+// over the ground as it was)
+const grade1912 = (L) => {
+  const h = L.heights.slice(), x0 = -((L.nx - 1) * L.cell) / 2, z0 = -((L.nz - 1) * L.cell) / 2;
+  const at = (x, z) => { const u = (x - x0) / L.cell, v = (z - z0) / L.cell, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, q = (a, b) => L.heights[b * L.nx + a] ?? 0; return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g; };
+  for (const w of ways1912()) {
+    const e0 = at(w.x + w.dx * w.u0, w.z + w.dz * w.u0), e1 = at(w.x + w.dx * w.u1, w.z + w.dz * w.u1);
+    for (let j = 0; j < L.nz; j++) for (let i = 0; i < L.nx; i++) {
+      const k = j * L.nx + i; if (h[k] == null) continue;
+      const [u, v] = onWay(w, x0 + i * L.cell, z0 + j * L.cell), t = Math.max(w.u0 - u, u - w.u1);
+      if (Math.abs(v) > 1.9 || t <= 0 || t > BANK_OUT) continue;
+      h[k] = Math.min(h[k], Math.round((u < w.u0 ? e0 : e1) + BANK_RISE * 100 * t));
     }
-    for (let k = 0; k < n - 1; k++) { const q = base + k * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+  }
+  return { ...L, heights: h };
+};
+// the crust's share at a point of our terrain (its points sit on the corners of the plan's cells): the four cells round it
+const share1912 = (x, z) => { const e = CHANNELS1912.step / 2; return ((channelAt(x - e, z - e) ? 1 : 0) + (channelAt(x + e, z - e) ? 1 : 0) + (channelAt(x - e, z + e) ? 1 : 0) + (channelAt(x + e, z + e) ? 1 : 0)) / 4; };
+// (on the steep banks the crust fades out, but on the fall from the high yard, where the original's lava came down)
+const FALL = (x, z) => x < 9 && x > -2 && z > -32 && z < -24;
+const steepOff = (x, z, slope) => (FALL(x, z) ? 1 : smooth(1.75, 1.05, slope));
+export function crust1912(x, z, slope = 0) { return NEW1912 ? share1912(x, z) * steepOff(x, z, slope) : 0; }
+// the ground's colour under and round the crust: scorched dark rock (the terrain's vertex colour over its quiet granite)
+export const CRUST1912 = '#453c3e';
+// (seeded noise: the same island every load)
+const rnd1912 = (seed) => { let t = seed >>> 0; return () => { t = (t + 0x6d2b79f5) >>> 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; };
+// the cooled lava as a painted tile, 512 px for LAVA_M m, seamless: dark plates (the Voronoi cells of a jittered 6 x 6
+// lattice, a quarter of its points left out so some are twice the others, their lines wavered), each its own grey-brown with ropy streaks and a paler broken rim; the joints between them dark
+// grooves, some with a thin orange core. Alpha: a plate's own number, 0.55-1: with the sheet's alpha falling at the
+// channel's edge and an alpha test at 0.5, the crust ends plate by plate, not in a line
+const LAVA_M = 6.4;
+let lavaM = null;
+function lavaMat() {
+  if (lavaM) return lavaM;
+  const S = 512, G = 6, r = rnd1912(1912), px = [], tone = [], al = [], hot = [];
+  for (let k = 0; k < G * G; k++) { px.push(r() < 0.24 ? null : [(k % G + 0.03 + 0.94 * r()) / G, (Math.floor(k / G) + 0.03 + 0.94 * r()) / G]); tone.push(r()); al.push(0.55 + 0.45 * r()); hot.push(r()); }
+  const T = Math.PI * 2, wave = (a, b, p) => Math.sin(T * (a + p)) * Math.cos(T * (b - p));
+  // (value noise on an n x n lattice, seamless)
+  const vn = (n, seed) => { const q = rnd1912(seed), v = Array.from({ length: n * n }, q), f = (t) => t * t * (3 - 2 * t); return (a, b) => { const x = a * n, y = b * n, i = Math.floor(x), j = Math.floor(y), u = f(x - i), w = f(y - j), g = (c, d) => v[(((d % n) + n) % n) * n + (((c % n) + n) % n)]; return (g(i, j) * (1 - u) + g(i + 1, j) * u) * (1 - w) + (g(i, j + 1) * (1 - u) + g(i + 1, j + 1) * u) * w; }; };
+  const n1 = vn(16, 3), n2 = vn(48, 5), n3 = vn(5, 7), n4 = vn(110, 9);
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d'), im = g.createImageData(S, S), D = im.data, im2 = g.createImageData(S, S), M = im2.data;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const u0 = x / S, v0 = y / S, u = u0 + (n1(u0, v0) - 0.5) * 0.045 + (n2(u0, v0) - 0.5) * 0.012, v = v0 + (n1(v0, u0) - 0.5) * 0.045 + (n2(v0, u0) - 0.5) * 0.012;
+    const ci = Math.floor(u * G), cj = Math.floor(v * G);
+    let d1 = 9, d2 = 9, k1 = 0, k2 = 0, ax = 0, ay = 0, bx = 0, by = 0;
+    for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) {
+      const i = ci + a, j = cj + b, k = (((j % G) + G) % G) * G + (((i % G) + G) % G); if (!px[k]) continue; const qx = px[k][0] + Math.floor(i / G), qy = px[k][1] + Math.floor(j / G), d = (qx - u) ** 2 + (qy - v) ** 2;
+      if (d < d1) { d2 = d1; k2 = k1; bx = ax; by = ay; d1 = d; k1 = k; ax = qx; ay = qy; } else if (d < d2) { d2 = d; k2 = k; bx = qx; by = qy; }
+    }
+    const l = Math.hypot(bx - ax, by - ay) || 1, e = ((d2 - d1) / (2 * l)) * LAVA_M;   // (m from the joint between the two nearest plates)
+    // the plate: its own tone, ropy streaks bent round it, a paler rim just in from the joint
+    const rope = Math.sin(26 * Math.hypot(u - ax - 0.06, v - ay + 0.05) * (1 + 0.5 * n3(u0, v0)) * T / 3 + 5 * n1(u0, v0)) * 0.5 + 0.5;
+    let t = 0.2 + 0.1 * tone[k1] + 0.035 * rope + 0.05 * (n2(u0, v0) - 0.5) + 0.05 * (n4(u0, v0) - 0.5) + 0.03 * wave(u0, v0, 0.2);
+    t += 0.07 * smooth(0.05, 0.1, e) * smooth(0.24, 0.1, e);
+    const joint = smooth(0.08, 0.03, e); t *= 1 - 0.75 * joint;
+    // the ember in a joint: some joints only (the pair's own number), fading along it
+    const w = smooth(0.42, 0.75, (hot[k1] + hot[k2]) / 2 * 0.55 + n3(v0, u0) * 0.6), em = w * smooth(0.036, 0.008, e);
+    const o = (y * S + x) * 4;
+    D[o] = 255 * Math.min(1, t * 1.03 + em * 0.5); D[o + 1] = 255 * Math.min(1, t * 0.98 + em * 0.14); D[o + 2] = 255 * Math.min(1, t + em * 0.03); D[o + 3] = 255 * al[k1];
+    M[o] = 255 * em; M[o + 1] = 255 * em * 0.42; M[o + 2] = 255 * em * 0.12; M[o + 3] = 255;
+  }
+  const tex = (cv) => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
+  g.putImageData(im, 0, 0);
+  const c2 = document.createElement('canvas'); c2.width = c2.height = S; c2.getContext('2d').putImageData(im2, 0, 0);
+  lavaM = new THREE.MeshStandardMaterial({ map: tex(c), emissiveMap: tex(c2), emissive: '#ffffff', emissiveIntensity: 0.6, vertexColors: true, alphaTest: 0.5, roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  lavaM.name = 'undergas-lava'; lavaM.userData.lsNoLamp = true;   // (embers: no lamp's bulb to the lamp scan, engine/lightlamps.js; the same glow day and night, lighting nothing round them)
+  return lavaM;
+}
+// the crust and the rims, on the built ground (zislands.js S.extra, after the island's objects). The crust: one sheet laid
+// on the terrain (each of the plan's cells two triangles split as the terrain's own, so it lies on it), one draw, no
+// shadow of its own. The rims the island's calm stone, in its batch. No collider: the crust is the terrain, walked as
+// before; the rims are 0.14 m (under a step). Returns the counts for the test.
+function channels1912({ B, stoneM, gy, land, group }) {
+  const P = CHANNELS1912, s = P.step, N = P.n + 1, vi = new Int32Array(N * N).fill(-1), pos = [], nor = [], col = [], uv = [], idx = [], W = ways1912();
+  const wob = (x, z, a, b) => Math.sin(x * a + z * b) * Math.cos(z * a * 0.8 - x * b * 1.3);
+  // the sheet's share at each point: the crust's, none on the steep banks nor between a way's rims; smoothed twice over its
+  // neighbours, so its outline runs in curves, not along the grid's triangles; a scrap under 12 points goes
+  let al = new Float32Array(N * N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = P.x0 + i * s, z = P.z0 + j * s, k = share1912(x, z); if (!k) continue;
+    const c = 2 * s, sl = Math.hypot(gy(x + c, z) - gy(x - c, z), gy(x, z + c) - gy(x, z - c)) / (2 * c);
+    al[j * N + i] = k * (FALL(x, z) ? 1 : smooth(1.35, 0.85, sl));
+  }
+  for (let pass = 0; pass < 2; pass++) { const o = al.slice(); for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) { const k = j * N + i; al[k] = (4 * o[k] + 2 * (o[k - 1] + o[k + 1] + o[k - N] + o[k + N]) + o[k - N - 1] + o[k - N + 1] + o[k + N - 1] + o[k + N + 1]) / 16; } }
+  { const seen = new Uint8Array(N * N);
+    for (let k0 = 0; k0 < N * N; k0++) { if (seen[k0] || al[k0] < 0.35) continue; const q = [k0]; seen[k0] = 1; for (let h = 0; h < q.length; h++) for (const d of [1, -1, N, -N]) { const m = q[h] + d; if (m >= 0 && m < N * N && !seen[m] && al[m] >= 0.35) { seen[m] = 1; q.push(m); } } if (q.length < 12) for (const m of q) al[m] = 0; } }
+  const vert = (i, j) => {
+    const k = j * N + i; if (vi[k] >= 0) return vi[k];
+    const x = P.x0 + i * s, z = P.z0 + j * s, y = gy(x, z), gx = (gy(x + s, z) - gy(x - s, z)) / (2 * s), gz = (gy(x, z + s) - gy(x, z - s)) / (2 * s), l = Math.hypot(gx, 1, gz);
+    let a = Math.min(1, al[k] * 1.5);
+    for (const w of W) { const [u, v] = onWay(w, x, z); if (u > w.u0 - 2 && u < w.u1 + 2) a *= smooth(0.9, 1.6, Math.abs(v)); }
+    const m = 0.92 + 0.2 * wob(x, z, 0.31, 0.17) + 0.08 * wob(x, z, 0.9, 0.6);
+    pos.push(x, y + 0.03, z); nor.push(-gx / l, 1 / l, -gz / l); col.push(m * 1.02, m, m, a);
+    uv.push(x / LAVA_M + 0.11 * wob(x, z, 0.21, 0.13), z / LAVA_M + 0.11 * wob(z, x, 0.19, 0.16));
+    return (vi[k] = pos.length / 3 - 1);
   };
-  let cracks = 0;
-  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
-    const [ax, az] = pts[i], [bx, bz] = pts[j], d = Math.hypot(bx - ax, bz - az); if (d > L * 1.6 || d < 0.8) continue;
-    // (neighbouring plates only: no third plate's middle nearer their meeting point than they are, so the cracks close
-    //  into plates and never cross)
-    if (pts.some((q, k) => k !== i && k !== j && Math.hypot(q[0] - (ax + bx) / 2, q[1] - (az + bz) / 2) < d / 2)) continue;
-    const mx = (ax + bx) / 2, mz = (az + bz) / 2, ux = -(bz - az) / d, uz = (bx - ax) / d, half = d * (0.26 + 0.12 * r());
-    const line = []; for (let k = 0; k <= 4; k++) { const t = -half + (2 * half * k) / 4, wob = k === 0 || k === 4 ? 0 : (r() - 0.5) * 0.22; line.push([mx + ux * t + (bx - ax) / d * wob, mz + uz * t + (bz - az) / d * wob]); }
-    if (!line.every(([x, z]) => inner(x, z) && !onWay(x, z))) continue;
-    strip(line, 0.022 + 0.018 * r()); cracks++;
+  for (let j = 0; j < P.n; j++) for (let i = 0; i < P.n; i++) {
+    let near = false; for (let b = -1; b <= 1 && !near; b++) for (let a = -1; a <= 1; a++) if (channelAt(P.x0 + (i + a + 0.5) * s, P.z0 + (j + b + 0.5) * s)) { near = true; break; }
+    if (!near) continue;
+    let ok = true; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const x = P.x0 + (i + a) * s, z = P.z0 + (j + b) * s; if (!land(x, z) || gy(x, z) < 0.35) ok = false; }
+    if (!ok) continue;
+    const q = [vert(i, j), vert(i + 1, j), vert(i, j + 1), vert(i + 1, j + 1)];
+    if (q.every((k) => col[k * 4 + 3] < 0.45)) continue;   // (wholly under the alpha test)
+    idx.push(q[0], q[2], q[1], q[3], q[1], q[2]);
   }
-  if (cracks) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
-    g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
-    // (lsNoLamp: not a lamp's bulb to the lamp scan (engine/lightlamps.js), which would give glowing ground pool
-    //  markers and dim it by day: embers glow the same day and night, and light nothing round them)
-    crackM ||= pm('#ffffff', 0.9, { vertexColors: true, emissive: '#ff4a10', emissiveIntensity: 0.3, userData: { lsNoLamp: true } });
-    B.add(g, crackM, 0, 0, 0);
-  }
-  // the rims: each way across, a row of low stones either side of it, across the channel from bank to bank (0.4 m onto
-  // each); each stone 0.84 m along, its top 0.14 m over the highest ground under it, its foot 0.1 m into the lowest
-  let rims = 0; const ways = [];
-  for (const [cx, cz, dx, dz] of CROSS1912) {
-    let u0 = 0, u1 = 0; while (u0 > -12 && channelAt(cx + dx * (u0 - 0.2), cz + dz * (u0 - 0.2))) u0 -= 0.2; while (u1 < 12 && channelAt(cx + dx * (u1 + 0.2), cz + dz * (u1 + 0.2))) u1 += 0.2;
-    u0 -= 0.4; u1 += 0.4; ways.push({ x: cx, z: cz, dx, dz, u0: +u0.toFixed(2), u1: +u1.toFixed(2) });
-    const n = Math.max(2, Math.round((u1 - u0) / 0.86)), len = (u1 - u0) / n;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeBoundingSphere();
+  const mesh = new THREE.Mesh(g, lavaMat()); mesh.name = 'undergas-lava'; mesh.receiveShadow = true; group.add(mesh);
+  // the rims: each way across, a row of low worn stones either side of it, from bank to bank (0.4 m onto each), a gap
+  // between them; each stone's top 0.14 m over the highest ground under it, its foot 0.1 m into the lowest
+  let rims = 0; const r = rnd1912(77);
+  for (const w of W) {
+    const u0 = w.u0 - 0.4, u1 = w.u1 + 0.4, n = Math.max(2, Math.round((u1 - u0) / 1.15)), len = (u1 - u0) / n;
     for (const side of [-1, 1]) for (let k = 0; k < n; k++) {
-      const u = u0 + (k + 0.5) * len, x = cx + dx * u - dz * RIM_OUT * side, z = cz + dz * u + dx * RIM_OUT * side;
-      const hs = [-0.45, 0, 0.45].flatMap((t) => [-0.13, 0.13].map((w) => gy(x + dx * len * t - dz * w, z + dz * len * t + dx * w)));
+      const L = len - 0.18 - 0.16 * r(), u = u0 + (k + 0.5) * len, out = RIM_OUT + 0.08 * (r() - 0.5), x = w.x + w.dx * u - w.dz * out * side, z = w.z + w.dz * u + w.dx * out * side;
+      const hs = [-0.45, 0, 0.45].flatMap((t) => [-0.13, 0.13].map((q) => gy(x + w.dx * L * t - w.dz * q, z + w.dz * L * t + w.dx * q)));
       const lo = Math.min(...hs) - 0.1, hi = Math.max(...hs) + 0.14, h = +(hi - lo).toFixed(2);
-      B.add(bbox(len - 0.04, h, 0.26, 0.03, 1.8, '1912'), stoneM, x, (lo + hi) / 2, z, 0, Math.atan2(dx, dz) + Math.PI / 2);
+      B.add(bbox(+L.toFixed(2), h, 0.26, 0.05, 1.8, '1912'), stoneM, x, (lo + hi) / 2, z, 0, Math.atan2(w.dx, w.dz) + Math.PI / 2 + 0.08 * (r() - 0.5));
       rims++;
     }
   }
-  return { cracks, plates: pts.length, rims, ways };
+  return { tris: idx.length / 3, rims, ways: W };
 }
 
 // Undergas: the gas works' big jars (bodies 1, 2) kept in one yard by the lookout, where four stand together on the flat;
@@ -262,7 +334,14 @@ const undLayout167 = (L) => ({ ...L, decor: L.decor.filter((o) => !UND_DROP167.s
 // the story by it) cut: the owner, 19.12. Done on the finished plan (zislands.js, after S.dress), as SIGNS-613 takes a bin
 // out: the island's pieces are dealt by one seeded draw, so moving the engine before it dealt every lamp, crate and sign
 // of the yard anew. This way every other piece stands where it stood.
+// (CUT_PUMP: the second engine's spot, for the old mine's search (story/arsenal.js aditSpot): the mine, 3.5 m of clear ground
+//  round it, had been kept off it and must not move onto it now; r: that plus the engine's own reach)
+// (OFF_CRUST: the bin dealt onto what is now the crust, onto the bank by it: [kind, x, z, new x, z]; the two bottle racks
+//  dealt on it are not built: PLACE-325 drops them)
+const OFF_CRUST = [['bin', 38.21, -26.29, 44.79, -23.9]];
+const CUT_PUMP = { x: -30.29, z: -34.29, r: 5.5 };
 function settle1912(items) {
+  for (const [kind, x, z, nx, nz] of OFF_CRUST) { const q = items.find((o) => o.kind === kind && Math.hypot(o.x - x, o.z - z) < 0.1); if (q) { q.x = nx; q.z = nz; } }
   const p = items.find((q) => q.kind === 'pump' && Math.hypot(q.x - PUMP_OLD.x, q.z - PUMP_OLD.z) < 2.6);
   if (!p) return;
   const end = { x: p.x - 2.4, z: p.z - 1.4 }, dx = PUMP1912.x - p.x, dz = PUMP1912.z - p.z;
@@ -279,8 +358,8 @@ export const STYLE = {   // Under Celebration: the gas works — a gas holder an
   crates: 'cargo', lines: null,
   // (ISLES-1912: the gauge room's door on the original's spot; the cooled channels: the crust in the terrain's own colour
   //  and splat (crust1912, zislands.js), the cracks and the rims after the objects; ?isles1912undergas=old: as before)
-  face1912, crust1912: NEW1912 ? crust1912 : null, crustCol: CRUST1912,
-  extra: NEW1912 ? (api) => { api.R.channels1912 = channels1912(api); } : undefined,
+  face1912, crust1912: NEW1912 ? crust1912 : null, crustCol: CRUST1912, way1912, offPave1912: NEW1912 ? (x, z) => way1912(x, z) > 0 || [-1, 0, 1].some((a) => [-1, 0, 1].some((b) => channelAt(x + a, z + b))) : null, grade1912: NEW1912 ? grade1912 : null,
+  extra: NEW1912 ? (api) => { api.R.channels1912 = channels1912(api); const o = api.group.position; api.R.cut1912 = { x: o.x + CUT_PUMP.x, z: o.z + CUT_PUMP.z, r: CUT_PUMP.r }; } : undefined,
   w167: { layout: undLayout167 },   // (WORLD-167z: the jars in one yard)
   landmark(api) {
     const pois = [{ ...api.S.target }];

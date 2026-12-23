@@ -116,7 +116,7 @@ export function planOf(name) {
   if (S.layout) L = S.layout(L);
   if (W167 && S.w167?.layout) L = S.w167.layout(L);
   if (S.decks) L = deckLayout(L, S);
-  const A = analyse(L, S), P = planIsland(name, L, dealt1912(L, S, A), true);
+  const A = analyse(S.grade1912 ? S.grade1912(L) : L, S), P = planIsland(name, L, dealt1912(L, S, A), true);
   return { L, A: { w: A.w, d: A.d, main: A.main, comp: Array.from(A.comp), H: A.H, mid: A.mid, decor: A.decor.map((o) => ({ x: o.x, z: o.z, y: o.y, sx: o.sx, sy: o.sy, sz: o.sz, body: o.body, kind: o.kind, shape: o.shape, solid: !!o.solid, bury: o.bury, face: o.face, noDoor: o.noDoor })) }, P };
 }
 export function buildIslands(scene, physics) {
@@ -1201,7 +1201,8 @@ function buildIsland0(scene, physics, name, L, at) {
   if (S.layout) L = S.layout(L);   // (Celebration: its later state's figure)
   if (W167 && S.w167?.layout) L = S.w167.layout(L);   // (WORLD-167z: the style's own moves of the original's objects)
   if (S.decks) L = deckLayout(L, S);   // (the Lift Dock: its decks are its ground)
-  const A = analyse(L, S), { w, d, cx, cz, gx, gz } = A, H = S.paveFlat ? paveFlat(A, L, S.paveFlat) : A.H;   // (OTRINGAL-37: the street's bumps cut down)
+  const A = analyse(S.grade1912 ? S.grade1912(L) : L, S), { w, d, cx, cz, gx, gz } = A,   // (ISLES-1912, S.grade1912: the banks of Under Celebration's ways eased; the pieces dealt over the ground as it was)
+     H = S.paveFlat ? paveFlat(A, L, S.paveFlat) : A.H;   // (OTRINGAL-37: the street's bumps cut down)
   const plan = planIsland(name, L, dealt1912(L, S, A)), pad = plan.pad;
   // (WEDGE-612 (3)/(4): two of the original's objects moved after the plan, so no planned piece moves for them.
   //  Knartas: the jar by the west shore stood 0.74 m from the lamp beside it; their chamfer met the shore's brink at 32°.
@@ -1286,7 +1287,7 @@ function buildIsland0(scene, physics, name, L, at) {
       const [r, p] = bare(x, z); if (r > 0) c.lerp(BG.col, r); if (p > 0 && !PATCH) c.lerp(COL.earth, p * smoothstep(0.95, 0.75, slope));
       const e = Math.max(earthSq(x, z, slope), earthPatch(x, z, h, slope, true)); if (e > 0) c.lerp(COL.earth, e);
     } else if (BG && h >= 0.8) { const [r, p] = bare(x, z); if (r + p > 0) c.lerp(BG.col, Math.min(1, r + p)); }   // WA-11 (proto)
-    if (CRUST) { const k = S.crust1912(x, z); if (k > 0) c.lerp(CRUST, k); }   // (ISLES-1912: Under Celebration's cooled channels, isles1912/undergas.js)
+    if (CRUST) { const k = S.crust1912(x, z, slope), w = S.way1912(x, z); if (k > 0) c.lerp(CRUST, k); if (w > 0) c.lerp(COL.path, w * 0.8); }   // (ISLES-1912: Under Celebration's cooled channels, isles1912/undergas.js)
   };
   const CRUST = S.crust1912 ? C(S.crustCol) : null;
   // #17b: the village square's earth share at x, z (an organic edge: the ellipse wobbled by the patch noise; flat ground only)
@@ -1364,6 +1365,7 @@ function buildIsland0(scene, physics, name, L, at) {
       if (!land(x, z) || heightFn(x, z) < 0.8) ex[k] = 1;
       else if (ptSlope(x, z) > 0.92) ex[k] = 3;   // (0.92: the splat's own rock, smoothstep(0.65, 1.2, slope), takes over: no paving drawn there)
       else if (Math.hypot(x - pad.x, z - pad.z) < PAD_JOIN || paved(x, z)) ex[k] = 2;
+      if (ex[k] === 0 && S.offPave1912?.(x, z)) ex[k] = 3;   // (ISLES-1912: no paving piece on Under Celebration's cooled channels nor on the ways over them; a piece ends 1 m short, with its kerb)
       P[k] = pv(x, z); Rv[k] = rv(x, z);
     }
     // (a piece keeps 1 m off such a steep crease: across it the splat's rock cut it in two, one side a speck)
@@ -1480,7 +1482,11 @@ function buildIsland0(scene, physics, name, L, at) {
     // screen. The rock's share a little less, sized to cancel that (it recovers about a third of it on screen: KNARTAS-PALETTE.md)
     if (PAL?.granite) wt[2] *= 0.81;
     if (S.turfRock) { wt[2] += wt[0]; wt[0] = 0; }   // (ZEELICH-2: no grass: the turf is the island's granite)
-    if (CRUST) { const k = S.crust1912(x, z); if (k > 0) { wt[2] = Math.max(wt[2], k); wt[0] *= 1 - k; wt[1] *= 1 - k; wt[3] *= 1 - k; } }   // (ISLES-1912: the crust the island's quiet granite)
+    if (CRUST) {   // (ISLES-1912: the crust the island's quiet granite; the ways across it a trodden track)
+      const k = S.crust1912(x, z, slope), w = S.way1912(x, z);
+      if (k > 0) { wt[2] = Math.max(wt[2], k); wt[0] *= 1 - k; wt[1] *= 1 - k; wt[3] *= 1 - k; }
+      if (w > 0) { wt[0] *= 1 - w; wt[1] *= 1 - w; wt[2] *= 1 - w; wt[3] = Math.max(wt[3], w * 1.2); }
+    }
   };
   // (EDGES-168: the sea's points beside a cliff drawn deep under the clouds, a low shore's just under them (as walked
   //  where the clouds lie far below, the Platform's), a harbour's as walked)

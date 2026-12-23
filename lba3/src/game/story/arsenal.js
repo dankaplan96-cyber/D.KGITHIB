@@ -251,8 +251,12 @@ export class Arsenal extends ChapterBase {
   // walkable area, near the pad's height, with nothing solid within 3.6 m; its mouth faces the pad. (Deterministic.)
   aditSpot(U) {
     const P = this.game.physics, p = U.pad, land = (x, z) => (U.land ? U.land(x, z) : true);
+    // (ISLES-1912: the ground of the pump engine cut there (isles1912/undergas.js CUT_PUMP, U.cut1912) still counts as taken,
+    //  so the mine and the seam beside it stand where they stood)
+    const cut = U.cut1912;
     const ok = (x, z) => {
       if (!land(x, z)) return null;
+      if (cut && Math.hypot(x - cut.x, z - cut.z) < cut.r) return null;
       const g0 = P.groundAt(x, z, p.y + 6);
       if (Math.abs(g0 - p.y) > 2.5) return null;
       for (const r of [1.2, 2.4, 3.5]) for (let i = 0; i < 12; i++) {
