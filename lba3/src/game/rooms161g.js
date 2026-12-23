@@ -34,6 +34,7 @@ import { dressHomeLife } from './homelife.js';
 import { ROOMS161 } from './rooms161.js';
 import { railing, table, bench, barrel, plate, jar } from './props.js';
 import { TRALUCAVE_AT, rockFace, flags, spikes, eggs, wholeEgg, globePost, candleStand, boulder, rk, fbm, vn2, hash2, blockM, capM, waterM, rustM, caveRock, caveFloor } from './tralucave.js';
+import { CAVES2312, rockFaces, rockCracks } from './rockfloor2312.js';
 import { smoothstep } from '../engine/math.js';
 import { quiet613 } from './doors613.js';
 import { wears, doorSill } from './roomkinds2312.js';   // (TEXROUND-2312)
@@ -772,6 +773,7 @@ const caveFloor161 = () => M('tc161_floor', () => {
       const px = r() * W, py = r() * H, rr = 60 + r() * 110, c = r() < 0.5 ? 'rgba(70,62,58,0.10)' : 'rgba(205,196,184,0.10)';
       wrap(() => { const g = x.createRadialGradient(px, py, 0, px, py, rr); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(px - rr, py - rr, rr * 2, rr * 2); });
     }
+    if (CAVES2312) { rockFaces(x, W, H, r, { a: 0.05 }); rockCracks(x, W, H, r, { n: 7, dark: 'rgba(48,40,36,0.34)', lit: 'rgba(240,230,214,0.22)' }); } else   // (TEXROUND-2312: plain rock, a few long cracks)
     for (let i = 0; i < 26; i++) {   // (slabs: a fine dark seam, the lit lip on its upper side)
       const px = r() * W, py = r() * H, n = 6 + Math.floor(r() * 3), rad = 34 + r() * 46, pts = [];
       for (let j = 0; j < n; j++) { const a = (j / n) * Math.PI * 2 + r() * 0.3, rr = rad * (0.75 + r() * 0.3); pts.push([px + Math.cos(a) * rr, py + Math.sin(a) * rr * 0.85]); }
@@ -785,7 +787,9 @@ const caveFloor161 = () => M('tc161_floor', () => {
     for (let i = 0; i < 3200; i++) { x.fillStyle = r() < 0.55 ? 'rgba(236,228,214,0.16)' : 'rgba(40,34,30,0.2)'; const s = 1 + r() * 2; x.fillRect(r() * W, r() * H, s, s); }
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  const m = new THREE.MeshStandardMaterial({ map: t, color: '#f4f1ec', vertexColors: true, flatShading: true, roughness: 0.93 }); m.userData.tile = 4.5; m.userData.rockSet = true; return m;
+  const m = new THREE.MeshStandardMaterial({ map: t, color: '#f4f1ec', vertexColors: true, flatShading: true, roughness: 0.93 }); m.userData.tile = 4.5; m.userData.rockSet = true;
+  if (CAVES2312) m.userData.roomUV = true;   // (its pieces read the picture from the room's frame: a tone or a crack ran up to the line where two pieces meet and stopped)
+  return m;
 });
 const caveTop161 = () => M('tc161_rocktop', () => {
   let seed = 29; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
