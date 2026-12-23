@@ -50,8 +50,9 @@ const HELP = () => {
     put: (id, i, j, a = 0) => { const w = TT.world(id, i, j); G.enterRoom(id, { x: w.x, z: w.z, a }, true, true); G.step(0.3); P.settle(); return TT.here(); },
     exit: (key) => G.room.exits.find((x) => x.room === key || x.to === key),
     // through the current room's exit to (key) by the keys, then where he is
+    // (first a remark is heard out: the first time by the stair between the floors he says where it leads, TEMPLEHALLS-2212)
     // (wait: stand 3 s after; not where the story's people speak to him as he comes in, the tour's old room)
-    out: (key, wait = true) => { const e = TT.exit(key); if (!e) return { r: 'no exit to ' + key, ...TT.here() }; const r = P.through(e.x, e.z); P.settle(); return { r: r.r, ...(wait ? TT.stay() : TT.here()) }; },
+    out: (key, wait = true) => { const e = TT.exit(key); if (!e) return { r: 'no exit to ' + key, ...TT.here() }; P.settle(); const r = P.through(e.x, e.z); P.settle(); return { r: r.r, ...(wait ? TT.stay() : TT.here()) }; },
     // where he stands after his step in; then he waits 3 s where he landed: still in that room (not sent straight back)
     stay: () => { const o = TT.here(); for (let i = 0; i < 90; i++) G.step(1 / 30); o.stays = G.room?.id === o.room && !G.trans; return o; },
     // in by a door outdoors, from dz metres on its outward side

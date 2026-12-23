@@ -87,7 +87,8 @@ check('3 and back along the crest to the beach', r.back.r === 'arrived' && r.bea
 await S.browser.close();
 
 // ---------------------------------------------------------------- 4 ?breakwater2012=old
-S = await session('&breakwater2012=old');
+// (DESERTSEAM-2112's rock under Bald Mountain's slab wears the same bwRock: off here, so that only the breakwater's counts)
+S = await session('&breakwater2012=old&desertseam2112=old-ledge');
 const o = S.m, oc = (k) => o.slabs.filter((s) => s === k).length;
 check('4 ?breakwater2012=old: HARBOURFLAT\'s flagstones (the slabs in `stone`, no bwPaving, no bwRock), its feet as before', oc('stone') === o.slabs.length && !o.mats.length && o.off === 0, { slabs: o.slabs, mats: o.mats, off: o.off });
 await S.browser.close();

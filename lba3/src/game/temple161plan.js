@@ -362,6 +362,24 @@ export const TDOORS = typeof location === 'undefined' || !/[?&]templedoors=old\b
 //  east landing a layer a cell: the cart line's bed (TEMPLE-163) left its foot two layers above the landing, a drop he
 //  could not climb back up)
 if (TDOORS) PATCH.S11.push(['rampj', 34, 8, 36, 12, 17, 13]);
+// TEMPLELEVER-2212 (the owner, 22.12, at the tour station: "it's all a mess to me, I don't know where to bring the lever
+// from"): the switch's lever is big and painted, and glows softly once the cart has rolled off it; the box says where it
+// lies; the goal names each step and its place; the bare square where the route board hung says so. `?templelever=old`
+export const TLEVER = typeof location === 'undefined' || !/[?&]templelever=old\b/.test(location.search);
+// TEMPLEPIT-2212 (the owner, 22.12, in the ship hall: "I fell and got stuck here"): the upper floor by the bridge's head had
+// an open shaft of 3 x 3 cells, 5.6 m deep, with no way up (LBA2's lift ran in it; ours has none): it is floor now. The
+// rest of the rooms' pockets with no way out: temple161.js pitNet. `?templepit=old`: the shaft open, no net.
+export const TPIT = typeof location === 'undefined' || !/[?&]templepit=old\b/.test(location.search);
+if (TPIT) PATCH.S12.push(['set', 2, 3, 4, 5, 'j']);
+// TEMPLEHALLS-2212 (row 441; templehalls2212.js has the owner's words): the lower hall, a purpose to each part. Here: the
+// west hall, 480 m2 that led nowhere (its stair up is choked for good since the temple's doors), is fallen in, down to
+// the way from the great hall to the steel doors; the ball run's platform stepped, so he can walk up to its lever.
+// `?templehalls=old`: as it was (and without Temple-163 or the temple's doors, which its ways need)
+export const THALLS = TEMPLE163 && TDOORS && (typeof location === 'undefined' || !/[?&]templehalls=old\b/.test(location.search));
+if (THALLS) PATCH.S11.push(
+  ['set', 0, 29, 6, 63, '.'], ['set', 0, 34, 12, 63, '.'], ['set', 7, 29, 7, 33, 9], ['set', 11, 32, 11, 33, 9],
+  ['set', 41, 21, 42, 28, 2], ['set', 39, 21, 40, 28, 3],
+);
 // the spots read before the rooms are built (a door outdoors lands on them)
 // (TEMPLE-DOORS-1912: the park's door comes in by the upper hall's west door, at its south end, facing east: LBA2's
 //  cell (1, 56), after the step he takes in; ?templedoors=old: the north-east door)

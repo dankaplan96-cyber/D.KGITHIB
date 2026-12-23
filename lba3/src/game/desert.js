@@ -48,6 +48,7 @@ import { rng, smoothstep, distToSegment } from '../engine/math.js';
 import { rockGeometry } from './vegetation.js';
 import { shuttleTraffic } from './shuttle.js';
 import { buildKesh, keshFlat, keshBank, keshDrift, keshClear, DRIFT_H, YACHT_ROUTES, routeDist } from './keshlife.js';
+import { GREEN2112, greenClear, greenColor, greenSplat, greenLevel, buildGreen, greenSaneSpot } from './desertgreen2112.js';   // (DESERTGREEN-2112: the original's plants and grass; ?desertgreen2112=old)
 import { PATHS2112, pathAt, pathClear } from './desertpaths2112.js';   // (DESERTPATHS-2112: the original's pale sand paths; ?desertpaths2112=old: the brown tracks)
 import { POOLS2112, dryBasins, withBasins } from './desertpools2112.js';   // (DESERTPOOLS-2112: the original's sand paths at height 0 are land, not sea; ?desertpools2112=old)
 import { CELL as OC, NX as ONX, NZ as ONZ, W as OW, D as OD, UNIT as OU, HEIGHTS as OHEIGHTS } from './desert-layout.js';
@@ -62,6 +63,7 @@ import { buildPolish2, dp2SaneSpot } from './desertpolish2.js';
 import { buildPark170, p170Ground } from './park170.js';   // (PARK-170: Odo's corner of Temple-Park; ?park170=old)
 import { DBRK } from './desertbreak.js';
 import { DF2012 } from './desertfix2012.js';   // (DESERTFIX-2012: the pass over the rock ridge west of the cemetery; ?desertfix2012=old)
+import { mudUnder, roofClear } from './desertseam2112.js';   // (DESERTSEAM-2112; ?desertseam2112=old)
 import { pipeTrestles, hallGround } from './desertplay2112.js';   // (DESERTPLAY-2112: faults seen from the play camera; ?desertplay2112=old)
 import { awningFade as awningFadeShared } from './awningfade.js';   // (STALL-SPREAD: AWNING-1212's fade, shared)
 const OLDSAVEIN = typeof location === 'undefined' || !/[?&]oldsavein=old\b/.test(location.search);   // (OLDSAVE-IN, row 352: below, by R.saneSpot)   // (DESERT-BREAK: the breaker's pass over the island, ?desertbreak=old)
@@ -80,14 +82,15 @@ import { buildDesert1812 } from './desert1812.js';   // (BU-70, ?bu70=new: the T
 // (DESERT-1812 D0: each district's places in its own file, desert1812/*.js: the later district branches edit only theirs)
 import { DOCK, PIER_KEEP, NET_ARRIVE, D5, LANDING, FERRY_MOOR, ROPE_D5, PORT_SIGN_D5, NET_ARRIVE_D5, ARM, ARM_RY } from './desert1812/harbour.js';
 import { buildD5, d5Ground, d5Clear, d5SaneSpot } from './desertd5.js';   // (DESERT-1812 D5: the harbour and the breakwater on the original's spots; ?desert1812=old: none)
+import { buildDesertCam2112 } from './desertcam2112.js';   // (DESERTCAM-2112: the follow camera's local hints, camera only; ?desertcam2112=old: none)
 import { dt2Ground, dt2VisY, dt2Splat, dt2Color, dt2Clear, dt2SaneSpot } from './deserttown2.js';   // (DESERTTOWN2-2112: LBA2's lanes, lawns and apron round the harbour and in the town's south half; ?deserttown2=old)
 import { buildTown2, dt2H } from './deserttown2build.js';
-import { hacGround, hacVisY, hacSplat, hacColor, hacClear, hacSaneSpot } from './deserthac2112.js';   // (DESERTHAC-2112: the Hacienda's apron, courtyard and arched windows; ?deserthac2112=old)
-import { buildHac } from './deserthac2112build.js';
-import { aoGround } from './desertaoground.js';   // (DESERTAO-2212)
 import { rimGround, rimSplat, rimColor, rimClear, rimSaneSpot } from './desertrim2112.js';   // (DESERTRIM-2112: the north-west plain's rock ring and earth; ?desertrim2112=old)
 import { bitsGround, bitsSaneSpot } from './desertbits2112.js';   // (DESERTBITS-2112: the bell deck, the lamp, the School's coffins; ?desertbits2112=old)
 import { buildRim } from './desertrim2112build.js';
+import { hacGround, hacVisY, hacSplat, hacColor, hacClear, hacSaneSpot } from './deserthac2112.js';   // (DESERTHAC-2112: the Hacienda's apron, courtyard and arched windows; ?deserthac2112=old)
+import { buildHac } from './deserthac2112build.js';
+import { aoGround } from './desertaoground.js';   // (DESERTAO-2212)
 import { hfGround } from './desertflat.js';   // (HARBOURFLAT-2012: the harbour's sand and every paved area level, each one plane or one straight ramp; ?harbourflat=old: as before)
 import { FINISH2112, QUAY2112, quayGround, quayNoWarm } from './finish2112.js';   // (FINISH-2112: the quay street's east end, level paving and a flight to the arch; ?finish2112=old)
 import { buildFinishDesert } from './finish2112desert.js';
@@ -111,7 +114,7 @@ import { CELL as FC, I0 as FI0, J0 as FJ0, NI as FNI, NJ as FNJ, UNIT as FU, WIN
 import { W167T, VENT167, hall167, hallDrift167, MASK167_ROCKS } from './world167t.js';   // (WORLD-167t: the condenser hall's door and vents, the saguaros' arms; ?world167=old)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
-const placeClear = (x, z, r = 0) => (CRATER1912 && craterClear(x, z, origH(x, z), r)) || bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || d5Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r)) || parkClearD6(x, z, r) || dt2Clear(x, z, r) || pathClear(x, z, r) || hacClear(x, z, r) || rimClear(x, z, r);
+const placeClear = (x, z, r = 0) => (CRATER1912 && craterClear(x, z, origH(x, z), r)) || bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || d5Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r)) || parkClearD6(x, z, r) || dt2Clear(x, z, r) || pathClear(x, z, r) || rimClear(x, z, r) || hacClear(x, z, r) || greenClear(x, z, r);
 // (DESERT-1812 D2: nothing scattered on the town's block, its paving, lane and terrace, nor round Safi's family's house
 //  by the oasis: filtered after the draws, as D1's, so everything else on the island keeps its place)
 const inRectD2 = (R, x, z, m = 0) => x > R.x0 - m && x < R.x1 + m && z > R.z0 - m && z < R.z1 + m;
@@ -632,9 +635,10 @@ function colorFn(x, z, h, slope, c) {
   if (kp > 0) c.lerp(COL.keshPave, kp * 0.9);   // (KESH-ORIG: Kesh's grey stone paving)
   if (DP4) { const wm = quayNoWarm(x, z) ? 0 : dp4Warm(x, z); if (wm > 0) c.lerp(COL.oldPave, wm * 0.9); }   // (DESERT-POLISH-4: Port Ludo's warm old paving, the square and the quay street up to the arch's kerb)
   if (inPost(x, z)) c.copy(COL.pad);
-  hacColor(x, z, c);   // (DESERTHAC-2112: the Hacienda's courtyard, trodden earth)
   rimColor(x, z, h, c, COL, DT2C);   // (DESERTRIM-2112: the plain's earth, the ring's rock)
+  hacColor(x, z, c);   // (DESERTHAC-2112: the Hacienda's courtyard, trodden earth)
   dt2Color(x, z, h, c, COL, DT2C);   // (DESERTTOWN2-2112: the lawns, the apron, the town's slabs on to the south quay)
+  greenColor(x, z, h, c);   // (DESERTGREEN-2112: the grass by the pool and on the islet)
   if (h < 0.5) c.lerp(COL.wet, smoothstep(0.5, -0.5, h));   // (wet sand only at the waterline: the original's beaches lie at 0.3 m)
   { const pa = pathAt(x, z) * (1 - Math.max(pv, kp)) * smoothstep(-0.2, 0, h); if (pa > 0) c.lerp(COL.path, pa * (1 - 0.6 * keshDrift(x, z))); }   // (DESERTPATHS-2112: pale and dry, down at 0.05 m too)
   { const k = aoGround(x, z, h); if (k < 1) c.multiplyScalar(k); }   // (DESERTAO-2212: the shade at the foot of the quay's and the town's walls)
@@ -657,9 +661,10 @@ function splatFn(x, z, h, slope, w) {
   if (inPost(x, z)) { w[4] = 2; w[1] = 0; w[3] = 0; }
   if (cs && cs.dirt > 0) { const d = cs.dirt * cs.w; w[3] = Math.max(w[3], 1.2 * d); w[2] = Math.max(w[2] * (1 - d), 0.9 * d); w[1] *= 1 - d; }   // (the earth over grey rock: the original's ledge path is a dull mauve-grey)
   if (E202) { const et = esmerTrack(x, z); if (et > 0) { w[3] = Math.max(w[3], 1.6 * et); w[1] *= 1 - 0.5 * et; w[2] *= 1 - et; } }   // (ESMERBASE-202: the climb's trodden dirt)
-  hacSplat(x, z, w);   // (DESERTHAC-2112)
   rimSplat(x, z, h, w);   // (DESERTRIM-2112)
+  hacSplat(x, z, w);   // (DESERTHAC-2112)
   dt2Splat(x, z, h, w);   // (DESERTTOWN2-2112: the lawns, the apron, the town's slabs on to the south quay)
+  greenSplat(x, z, h, w);   // (DESERTGREEN-2112)
   parkSplatD6(x, z, w);   // (DESERT-1812 D6: Temple-Park's floor trodden earth inside its walls, the well's square sand)
 }
 
@@ -1156,6 +1161,7 @@ export function* buildDesertSteps(scene, physics) {
     //  is 0.3 m under the ground, as the house stands 0.3 m into the sand)
     fitAdd({ region: 'desert', name: 'house kesh' + i, x: ox + hd.x, z: oz + hd.z, ry: hd.ry, oy: gy, w: hd.w, d: hd.d, base: 0, plinth: 0.35, floor: 0.3, steps: 0.6, openings: [{ side: 'front', kind: 'door', x0: du - 0.75, x1: du + 0.75, y0: 0, y1: 2.6 }] });
   }
+  roofClear(R, physics.terrain, { house: HOUSES.find((d) => d.noRoof && d.d < 2), ox, oz });   // (DESERTSEAM-2112: the camera off S39's roof)
   R.houseDoors = houseDoors.map((d) => ({ ...W(d.x, d.z), house: d.house, tarra: d.tarra, sill: W(d.sill.x, d.sill.z), ry: d.ry }));
 
   // market stall on the plaza
@@ -1292,6 +1298,7 @@ export function* buildDesertSteps(scene, physics) {
     //  his feet between the terrain's triangles)
     const ps = mud.geometry.attributes.position, lv = oasisY + 0.04;
     for (let i = 0; i < ps.count; i++) { const h = H(OASIS.x + ps.getX(i), OASIS.z + ps.getZ(i)); ps.setY(i, (h > lv - 0.06 ? Math.min(lv, h + 0.015) : h - 0.04) - lv); }
+    mudUnder(ps, { ox: OASIS.x, oz: OASIS.z, lv, H, sd: poolSdX });   // (DESERTSEAM-2112: no slivers past the pool's outline)
     ps.needsUpdate = true; mud.geometry.computeBoundingSphere();
   }
   mud.position.set(OASIS.x, oasisY + 0.04, OASIS.z); group.add(mud);
@@ -1348,6 +1355,7 @@ export function* buildDesertSteps(scene, physics) {
       mud.material.color.set(k > 0.5 ? '#6a5a3a' : '#9a7a52');
       for (const p of palms) if (!p.n142) p.leafMat.color.set(k > 0.5 ? '#4a8a34' : '#8a8a4a');
       if (N142B) PALM142_LEAF().color.set(k > 0.5 ? '#ffffff' : '#e8d49a');   // (NATURE-142 part 2: every new palm's fronds, the old ones' rule: green with water)
+      greenLevel(terrain.mesh, k);   // (DESERTGREEN-2112: the grass round it, straw to green)
     },
   };
   R.oasis.setLevel(0.15);
@@ -2563,7 +2571,8 @@ export function* buildDesertSteps(scene, physics) {
   }
   buildTown2({ R, B, col, H, W, physics, palm: staticPalm });   // (DESERTTOWN2-2112, deserttown2build.js: the paving, the kerbs, the walls, the lawn's palms; after every other palm, so the rest keep their kinds; ?deserttown2=old none)
   buildRim({ R, B, col, H, physics });   // (DESERTRIM-2112, desertrim2112build.js: the ring's crags and colliders)
-  { const s8 = R.saneSpot; R.saneSpot = (at) => bitsSaneSpot(at, ox, oz) || rimSaneSpot(R, at, ox, oz) || dt2SaneSpot(R, at, ox, oz) || s8(at); }   // (an old save where its walls or rocks stand now)
+  if (GREEN2112) R.green = buildGreen({ THREE, B, H, col, palm: staticPalm, cactus: geo613(130, 'cactus2'), kitMat: mat613(), agaveMat: pm('#ffffff', 0.85, { vertexColors: true, flatShading: true, name: 'agave2112' }) });   // (DESERTGREEN-2112)
+  { const s8 = R.saneSpot; R.saneSpot = (at) => greenSaneSpot(R.green, at, ox, oz) || bitsSaneSpot(at, ox, oz) || rimSaneSpot(R, at, ox, oz) || dt2SaneSpot(R, at, ox, oz) || s8(at); }   // (an old save where its walls or rocks stand now)
   buildHac({ R, B, col });   // (DESERTHAC-2112, deserthac2112build.js: the Hacienda's apron, courtyard walls, fountain and windows; ?deserthac2112=old none)
   { const s9 = R.saneSpot; R.saneSpot = (at) => hacSaneSpot(at, ox, oz) || s9(at); }
   B.build();
@@ -2598,6 +2607,7 @@ export function* buildDesertSteps(scene, physics) {
   R.dorm = W(DORM.x, DORM.z);
   R.netArrive = D5 ? { ...W(NET_ARRIVE_D5.x, NET_ARRIVE_D5.z), a: NET_ARRIVE_D5.a } : { x: R.dock.x + NET_ARRIVE.dx, z: R.dock.z + NET_ARRIVE.dz, a: NET_ARRIVE.a };   // (DESERT-1812 D5: the apron west of the quay, below the landing)
   R.digTerraceY = [BASE, BASE - 1.6, BASE - 3.2, BASE - 4.8];
+  buildDesertCam2112({ R, group, updaters, physics });   // (DESERTCAM-2112, desertcam2112.js: before the draw merges, so the post's sign stays its own)
   return R;
 }
 // (the whole build at once: a step at a time, without pauses)

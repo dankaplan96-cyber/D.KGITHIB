@@ -26,4 +26,5 @@ Object.assign(STR.en, {
   bu161_crystal: 'A door of crystal. It hums when I come close, and it doesn\'t open.',
   bu161_rope: 'The rope ladder goes back up to the park.',
   bu161_pit: 'The pit in the floor goes down into the temple. No way back up from there.',
+  t161_pit: 'No way up from there. Back on the floor.',
 });

@@ -23,7 +23,7 @@
 import * as THREE from 'three';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.js';
 import { glowSprite } from './interiors.js';
-import { CELL, TEMPLE163 } from './temple161plan.js';
+import { CELL, TEMPLE163, TLEVER } from './temple161plan.js';
 import { TEMPLE163B, old163b, cata163b } from './temple163b.js';   // (phase 2: the end bells in the last room)
 export { TEMPLE163 };
 
@@ -220,6 +220,13 @@ export function down163({ B, T, k, R, pieces }) {
   // the lever under its front wheel (shown until taken)
   const lv = k.pivot(X(P.cart0[0]) + 0.75, yT + 0.12, Z(P.cart0[1]) + 0.3, 0.3);
   { const m = new THREE.Mesh(cyl(0.035, 0.035, 0.95, 6), MAT.steel()); m.rotation.z = Math.PI / 2; lv.add(m); const kn = new THREE.Mesh(sphere(0.06, 6, 5), MAT.flat('#c83a2a', 0.6)); kn.position.x = 0.48; lv.add(kn); }
+  if (TLEVER) {   // (TEMPLELEVER-2212: thin and dark between the sleepers, nobody saw it: half as big again, a painted grip, a glow once the cart is off it)
+    lv.scale.setScalar(1.6); lv.position.y += 0.06;
+    for (let n = 0; n < 4; n++) { const b = new THREE.Mesh(cyl(0.047, 0.047, 0.11, 8), MAT.flat(n % 2 ? '#f4ead6' : '#c83a2a', 0.5)); b.rotation.z = Math.PI / 2; b.position.x = 0.36 - n * 0.11; lv.add(b); }
+    const gl = glowSprite('#ffd27a', 0.9, 0.55); gl.position.set(0.15, 0.12, 0); gl.visible = false; lv.add(gl); let gt = 0;
+    out.leverGlow = gl;
+    R.updaters.push((dt) => { if (!lv.visible || !gl.visible) return; gt += dt || 0; gl.material.opacity = 0.4 + 0.25 * Math.sin(gt * 3.2); });
+  }
   out.leverLying = lv;
   // the buffer at the station's end, the boarding deck flush with the hall's floor, the far platform's deck and buffer
   const fdM = MAT.planks('honey'), dark = MAT.wood('dark');
@@ -478,7 +485,9 @@ export function down163({ B, T, k, R, pieces }) {
 // buttresses' cracks light with it)
 export const GUARD_S = 1.5;
 function guardianModel(B, x, y, z, glow) {
-  const st = MAT.stone('sand', 1), dk = MAT.stone('grey', 1);   // (glow: the court's own; the story pulses it)
+  let st = MAT.stone('sand', 1), dk = MAT.stone('grey', 1);   // (glow: the court's own; the story pulses it)
+  // (TEMPLELEVER-2212: the walls' own stone, kneeling behind the pipe: the owner took it for rubble. Red stone, only his)
+  if (TLEVER) { st = st.clone(); st.color.multiply(new THREE.Color('#e08a5c')); dk = dk.clone(); dk.color.multiply(new THREE.Color('#a8503a')); }
   const root = new THREE.Group(); root.position.set(x, y, z); root.scale.setScalar(GUARD_S); B.group.add(root);
   const mesh = (geo, m, px, py, pz, parent, o = {}) => { const me = new THREE.Mesh(geo, m); me.position.set(px, py, pz); if (o.sx) me.scale.set(o.sx, o.sy ?? 1, o.sz ?? 1); me.castShadow = me.receiveShadow = true; parent.add(me); return me; };
   const hips = new THREE.Group(); hips.position.y = 1.0; root.add(hips);

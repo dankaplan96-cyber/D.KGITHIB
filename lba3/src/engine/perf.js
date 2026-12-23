@@ -26,6 +26,7 @@ export class Perf {
   constructor(renderer) {
     this.r = renderer;
     this.buf = [];
+    this.log = null;   // (STUTTER-2212: the stutter recorder while it is on)
     this.i = 0;
     this.el = null;
     this.uiT = 0;
@@ -76,6 +77,7 @@ export class Perf {
     if (this.tag != null) f.tag = this.tag;   // (ROTATE-STALL: a benchmark route's label for the frame — the sweep's view heading)
     if (this.sec) f.sec = this.sec.take(f);   // (STABILIZATION: the frame's CPU by section, while the benchmark measures)
     f.raf = REG.raf.perFrame; REG.raf.perFrame = 0;   // (rAF callbacks requested since the last frame: 1 is the game's loop)
+    if (this.log !== null) this.log.frame(f);   // (STUTTER-2212: the stutter recorder, stutterlog.js, while it is on)
     this.onRecord?.(f);   // (STABILIZATION: the benchmark's visits keep every frame of a phase, past the ring's 1200)
     if (this.buf.length < N) this.buf.push(f); else this.buf[this.i] = f;
     this.i = (this.i + 1) % N;

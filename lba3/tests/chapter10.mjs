@@ -193,14 +193,17 @@ await ev(() => { window.beat = (list, MAXT, charged) => { const G = game, h = G.
     if (d.alive) { d.damage(99, null); G.step(0.5); out.push(d.def.id + ': ISO assist after ' + n + ' throws'); iso.push(d.def.id + ' killed by its damage rule after ' + n + ' throws'); } else out.push(d.def.id + ': thrown (' + n + ' throws)');
   }
   return [out, iso]; }; });
+// (the heart and the flask of the break: noted as they fall. They come down 1.1 m from him, and hurt or short of magic he takes
+//  them at once, so a look at what still lies there a few seconds later found none: 22.12, the same on v248)
+await ev(() => { const G = game, sp = G.pickups.spawn; window.__fell = []; G.pickups.spawn = function (...q) { const p = sp.apply(this, q); if (p.loot) window.__fell.push(p.type + ':' + p.loot + ':' + Math.hypot(p.pos.x - G.hero.pos.x, p.pos.z - G.hero.pos.z).toFixed(1)); return p; }; });
 const drones = await ev((MAXT) => { const G = game; const r = beat(G.story.cur.boreDrones(), MAXT, false);
   for (let i = 0; i < 20; i++) { G.step(0.2); T.talkAll(); }
   return [...r, G.story.cur.boreDrones().map((d) => d.alive), G.flags.c10_boreW2, G.flags.c10_bore]; }, MAX_THROWS);
 is("wave 1 (the drones) beaten: wave 2 is on, the station is not done yet", drones, (v) => v[2].every((a) => a === false) && v[3] === true && !v[4]);
 for (const a of drones[1]) { assists.push('drone ' + a); log('ISO  drone ' + a); }
-is('the break: a heart and a flask lie by him, the clone is out of the cabin, the guard follows, the sentry holds the gate', await ev(() => { const G = game, lk = G.pickups.list.filter((p) => p.loot).map((p) => p.type + ':' + p.loot);
-  G.step(0.5); const vis = Object.fromEntries(G.story.cur.boreGuards().map((e) => [e.def.id, e.present])); return { lk, vis, sentryAtGate: Math.hypot(G.enemies.find((e) => e.def.id === 'nsentry').pos.x - G.rooms.desert.post.gate.x, G.enemies.find((e) => e.def.id === 'nsentry').pos.z - G.rooms.desert.post.gate.z) < 6 }; }),
-  (v) => v.lk.some((x) => /^heart:c10-bore-heart/.test(x)) && v.lk.some((x) => /^flask:c10-bore-flask/.test(x)) && v.vis.nclone === true && v.vis.nsentry === true && v.sentryAtGate);
+is('the break: a heart and a flask fell by him, the clone is out of the cabin, the guard not yet, the sentry holds the gate', await ev(() => { const G = game, lk = window.__fell;
+  G.step(0.5); const vis = Object.fromEntries(G.story.cur.boreGuards().map((e) => [e.def.id, e.present])); return { lk, vis, sentryAtGate: (() => { const e = G.enemies.find((e) => e.def.id === 'nsentry'), gt = G.rooms.desert.post.gate, off = (q) => Math.hypot(q.x - gt.x, q.z - gt.z); return off(e.home) < 6 && (off(e.pos) < 6 || !['idle', 'home'].includes(e.state)); })() }; }),   // (its post is the gate. The last throw's spot is 6 m from it, where it is just sure of him: some runs it is on him already, 22.12)
+  (v) => ['heart:c10-bore-heart:', 'flask:c10-bore-flask:'].every((k) => v.lk.some((x) => x.startsWith(k) && +x.slice(k.length) < 2)) && v.vis.nclone === true && v.vis.nsentry === true && v.sentryAtGate);
 const guards = await ev((MAXT) => { const G = game; const r = beat(G.story.cur.boreGuards(), MAXT, true);
   for (let i = 0; i < 20; i++) { G.step(0.2); T.talkAll(); }
   return [...r, G.story.cur.boreFoes().map((d) => d.alive), G.flags.c10_bore, T.obj()]; }, MAX_THROWS);
@@ -210,8 +213,10 @@ is("wave 2 (clone, guard, sentry) beaten, the bore relay done (4/5)", guards, (v
 // (the clone, the sentry) are fought.
 is('wave 2: Dallan stood the guard down (not beaten, nothing dropped, gone); the clone and the sentry were fought', await ev(() => {
   const G = game, gd = G.enemies.find((e) => e.def?.id === 'nguard');
-  return { down: !!G.flags.c10_guardDown, state: gd?.state, gone: !!gd?.gone, visible: !!gd?.rig.root.visible, beaten: !!gd?.ko, foes: G.story.cur.boreFoes().map((e) => e.def.id) };
-}), (v) => v.down && v.state === 'yield' && !v.beaten && !v.visible && !v.foes.includes('nguard'));
+  const seen = [];
+  for (let i = 0; i < 100 && gd && !gd.gone; i++) { if (!gd.rig.root.visible) seen.push(i); G.step(0.1); T.talkAll(); }   // (his walk back to the cabin's door takes up to 8 s; the two machines may fall sooner: GUARDWALK-2212, he is seen all the way)
+  return { down: !!G.flags.c10_guardDown, state: gd?.state, gone: !!gd?.gone, hiddenOnTheWay: seen.length, visible: !!gd?.rig.root.visible, beaten: !!gd?.ko, foes: G.story.cur.boreFoes().map((e) => e.def.id) };
+}), (v) => v.down && v.state === 'yield' && v.gone && !v.hiddenOnTheWay && !v.beaten && !v.visible && !v.foes.includes('nguard'));
 for (const a of guards[1]) { assists.push('guard ' + a); log('ISO  guard ' + a); }
 await shot('C10-06-bore.png');
 is('the glider to the Hamalayi', await ev(() => { const L = game.story.cur.landing('desert'); T.tp(L.x, L.z); return T.fly(2); }), (v) => v === 'hamalayi');

@@ -174,8 +174,9 @@ const b2 = await ev(() => { const G = game, Z = G.rooms.zeelich, o = Z.group.pos
 check('a roof: flying at a house wall (3.8 m) he can\'t get on top; he comes back down beside it', b2.r.maxY < 6 + 2.85 && Math.abs(b2.st.y - 6) < 0.3, b2);
 const b3 = await ev(() => { const G = game, Z = G.rooms.zeelich, o = Z.group.position, h = G.hero;
   // the project depot's fence (2.4 m, built against a jump): from the west, fly straight at it
-  const x = o.x + 2.2, z = o.z + 17; P.go(x, z, { tol: 0.4, fight: false }); J.athletic(); P.face(x + 6, z);
-  const st = G.gadgets.jet.stats.fences; const r = J.hold(['Space', 'ArrowUp'], 4); J.land(); return { r, st: J.st(), insideX: o.x + 4, fences: G.gadgets.jet.stats.fences - st }; });
+  const x = o.x + 2.2, z = o.z + 17, go = []; for (let q = 0; q < 4; q++) { const w = P.go(x, z, { tol: 0.4, fight: false }); go.push(w?.r); if (w?.r === 'arrived') break; P.settle(); }   // (somebody may speak to him on the way: hear it out and walk on)
+  J.athletic(); P.face(x + 6, z);
+  const st = G.gadgets.jet.stats.fences; const r = J.hold(['Space', 'ArrowUp'], 4); J.land(); return { go, r, st: J.st(), insideX: o.x + 4, fences: G.gadgets.jet.stats.fences - st }; });
 check('a fence: the depot\'s fence (2.4 m) stops him (his feet must clear its top); he never gets inside', b3.st.x < b3.insideX - 0.3 && b3.r.maxY > 7.9, b3);
 const b4 = await ev(() => { const G = game, Z = G.rooms.zeelich, o = Z.group.position, h = G.hero, P0 = G.physics;
   // a ceiling: ISO a test slab in the open air on the green (bottom 3.0 m up) — the engine has no outdoor overhang over
@@ -387,10 +388,13 @@ const pf = await ev(() => { const G = game, h = G.hero, j = G.gadgets.jet, R = G
   for (let k = 0; k < 3; k++) { J.land(); G.step(2.5); st.push(sim([])); J.land(); G.step(2.5); own.n0 = own.n; fl.push(sim(['Space'])); }
   j.step = st0; j.update = up0; j.clearance = cl0;
   const stand = med(st), fly = med(fl), packMs = +(own.ms / Math.max(1, own.n)).toFixed(4);
-  J.land(); G.step(2.5); G.input.keys.add('Space'); G.input.taps.add('Space'); G.step(0.9); const lit = frame(); G.input.keys.clear(); J.land();
-  return { worn, off, lit, meshes, tris: Math.round(tris), stand, fly, standRuns: st, flyRuns: fl, packMsPerLitFrame: packMs, litFrames: own.n, particles: G.particles.n }; });
+  J.land(); G.step(2.5); G.input.keys.add('Space'); G.input.taps.add('Space'); G.step(0.9); const lit = frame();
+  // (the same moment without its flames and puffs: up in the air the camera sees more of the street than it did from the ground)
+  const P1 = [...m.userData.flames, G.particles.mesh || G.particles.points].filter(Boolean), was = P1.map((o) => o.visible); P1.forEach((o) => { o.visible = false; }); const unlit = frame(); P1.forEach((o, n) => { o.visible = was[n]; });
+  G.input.keys.clear(); J.land();
+  return { worn, off, lit, unlit, meshes, tris: Math.round(tris), stand, fly, standRuns: st, flyRuns: fl, packMsPerLitFrame: packMs, litFrames: own.n, particles: G.particles.n }; });
 info('cost (SwiftShader, this machine): draw calls / triangles with the pack worn, without it, and lit in flight; its meshes and triangles; the pack\'s own code per lit frame (ms); the whole frame\'s simulation standing vs. flying (median of 3 × 120 frames, ms)', pf);
-check('cost: the worn pack adds at most 30 draw calls, the lit flames and puffs at most 6 more; its own code costs under 0.3 ms a lit frame', pf.worn.calls - pf.off.calls <= 30 && pf.lit.calls - pf.worn.calls <= 6 && pf.packMsPerLitFrame < 0.3 && pf.litFrames > 200, pf);
+check('cost: the worn pack adds at most 30 draw calls, the lit flames and puffs at most 6 more; its own code costs under 0.3 ms a lit frame', pf.worn.calls - pf.off.calls <= 30 && pf.lit.calls - pf.unlit.calls <= 6 && pf.lit.calls > pf.unlit.calls && pf.packMsPerLitFrame < 0.3 && pf.litFrames > 200, pf);
 
 const fails = done(errs);
 await browser.close();

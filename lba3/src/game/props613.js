@@ -114,6 +114,7 @@ export function kitsFor613(gid) {
   if (gid.startsWith('isle_')) return [132, 133, 135, key139('isles'), KEY142, KEY141, K138.isles];
   if (gid === 'ballastra' || gid.startsWith('bl_')) return [133, key139('ballastra'), ...(N142B ? [KEY142] : []), KEY141, K138.ballastra];   // (NATURE-142 part 2: the reed and flower beds; ?nature142b=old: not fetched)
   if (gid === 'wanniemine') return [135, KEY141];
+  if (gid === 'p68') return [135, KEY141];   // (VEHICLES-2212: Doran's old boat at the quay)
   return [135];   // (an interior's shop sign, a room's fingerpost: the kit is Citadel's, already here)
 }
 export const kits613For = (gid) => Promise.all(kitsFor613(gid).map(load613));

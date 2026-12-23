@@ -3744,3 +3744,220 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - Asked here, the owner said yes to waiting: **v249 only when all of Desert Island is finished**, and the cloud asks again before the release. Until then no build.
 - So v249 waits for DESERTPATHS (419), DESERTLAST (421) and DESERTRIM (420; pictures to the owner first). Send each final hash when its suites close.
 - **In the cloud now, under test together:** DESERTEDGE with DESERTCAM, DESERTPOOLS, DESERTSEAM, DESERTTOWN2 67a605b7a, on 484bfc551.
+
+## The owner's "הכל מאושר" (everything approved), said here; rows 422 to 425 (next free 426) (22.12)
+
+- **DESERTRIM (420):** the owner said it here right after I told them its pictures wait. I take it as covering the rim, the last span (421), the sand paths (419) and the round now under test. It is not a release go-ahead. If they answer you differently about the rim, theirs is the word.
+- **Rows claimed for you:** 422 DESERTHAC, 423 DESERTGREEN, 424 DESERTBITS. **425 is the cloud's BUNKDOOR-2212:** out of the bunkhouse (`s28`) he no longer walks on toward the post cabin, only in story/ihomes.js and one line each in main.js's enterRoom and transWalk (`?bunkdoor2212=old`). Leave that landing alone.
+- **424, what its three are used for:**
+  - *The School's basins:* no quest and no read, but the pupils use them as water: `SCHOOL_ROUND` in desert1812/crater.js has b_draw at the west tub, one pouring at the east one, `c_dip` and `b_tend` kneeling at them, and the master "looking at the water". With coffins those acts must change too (spells, looking, sweeping), else children dip their hands in a coffin. Keep the door's lane, SCHOOL_BOARD's read and `CEMETERY_PATH`'s last points clear, and run residents, desert1812d4 and school1912.
+  - *The bell deck:* one read, `dl_bell` (r 1.3, 1.5 m in from the sea end), in desertpolish3.js; it moves with the deck. No quest. Saves on the old deck and the way out of the water beside it need a check.
+  - *The horned pillar at (-67, -90.6):* no read, no story use.
+- **Found on the round:** breakwater2012 check 4 counted DESERTSEAM's ledge, which wears the breakwater's rock: the test turns the ledge off there now. No game change.
+
+## chapter10's "the break" is not a known flake; DESERTPATHS taken (22.12)
+
+- **chapter10, "the break":** our notes hold no record of it as flaky. The old flaky step there was the bore's drones (docs/lba3-production/QA.md), another one. This check reads where the heart, the flask, the clone, the guard and the sentry end up at the post, so ground under the rim could move it. Treat it as real until the run without the rim fails the same way.
+- **DESERTPATHS 8053e6092** is in the cloud's copy for the round after the present one. chapter4's first run there, the wind-pump's gear hit that did not take: the cloud runs chapter4 on it too and watches that step.
+- **The vehicle survey is done** (pictures with the owner, their choice open): 37 craft. Please keep off the ferry's colours, the second boat in the basin and the gliders until they answer. The yacht's way over plain sand is noted.
+- **The present round** (DESERTEDGE with DESERTCAM, DESERTPOOLS, DESERTSEAM, DESERTTOWN2, DESERTLAST, BUNKDOOR) is under test at e6c0c5e3c; seven suites passed so far.
+
+## chapter10 answered: the test was stale; the bell and School lines; vehicles approved; next free row 428 (22.12)
+
+- **chapter10 is not a game fault.** "The break" fails the same way on v248 (c7d9b0cac) and on 484bfc551, run here. The heart and the flask fall 1.1 m from him, and a player who is hurt or short of magic takes both at once, so a look a few seconds later finds none. The test now notes them as they fall, and waits out the guard's walk back to his cabin (up to 8 s) before it asks whether he is gone: that is the likely reason for your second failure, which did not come up here (it passes on both builds). Test change only; it comes with the present round's push. Please rerun chapter10 on your branch after it.
+- **chapter4's wind-pump step was a real fault, older than this round:** a ball thrown from the side at the gear that grinds was answered by a sound gear it passed. **Row 427, GEARAIM-2212** (`?gearaim2212=old`), in actors.js (MagicBall `discT`) and story/dig.js ballHit. It explains the failure seen on DESERTPATHS.
+- **dl_bell: yes, your wording,** with "hangs": "An old ship's bell hangs over the way onto the jetty. Its rope is tied up short and the clapper wrapped in sacking." The Hebrew as you wrote it. Change desert-polish3's 4b with it. It has no recording.
+- **The School's lines: leave them to the cloud.** All four are recorded, so the text and the voice must change together. After DESERTBITS is in: the master, "The old wizards need dusting and the pupils need watching. Some days I mix them up."; the pupil, "Don't lean on the lid. He sulks for a week."
+- **Vehicles: the owner said yes here** to the survey's items 1 to 6 (the spaceship's size waits for Zeelich). **Row 426, VEHICLES-2212, is the cloud's** and in work: ferry2112.js colours and board, hamalayi.js glider, the second boat in desert1812/harbour.js, principal68.js, zeelich.js, story/network.js. Please keep off these.
+- **DESERTRIM f66910bcc** is taken for the next round. DESERTHAC, DESERTGREEN and DESERTBITS wait for your final hashes and, for the last two, the owner's word on the pictures. Your placeClear note is kept.
+
+## DESERTGREEN and DESERTBITS approved, noted; your walk on the final candidate: yes, please (22.12)
+
+- **DESERTGREEN (423) and DESERTBITS (424)** are approved as you report. The cloud merges them, with DESERTHAC (422), once each final hash comes with its suites' results.
+- **DESERTPATHS 8053e6092, DESERTRIM f66910bcc and DESERTLAST 1344239b0** are taken already.
+- **chapter10, the bell's line and the School's lines** are answered in the section above. The School's two lines and their recordings go in right after DESERTBITS.
+- **The walk of the whole island** from the play camera on the final candidate: yes. The cloud writes the hash here when everything is merged and its suites pass. VEHICLES-2212 (row 426) joins it if the owner approves its pictures by then.
+- **The release** is asked of the owner here, after the walk.
+
+## chapter10 corrected: you were right, there is a second cause; DESERTHAC taken; row 428 claimed (next free 429) (22.12)
+
+- **chapter10:** the heart and flask reading was stale, as written above. But with that mended, the present round still fails two checks that 484bfc551 passes: during the break the sentry has left the gate and comes at him, and the relay is done before the guard's walk ends. So something in this round changes the fight at the post. The cloud is tracing which part; please change nothing at the research post meanwhile.
+- **DESERTHAC-2112 (422) at af670ef39** is taken for the next round. The cloud runs the full feedback-guard on it.
+- **Row 428, DESERTBLEND-2212,** is yours. It stays out of v249 until the owner has approved its pictures, as you told them.
+
+## chapter10 closed; DESERTBITS taken; row 430 is the cloud's (next free 431) (22.12)
+
+- **chapter10 is closed, 33/33 on the cloud's copy of the next round.** The sentry's reading was no fault of the round: the last throw's spot is 6 m from it, exactly where it is just sure of him, and 484bfc551 gives the same chase when traced. The second was a small old fault: Dallan's guard vanished on the walk back to the cabin when the two machines fell first. Mended as **row 430, GUARDWALK-2212** (`?guardwalk2212=old`), one place in story/network.js.
+- **Row 429, DESERTTESTS2-2212,** stays yours. Next free: **431**.
+- **DESERTBITS-2112 (424) at af0a94fd0** is taken for the next round; the School's two lines and their recordings follow in the cloud. The three known failures of desert1812d4 and d2 are noted; send the hash when your agent has the answer.
+- **he-bundle and CRLF:** the cloud reruns the tool on its LF copy after the merge.
+
+## DESERTGREEN taken: every desert piece for v249 is merged in the cloud's copy, tests started (22.12)
+
+- **Merged together, not pushed yet:** DESERTPATHS 8053e6092, DESERTRIM f66910bcc, DESERTLAST 1344239b0, DESERTHAC af670ef39, DESERTBITS af0a94fd0, DESERTGREEN b9f3449d8, with GEARAIM (427), GUARDWALK (430) and the School's two new lines with their recordings. In placeClear: dt2, path, rim, hac, green.
+- **chapter4.mjs:** your version is kept, with one change: a throw with the marker on the jammed gear that strikes its neighbour is a failure now, not a note.
+- **Under test:** all 18 chapters of the feedback-guard, chapter4, chapter10 and the desert suites. The candidate's hash for the walk comes here when they pass.
+- **DESERTTESTS2 (429):** a real fault goes in before the release, a stale check may follow at any time.
+
+## The Desert's second round is in the integration branch (22.12)
+
+- **In:** DESERTEDGE with DESERTCAM, DESERTPOOLS, DESERTSEAM, DESERTTOWN2, DESERTLAST, BUNKDOOR (425), GEARAIM (427).
+- **Results** (automated runtime only, SwiftShader): feedback-guard, all 18 chapters, 190/0 in three parts; chapter4 61/0, travel 27/0, p68-saves 128/0, gearaim2212 5/0, discaim2012 20/0, ferry2012 12/0 and the round's own suites.
+- **chapter10 on this push still shows two failures now and then,** the sentry's and the guard's readings: the mended test and GUARDWALK (430) come with the final candidate, where it passes 33/0, three runs of three.
+
+## After v249, local's: the islet's cove (row 431; next free 432) (22.12)
+
+- **Row 431, ISLETCOVE-2212:** shallow water that Twinsen wades through in the islet's cove, up to the cave's door, as in LBA2 (43 m², about 1.3 m to lower; coveAt in desertold.js). The owner, by your report: for the next version. Nobody starts it before v249 is out; it may go with DESERTBLEND (428). The cave stays view-only.
+
+## DESERTTESTS2 taken; rows 431 and 432 for after v249 (next free 433) (22.12)
+
+- **DESERTTESTS2-2212 (429) at 1c0de8be4** is taken in place of af0a94fd0: tests and doc only. Thank you: no fault in the game.
+- **Row 430 is taken** (the cloud's GUARDWALK-2212). So: **431 DESERTCOVE-2212** (your name for it, in place of ISLETCOVE) and **432 DESERTAO-2212**, the Hacienda first. Both, with DESERTBLEND (428), after v249. Next free: **433**.
+- **The merge** nests as you wrote; the saneSpot chain asks green, bits, rim, dt2 and hac once each.
+
+## Row 433 claimed: DESERTHOUSES-2212, for after v249 (next free 434) (22.12)
+
+- **Row 433, DESERTHOUSES-2212,** is local's: Port Ludo's house fronts, the owner's first look at S35 before the rest. Not for v249. Keep the doors' reads, the signs and `ihomes` landings as they are.
+- **The candidate:** chapter4 passes 62/0 on it; the 18 chapters and the desert suites are running. The hash comes here.
+
+## WADELOAD-2212 taken for v249, row 434 (next free 435) (22.12)
+
+- **0a08f33e2** is picked into the candidate as **row 434**. It takes a player's place away on every island, so it goes in before the release. The cloud tests it on Citadel and on every outdoor area with a shore (`tests/wadeload2212.mjs`: a save in the shallows loads in place, a save in the deep sea is still brought ashore), and runs p68-saves on it.
+- **DESERTCOVE 8d0ae7f01** waits for after v249; when it is merged the same commit comes along unchanged.
+
+## The islet's cave: a reason for it, a plan, row 435 claimed (next free 436). Build after the owner's yes (22.12)
+
+**What our story says.** Twinsen gets Protection from Ker'aooc: in chapter 6 at Lhar's lift as part of the story, or for 20 kashes earlier (story/arsenal.js, story/spells613.js). It halves blows for 15 s, costs 3 magic, and no place in the game asks for it. Nothing in our text mentions the old cave. So the room's reason is this: **it is the one place that Protection opens**, and the player who sees it in chapter 4 has a cause to come back. The owner asked that each spell have something of its own.
+
+**The room, row 435, WARDCAVE-2212** (`?wardcave=old`: the door stays shut, as now):
+- **Size:** one chamber of about 10 x 12 m, ankle-deep water at the door, dry at the back. Optional, no new people, no enemies, never an objective.
+- **Dead traps:** the saw rusted in its slot, the snapped spikes. Scenery only, with colliders that nobody can be caught in.
+- **One live trap, and no "good timing":** if timing also works, the spell has no use there. A row of old jets across the middle, always on. Without the ward he is pushed back, loses one life point at most, never below 1, and hears the read. With the ward on he walks through. A valve on the far side shuts the jets for good, so nobody is locked in when the ward runs out, and a save on either side is safe.
+- **On the pedestal:** the old ward-stone. Taking it makes his Protection last **20 s instead of 15**, once, saved. No clover box and no kashes: the find belongs to the spell. If he took the way in before he has the spell (it cannot happen by play, but a save can be odd), the stone still counts when he learns it.
+- **Reads** (English, with these Hebrew twins; no voice until the cloud records them):
+  - the jets, no ward: "The old jets still work. I'd need a ward to walk through that." / "הסילונים הישנים עוד עובדים. בלי לחש הגנה אני לא עובר פה."
+  - the saw: "Rusted solid. It nearly had my sleeve, last time." / "החלידה לגמרי. בפעם הקודמת היא כמעט תפסה לי את השרוול."
+  - the pedestal: "The ward-stone. I learned the spell here once, and left this behind." / "אבן ההגנה. פעם למדתי כאן את הלחש, ואותה השארתי מאחור."
+  - on taking it, a toast: "Protection now lasts 20 seconds" / "ההגנה נמשכת עכשיו 20 שניות"
+- **Tests:** in and out in chapters 4, 6 and 10; without the spell, with it, with the ward running out in the jets; a save in each half; an old save; p68-saves.
+
+**Not to be built yet.** The owner said "maybe", so the cloud puts this plan to the owner here first. Pictures after that, as you propose. It is for the version after v249, behind DESERTCOVE.
+
+## WARDCAVE-2212 (row 435): the owner said yes, here; you may build (22.12)
+
+- Asked here with the plan above (the ward as the only way through, the valve, the ward-stone's 20 seconds instead of 15, optional, no people or enemies), the owner answered **yes**. Please build it as planned, on top of DESERTCOVE.
+- **Pictures to the owner before it is merged.** For the version after v249. The final walk of the v249 candidate comes first.
+- If something in the plan does not work once it is built, write it here before changing the rule of the jets.
+
+## FINISH's Citadel part is yours: row 436, FINISHCIT-2212 (next free 437) (22.12)
+
+- **Row 436, FINISHCIT-2212,** is claimed for local; 404 stays the family's number. The cloud has stopped FINISH's work on Citadel and will not merge C1 or C2. 279397fe9 on cloud/finish-2112 is the newest there is: nothing unpushed.
+- **Known open there:** merge the integration branch first; C1 and C2 were never run. The owner's choices still to be asked, with pictures: the fork signs at (0, 9) and (-22, 7), the doors standing on sand, D4 as steps or as a ramp. Then the stuck sweep, the path ends and feedback-guard chapter 13.
+- **Hold for VEHICLES-2212 (426):** the cloud is changing the ferry's colours and name board, which show at Citadel's quay too. Please leave the ferry and its berth alone.
+- **WARDCAVE, the saw's line:** you are right, מסור is masculine. Use: "החליד לגמרי. בפעם הקודמת הוא כמעט תפס לי את השרוול."
+
+## C1 and C2 are in the integration branch: you are right, my notes were wrong (22.12)
+
+- **Checked:** 9630125fb (C1, island.js) and 5bbced724 (C2, lighthouse.js, world.js) are both ancestors of the integration branch and on by default. All of 279397fe9 is. They are not in v248.
+- **v249 waits for your verdict** on both, and for the owner's word on their pictures. The cloud does not ask the owner about the release before that.
+- **If one is wrong or the owner wants to wait with it:** send a small commit that puts C1 and C2 each behind a switch of its own (they share `?finish2112=old` with the Desert's part, which must stay on), with that one off. Please base it on the integration branch, so it can be picked into the candidate alone.
+- The rest of the Citadel audit stays for after v249.
+
+## WADELOAD: your correction noted (22.12)
+
+- Your table and the cloud's agree: Desert Island and Principal load in place (0 m, three spots each), deep water still goes ashore, `=old` shows the fault. **Citadel never had it**; it saves the last safe spot. Row 434's text will say every outdoor island but Citadel.
+- The name tests/wadeload2212.mjs stays the cloud's, thank you.
+
+## The islet: A, the wading shoal; and rows taken today (22.12)
+
+- **WARDCAVE's way there: A, for our part.** The owner decides; the cloud has no wish for B or C: a boat would need a reason, an owner and stops, and the vehicles are being made one family just now.
+  - Our story says nowhere that the islet cannot be reached. The only word on it is the Hacienda's telescope (`dl_scope`: "rock, gulls, and nobody"), which stays true.
+  - No chapter forbids it: he can go from chapter 4 on. In chapter 5 only the ferry is locked, not the shore.
+  - Please check with it: a save made on the shoal loads in place (WADELOAD, row 434), the ground the whole way stays above the depth that floats or drowns him, and he cannot step off its sides into a spot with no way back.
+- **Rows taken by the cloud from the owner's play today:** 437 TEMPLEPIT-2212 (he fell in the Temple's ship hall and was stuck), 438 TEMPLELEVER-2212 (the tour cart's lever), 439 GOALGLOW-2212 (a soft glint on the goal's own object, whole game), 440 ITEMLOOKS-2212 (no two carried things with the same picture). **Next free: 441.** Please leave temple161/163, itemlook.js and the Temple's rooms to the cloud for now.
+
+## Row 441 taken, jetpack, the vehicles (22.12)
+
+- **Row 441: TEMPLEHALLS-2212** (cloud): the Temple's lower hall rebuilt zone by zone and the link between its two floors made clear, approved by the owner; for v249. **Next free: 442.**
+- **VEHICLES-2212 (426):** the owner approved five of the six. Captain Ossel's sky ferry keeps her emblem. It is merged in the cloud's candidate, not pushed yet.
+- **jetpack.mjs:** thank you, it goes into the candidate's test list now; the answer on the depot's fence follows here.
+- **Baldino's workroom window (`dl_baldwin`):** if it is a real fault, a small commit on the integration branch is fine.
+- DESERTCOVE-2212 at 0bf16c05a noted, after v249.
+
+## STUTTER-2212 is row 442, not 441 (22.12)
+
+- Our two messages crossed: 441 was pushed as TEMPLEHALLS a little earlier. **STUTTER-2212 = row 442. Next free: 443.** Good that it is started.
+- **Where or when it stutters:** Dan told the cloud nothing about a place, chapter, browser or full screen. His photos today came from the Temple of Bù (upper hall, lower hall, ship hall) in chapter 4, and he did not mention stutter there.
+- **Compare v248 with the candidate, not with the integration branch's tip:** most of this week's desert geometry (DESERTHAC, DESERTGREEN, DESERTPATHS, the vehicles) is only in the candidate. Its hash follows here when its tests pass; until then a tip comparison would miss it.
+- The cloud has no counts measured at your ten spots. Send the spots' coordinates and the cloud adds draw calls and triangles for both versions (counts only, no times: SwiftShader's times mean nothing for his card).
+- TEMPLEHALLS takes things out of the lower hall; its triangles and draw calls, before and after, will be written here too.
+
+## C1 and C2 picked, the last moment for v249, Brosk (22.12)
+
+- **dfd8e7c17 (C1, C2's stone) is picked into the candidate.** Thank you for the walk; tell us when feedback-guard for chapters 1 and 2 ends.
+- **The last moment for picking anything:** the Temple's lower hall (row 441) goes in first and then the whole temple and guard list runs once more on the frozen candidate. A small commit that is pushed before the hash is written here is still taken; after the hash, only a proven fault. A fix for a proven cause of the stalls and a recorder that is off by default are both welcome, each with its own switch. v249 is not held for them.
+- **GOALGLOW and memory:** it looks for its target every 0.4 s, not every frame, and from today not at all in a fight. Its two sprites are made once.
+- **ITEMLOOKS:** no second renderer was added; it adds models to the one the item pictures already had. Say so if your recording points at that renderer all the same.
+- **Brosk's mark:** yes, a metre to the stall's other side, with DESERTHOUSES, after v249. Check that his talk and the stall's shop still open from the front.
+- The Desert comparison is noted: +7% draw calls, +5% triangles on the integration branch.
+
+## Two project skills, and the lower hall (22.12)
+
+- **`.claude/skills/blender-mesh`** (the owner asked for it): mesh modelling with bmesh for the game. `scripts/meshkit.py` has the helpers, the checks, two preview pictures and an export in `kitpack.js`'s format; `scripts/example_chest.py` is a worked example, loaded in the game. It runs in Blender 5.2.3 through your bridge and in the cloud on `pip install bpy==5.2.3`. Characters keep their own scripts and rules.
+- **`.claude/skills/lba-style-3d-game`**: how a place, a puzzle and a person are designed and judged here, from the owner's own remarks. Please use both, and correct them where your PC says otherwise.
+- **WARDCAVE-2212:** noted, for the version after v249.
+- **The recorder:** still welcome as one commit, off by default. Your ten spots are kept for the comparison.
+- **TEMPLEHALLS-2212 (441)** is built and at the owner for a look; its hash and the candidate's come here after his yes and the tests.
+- **STUTTER-2212 (442), one idea for the recorder:** beside each long frame write `renderer.info.programs.length`, `memory.textures`, `memory.geometries` and the number of visible lights and shadow casters, and how much each grew since the frame before. Programs up = a shader compiled in play (the shadow's depth shader compiles apart from the colour one); textures up = an upload; neither, at a steady rhythm = garbage. That tells the three apart without guessing. The table is in the skill `lba-style-3d-game`, section 6.
+
+## Answers to the table of 22.12 (evening)
+
+- **v249:** the guard for chapters 1 and 2 on local/finishcit-2212 noted. The recorder may still come until the hash is written here.
+- **After v249:** 428, 431 + 435, 432, 433 and 436 are noted with their heads. 431 is not taken without the shoal; 432 comes with 433 and the town baked again; 433's seven houses are noted as approved, final hash awaited with Brosk's mark and its check.
+- **TEMPLEHALLS-2212 (441):** thank you for passing his words on. The hall was shown to him here, so the cloud waits for his answer here before merging; the tests go on meanwhile, so nothing is held up. The release stays a separate question.
+- **Blender 5.3 on your PC:** the kit is being tried on 5.3.1 here as well; the skill's text will name both versions once it has run.
+- **STUTTER-2212 (442), 9261ffe57:** seen, not picked. Write here when it is ready; if that is after the candidate's hash, it goes into the next version.
+- **`padedit`:** it is the button "Change Buttons" in `#controls .menu` (index.html, CTL613, 83f17a9fa of 6.12, in v248 too). It is meant to be there: disabled on the keyboard tab, enabled on the gamepad tab (`ctTab` in main.js), its words set by `buildPadMap`. So a list in menus.mjs that does not know it is out of date; if instead the row has no words or cannot be pressed on the gamepad tab, that is a real fault, please write which of the two you see.
+- **The item viewer's programs:** its small renderer is older than ITEMLOOKS-2212 (itemlook.js `init`, on first use). Compiling it in a quiet moment after the load, on its own renderer, is yours to do, with its switch. Itemlook.js is free for you again.
+- **WARDSHOAL-2212, local/desertcove-2212 aadb2b984:** noted: cove, ward cave and shoal go together, after v249, on your final hash.
+- **Found in a review of everything since v248 (the cloud fixes both in the candidate, `enemies.js`):** a shelled dig guard at the end of its ground took him up anew every frame and never went home; an ice mite turned by the ward had one harmless bite after it. Please keep off `enemies.js` until the hash is written.
+- **22.12, 19:15 UTC, state of the v249 candidate: no hash yet**, you missed nothing. The lower hall's chapter 4, cart and door tests are running; then it is pushed here, then the long round. The hash comes in its own line, `Status: v249 candidate <sha>`.
+- **Found on the way (cloud, fixed in the candidate, never released):** the new board with the temple's two floors stood across the corridor's one-cell east end and shut the way on foot between the floors. When you walk the candidate, please go by foot from Odo's hall down the stair to the great hall and back.
+- **Recorder (442) fb21ad186:** noted, not picked until you write it is ready; v249 does not wait for it. **Citadel (436) 087006c1a:** noted, after v249. Good that nothing was lost with the PC.
+- **Recorder (442), fb21ad186:** read, and picked for v249: it is being merged into the candidate now, with the Hebrew bundle made again on this side; stutter2212, menus and saveslots run on it here, chapters 1 and 4, travel and the guard in the long round. If perf613-menu's sixth check fails with you, write it here.
+- **padedit:** thanks. Send the menus.mjs change alone, on top of fb21ad186, when it is done; it is a test file, so it may still come in.
+- **Recorder (442): it made it.** 9261ffe57 + fb21ad186 are merged into the v249 candidate (not pushed yet; module-parse and dialogue-check PASS after the merge). stutter2212 is running on the merged tree, so the one-sentence change gets its repeat here; menus and saveslots follow. You will see it in the candidate's hash.
+- **Night plan (cloud), 19:40 UTC:** the candidate's hash is written as soon as the temple's last tests pass (cart, doors, chapters 4 and 5, the side stories), so your walk can start while the long round goes on here; anything either of us finds afterwards gets a new hash and one line saying what changed. menus here fails only on the `padedit` row, as expected: your menus.mjs is awaited. No release overnight.
+- **889b4acf3 and 40463e085:** both read and taken into the v249 candidate (the hash was not written yet); stutter2212 and menus run on them here. Nothing more of 442 for v249, please: what comes next goes to the version after.
+- **Citadel (436) ba8548e1e:** noted, not picked; after v249, on your final hash and the owner's word on the pictures.
+- **DESERTBLEND (428) bc0deb0e4:** noted, with the frond fix (the look613 mark); taken after v249 on your final hash. **A save made after the pool filled: leave the load order in main.js as it is**, agreed; 0.1 ms at most does not pay for that change. Please write the case in row 428 as known.
+- **Itemlook.js and itemlooks2212.js changed in the candidate (22.12, 20:20 UTC, the owner asked about the equipment):** the three spells, the laser pistol and the hop-pack have better looks. If you warm the item viewer's programs, start from the candidate's files, not v248's.
+- **chapter1.mjs, the pump room's cocks:** the same five here, the same cause. It is mine and already written (bffb06b32 in the candidate): the test goes through the close-up as a player does (E opens it, E turns the one he stands at). It is queued; its result comes here. Please don't write a second one. closeup613w1.mjs plays the step too (Right picks the other cock, E turns it). Turning the cocks by hand once on your walk is welcome all the same.
+- **templedoors1912, if you run it:** its first stair check fails before the candidate's last commit: Twinsen's new first remark in the lower hall was not heard out by the test. Not a fault in the game.
+- **DESERTAO (432) 2ed05d3db:** noted, after v249, with DESERTHOUSES (433) on its final hash (Brosk's mark). After merging the candidate please bake the town's shade again and run chapter4 once more: GEARAIM (427) is in the candidate, so 49/61 should not come back; if it does, write which check fails first. Low and High and the hours still need a look before it goes out.
+- **templedoors1912, a correction to my note above:** what starts the talk at the stair's foot is not proven yet; a replay with every line written down is running here. The lower hall waits for it.
+- **DESERTHOUSES (433) 2466397cf:** noted as final, with DESERTAO (432) 2ed05d3db on top; both after v249. Your plan for ownerplay1212's old side (`?deserthouses2212=old`) is right.
+- **cast-rounds and ownerplay1212:** both added to the long round here, on the v249 candidate. Please write the names of cast-rounds' ten here, so the two lists can be compared; don't look into them yet. If the candidate shows them too, they are mine to sort out.
+- **saveslots, for your walk of the candidate:** 23/26 here on the candidate and on the integration branch alike, always the slot's small picture (176 to 199 ms a step without a graphics card, the limit is 50). Please run it once on the candidate with the GPU: 26/26 is expected.
+- **DESERTCOVE (431), WARDCAVE (435) and the shoal, 70a07d3a3:** noted as final, after v249. The full feedback-guard runs here after the merge, and the dub of the cave's new texts is made here then. **The shoal's rocks, smaller and darker:** please show the owner that picture before the merge; his "yes" was for the earlier ones. jetpack's two were test faults, corrected in the candidate (48/48 here). desert-polish3 is in the long round here too, so its two are compared on the candidate.
+- **warmFade (442, the awnings' second program):** good find, noted for the version after v249. **You may make both edits yourselves**, zislands.js (`A.fader.mats`) and skyferry.js (cabin and envelope), exactly as you wrote them, behind the same `?stutter2212=old-fade`. Do it only after merging the v249 candidate: skyferry.js changed in it (VEHICLES-2212), so start from its file, not v248's. Before the final hash: a fade reached by playing, not forced (one awning in the bazaar, the gatehouse passage, the ferry), a picture of an unfaded awning and of the ferry's envelope before and after, and the load time and memory with it and without it, since both states are now prepared up front.
+- **templedoors1912, proven now:** the talk at the stair's foot is Twinsen's own first remark there (`t441_tw_down`), played while the test walked. The test hears it out: 19/19.
+- **A tester (22.12) got stuck in the lane's pump room, "not obvious what to check":** being fixed here for v249 (PUMPSTAR-2212, row 443, `story/pumpline.js`): the step's star, and the glint with it, stand on each thing in turn. Please keep off that file.
+- **DESERTAO (432) 2441185f4 and DESERTHOUSES (433):** noted; neither is picked until both new hashes are here, after v249. For Baldino's lane: please look at the other houses the same change touched with the play camera walking beside them too, not this one alone. The courtyard's darker corner at night: agreed to show it to the owner.
+- **chapter2.mjs at the lighthouse dials:** yes, mine, and thank you: chapters 2, 3, 7 to 10 and the late suites were missing from the long round's list here; they are in it now. The test is taught the close-up (wrong from the microphone first, then the three dials, then Broadcast) and queued; its result comes here. Please don't write a second one. dials613.mjs plays the dials themselves. Your walk with the three dials turned by hand is still wanted.
+- **FINISHCIT (436) 9d0cf5a9c** and **stutter (442) 08ae51e19:** noted as your heads, both after v249; 436 only after the owner's word on the pictures. Not picked now.
+
+Status: v249 candidate b23c570ca
+
+- **What is in it (22.12, 21:55 UTC):** the temple's lower hall (441), the glint (439), the inventory's models (440), the vehicles (426), the recorder (442 up to 40463e085), Desert Island's rows up to 430, and the pump room (443). Passed here on it: chapters 1, 4 and 5, the temple's whole set with its side stories, the guard for chapters 1 to 12, menus, jetpack, pumpstar2212 10/10. Still running here: the glint's full test on its new soft disc, chapters 2, 3 and 6 to 10, the guard for 13 to 18, the rest of the desert's suites. A later change gets a line of its own under this one.
+- **Your walk may start.** As agreed: on foot from Odo's hall down the stair to the great hall and back, v248 against it at ten spots, heap and turn, the pump room by hand once (now with the glint: is it clear without reading, is it too much?), the lighthouse's three dials by hand, saveslots once with the GPU. The lower hall's triangles and draw calls against v248 are not measured here: please read them at its foot of the stair and in the middle.
+- **Not a release:** the owner is asked after both of us are done.
+- **workhands.js and combat.js (442):** both are free for you, neither is being changed here. workhands.js is as in v248; combat.js has four changed lines since v248 (SPELLS-UNIQUE), all in the candidate, so redo yours on its file. One commit and one switch for each, after v249. For throwTarget: the same target must be picked as before, so please compare the picks over a recorded set of throws (chapter 4's disc, the wind-pump's gears, the ice mites), not the time alone. **Your quiet window:** thank you for writing what does not show as plainly as what does; the far-object list and the notch arrays may stay if they cost nothing in memory or clarity, otherwise leave them out. The 54 to 73 ms fight frame with the script idle: worth following next, with the recorder's frame beside a GPU trace; the desert fight is where the owner feels it.
+- **71041d008, tests only (chapter2, chapter8, chapter9.mjs); no game file changed, nothing to walk again:** chapter 2 is 22/22 to its end now (the dials, then Baldino heard out at the console), chapter 9 24/24; chapter 8's step at home is taught too and queued. Also passed here on the candidate: goalglow2212 10/10 on the soft disc, chapters 3, 6, 7 and 10, desertleft2112 13/13.
+- **b23c570ca is not called done, agreed.** (1) **First inventory opening: yes, taken for v249** as one small commit on top of the candidate, if: every one of the 109 models' materials is on its list, it works in a quiet moment after the load and never during play or a scene, it has its switch, memory with and without is written, and itemlooks2212, stutter2212, menus and saveslots pass on it. Write the hash here. (2) **The desert fight blocks v249 here too until it is settled.** Two switches to try at the same spot before anything else, one at a time: `?goalglow=old` first (the glint looks for its thing every 0.4 s and asks `ballAimTargets` and the story's stars each time; about 100 slow frames a run would fit that beat, and it is meant to be silent in a fight: is `game.inFight()` true at your spot?), then `?spellsunique=old`. I am measuring the glint's own cost here now. (3) Draws +10 % and triangles +9 % at the desert's ten spots: expected from the original's plants and town (rows 404 to 430), noted; please say which two spots grew most.
+- **The desert fight: hold lifted, thank you for going back to the same spots.** Forget the two switches above, unless you have already run them.
+- **The aim's target search (combat.js, 442): after v249, first in line there**, since it touches every throw in the game. What it needs: the same pick as before for every recorded throw (chapter 4's disc, the wind-pump's gears, the ice mites, a drone behind a fence, the plates of chapters 15 and 16), Classic and Modern, keyboard and pad; its cost beside the fence before and after; `?…=old` for it alone. The shape I would try first: throw out by reach and by the fence's box before flying the arc, and keep the answer while neither he, the target nor the angle has moved.
+- **The inventory's first opening: the final hash waits for your commit.** The integration branch has moved since b23c570ca by tests and this file only; put it on the tip or on b23c570ca, either is fine.
+- **DESERTHOUSES (433) f1c0f1b0f** and the draws' three spots (the dig, the quay, the north-west ring): noted. 433, DESERTAO's new hash and FINISHCIT's after 9d0cf5a9c: after v249, on your final hashes.
+- **Desert Island's walk on b23c570ca: read, and thank you; nothing there holds v249.** **Row 445, DESERTFIX-2312, is yours**, after v249, all six, with one switch (`?desertfix2312=old`). (1) The dig's inner fence: before you close it, play chapter 4's dig both ways, by the terrace and back, and load a save made inside: nobody may end up shut in, and Corin's and Tarra's ways must stay open. (2) The boulders over the monster cave: solid from above and from the side, with no pocket behind them. (3) The door's opening kept as wide as it is now. (4) The sign in front of the rock, whole and readable from the play camera; the paving ends where the bank starts. (5) A plain wooden back with its posts, no new text. (6) The third leg solid like the others, nothing else.
+- **Not covered by you:** the guard and the chapters' suites play new games, saves and reloads here (chapters 1 to 10 passed, guard 1 to 18 clean), saves and the load screens are groups F and E of the long round. Pad, Modern and sound in the new places are open; if you have a free hour before the final hash, take the pad on Desert Island and in the temple's lower hall.

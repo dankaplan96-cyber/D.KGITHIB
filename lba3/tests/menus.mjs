@@ -46,12 +46,12 @@ const layout = await ev(() => {
     chips: ['controls', 'camera', 'quality'].map((k) => [...S.querySelectorAll(`.seg[data-setting="${k}"] button`)].map((b) => b.dataset.v + (b.classList.contains('on') ? '*' : '')).join()),
     sel: S.querySelector('.sel')?.dataset.hint };
 });
-const KEYS = ['aimAssist', 'autoTalk', 'camDist', 'camera', 'controls', 'difficulty', 'fps', 'hud', 'kbCamSens', 'kbInvert', 'lang', 'lockMode', 'minimap', 'music', 'padCamSens', 'padDead', 'padGlyphs', 'padInvert', 'padRumble', 'perf', 'quality', 'sfx', 'shake', 'textSize', 'textSpeed', 'tips', 'visual', 'voice', 'voiceMode', 'volume', 'weather'];
+const KEYS = ['aimAssist', 'autoTalk', 'camDist', 'camera', 'controls', 'difficulty', 'fps', 'hud', 'kbCamSens', 'kbInvert', 'lang', 'lockMode', 'minimap', 'music', 'padCamSens', 'padDead', 'padGlyphs', 'padInvert', 'padRumble', 'perf', 'quality', 'sfx', 'shake', 'stutter', 'textSize', 'textSpeed', 'tips', 'visual', 'voice', 'voiceMode', 'volume', 'weather'];   // (stutter: STUTTER-2212's recorder)
 check('settings: every stored setting has its control in Settings or on the Controls screen (MENU-296: Controls by Device replaced by the Auto chips; Volume and the overlay\'s switch added)', JSON.stringify(layout.keys) === JSON.stringify(KEYS), layout.keys);
 check('settings: one page, no tabs; seven rows (Language, Text Size, Difficulty, Movement, Camera, Graphics, Volume), then Keys and buttons and More settings (closed); opens on Language',
   layout.pages === 1 && layout.tabs === 0 && layout.main.join() === 'lang,textSize,difficulty,controls,camera,quality,volume' && layout.links.join('|') === 'Keys and buttonsChange|More settings' && !layout.moreShown && layout.sel === 'lang', layout);
 check('settings: More settings holds the rest in three groups; the mouse\'s rows under Controls → Keyboard + mouse, the stick\'s under Gamepad',
-  layout.groups.join() === 'Dialogue and sound,Comfort,Picture' && layout.more.join() === 'autoTalk,textSpeed,voiceMode,music,sfx,voice,shake,camDist,aimAssist,lockMode,tips,fps,hud,weather,visual,minimap,perf'
+  layout.groups.join() === 'Dialogue and sound,Comfort,Picture' && layout.more.join() === 'autoTalk,textSpeed,voiceMode,music,sfx,voice,shake,camDist,aimAssist,lockMode,tips,fps,hud,weather,visual,minimap,perf,bench,stutter,stuttersave'
   && layout.kbd.join() === 'kbCamSens,kbInvert' && layout.pad.join() === 'padCamSens,padInvert,padDead,padRumble,padGlyphs', layout);
 // (AUTO-316, the user 3.12: Graphics has no Auto; a new player starts on Balanced; `?auto316=old` Auto as before)
 const AUTO316 = !/auto316=old/.test(process.env.QUERY || '');
@@ -498,13 +498,16 @@ check('MENU-BTN tip: in town after the yard the panel says "P or the ≡ button:
   const dz1 = await ev(() => [game.settings.padDead, game.input.tune.pad.dead, document.querySelector('#controls .ct-desc').textContent]);
   await ev(() => { window.__tap(14); window.__tap(13); window.__tap(0); });
   const rum = await ev(() => [game.menuButtons()[game.menuSel]?.dataset.hint, game.settings.padRumble, game.input.rumbleOn]);
+  // (CTL-613, 6.12: the twelve buttons' list opens from its own row, Change Buttons: its words, A opens it, A on it again shuts it)
+  const edit = await ev(() => { const at = () => game.menuButtons().findIndex((b) => b.dataset.act === 'padedit'), go = () => { let n = 0; while (game.menuSel !== at() && n++ < 60) window.__tap(13); return game.menuSel === at(); }, rows = () => game.menuButtons().filter((b) => b.dataset.pact).length; const r = { words: game.menuButtons()[at()]?.textContent.trim(), before: rows(), there: go() }; window.__tap(0); r.open = rows(); r.words2 = game.menuButtons()[at()]?.textContent.trim(); r.again = go(); window.__tap(0); r.shut = rows(); const k = game.menuButtons().findIndex((b) => b.dataset.hint === 'padRumble'); let n = 0; while (game.menuSel !== k && n++ < 60) window.__tap(13); return r; });
+  check('CTL-613 Controls (gamepad tab, a pad): Change Buttons has its words; A opens the twelve buttons\' list, A again shuts it', edit.words?.length > 3 && edit.before === 0 && edit.there && edit.open === 12 && edit.words2 !== edit.words && edit.again && edit.shut === 0, edit);
   await ev(() => { window.__tap(0); window.__tap(1); });
   const stay = await ev(() => game.screen);
   await ev(() => window.__tap(9));
   const back = await ev(() => [game.screen, document.querySelector('#pause .menu button.sel')?.dataset.act]);
   await ev(() => { window.__pad.connected = false; navigator.getGamepads = () => []; game.input.lastDevice = 'kbd'; game.step(0.05); });
-  check('MENU-296 Controls (gamepad tab, a pad): its rows after the twelve buttons; the d-pad reaches Stick Dead Zone, right steps it (applied, its line shown); A on Vibration turns it off; B stays (the test strip\'s); Menu returns to the pause menu with Controls selected',
-    padRows.slice(12, 17).join() === 'padCamSens,padInvert,padDead,padRumble,padGlyphs' && dz.at && Math.abs(dz1[0] - (dz.d0 + 0.01)) < 1e-9 && dz1[1] === dz1[0] && /stick/.test(dz1[2]) && rum[0] === 'padRumble' && rum[1] === 'off' && rum[2] === false && stay === 'controls' && back[0] === 'pause' && back[1] === 'controls', { padRows, dz, dz1, rum, stay, back });
+  check('MENU-296 Controls (gamepad tab, a pad): its rows, then Change Buttons; the d-pad reaches Stick Dead Zone, right steps it (applied, its line shown); A on Vibration turns it off; B stays (the test strip\'s); Menu returns to the pause menu with Controls selected',
+    padRows.slice(0, 6).join() === 'padCamSens,padInvert,padDead,padRumble,padGlyphs,padedit' && dz.at && Math.abs(dz1[0] - (dz.d0 + 0.01)) < 1e-9 && dz1[1] === dz1[0] && /stick/.test(dz1[2]) && rum[0] === 'padRumble' && rum[1] === 'off' && rum[2] === false && stay === 'controls' && back[0] === 'pause' && back[1] === 'controls', { padRows, dz, dz1, rum, stay, back });
   await ev(() => { game.settings.padDead = 0.18; game.settings.padRumble = 'on'; game.settings.kbCamSens = 1; game.applySettings(); });
   // F9: nothing for a player; with Performance Overlay On it shows at once and F9 hides / shows it; Off hides it
   await page.keyboard.press('Escape'); await step(0.1);

@@ -19,7 +19,7 @@ const save = (name) => JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/'
 async function session(q, { walk = true } = {}) {
   const { browser, page } = await launch();
   const ev = (f, a) => page.evaluate(f, a);
-  await open(page, '?nocine' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), save('base-07-dig.save.json')); await open(page, '?nocine' + q); await menu(page, 'continue');
+  await open(page, '?nocine&deserthac2112=old' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), save('base-07-dig.save.json')); await open(page, '?nocine&deserthac2112=old' + q); await menu(page, 'continue');
   const r = await ev(async (walk) => {
     P.settle(); await game.regions.buildAsync(['desert'], 'test');
     const G = game, D = G.rooms.desert, o = D.group.position, Tr = G.physics.terrain, H = (x, z) => Tr.heightAt(o.x + x, o.z + z);

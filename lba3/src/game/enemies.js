@@ -291,7 +291,13 @@ export class Mite extends Actor {
       //  wake one after the other, not all with the first step into the room)
       // (BEHAVIOUR-MODES, P125: Discreet works on it too: 6 m × hero.sneak(), 2.4 m sneaking, 1.5 m still; was 6 m in every
       //  mode. A mite that stirs first (def.wake) shows a "?" while it stares: noticemark.js)
-      if (d < MITE_SEE * hero.sneak() && !hero.dead && hero.visibility() > 0.2) {
+      // (a guard that reached the end of its ground walks home before it minds him again, 5 s at most: it stood at the edge and
+      //  took him up anew every frame, squealing)
+      if (this.homeT > 0) {
+        const hx = this.home.x - this.pos.x, hz = this.home.z - this.pos.z; this.homeT = Math.hypot(hx, hz) < this.def.guard.r * 0.4 ? 0 : this.homeT - dt;
+        if (this.homeT > 0) { this.angle = dampAngle(this.angle, Math.atan2(hx, hz), 6, dt); sp = 2.0; }
+      }
+      if (!(this.homeT > 0) && d < MITE_SEE * hero.sneak() && !hero.dead && hero.visibility() > 0.2) {
         this.noticeT = (this.noticeT || 0) + dt;
         if (this.def.wake) { this.angle = dampAngle(this.angle, this.angleTo(hero), 4, dt); sp = 0; const nm = suspect(this, dt); if (nm) nm.near = true; }
         if (this.noticeT >= (this.def.wake || 0)) { this.state = 'chase'; this.noticeT = 0; g.audio.play('alert', this.pos); }
@@ -325,7 +331,7 @@ export class Mite extends Actor {
       // too far from home, or he got away: go back
       if (d > 14 || Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z) > 20) { this.state = 'idle'; g.combatDir?.done(this); }
       // (SPELLS-UNIQUE-2112: a guard keeps to its ground: past its reach it turns back)
-      else if (this.def.guard && Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z) > this.def.guard.r) { this.state = 'idle'; this.wanderT = 0; g.combatDir?.done(this); }
+      else if (this.def.guard && Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z) > this.def.guard.r) { this.state = 'idle'; this.wanderT = 0; this.homeT = 5; g.combatDir?.done(this); }
     } else if (this.state === 'windup') {
       // rear up: the cue to dodge or strike first
       this.angle = dampAngle(this.angle, this.angleTo(hero), 5, dt);
@@ -370,7 +376,7 @@ export class Mite extends Actor {
         //  touched; without it the slide knocks him off his feet. The story says so once: spells613.js wardTurned)
         if (SPELLSUNIQUE && g.gadgets?.warded && hero.invuln <= 0 && !hero.dead) {
           g.gadgets.wardStruck(); const a = Math.atan2(this.pos.x - hero.pos.x, this.pos.z - hero.pos.z); this.kb.set(Math.sin(a) * 9, Math.cos(a) * 9);
-          this.state = 'skid'; this.stateT = -0.9; this.streak.visible = false; g.combatDir?.done(this); this.wardSpun = (this.wardSpun || 0) + 1;
+          this.state = 'skid'; this.stateT = -0.9; this.bit = false; this.streak.visible = false; g.combatDir?.done(this); this.wardSpun = (this.wardSpun || 0) + 1;
           g.story?.sp613?.wardTurned?.(this);
         } else { const hp0 = hero.hp; hero.damage(1, this.pos, SPELLSUNIQUE); if (SPELLSUNIQUE && hero.hp < hp0) g.story?.sp613?.slideHit?.(this); }
       }

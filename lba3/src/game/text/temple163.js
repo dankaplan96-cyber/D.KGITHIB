@@ -72,4 +72,11 @@ Object.assign(STR.en, {
   t163_h_guard_dir: 'The stone guardian and the buttresses.', t163_h_guard_pl: 'The snakes\' court, up the old room\'s stair.', t163_h_guard_sol: 'It charges at noise: ring the chime ({ball}) or let it see you by the second buttress, then step aside. Then the ball on the latch.',
   t163_h_model_dir: 'Ilka\'s model.', t163_h_model_pl: 'Beside the great relief.', t163_h_model_sol: 'Pull its lever ({k}), then pull it again.',
   t163_h_relief_dir: 'The great relief.', t163_h_relief_pl: 'The great hall\'s north wall.', t163_h_relief_sol: 'Read it ({k}).',
+  // TEMPLELEVER-2212: the box says where the lever lies; the goal's steps with their places
+  t163_tw_box_a: 'A socket for a lever. There\'s one jammed under the cart\'s wheel, back at the station.',
+  t163_tw_box_b: 'The lever goes in here. It\'s still lying on the rails, by the station\'s wooden deck.',
+  t163_sub_brake2: 'Let the brake off the cart at the station ({k})', t163_sub_lever2: 'Pick up the red lever on the rails, by the wooden deck',
+  t163_sub_box2: 'Fit it in the box with the yellow arrow, at the split',
+  t163_sub_court: 'Go up to the snakes\' court, by the old room\'s stair', t163_sub_chime: 'Throw the ball at the tour bell ({ball}) and step aside: it charges at noise',
+  t163_sub_latch: 'Throw the ball at the glowing latch on the pipe ({ball})',
 });
