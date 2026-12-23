@@ -132,6 +132,7 @@ import { stage as itemStage } from './game/itemlook.js';
 import { warmHud } from './game/hudwarm.js';   // (FIGHTLABEL-2312: the weapon's label painted once while the game loads)
 import { warmStage } from './engine/stagewarm.js';   // (STUTTER-2212: the item viewer made ready while the game loads)
 import { Story, ORDER, OLD_ORDER, EXP_KEYS, chapterNumber } from './game/story/index.js';
+import { tellWith } from './game/loadlimit2312.js';   // (LOADLIMIT-2312, row 462: ?loadlimit=old)
 import { CONTPEOPLE, FRAMES as CONT_FRAMES, lateModels, latePeople, paintSeen, PicKeys } from './game/contpeople2312.js';   // (CONTPEOPLE-2312: Continue on Principal Island: its people under the picture; no key under it)
 import { castReady, readyCast } from './game/story/ballastra.js';   // (EXP-2: the Ballastra cast's models, on demand)
 import { MAGIC_STEPS } from './game/story/magic.js';
@@ -379,6 +380,7 @@ const RETRY_KEY = 'lba3_retry';   // (sessionStorage: the Continue after a reloa
 // for one the same way (CTX_BOOT_WAIT ms) before the failure screen; a tab that lost its context CTX_LOOP times within
 // CTX_LOOP_MS stops reloading by itself (the failure screen, Retry). The save is kept throughout. `?ctx512=old`: as before.
 const CTX512 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('ctx512') !== 'old'; } catch { return true; } })();
+const CTXSAVE = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('ctxsave') !== 'old'; } catch { return true; } })();   // (CTXSAVE-2312: ?ctxsave=old)
 const CTX_KEY = 'lba3_ctx512';   // (sessionStorage: the times of this tab's reloads after a lost context)
 const CTX_WAIT = 10000, CTX_BOOT_WAIT = 30000, CTX_STEP = 1000, CTX_LOOP = 3, CTX_LOOP_MS = 180000;
 // can this page get a WebGL context now? (a throwaway canvas; its context released at once, so the check never holds one)
@@ -419,12 +421,12 @@ function slotInfo(n) {
   let s = null; try { s = migrateSave(raw); } catch { s = null; }
   return { n, raw, s, at: Number.isFinite(raw.at) ? raw.at : 0 };
 }
-const REGION_KEY = { desert: 'map_desert', hamalayi: 'map_hamalayi', zeelich: 'isle_zeelich' };
+const REGION_KEY = { desert: 'map_desert', hamalayi: 'map_hamalayi', zeelich: 'isle_zeelich', p68: 'map_p68' };   // (ISLENAME-2312: p68)
 // the name of where a save stands: Citadel outdoors, an outdoor region, an island, or the room he is in
 function placeName(room) {
   if (!room) return t('map_citadel');
   if (REGION_KEY[room]) return t(REGION_KEY[room]);
-  const isle = 'isle_' + room, s = t(isle);
+  const isle = String(room).startsWith('isle_') ? room : 'isle_' + room, s = t(isle);   // (ISLENAME-2312, row 486: it said "Isle_otringal")
   return s !== isle ? s : roomName(room);
 }
 const playedText = (sec) => { const m = Math.max(1, Math.floor(sec / 60)), h = Math.floor(m / 60); return h ? `${h}h ${String(m % 60).padStart(2, '0')}m` : `${m}m`; };
@@ -2001,7 +2003,7 @@ class Game {
   // the autosave (SAVE-SLOTS: slot 0). Returns 'ok', 'skip' (not a moment to save), 'quota' or 'fail'; a full
   // storage is told once per session (a toast), and Save & Quit asks before quitting without the save
   save(toast = true) {
-    if (this.benching || this.hero.dead || this.state === 'title' || this.room?.id === 'arena') return 'skip';
+    if (this.benching || this.hero.dead || this.state === 'title' || this.room?.id === 'arena' || this._noSave) return 'skip';
     // (GEN-323: during a story scene, the game as the scene began; the autosave itself is made again at its end)
     const sv0 = performance.now(), r = store.put(SAVE_KEY, this.stamp(this.scene323?.held(true) ?? this.snapshot()));
     this.stutter?.saved(performance.now() - sv0);   // (STUTTER-2212)
@@ -2131,6 +2133,16 @@ class Game {
     const look = () => { if (this._whenDrawn !== end) return; const now = performance.now(); left -= CONTPEOPLE ? Math.min(now - t0, 1000) : now - t0; t0 = now; if (this._draws >= n || left < 0) end(); else requestAnimationFrame(look); };
     requestAnimationFrame(look);
   }
+  // LOADLIMIT-2312 (row 462): a save whose place cannot be entered now (regions.js lacks: its layout did not come) is not
+  // loaded, rather than put outdoors on Citadel, where the next autosave would have kept him: the picture says so for a
+  // moment, then the menu is there again; the save is as it was, and the file is asked for on
+  placeLacks(s) { return !!s?.room && this.regions.has(s.room) && this.regions.lacks(s.room); }
+  async stayInMenu(s, pic = null) {
+    console.warn('load: this place did not come', s.room);
+    if (!this.screen) this.showScreen('title');   // (a Retry or a slot out of play: the page was loaded for it, no menu up yet)
+    if (pic) { pic.fail(t('load_lacks', { place: placeName(s.room) })); await new Promise((r) => setTimeout(r, 4000)); }
+    return false;
+  }
   // loads the autosave, or a manual slot's key (SAVE-SLOTS: Load Game); either goes through the same migration
   startContinue(key = SAVE_KEY, ready = false) {
     if (LOADPIC && this._loadingAreas && !ready) return;   // (a second press while the picture is up: that load is on its way)
@@ -2146,7 +2158,7 @@ class Game {
       const late = lateModels(s), keys = CONTPEOPLE ? (this.picKeys = new PicKeys()) : null;   // (CONTPEOPLE-2312)
       this._loadingAreas = true; if (build) this._loadBuilt613 = true;   // (PERF-RESEARCH-613, as below)
       this.paint().then(() => Promise.all([this.buildAreas(this.saveAreas(s), 'Loading…', pic), cast ? (late ? latePeople(null, readyCast) : readyCast()) : null, late && latePeople(late)])).catch((e) => console.warn('area build failed', e))
-        .then(() => { try { this.startContinue(key, true); } finally { this._loadingAreas = false; this.whenDrawn(() => { pic.clear(); keys?.lift(); }, late ? CONT_FRAMES : 1); } });
+        .then(() => (this.placeLacks(s) ? this.stayInMenu(s, pic) : true)).then((go) => { if (!go) { this._loadingAreas = this._loadBuilt613 = false; pic.clear(); keys?.lift(); return; } try { this.startContinue(key, true); } finally { this._loadingAreas = false; this.whenDrawn(() => { pic.clear(); keys?.lift(); }, late ? CONT_FRAMES : 1); } });
       return;
     }
     if (s && !this.testFreeze && !this._loadingAreas && (this.regions.missing(this.saveAreas(s)).length || cast)) {
@@ -2155,6 +2167,7 @@ class Game {
         .finally(() => { this.startContinue(key); this._loadingAreas = false; });
       return;
     }
+    if (s && this.placeLacks(s)) { this.stayInMenu(s); return; }   // (LOADLIMIT-2312: the ways in without the picture)
     // an older format is kept untouched next to the migrated save
     if (raw && s && raw.v !== SAVE_VERSION) store.set(key + '_backup_v' + (raw.v || 1), raw);
     try {
@@ -2511,8 +2524,11 @@ class Game {
       cv?.addEventListener('webglcontextlost', (e) => {
         e.preventDefault(); if (this._ctxLost) return; this._ctxLost = true;
         console.warn('P264: WebGL context lost; saving and reloading');
-        const inPlay = !!this.hero && this.state !== 'title';
+        // CTXSAVE-2312 (row 487): the menu, the start and a load's picture are the state 'loading': nothing is played yet, and
+        // the save written there was an empty new game over the autosave. The page comes back to the menu, the save as it was
+        const inPlay = !!this.hero && this.state !== 'title' && !(CTXSAVE && this.state === 'loading');
         try { if (inPlay && !this.cine && !this.trans) this.save(false); } catch { /* the last autosave stands */ }
+        if (CTXSAVE && !inPlay) this._noSave = true;   // (CTXSAVE-2312: nor may a load that ends behind the black save, before the page starts again)
         const mode = inPlay && store.get(SAVE_KEY) ? 'continue' : 'title';
         if (!CTX512) { this.reloadInto(mode); return; }
         // (CTX-512: the world held still under the black until the reload, which waits for a context the new page can have)
@@ -4974,13 +4990,15 @@ const inText = (id) => placeName(id).replace(/^The /, 'the ');   // (a place's n
 const arriveText = (id) => (REGION_KEY[id] || /^isle_/.test(id) ? `Arriving at ${inText(id)}…` : `Entering ${inText(id)}…`);
 class ArriveCard {
   constructor(text, now = false, whole = false) {
-    this.el = document.querySelector('#loading'); this.text = text;
+    this.el = document.querySelector('#loading'); this.text = text; this.t0 = performance.now(); ArriveCard.last = this;
     const f = document.querySelector('#load-fill'); if (f) { f.style.transition = 'none'; f.style.transform = 'scaleX(0.03)'; void f.getBoundingClientRect(); }   // (the bar starts from the left, not from the last load's end)
     loadingStep(text);
     this.el?.classList.add('art', 'arrive'); this.el?.classList.toggle('now', now); this.el?.classList.toggle('whole', whole); this.el?.classList.toggle('up', whole && !this.el.classList.contains('hidden') && !this.el.classList.contains('leave')); this.el?.classList.remove('leave'); if (this.el) this.el.style.opacity = ''; clearTimeout(ArriveCard.gone); this.el?.classList.remove('hidden');
   }
   step(i, n, est) { loadingStep(this.text); loadBar(0.05 + 0.85 * ((i + 1) / n), Math.max(150, est)); }
   fail(msg) { loadingStep(msg); }
+  // (LOADLIMIT-2312: each second while an area's layout is waited for: from ten on it says so; on = false: its own words again)
+  slow(on) { const n = Math.round((performance.now() - this.t0) / 1000); if (!on) loadingStep(this.text); else if (n >= 10) loadingStep(t('load_slow', { n })); }
   hide() { this.el?.classList.add('hidden'); this.el?.classList.remove('arrive', 'now', 'whole', 'up', 'leave'); }
   // (a load's: clears over the first moments of play, from as far as it had come in; another card meanwhile takes over)
   clear() {
@@ -4991,6 +5009,7 @@ class ArriveCard {
     ArriveCard.gone = setTimeout(() => this.hide(), 270);
   }
 }
+tellWith((on) => ArriveCard.last?.slow(on));
 // MEA Studio's logo plays first (2.6 s) while the assets download; the automated tests skip it
 const SPLASH_MS = (navigator.webdriver && !/[?&]splash/.test(location.search)) || /[?&]nosplash/.test(location.search) ? 0 : 2600;
 // (SPLASH-613: the logo's time counts from the page's start, not from this code's arrival — on a slow connection the
