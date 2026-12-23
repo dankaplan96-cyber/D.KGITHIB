@@ -18,7 +18,7 @@ export const BLEND = { rocks: on && !Q.includes('old-rocks'), palms: on && !Q.in
 export const KEYBLEND2212 = '2212', BLEND_URL = 'assets/poly/desertblend2212.json', BLEND_ON = BLEND.rocks || BLEND.palms;
 export const BLEND_KIT = makeKit(BLEND_URL, 'desertblend2212');
 
-const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const bytes = (s) => typeof s !== 'string' ? new Uint8Array(s.buffer) : Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const srgb1 = (b) => { const v = b / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
 const GEO = new Map();
 // a piece's slot as the kit has it, its baked shading multiplied in (`ao` another one: a ring rock's, baked where it stands)

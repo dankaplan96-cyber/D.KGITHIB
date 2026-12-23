@@ -14,6 +14,7 @@
 # The kits' export (kitpack.js reads it), with two more arrays a slot: `a` the baked AO a vertex (the colours `c` without
 # it, so the game can leave it out), `u` the UVs (Int16, 1/4096). Cycles on the GPU (kit153_poly.gpu_setup, OPTIX-2012).
 #   blender -b --factory-startup -P tools/blender/desertblend2212_poly.py -- assets/poly/desertblend2212.json [<dir for preview sheets>]
+# (then desertblend2212_light.py, then `node tools/kit-zip.mjs assets/poly/desertblend2212.json`: KITZIP-2312, the file packed)
 import base64
 import json
 import math

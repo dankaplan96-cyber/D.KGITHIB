@@ -73,7 +73,7 @@ camera (the house was and is seen through by its collider, and Twinsen by his si
 every collider within 7 m and the door's numbers with the switch off.
 
 ## How it is made
-- `tools/blender/deserthouses2212_poly.py` → `assets/poly/deserthouses2212.json` (414 KB, the seven houses), the kits' format (`kitpack.js`),
+- `tools/blender/deserthouses2212_poly.py` → `assets/poly/deserthouses2212.json` (414 KB as written, the seven houses; 89 KB in the repo, packed without a change by `node tools/kit-zip.mjs`, KITZIP-2312: `-d` it before the script changes one house), the kits' format (`kitpack.js`),
   with slots more: `plaster`, `rubble`, `ashlar` and `dark`.
 - `src/game/deserthouses2212.js` paints the plaster, puts UVs in metres on the two slots and adds the house to its own batch.
   `desert.js` calls it in the village's loop (4 lines); without the model or with the switch the boxes are drawn as before.
@@ -147,7 +147,7 @@ Counted in the installed Chrome (RTX 4060, Balanced, 1248 x 617 at 1.5, `base-07
 - The island's materials: 470 before, 463 now. Two are new, the plaster and Baldino's stone, each with one texture painted in code, 512 x 512
   (about 1.3 MB each on the card with its mipmaps, 2.7 MB together). The textures on the island's materials are 98 as before. No new shader
   program was counted (147 in both).
-- The model file: `assets/poly/deserthouses2212.json`, 414 KB, fetched with the desert.
+- The model file: `assets/poly/deserthouses2212.json`, 89 KB (KITZIP-2312), fetched with the desert.
 
 ## The stall's awning over Brosk's head in his talk (AWNING-HEAD-2212, `?awninghead2212=old`)
 When a talk starts the play camera goes round from Twinsen's back to the two of them in 1.5 s. The stall's canvas fades while

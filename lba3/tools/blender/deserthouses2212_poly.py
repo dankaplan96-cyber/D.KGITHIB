@@ -16,6 +16,7 @@
 # skin 45 mm proud of the stone core, its holes cut in it with their broken edge modelled.
 # Frame: metres, +y up, +z the house's front, the origin on its floor at its middle (y 0 = the paving).
 #   blender -b --factory-startup -P tools/blender/deserthouses2212_poly.py -- assets/poly/deserthouses2212.json [<work .blend> or - [name,name: only these]]
+# (KITZIP-2312: the file in the repo is packed: `node tools/kit-zip.mjs -d <file>` before, the same without -d after)
 import json
 import math
 import os
@@ -1147,6 +1148,8 @@ def run():
             weld(s)
     ao, used = kit153_poly.bake_ao([P for _, P in pieces])
     out = json.load(open(OUT)) if only else {'version': 1, 'order': 'DESERTHOUSES-2212', 'groups': {}, 'pieces': {}}
+    if 'z' in out:
+        sys.exit('a packed kit: node tools/kit-zip.mjs -d <file> first, and pack it again after')
     out['groups'] = {}
     for g, P in pieces:
         e, per = {'slots': {}, 'tris': 0}, {}
