@@ -46,7 +46,27 @@ RTX 4060, 1366x768, Chrome, **two other test browsers running**: a first look, n
 
 The copy lay there for 0.46 to 0.65 s under the loading picture, and the browser said each time that it was painted.
 
-**The whole fight is not decided.** Nine runs a side; the PC's load, noted in the last eight, 58 to 81 % on average. Longest frame, in the order run:
+**The whole fight, on a quiet PC: decided.** 23.12, 14:54 to 15:09, nothing else running, nine pairs in turn (with and without, then
+without and with), the desert's dig, Chrome, 1366x768. No page errors.
+
+| | With the cure | Without |
+| --- | --- | --- |
+| Longest frame, in the order run | 35, 53, 36, 35, 53, 36, 53, 53, 37 ms | 70, 72, 71, 71, 70, 71, 88, 72, 71 ms |
+| Runs with a drawing program built in that frame | 0 of 9 | 9 of 9 |
+| Runs with a frame over 100 ms | 0 | 0 |
+| Middle frame, and the 99th of 100 | 17.6, 18.6 ms | 17.7, 18.5 ms |
+
+The longest frame is shorter with the cure in every pair, and the two sides do not overlap. The cure's own functions were called 9 times
+(2.5 ms) while loading and not once from Continue to the end of the fight. That is all it does: one frame of about 70 ms less, at the
+first opening of the strip. The rest of the fight is the same on both sides.
+
+**The desktop app** (a private copy, fresh profiles, the same hour): New Game and Continue work, no page errors, no frame over 50 ms in the
+first 8 s in the house and 4 s in the desert. **No gain to see there on this PC:** the label's first opening takes 19 to 20 ms with the cure and 20
+without it, the ring's 22 to 24 and 21, and no program was built in either. Why the app does not build it is not known.
+
+Not tried: a slower machine.
+
+**Earlier, on a busy PC, the whole fight could not be judged.** Nine runs a side; the PC's load, noted in the last eight, 58 to 81 % on average. Longest frame, in the order run:
 
 - with the cure 466, 411, 465, 387, 486, 536, 54, 766, 268 ms
 - without 89, 216, 106, 88, 320, 769, 72, 467, 968 ms
@@ -57,10 +77,8 @@ second one without the cure), and in the eight runs with a watcher in a process 
 second (up to 1.2 s), the load at 90 to 100 %; not beside every long frame. What speaks against: the side with the cure had more of
 them. An earlier version of this page said that nothing in the cure runs in play, from reasoning. That was wrong: its safety timer
 (20 s, for a window that never paints) was not taken back and went off once, 20 s after the game had loaded, doing nothing. It is
-taken back now. A quiet window counts the cure's calls in play and has to show that it adds no long frame to a fight; until then
-the row stays open.
-
-Not tried: the desktop app, a slower machine.
+taken back now. In the quiet window neither side had a frame over 100 ms, so those long frames were the PC's load. They are nothing the cure
+can claim.
 
 ## 3. What else first appears in play
 
