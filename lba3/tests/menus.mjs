@@ -46,13 +46,13 @@ const layout = await ev(() => {
     chips: ['controls', 'camera', 'quality'].map((k) => [...S.querySelectorAll(`.seg[data-setting="${k}"] button`)].map((b) => b.dataset.v + (b.classList.contains('on') ? '*' : '')).join()),
     sel: S.querySelector('.sel')?.dataset.hint };
 });
-const KEYS = ['aimAssist', 'autoTalk', 'camDist', 'camera', 'controls', 'difficulty', 'fps', 'hud', 'kbCamSens', 'kbInvert', 'lang', 'lockMode', 'minimap', 'music', 'padCamSens', 'padDead', 'padGlyphs', 'padInvert', 'padRumble', 'perf', 'quality', 'sfx', 'shake', 'stutter', 'textSize', 'textSpeed', 'tips', 'visual', 'voice', 'voiceMode', 'volume', 'weather'];   // (stutter: STUTTER-2212's recorder)
+const KEYS = ['aimAssist', 'autoTalk', 'camDist', 'camReturn', 'camera', 'controls', 'difficulty', 'fps', 'hud', 'kbCamSens', 'kbInvert', 'lang', 'lockMode', 'minimap', 'music', 'padCamSens', 'padDead', 'padGlyphs', 'padInvert', 'padRumble', 'perf', 'quality', 'sfx', 'shake', 'stutter', 'textSize', 'textSpeed', 'tips', 'visual', 'voice', 'voiceMode', 'volume', 'weather'];   // (stutter: STUTTER-2212's recorder; camReturn: PADCAM-2312's Camera returns behind you)
 check('settings: every stored setting has its control in Settings or on the Controls screen (MENU-296: Controls by Device replaced by the Auto chips; Volume and the overlay\'s switch added)', JSON.stringify(layout.keys) === JSON.stringify(KEYS), layout.keys);
 check('settings: one page, no tabs; seven rows (Language, Text Size, Difficulty, Movement, Camera, Graphics, Volume), then Keys and buttons and More settings (closed); opens on Language',
   layout.pages === 1 && layout.tabs === 0 && layout.main.join() === 'lang,textSize,difficulty,controls,camera,quality,volume' && layout.links.join('|') === 'Keys and buttonsChange|More settings' && !layout.moreShown && layout.sel === 'lang', layout);
 check('settings: More settings holds the rest in three groups; the mouse\'s rows under Controls → Keyboard + mouse, the stick\'s under Gamepad',
   layout.groups.join() === 'Dialogue and sound,Comfort,Picture' && layout.more.join() === 'autoTalk,textSpeed,voiceMode,music,sfx,voice,shake,camDist,aimAssist,lockMode,tips,fps,hud,weather,visual,minimap,perf,bench,stutter,stuttersave'
-  && layout.kbd.join() === 'kbCamSens,kbInvert' && layout.pad.join() === 'padCamSens,padInvert,padDead,padRumble,padGlyphs', layout);
+  && layout.kbd.join() === 'kbCamSens,kbInvert' && layout.pad.join() === 'padCamSens,padInvert,camReturn,padDead,padRumble,padGlyphs', layout);
 // (AUTO-316, the user 3.12: Graphics has no Auto; a new player starts on Balanced; `?auto316=old` Auto as before)
 const AUTO316 = !/auto316=old/.test(process.env.QUERY || '');
 check(`settings: Movement Auto / Classic / Modern and Camera Auto / Fixed / Follow / Free, Auto lit (the defaults); Graphics ${AUTO316 ? 'Low / Balanced / High, Balanced lit (AUTO-316)' : 'Auto / Low / Balanced / High'}`,
@@ -507,7 +507,7 @@ check('MENU-BTN tip: in town after the yard the panel says "P or the ≡ button:
   const back = await ev(() => [game.screen, document.querySelector('#pause .menu button.sel')?.dataset.act]);
   await ev(() => { window.__pad.connected = false; navigator.getGamepads = () => []; game.input.lastDevice = 'kbd'; game.step(0.05); });
   check('MENU-296 Controls (gamepad tab, a pad): its rows, then Change Buttons; the d-pad reaches Stick Dead Zone, right steps it (applied, its line shown); A on Vibration turns it off; B stays (the test strip\'s); Menu returns to the pause menu with Controls selected',
-    padRows.slice(0, 6).join() === 'padCamSens,padInvert,padDead,padRumble,padGlyphs,padedit' && dz.at && Math.abs(dz1[0] - (dz.d0 + 0.01)) < 1e-9 && dz1[1] === dz1[0] && /stick/.test(dz1[2]) && rum[0] === 'padRumble' && rum[1] === 'off' && rum[2] === false && stay === 'controls' && back[0] === 'pause' && back[1] === 'controls', { padRows, dz, dz1, rum, stay, back });
+    padRows.slice(0, 7).join() === 'padCamSens,padInvert,camReturn,padDead,padRumble,padGlyphs,padedit' && dz.at && Math.abs(dz1[0] - (dz.d0 + 0.01)) < 1e-9 && dz1[1] === dz1[0] && /stick/.test(dz1[2]) && rum[0] === 'padRumble' && rum[1] === 'off' && rum[2] === false && stay === 'controls' && back[0] === 'pause' && back[1] === 'controls', { padRows, dz, dz1, rum, stay, back });
   await ev(() => { game.settings.padDead = 0.18; game.settings.padRumble = 'on'; game.settings.kbCamSens = 1; game.applySettings(); });
   // F9: nothing for a player; with Performance Overlay On it shows at once and F9 hides / shows it; Off hides it
   await page.keyboard.press('Escape'); await step(0.1);

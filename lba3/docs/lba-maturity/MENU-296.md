@@ -51,7 +51,7 @@ at startup by `src/game/menu296.js`).
 | Controls → Advanced → Aim Assist | More settings → Comfort |
 | Controls → Advanced → Focus Button | More settings → Comfort |
 | Controls → Advanced → Mouse Camera Speed, Mouse Invert | Controls screen → Keyboard + mouse tab |
-| Controls → Advanced → Stick Camera Speed, Stick Invert, Stick Dead Zone, Vibration, Button Names | Controls screen → Gamepad tab |
+| Controls → Advanced → Stick Camera Speed, Stick Invert, Stick Dead Zone, Vibration, Button Names | Controls screen → Gamepad tab (with Camera returns behind you since PADCAM-2312, only while the pad has the Free camera) |
 | Display → Graphics | Settings (row 6) |
 | Display → Frame Rate | More settings → Picture |
 | Display → Look | More settings → Picture |

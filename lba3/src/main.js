@@ -125,7 +125,7 @@ import './game/text/controls157.js';
 import { Inventory } from './game/inventory.js';
 import { Tutorial } from './game/tutorial.js';   // (OPENING-TUT: the control tips)
 import { Setup248, SETUP248_FIRST } from './game/setup248.js';   // (SETUP-248: the Quick Setup screen; ?setup248=old the game before it)
-import { MENU296, buildSettings296, quickSetup296, migrateSettings, syncAutoFlags, AUTO_OF, DEVICE_PAIR, qualityAutoLine } from './game/menu296.js';   // (MENU-296: one Settings page; ?menu296=old the game before it)
+import { MENU296, buildSettings296, quickSetup296, migrateSettings, syncAutoFlags, camReturnRow, AUTO_OF, DEVICE_PAIR, qualityAutoLine } from './game/menu296.js';   // (MENU-296: one Settings page; ?menu296=old the game before it)
 import { FoundObject } from './game/found.js';
 import { stage as itemStage } from './game/itemlook.js';
 import { warmHud } from './game/hudwarm.js';   // (FIGHTLABEL-2312: the weapon's label painted once while the game loads)
@@ -448,7 +448,7 @@ const R3_AGAIN = 0.35;   // s (PAD-1412, Lock-on: Hold): R3 pressed again this s
 const R3_LETGO = 0.5;    // s (PAD-1412, Lock-on: Toggle): R3 held this long after a switch lets go of the lock
 // CONTROLS-157 (P157): each device's own camera tuning and the pad's button names (Settings → Controls → Advanced).
 // The defaults are the game's rates before: sensitivity 1, nothing inverted, the sticks' dead zone 0.18.
-const CAM_TUNE_DEFAULTS = { kbCamSens: 1, kbInvert: 'off', padCamSens: 1, padInvert: 'off', padDead: 0.18, padGlyphs: 'auto', padRumble: 'on' };   // (ORDER-90: padRumble; on by default since the user's 30.11, rumbleV below)
+const CAM_TUNE_DEFAULTS = { kbCamSens: 1, kbInvert: 'off', padCamSens: 1, padInvert: 'off', padDead: 0.18, padGlyphs: 'auto', padRumble: 'on', camReturn: 'on' };   // (ORDER-90: padRumble; on by default since the user's 30.11, rumbleV below)
 const INVERTS = ['off', 'y', 'x', 'xy'];
 function checkCamTune(s) {
   const num = (k, lo, hi) => { const v = +s[k]; s[k] = Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v * 100) / 100)) : CAM_TUNE_DEFAULTS[k]; };
@@ -456,6 +456,7 @@ function checkCamTune(s) {
   for (const k of ['kbInvert', 'padInvert']) if (!INVERTS.includes(s[k])) s[k] = 'off';
   if (!['auto', 'xbox', 'ps'].includes(s.padGlyphs)) s.padGlyphs = 'auto';
   if (!['off', 'on'].includes(s.padRumble)) s.padRumble = 'on';
+  if (!['off', 'on'].includes(s.camReturn)) s.camReturn = 'on';   // (PADCAM-2312: Free comes round behind him by itself, on a pad)
   // (ORDER-90: the pad's rebound buttons { action: button 0..11 }; anything else is dropped)
   const pk = s.padKeys && typeof s.padKeys === 'object' && !Array.isArray(s.padKeys) ? s.padKeys : {};
   // (PAD-1412: the names of both layouts are kept — a save made in one still loads in the other; each reads its own)
@@ -713,6 +714,8 @@ class Game {
     this.camRig = new CameraRig(this.camera, this.world.camGround || this.terrain, this.physics);   // (STONE-1512: the ground with Citadel's cliff rocks on it, world.js camGround1512; ?stone1512=old: the terrain)
     this.camRig.occ = () => (this.room ? (this.room.occ || null) : this.world.occ);   // the scenery volumes for the play camera: Citadel's (Game.occluders), an outdoor room's own (game/roomocc.js)
     this.camRig.relative = () => this.settings.controls !== 'classic';   // (CAM-2: camera-relative controls: the free orbit never turns by itself)
+    // (PADCAM-2312: Free comes round behind him by itself: not in a fight, a blow or a throw)
+    this.camRig.returns = () => { const c = this.hero?.combat; return this.settings.camReturn !== 'off' && this.state === 'play' && !c?.busy && !c?.holding && !this.reveal?.on && !this.inFight(); };
     // (CAM-FOLLOW: with a lock-on the Follow camera stands behind his shoulder on the line from the target, framing both)
     this.camRig.lockOn = () => { const e = this.targeting?.lock; return e && e.alive !== false && e.present !== false && e.pos ? e.pos : null; };
     // (P94: the ball held and aimed with the mouse cursor: the Follow camera keeps its heading until it is thrown — camera.js _chase)
@@ -2924,6 +2927,7 @@ class Game {
 
   syncSettingsUI() {
     const s = this.settings, L = (a) => keyLabel(keyFor(a));
+    camReturnRow(s);   // (PADCAM-2312: its row only while a pad has the Free camera)
     const segVal = (k) => (k === 'quality' ? (s.qualityAuto ? 'auto' : chipFor(s.quality)) : String(s[k]));   // (QUALITY-294: a preset off the menu lights the chip above it)
     // (MENU-296: Movement and Camera light Auto where the row has the chip; Quick Setup's cards, without one, the value in use)
     const val = (g) => (MENU296 && AUTO_OF[g.dataset.setting] && s[AUTO_OF[g.dataset.setting]] === 'on' && g.querySelector('[data-v="auto"]') ? 'auto' : segVal(g.dataset.setting));
@@ -2949,6 +2953,7 @@ class Game {
       textSize: () => t('set_h_tsz'),
       setup248: () => t('su_set_h'),   // (SETUP-248: the Quick Setup button)
       shake: () => t('set_h_shake'),
+      camReturn: () => t('m296_h_camret'),   // (PADCAM-2312)
       padRumble: () => t('set_h_rumble'),   // (ORDER-90)
       keys: () => t('set_h_keys'),
       bench: () => t(PERF613MENU ? 'set_h_bench613' : 'set_h_bench'),
@@ -4672,14 +4677,14 @@ class Game {
       if (press && !T.lock) {
         if (R.since < R3_AGAIN && R.last?.alive && this.enemies.includes(R.last)) { const s = R.last; T.lock = s; T.losT = 0; T.cycle(1); if (T.lock === s) this.audio.play('lockOn'); }
         else T.toggleLock(aim);
-        if (!T.lock) this.camRig.recenter();
+        if (!T.lock) this.camRig.recenter('r3');
       } else if (!down && R.was && T.lock) { R.last = T.lock; R.since = 0; T.release(); }
       R.was = down;
       return;
     }
     if (press) {
       R.held = 0;
-      if (!T.lock) { T.toggleLock(aim); R.fresh = true; if (!T.lock) this.camRig.recenter(); }
+      if (!T.lock) { T.toggleLock(aim); R.fresh = true; if (!T.lock) this.camRig.recenter('r3'); }
       else { const was = T.lock; T.cycle(1); R.fresh = false; if (T.lock === was) { T.release(); R.held = -1; } }
     } else if (down && R.held >= 0) {
       R.held += dt;
@@ -4735,13 +4740,13 @@ class Game {
       if (lockHold) { if (input.down('focus') && !T.lock) T.toggleLock(aim); else if (!input.down('focus') && T.lock) T.release(); }
       else if (input.pressed('focus')) T.toggleLock(aim);
       if (input.pressed('tswitch') && T.lock) T.cycle(input.wheelSteps < 0 ? -1 : 1);
-      if (input.pressed('recenterPad') && !T.lock) this.camRig.recenter();
+      if (input.pressed('recenterPad') && !T.lock) this.camRig.recenter('r3');
     }
     // hit-stop: a few frames of near-stillness on a solid sword hit (input is still read)
     const stopped = this.hitStop > 0;
     if (stopped) { this.hitStop -= dt; dt *= 0.1; }
     this.combatDir.update(dt);
-    if (input.pressed('recenter')) this.camRig.recenter();
+    if (input.pressed('recenter')) this.camRig.recenter('enter');
     if (input.pressed('view')) this.camRig.toggleView();
     this.saveTimer -= dt;
     this.doorCool -= dt;
