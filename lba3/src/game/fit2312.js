@@ -365,8 +365,12 @@ function glasses(M, name) {
     const c = eye[g.p[0] > 0 ? 1 : 0], x = g.p[0], y = g.p[1], z = (k) => front(c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k)?.z ?? -1;
     if (!c || Math.abs(x) < 0.012 || z(1) + WIRE - g.p[2] <= REACH) continue;
     let k = 1; while (k > 0.6 && z(k) + WIRE - g.p[2] > REACH) k -= 0.02;
-    g.p = [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k, g.p[2]];
+    g.q = [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k, g.p[2]];
   }
+  // (the bridge's ends go with the rim they are fixed to)
+  const shut = wire.filter((g) => g.q);
+  for (const g of wire) if (!g.q) { let n = null, d = 0.03; for (const h of wire) if (h !== g && Math.sign(h.p[0]) === Math.sign(g.p[0]) && Math.abs(h.p[0]) > Math.abs(g.p[0]) + 0.001) { const l = Math.hypot(h.p[0] - g.p[0], h.p[1] - g.p[1]); if (l < d) { d = l; n = h; } } if (n?.q && Math.abs(g.p[0]) < Math.min(...shut.map((h) => Math.abs(h.p[0]))) + 0.012) g.r = [g.p[0] + n.q[0] - n.p[0], g.p[1] + n.q[1] - n.p[1], g.p[2]]; }
+  for (const g of wire) g.p = g.q || g.r || g.p;
   for (const g of L) { const f = g.p[2] > eyeZ - 0.05 && front(g.p[0], g.p[1]); g.d = f ? Math.max(0, f.z + WIRE - g.p[2]) : 0; }
   let most = 0;
   for (const g of L) { let d = g.d; for (const h of L) if (h.d > d && Math.hypot(h.p[0] - g.p[0], h.p[1] - g.p[1]) < 0.0062 && Math.abs(h.p[2] - g.p[2]) < 0.0062) d = h.d; most = Math.max(most, d); g.to = d; }
@@ -375,6 +379,9 @@ function glasses(M, name) {
     const N = 6, S = [], of = (v) => G.get(key(at(P, v))); for (let i = 0; i <= N; i++) for (let j = 0; j <= N - i; j++) S.push([i / N, j / N, 1 - (i + j) / N]);
     const T = rim.map((t) => { const g = [of(t), of(t + 1), of(t + 2)]; return { g, s: S.map((s) => { const f = front(g[0].p[0] * s[0] + g[1].p[0] * s[1] + g[2].p[0] * s[2], g[0].p[1] * s[0] + g[1].p[1] * s[1] + g[2].p[1] * s[2]); return f && [s, f.z + WIRE * 0.7]; }).filter(Boolean) }; });
     for (let pass = 0; pass < 12; pass++) { let more = 0; for (const { g, s: l } of T) for (const [s, z] of l) { const d = z - g.reduce((q, x, k) => q + (x.p[2] + x.to) * s[k], 0); if (d < 1e-4) continue; more = Math.max(more, d); const q = s[0] * s[0] + s[1] * s[1] + s[2] * s[2]; g.forEach((x, k) => { x.to += (d * s[k]) / q; }); } if (more < 5e-4) break; }
+    // (its bridge is one flat piece over the snout's ridge, so it stands further out than the rims: their inner corners come out to it)
+    const B = new Set(rim.filter((t) => lo(P, t, 0) < 0 && hi(P, t, 0) > 0).flatMap((t) => [of(t), of(t + 1), of(t + 2)]));
+    for (const e of B) { let n = null, d = 0.015; for (const g of L) if (!B.has(g) && g.p[0] * e.p[0] > 0) { const l = Math.hypot(g.p[0] - e.p[0], g.p[1] - e.p[1]); if (l < d) { d = l; n = g; } } if (!n) continue; e.p = [n.p[0], e.p[1], e.p[2]]; n.to = Math.max(n.to, e.p[2] + e.to - n.p[2]); }
     most = Math.max(...L.map((g) => g.to));
   }
   if (most < 0.0005) return;
