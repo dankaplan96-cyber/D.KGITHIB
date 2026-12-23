@@ -141,7 +141,8 @@ By the lists of drawn meshes, the batches and the fronds only (people walk in an
 | Hacienda's approach, the most | +23.3 k, +6.9 k, +5.1 k, +18.4 k | +1, -1, -1, +1 |
 
 The extra draw at the Hacienda's approach is the ring's northern cell (7,861 triangles), in view there; the old rocks' cell, 3 m
-narrower, was culled. No palm or rock falls into a cell of another neighbourhood, and no shared cell grew by more than 2 m.
+narrower, was culled. No palm or rock falls into a cell of another neighbourhood. The large shared cells grew by at most 2 m;
+four small ones, each little more than a palm, by 3 to 4 m, the crown being wider.
 
 The only ground painted here is under and round the ring (`desertrim2112.js` `rockHere`). Nothing is painted at the School's
 forecourt or on the dig's ramps; the nearest palms stand 40 m from the School's middle and 43 m from the dig's.
