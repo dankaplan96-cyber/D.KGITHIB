@@ -348,7 +348,7 @@ export function down163({ B, T, k, R, pieces }) {
     // the frame on its string from the board's top: a little wooden square, the ticket in it (turned by the story)
     const fr = k.pivot(bx + 0.95, yLow + 1.3, bz + 0.2, 0);
     { const m = new THREE.Mesh(rbox(0.36, 0.36, 0.03, 0.01), dark); fr.add(m); const t = new THREE.Mesh(rbox(0.28, 0.16, 0.01, 0.003), MAT.flat('#f2e8cc', 0.8)); t.position.z = 0.02; fr.add(t); for (let n = 0; n < 3; n++) { const h = new THREE.Mesh(cyl(0.014, 0.014, 0.012, 8), MAT.flat('#1a1410')); h.rotation.x = Math.PI / 2; h.position.set(-0.08 + n * 0.08, (n - 1) * 0.03, 0.027); fr.add(h); } const s = new THREE.Mesh(cyl(0.006, 0.006, 0.9, 4), MAT.flat('#c8b08a', 0.9)); s.position.y = 0.6; fr.add(s); }
-    out.frame = { g: fr, ...W(P.board[0] + 1.1, P.board[1] + 0.6), y: yLow, quarter: 0, set(q) { this.quarter = q; fr.rotation.z = -q * Math.PI / 2; } };
+    out.frame = { g: fr, ...W(P.board[0] + 1.1, P.board[1] + 0.6), y: yLow, glintAt: { ...W(P.board[0] + 1.1, P.board[1] + 0.35), y: yLow + 0.8 }, quarter: 0, set(q) { this.quarter = q; fr.rotation.z = -q * Math.PI / 2; } };
     out.board = { ...W(P.board[0], P.board[1] + 0.9), y: yLow };
     T.lamp(P.board[0], P.board[1] + 1.0, '#ffd8a0');
     // the wheel (the tours' turnstile wheel, off its post), the jar, and the arches against the west wall
@@ -371,7 +371,7 @@ export function down163({ B, T, k, R, pieces }) {
     { const m = new THREE.Mesh(rbox(AW - 0.04, AH - 0.04, 0.06, 0.01), paint); m.position.y = AH / 2; door.add(m); const pl = new THREE.Mesh(plane(0.6, 0.16), plate2('SERVICE', '#5a5c64', '#e8e2d0', 192, 52)); pl.position.set(0, 1.6, -0.035); pl.rotation.y = Math.PI; door.add(pl); }   // (its plate on the inside: the paint hid it)
     const sExit = { ...W(P.door[0] + 0.45, P.door[1]), r: 0.7, y: yLow, room: 'bu_cata' };
     const sPlug = B.col(dx + 0.1, dz, 0.15, 0.55, yLow + 2.2, { noStand: true });
-    out.service = { ...W(P.door[0] + 1.2, P.door[1]), y: yLow, open: false, door,
+    out.service = { ...W(P.door[0] + 1.2, P.door[1]), y: yLow, glintAt: { ...W(P.door[0] + 0.52, P.door[1]), y: yLow + 1.35 }, open: false, door,   // (glintAt: the arch's top, seen over the lane's wall)
       setOpen(b) { this.open = !!b; door.rotation.y = Math.PI / 2 - (b ? 1.3 : 0); door.position.x = dx + (b ? 0.48 : 0); door.position.z = dz + (b ? 0.37 : 0); sPlug.enabled = !b; const i = R.exits.indexOf(sExit); if (b && i < 0) R.exits.push(sExit); else if (!b && i >= 0) R.exits.splice(i, 1); } };
     out.service.setOpen(false);
     R.entries.bu_cata = T.spot(P.door[0] + 2.2, P.door[1], Math.PI / 2);

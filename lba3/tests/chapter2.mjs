@@ -114,6 +114,8 @@ is('Vesk confronted and down', await ev(() => [game.flags.c2_veskDown, T.npc('ve
 // climbs away (he flies home to Twinsun), and the shaft he seals is at Citadel's station
 is('Vesk flew home: his ship left the platform, the objective points to the console, the station\'s blast doors still open', await ev(() => {
   const G = game; for (let i = 0; i < 60 && (G.story.cur.ship || G.state !== 'play'); i++) { G.step(0.2); T.talkAll(); }
+  // (CONSOLE-1212, 12.12: then Baldino walks up and says his lines; the console is E's once he is done)
+  for (let i = 0; i < 100 && (G.story.cur._balSeq || G.story.cur._balTalk || G.story.cur._balHold || G.state !== 'play'); i++) { G.step(0.2); T.talkAll(); }
   return [game.flags.c2_veskDown, !game.story.cur.ship, T.obj(), !!game.world.station.sealed]; }), (v) => v[0] === true && v[1] && /console/i.test(v[2]) && v[3] === false);
 is('the lift pad only shows his empty berth: the chapter goes on', await ev(() => { const G = game, p = G.rooms.zeelich.platform.pad; T.tp(p.x + 1, p.z); G.hero.angle = Math.atan2(-1, 0); T.tap('KeyE'); G.step(0.5); const said = document.querySelector('#dialog')?.textContent || ''; T.talkAll(); return [said.slice(0, 80), game.flags.c2_done, game.flags.chapterKey]; }), (v) => !v[1] && v[2] === 'zeelich');
 await ev(() => { const G = game, c = G.rooms.zeelich.platform.console; T.tp(c.x - 1.0, c.z); G.hero.angle = Math.atan2(1, 0); T.tap('KeyE'); G.step(1.5); });
