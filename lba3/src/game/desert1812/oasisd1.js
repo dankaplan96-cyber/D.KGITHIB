@@ -127,12 +127,14 @@ export function buildOasisD1(C) {
   if (DL2112.mud) out.mud = mudLook(C.group);   // (DESERTLEFT-2112: the dry bed's calm mud look)
   const D = DESERT1812KIT.data();
   const camVol = (c, name) => occCollider(roomOcc(R, physics.terrain), c, { name });
+  let ours = false;   // (DESERTHOUSES-2212 drew S36's house: its own cornice and door corners are closed)
   // a kit piece at (x, y, z) turned ry, its box colliders with it (the kit's frame: +z its front; three.js's turn)
   // (mirror: the piece's left and right swapped, its x × −1, before the turn: S36's door at the east end, as the original's)
   const place = (name, x, y, z, ry, mirror = false) => {
     const E = D?.pieces?.[name]; if (!E) return null;
     const m = mirror ? -1 : 1;
-    if (!(name === 'graniteHouse' && granite2212(B, x, y, z, ry, m))) for (const kind of Object.keys(E.slots)) B.add(DESERT1812KIT.geometry(name, kind), kitMaterial(kind), x, y, z, 0, ry, 0, m, 1, 1);
+    if (name === 'graniteHouse') ours = granite2212(B, x, y, z, ry, m);
+    if (!(name === 'graniteHouse' && ours)) for (const kind of Object.keys(E.slots)) B.add(DESERT1812KIT.geometry(name, kind), kitMaterial(kind), x, y, z, 0, ry, 0, m, 1, 1);
     const cs = Math.cos(ry), sn = Math.sin(ry);
     for (const k of E.colliders) {
       const kx = k.x * m;
@@ -154,7 +156,7 @@ export function buildOasisD1(C) {
   // R.shutDoors: the goods and plants seed from that one (dress139world.js, nature142world.js), and a door more there
   // would move them all over the island
   const Hs = place('graniteHouse', S36.x, S36.y, S36.z, S36.ry, S36.mirror);
-  if (Hs && FIX2312('tarra')) B.add(houseGaps(), kitMaterial('stone'), S36.x, S36.y, S36.z, 0, S36.ry, 0);
+  if (Hs && !ours && FIX2312('tarra')) B.add(houseGaps(), kitMaterial('stone'), S36.x, S36.y, S36.z, 0, S36.ry, 0);
   const face = spot(Hs, S36, 'doorFace'), stand = spot(Hs, S36, 'door');
   if (face) {
     const fx = Math.sin(S36.ry), fz = Math.cos(S36.ry), dx = face.x + fx * 0.5, dz = face.z + fz * 0.5;
