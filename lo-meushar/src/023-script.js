@@ -773,12 +773,14 @@ function updatePlayer(dt){
       if(nid.indexOf("eyespot")===0){ k="eye"; }
       else if(nid.indexOf("mirrorspot")===0){ k="mirror"; }
       const kindIcon={talk:"💬", ex:"🔍", fight:"⚔️", exit:"🗺️", art:"🎨", mural:"🎨", eye:"👁️", mirror:"🪞", shop:"🛒"}[k] || nearest.icon;
-      const kindVerb={talk:"דבר עם", ex:"חקור", fight:"היכנס לקרב:", exit:"פתח מפה:", art:"צייר:", mural:"צייר:", eye:"הדבק עין:", mirror:"הצב מראה:", shop:"קנה ב־"}[k] || "";
-      btn.querySelector(".ic").textContent=kindIcon;
-      if(hint){ hint.textContent=(kindVerb?kindVerb+" ":"")+nearest.label; hint.classList.add("show"); } }
-    else { btn.classList.add("dim"); btn.querySelector(".ic").textContent="👣"; if(hint) hint.classList.remove("show"); }
+      const kindVerb={talk:"לדבר:", ex:"להסתכל:", fight:"לקרב:", exit:"למפה:", art:"לצייר:", mural:"לצייר:", eye:"להדביק עין:", mirror:"לתלות מראה:", shop:"לקנות:"}[k] || "";
+      actIcon57(btn,kindIcon);
+      if(hint){ hint.textContent=(kindVerb?kindVerb+" ":"")+String(nearest.label).replace(/\s*\((קרב|בוס)\)\s*$/,""); hint.classList.add("show"); } }
+    else { btn.classList.add("dim"); actIcon57(btn,"👣"); if(hint) hint.classList.remove("show"); }
   }
 }
+// the picture on the action button: written only when it changes, drawn by our own hand when there is a drawing
+function actIcon57(btn,e){ const i=btn.querySelector(".ic"); if(!i||i.dataset.k===e) return; i.dataset.k=e; const d=window.LM57I&&LM57I.of(e); if(d) i.innerHTML=d; else i.textContent=e; }
 // בדיקת התנגשות מול מכשולים (קירות/בניינים)
 function blocked(x,z){
   const bounds=exploreBounds16();

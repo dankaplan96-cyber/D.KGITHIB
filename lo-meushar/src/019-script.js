@@ -732,7 +732,7 @@ function toast(icon,text,cls){
   const box=$("#toasts"); if(!box) return;
   // אל תערום יותר מדי בועות — הסר ישנות אם יש כבר 3
   while(box.children.length>=3){ box.firstChild.remove(); }
-  const t=el("div","toast"+(cls?" "+cls:""), `<span style="font-size:1.3em">${icon}</span><span>${esc(text)}</span>`);
+  const t=el("div","toast"+(cls?" "+cls:""), `<span style="font-size:1.3em">${(window.LM57I&&LM57I.of(icon))||icon}</span><span>${esc(text)}</span>`);
   box.appendChild(t);
   setTimeout(()=>{t.style.opacity="0"; t.style.transition="opacity .4s"; setTimeout(()=>t.remove(),450);}, 3400);
 }
@@ -1006,7 +1006,7 @@ function autosave(){
 let saveIndTimer=null;
 function showSaveIndicator(auto, persisted=true){
   const s=$("#save-indicator");
-  s.querySelector(".txt").textContent = !persisted ? "שמירה זמנית בלבד — יש לייצא גיבוי מהתפריט" : auto ? "נשמר אוטומטית ✓" : "נשמר ✓";
+  s.querySelector(".txt").textContent = !persisted ? "לא נשמר בטלפון. אפשר לייצא גיבוי מהתפריט" : "נשמר";
   s.classList.add("show");
   clearTimeout(saveIndTimer); saveIndTimer=setTimeout(()=>s.classList.remove("show"), 1600);
 }
@@ -1909,8 +1909,8 @@ const MENU_RENDER = {
     });
     const io=el("div","card","<h3>גיבוי לקובץ</h3><p style='color:var(--paper-dim)'>ייצוא וייבוא של קובץ שמירה — להעברה בין מכשירים או לגיבוי.</p>");
     const acts=el("div","slot-actions");
-    const ex=el("button",null,"📤 ייצוא לקובץ"); tapBtn(ex, exportSave);
-    const im=el("button",null,"📥 ייבוא מקובץ");
+    const ex=el("button",null,"ייצוא לקובץ"); tapBtn(ex, exportSave);
+    const im=el("button",null,"ייבוא מקובץ");
     tapBtn(im, ()=>$("#import-file").click());
     acts.appendChild(ex); acts.appendChild(im); io.appendChild(acts); body.appendChild(io);
   },
@@ -2309,7 +2309,7 @@ function boot(){
     `<p><b>אורי מצייר עיניים על קירות. העיר מוחקת אותן. מישהו צריך להפסיק ראשון, וזה לא יהיה אורי.</b></p>
      <p>הרפתקה עם קרבות בתורות, חבר אחד טוב, שני חתולים עם כובעים, וקול אפור אחד שאומר "אל תתחיל".</p>
      <p>אפשר לנצח כל בוס בכוח. עדיף להבין אותו.</p>
-     <p style="color:var(--paper-dim);font-size:.9em">סיפור, עיצוב ומוזיקה: MEA Studio<br>גרסה 0.56</p>`,
+     <p style="color:var(--paper-dim);font-size:.9em">סיפור, עיצוב ומוזיקה: MEA Studio<br>גרסה 0.57</p>`,
     [{t:"סגירה", primary:true}]));
   tapBtn($("#hud-menu"), ()=>{SFX.click(); openMenu();});
   tapBtn($("#hud-map"), ()=>{SFX.click(); openMap();});

@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const LM_VERSION='0.17.0';
-  const LM_VERSION_LABEL='גרסה 0.56';
+  const LM_VERSION_LABEL='גרסה 0.57';
   const GAME_HE='לא מאושר';
   window.LM_GAME_VERSION=LM_VERSION;
   window.LM_GAME_TITLE_HE=GAME_HE;
@@ -73,6 +73,7 @@
     return lines[0]||'';
   }
   function showSuccess(kind,title,label,extra){
+    if(window.LM57W){ if(kind!=='quest') LM57W.note(kind,kind==='dbt'?title:label||title,extra||cityLine(kind,label)); return; } // 0.57: one kind of note, see 167
     if(document.body.classList.contains('reduce-motion')) return;
     const old=document.querySelector('.lm-success-card'); if(old) old.remove();
     const card=document.createElement('div'); card.className='lm-success-card';

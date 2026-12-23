@@ -332,6 +332,7 @@
     const key='summary_'+title;
     if(G.experience&&G.experience[key]) return;
     G.experience=G.experience||{}; G.experience[key]=true;
+    if(window.LM57W){ LM57W.stamp(title); logCity('✅',/ השתנה$/.test(title)?'הצבע חזר: '+title.replace(/ השתנה$/,''):'סיימנו: '+title); return; } // 0.57: a note on the way, not a window
     const html=`<div class="lm-area-summary-card"><b>${htmlEsc(title)}</b><div class="lm-mini-grid">${lines.map(x=>`<div class="lm-pill-card">${htmlEsc(x)}</div>`).join('')}</div></div>`;
     const inCombat=document.body.classList.contains('in-combat') || (E('combat-screen')&&!E('combat-screen').classList.contains('hidden'));
     const inDialog=E('dialog-layer') && !E('dialog-layer').classList.contains('hidden');
