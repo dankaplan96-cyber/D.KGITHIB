@@ -34,6 +34,9 @@ fixed. Its findings are listed below, with what is still to check. Desert Island
 
 ## Citadel (audited 21.12; C1 and C2 built 22.12, not yet run)
 
+**Finished in FINISHCIT-2212 (22.12): the verdicts on C1 to C4 and the audit are in `FINISHCIT-2212.md`.** What follows is
+the state before it.
+
 Runs: `SERVE=1 node tests/finish2112.mjs` on the integration branch at 05362c191. The scan reported 8 groups. After the
 pictures, 5 are real stair flights with something to look at, and 3 are not flights (the scan grouped walls or kerbs).
 
