@@ -75,7 +75,7 @@ const state = (page) => page.evaluate(async () => {
   const cols = { on: [[21, -27], [31.7, -5], [34, -20]].map(([x, z]) => tcol(x, z)), track: [[16.3, -27.5], [36, 5]].map(([x, z]) => tcol(x, z)), off: [[21, -20], [5, 5], [-15, -25]].map(([x, z]) => tcol(x, z)) };
   // (the cooled lava's sheet: its height over the walked ground; the lights in the scene)
   const sheet = []; R.group.traverse((m) => { if (!m.isMesh || m.material?.name !== 'undergas-lava') return; const p = m.geometry.attributes.position; let lo = 9, hi = -9;
-    for (let i = 0; i < p.count; i += 3) { const d = p.getY(i) - T.heightAt(p.getX(i), p.getZ(i)); lo = Math.min(lo, d); hi = Math.max(hi, d); }
+    for (let i = 0; i < R.channels1912.ground; i += 3) { const d = p.getY(i) - T.heightAt(p.getX(i), p.getZ(i)); lo = Math.min(lo, d); hi = Math.max(hi, d); }
     sheet.push({ tris: m.geometry.index.count / 3, casts: m.castShadow, ei: m.material.emissiveIntensity, over: [r2(lo), r2(hi)] }); });
   let lights = 0; G.scene.traverse((q) => { if (q.isLight) lights++; });
   const ch = R.channels1912 || null;
@@ -86,8 +86,11 @@ const state = (page) => page.evaluate(async () => {
   // (the crew's stops: the fitter's at the pump engine, the foreman's)
   const IL = await import('/src/game/islandlife.js'), crew = {};
   for (const p of IL.ISLE_PEOPLE.undergas.people) for (const q of p.rounds.ord || []) crew[q.id] = [q.ax, q.az];
-  const rr = G.renderer.renderer; rr.info.autoReset = false; rr.info.reset(); G.renderer.render(); const calls = rr.info.render.calls; rr.info.autoReset = true;
-  return { spots, doors, paved, wa11, front, cols, sheet, lights, plan, goods: (R.leftOut || []).filter((q) => /PLACE-325/.test(q.why || '')).map((q) => { const [x, z] = loc(q.x, q.z); return `${q.shape} ${x} ${z}`; }), steep, ch: ch && { rims: ch.rims, ways: ch.ways }, rimGround, calls, crew };
+  const rr = G.renderer.renderer; rr.info.autoReset = false; rr.info.reset(); G.renderer.render(); const calls = rr.info.render.calls;
+  // (and from the middle of the channel, the yard out of the picture: the sheet and the way there, no engine to weigh against)
+  const h = G.hero, was = h.pos.clone(), an = h.angle; h.pos.set(o.x + 31, G.physics.groundAt(o.x + 31, o.z + 2, 80), o.z + 2); h.angle = Math.PI; G.camRig.snap(); for (let i = 0; i < 40; i++) G.frame(1 / 30, false); G.camRig.snap(); G.frame(1 / 30, false);
+  rr.info.reset(); G.renderer.render(); const callsCh = rr.info.render.calls; rr.info.autoReset = true; h.pos.copy(was); h.angle = an; G.camRig.snap(); G.step(0.1);
+  return { spots, doors, paved, wa11, front, cols, sheet, lights, plan, goods: (R.leftOut || []).filter((q) => /PLACE-325/.test(q.why || '')).map((q) => { const [x, z] = loc(q.x, q.z); return `${q.shape} ${x} ${z}`; }), steep, ch: ch && { rims: ch.rims, ways: ch.ways }, rimGround, calls, callsCh, crew };
 });
 
 // ---------------------------------------------------------------- before (?isles1912undergas=old)
@@ -138,7 +141,7 @@ check(`the cooled lava: one sheet (${s.sheet.length}; ${sh?.tris} triangles), no
 check(`the stone rims at the three ways people cross by (${s.ch?.rims} stones), where the test walks them; no collider (the walked ground on their lines the terrain's: ${s.rimGround})`, s.ch?.ways.length === 3 && s.ch.ways.every((w, i) => w.x === WAYS[i][0] && w.z === WAYS[i][1] && w.dx === WAYS[i][2]) && s.ch.rims >= 12 && s.rimGround.every((v) => Math.abs(v) <= 0.02), { ch: s.ch, rimGround: s.rimGround });
 check(`the banks of the ways no steeper than he walks straight up (1.1; the steepest metre of each: ${s.steep})`, s.steep.length === 3 && s.steep.every((v) => v < 1.1), s.steep);
 console.log('draw calls (the channels and the cut engine): now ' + s.calls + ', before ' + old.calls);
-check(`no draw call added (${s.calls} now, ${old.calls} before)`, s.calls <= old.calls, { now: s.calls, old: old.calls });
+check(`no draw call added, from the arrival (${s.calls} now, ${old.calls} before) in the channel no more than the shadow of the door's props, which now stand on this side of the house (${s.callsCh} now, ${old.callsCh} before)`, s.calls <= old.calls && s.callsCh <= old.callsCh + 1, { now: [s.calls, s.callsCh], old: [old.calls, old.callsCh] });
 
 // ---------------------------------------------------------------- paving
 check(`paving as before (paved cells: ${s.paved} now, ${old.paved} before; paving pieces: ${s.wa11} now, ${old.wa11} before)`, s.paved === old.paved && s.wa11 === old.wa11);

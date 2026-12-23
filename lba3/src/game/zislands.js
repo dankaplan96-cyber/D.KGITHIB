@@ -2425,7 +2425,7 @@ function buildIsland0(scene, physics, name, L, at) {
     (R.shutDoors ||= []).push({ id: `${name}-x1912-${scene}-${Math.round(x)}-${Math.round(z)}`, x: ox + dx, y: fy, z: oz + dz, ry, sill: { x: ox + wx, z: oz + wz }, w: 1.0, d: 0.3, h: 2.2, role: 'house', sign: null, domed: false, extra1912: true, signOut: 0.06 });
   }
   // (CELEB-166 pass 2: an island's own ground pieces after its objects, on the built terrain: Celebration's lava channels)
-  if (S.extra) S.extra({ group, gy: tgy, land, paved, pad, routes: plan.routes, items: plan.items, decor: A.decor, updaters, B, stoneM, R });   // (ISLES-1912: B, stoneM, R for Under Celebration's channels)
+  if (S.extra) S.extra({ group, gy: tgy, land, paved, pad, routes: plan.routes, items: plan.items, decor: A.decor, updaters, R });   // (ISLES-1912: R for Under Celebration's channels)
   B.build();
   // (WORLD-POLISH 3: a gatehouse's passage roof fades while he stands under it — see 'gate' above —, and stays so just out
   //  of it while it still stands between the camera and him (the camera trails over the roof as he comes out: the dome
@@ -2540,7 +2540,8 @@ function buildIsland0(scene, physics, name, L, at) {
         stones.push([mx - nx * 0.1, y, mz - nz * 0.1, Math.atan2(bx - ax, bz - az), len + 0.02]);
       }
     }
-    if (stones.length) {
+    if (stones.length && R.channels1912) R.channels1912.kerbs(stones);   // (ISLES-1912 Under Celebration: in the lava's mesh, one draw for both)
+    else if (stones.length) {
       const im = new THREE.InstancedMesh(cached('isle-kerb', () => new THREE.BoxGeometry(0.2, 0.16, 1)), pm(new THREE.Color(BARE[name].stone).lerp(new THREE.Color('#ffffff'), 0.18).getStyle(), 0.9), stones.length);
       const o = new THREE.Object3D();
       stones.forEach(([x, y, z, a, len], i) => { o.position.set(x, y + 0.02, z); o.rotation.set(0, a, 0); o.scale.set(1, 0.875, len); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
@@ -2641,7 +2642,9 @@ function buildIsland0(scene, physics, name, L, at) {
     shuttleTraffic(group, updaters, { cx: 0, cz: 0, y: 30 + L.maxH, r: Math.max(w, d) * 0.7 + 30, n: 2, speed: 0.04 });
   }
   // (STONE-1512: ORDER-154's relief at the ways' grass edges, after every collider is in: kept off them)
-  R.relief1512 = relief1512(terrain, { seed: 1512 + SLOTS.indexOf(name), clear: physicsClear(physics, ox, oz, terrain) });
+  //  (ISLES-1912: nor on Under Celebration's cooled channels and the ways over them)
+  const clear1512 = physicsClear(physics, ox, oz, terrain);
+  R.relief1512 = relief1512(terrain, { seed: 1512 + SLOTS.indexOf(name), clear: S.offPave1912 ? (x, z, r) => !S.offPave1912(x, z) && clear1512(x, z, r) : clear1512 });
   // ISLES-1912 I1a: Otringal's town paving over the ground, on its walked height (isles1912/otringal-paving.js; ?isles1912=old: none)
   if (name === 'otringal' && OTRINGAL.NEW1912) R.paving1912 = paving1912({ group, heightAt: (x, z) => terrain.heightAt(x, z), land, pad });
   if (name === 'celebration') R.templePortal = buildCelPortal(group, physics);   // (ZEELICH-1: the Dark Monk's temple's portal on the plaza; the hall is celtemple.js)

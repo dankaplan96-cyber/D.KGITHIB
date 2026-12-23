@@ -5,7 +5,6 @@
 import * as THREE from 'three';
 import { isle1912 } from './common.js';
 import { at167 } from './common.js';
-import { pm, bbox } from '../kit.js';
 
 // (ISLES-1912: this island's own switch, ?isles1912=old or ?isles1912undergas=old: the island as before its branch)
 export const NEW1912 = isle1912('undergas');
@@ -220,7 +219,8 @@ const grade1912 = (L) => {
 // the crust's share at a point of our terrain (its points sit on the corners of the plan's cells): the four cells round it
 const share1912 = (x, z) => { const e = CHANNELS1912.step / 2; return ((channelAt(x - e, z - e) ? 1 : 0) + (channelAt(x + e, z - e) ? 1 : 0) + (channelAt(x - e, z + e) ? 1 : 0) + (channelAt(x + e, z + e) ? 1 : 0)) / 4; };
 // (on the steep banks the crust fades out, but on the fall from the high yard, where the original's lava came down)
-const FALL = (x, z) => x < 9 && x > -2 && z > -32 && z < -24;
+const CLIMB = 0.8;   // (the steepest face the crust lies on, off the fall)
+const FALL = (x, z) => x < 11.5 && x > -2 && z > -32 && z < -22.4;
 const steepOff = (x, z, slope) => (FALL(x, z) ? 1 : smooth(1.75, 1.05, slope));
 export function crust1912(x, z, slope = 0) { return NEW1912 ? share1912(x, z) * steepOff(x, z, slope) : 0; }
 // the ground's colour under and round the crust: scorched dark rock (the terrain's vertex colour over its quiet granite)
@@ -275,6 +275,8 @@ function lavaMat() {
   g.putImageData(im, 0, 0);
   const c2 = document.createElement('canvas'); c2.width = c2.height = S; c2.getContext('2d').putImageData(im2, 0, 0);
   lavaM = new THREE.MeshStandardMaterial({ map: tex(c), emissiveMap: tex(c2), emissive: '#ffffff', emissiveIntensity: 0.6, vertexColors: true, alphaTest: 0.5, roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  // (the middle of the plate that lies farthest from its neighbours, for the rims' stones: [u, v])
+  let far = -1; px.forEach((p, k) => { if (!p) return; let d = 9; px.forEach((q, m) => { if (!q || m === k) return; const a = Math.abs(p[0] - q[0]), b = Math.abs(p[1] - q[1]); d = Math.min(d, Math.hypot(Math.min(a, 1 - a), Math.min(b, 1 - b))); }); if (d > far) { far = d; lavaM.userData.stone = [p[0], 1 - p[1]]; } });
   lavaM.name = 'undergas-lava'; lavaM.userData.lsNoLamp = true;   // (embers: no lamp's bulb to the lamp scan, engine/lightlamps.js; the same glow day and night, lighting nothing round them)
   return lavaM;
 }
@@ -282,7 +284,7 @@ function lavaMat() {
 // on the terrain (each of the plan's cells two triangles split as the terrain's own, so it lies on it), one draw, no
 // shadow of its own. The rims the island's calm stone, in its batch. No collider: the crust is the terrain, walked as
 // before; the rims are 0.14 m (under a step). Returns the counts for the test.
-function channels1912({ B, stoneM, gy, land, group }) {
+function channels1912({ gy, land, group }) {
   const P = CHANNELS1912, s = P.step, N = P.n + 1, vi = new Int32Array(N * N).fill(-1), pos = [], nor = [], col = [], uv = [], idx = [], W = ways1912();
   const wob = (x, z, a, b) => Math.sin(x * a + z * b) * Math.cos(z * a * 0.8 - x * b * 1.3);
   // the sheet's share at each point: the crust's, none on the steep banks nor between a way's rims; smoothed twice over its
@@ -291,7 +293,7 @@ function channels1912({ B, stoneM, gy, land, group }) {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const x = P.x0 + i * s, z = P.z0 + j * s, k = share1912(x, z); if (!k) continue;
     const c = 2 * s, sl = Math.hypot(gy(x + c, z) - gy(x - c, z), gy(x, z + c) - gy(x, z - c)) / (2 * c);
-    al[j * N + i] = k * (FALL(x, z) ? 1 : smooth(1.35, 0.85, sl));
+    al[j * N + i] = k * (FALL(x, z) ? 1 : smooth(1.7, 1.05, sl));
   }
   for (let pass = 0; pass < 2; pass++) { const o = al.slice(); for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) { const k = j * N + i; al[k] = (4 * o[k] + 2 * (o[k - 1] + o[k + 1] + o[k - N] + o[k + N]) + o[k - N - 1] + o[k - N + 1] + o[k + N - 1] + o[k + N + 1]) / 16; } }
   { const seen = new Uint8Array(N * N);
@@ -303,7 +305,9 @@ function channels1912({ B, stoneM, gy, land, group }) {
     for (const w of W) { const [u, v] = onWay(w, x, z); if (u > w.u0 - 2 && u < w.u1 + 2) a *= smooth(0.9, 1.6, Math.abs(v)); }
     const m = 0.92 + 0.2 * wob(x, z, 0.31, 0.17) + 0.08 * wob(x, z, 0.9, 0.6);
     pos.push(x, y + 0.03, z); nor.push(-gx / l, 1 / l, -gz / l); col.push(m * 1.02, m, m, a);
-    uv.push(x / LAVA_M + 0.11 * wob(x, z, 0.21, 0.13), z / LAVA_M + 0.11 * wob(z, x, 0.19, 0.16));
+    // (on the fall the tile runs down the face, not only along the map: else its plates stretch to three times their height)
+    const down = 0.7 * Math.max(0, y - 7) * smooth(14, 9, x);
+    uv.push((x - down) / LAVA_M + 0.11 * wob(x, z, 0.21, 0.13), z / LAVA_M + 0.11 * wob(z, x, 0.19, 0.16));
     return (vi[k] = pos.length / 3 - 1);
   };
   for (let j = 0; j < P.n; j++) for (let i = 0; i < P.n; i++) {
@@ -313,26 +317,48 @@ function channels1912({ B, stoneM, gy, land, group }) {
     if (!ok) continue;
     const q = [vert(i, j), vert(i + 1, j), vert(i, j + 1), vert(i + 1, j + 1)];
     if (q.every((k) => col[k * 4 + 3] < 0.45)) continue;   // (wholly under the alpha test)
-    idx.push(q[0], q[2], q[1], q[3], q[1], q[2]);
+    // (each triangle lies in one of the terrain's own: one on a steep face is left out, so the crust ends where the bank's
+    //  foot begins, not climbing it; the fall alone runs down its face)
+    const Y = q.map((k) => pos[k * 3 + 1]), fall = FALL(P.x0 + (i + 0.5) * s, P.z0 + (j + 0.5) * s);
+    if (fall || Math.hypot(Y[1] - Y[0], Y[2] - Y[0]) < CLIMB * s) idx.push(q[0], q[2], q[1]);
+    if (fall || Math.hypot(Y[3] - Y[2], Y[3] - Y[1]) < CLIMB * s) idx.push(q[3], q[1], q[2]);
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeBoundingSphere();
-  const mesh = new THREE.Mesh(g, lavaMat()); mesh.name = 'undergas-lava'; mesh.receiveShadow = true; group.add(mesh);
+  const lavaMt = lavaMat(), ground = pos.length / 3;
   // the rims: each way across, a row of low worn stones either side of it, from bank to bank (0.4 m onto each), a gap
-  // between them; each stone's top 0.14 m over the highest ground under it, its foot 0.1 m into the lowest
-  let rims = 0; const r = rnd1912(77);
+  // between them; each stone's top 0.14 m over the highest ground under it, its foot 0.1 m into the lowest. They are part of
+  // the sheet's own mesh, so they cost no draw and no shadow of their own: each a block with its top edges worn down, painted
+  // from the middle of one of the tile's plates, five to seven times as bright (pale stone)
+  let rims = 0; const r = rnd1912(77), [su, sv] = lavaMt.userData.stone;
+  const stone = (x, z, dx, dz, turn, hl, lo, hi, m, rise = 0, hw = 0.13, e = 0.045) => {
+    const c = Math.cos(turn), n = Math.sin(turn), ax = dx * c - dz * n, az = dz * c + dx * n, t = r();
+    const at = (l, q, y) => [x + ax * l - az * q, y + rise * l, z + az * l + ax * q];
+    const ring = (l, q, y) => [at(-l, -q, y), at(l, -q, y), at(l, q, y), at(-l, q, y)], R0 = ring(hl, hw, lo), R1 = ring(hl, hw, hi - e), R2 = ring(hl - e, hw - e, hi);
+    const face = (A, B1, C, D) => {
+      const u = [B1[0] - A[0], B1[1] - A[1], B1[2] - A[2]], v = [D[0] - A[0], D[1] - A[1], D[2] - A[2]], N0 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...N0) || 1;
+      const f = pos.length / 3, out = (N0[1] > 0.01 * l) || (Math.abs(N0[1]) <= 0.01 * l && N0[0] * (A[0] + C[0] - 2 * x) + N0[2] * (A[2] + C[2] - 2 * z) > 0) ? 1 : -1;
+      [A, B1, C, D].forEach((P0, k) => { pos.push(...P0); nor.push(out * N0[0] / l, out * N0[1] / l, out * N0[2] / l); col.push(m, m * 0.95, m * 0.98, 1); uv.push(su + 0.03 * (k === 1 || k === 2 ? 1 : -1), sv + 0.012 * (k > 1 ? 1 : -1) + 0.02 * (t - 0.5)); });
+      if (out > 0) idx.push(f, f + 1, f + 2, f, f + 2, f + 3); else idx.push(f, f + 2, f + 1, f, f + 3, f + 2);
+    };
+    for (let k = 0; k < 4; k++) { const q = (k + 1) % 4; face(R0[k], R0[q], R1[q], R1[k]); if (e) face(R1[k], R1[q], R2[q], R2[k]); }
+    face(...R2);
+  };
   for (const w of W) {
     const u0 = w.u0 - 0.4, u1 = w.u1 + 0.4, n = Math.max(2, Math.round((u1 - u0) / 1.15)), len = (u1 - u0) / n;
     for (const side of [-1, 1]) for (let k = 0; k < n; k++) {
       const L = len - 0.18 - 0.16 * r(), u = u0 + (k + 0.5) * len, out = RIM_OUT + 0.08 * (r() - 0.5), x = w.x + w.dx * u - w.dz * out * side, z = w.z + w.dz * u + w.dx * out * side;
-      const hs = [-0.45, 0, 0.45].flatMap((t) => [-0.13, 0.13].map((q) => gy(x + w.dx * L * t - w.dz * q, z + w.dz * L * t + w.dx * q)));
-      const lo = Math.min(...hs) - 0.1, hi = Math.max(...hs) + 0.14, h = +(hi - lo).toFixed(2);
-      B.add(bbox(+L.toFixed(2), h, 0.26, 0.05, 1.8, '1912'), stoneM, x, (lo + hi) / 2, z, 0, Math.atan2(w.dx, w.dz) + Math.PI / 2 + 0.08 * (r() - 0.5));
-      rims++;
+      // (it lies with its ground: tilted along the way, its top 0.14 m over the highest of it)
+      const g = (t, q) => gy(x + w.dx * L * t - w.dz * q, z + w.dz * L * t + w.dx * q), at = (t) => (g(t, -0.13) + g(t, 0.13)) / 2, rise = (at(0.5) - at(-0.5)) / L;
+      const hs = [-0.5, -0.25, 0, 0.25, 0.5].flatMap((t) => [-0.13, 0.13].map((q) => g(t, q) - rise * L * t));
+      stone(x, z, w.dx, w.dz, 0.08 * (r() - 0.5), L / 2, Math.min(...hs) - 0.1, Math.max(...hs) + 0.14, 5.6 + 1.6 * r(), rise); rims++;
     }
   }
-  return { tris: idx.length / 3, rims, ways: W };
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), lavaMt); mesh.name = 'undergas-lava'; mesh.receiveShadow = true; group.add(mesh);
+  const fill = () => { const g = mesh.geometry; g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeBoundingSphere(); };
+  fill();
+  // (the kerbs round the island's paving pieces (zislands.js, traced later: [x, y, z, the way they run, their length]) are
+  //  stones of the same kind: in this mesh too, in place of a mesh of their own, so the lava adds no draw to any view)
+  const kerbs = (list) => { for (const [x, y, z, a, len] of list) stone(x, z, Math.sin(a), Math.cos(a), 0, len / 2, y - 0.05, y + 0.09, 6.6, 0, 0.1, 0); fill(); };
+  return { tris: idx.length / 3, ground, rims, ways: W, kerbs };
 }
 
 // Undergas: the gas works' big jars (bodies 1, 2) kept in one yard by the lookout, where four stand together on the flat;

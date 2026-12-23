@@ -425,8 +425,8 @@ Both engines are ours only (the owner, 19.12: move the one the fitter tends to f
 - The crust is one sheet laid on the ground: dark plates of uneven size with ropy streaks, dark joints, a dim orange ember
   in some of them (the tile is painted in code, 512 px for 6.4 m, warped so it does not repeat by eye). It ends plate by
   plate. It casts no shadow, gives no light and has no collider. The first pass's crack lines and red-brown tint read as dirt.
-- It keeps off the steep banks, but on the fall from the high yard's east edge (x -2 to 9, z -32 to -24), where the
-  original's lava came down, it runs down the face.
+- It ends at the foot of the banks (no part of it lies on a face steeper than 0.8). Only on the fall from the high yard's east edge (x -2 to 9, z -32 to -24), where the
+  original's lava came down, does it run down the face, its plates laid along the slope.
 - No paving piece lies on the crust or on a way over it (`offPave1912`): the old patches' kerbs stood up through it.
 
 ### The three ways across
@@ -436,11 +436,11 @@ They are now on the walks' own lines:
 
 | way | where it crosses | length on the crust |
 |---|---|---|
-| the lookout <-> the gauge room's door | (16.27, -27.5), north-south | 6.4 m |
-| the lookout <-> the east shore | (34.0, 5.14), east-west | 13 m |
-| the lookout <-> the south-east pool | (36.8, 30.82), east-west | 2 m |
+| the lookout <-> the gauge room's door | (16.27, -27.5), north-south | 5.8 m |
+| the lookout <-> the east shore | (34.0, 5.14), east-west | 12.8 m |
+| the lookout <-> the south-east pool | (36.8, 30.82), east-west | 1.6 m |
 
-Each is a trodden earth track between two rows of low stones (0.14 m, no collider), 3 m on up each bank. The original's
+Each is a trodden earth track between two rows of low stones (0.14 m, lying with the ground, no collider), 3 m on up each bank. The original's
 banks there rise up to 1.7 (he walks straight up 1.1). `grade1912` makes each an even ramp between a foot and a top at the
 ground's own height: 22 of the ground's points moved, at most 2.2 m, the steepest metre 1.06. The tops stand clear of the
 big jar at (19.5, 3.1) and the crates at (30.4, 32.1), so nothing is left hanging. Without the ways the door, the east shore
@@ -452,10 +452,13 @@ and the south-east are cut off from the gas works, so these are the three the is
   switch off; the ground east of the tree is 3 m wide and clear.
 - Ground cover ours (the owner, 19.12). The paved yard is level and unchanged (2673 paved cells both ways).
 
-### Cost, from the arrival (one frame, SwiftShader)
+### Cost (one frame, SwiftShader)
 
-Draw calls 87 now, 87 before; 320,724 triangles now, 320,141 before; 342 lights both ways. The lava's tile takes about
-0.1 s to paint when the island is built.
+From the arrival 85 draw calls now, 87 before; 309,317 triangles now, 320,141 before; 342 lights both ways. In nine views of the
+channel, the door and the yard: the same or one draw more (the shadow of the door's small props, which stand on this side
+of the house now), 7,000 triangles fewer each. The kerbs round the island's paving pieces and the ways' stones are in the
+lava's own mesh (`channels1912().kerbs`), so the lava adds no draw. Its tile takes about 0.1 s to paint when the island
+is built.
 
 ### Pictures
 
