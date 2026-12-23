@@ -59,6 +59,7 @@ import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';
 import { MAT, rbox, slab, plane, cyl, sphere, lathe, torus, canvasTex, bench, candle, rug, railing, pottedPlant, noticeBoard, jar, table, chair, plate, counter, barrel, crate, coatStand, bookStack, bookcase, ledger, M, TEX } from './props.js';
 import { hanging, sackPile } from './roomdress.js';
+import { wears, doorSill } from './roomkinds2312.js';   // (TEXROUND-2312: each kind of place its own wall and floor)
 import { RoomBuilder, glowSprite } from './interiors.js';
 
 export const R161E = {
@@ -161,8 +162,8 @@ export function buildFoyer161(scene, physics, K) {
   const B = new RoomBuilder(scene, physics, id, K.at.x, K.at.z), R = B.room, k = B.k;
   R.view = 13; R.follow = 0.7; R.music = 'school';
   const LX = -W / 2, RX = W / 2, BZ = -D / 2, FZ = D / 2;
-  const stone = K.stone, cap = MAT.stone('grey', 1.2), iron = MAT.iron(), rough = MAT.rubble('grey'), dark = MAT.stone('slate', 1.5);
-  const flags = MAT.tiles('#8e8c88', '#827f7a', '#3a3a3c', false, 3), pave = MAT.tiles('#9a968e', '#8a867e', '#3a3a3c', false, 2);
+  const stone = wears(id, 'wall', () => K.stone), cap = wears(id, 'cap', () => MAT.stone('grey', 1.2)), iron = MAT.iron(), rough = MAT.rubble('grey'), dark = MAT.stone('slate', 1.5);
+  const flags = wears(id, 'floor', () => MAT.tiles('#8e8c88', '#827f7a', '#3a3a3c', false, 3)), pave = wears(id, 'pave', () => MAT.tiles('#9a968e', '#8a867e', '#3a3a3c', false, 2));
   const teal = MAT.glow('#9fe8e0', '#3fb8a8', 0.8), doorView = MAT.flat('#1a1816', 0.95);
   const PH = P.PH, DH = P.DH, H28 = !!P.h28;             // the raised floor (S28's light block in the north-east), the dais (its dark one in the north-west): 0.8 and 1.6 m; S28-HEIGHTS-2012: S28's 1.73 and 3.90 m
   const PO = P.porch, POX = (PO.x0 + PO.x1) / 2, POW = PO.x1 - PO.x0;
@@ -413,8 +414,8 @@ export function buildTavern161(scene, physics, K) {
   const P = TAVERN161, { W, D, H, GH, LX, BZ, GZ1, SZ1, SX0, LX1, BARX, BZ0, BZ1, DOORX, AX } = P, RX = W / 2, FZ = D / 2, t = 0.6;
   const B = new RoomBuilder(scene, physics, 'tavern', K.at.x, K.at.z), R = B.room, k = B.k;
   R.view = 13.5; R.follow = 0.65; R.music = 'village';
-  const stone = K.stone, rough = MAT.rubble('grey'), cap = MAT.stone('grey', 1.4), dark = MAT.stone('slate', 1.5);
-  const floor = MAT.tiles('#a7a5a0', '#9a9893', '#3c3c40', false, 6);
+  const stone = wears('tavern', 'wall', () => K.stone), rough = MAT.rubble('grey'), cap = wears('tavern', 'cap', () => MAT.stone('grey', 1.4)), dark = MAT.stone('slate', 1.5);
+  const floor = wears('tavern', 'floor', () => MAT.tiles('#a7a5a0', '#9a9893', '#3c3c40', false, 6));
   const RED = () => MAT.paint('#b0302c', 0.45), TEAL = () => MAT.paint('#2f6f74', 0.5);
   B.shell({ floor, slab: rough, body: stone, low: stone, rail: MAT.iron(), cap, H, t, dado: 1.0, rimH: 0.5, rimMat: rough, W, D,
     rimGaps: [{ x: DOORX, w: 1.9 }],
@@ -426,7 +427,7 @@ export function buildTavern161(scene, physics, K) {
     const zc = FZ + t / 2; for (const [a, b] of [[-RX - t, DOORX - 0.95], [DOORX + 0.95, RX + t]]) B.col((a + b) / 2, zc, (b - a) / 2, t / 2, H); }
   // ---- the door in the south wall (S3's start at plan (11.2, 25.8)): stone posts with a lamp, a mat; out to the square
   for (const s of [-1, 1]) { const x = DOORX + s * 1.25; k.add(rbox(0.6, 1.0, t + 0.12, 0.03), stone, x, 0.5, FZ + t / 2); k.add(rbox(0.7, 0.1, t + 0.22, 0.04), cap, x, 1.04, FZ + t / 2); B.col(x, FZ + t / 2, 0.3, t / 2 + 0.06, 1.1, { noStand: true }); k.add(sphere(0.15, 12, 8), MAT.glow('#fff8ee', '#ffe8c0', 1.2), x, 1.26, FZ + t / 2); }
-  k.add(rbox(1.9, 0.04, t + 0.1, 0.01), MAT.stone('sand', 1), DOORX, 0.012, FZ + t / 2);
+  k.add(rbox(1.9, 0.04, t + 0.1, 0.01), doorSill('tavern'), DOORX, 0.012, FZ + t / 2);
   k.at(DOORX, 0, FZ - 0.7, 0, () => rug(k, 1.6, 1.0, ['#b0302c', '#e8dcc0', '#2f6f74', '#7a2a22', '#f2ead6'], 9));
   R.exits.push({ x: B.cx + DOORX, z: B.cz + FZ - 0.3, r: 0.85, to: 'tavern-out' });
   R.spawn = { x: B.cx + DOORX, z: B.cz + FZ - 1.5, a: Math.PI };
@@ -592,9 +593,9 @@ export function buildSchool161(scene, physics, K) {
   R.view = 13.5; R.follow = 0.7; R.music = 'school';   // (MUSIC-BY-PLACE: its own piece, tools/music/tracks/school.py; it had the island through the walls, before that Twinsen's home theme)
   // (the original's walls are a light grey stone: the grey stone texture lightened toward it and lit a little from
   //  within, as Chez Luc's is, so the long wall reads as stone in the hall's dim light)
-  const stone = M('sc_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#dcdad6', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.22 }); m.userData.tile = 2; return m; });
-  const rough = MAT.rubble('grey'), cap = MAT.stone('grey', 1.2), iron = MAT.iron();
-  const flags = MAT.tiles('#8e8c88', '#827f7a', '#3a3a3c', false, 3), checks = MAT.tiles('#a29f9a', '#6f6d6a', '#3a3a3c', true, 4);
+  const stone = wears('school', 'wall', () => M('sc_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#dcdad6', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.22 }); m.userData.tile = 2; return m; }));
+  const rough = MAT.rubble('grey'), cap = wears('school', 'cap', () => MAT.stone('grey', 1.2)), iron = MAT.iron();
+  const flags = wears('school', 'floor', () => MAT.tiles('#8e8c88', '#827f7a', '#3a3a3c', false, 3)), checks = wears('school', 'checks', () => MAT.tiles('#a29f9a', '#6f6d6a', '#3a3a3c', true, 4));
   // (REVIEW-DESERT-ART g: the heaps' stones matte and faceted in the island's own rock tones, three of them; the rubble
   //  texture on smooth balls read as piles of shiny black boulders)
   // (FIXES-1712d, review 2: the broken stones in the walls' own stone, its texture on each facet, darker than the standing

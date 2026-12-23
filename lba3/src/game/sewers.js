@@ -49,6 +49,7 @@ import { S231, buildHall231, buildVault231, buildStreet231 } from './sewers231.j
 import { ROOMS161 } from './rooms161.js';
 import { buildGlobe161 } from './rooms161b.js';   // (ROOMS-161b: the globe's room at LBA2's scene 34 size; ?rooms161=old as before)
 import { buildVault161 } from './rooms161c.js';   // (ROOMS-161c: the treasure room at LBA2's size)
+import { wears } from './roomkinds2312.js';   // (TEXROUND-2312)
 import { buildSewer161 } from './rooms161j.js';   // (ROOMS-161j: the hall at LBA2's scene 17 size)
 
 export const SEWER_AT = { sewer: { x: 5800, z: 0 }, sewervault: { x: 5880, z: 0 }, sewerglobe: { x: 5960, z: 0 } };
@@ -69,9 +70,9 @@ const std = (map, color, rough, tile, extra = {}) => { const m = new THREE.MeshS
 // (the masonry carries a little light of its own, as the original's pre-lit bricks do: its faces turned from every
 //  lamp still read as stone, not as black)
 const lit = (map, k) => ({ emissive: '#ffffff', emissiveMap: map, emissiveIntensity: k });
-const stoneM = () => M('sw_stone', () => std(TEX.stone('grey'), '#9c968a', 0.95, 2.4, lit(TEX.stone('grey'), 0.38)));
+const stoneM = () => wears('sewer', 'wall', () => M('sw_stone', () => std(TEX.stone('grey'), '#9c968a', 0.95, 2.4, lit(TEX.stone('grey'), 0.38))));
 const rubbleM = () => M('sw_rubble', () => std(TEX.rubble('grey'), '#a8a194', 0.95, 1.5, lit(TEX.rubble('grey'), 0.36)));
-const capM = () => M('sw_cap', () => std(TEX.stone('grey'), '#b4ad9f', 0.9, 1.2, lit(TEX.stone('grey'), 0.22)));
+const capM = () => wears('sewer', 'cap', () => M('sw_cap', () => std(TEX.stone('grey'), '#b4ad9f', 0.9, 1.2, lit(TEX.stone('grey'), 0.22))));
 const paveM = () => M('sw_pave', () => std(TEX.tiles('#7a776c', '#6e6b61', '#34322d', false, 2, 'sw'), '#ffffff', 0.9, 2.2));
 const vaultFloorM = () => M('sw_vfloor', () => std(TEX.tiles('#76746c', '#6a6862', '#3a4a4c', false, 4, 'swv'), '#ffffff', 0.85, 2.0));
 const ironM = () => MAT.iron();
