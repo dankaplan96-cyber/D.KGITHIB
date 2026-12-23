@@ -73,7 +73,7 @@ the same PC, 1366x768; two runs a side for the middle of chapter 17, one for the
 | Chapter 19 | 12.40 s | 0.37 s, under the loading picture |
 | Balances (Ballastra) | 12.18 s | 0.52 s, under the loading picture |
 
-What is left on the island is its residents, whose models are only asked for after the load (row 461, CONTPEOPLE-2312); on Citadel in chapter 17 nobody is in that frame: two of Citadel's merged batches are drawn for the first time there (0.56 and 0.19 of the 0.79 s).
+What is left on the island is its residents, whose models are only asked for after the load (row 461, CONTPEOPLE-2312); on Citadel in chapter 17 nobody is in that frame, and four later runs did not have it (their longest frame of play was 66 to 91 ms): seen once, most likely the busy computer standing still.
 
 Most in any one frame: the hands 21 to 34 ms before, 2 to 12 now (bazaar); the aim 9 to 13 before, 1 to 2 now (fight).
 One frame of 0.46 to 0.57 s while the save is prepared, behind the title, is there on both sides.

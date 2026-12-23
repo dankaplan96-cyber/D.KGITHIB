@@ -67,8 +67,10 @@ Row 442's table (`STUTTER-2212.md`, Continue from chapter 17 on) against this ro
 
 - Chapter 17 on the island and chapter 18's morning stand on Principal Island: this row is for them.
 - Chapter 17 on Citadel (0.79 s in play), chapter 19 (Citadel's office) and Balances (Ballastra) are not, and are left as
-  they were. The 0.79 s on Citadel had no residents in it: it was the first drawing of two of Citadel's merged batches
-  (0.56 and 0.19 s of it). So the table's last line, that what is left is the island's residents, does not hold for that save.
+  they were. The 0.79 s on Citadel had no residents in it, and it has not come back: in four later runs of the same save
+  the two batches it was first laid to were drawn at no cost, and the longest frame of play was 66 to 91 ms. It was seen once,
+  and most likely the computer, busy with other work, stood still. What Citadel does have is one program built under the
+  picture, 175 to 217 ms (row 463).
 
 **Press to play on a quiet computer** (23.12, 15:11 to 15:15, chapter 17 on the island, four pairs in turn, Chrome, no errors):
 
