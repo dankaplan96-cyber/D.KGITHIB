@@ -766,7 +766,7 @@ function finishEye(label, good, spotId){
   G.eyesPlaced=(G.eyesPlaced||0)+1;
   crystals(good?3:2); // בונוס קטן על ביצוע יפה
   if(typeof addXP==="function") addXP(good?10:8, "הדבקת עין");
-  toast("👁️","הדבקת עין: "+label+" ("+G.eyesPlaced+"/"+EYE_TARGET+")");
+  toast("👁️","עין חדשה: "+label+(G.eyesPlaced<=EYE_TARGET?" ("+G.eyesPlaced+"/"+EYE_TARGET+")":""));
   journal("עין חדשה בעיר: "+label);
   addArt(G.scene, good?14:12, "עין חדשה");
   if(typeof unlockSketchEntry==="function" && G.eyesPlaced===1) unlockSketchEntry("first_eye");
@@ -2086,7 +2086,7 @@ function ngsCard(opts){
   // opts: {sel, val, icon, title, desc, onPick}
   const card=el("div","ngs-card"+(opts.sel?" selected":""));
   card.innerHTML=`${opts.sel?'<span class="ngs-check">✓</span>':''}
-    <div class="ngs-card-title">${opts.icon?opts.icon+" ":""}${esc(opts.title)}</div>
+    <div class="ngs-card-title">${esc(opts.title)}</div>
     ${opts.desc?`<div class="ngs-card-desc">${esc(opts.desc)}</div>`:""}`;
   tapBtn(card, ()=>{ if(typeof SFX!=="undefined")SFX.click(); opts.onPick(); ngsRender(); });
   return card;

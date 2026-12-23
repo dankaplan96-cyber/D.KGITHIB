@@ -576,9 +576,9 @@
     }
     // mini-games
     window.placeEye=function(label,spotId){
-      try{ if(!G.inv.eye_stickers||G.inv.eye_stickers<=0){ G.inv.eye_stickers=1; if(typeof toast==='function') toast('👁️','מצאת מדבקת עין מקופלת בכיס. ברור שזה עדי.'); } }catch(e){}
+      try{ if(!G.inv.eye_stickers||G.inv.eye_stickers<=0){ G.inv.eye_stickers=1; if(typeof toast==='function') toast('👁️','מצאת מדבקת עין מקופלת בכיס. ברור שזה יערה.'); } }catch(e){}
       if(G.settings&&G.settings.skipMinigames){ return finishEye(label,false,spotId); }
-      eyeGame(label,good=>finishEye(label,good,spotId));
+      const paint=window.LM55A&&typeof MiniGame!=='undefined'&&MiniGame.eye||eyeGame; paint(label,good=>finishEye(label,good,spotId));
     };
     if(typeof MiniGame!=='undefined') try{ MiniGame.mirror=mirrorGame; }catch(e){}
   }

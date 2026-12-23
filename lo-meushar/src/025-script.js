@@ -7,10 +7,10 @@
 const HOT3D = {
   alley:{ wall:[0,-6], pablo:[4,4], dan:[1,5], adi:[-4,5], ariela:[6,3], eyes:[-7,3], mailbox:[8,5], eyespot1:[-2,-3], eyespot3:[2,-1], mirrorspot1:[5,1], mirrorspot3:[-5,2], inspector:[7,2], training1:[-8,7], patrol_alley:[-4.8,-5], exit_map:[10,0] },
   market:{ shop:[-8,2], latifa:[3,-3], parade_sq:[7,4], mural_m:[-11.2,-0.8], training2:[9,6], shosh:[-2,5], rafi:[4,6], chen:[-6,6], andy_m:[0,-2], eyespot2:[-5,-3], eyespot4:[2,-5], eyespot5:[-3,3], mirrorspot2:[1,4], mirrorspot4:[6,-4], patrol_market:[5.6,-1], exit_map:[11,0] },
-  clock:{ yechiel:[-8,4], judge_hall:[0,-4], archive:[6.1,-4], mural_c:[-3,-8], training3:[9,6], patrol_clock:[-4,2], exit_map:[11,0] },
+  clock:{ yechiel:[-8,4], judge_hall:[0,-4], archive:[6.1,-4], mural_c:[-3.8,-5.7], training3:[9,6], patrol_clock:[-4,2], exit_map:[11,0] },
   roof:{ nora:[5.4,-1.3], nest:[-6,-6], luna_spot:[1,-8.5], mural_r:[-9,-3], patrol_roof:[2,4], exit_map:[11,0] },
   factory:{ miko:[7,4], mother_hall:[0,-6], quiet_people:[-8,4], mural_f:[-3.2,-5.2], training4:[9,6], patrol_factory:[4,-2], exit_map:[11,0] },
-  station:{ silent:[0,-6], board:[7,2], mural_s:[-8,-4], patrol_station:[-4,4], exit_map:[11,0] },
+  station:{ silent:[0,-6], board:[7,2], mural_s:[-7.2,-2.8], patrol_station:[-4,4], exit_map:[11,0] },
   under:{ leech_lair:[0,-6], heart_ruins:[7,-6], mural_u:[-11,-1.2], training5:[8,8], patrol_under:[-4,3], exit_map:[11,0] },
   reservoir:{ finale:[0,-8], exit_map:[11,0] },
   /* פרק 2 */
