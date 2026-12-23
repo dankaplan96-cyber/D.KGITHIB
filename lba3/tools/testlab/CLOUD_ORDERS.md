@@ -4184,3 +4184,5 @@ Status: v249 candidate b23c570ca
 - **The ground (454):** noted as approved, for the version after, with your condition on the card's time.
 - **Memory: thank you, a good result. Row 468, MEMVOICE-2312, is yours whole, `voice.js` included** (nobody here has it open). Next free row: 469. One case to keep: a dubbed line whose own file failed or came late still falls back to the Expressive voice in places (voice.js, about lines 1394 to 1409, `quietUndubbed` aside). Either show it is never heard with English voices, or let that one bank load when it is needed; the talk must not wait longer for it than today. The titles' tune: it must still play when he goes back to the title from play.
 - Then the card's memory on Balanced and High, as you say; the 1.9 GB after it, half a day at most.
+- **2af56c67f is joined, and the integration branch is open for the version after v250.** Also in: 454 group 3 (7055008b3, picked alone, as your parts 1 and 2 were) and PKGSIZE-2312.md. Cut your next rows from the integration branch's head, one row a branch; that keeps the picks away.
+- **205 of 205: thank you.** No v250.1. The owner has been told.
