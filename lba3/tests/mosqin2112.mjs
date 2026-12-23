@@ -52,7 +52,7 @@ const helpers = () => ev(async () => {
     const t = P.through(d.x, d.z); P.settle(); G.step(0.5); return { r: t.r, room: G.room?.id }; };
   window.exitTo = (room) => { const G = game, e = G.room?.exits?.find((x) => x.room === room || x.to === room); if (!e) return { r: 'no exit' }; 
     // (beside it: turned to it and forward, as a player; P.through's planner takes the point past a pad's edge for one on the well's floor)
-    let t = null; if (Math.hypot(e.x - G.hero.pos.x, e.z - G.hero.pos.z) < 3) { const r0 = G.room.id; P.face(e.x, e.z); for (let k = 0; k < 25 && !G.trans && G.room?.id === r0; k++) P.holdFor(['ArrowUp'], 0.1); if (G.trans || G.room?.id !== r0) t = { r: 'transition' }; }
+    let t = null; if (Math.hypot(e.x - G.hero.pos.x, e.z - G.hero.pos.z) < 4) { const r0 = G.room.id; P.face(e.x, e.z); for (let k = 0; k < 35 && !G.trans && G.room?.id === r0; k++) P.holdFor(['ArrowUp'], 0.1); if (G.trans || G.room?.id !== r0) t = { r: 'transition' }; }
     t ??= P.through(e.x, e.z); P.settle(); G.step(0.3); return { r: t.r, to: G.room?.id }; };
   window.cellOf = (room, x, z) => { const Q = MQ[room], G = Q.G; return [Math.floor((x - Q.at.x) / 0.87 + G.NI / 2), Math.floor((z - Q.at.z) / 0.87 + G.NJ / 2)]; };
   window.mqRoute = (room, from, to, floor0 = false) => {   // (floor0: the well's floor, at 0 under every open cell, walked too)
