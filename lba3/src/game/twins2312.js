@@ -53,7 +53,9 @@ const WEAR = {
 };
 const num = (h) => parseInt(h, 16), rgb = (n) => [n >> 16, (n >> 8) & 255, n & 255], PER = { pos: 9, nrm: 9, col: 9, si: 12, sw: 12 };
 const shade = (c, of) => { const k = (c[0] + c[1] + c[2]) / (of[0] + of[1] + of[2]); return k > 0.7 && k < 1.02 && c.every((x, i) => Math.abs(x - of[i] * k) < 1.7) ? k : 0; };
-const only = (P, keep) => { for (const k in PER) { const n = PER[k], from = P[k], out = new Array(keep.length * n).fill(0); let o = 0; for (const t of keep) for (let i = t * n; i < t * n + n; i++) out[o++] = from[i]; P[k] = out; } return P; };
+// (the sleeves' dark insides, sleeve2312.js, are kept by corner: they go with their triangles)
+const moved = (H, keep) => { const to = new Map(keep.map((t, i) => [t, i])), at = (L) => L.filter((v) => to.has(Math.floor(v / 3))).map((v) => to.get(Math.floor(v / 3)) * 3 + (v % 3)); return H.map((h) => ({ mid: at(h.mid), rim: at(h.rim) })).filter((h) => h.mid.length); };
+const only = (P, keep) => { for (const k in PER) { const n = PER[k], from = P[k], out = new Array(keep.length * n).fill(0); let o = 0; for (const t of keep) for (let i = t * n; i < t * n + n; i++) out[o++] = from[i]; P[k] = out; } if (P.hollow) P.hollow = moved(P.hollow, keep); return P; };
 // the height of the cloth under each point of a hat's lowest ring
 function seat(P, { of, below, on }) {
   const pos = P.pos.slice(), hat = num(of), cloth = num(on), ink = (t) => (P.col[t * 9] << 16) | (P.col[t * 9 + 1] << 8) | P.col[t * 9 + 2], T = [];

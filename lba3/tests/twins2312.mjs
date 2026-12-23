@@ -5,6 +5,7 @@
 //   T6  Odo's and Imre's hats are today's, corner for corner, and what is left out under them cannot be seen from anywhere
 //   T7  the bodies left behind are still fetched at the start: others wear every one of them
 //   T8  their clothes are cloth and their hair is hair to the light (chars168.js), whatever colour the shape was baked in
+//   T9  what is taken off a shape leaves the dark inside of its sleeves where it was
 //   T4  their names, ids and voices stay   T5  no new kind of shader program at the first meeting (a stutter)
 //   node tests/twins2312.mjs
 import { existsSync, readFileSync } from 'node:fs';
@@ -70,6 +71,10 @@ check('T4  ids stay, voices too', was.every((d, i) => { const v = VO.voiceFor?.(
       for (let v = 0; v < m.count; v += 3) { p.forEach((q, i) => q.fromBufferAttribute(g.attributes.position, v + i)); const s = p[1].sub(p[0]).cross(p[2].sub(p[0])).length() / 2, w = want.get(c.fromBufferAttribute(g.attributes.color, v).getHexString(THREE.SRGBColorSpace)); all += s; if (m.getX(v) === 0) shiny += s; if (w && m.getX(v) !== w) bad8 += s; } });
     if (bad8 / all > 0.002 || shiny / all > 0.05) off.push(`${d.id} ${(bad8 / all * 100).toFixed(1)}% in another kind, ${(shiny / all * 100).toFixed(1)}% shiny`); }
   check('T8  cloth is cloth and hair is hair to the light', !off.length, off.join('; ')); }
+// T9: the corners sleeve2312.js marks, by their places, before and after wear2312's pieces come off and go on
+{ const { sleeve2312 } = await import('../src/game/sleeve2312.js'), J = (n) => JSON.parse(readFileSync(ROOT + `assets/poly/${n}.json`, 'utf8')), off = []; let marked = 0;
+  for (const n of TWIN_POLYS) { const S = sleeve2312(J(n), n), W = wear2312(S, n, Object.fromEntries(Object.keys(HATS).map((h) => [h, J(h)]))), at = (P) => (P.hollow || []).map((h) => [h.mid, h.rim].map((L) => L.map((v) => [0, 1, 2].map((i) => P.pos[v * 3 + i]).join()).join(' ')).join('|')).join('/'); if (S.hollow?.length) marked++; if (at(S) !== at(W)) off.push(n); }
+  check('T9  the dark inside of a sleeve stays in the sleeve', marked > 5 && !off.length, off.length ? 'elsewhere: ' + off.join(' ') : `${marked} shapes with one`); }
 // T5: what decides a shader program (three's WebGLPrograms: the material's kind and switches, skinning, colours, how many morphs, maps, its own shader code)
 const prog = (r) => { const S = new Set(); r.root.traverse((o) => { if (!o.isMesh) return; const g = o.geometry, M = g.morphAttributes; for (const m of [o.material].flat()) S.add([m.type, !!o.isSkinnedMesh, !!o.isInstancedMesh, !!g.attributes.color && m.vertexColors, g.attributes.color?.itemSize, !!g.attributes.tangent, (M.position || M.normal || M.color || []).length, !!M.normal, !!M.color, ...['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'bumpMap', 'alphaMap', 'envMap', 'lightMap'].map((k) => !!m[k]), m.flatShading, m.side, m.transparent, m.alphaTest > 0, m.fog, m.toneMapped, m.opacity < 1, m.customProgramCacheKey?.() || '', JSON.stringify(m.defines || null), o.receiveShadow].join('|')); }); return S; };
 { const today = new Set(was.flatMap((d) => [...prog(make(d))])), R = now.map((d) => [d.id, [...prog(make(d))].filter((k) => !today.has(k))]);
