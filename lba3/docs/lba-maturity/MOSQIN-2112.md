@@ -338,8 +338,8 @@ Targets, at any of six sampled spots per room, the same conditions:
 ## Phase 2 and 3, as built (23.12)
 
 The owner chose idea B, the whole Nest, and the Blowtron as the prize. All of it is behind `?mosqin=old`, which gives
-the game without it (a save made inside still loads and leads out). Status: a branch, waiting for the owner to see the
-pictures.
+the game without it (a save made inside still loads and leads out). Status: the owner saw the
+pictures and approved it on 23.12; on its branch, ready to merge.
 
 **Files.** `src/game/mosqin.js` (the three rooms), `mosqinplan.js` (their plan, numbers only), `mosqinart.js` (what stands
 in them), `story/mosqin.js` (people, trial, journal), `text/mosqin.js` and its Hebrew, `tests/mosqin2112.mjs`.
@@ -377,6 +377,11 @@ in them), `story/mosqin.js` (people, trial, journal), `text/mosqin.js` and its H
 
 **Checked without a browser** (the rooms built in node, `physics.js` as it is, his radius 0.40 m): every row and column of the three rooms each
 centimetre, no crack; every flight up and down; a flood from each entrance reaches every part meant to be walked.
+
+**In the game** (automated runtime only, SwiftShader): `mosqin2112` 41 of 41; `island-doors` on Mosquibee 7 of 7; the whole
+way walked by input from Queen Astrid outdoors to the prize and back out, a wrong door on the way. The most drawn at six
+spots a room, 1280x720, balanced: the Nest 69 calls and 210,363 triangles, the Queen's hall 78 and 134,507, the arena with its
+crowd 93 and 119,925. Not run: `room-cutaway` on the three rooms, `isles1912mosquibee`. Not checked: a real graphics card.
 
 ## 4. Questions for the owner
 
