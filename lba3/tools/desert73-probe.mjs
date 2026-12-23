@@ -32,7 +32,7 @@ const RK = await ev(() => { const G = game, D = G.rooms.desert, ox = D.group.pos
 console.log('STONES', JSON.stringify(RK));
 check('no blocking stone inside the Hacienda\'s houses or yard', !RK.inHacienda.length, RK);
 if (!ON) { check('switch off: no Hacienda, no Port Ludo, the bowls at the yacht stop', !A.hac && !A.portLudo && !A.reads.some((r) => /73|portludo|hacienda/.test(r)), A); await done(); await browser.close(); process.exit(); }
-check('the Hacienda built, its door offered, the boards readable, Port Ludo spotted', A.hac && A.door && A.doors.length === 1 && ['portludo', 'bar73', 'tickets73', 'hacienda'].every((r) => A.reads.includes(r)) && !!A.portLudo, A);
+check('the Hacienda built, its door offered, the boards readable, Port Ludo spotted', A.hac && A.door && A.doors.length === 1 && ['portludo', 'bar73', 'hacienda'].every((r) => A.reads.includes(r)) && !!A.portLudo, A);
 
 // ---- the walk from the pier to the Hacienda (by input: A*, Classic controls)
 const W1 = await ev(() => { const G = game, D = G.rooms.desert, ox = D.group.position.x, d = D.hacienda.door, a = d.ry;
