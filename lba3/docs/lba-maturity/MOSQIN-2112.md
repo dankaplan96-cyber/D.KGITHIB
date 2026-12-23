@@ -365,6 +365,11 @@ in them), `story/mosqin.js` (people, trial, journal), `text/mosqin.js` and its H
 - Some of the dressing stood in the flights of the Queen's hall (a table, two lamps), and two rails closed a small
   flight's foot. Moved, or left out.
 - A wrong door's bars let him in for two seconds and then shut him in the alcove. That door's solid stays shut now.
+- The bars moved only after the lines had been read, so the crowd laughed at a shut door: the story's update stands still while
+  a line is up, a room's own updaters do not. The arena's updater moves them now.
+- A lamp stood on the walking line to the arena's gate, and one between him and the camera where he first comes in. Moved.
+- The harness's planner (`P.go`) takes a point on the well's floor, under a pad, for the pad's own where a rail or a door is
+  near. The test walks from pad to pad and through the doors by held keys. The test's fault.
 
 **Checked without a browser** (the rooms built in node, `physics.js` as it is): every row and column of the three rooms each
 centimetre, no crack; every flight up and down; a flood from each entrance reaches every part meant to be walked.

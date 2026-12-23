@@ -329,7 +329,7 @@ function nest(scene, physics) {
     near: [{ side: 'north', at: 25.5, v: 9 * L + 1.6, r: 4.4 }, { side: 'west', at: 34, v: 13 * L + 1.4, r: 3.2 }] });
   // the way to the Queen is lit: honey lanterns from the keepers' door to hers, each seen from the one before it (story:
   // Zuzz's line says so), the red carpet over the last of it. Off that way no lamp, but the one by the well's steps up
-  const H = lamps(B, G, M, [[3, 35.2], [11.2, 35.2], [12, 40], [20, 43.2], [27.8, 43.2], [35.2, 40], [32, 35.2], [35.2, 30], [35.2, 23.2], [27.2, 23.2], [24, 15.2], [28.4, 8.2], [24, 6], [24, 1], [27, 1], [23, 55.1]]);
+  const H = lamps(B, G, M, [[0.2, 35.25], [11.2, 35.2], [12, 40], [20, 43.2], [27.8, 43.2], [35.2, 40], [32, 35.2], [35.2, 30], [35.2, 23.2], [27.2, 23.2], [24, 15.2], [28.4, 8.2], [24, 6], [24, 1], [27, 1], [23, 55.1]]);
   A.halos(B.group, H);
   runner(B, G, M, 25, 2, 0, 19);
   for (const [i, j, r] of [[9.5, 33.5, 1.3], [13.5, 41.5, 1.3], [33.5, 33.5, 1.2], [33.5, 29.5, 1.2], [25.5, 21.5, 1.35], [2, 33.9, 1.0]]) A.mat6(k, M, G.X(i), G.h(Math.floor(i + 0.5), Math.floor(j + 0.5)) * L, G.Z(j), r);
