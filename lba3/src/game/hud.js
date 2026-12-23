@@ -314,6 +314,18 @@ export class HUD {
     if (!on) return;
     st.innerHTML = list.map((x) => `<i class="${x === w ? 'on' : x === nx ? 'nx' : ''}" title="${this.wpName(h, x)}">${this.wpIcon(h, x)}</i>`).join('');
   }
+  // FIGHTLABEL-2312: a copy of the pill with its strip open and every sign in it, for the one painting under the loading
+  // screen (hudwarm.js); nothing of the pill itself is touched
+  weaponCopy(icons) {
+    addHudStyle();
+    const el = $('#weapon').cloneNode(true);
+    el.classList.add('show'); el.querySelector('.strip')?.remove(); el.querySelector('.ico').innerHTML = ballIcon(1); el.querySelector('.name').textContent = t('wp_ball');
+    const st = document.createElement('span'); st.className = 'strip';
+    st.innerHTML = icons.map((x, i) => `<i class="${['on', 'nx', ''][i % 3]}">${x}</i>`).join('');
+    const cool = el.querySelector('.ready').cloneNode(); cool.className = 'ready cool'; cool.style.setProperty('--k', '40%');
+    el.prepend(st); el.querySelector('.ready').after(cool);
+    return el;
+  }
   // POCKET-SET: the pocket set's dial on the weapon pill while it is held out: the needle swings from rest (nothing
   // that hums within POCKET.sense) to the far end (right on top of it), the face lights with each pip of the whistle —
   // the same reading as the sound, for a player with the sound off. Returns whether it shows.
