@@ -84,7 +84,7 @@ import { DOCK, PIER_KEEP, NET_ARRIVE, D5, LANDING, FERRY_MOOR, ROPE_D5, PORT_SIG
 import { buildD5, d5Ground, d5Clear, d5SaneSpot } from './desertd5.js';   // (DESERT-1812 D5: the harbour and the breakwater on the original's spots; ?desert1812=old: none)
 import { buildDesertCam2112 } from './desertcam2112.js';   // (DESERTCAM-2112: the follow camera's local hints, camera only; ?desertcam2112=old: none)
 import { dt2Ground, dt2VisY, dt2Splat, dt2Color, dt2Clear, dt2SaneSpot } from './deserttown2.js';   // (DESERTTOWN2-2112: LBA2's lanes, lawns and apron round the harbour and in the town's south half; ?deserttown2=old)
-import { LANE_SLAB, laneVisY, laneGround, DIG_WALL, digWallSpot } from './desertfix2312.js';   // (DESERTFIX-2312; ?desertfix2312=old)
+import { FIX2312, LANE_SLAB, laneVisY, laneGround, DIG_WALL, digWallSpot } from './desertfix2312.js';   // (DESERTFIX-2312; ?desertfix2312=old)
 import { buildTown2, dt2H } from './deserttown2build.js';
 import { rimGround, rimSplat, rimColor, rimClear, rimSaneSpot } from './desertrim2112.js';   // (DESERTRIM-2112: the north-west plain's rock ring and earth; ?desertrim2112=old)
 import { bitsGround, bitsSaneSpot } from './desertbits2112.js';   // (DESERTBITS-2112: the bell deck, the lamp, the School's coffins; ?desertbits2112=old)
@@ -1810,6 +1810,7 @@ export function* buildDesertSteps(scene, physics) {
       PB.add(bbox(2.0, 1.4, 1.2, 0.08, 1), pm('#c8a030', 0.5, { metalness: 0.3 }), G.x, postY + 0.7, G.z);
       col({ type: 'box', x: G.x, z: G.z, hw: 1.0, hd: 0.6, top: postY + 1.4 });
       PB.add(cyl(0.12, 0.16, 8, 8, 0), iron, M.x, postY + 4, M.z);
+      if (FIX2312('mast')) col({ type: 'cyl', x: M.x, z: M.z, r: 0.16, top: postY + 8, noStand: true, seeThrough: true });   // (DESERTFIX-2312: as wide as the pole)
       PB.add(bbox(1.1, 0.6, 0.4, 0.05, 1), pm('#fff4d0', 0.3, { emissive: '#ffe0a0', emissiveIntensity: 1.2 }), L.x, postY + 8, L.z, 0.4, 0.6, 0); }
     PB.build();
     // a sign on the gate
