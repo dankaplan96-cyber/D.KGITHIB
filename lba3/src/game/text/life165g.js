@@ -4,6 +4,7 @@ import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
 
 Object.assign(STR.en, {
+  room_spidercave: 'The spider cave', room_monsterroom: 'The monster cave',   // (ROOMNAMES-2312: a room without a name showed its id)
   // ---- B6, the spider cave
   l165g_spider_name: 'The old weaver',
   l165g_tw_spider: "That's not a web. That's a house.",
