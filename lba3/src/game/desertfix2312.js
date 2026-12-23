@@ -42,12 +42,18 @@ export const SIGN_AT = FIX2312('sign') ? { x: 0.35, z: -7.05, ry: 2.6, y: 0.3 } 
 // the core store's front (bu70.js BUT: x 35, its body z 56.4 to 58.4, 7.4 wide): the ground's row behind the doorway
 export const storeCut = (x, z) => FIX2312('store') && x > 31.9 && x < 38.1 && z > 56 && z < 57.2;
 
-// the dig's walls (desert.js DIG, its rings r, r - 4, r - 8): solid from the boards (rk - 0.35) out to rk + 0.05, where the
-// sand's step behind them is still walkable back up. An old save on a wall: to the terrace above it
-export const DIG_WALL = FIX2312('dig') ? { from: 1, in: 0.4, out: 0.05 } : null;
+// the dig's walls (desert.js DIG, its rings r, r - 4, r - 8): solid from the boards (rk - 0.35) out to rk + 0.35, or
+// further on a stretch where the sand's step reaches out more (digWallOut): he could have slid into it and not climbed back. An old save on a wall: to the terrace above it
+export const DIG_WALL = FIX2312('dig') ? { from: 1, in: 0.4, out: 0.35 } : null;
+// the outer face over one stretch of boards, its middle at angle a: past the last sand too steep to climb (it is drawn from
+// the metre grid, so it reaches out unevenly); he stands 0.4 m from the face
+export function digWallOut(H, D, a, da, rk) {
+  let t = 0; for (let i = -2; i <= 2; i++) { const c = Math.cos(a + da * i / 2), s = Math.sin(a + da * i / 2), h = (q) => H(D.x + c * (rk + q), D.z + s * (rk + q)); for (let q = 0.4; q < 1; q += 0.05) if (h(q + 0.05) - h(q) > 0.045) t = q + 0.05; }
+  return Math.max(DIG_WALL.out, Math.min(0.6, t - 0.35));
+}
 export function digWallSpot(at, D, ox, oz, onRamp) {
   if (!DIG_WALL) return null;
   const dx = at.x - ox - D.x, dz = at.z - oz - D.z, r = Math.hypot(dx, dz), a = Math.atan2(dz, dx);
-  for (let k = DIG_WALL.from; k < 3; k++) { const rk = D.r - 4 * k; if (r > rk - 0.85 && r < rk + 0.6 && !onRamp(a, k)) { const q = rk + 0.9; return { x: ox + D.x + dx / r * q, z: oz + D.z + dz / r * q, a: at.a ?? 0 }; } }
+  for (let k = DIG_WALL.from; k < 3; k++) { const rk = D.r - 4 * k; if (r > rk - 0.85 && r < rk + 0.75 && !onRamp(a, k)) { const q = rk + 0.9; return { x: ox + D.x + dx / r * q, z: oz + D.z + dz / r * q, a: at.a ?? 0 }; } }
   return null;
 }

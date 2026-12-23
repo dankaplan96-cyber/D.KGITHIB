@@ -84,7 +84,7 @@ import { DOCK, PIER_KEEP, NET_ARRIVE, D5, LANDING, FERRY_MOOR, ROPE_D5, PORT_SIG
 import { buildD5, d5Ground, d5Clear, d5SaneSpot } from './desertd5.js';   // (DESERT-1812 D5: the harbour and the breakwater on the original's spots; ?desert1812=old: none)
 import { buildDesertCam2112 } from './desertcam2112.js';   // (DESERTCAM-2112: the follow camera's local hints, camera only; ?desertcam2112=old: none)
 import { dt2Ground, dt2VisY, dt2Splat, dt2Color, dt2Clear, dt2SaneSpot } from './deserttown2.js';   // (DESERTTOWN2-2112: LBA2's lanes, lawns and apron round the harbour and in the town's south half; ?deserttown2=old)
-import { FIX2312, LANE_SLAB, laneVisY, laneGround, DIG_WALL, digWallSpot } from './desertfix2312.js';   // (DESERTFIX-2312; ?desertfix2312=old)
+import { FIX2312, LANE_SLAB, laneVisY, laneGround, DIG_WALL, digWallOut, digWallSpot } from './desertfix2312.js';   // (DESERTFIX-2312; ?desertfix2312=old)
 import { buildTown2, dt2H } from './deserttown2build.js';
 import { rimGround, rimSplat, rimColor, rimClear, rimSaneSpot } from './desertrim2112.js';   // (DESERTRIM-2112: the north-west plain's rock ring and earth; ?desertrim2112=old)
 import { bitsGround, bitsSaneSpot } from './desertbits2112.js';   // (DESERTBITS-2112: the bell deck, the lamp, the School's coffins; ?desertbits2112=old)
@@ -1922,7 +1922,7 @@ export function* buildDesertSteps(scene, physics) {
         if (angDiff(a, DIG_RAMPS[k]) < 0.42) continue;
         const r0 = rk - 0.35, x = DIG.x + Math.cos(a) * r0, z = DIG.z + Math.sin(a) * r0;
         // (DESERTFIX-2312: the boards solid, above a jump's reach; seeThrough and noBall: the drones see and the ball flies as before)
-        if (DIG_WALL && k >= DIG_WALL.from) { const q = rk + (DIG_WALL.out - DIG_WALL.in) / 2; col({ type: 'box', x: DIG.x + Math.cos(a) * q, z: DIG.z + Math.sin(a) * q, hw: rk * Math.PI / n + 0.04, hd: (DIG_WALL.in + DIG_WALL.out) / 2, rot: -a + Math.PI / 2, top: ytop + 1.4, bottom: ybot - 0.3, noStand: true, seeThrough: true, noBall: true, block: true }); }
+        if (DIG_WALL && k >= DIG_WALL.from) { const wo = digWallOut(H, DIG, a, Math.PI / n, rk), q = rk + (wo - DIG_WALL.in) / 2; col({ type: 'box', x: DIG.x + Math.cos(a) * q, z: DIG.z + Math.sin(a) * q, hw: rk * Math.PI / n + 0.04, hd: (DIG_WALL.in + wo) / 2, rot: -a + Math.PI / 2, top: ytop + 1.4, bottom: ybot - 0.3, noStand: true, seeThrough: true, noBall: true, block: true }); }
         DB.add(bbox(1.32, 1.75, 0.1, 0.02, 0.8), plank, x, (ytop + ybot) / 2 + 0.05, z, 0, -a + Math.PI / 2, 0);
         if (i % 3 === 0) DB.add(cyl(0.07, 0.07, 1.9, 6, 0), darkWood, DIG.x + Math.cos(a) * (r0 - 0.1), (ytop + ybot) / 2 + 0.1, DIG.z + Math.sin(a) * (r0 - 0.1));
       }
