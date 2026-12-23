@@ -149,3 +149,19 @@ Tashi answers the signal with his belt buckle. Two suns and turning mirrors make
 | V3 | "Below, Citadel is not the island Twinsen left", while the picture shows a bare plateau, a sign and a windsock (E3). | The turn to the evacuation is told, not shown. | One wide shot of the ships and the queue on the bridge. **S** | played |
 | V4 | The second glider flight is skipped too, like the first (S1). | Two flights, none seen. | One short film with two endings serves both. **M** | played |
 | V5 | Six lines of radio are spoken over his back at the vent (E2). | Arthur's fear is the emotional point. | Cut to Twinsen's face for "WE'RE not on it!". **S** | played |
+
+### Chapter 8: The Evacuation (Citadel again, Tim and Lulu, Zoé, the cart)
+Played at reading pace: 17 minutes for the script, 10.7 acting and 5.9 in talk, 72 lines, 1800 metres of walking.
+
+**Strengths.** Coming home to a changed town works: barriers round the well, dark posts, a queue on the bridge.
+**The boarding of the cart is the warmest scene in the game** ("She's not on my sheet." "I've got bread." "...Sit
+down, then.") (F1). Zoé comparing the timetable with the driver's route is a real piece of thinking. Lulu, the small one, matters.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| E1 | The three "hill farmers" stand on paved town streets and by the spaceport (F2, F3). Grull says "Grull doesn't leave the farm" next to a street lamp. | Zoé's own chapter loses its sense. The three talks take less than a minute. | Stand them at three places on the hill with a fence, goats, a door. `FARMS` in `src/game/story/evacuation.js` line 33, `castrounds.js` lines 150-154. **S to M** | played, read |
+| E2 | Five jobs arrive in one list, and most of them are "walk to a person, hear two lines". | 1800 metres is the longest walk of any chapter so far. | Let Mira and Pippa come to the square and wait by Gilbert. Two walks fewer. **S** | played |
+| E3 | "Everyone's at the lighthouse", and the picture shows Grull, a barrow and one hat (F4). | The result of Zoé's work can't be seen. | Six to eight people with bundles and goats, already modelled for the town. **S** | seen |
+| E4 | The pump-room roof fills half the picture while the group speaks at the landing (F5). | It hides Zoé and the gate. | Let the talk camera avoid the roof, or start from the lane's side. **S** | played at reading pace |
+| E5 | "Full depth in three days", and from here on every side quest is still open. | The clock means nothing. | Say "when the third pillar is out", or something else the player causes. **S**, words only | read |
+| E6 | Again a pipe, a cock and "wait for the rest" (as in chapters 2, 4 and 6). | The same act for the fourth time, in the same room as chapter 2. | Keep it, since he knows the room, but let Zoé knock the time from above. **S** | played |
