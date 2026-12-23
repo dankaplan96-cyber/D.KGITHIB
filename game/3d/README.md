@@ -8,6 +8,8 @@
 - `pack-chars.mjs`, `pack-street.mjs`, `pack-kit.mjs`: דחיסה אל `models/`: `node pack-kit.mjs world.glb models/world.glb`
 - `src/main.js`: תצוגה (three.js), מצלמה, אור, דמויות · `world.js`: בניית האזורים והזירות
 - `src/fight.js`: אנימציות הקרב והבימוי · `ui.js`: ממשק הקרב, דיוקנאות, מסך פתיחה
+- `src/film.js`: סרטון הפתיחה (הזמנים, הכתוביות והצלילים נשארים במשחק עצמו) · המודלים שלו: `python src/film.py film.glb rubik-hebrew-900-normal.woff`, ואז `pack-kit.mjs` (הגופן Rubik 900 מהחבילה `@fontsource/rubik`)
+- `fonts/`: הגופן Amatic SC לפתק שעל המקרר (רישיון OFL, מצורף)
 - `src/start.js`: טעינה והתחלה · `iso.js`: הפרדת השמירות
 - בנייה: `npm install && python3 build.py`
 - בדיקות: `GAME=boffiman-3d.html node ../tests/smoke.js`

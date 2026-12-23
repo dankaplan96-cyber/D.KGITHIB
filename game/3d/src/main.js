@@ -2,10 +2,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import CH from '../models/chars.glb'; import ST from '../models/street.glb'; import WD from '../models/world.glb'; import FO from '../models/foes.glb';
+import CH from '../models/chars.glb'; import ST from '../models/street.glb'; import WD from '../models/world.glb'; import FO from '../models/foes.glb'; import FM from '../models/film.glb';
 import { readPieces, inst, field, buildArea, freeArea, people, CAT } from './world.js';
 import { fight, endFight, layoutHook, homes, arenaKey } from './fight.js';
 import { initUi, battleUi } from './ui.js';
+import { initFilm } from './film.js';
+export { skClone };
 /* The 3D picture of "בופי מן RPG". The game's own script keeps every rule, text, menu and battle
    formula; this file replaces only what is painted. Game pixels / 40 = world units; y is up. */
 export const T = 40, V3 = THREE.Vector3, { sin, cos, PI, min, max, abs, exp } = Math, Q = new URLSearchParams(location.search);
@@ -20,7 +22,7 @@ let tier = Q.has('q') ? +Q.get('q') : matchMedia('(pointer: coarse)').matches ? 
 export const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 2, .5, 80); scene.fog = new THREE.Fog('#cfe3ee', 20, 46); scene.background = C('#cfe3ee');
 export const sun = new THREE.DirectionalLight('#fff0d2', 3.3); sun.position.set(-4.5, 11, 11); sun.target.position.set(6, 0, 4); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 9, bottom: -8, near: 1, far: 34 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .025; sun.shadow.radius = 3.2; sun.shadow.mapSize.set(2048, 2048);
 export const hemi = new THREE.HemisphereLight('#cfe6ff', '#d8b28c', 1.05), pop = new THREE.PointLight('#fff', 0, 7, 1.6), lamps = [[1.6, 2.1, 3.3], [10.4, 2.1, 3.3], [10.4, 2.1, 6.45]].map(p => { const l = new THREE.PointLight('#ffc470', 0, 6.5, 1.7); l.position.set(...p); return l; });
-const rim = new THREE.DirectionalLight('#a9d4ff', 1.1); rim.position.set(6, 5, -8); rim.target = sun.target; scene.add(sun, sun.target, hemi, pop, rim, ...lamps);
+export const rim = new THREE.DirectionalLight('#a9d4ff', 1.1); rim.position.set(6, 5, -8); rim.target = sun.target; scene.add(sun, sun.target, hemi, pop, rim, ...lamps);
 { // a tiny sky for reflections
   const e = new THREE.Scene(), g = new THREE.SphereGeometry(10, 24, 12), c = [], a = g.attributes.position, k = new THREE.Color();
   for (let i = 0; i < a.count; i++) { const y = a.getY(i) / 10, x = a.getX(i) / 10; k.set(y > .05 ? '#9fc9ea' : '#c9a988').lerp(C('#fff4dc'), exp(-abs(y - .12) * 5) * .8); const s = max(0, x * -.5 + y * .7 - .55) * 14; c.push(k.r + s, k.g + s * .92, k.b + s * .75); }
@@ -114,7 +116,7 @@ export function pose(A, a, t) {
 }
 export const blend = (o, h, k) => [0, 1, 2, 3].map(i => mix(o[i] || 0, h[i] || 0, k)), REST = [0, .56, -.18, .12];
 export function flash(A, col, k) { A.mats.forEach(m => { if (m.userData.kind === 'visor' || m.userData.kind === 'glow') return; m.emissive.set(col); m.emissiveIntensity = k; }); }
-export let hero, puddle, cur = null; const street = new THREE.Group(), lifeA = new Map(), cars = []; let nitzan, pill, drops, raft, kiteA, brushDrop, dropD = [];
+export let hero, puddle, cur = null; const street = new THREE.Group(), lifeA = new Map(), cars = []; let nitzan, pill, drops, kiteA, dropD = []; export let raft, brushDrop;
 const HAIRC = ['#3a2418', '#5b3520', '#1f1a1c', '#8a5a2c', '#c98f4a', '#7d7f86'], PANT = ['#33456b', '#4a4f5c', '#6b5442', '#2f5a5a', '#51406e'];
 export function person(look, seed, skin, style, o = {}) {
   const hide = [0, 1, 2, 3, 4].filter(i => i !== style).map(i => 'hair' + i); if (!o.glasses) hide.push('glasses'); if (!o.bag) hide.push('bagp'); if (!o.apron) hide.push('apronp');
@@ -153,9 +155,9 @@ function animate(A, t, dt, hot, walk) {
 /* ------------------------------------------------ building the scene */
 const bytes = u => { const s = atob(u), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; };
 async function load() {
-  await MeshoptDecoder.ready; const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder); const [ch, st, wd, fo] = await Promise.all([CH, ST, WD, FO].map(b => L.parseAsync(bytes(b), '')));
-  for (const g of [ch, st, fo]) g.scene.traverse(n => { if (n.isMesh) { const k = (n.material.name || '').replace(/^K_/, '') || 'matte'; n.material = (M3[k + (g === st)] = M3[k + (g === st)] || surface(k, null, g === st)); } });
-  for (const g of [ch, fo]) g.scene.children.slice().forEach(n => G[n.name] = n); readPieces(wd.scene); street.visible = false; scene.add(street);
+  await MeshoptDecoder.ready; const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder); const [ch, st, wd, fo, fm] = await Promise.all([CH, ST, WD, FO, FM].map(b => L.parseAsync(bytes(b), '')));
+  for (const g of [ch, st, fo, fm]) g.scene.traverse(n => { if (n.isMesh) { const k = (n.material.name || '').replace(/^K_/, '') || 'matte'; n.material = (M3[k + (g === st)] = M3[k + (g === st)] || surface(k, null, g === st)); } });
+  for (const g of [ch, fo, fm]) g.scene.children.slice().forEach(n => G[n.name] = n); readPieces(wd.scene); street.visible = false; scene.add(street);
   st.scene.traverse(n => { if (n.isMesh) { n.receiveShadow = true; n.castShadow = !['groundm', 'glow', 'glassy'].includes(n.material.userData.kind); } }); street.add(st.scene); st.scene.updateMatrixWorld(true);
   st.scene.traverse(n => { if (!n.isMesh || n.material.userData.kind !== 'groundm') return; const a = n.geometry.attributes.position, uv = new Float32Array(a.count * 2), v = new V3(); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(n.matrixWorld); uv[i * 2] = (v.x - GX) / GW; uv[i * 2 + 1] = 1 - (v.z - GZ) / GH; } n.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); n.material.map = tex(2048, 2048 * GH / GW | 0, (g, W, H) => paintGround(g, W, H)); n.material.bumpMap = tex(1024, 1024 * GH / GW | 0, (g, W, H) => paintGround(g, W, H, 1), false); n.material.bumpScale = 1.4; });
   // signs and posters
@@ -171,7 +173,7 @@ async function load() {
   puddle = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshStandardMaterial({ roughness: .12, transparent: true, polygonOffset: true, polygonOffsetFactor: -3 })); { const a = puddle.geometry.attributes.position; for (let i = 1; i < a.count; i++) { const q = (i - 1) / 48 * 2 * PI, k = 1 + .13 * sin(q * 3) + .09 * sin(q * 7 + 1); a.setXY(i, cos(q) * k, sin(q) * k); } } puddle.rotation.x = -PI / 2; puddle.position.y = .012; puddle.visible = false; puddle.receiveShadow = true; scene.add(puddle);
   drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({ roughness: .18 }), 220); drops.castShadow = true; drops.frustumCulled = false; { const m = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < 220; i++) { drops.setMatrixAt(i, m); drops.setColorAt(i, C('#fff')); dropD.push({ life: 0 }); } } scene.add(drops);
   { const M = streetArea = { map: MAPS[1], mi: 1, g: street, w: 12, h: 8, S: CAT.street, dyn: [], anim: [], lamps: [[1.6, 2.1, 3.3], [10.4, 2.1, 3.3], [10.4, 2.1, 6.45]], folk: {}, hole: () => false, at: (x, y) => (MAPS[1].grid[y] || '')[x] ?? '#' }; people(M); }
-  initUi(); fit(); S.ready = true;
+  initUi(); initFilm(); fit(); S.ready = true;
 }
 let streetArea;
 /* paint thrown as real drops: they arc, land and flatten into marks on the pavement */
@@ -272,7 +274,7 @@ hook('renderBattle', () => {
 hook('layoutBattle', () => layoutHook());
 for (const n of ['drawBattleBackdrop', 'drawBattleMotes', 'drawBattlePlatform', 'drawArtDark', 'drawSplats', 'drawVignette', 'drawSunbeams', 'drawFireflies', 'drawCloudShadows', 'renderNight', 'renderDark', 'drawHeroSupportFx']) if (window[n]) hook(n, () => {});
 /* rain in the round: slanted drops, and rings where they land */
-let rainM, ringM; function rain3(dt, x, z) { if (!rainM) { if (!wet3) return; rainM = new THREE.InstancedMesh(new THREE.CylinderGeometry(.006, .006, .42, 4), new THREE.MeshBasicMaterial({ color: '#dcebfa', transparent: true, opacity: .42, depthWrite: false }), 260); ringM = new THREE.InstancedMesh(new THREE.RingGeometry(.8, 1, 20).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#eaf5ff', transparent: true, opacity: .5, depthWrite: false }), 90); rainM.frustumCulled = ringM.frustumCulled = false; rainM.p = Array.from({ length: 260 }, () => [Math.random(), Math.random(), Math.random(), .8 + Math.random() * .5]); scene.add(rainM, ringM); }
+let rainM, ringM; export const noRain = () => { if (rainM) rainM.visible = ringM.visible = false; if (kiteA) kiteA.visible = false; }; function rain3(dt, x, z) { if (!rainM) { if (!wet3) return; rainM = new THREE.InstancedMesh(new THREE.CylinderGeometry(.006, .006, .42, 4), new THREE.MeshBasicMaterial({ color: '#dcebfa', transparent: true, opacity: .42, depthWrite: false }), 260); ringM = new THREE.InstancedMesh(new THREE.RingGeometry(.8, 1, 20).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#eaf5ff', transparent: true, opacity: .5, depthWrite: false }), 90); rainM.frustumCulled = ringM.frustumCulled = false; rainM.p = Array.from({ length: 260 }, () => [Math.random(), Math.random(), Math.random(), .8 + Math.random() * .5]); scene.add(rainM, ringM); }
   const on = wet3 && !player.reduceFx; rainM.visible = ringM.visible = !!on; if (!on) return; const t = time.value; om.rotation.set(.0, 0, .16); om.scale.setScalar(1); rainM.p.forEach((p, i) => { const k = (p[2] + t * 1.5 * p[3]) % 1; om.position.set(x - 8 + p[0] * 16 + k * -.9, 6.5 * (1 - k), z - 6 + p[1] * 12); om.updateMatrix(); rainM.setMatrixAt(i, om.matrix); }); om.rotation.set(0, 0, 0); for (let i = 0; i < 90; i++) { const q = t * 1.6 + i * .37, k = q % 1, s = Math.floor(q) * 7.13 + i * 3.7; om.position.set(x - 7 + ((s * .731) % 1) * 14, .02, z - 5 + ((s * .417) % 1) * 10); om.scale.setScalar(.02 + k * .11 * (1 - k * .3)); om.updateMatrix(); ringM.setMatrixAt(i, om.matrix); } rainM.instanceMatrix.needsUpdate = ringM.instanceMatrix.needsUpdate = true; }
 hook('drawWeather', () => { if (dayTheme().weather !== 'rain') base.drawWeather(); });
 hook('drawHero', function (c, ...a) { if (inB && c === ctx) return; return base.drawHero(c, ...a); });
