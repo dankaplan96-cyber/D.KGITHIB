@@ -19,3 +19,5 @@ If a failure listed here is the game's own old fault, it says so and has, or get
 | wall512-arrival, ownerplay1212 (4), occluders (5), controls, solidnpc | old, from before v249 | not sorted yet |
 | lazyregions (last check), dinofly206 (H3), voice-161 (2), duball-271, tester-fixes (exitapp), perf613-shadow (2) | old, from before v249 | not sorted yet |
 | any suite with `REFUSE=<file>` under fixed stepping | says `fetchretry.js` is missing | the harness's: Chrome names the script that asked, not the refused file (`tests/lib/boot.mjs`); the mend comes with the local agents' next row |
+| saveslots (3: the slot picture) in the cloud | no picture taken | the software renderer's: the game drops the picture by design when taking it holds the page over 50 ms (237 there); to be judged on a real card |
+| save-migration run by a queue | connection refused at port 8123 | the way it is run: it starts no server of its own, so one must stand at port 8123 |
