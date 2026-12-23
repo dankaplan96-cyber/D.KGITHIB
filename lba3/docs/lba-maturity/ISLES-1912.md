@@ -452,6 +452,16 @@ and the south-east are cut off from the gas works, so these are the three the is
   switch off; the ground east of the tree is 3 m wide and clear.
 - Ground cover ours (the owner, 19.12). The paved yard is level and unchanged (2673 paved cells both ways).
 
+### Cost, from the arrival (one frame, SwiftShader)
+
+Draw calls 87 now, 87 before; 320,724 triangles now, 320,141 before; 342 lights both ways. The lava's tile takes about
+0.1 s to paint when the island is built.
+
+### Pictures
+
+Outside the repo, for the owner (the play camera, 2x, `?isles1912undergas=old` against the new): the channel, the door, the
+east crossing, the yard and the basin as pairs; the crossing to the door and one wide view from the east shore.
+
 ## The I0 compare after the merge
 
 `tests/isles1912i0.mjs` now also dumps the far-side story spots on each island (`story/depth.js` `FARS`, exported for
