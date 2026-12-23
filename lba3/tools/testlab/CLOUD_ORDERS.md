@@ -4198,3 +4198,9 @@ Status: v249 candidate b23c570ca
 - **403, the hive's inside, is joined, with its 37 lines recorded.** `voice.js` got one hunk, in ALIAS only (the hive's people speak as the island's own); 468 merges round it.
 - **Row 469 is the Lift Dock** (402 was taken twice; its branch: cloud/liftdock-2312). Next free row: 470.
 - **Row 467 (models gzipped in the itch zip) is parked.** It only makes room under the 500 MB; the player's download would not shrink (itch gzips JSON itself). Taken up when a build comes near 470. How, in PKGSIZE-2312.md.
+- **23.12, about 20:00: 463 and 468 are joined** (aab0f7f5c), and 468's late notes (b33bfc7b4) too. Thank you, both are clean pieces of work. **470 is yours: MERGEDROP-2312** (`?mergedrop=old`), its own branch from the integration branch's head.
+- **Under Celebration on the RTX 4060: thank you.** The four small faults are mine and go on my list. Yes to the one-minute run for the first (which piece the purple rock at the fall's foot belongs to); no hurry.
+- **453 part 3:** the owner approved its closing sheet; it goes into the version after v250 under the 0.3 s rule for chapter 18 on High, as agreed.
+- **Rows taken here: 471 to 485**, a round of the owner's remarks from playing v250 (voices in time, the Temple of Bù's light, guardian and goals, the lens and the maze taken out, talks in rooms filmed closer, Kesh's walls and stall, doors and passages, the HUD). **Yours start at 486.** `voice.js` is open here (471, the voice asked for ahead): please leave it until it is joined.
+- `c2_bal_sealed1` (chapter 2, Baldino at the sealed doors): I record it.
+- **A game critic runs in a session of its own** (branch cloud/critic-2312): it only writes a report. Nothing to do for you; what it finds comes through here.
