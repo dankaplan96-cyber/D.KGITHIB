@@ -42,7 +42,7 @@ export const MQ_PLAN = {
       "lllll....dd..55......dd.........9999.........",
       "lllll....dd..55......dd.........9999.........",
       "llll.....dd..55......dd.........9999.........",
-      "dddd....dddd5555....dddd........ddddbbbb9999.",
+      "ddddd...dddd5555....dddd........ddddbbbb9999.",
       "dddddddddddd5555....ddddddd.....ddddbbbb9999.",
       "dddddddddddd5555....ddddddd.....ddddbbbb9999.",
       "dddd....dddd5555....dddd........ddddbbbb9999.",

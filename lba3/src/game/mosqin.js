@@ -127,8 +127,9 @@ function joints(B, G, skip) {
       const i = di ? u : v, j = di ? v : u, a = h(i, j), b = h(i + di, j + dj);
       const at = a != null && b != null && Math.abs(a - b) <= 1 && id.get(i + ',' + j) !== id.get((i + di) + ',' + (j + dj)) ? Math.min(a, b) : null;
       if (run && at !== run.k) {
-        // (where four pads meet it runs on 0.12 m past the corner; else 0.04 m, as the pads)
-        const four = (w) => { const q = [[u, w - 1], [u + 1, w - 1], [u, w], [u + 1, w]].map(([p, r]) => (di ? h(p, r) : h(r, p))); return q.every((e) => e != null) && Math.max(...q) - Math.min(...q) <= 2 ? 0.12 : 0.04; };
+        // (where four pads meet it runs on 0.12 m past the corner; else 0.04 m, as the pads. Not over pads two layers
+        //  lower: there a flight comes up, and the strip's end stood in its middle and stopped him)
+        const four = (w) => { const q = [[u, w - 1], [u + 1, w - 1], [u, w], [u + 1, w]].map(([p, r]) => (di ? h(p, r) : h(r, p))); return q.every((e) => e != null) && Math.max(...q) - Math.min(...q) <= 2 && q.every((e) => e >= run.k - 1) ? 0.12 : 0.04; };
         const e0 = four(run.v), e1 = four(v), n = v - run.v, m = run.v + (n - 1) / 2, o = m * C + (e1 - e0) / 2, x = di ? G.X(u) + C / 2 : G.X(0) + o, z = di ? G.Z(0) + o : G.Z(u) + C / 2, l = n * C / 2 + (e0 + e1) / 2;
         B.col(x, z, di ? 0.12 : l, di ? l : 0.12, run.k * L, { seeThrough: true, bottom: run.k * L - 0.25 }); run = null;
       }
@@ -190,21 +191,24 @@ function flights(B, G, M, list) {
       const top = (hi - t) * L, a = (t - 0.5) * run, x = fx + ux * a, z = fz + uz * a;
       // (a stair brick: the height under the feet decides; overlapping, no seam: baggage.js. Along a face it runs 0.14 m
       //  on under the pad beside it: ending at the face it left a 5 cm crack between them, neither tread nor pad under him)
-      const lap = along ? 0.14 : 0, wx = vx * lap, wz = vz * lap;
-      B.col(x - wx / 2, z - wz / 2, (vx * wd + wx) / 2 + 0.01 + ux * ux * (run / 2 + 0.12), (vz * wd + wz) / 2 + 0.01 + uz * uz * (run / 2 + 0.12), top, { seeThrough: true, stair: true });
+      const lap = along ? 0.14 : 0, wx = vx * lap, wz = vz * lap, ov = along ? 0.2 : 0.12;   // (ov: how far a tread runs on into the next; along a face the treads are shorter)
+      B.col(x - wx / 2, z - wz / 2, (vx * wd + wx) / 2 + 0.01 + ux * ux * (run / 2 + ov), (vz * wd + wz) / 2 + 0.01 + uz * uz * (run / 2 + ov), top, { seeThrough: true, stair: true });
       k.add(rbox(vx ? wd - 0.04 : run - 0.02, 0.07, vz ? wd - 0.04 : run - 0.02, 0), M.plank, x, top - 0.035, z);
       k.add(rbox(vx ? wd - 0.1 : 0.05, top - lo * L - 0.07 > 0.05 ? Math.min(0.3, top - lo * L) : 0.05, vz ? wd - 0.1 : 0.05, 0), M.wood, x + ux * run * 0.45, top - 0.07 - Math.min(0.3, top - lo * L) / 2, z + uz * run * 0.45);
     }
+    // (out: how far the rail stands off the treads. Along a face the pad above holds him 0.44 m off that face, and a rail right
+    //  by a cell-wide tread, 0.87 m, left him 3 cm: he stuck between the two)
+    const out1 = along ? 0.2 : 0.05;
     const len = n * run, mx = fx + ux * len / 2, mz = fz + uz * len / 2, slope = Math.atan2((n) * L, len);
     for (const s of along ? [1] : [-1, 1]) {   // (a flight along a face: no rail on the face's side, where he steps off)
-      const sx = mx + vx * s * (wd / 2 + 0.05), sz = mz + vz * s * (wd / 2 + 0.05), my = (hi - n / 2 - 0.5) * L;
+      const sx = mx + vx * s * (wd / 2 + out1), sz = mz + vz * s * (wd / 2 + out1), my = (hi - n / 2 - 0.5) * L;
       k.add(rbox(ux ? Math.hypot(len, n * L) : 0.08, 0.22, uz ? Math.hypot(len, n * L) : 0.08, 0), M.wood, sx, my - 0.12, sz, 0, ux ? { rz: -Math.sign(ux) * slope } : { rx: Math.sign(uz) * slope });
       // (the stringer a plain box, as the treads: a 0.02 m bevel on a 0.08 m beam does not show at the game's camera)
       // the rail: on a flight along a face it leaves the two lowest treads free, where he steps on from the pad beside
       if (s === bare) continue;   // (no rail where a small flight's foot comes down beside this one: it left no way between them)
       const nr = along ? n - 2 : n, lr = nr * run, rx = fx + ux * lr / 2, rz = fz + uz * lr / 2, ry = (hi - nr / 2 - 0.5) * L;
       if (nr >= 2) {
-        const qx = rx + vx * s * (wd / 2 + 0.05), qz = rz + vz * s * (wd / 2 + 0.05), posts = Math.max(2, Math.ceil(lr / 1.3) + 1);
+        const qx = rx + vx * s * (wd / 2 + out1), qz = rz + vz * s * (wd / 2 + out1), posts = Math.max(2, Math.ceil(lr / 1.3) + 1);
         for (let p = 0; p < posts; p++) { const a = lr * p / (posts - 1), y = (hi - 0.5) * L - a / run * L; k.add(cyl(0.035, 0.04, 0.95, 6), M.wood, qx + ux * a - ux * lr / 2, y + 0.47, qz + uz * a - uz * lr / 2); }
         k.add(rbox(ux ? Math.hypot(lr, nr * L) : 0.06, 0.06, uz ? Math.hypot(lr, nr * L) : 0.06, 0.02), M.rail, qx, ry + 0.95, qz, 0, ux ? { rz: -Math.sign(ux) * slope } : { rx: Math.sign(uz) * slope });
         B.col(qx, qz, (ux ? lr / 2 : 0.05), (uz ? lr / 2 : 0.05), hi * L + 0.9, { noStand: true, seeThrough: true, bottom: (hi - nr - 1) * L + 0.5 });
@@ -215,7 +219,7 @@ function flights(B, G, M, list) {
       const lx = fx - ux * C / 2, lz = fz - uz * C / 2, y = hi * L;
       k.add(rbox(C, 0.12, C, 0), M.plank, lx, y - 0.06, lz); for (const s of [-1, 1]) k.add(rbox(ux ? C : 0.1, 0.18, uz ? C : 0.1, 0), M.wood, lx + vx * s * (C / 2 - 0.08), y - 0.2, lz + vz * s * (C / 2 - 0.08));
       B.col(lx, lz, C / 2 + 0.06, C / 2 + 0.06, y, { seeThrough: true, bottom: y - 0.25 });
-      const ex = lx + vx * (C / 2 + 0.02), ez = lz + vz * (C / 2 + 0.02);
+      const ex = lx + vx * (C / 2 + out1), ez = lz + vz * (C / 2 + out1);
       for (const s of [-1, 1]) k.add(cyl(0.035, 0.04, 0.95, 6), M.wood, ex + ux * s * (C / 2 - 0.05), y + 0.47, ez + uz * s * (C / 2 - 0.05));
       k.add(rbox(ux ? C : 0.06, 0.06, uz ? C : 0.06, 0), M.rail, ex, y + 0.95, ez); B.col(ex, ez, ux ? C / 2 : 0.05, uz ? C / 2 : 0.05, y + 0.95, { noStand: true, seeThrough: true, bottom: y - 0.2 });
     }

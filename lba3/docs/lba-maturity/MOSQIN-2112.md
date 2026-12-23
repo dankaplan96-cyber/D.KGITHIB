@@ -368,10 +368,14 @@ in them), `story/mosqin.js` (people, trial, journal), `text/mosqin.js` and its H
 - The bars moved only after the lines had been read, so the crowd laughed at a shut door: the story's update stands still while
   a line is up, a room's own updaters do not. The arena's updater moves them now.
 - A lamp stood on the walking line to the arena's gate, and one between him and the camera where he first comes in. Moved.
+- The Nest's west stair, up to the high gallery, stuck him near its top (3 cm of room between the upper pad and the rail) and
+  its foot ended over the well. The rail stands further out, the top treads run on under the landing, and one floor cell
+  lies in line with the foot. In the hall an end of a joint strip stood 0.12 m out in the middle of a small flight and
+  stopped him; a strip runs on now only over floor at its own height or a layer lower.
 - The harness's planner (`P.go`) takes a point on the well's floor, under a pad, for the pad's own where a rail or a door is
   near. The test walks from pad to pad and through the doors by held keys. The test's fault.
 
-**Checked without a browser** (the rooms built in node, `physics.js` as it is): every row and column of the three rooms each
+**Checked without a browser** (the rooms built in node, `physics.js` as it is, his radius 0.40 m): every row and column of the three rooms each
 centimetre, no crack; every flight up and down; a flood from each entrance reaches every part meant to be walked.
 
 ## 4. Questions for the owner

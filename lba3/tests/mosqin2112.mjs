@@ -153,10 +153,11 @@ const helpers = () => ev(async () => {
     for (const f of Pl.P.flights) { const al = f[0] === 'P', [i, j, di, dj, w, hi, lo, r0] = al ? f.slice(1) : f, run = r0 || (al ? 0.37 : 0.42), n = hi - lo - 1; if (n < 1) continue;
       const vx = Math.abs(dj), vz = Math.abs(di), ux = al ? -di : di, uz = al ? -dj : dj, m = (al ? 0 : (w - 1) / 2);   // (u: down the flight)
       const e = Q.cell(i + vx * m, j + vz * m), face = al ? { x: e.x - di * C / 2 + di * n * run, z: e.z - dj * C / 2 + dj * n * run } : { x: e.x + di * C / 2, z: e.z + dj * C / 2 };
-      const at = (d) => ({ x: face.x + ux * d, z: face.z + uz * d }), foot = al ? Q.cell(i + vx, j + vz) : at(n * run + 0.5);   // (along a face he steps on from the pad beside its lowest treads)
+      const at = (d) => ({ x: face.x + ux * d, z: face.z + uz * d }), line = al && Pl.h(i - di, j - dj) === lo, bare = (d) => Math.abs(G.physics.groundAt(at(d).x, at(d).z, lo * L + 0.6) - lo * L) < 0.1,
+        foot = line ? Q.cell(i - di, j - dj) : al ? Q.cell(i + vx, j + vz) : at(n * run + (bare(n * run + 0.5) ? 0.5 : 0.3));   // (along a face: from the floor in line with it, or the pad beside its lowest treads; not from a neighbour flight's tread)
       const hold = (p, done) => { P.face(p.x, p.z); let t = 0; while (t < 12 && !done()) { P.holdFor(['ArrowUp'], 0.1); t += 0.1; } G.step(0.2); return +t.toFixed(1); };
       toRoom(room); h.hp = h.maxHp; h.pos.set(foot.x, lo * L + 0.02, foot.z); h.vy = 0; G.lastSafe = { x: foot.x, z: foot.z, y: lo * L }; G.camRig.snap(); G.step(0.3); P.settle();
-      const y0 = +h.pos.y.toFixed(2); if (al) hold(at(n * run - 0.35), () => Math.hypot(h.pos.x - at(n * run - 0.35).x, h.pos.z - at(n * run - 0.35).z) < 0.2);
+      const y0 = +h.pos.y.toFixed(2); if (al && !line) hold(at(n * run - 0.35), () => Math.hypot(h.pos.x - at(n * run - 0.35).x, h.pos.z - at(n * run - 0.35).z) < 0.2);
       const t1 = hold(at(-1.5), () => h.pos.y > hi * L - 0.03), y1 = +h.pos.y.toFixed(2);
       const t2 = hold(at(n * run + 1), () => h.pos.y < lo * L + 0.03), y2 = +h.pos.y.toFixed(2);
       out.push({ f: f.join(), y: [y0, y1, y2], t: [t1, t2], ok: Math.abs(y0 - lo * L) < 0.1 && Math.abs(y1 - hi * L) < 0.1 && Math.abs(y2 - lo * L) < 0.1 && h.hp === h.maxHp }); }
