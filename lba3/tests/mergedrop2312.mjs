@@ -1,6 +1,6 @@
 // MERGEDROP-2312 (registry row 470, src/engine/mergedrop2312.js; docs/lba-maturity/MERGEDROP-2312.md): the merged copies of an
 // area's pieces let go of their arrays once the card has them. ?mergedrop=old: as before.
-//   SERVE=1 node tests/mergedrop2312.mjs [parts]     (part 0 needs no browser; Q=low,medium,high picks part 2's presets)
+//   SERVE=1 node tests/mergedrop2312.mjs [parts]     (part 0 needs no browser; Q=low,medium,high picks the presets of parts 2 and 5; low,low,low: three times)
 //   0  the talk camera reads a merged copy's positions and index and nothing else of it
 //   1  four places, Low: what the copies hold in the page's memory, and the page's arrays in all, new and old
 //   2  a preset, two places: the same moment drawn with the copies let go, kept, let go again: the same picture, draws and
@@ -140,7 +140,7 @@ if (on(4)) {
 if (on(5)) {
   const D = [], out = {}; let k = 0;
   for (const quality of (process.env.Q || 'low,medium,high').split(',')) {
-    const R = (out[quality] = {}), pair = [['new', ''], ['old', '&mergedrop=old']]; if (k++ % 2) pair.reverse();
+    const R = (out[quality + ' ' + (k + 1)] = {}), pair = [['new', ''], ['old', '&mergedrop=old']]; if (k++ % 2) pair.reverse();
     for (const [n, q] of pair) {
       const G = await game(q, quality);
       R[n] = await G.page.evaluate(async (places) => {
@@ -158,6 +158,8 @@ if (on(5)) {
     for (const id in R.new) D.push(R.new[id].view - R.old[id].view);
   }
   D.sort((a, b) => a - b);
+  const all = (n, f) => Object.values(out).flatMap((R) => Object.values(R[n]).map(f)).sort((a, b) => a - b), sum = (n) => { const v = all(n, (x) => x.view), b = all(n, (x) => x.black), o = all(n, (x) => x.over25); return { arrivals: v.length, middle: v[v.length >> 1], worst: v[v.length - 1], over25: o.reduce((p, x) => p + x, 0), blackMiddle: b[b.length >> 1], blackWorst: b[b.length - 1] }; };
+  console.log('the longest frame in view, ms: new', JSON.stringify(sum('new')), '| old', JSON.stringify(sum('old')));
   check('5 the longest frame in view after a scene change: no longer than before (the middle of the differences, 5 ms)', D[D.length >> 1] <= 5, { differences: D, ...out });
 }
 process.exit(done() ? 1 : 0);

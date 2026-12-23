@@ -36,7 +36,7 @@ the pieces instead would be a change to `camera.js`, and three's rays over those
 
 ## 4. Checks
 
-All on the RTX 4060 desktop, 23.12, with other tests running beside most of them.
+All on the RTX 4060 desktop, 23.12, with other tests running beside most of them; the arrivals of part 5 alone on the PC (24.12).
 
 | Asked | Result |
 |---|---|
@@ -47,7 +47,7 @@ All on the RTX 4060 desktop, 23.12, with other tests running beside most of them
 | Part 2, Low, Balanced and High | no pixel, draw or triangle differs on Desert Island and Citadel, also with a piece taken out and put back |
 | Part 3 | rays through merged walls hit at the same distances (11 on Desert Island, 31 on Citadel); the talk camera gets the same answers |
 | Part 4 | 1107 arrays let go and watched over five places with a talk in each: nobody read one. The watch sees a read made on purpose |
-| Part 5, the longest frame in view after an arrival | four places, three presets, new against old, one run: the middle of the twelve differences is 0 ms. Other tests ran beside it, and single arrivals differ by up to 280 ms both ways (three better, two worse), so this run would not show a small difference |
+| Part 5, the longest frame in view after an arrival | nothing else running, Low, five journeys each way in turn, twenty first arrivals each: the middle 35 ms, the worst 48; before 33 and 45. The twenty differences run from 4 ms better to 9 worse, their middle is 1 ms. The black between: the middle 87 ms, before 89. An earlier round on Low, Balanced and High beside other tests had a middle difference of 0 |
 | `tests/context-lost.mjs` | the context lost in play: the page loads anew and the game is back from the save |
 | `tests/module-parse.mjs` | every module parses |
 
