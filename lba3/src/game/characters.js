@@ -19,6 +19,7 @@ import { S2312, sleeve2312, hollowTone } from './sleeve2312.js';   // (CHARROUND
 import { CAPS2312, caps2312 } from './caps2312.js';   // (CHARROUND-2312: a cap sits over the brows, not over the eyes; ?charround2312=old-caps, as loaded)
 import { fit2312, eyeMark, shaderEyes } from './fit2312.js';   // (CHARROUND-2312: belts, aprons, pockets and glasses lie on what they are worn on; the eyes' light; ?charround2312=old-belts, -aprons, -pockets, -glasses, -eyes, as before)
 import { HATS, eyes2312, wear2312, TWIN_POLYS } from './twins2312.js';   // (CHARROUND-2312: the look-alikes' new shapes; ?charround2312=old-twins)
+import { CLOTH2312 } from './cloth2312.js';
 import { shape2312 } from './shape2312.js';   // (CHARROUND-2312: the shapes the owner chose: short hair for the tufts, one beard for the wizards, a robe that goes with the legs; ?charround2312=old-hair, -beard, -robe, as loaded)
 import { POPIN } from './popin240.js';
 import { POLY_RETRY, jsonRetry } from './fetchretry.js';   // (POLY-RETRY, row 356: a failed model request asked again; ?polyretry=old, once)   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
@@ -1747,8 +1748,10 @@ export function createCharacter(lookName, overrides = {}) {
   const def = defs[key] ??= splitArms({ ...design(onlyColours ? { ...(LOOKS[lookName] || LOOKS.twinsen) } : L), key });
   const recolor = onlyColours && Object.keys(overrides).length ? dressMap(LOOKS[lookName] || LOOKS.twinsen, overrides) : null;
   // (CLOTHES-177: a changed look's recoloured model reads its materials (CHARS-168 classify) from the colours it was baked in,
-  //  not the new ones; so do the look-alikes' shapes, twins2312.js: Dunya's was baked in a gold that reads as brass; every other look as before)
-  if (poly) { const r = polyCharacter({ ...L, poly: polyName, recolor, ...(recolor && ((CLOTHES177.on && C177[lookName]) || TWIN_POLYS.includes(lookName)) ? { bakedLook: LOOKS[lookName] } : {}) }, def, poly); r.faceKind = polyName.split('_')[0]; return r; }   // (FACE-ACT: the face's own versions of the expressions, rig.js FACES_BY)
+  //  not the new ones; so do the look-alikes' shapes, twins2312.js: Dunya's was baked in a gold that reads as brass; every other look as before,
+  //  but for the people cloth2312.js names)
+  const baked = recolor && ((CLOTHES177.on && C177[lookName]) || TWIN_POLYS.includes(lookName)), cloth2312 = !!recolor && !baked && CLOTH2312.worn.has(overrides);
+  if (poly) { const r = polyCharacter({ ...L, poly: polyName, recolor, ...(baked || cloth2312 ? { bakedLook: LOOKS[lookName], cloth2312 } : {}) }, def, poly); r.faceKind = polyName.split('_')[0]; return r; }   // (FACE-ACT: the face's own versions of the expressions, rig.js FACES_BY)
   const { mesh, bones } = buildSculpted(def);
   const root = new THREE.Group();
   root.add(mesh);
@@ -2261,7 +2264,7 @@ function girthGeo512(geo, def, k) {
 function polyCharacter(L, def, P) {
   const G512 = g512On(L);
   if (G512) { def = girthDef512(def, L.girth); L = { ...L, girth512: L.girth, girth: 0 }; }
-  const gk = (L.recolor ? L.poly + L.recolor.key : L.poly) + (G512 ? '|g512:' + L.girth512 : '');
+  const gk = (L.recolor ? L.poly + L.recolor.key : L.poly) + (G512 ? '|g512:' + L.girth512 : '') + (L.cloth2312 ? '|cloth' : '');   // (cloth2312.js: another may wear the same dye as before)
   const pg = (polyGeo[gk] ??= G512 ? girthGeo512(polyGeometry(def, P, L.recolor, L), def, L.girth512) : polyGeometry(def, P, L.recolor, L));
   addBrowMorphs(pg, P, L.poly);
   const { mesh, bones } = assemble(def, pg);

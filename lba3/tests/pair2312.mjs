@@ -1,7 +1,7 @@
-// CHARROUND-2312: Twinsen, Zoé and Arthur are byte for byte as before the four trials (hair, beard, robe, look-alikes). In node, no browser.
+// CHARROUND-2312: Twinsen, Zoé and Arthur are byte for byte as before the trials (hair, beard, robe, look-alikes, cloth). In node, no browser.
 // Every body Twinsen can be seen in: each name src/ gives to swapBody (the played bodies and the disguises), each `char:` and
 // createCharacter of the three (homes, flashbacks, cut-scenes, the statue), in the colours story.npcDefs gives them. Each is built
-// twice, in a process with the trials off (?charround2312=old-hair,old-beard,old-robe,old-twins,old-seams) and one with them on, and everything
+// twice, in a process with the trials off (?charround2312=old-hair,old-beard,old-robe,old-twins,old-seams,old-brass) and one with them on, and everything
 // drawn is hashed: positions, normals, colours, bones, weights, morphs, order of the triangles, the skeleton, the materials.
 //   A1  every body is the same   A2  the head and the hair alone are the same   A3  the scan found the played bodies
 //   A4  the hash does see a change: Bersimon's beard
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import * as mod from 'node:module';
 const ME = fileURLToPath(import.meta.url), ROOT = fileURLToPath(new URL('../', import.meta.url)).replace(/\\/g, '/');
 if (!mod.registerHooks) { console.log('SKIP  this node has no module hooks'); process.exit(0); }
-const OFF = '?charround2312=old-hair,old-beard,old-robe,old-twins,old-seams';
+const OFF = '?charround2312=old-hair,old-beard,old-robe,old-twins,old-seams,old-brass';
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(d + e.name + '/') : e.name.endsWith('.js') ? [d + e.name] : []));
 if (process.argv[2] === 'hash') {
   const V = new URL('../vendor/three/', import.meta.url).href;
