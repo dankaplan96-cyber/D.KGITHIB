@@ -10,6 +10,7 @@
 //       its string lies on the belt, not in it
 //   F4  a Rabbibunny's glasses are before the face all round, rim and bridge
 //   F6  no pocket on a skirt's or an apron's front is under the cloth on the walk (12 % at most), and no flap under its own pocket (9 %)
+//   F8  the narrow seam down a robe's front is not under the cloth, standing, talking and walking (3 % at most)
 //   F5  the eyes' mark: on everybody's but Twinsen's and Zoé's; without it the shader's light is the old one, word for word
 //   node tests/fit2312.mjs
 import { readFileSync, existsSync } from 'node:fs';
@@ -23,7 +24,7 @@ let bad = 0;
 const check = (n, ok, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${info ? '  [' + info + ']' : ''}`); };
 const few = (l) => (l.length ? l.slice(0, 6).join('; ') + (l.length > 6 ? ` … ${l.length}` : '') : '');
 const NAMES = Object.keys(CH.LOOKS).filter((n) => existsSync(file(`assets/poly/${n}.json`)));
-const load = (n) => JSON.parse(readFileSync(file(`assets/poly/${n}.json`), 'utf8')), ALL = { belts: true, aprons: true, glasses: true, pockets: true }, NONE = {};
+const load = (n) => JSON.parse(readFileSync(file(`assets/poly/${n}.json`), 'utf8')), ALL = { belts: true, aprons: true, glasses: true, pockets: true, seams: true }, NONE = {};
 const ink = (P, v) => (P.col[v * 3] << 16) | (P.col[v * 3 + 1] << 8) | P.col[v * 3 + 2], num = (h) => parseInt(h.slice(1), 16);
 const main = (P, t) => { let b = 0; for (let k = 1; k < 4; k++) if (P.sw[t * 12 + k] > P.sw[t * 12 + b]) b = k; return P.bones[P.si[t * 12 + b]]; };
 const tint = (P, t, c, k) => [16, 8, 0].every((b, i) => Math.abs(P.col[t * 9 + i] - ((c >> b) & 255) * k) < 1.7);
@@ -166,6 +167,21 @@ check(`F4  a Rabbibunny's glasses stand before the face (${pairs} looks; before:
 const f5 = []; for (const n of NAMES) { const r = CH.createCharacter(n), g = r.j.eyes?.[0]?.children?.[0]?.geometry; if (!g) continue; const has = !!g.attributes.lbaEye, pair = ['twinsen', 'twinsen_fig', 'zoe'].includes(n); if (has === pair) f5.push(n + (has ? ' marked' : ' not marked')); }
 const body = 'vec3 lbaRamp(vec3 base, vec3 n) {\n  float t = 1.0;\n  return base;\n}', sh = { vertexShader: '#include <common>\n#include <begin_vertex>', fragmentShader: body };
 F.shaderEyes(sh); const rest = sh.fragmentShader.replace('varying float vLbaEye;\n', '').replace(/\n {2}if \(vLbaEye > 0\.5\) \{[\s\S]*?\n {2}\}/, '');
+// ---- F8: the narrow strips down a robe's front (old Tim's grey speck was the end of one): found without the step's help
+{ const f8 = [], took = []; let was8 = 0;
+  for (const n of NAMES) {
+    const P = load(n), Q = F.fit2312(P, n, CH.LOOKS[n], { seams: true }); if (Q === P) continue; took.push(n);
+    const part = []; let far = 0; for (let t = 0; t < P.pos.length / 9; t++) { let d = 0; for (let k = 0; k < 9; k++) d = Math.max(d, Math.abs(P.pos[t * 9 + k] - Q.pos[t * 9 + k])); if (d) far = Math.max(far, d); }
+    // (the whole strip: every triangle of its colour within its box, moved or not)
+    const v0 = P.pos.findIndex((x, i) => x !== Q.pos[i]), t0 = Math.floor(v0 / 9), c = ink(P, t0 * 3), x0 = P.pos[t0 * 9]; for (let t = 0; t < P.pos.length / 9; t++) if (ink(P, t * 3) === c && [0, 3, 6].every((k) => Math.abs(P.pos[t * 9 + k] - x0) < 0.03) && P.pos[t * 9 + 2] > 0.05) part.push(t);
+    const inPart = new Set(part), cloth = []; for (let t = 0; t < P.pos.length / 9; t++) if (!inPart.has(t) && /^(hips|torso|skirt)/.test(main(P, t))) cloth.push(t);
+    for (const ps of ['idle', 'talk:50', 'talk:80', 'walk:44', 'walk:62', 'walk:90']) {
+      const M = bones(n, ps, P), [a, b] = [P, Q].map((X) => before(skin(X, M), part, cloth, 0.03, (q) => q[2] > 0.5)); was8 = Math.max(was8, a);
+      if (b > a + 0.1 || b > 3) f8.push(`${n} ${ps} ${a.toFixed(0)} -> ${b.toFixed(0)} %`);
+    }
+    if (far > 0.0141) f8.push(`${n} moved ${(far * 1000).toFixed(0)} mm`);
+  }
+  check(`F8  no side seam under the robe, standing, talking or walking (${took.join(' ')}; before: up to ${was8.toFixed(0)} %)`, !f8.length && took.includes('lharElder') && took.length < 8, few(f8)); }
 check("F5  the eyes' mark on all but Twinsen's and Zoé's, and the old light without it", !f5.length && rest === body && sh.fragmentShader !== body, few(f5) + (rest === body ? '' : ' shader'));
 console.warn = warn;
 console.log(`the step: ${F.FIT2312.ms.toFixed(0)} ms in all here`);

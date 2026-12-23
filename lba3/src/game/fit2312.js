@@ -7,11 +7,12 @@
 //   ?charround2312=old-glasses  the glasses as loaded
 //   ?charround2312=old-pockets  the skirts' pockets as loaded
 //   ?charround2312=old-eyes     the eyes in the old light
+//   ?charround2312=old-seams    the robes' side seams as loaded
 import { BufferAttribute } from 'three';
 import { S2312, sub, cross, norm, at, key, aoKey } from './sleeve2312.js';
 
 const off = (part) => new RegExp(`(^|,)old(-${part})?(,|$)`).test(S2312.q);
-export const FIT2312 = { belts: !off('belts'), aprons: !off('aprons'), glasses: !off('glasses'), pockets: !off('pockets'), eyes: !off('eyes'), stats: {}, ms: 0 };
+export const FIT2312 = { belts: !off('belts'), aprons: !off('aprons'), glasses: !off('glasses'), pockets: !off('pockets'), eyes: !off('eyes'), seams: !off('seams'), stats: {}, ms: 0 };
 if (typeof window !== 'undefined') window.__fit2312 = FIT2312;
 
 const PAIR = new Set(['twinsen', 'twinsen_fig', 'zoe']);                         // (the approved pair: as they are)
@@ -28,6 +29,7 @@ export function fit2312(P0, name, L, on = FIT2312) {
   if (on.belts && !OVER.has(name)) belt(M, name, L);
   if (on.aprons && L.apron) apron(M, name, L);
   if (on.pockets) pockets(M, name, L);
+  if (on.seams) seams(M, name);
   if (on.glasses && L.glasses && L.race === 'bunny') glasses(M, name);
   FIT2312.ms += performance.now() - t0;
   return M.P || P0;
@@ -379,6 +381,35 @@ function pockets(M, name, L0) {
     relight(M.P, s.t); flaps++;
   }
   if (L.length) FIT2312.stats[name] = { ...FIT2312.stats[name], pockets: L.length, flaps, pocketOut: +most.toFixed(4) };
+}
+
+// ---- The seam down a robe's front at one side: a narrow strip with a row of corners every 15 cm. Between two rows it is straight and
+// the chest is not: it dipped up to 6 mm under the cloth, and its end came out again as a grey speck (old Tim's, under the bow
+// tie). The corners beside a dip stand out by as much as it takes, 13 mm at most, and all
+// of them bend with the cloth right under them (they had weights of their own: at a stride a third of the strip sank).
+const SEAM = { wide: 0.03, tall: 0.3, clear: 0.003, dip: 0.015, most: 0.014 };
+function seams(M, name) {
+  const P0 = M.P || M.P0, all = pieces(P0, trunk(P0)), S = all.filter((s) => s.t.length >= 10 && s.t.length <= 40 && s.x[1] - s.x[0] < SEAM.wide && s.y[1] - s.y[0] > SEAM.tall && s.z[0] > 0.05);
+  if (!S.length) return;
+  const cloth = frontAt(P0, all.filter((s) => s.t.length >= 60).flatMap((s) => s.t).filter((v) => hi(P0, v, 2) > 0)), N = 8;
+  for (const s of S) {
+    // (the samples: a place on the strip, by its three corners, and how far short of clear it is)
+    const Q = [], up = new Map(), k3 = (v) => key(at(P0, v)); let deep = 0;
+    for (const t of s.t) for (let i = 0; i <= N; i++) for (let j = 0; j <= N - i; j++) {
+      const w = [i / N, j / N, 1 - (i + j) / N], g = (q) => w[0] * P0.pos[t * 3 + q] + w[1] * P0.pos[t * 3 + 3 + q] + w[2] * P0.pos[t * 3 + 6 + q], c = cloth(g(0), g(1));
+      if (!c) continue; const d = c.z - g(2); deep = Math.max(deep, d); Q.push({ k: [k3(t), k3(t + 1), k3(t + 2)], w, d: d + SEAM.clear });
+    }
+    if (deep < 0.001 || deep > SEAM.dip) continue;   // (clear of the cloth; or something else hangs before it)
+    for (let turn = 0; turn < 200; turn++) {
+      let most = 1e-5; for (const q of Q) { const r = q.d - q.w.reduce((a, x, i) => a + x * (up.get(q.k[i]) || 0), 0); if (r > most) { most = r; const n = q.w.reduce((a, x) => a + x * x, 0); q.w.forEach((x, i) => { if (x) up.set(q.k[i], (up.get(q.k[i]) || 0) + r * x / n); }); } }
+      if (most <= 1e-5) break;
+    }
+    const lift = Math.max(...up.values()); if (lift > SEAM.most) continue;
+    M.mine();
+    for (const t of s.t) for (let v = t; v < t + 3; v++) { const p = at(P0, v), c = cloth(p[0], p[1]); move(M, v, [p[0], p[1], p[2] + (up.get(key(p)) || 0)], c && blend(P0, c.w)); }
+    relight(M.P, s.t);
+    FIT2312.stats[name] = { ...FIT2312.stats[name], seam: +deep.toFixed(4), seamUp: +lift.toFixed(4) };
+  }
 }
 
 // ---- a Rabbibunny's glasses: the rims' inner thirds and the bridge ran inside the snout, so two open hooks stood by the eyes.

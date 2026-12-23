@@ -2,7 +2,7 @@
 //   T1  each new body is no heavier than today's: triangles, meshes; its model is in the start's list; every pose finite
 //   T2  the six of "only the shape": today's colours, no apron, waistcoat, satchel or gloves on them; Gleb's eyes as in his body today
 //   T3  the people's list: only these fifteen (and Odo's second place) change; Anatole, Kroptman, Leone, Carlo, Twinsen and Zoé do not
-//   T4  their names, ids and voices stay
+//   T4  their names, ids and voices stay   T5  no new kind of shader program at the first meeting (a stutter)
 //   node tests/twins2312.mjs
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -42,4 +42,8 @@ const cols = (r) => { const m = new Map(), c = new THREE.Color(); r.root.travers
   check('T3  nobody else changes', JSON.stringify(twinCast(O, CH.dressVariant)) === s && was.every((d, i) => now[i].char !== d.char));
   const a = of(now, 'bu_odo'), b = of(now, 'l165_odo2'); check('T3  Odo the same in his second place', a.char === b.char && JSON.stringify(a.colors) === JSON.stringify(b.colors)); }
 check('T4  ids stay, voices too', was.every((d, i) => { const v = VO.voiceFor?.('n_' + d.id), w = VO.voiceFor?.('n_' + now[i].id); return now[i].id === d.id && JSON.stringify(v) === JSON.stringify(w); }));
+// T5: what decides a shader program (three's WebGLPrograms: the material's kind and switches, skinning, colours, how many morphs, maps, its own shader code)
+const prog = (r) => { const S = new Set(); r.root.traverse((o) => { if (!o.isMesh) return; const g = o.geometry, M = g.morphAttributes; for (const m of [o.material].flat()) S.add([m.type, !!o.isSkinnedMesh, !!o.isInstancedMesh, !!g.attributes.color && m.vertexColors, g.attributes.color?.itemSize, !!g.attributes.tangent, (M.position || M.normal || M.color || []).length, !!M.normal, !!M.color, ...['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'bumpMap', 'alphaMap', 'envMap', 'lightMap'].map((k) => !!m[k]), m.flatShading, m.side, m.transparent, m.alphaTest > 0, m.fog, m.toneMapped, m.opacity < 1, m.customProgramCacheKey?.() || '', JSON.stringify(m.defines || null), o.receiveShadow].join('|')); }); return S; };
+{ const today = new Set(was.flatMap((d) => [...prog(make(d))])), R = now.map((d) => [d.id, [...prog(make(d))].filter((k) => !today.has(k))]);
+  check('T5  no new kind of shader program at the first meeting', today.size > 0 && R.every((r) => !r[1].length), `${today.size} kinds among the fifteen today` + R.filter((r) => r[1].length).map((r) => `; ${r[0]} ${r[1].join(' && ').slice(0, 300)}`).join('')); }
 console.log(`VERDICT: ${bad ? 'FAIL' : 'PASS'}`); process.exit(bad ? 1 : 0);
