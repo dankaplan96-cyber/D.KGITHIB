@@ -88,7 +88,7 @@ export function print(geo, m) {   // (every corner of a piece where it stands)
 }
 const same = (a, b) => !!a && !!b && a[0] === b[0] && [1, 2, 3].every((k) => Math.abs(a[k] - b[k]) < 2e-3);
 const blockPrint = (B) => { const v = B.flatMap((b) => [b.x0, b.x1, b.y0, b.y1, b.z0, b.z1]); return [B.length, +v.reduce((s, q, i) => s + q * W(i), 0).toFixed(4)]; };
-const LIN = Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+export const LIN = Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
 // a material's shaded twin, one a set and zone of a batch: each a mesh of its own place, so the draw batches keep it in its
 // cell (one mesh of pieces a hundred metres apart was drawn from everywhere). ordOf: the draw order's place of the material
 // it stands for (engine/drawbatch.js): the same batches as before
@@ -102,7 +102,7 @@ function twin(B, m, zone) {
 
 // on Low (the menu's, or Auto's tier at that moment) an area is built without the shade: not one triangle more there. A preset
 // changed in play shows at the area's next build, after the game is started again
-const onLow = () => /^low/.test(runKey(globalThis.game?.settings) || '');
+export const onLow = () => /^low/.test(runKey(globalThis.game?.settings) || '');
 
 // what became of each baked area: an area that falls back looks only a little flatter, so it has to be asked for
 const STATE = {}, AREAS = Object.keys(AO2212);

@@ -210,6 +210,14 @@ triangles, 42 % of the deck.
 What that bake taught: a round piece keeps every face's own points (`whole`). With shared ones the texture pass, which lays each
 face by itself, smeared the piles' grain. `desertao2212.mjs` measures this for every laid face in every area; none has it.
 
+## The School's coffins: on the points they have
+
+`?coffinao2212=old`: without. The coffin (`desertbits2112build.js` COFFIN) had its shade painted by height only. It now also has the
+approved soft shade (the bake's rule, 0.8 m), laid on the points of its model: a byte a point (`coffinao2212.js`, 2.8 kB), not one new
+triangle or draw. `node tools/desertao2212_coffin.mjs` works it out with rays, without Blender: run it again when the coffin's model
+changes; until then the coffin is built without it, with a warning. Off on Low, as the rest. No point is taken as more shut in than
+0.35 open: a point sunk into the lid would else blacken its whole triangle. **Not yet looked at in the game.**
+
 ## Pictures (`captures/desertao-2212/`, before over after)
 
 The play camera, with the still shadows: `courtyard`, `front`, `harbour-plaza`, `harbour-lane`, `town-terrace`,
