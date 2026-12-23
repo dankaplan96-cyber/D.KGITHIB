@@ -230,6 +230,8 @@ function apron(M, name, L) {
     front.forEach((g, i) => { for (const [s, z] of spots[i]) { const d = z - (g[0].z * s[0] + g[1].z * s[1] + g[2].z * s[2]); if (d < 1e-4) continue; more = Math.max(more, d); const q = s[0] * s[0] + s[1] * s[1] + s[2] * s[2]; for (let k = 0; k < 3; k++) g[k].z += (d * s[k]) / q; } });
     if (more < 5e-4) break;
   }
+  // (over her belt a little more: for a twelfth of the step its rim grazed through by half a millimetre, three dark dots)
+  if (legs) for (const g of G.values()) if (Math.abs(g.x) > 0.05 && g.y > face.y[0] + 0.3 && g.y < face.y[0] + 0.36) g.z += 0.004;
   for (const g of G.values()) for (const v of g.v) move(M, v, [g.x, g.y, P.pos[v * 3 + 2] + g.z - g.z0], g.w);
   const sheet = frontAt(P, face.t.filter((v, i) => front.length && Math.abs((P.pos[v * 3 + 3] - P.pos[v * 3]) * (P.pos[v * 3 + 7] - P.pos[v * 3 + 1]) - (P.pos[v * 3 + 6] - P.pos[v * 3]) * (P.pos[v * 3 + 4] - P.pos[v * 3 + 1])) > 1e-6));
   relight(P, face.t);

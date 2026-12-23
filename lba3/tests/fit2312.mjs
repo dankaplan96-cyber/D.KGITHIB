@@ -182,6 +182,15 @@ F.shaderEyes(sh); const rest = sh.fragmentShader.replace('varying float vLbaEye;
     if (far > 0.0141) f8.push(`${n} moved ${(far * 1000).toFixed(0)} mm`);
   }
   check(`F8  no side seam under the robe, standing, talking or walking (${took.join(' ')}; before: up to ${was8.toFixed(0)} %)`, !f8.length && took.includes('lharElder') && took.length < 8, few(f8)); }
+// F9: the rim of Dusa's belt under her apron, the seven frames of the step where it grazed through: every belt and coat triangle there
+// in 66 spots, how far before the apron's surface (m), at least a millimetre behind it now
+{ const n = 'ztri4', P = F.fit2312(load(n), n, CH.LOOKS[n], ALL), A = num(CH.LOOKS[n].apron), face = [], under = [], S = []; let most = -1, at = '';
+  for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10 - i; j++) S.push([i / 10, j / 10, 1 - (i + j) / 10]);
+  for (let t = 0; t < P.pos.length / 9; t++) { const y = ringY(P, t); if (ink(P, t * 3) === A && P.nrm[t * 9 + 2] > 0.3) face.push(t); else if (![1, 0.9, 0.88, 0.85, 0.8, 0.75].some((k) => tint(P, t, A, k)) && /^(hip|knee|skirt|torso)/.test(main(P, t)) && Math.max(...y) > 0.55 && Math.min(...y) < 0.85 && Math.max(P.pos[t * 9 + 2], P.pos[t * 9 + 5], P.pos[t * 9 + 8]) > 0.03) under.push(t); }
+  for (let f = 62; f <= 68; f++) { const W = skin(P, bones(n, 'walk:' + f, P)), T = face.map((t) => tri(W, t));
+    for (const u of under) { const [p, q, r] = tri(W, u); for (const [i, j, k] of S) { const o = [0, 1, 2].map((c) => p[c] * i + q[c] * j + r[c] * k);
+      for (const [a, b, c] of T) { const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]); if (Math.abs(d) < 1e-10) continue; const s = ((b[1] - c[1]) * (o[0] - c[0]) + (c[0] - b[0]) * (o[1] - c[1])) / d, w = ((c[1] - a[1]) * (o[0] - c[0]) + (a[0] - c[0]) * (o[1] - c[1])) / d; if (s < 0 || w < 0 || s + w > 1) continue; const D = o[2] - (s * a[2] + w * b[2] + (1 - s - w) * c[2]); if (D < 0.04 && D > most) { most = D; at = 'walk:' + f; } } } } }
+  check("F9  the belt's rim stays under Dusa's apron through the step", most < -0.001 && most > -0.02 && face.length >= 12 && under.length > 40, `${(most * 1000).toFixed(1)} mm ${at}`); }
 check("F5  the eyes' mark on all but Twinsen's and Zoé's, and the old light without it", !f5.length && rest === body && sh.fragmentShader !== body, few(f5) + (rest === body ? '' : ' shader'));
 console.warn = warn;
 console.log(`the step: ${F.FIT2312.ms.toFixed(0)} ms in all here`);
