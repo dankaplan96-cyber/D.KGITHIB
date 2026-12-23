@@ -85,6 +85,12 @@ export const TALK266 = (() => { try { return new URLSearchParams(globalThis.loca
 // blend from smoothstep(0, 0.6) to smoothstep(0, 1) of the same k: the tilt dropped 65° → 51.5° in a frame.
 // ?turn313=old: chosen every frame, as before.
 const TURN313 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('turn313') !== 'old'; } catch { return true; } })();
+// TALKSIDE-2312 (the whole-game tester, 23.12: Twinsen's cape over the middle of a talk's picture, a third person wholly
+// hidden behind him, a signpost over a third of it): in the favoured two-shot a listener nearer the lens than the speaker
+// stands to a side (costs up to TS_K_MID within TS_MID of the middle), nobody in the talk is behind his back (TS_K_BACK),
+// and near boards and posts fill no more than TS_FILL of the frame (TS_K_FILL for a frame full). ?talkside=old: as before.
+const TALKSIDE = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('talkside') !== 'old'; } catch { return true; } })();
+const TS_MID = 0.34, TS_K_MID = 1.6, TS_K_BACK = 2.5, TS_FILL = 0.12, TS_K_FILL = 6;
 const FV_FG_HEAD = 0.2, FV_K_BIG = 1;
 const HAND_BACK_S = [0.4, 0.6];   // (s: the shortest for a small change of view, the longest from 120° round him or 20 m away)
 const UNIT = 1 / 750; // LBA2 world units per metre (hero ≈ 1400 units tall)
@@ -2817,6 +2823,7 @@ export class CameraRig {
         else if (Math.abs(ox) + ow > 0.97 || oy - orr > 0.95) out += 0.3;   // (over the shoulder: the head cut by the edge)
       }
       if (hid) continue;
+      if (TALKSIDE && !real) out += this._talkSides(p, look, fi, fd, oi, props, tv, A);
       c += out;
       if (c >= bc || this._solidAt(p, CH_GAP) || !this._line(p, fi.x, fi.y, fi.z, true, true, -Infinity, skip) || !this._line(p, fi.x, fi.y - 0.5 * fi.s, fi.z, true, true, -Infinity, skip)) continue;
       if (props.length && this._propOver(p, fi, props)) continue;   // (FACE-3: a prop over the speaker's face)
@@ -2840,6 +2847,24 @@ export class CameraRig {
     //  two-shot of them all if that one sees every face: 'face', the favoured one's; 'listener', another's)
     if (best && CAMSCENE613W1 && batches?.length) best.hidBatch = bOver(best.ci, best.pos, fi, 0) ? 'face' : oi.some((o, j) => bOver(best.ci, best.pos, o, j + 1)) ? 'listener' : null;
     return best;
+  }
+  // TALKSIDE-2312: what a shot from p costs for a back in the middle, someone behind it, and boards filling the frame
+  _talkSides(p, look, fi, fd, oi, props, tv, A) {
+    let c = 0;
+    const N = oi.map((o) => { const [x, y, d] = this._ndc(p, look, o.x, o.y - 0.45 * o.s, o.z); return { o, x, y, d, w: (0.36 * o.s) / (Math.max(d, 0.05) * tv * A) }; });
+    for (const n of N) {
+      if (n.d < 0.5 || n.d >= fd) continue;
+      if (Math.abs(n.x) < TS_MID) c += TS_K_MID * (1 - Math.abs(n.x) / TS_MID);
+      for (const m of N) if (m !== n && m.d > n.d + 0.2 && Math.abs(m.x - n.x) < n.w * 0.9) c += TS_K_BACK;
+    }
+    let fill = 0;
+    for (const q of props) {
+      const [x, y, d] = this._ndc(p, look, q.c.x, q.c.y, q.c.z);
+      if (d < 0.3 || d > fd - 0.4) continue;
+      const r = q.r / (d * tv), w = Math.min(1, x + r / A) - Math.max(-1, x - r / A), h = Math.min(1, y + r) - Math.max(-1, y - r);
+      if (w > 0 && h > 0) fill += (w * h) / 4 * 0.5;   // (about half of its round is the board itself)
+    }
+    return c + Math.max(0, Math.min(1, fill) - TS_FILL) * TS_K_FILL;
   }
   // PX-613C #13: the thin uprights near a talk that could stand between its faces (see TALKSPLIT613C), once a search
   _splitPoles(fi, oi) {
