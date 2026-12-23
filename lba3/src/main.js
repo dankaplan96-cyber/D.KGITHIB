@@ -468,6 +468,7 @@ function checkCamTune(s) {
   if (s.padKeys1412 != null) s.padKeys1412 = s.padKeys1412 && typeof s.padKeys1412 === 'object' && !Array.isArray(s.padKeys1412) ? ok(s.padKeys1412) : {};
 }
 
+const READVIEW = typeof location === 'undefined' || !/[?&]readview=old\b/.test(location.search);   // (READVIEW-2312: camRig.talk)
 class Game {
   constructor() {
     // (SETUP-248: a profile with no stored settings yet sees the Quick Setup on its first New Game; read before anything is stored)
@@ -725,6 +726,10 @@ class Game {
     // (CAM-CLEAR-2: a dialogue outdoors under Follow frames him and whoever has spoken in it, within 9 m: AUDIT-CH12 #13)
     this.camRig.talk = () => {
       // (CAM-AFTERTALK: in the outdoor areas too — Desert Island, Zeelich and its isles, the Hamalayi —, not only on Citadel)
+      // (READVIEW-2312, the owner at Kesh's bazaar, 23.12, "why this angle?": a thing read under an awning, his back to the
+      //  open: the view had risen over his head and the canvas filled the picture. A read that names what it is about
+      //  (its `look`) is framed as a talk is, he and the goods from the side. ?readview=old: as before)
+      if (this.state === 'dialog' && this.readLook && READVIEW && !this.talkers?.size && (!this.room || this.room.outdoor)) return [this.readLook];
       if (this.state !== 'dialog' || (this.room && !this.room.outdoor) || !this.talkers?.size) return null;
       const h = this.hero.pos, out = [];
       for (const a of this.talkers) if (a.pos && a.present !== false && Math.hypot(a.pos.x - h.x, a.pos.z - h.z) < 9) out.push(a.pos);
@@ -4716,7 +4721,7 @@ class Game {
   }
 
   updatePlay(dt) {
-    this.talkers?.clear();
+    this.talkers?.clear(); this.readLook = null;
     const input = this.input, h = this.hero;
     if (this.foundObj.next()) return;   // (an object received during a dialogue or a scene: its box, now play is back)
     this.dirty = true;
