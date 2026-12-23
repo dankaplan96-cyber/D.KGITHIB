@@ -48,6 +48,8 @@ import { rng, smoothstep, distToSegment } from '../engine/math.js';
 import { rockGeometry } from './vegetation.js';
 import { shuttleTraffic } from './shuttle.js';
 import { buildKesh, keshFlat, keshBank, keshDrift, keshClear, DRIFT_H, YACHT_ROUTES, routeDist } from './keshlife.js';
+import { SHOAL2212, SHOAL_ROCKS, shoalGround, shoalRocks } from './desertshoal2212.js';   // (WARDSHOAL-2212: the way to the islet, under the water; ?wardshoal=old)
+import { COVE2212, coveGround, coveSplat, coveShore } from './desertcove2212.js';   // (DESERTCOVE-2212: the islet's cove the sea, waded to the cave; ?desertcove2212=old: sand)
 import { GREEN2112, greenClear, greenColor, greenSplat, greenLevel, buildGreen, greenSaneSpot } from './desertgreen2112.js';   // (DESERTGREEN-2112: the original's plants and grass; ?desertgreen2112=old)
 import { PATHS2112, pathAt, pathClear } from './desertpaths2112.js';   // (DESERTPATHS-2112: the original's pale sand paths; ?desertpaths2112=old: the brown tracks)
 import { POOLS2112, dryBasins, withBasins } from './desertpools2112.js';   // (DESERTPOOLS-2112: the original's sand paths at height 0 are land, not sea; ?desertpools2112=old)
@@ -530,7 +532,9 @@ function heightFn(x, z) {
   if (CDP && out < 0.05) { const cp = gridE(CDP, x, z); if (cp > gridE(CDE, x, z) + 0.01) out = Math.max(out, Math.min(0.05, -0.4 + 0.45 * cp)); }
   // the islet's cove floor, held just above the water (the original's door there stands at the waterline: desertold.js)
   const cv = coveAt(x, z);
-  if (cv > 0) out = Math.max(out, 0.75 * cv);
+  if (cv > 0 && !COVE2212) out = Math.max(out, 0.75 * cv);
+  out = shoalGround(x, z, out);   // (WARDSHOAL-2212)
+  out = coveGround(x, z, out);   // (DESERTCOVE-2212: the original's sea there; he wades (WADE-1912))
   // the pier's landward end steps onto sand at the deck's height: after the shore blend, which would otherwise
   // pull the ground there down to the sea floor (below the water line: a gap nobody can walk across)
   const ex = x - (DOCK.x + 17), w = D5 ? 0 : (1 - smoothstep(3, 12, Math.abs(z - DOCK.z))) * smoothstep(-2.5, -1.0, ex) * (1 - smoothstep(4, 8, ex));   // (DESERT-1812 D5: no pier)
@@ -674,6 +678,7 @@ function splatFn(x, z, h, slope, w) {
   rimSplat(x, z, h, w);   // (DESERTRIM-2112)
   hacSplat(x, z, w);   // (DESERTHAC-2112)
   dt2Splat(x, z, h, w);   // (DESERTTOWN2-2112: the lawns, the apron, the town's slabs on to the south quay)
+  coveSplat(x, z, h, w);   // (DESERTCOVE-2212)
   greenSplat(x, z, h, w);   // (DESERTGREEN-2112)
   parkSplatD6(x, z, w);   // (DESERT-1812 D6: Temple-Park's floor trodden earth inside its walls, the well's square sand)
 }
@@ -1007,7 +1012,8 @@ export function* buildDesertSteps(scene, physics) {
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(1000, 1000), skyTinted(new THREE.MeshStandardMaterial({ map: t, color: '#d0fff0', emissive: '#70b8b8', emissiveMap: t, roughness: 0.25, metalness: 0.05 }), { emissive: true }));   // (P201: its glow follows the sky's hour)
     sea.rotation.x = -Math.PI / 2; sea.position.y = SEA_Y; sea.receiveShadow = true; group.add(sea);
     updaters.push((dt, time) => { t.offset.set(time * 0.006, time * 0.004); });
-    W260.addSea({ R, terrain, ox, oz, level: SEA_Y, old: sea });   // (WATER-265: Citadel's clear water round the island on High/Medium; this plane on Low)
+    const clear = W260.addSea({ R, terrain, ox, oz, level: SEA_Y, old: sea }); if (clear) coveShore(clear.U.uHeight.value, terrain, SEA_Y, THREE.DataUtils.toHalfFloat, THREE.DataUtils.fromHalfFloat);   // (DESERTCOVE-2212)
+       // (WATER-265: Citadel's clear water round the island on High/Medium; this plane on Low)
   }
 
   const B = new Batch(group);
@@ -2590,9 +2596,12 @@ export function* buildDesertSteps(scene, physics) {
       return s6 ? s6(at) : null;
     };
   }
+  // (WARDCAVE-2212: an old save in the sand where the cave's mouth stands: before it, in the cove)
+  if (COVE2212) { const s9 = R.saneSpot; R.saneSpot = (at) => Math.abs(at.x - ox - 118.95) < 1.6 && Math.abs(at.z - oz + 120.8) < 2.2 && !(at.loadFloor > 1.5) ? { x: ox + 115.8, z: oz - 120.8, a: Math.PI / 2 } : s9(at); }
   buildTown2({ R, B, col, H, W, physics, palm: staticPalm });   // (DESERTTOWN2-2112, deserttown2build.js: the paving, the kerbs, the walls, the lawn's palms; after every other palm, so the rest keep their kinds; ?deserttown2=old none)
   if (LANE_SLAB) { const L = LANE_SLAB, g = new THREE.BufferGeometry(), I = THREE.ShapeUtils.triangulateShape(L.pts.map(([x, z]) => new THREE.Vector2(x, -z)), []).flat(); g.setAttribute('position', new THREE.Float32BufferAttribute(I.flatMap((i) => [L.pts[i][0], L.y, L.pts[i][1]]), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(I.flatMap(() => [0, 1, 0]), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(I.flatMap((i) => [L.pts[i][0] / 4, -L.pts[i][1] / 4]), 2)); B.add(g, tm('concrete', { color: '#cfd0d4' })); }   // (DESERTFIX-2312: the School's lane, one level slab)
   buildRim({ R, B, col, H, physics });   // (DESERTRIM-2112, desertrim2112build.js: the ring's crags and colliders)
+  if (SHOAL2212) { const m = new THREE.Mesh(shoalRocks(THREE, H), mat613()); m.name = 'shoalRocks'; m.receiveShadow = true; m.userData.keep = true; group.add(m); for (const [x, z, r, y] of SHOAL_ROCKS) col({ type: 'cyl', x, z, r, top: y + r * 0.9, seeThrough: true, block: true }); }   // (WARDSHOAL-2212: beside the bar, a mesh of their own: in the island's batches they drew a whole cell of it, 2,287 triangles, from the shore)
   if (GREEN2112) R.green = buildGreen({ THREE, B, H, col, palm: staticPalm, cactus: geo613(130, 'cactus2'), kitMat: mat613(), agaveMat: pm('#ffffff', 0.85, { vertexColors: true, flatShading: true, name: 'agave2112' }) });   // (DESERTGREEN-2112)
   { const s8 = R.saneSpot; R.saneSpot = (at) => greenSaneSpot(R.green, at, ox, oz) || bitsSaneSpot(at, ox, oz) || rimSaneSpot(R, at, ox, oz) || dt2SaneSpot(R, at, ox, oz) || s8(at); }   // (an old save where its walls or rocks stand now)
   buildHac({ R, B, col });   // (DESERTHAC-2112, deserthac2112build.js: the Hacienda's apron, courtyard walls, fountain and windows; ?deserthac2112=old none)

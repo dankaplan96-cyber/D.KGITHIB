@@ -835,3 +835,6 @@ export function buildMonsterRoom161(scene, physics) {
   spotsOf(R, B, C);
   return { monsterroom: R };
 }
+
+// (WARDCAVE-2212, wardcave2212.js: the islet's cave uses this helper)
+export { framed };
