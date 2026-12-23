@@ -114,19 +114,39 @@ function rects(G, key) {
   }
   return out;
 }
+// the joints between two pads. physics.js holds a man only 5 cm inside a brick's edge, and closes the hair between two
+// bricks only over nothing; here the well's floor lies under all, and each joint was a crack 2 cm wide that dropped him
+// into the well. An unseen strip, 0.24 m wide at the lower pad's height, lies in each (only there: a pad's solid made wider
+// all round would stand over the last tread of the flight that comes up to it)
+function joints(B, G, skip) {
+  const h = (i, j) => (i < 0 || j < 0 || i >= G.NI || j >= G.NJ || skip(i, j) ? null : G.h(i, j)), id = new Map();
+  rects(G, (i, j) => (skip(i, j) ? null : G.h(i, j))).forEach((r, n) => { for (let a = 0; a < r.w; a++) for (let b = 0; b < r.d; b++) id.set((r.i + a) + ',' + (r.j + b), n); });
+  for (const [di, dj] of [[1, 0], [0, 1]]) for (let u = 0; u < (di ? G.NI : G.NJ); u++) {
+    let run = null; const N = di ? G.NJ : G.NI;
+    for (let v = 0; v <= N; v++) {
+      const i = di ? u : v, j = di ? v : u, a = h(i, j), b = h(i + di, j + dj);
+      const at = a != null && b != null && Math.abs(a - b) <= 1 && id.get(i + ',' + j) !== id.get((i + di) + ',' + (j + dj)) ? Math.min(a, b) : null;
+      if (run && at !== run.k) {
+        // (where four pads meet it runs on 0.12 m past the corner; else 0.04 m, as the pads)
+        const four = (w) => { const q = [[u, w - 1], [u + 1, w - 1], [u, w], [u + 1, w]].map(([p, r]) => (di ? h(p, r) : h(r, p))); return q.every((e) => e != null) && Math.max(...q) - Math.min(...q) <= 2 ? 0.12 : 0.04; };
+        const e0 = four(run.v), e1 = four(v), n = v - run.v, m = run.v + (n - 1) / 2, o = m * C + (e1 - e0) / 2, x = di ? G.X(u) + C / 2 : G.X(0) + o, z = di ? G.Z(0) + o : G.Z(u) + C / 2, l = n * C / 2 + (e0 + e1) / 2;
+        B.col(x, z, di ? 0.12 : l, di ? l : 0.12, run.k * L, { seeThrough: true, bottom: run.k * L - 0.25 }); run = null;
+      }
+      if (at != null && !run) run = { v, k: at };
+    }
+  }
+}
 // a room's pads (every floor cell), as the original's: a woven top 0.18 m thick with a wooden frame round it, stilts at
 // its corners and along its edges to the well's floor; a strip two cells wide or less is a plank bridge
 function pads(B, G, M, { skip = () => false, stiltTo = 0 } = {}) {
   const k = B.k;
+  joints(B, G, skip);
   for (const r of rects(G, (i, j) => (skip(i, j) ? null : G.h(i, j)))) {
     const top = r.k * L, w = r.w * C, d = r.d * C, cx = G.X(r.i) + (r.w - 1) * C / 2, cz = G.Z(r.j) + (r.d - 1) * C / 2;
     // (a pad high enough to walk under is its top alone, 0.25 m, and its stilts: from the well's floor after a fall he
     //  walks under it, as its stilts show, to the low step up; a lower one is solid to the floor)
     const hollow = top - 0.25 > 1.75;
-    // (its solid 0.12 m wider than its top each way: physics.js holds a man only 5 cm inside a brick's edge, and closes the
-    //  hair between two bricks only over nothing. Here the well's floor lies under all: edge to edge, every joint between
-    //  two pads was a crack 1-2 cm wide that dropped him into the well)
-    B.col(cx, cz, w / 2 + 0.12, d / 2 + 0.12, top, hollow ? { seeThrough: true, bottom: top - 0.25 } : { seeThrough: true });
+    B.col(cx, cz, w / 2 + 0.04, d / 2 + 0.04, top, hollow ? { seeThrough: true, bottom: top - 0.25 } : { seeThrough: true });
     const bridge = Math.min(r.w, r.d) <= 2 && Math.max(r.w, r.d) >= 2;
     if (bridge) {   // planks across the walk, two stringers under it
       const along = r.w > r.d, n = Math.max(1, Math.round((along ? w : d) / 0.3));
@@ -158,7 +178,7 @@ function pads(B, G, M, { skip = () => false, stiltTo = 0 } = {}) {
 function flights(B, G, M, list) {
   const k = B.k, out = [];
   for (const f of list) {
-    const along = f[0] === 'P', [i, j, di, dj, w, hi, lo, run0] = along ? f.slice(1) : f, run = run0 || (along ? 0.37 : 0.42), n = hi - lo - 1;
+    const along = f[0] === 'P', [i, j, di, dj, w, hi, lo, run0, bare] = along ? f.slice(1) : f, run = run0 || (along ? 0.37 : 0.42), n = hi - lo - 1;
     if (n < 1) continue;
     // the face's middle point and the axes: u down the flight, v across it
     const ux = along ? -di : di, uz = along ? -dj : dj, vx = Math.abs(uz), vz = Math.abs(ux), wd = w * C;
@@ -181,6 +201,7 @@ function flights(B, G, M, list) {
       k.add(rbox(ux ? Math.hypot(len, n * L) : 0.08, 0.22, uz ? Math.hypot(len, n * L) : 0.08, 0), M.wood, sx, my - 0.12, sz, 0, ux ? { rz: -Math.sign(ux) * slope } : { rx: Math.sign(uz) * slope });
       // (the stringer a plain box, as the treads: a 0.02 m bevel on a 0.08 m beam does not show at the game's camera)
       // the rail: on a flight along a face it leaves the two lowest treads free, where he steps on from the pad beside
+      if (s === bare) continue;   // (no rail where a small flight's foot comes down beside this one: it left no way between them)
       const nr = along ? n - 2 : n, lr = nr * run, rx = fx + ux * lr / 2, rz = fz + uz * lr / 2, ry = (hi - nr / 2 - 0.5) * L;
       if (nr >= 2) {
         const qx = rx + vx * s * (wd / 2 + 0.05), qz = rz + vz * s * (wd / 2 + 0.05), posts = Math.max(2, Math.ceil(lr / 1.3) + 1);
@@ -193,7 +214,7 @@ function flights(B, G, M, list) {
     if (along) {
       const lx = fx - ux * C / 2, lz = fz - uz * C / 2, y = hi * L;
       k.add(rbox(C, 0.12, C, 0), M.plank, lx, y - 0.06, lz); for (const s of [-1, 1]) k.add(rbox(ux ? C : 0.1, 0.18, uz ? C : 0.1, 0), M.wood, lx + vx * s * (C / 2 - 0.08), y - 0.2, lz + vz * s * (C / 2 - 0.08));
-      B.col(lx, lz, C / 2 + 0.12, C / 2 + 0.12, y, { seeThrough: true, bottom: y - 0.25 });
+      B.col(lx, lz, C / 2 + 0.06, C / 2 + 0.06, y, { seeThrough: true, bottom: y - 0.25 });
       const ex = lx + vx * (C / 2 + 0.02), ez = lz + vz * (C / 2 + 0.02);
       for (const s of [-1, 1]) k.add(cyl(0.035, 0.04, 0.95, 6), M.wood, ex + ux * s * (C / 2 - 0.05), y + 0.47, ez + uz * s * (C / 2 - 0.05));
       k.add(rbox(ux ? C : 0.06, 0.06, uz ? C : 0.06, 0), M.rail, ex, y + 0.95, ez); B.col(ex, ez, ux ? C / 2 : 0.05, uz ? C / 2 : 0.05, y + 0.95, { noStand: true, seeThrough: true, bottom: y - 0.2 });
@@ -390,10 +411,10 @@ function queen(scene, physics) {
   // the entry walk's rope rails (a gap at the low step, the way back up), lanterns along the carpet, pods in their cradles
   rail(B, G, M, [[gi(22.4), gj(52)], [gi(22.4), gj(55)], [gi(22.4), gj(58)], [gi(22.4), gj(61.4)]], 2 * L);
   rail(B, G, M, [[gi(18.6), gj(56.2)], [gi(18.6), gj(58.8)], [gi(18.6), gj(61.4)]], 2 * L);
-  const H = lamps(B, G, M, [[gi(19), gj(52)], [gi(18.8), gj(62.8)], [gi(22.2), gj(62.8)], [gi(19), gj(40.8)], [gi(22.2), gj(40.8)], [gi(18), gj(32)], [gi(23), gj(32)], [gi(15.4), gj(27)], [gi(28.6), gj(27.2)], [gi(12.4), gj(43.6)], [gi(35), gj(32)], [gi(37.8), gj(34.9)], [gi(34), gj(40.2)]]);
+  const H = lamps(B, G, M, [[gi(19), gj(52)], [gi(18.8), gj(62.8)], [gi(22.2), gj(62.8)], [gi(19), gj(40.8)], [gi(22.2), gj(40.8)], [gi(16.1), gj(32)], [gi(24.9), gj(32)], [gi(15.4), gj(27)], [gi(28.6), gj(27.2)], [gi(15.3), gj(43.3)], [gi(35), gj(32)], [gi(37.8), gj(34.9)], [gi(34), gj(40.2)]]);
   A.halos(B.group, H);
   for (const [x, z] of [[12.3, 25.2], [13.3, 25.2], [28.8, 25.2], [12.3, 30], [28.8, 30], [14.1, 40.6], [11.2, 36.4], [34, 46.9], [33, 46.9]]) { const c = Q.cell(gi(x), gj(z)); k.at(G.X(gi(x)), c.y, G.Z(gj(z)), x, () => A.pod(k, M, 0.95)); B.ccol(G.X(gi(x)), G.Z(gj(z)), 0.36, c.y + 1.5, { noStand: true, bottom: c.y - 0.1 }); }
-  for (const [x, z, ry, f] of [[12.5, 32.3, 0, A.rack], [27.3, 42.6, 0, A.honeyTable], [28.4, 40.2, 0, A.waxStack]]) onPad(B, G, gi(x), gj(z), ry, (kk) => f(kk, M));
+  for (const [x, z, ry, f] of [[12.5, 32.3, 0, A.rack], [14.6, 40.6, Math.PI / 2, A.honeyTable], [28.4, 40.2, 0, A.waxStack]]) onPad(B, G, gi(x), gj(z), ry, (kk) => f(kk, M));
   for (const [x, z, r] of [[13, 33.5, 1.2], [29, 33.5, 1.2], [12.5, 45.4, 1.1], [33, 33.5, 1.0]]) { const h = G.h(gi(Math.floor(x + 0.5)), gj(Math.floor(z + 0.5))); if (h != null) A.mat6(k, M, G.X(gi(x)), h * L, G.Z(gj(z)), r); }
   for (const [x, z, y, ry, l, h] of [[4, 27.4, 8.2, 0.6, 4.4, 3.2], [36.4, 26.4, 8.0, -0.05, 4.4, 3.2]]) k.at(G.X(gi(x)), y, G.Z(gj(z)), ry, () => A.hangingComb(k, M, l, h, 12.5 - y - h / 2));
   // the arena's gate in the east (the corridor's end): bars that lift when the Queen opens it
@@ -438,7 +459,7 @@ function arena(scene, physics) {
     k.add(rbox(w + 0.1, 0.14, z1 - z0 - 0.9, 0.02), M.wicker, cx, top - 0.07, cz + 0.45);
     for (let q = 0; q < 7; q++) k.add(rbox(0.05, 0.06, 0.9, 0), M.iron, cx - w / 2 + 0.1 + q * (w - 0.2) / 6, top - 0.03, z0 + 0.45);   // (the grate: bars, the alcove seen between them)
     for (const s of [-1, 1]) k.add(rbox(w + 0.1, 0.06, 0.05, 0), M.iron, cx, top - 0.03, z0 + 0.45 + s * 0.43);
-    B.col(cx, cz, w / 2 + 0.12, (z1 - z0) / 2 + 0.05, top, { bottom: top - 0.3, seeThrough: true });
+    B.col(cx, cz, w / 2 + 0.12, (z1 - z0) / 2 + 0.12, top, { bottom: top - 0.3, seeThrough: true });
     // closed in: a wall of wax each side and at the back, so that from the floor nobody sees which cushion is bare; two
     // cells of honey in the back wall light it, the same in all three
     for (const s of [-1, 1]) { k.add(new THREE.BoxGeometry(0.16, top - 0.16 - 2 * L, z1 - z0), M.alc, cx + s * (w / 2 + 0.02), (top - 0.16 + 2 * L) / 2, cz); B.col(cx + s * (w / 2 + 0.02), cz, 0.08, (z1 - z0) / 2, top - 0.3, { noStand: true, bottom: 2 * L - 0.4 }); }

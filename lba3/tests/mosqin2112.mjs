@@ -91,7 +91,12 @@ const helpers = () => ev(async () => {
           if (m < seq.length - 1) pts.push([e.x, e.z, Math.min(c.y, p.y), i, j, 'tread']);
         }
       }
-      pts.push([c.x, c.z, c.y, i, j]);
+      // (along a drop he keeps off the edge, as a player does: 0.3 m in from the open side, the middle of a two-cell bridge)
+      const safe = (a, b) => { const q2 = Hh(a, b), q1 = Hh(i, j); return q2 != null && Math.abs(q2 - q1) <= 1 && !under.has(key(a, b)); };
+      const ox = safe(i - 1, j) === safe(i + 1, j) ? 0 : safe(i + 1, j) ? 0.3 : -0.3, oz = safe(i, j - 1) === safe(i, j + 1) ? 0 : safe(i, j + 1) ? 0.3 : -0.3;
+      const onF = q + 1 < path.length && F.some(([A, B]) => (A === key(i, j) && B === key(...path[q + 1])) || (B === key(i, j) && A === key(...path[q + 1]))) || q && F.some(([A, B]) => (A === key(i, j) && B === key(...path[q - 1])) || (B === key(i, j) && A === key(...path[q - 1])));
+      const last = q === path.length - 1 || onF;   // (the goal itself, and a flight's head and foot, at their middles)
+      pts.push([c.x + (last ? 0 : ox), c.z + (last ? 0 : oz), c.y, i, j]);
     }
     return pts;
   };
@@ -100,13 +105,16 @@ const helpers = () => ev(async () => {
   window.steer = (x, z, tol, maxT = 8) => { const h = game.hero; let t = 0;
     while (t < maxT) { const d = Math.hypot(x - h.pos.x, z - h.pos.z); if (d <= tol) return { r: 'arrived', t }; P.face(x, z, 0.5); P.holdFor(['ArrowUp'], Math.min(0.1, d / 6 + 0.02)); t += 0.1; }
     return { r: 'timeout', t }; };
+  // turned to the point first, then P.go: P.go takes a slow turn on the spot (over 2.5 s) for being stuck and backs off
+  // 0.4 s with ArrowDown, on a pad's edge into the well (traced 23.12: five of five at the ground pad's north walk)
+  window.turnGo = (x, z, tol, maxT) => { if (Math.hypot(x - game.hero.pos.x, z - game.hero.pos.z) > tol) P.face(x, z); return P.go(x, z, { tol, maxT, fight: false }); };
   // walk from where he stands to cell `to` by input: P.go to each waypoint in turn (steer on the treads)
   window.mqWalk = (room, to, floor0 = false) => {
     const G = game, h = G.hero; if (G.room?.id !== room) return { r: 'not in ' + room };
     const from = cellOf(room, h.pos.x, h.pos.z), r = mqRoute(room, from, to, floor0); if (!r) return { r: 'no route', from, to };
     const hp0 = h.hp; let last = null;
     for (let k = 1; k < r.length; k++) {
-      const [x, z, y] = r[k], g = r[k][5] ? steer(x, z, 0.2) : P.go(x, z, { tol: 0.35, maxT: 30, fight: false });
+      const [x, z, y] = r[k], g = r[k][5] ? steer(x, z, 0.2) : turnGo(x, z, 0.35, 30);
       last = { k, r: g.r, at: [+h.pos.x.toFixed(2), +h.pos.y.toFixed(2), +h.pos.z.toFixed(2)], want: [r[k][3], r[k][4], +y.toFixed(2)] };
       if (g.r !== 'arrived' || h.pos.y < y - 0.6) return { r: 'failed', last, n: r.length, hp: [hp0, h.hp] };
     }
@@ -125,12 +133,26 @@ const helpers = () => ev(async () => {
       if (Pl.h(x, z) === 1) { goal = [a, b]; step = [x, z]; break; } if (open(x, z) && !prev.has(key(x, z))) { prev.set(key(x, z), key(a, b)); qu.push([x, z]); } } }
     if (!goal) return { r: 'no way to a step', from: s };
     const path = []; for (let c = key(...goal); c; c = prev.get(c)) path.unshift(c.split(',').map(Number));
-    const track = []; for (const [i, j] of [...path, step]) { const c = Q.cell(i, j), g = P.go(c.x, c.z, { tol: i === step[0] && j === step[1] ? 0.2 : 0.6, maxT: 20, fight: false }); track.push([i, j, +h.pos.y.toFixed(2)]); if (g.r !== 'arrived') return { r: 'stuck on the floor', at: [i, j], n: path.length, hero: [+(h.pos.x - c.x).toFixed(2), +h.pos.y.toFixed(2), +(h.pos.z - c.z).toFixed(2)], g: g.r, track: track.slice(-10) }; }
+    const track = []; for (const [i, j] of [...path, step]) { const c = Q.cell(i, j), g = turnGo(c.x, c.z, i === step[0] && j === step[1] ? 0.2 : 0.6, 20); track.push([i, j, +h.pos.y.toFixed(2)]); if (g.r !== 'arrived') return { r: 'stuck on the floor', at: [i, j], n: path.length, hero: [+(h.pos.x - c.x).toFixed(2), +h.pos.y.toFixed(2), +(h.pos.z - c.z).toFixed(2)], g: g.r, track: track.slice(-10) }; }
     const up = here(); const w = mqWalk(room, to); return { r: w.r, floorCells: path.length, step, up, w };
   };
   // walk off a pad's edge by input: turn to face the point (the arrow keys), forward until he has dropped and landed
   window.walkOff = (tx, tz, y0) => { const h = game.hero; P.face(tx, tz); for (let s = 0; s < 60 && h.pos.y > y0 - 1; s++) P.holdFor(['ArrowUp'], 0.1);
     for (let s = 0; s < 120 && !h.onGround; s++) game.step(1 / 30); game.step(2); P.settle(); };
+  // every flight of a room up and down by a plain held key: set at its foot (by hand), turned to it (the arrow keys), then
+  // ArrowUp alone, held till he is up; turned round, ArrowUp held till he is down
+  window.flightRuns = (room) => { const G = game, h = G.hero, Q = MQ[room], Pl = Q.G, L = 0.434, C = 0.87, out = [];
+    for (const f of Pl.P.flights) { const al = f[0] === 'P', [i, j, di, dj, w, hi, lo, r0] = al ? f.slice(1) : f, run = r0 || (al ? 0.37 : 0.42), n = hi - lo - 1; if (n < 1) continue;
+      const vx = Math.abs(dj), vz = Math.abs(di), ux = al ? -di : di, uz = al ? -dj : dj, m = (al ? 0 : (w - 1) / 2);   // (u: down the flight)
+      const e = Q.cell(i + vx * m, j + vz * m), face = al ? { x: e.x - di * C / 2 + di * n * run, z: e.z - dj * C / 2 + dj * n * run } : { x: e.x + di * C / 2, z: e.z + dj * C / 2 };
+      const at = (d) => ({ x: face.x + ux * d, z: face.z + uz * d }), foot = al ? Q.cell(i + vx, j + vz) : at(n * run + 0.5);   // (along a face he steps on from the pad beside its lowest treads)
+      const hold = (p, done) => { P.face(p.x, p.z); let t = 0; while (t < 12 && !done()) { P.holdFor(['ArrowUp'], 0.1); t += 0.1; } G.step(0.2); return +t.toFixed(1); };
+      toRoom(room); h.hp = h.maxHp; h.pos.set(foot.x, lo * L + 0.02, foot.z); h.vy = 0; G.lastSafe = { x: foot.x, z: foot.z, y: lo * L }; G.camRig.snap(); G.step(0.3); P.settle();
+      const y0 = +h.pos.y.toFixed(2); if (al) hold(at(n * run - 0.35), () => Math.hypot(h.pos.x - at(n * run - 0.35).x, h.pos.z - at(n * run - 0.35).z) < 0.2);
+      const t1 = hold(at(-1.5), () => h.pos.y > hi * L - 0.03), y1 = +h.pos.y.toFixed(2);
+      const t2 = hold(at(n * run + 1), () => h.pos.y < lo * L + 0.03), y2 = +h.pos.y.toFixed(2);
+      out.push({ f: f.join(), y: [y0, y1, y2], t: [t1, t2], ok: Math.abs(y0 - lo * L) < 0.1 && Math.abs(y1 - hi * L) < 0.1 && Math.abs(y2 - lo * L) < 0.1 && h.hp === h.maxHp }); }
+    return out; };
   // a room spot's cell
   window.spotCell = (room, name) => { const s = MQ[room].spots[name]; return cellOf(room, s.x, s.z); };
 });
@@ -224,18 +246,24 @@ await shot('mosqin-04-arena');
 const peek = await ev(() => { const G = game, f = G.flags, A = MQ.mq_arena, d = f.mq_door, other = (d + 1) % 3;
   const out = {}; const p0 = A.peeks[d], p1 = A.peeks[other];
   out.w = mqWalk('mq_arena', cellOf('mq_arena', p1.x, p1.z)); out.u1 = P.use(p1.x, p1.z, { kind: 'mq_peek', near: 1.0 }).r;
-  out.w2 = mqWalk('mq_arena', cellOf('mq_arena', p0.x, p0.z)); out.u0 = P.use(p0.x, p0.z, { kind: 'mq_peek', near: 1.0 }).r; return out; });
+  out.w2 = mqWalk('mq_arena', cellOf('mq_arena', p0.x, p0.z)); out.u0 = P.use(p0.x, p0.z, { kind: 'mq_peek', near: 1.0 }).r;
+  // (the look itself: the view goes to the grate while the line stands, and comes back to the room's own after it)
+  P.settle(); out.free = !G.camRig.override; G.story.mq.peek(d); out.held = !!G.camRig.override; out.down = +(G.camera.position.y - A.doors[d].y).toFixed(1); P.settle(); G.step(0.3); out.back = !G.camRig.override; return out; });
 const peekL = await said();
 check('the gallery (INPUT): up the flight to the walk over the alcoves; down one grate an empty cushion, down the other the Blowtron', peek.w.r === 'arrived' && peek.u1 === 'used' && peek.u0 === 'used' && has(peekL, /an empty cushion/) && has(peekL, /a Blowtron on a red cushion/), { peek, peekL });
+check('the look down a grate is a look: the view goes over the bars while the line stands, then back to the room\'s own', peek.free && peek.held && peek.down > 5 && peek.back, { free: peek.free, held: peek.held, down: peek.down, back: peek.back });
 const wrong = await ev(() => { const G = game, f = G.flags, A = MQ.mq_arena, d = f.mq_door, bad = (d + 1) % 3, good = d, D = A.doors[bad], E = A.doors[good];
   const out = {}; out.w = mqWalk('mq_arena', cellOf('mq_arena', D.front.x, D.front.z)); const hp = G.hero.hp;
   let laughs = 0; const L0 = A.crowd.laugh; A.crowd.laugh = (s) => { laughs++; L0(s); };
-  out.u = P.use(D.front.x, D.front.z, { kind: 'mq_door', near: 1.0 }).r; out.lock = !!f.mq_lock; out.laugh = laughs; A.crowd.laugh = L0; G.step(2.5);
+  out.u = P.use(D.front.x, D.front.z, { kind: 'mq_door', near: 1.0 }).r; out.lock = !!f.mq_lock; out.laugh = laughs; A.crowd.laugh = L0;
+  // (while the bars are up: a push in under them, 1.5 s forward; he must not get into the alcove, they would shut him in)
+  D.anim = { t: 0, back: 1.9 }; P.face(D.front.x, D.front.z - 3); P.holdFor(['ArrowUp'], 1.5); out.inside = +(D.front.z - G.hero.pos.z).toFixed(2); G.step(2.5);
   out.shut = D.col.enabled && D.g.visible;
   out.w2 = mqWalk('mq_arena', cellOf('mq_arena', E.front.x, E.front.z)); out.u2 = P.use(E.front.x, E.front.z, { kind: 'mq_door', near: 1.0 }).r; out.still = !f.mq_won && E.col.enabled;
   out.hp = [hp, G.hero.hp]; return out; });
 const wrongL = await said();
 check('a wrong door (INPUT): an empty alcove, the crowd laughs, "Not that one"; the bars drop back', wrong.u === 'used' && wrong.lock && wrong.laugh === 1 && wrong.shut && has(wrongL, /The crowd laughs/) && has(wrongL, /Not that one/), { wrong, wrongL });
+check('while a wrong door\'s bars are up he cannot step in under them (INPUT) and be shut in the alcove', wrong.inside < 1.0, { inside: wrong.inside });
 check('after it every door stays shut until he leaves the arena, the right one too', wrong.u2 === 'used' && wrong.still && has(wrongL, /bars won't move/), wrong);
 const again = await ev(() => { const G = game, f = G.flags, A = MQ.mq_arena; const out = {};
   out.w = mqWalk('mq_arena', spotCell('mq_arena', 'queen')); out.t = exitTo('mq_queen'); out.lockGone = !f.mq_lock && f.mq_door == null;
@@ -312,15 +340,18 @@ const budget = await ev(() => { const G = game, out = {}, r = G.renderer.rendere
     for (const [k, p] of pts) { const gy = G.physics.groundAt(p.x, p.z, p.y + 0.5); if (Math.abs(gy - p.y) > 0.06) out.floor.push([room, k, +p.y.toFixed(2), +gy.toFixed(2)]); } }
   return out; });
 check('every spot, bonus pot and person of the three rooms stands on the floor under it', budget.floor.length === 0, budget.floor);
-// no crack: across every joint between two cells he can step between, every centimetre holds him (a hair between two pads
-// let him through to the well's floor: 23.12)
+const fl = await ev(() => Object.fromEntries(['mq_nest', 'mq_queen', 'mq_arena'].map((r) => [r, flightRuns(r)])));
+for (const r of Object.keys(fl)) check(`${r}: every flight (${fl[r].length}) up and down by a held key (INPUT), no life lost`, fl[r].length > 0 && fl[r].every((q) => q.ok), fl[r].filter((q) => !q.ok));
+// no crack: along every row and column of the three rooms, at three lines a cell, each centimetre: a dip under 12 cm wide
+// between floors at most a step apart is a crack he drops through to the well (23.12: the joints were 1-2 cm holes)
 const cracks = await ev(() => { const G = game, out = []; let n = 0;
-  for (const room of ['mq_nest', 'mq_queen', 'mq_arena']) { const Q = MQ[room], g = Q.G;
-    for (let j = 0; j < g.NJ; j++) for (let i = 0; i < g.NI; i++) for (const [di, dj] of [[1, 0], [0, 1]]) { const a = g.h(i, j), b = g.h(i + di, j + dj); if (a == null || b == null || Math.abs(a - b) > 1) continue;
-      const c = Q.cell(i + di / 2, j + dj / 2), lo = Math.min(a, b) * 0.434, hi = Math.max(a, b) * 0.434; n++;
-      for (let s = -20; s <= 20; s++) { const y = G.physics.groundAt(c.x + di * s / 100, c.z + dj * s / 100, hi + 0.1); if (y < lo - 0.05) { out.push([room, i, j, di ? 'x' : 'z', s, +y.toFixed(2)]); break; } } } }
+  for (const room of ['mq_nest', 'mq_queen', 'mq_arena']) { const Q = MQ[room], g = Q.G, C = 0.87, wx = (i) => Q.at.x + (i - g.NI / 2) * C, wz = (j) => Q.at.z + (j - g.NJ / 2) * C;
+    for (const ax of [0, 1]) for (let v = 0.25; v < (ax ? g.NI : g.NJ); v += 0.25) { let y = null, dip = 0, from = 0;
+      for (let u = 0; u < (ax ? g.NJ : g.NI); u += 0.01 / C) { const i = ax ? v : u, j = ax ? u : v, x = wx(i), z = wz(j), h = g.h(Math.floor(i), Math.floor(j)); n++;
+        if (y == null) { if (h != null && G.physics.groundAt(x, z, h * 0.434) > h * 0.434 - 0.1) { y = h * 0.434; dip = 0; } else continue; }
+        const q = G.physics.groundAt(x, z, y); if (q >= y - 0.56) { if (dip > 0 && dip < 12) out.push([room, ax ? 'z' : 'x', +i.toFixed(2), +j.toFixed(2), dip, +from.toFixed(2)]); y = q; dip = 0; } else { if (!dip) from = y; dip++; if (dip >= 12) { y = null; dip = 0; } } } } }
   return { n, out: out.slice(0, 12), bad: out.length }; });
-check('no crack: every joint between two cells of the three rooms holds him, sampled each centimetre', cracks.n > 1000 && cracks.bad === 0, cracks);
+check('no crack in the floors: every row and column of the three rooms, each centimetre', cracks.n > 100000 && cracks.bad === 0, cracks);
 const LIM = { mq_nest: [95, 250000], mq_queen: [85, 200000], mq_arena: [95, 250000] };
 for (const room of Object.keys(LIM)) check(`budget (SwiftShader, 1280x720, ${budget.quality}): ${room} at six spots within ${LIM[room][0]} draw calls and ${LIM[room][1]} triangles`, budget[room].every(([, c, t]) => c <= LIM[room][0] && t <= LIM[room][1]), budget[room]);
 

@@ -183,13 +183,15 @@ export class MosqIn extends ChapterBase {
     if (f.mq_lock || D.anim) { g.audio.play('deny'); this.chain([['narrator', 'mq_door_locked']]); return true; }
     if (f.mq_door == null) f.mq_door = Math.floor(Math.random() * 3);   // (a save made in the arena before this rule: one now)
     g.audio.play('clang');
-    D.col.enabled = false;
-    if (f.mq_door !== n) {   // the wrong door: the cushion is bare; the crowd laughs, the bars drop, the doors stay shut
+    // (the wrong door: the cushion is bare; the crowd laughs, the bars drop, the doors stay shut. Its solid never opens: a
+    //  quick step in under the bars, and he would stand shut up in the alcove)
+    if (f.mq_door !== n) {
       f.mq_lock = true; f.mq_tries = (f.mq_tries || 0) + 1;
       D.anim = { t: 0, back: 1.9 }; A.crowd.laugh(3);
       this.chain([['narrator', 'mq_crowd_laugh'], ['mq_astrid', 'mq_ar_wrong']], () => g.save(false));
       return true;
     }
+    D.col.enabled = false;
     D.anim = { t: 0 }; A.crowd.cheer(4.5);
     this.chain([['narrator', 'mq_crowd_cheer'], ['mq_astrid', g.hero.arms?.blowtron ? 'mq_ar_win_paid' : 'mq_ar_win']], () => this.win(n));
     return true;
