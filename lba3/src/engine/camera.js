@@ -3463,7 +3463,7 @@ export class CameraRig {
         const acc = (vw > 0 && A.occV >= 0 ? OCC_A_OUT : IN_A) * dt;   // (letting out: gently)
         A.occV += clamp(vw - A.occV, -acc, acc);
         const n = this.occDist + A.occV * dt;
-        if (goal != null && ((A.occV < 0 && n < goal) || (A.occV > 0 && n > goal && (goal > this.occDist || !tv)))) { this.occDist = goal; A.occV = 0; } else this.occDist = Math.min(this.dist, Math.max(Math.min(1.5, want), n));
+        if (goal != null && ((A.occV < 0 && n < goal) || (A.occV > 0 && n > goal && (goal > this.occDist || !tv)))) { this.occDist = goal; A.occV = 0; } else this.occDist = Math.min(this.dist, Math.max(Math.min(1.5, want, this.occDist), n));   // (PADCAM-2312: drawn in under 1.5 m, it is eased out of there too: the least it may be leapt to 1.5 as the wall made room)
       }
       // (and never into it, whatever the turn: the least margin, at TV_CAP_V m/s at the most)
       if (tv) { const hc = this._tallArm(t, cp, sp2, this.yaw, this.dist, TV_HARD, 0.4); if (this.occDist > hc) { this.occDist = snap ? hc : Math.max(hc, this.occDist - TV_CAP_V * dt); A.occV = Math.min(0, A.occV); } }

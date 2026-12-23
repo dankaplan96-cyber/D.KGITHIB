@@ -15,7 +15,9 @@ Registry row 446. Code: `src/engine/padcam2312.js` (the switches), `src/engine/c
 | 7 | Where a wall leaves the Free arm under 4 m, the view rises over him | `old-over` |
 | 8 | Free comes round behind him by itself | `old-return` |
 
-Classic, the keyboard and the mouse, rooms' own views and dialogue views are as they were.
+Classic with the Fixed view, rooms' own views and dialogue views are as they were. With the keyboard and mouse too, in Free: Q goes
+through the three distances, Enter swings the view behind him, a direction held through a door keeps his way, and by a tall wall the
+view comes in and rises over him. The view never comes round by itself (part 8) with keyboard, mouse or touch.
 
 ## The view over him by a wall (part 7)
 
@@ -31,6 +33,9 @@ Classic, the keyboard and the mouse, rooms' own views and dialogue views are as 
 | Frames with him hidden | 1,322 | 2,897 |
 | Largest step in one frame | 0.74 m | 0.93 m |
 | Frames inside something solid | 0 | 0 |
+
+The largest steps left are at the baggage house: 0.93 to 0.97 m with part 5 alone (0.86 m in v249), measured at more spots than the
+first survey's two a house.
 
 At one other spot, the temple's corner, the camera passes through solid for 2 frames of 3,330, with and without it.
 
@@ -71,5 +76,37 @@ swerves 8 degrees at the most on the way.
 From door to door in Citadel, 48 s: he comes toward the camera for 6 s, 45 s without it; hidden in 97 frames, 152 without it;
 the view changes the way it turns 3 times; no step over 0.17 m.
 
+The camera's part of a frame on the CPU, in Citadel: 0.25 ms while the view comes round, 0.20 ms without it (the median of 12 runs
+of 150 frames each, by turns, on the desktop PC with other test runs going; the whole frame's CPU time was 2.4 and 2.1 ms). In a room
+(S40, 3.9 m walked) the view does not turn at all.
+
 **The setting.** Settings → Keys and buttons → Gamepad: "Camera returns behind you" / "המצלמה חוזרת לאחור" (`camReturn`),
 on by default. The row is there only while a pad has the Free camera with Modern (on Auto it does).
+
+## Pushed about by a tall wall (test part 9)
+
+The arm drawn in under 1.5 m leapt back to 1.5 m in one frame, 0.8 to 1 m, when a hit pushed him and the wall made room (Free, with
+the pad and with the keyboard). Its least length is now never more than the arm has, so it is eased out. Hit from every
+side at three distances from the temple's wall, the largest step in a frame is 0.30 m (0.87 to 0.89 m before), with the pad and with
+the keys alike; in the fight there 0.14 m (0.88 m).
+
+## After a merge: the Hebrew bundle
+
+The game reads the Hebrew from one gathered file, `src/game/he-text.js`. After this branch is merged, run `node tools/he-bundle.mjs`
+again, or the setting's name and hint may show in English; `tests/dialogue-check.mjs` fails while the file is out of date. On a
+Windows checkout with CRLF line endings the tool stops ("only Object.assign(STR.he, ...) blocks can be packed"): run it on an LF
+checkout. No other gathered file holds anything of this branch.
+
+## Measured, not held: the Fixed view's running turn and stop
+
+`tests/controls.mjs` fails 8 camera checks, the same 8 with the same numbers on 1c514cec1. They are older than this branch and are
+written down here as measurements. The test runs them with Classic and the Fixed view (`camera: 'lba'`), not with Follow.
+
+| Fixed view, Classic | 60 fps | 30 fps | The check asks |
+| --- | --- | --- | --- |
+| How far the look-at point leads him on average | -0.31 m | -0.29 m | over 0 |
+| The furthest it trails him | 2.38 m | 2.34 m | under 2.5 m |
+| Camera acceleration, 95 % / largest | 12.8 / 208.9 m/s² | 12.6 / 64.2 m/s² | 12 / 25 |
+| Drift after he stops | 1.87 m | 1.70 m | under 0.6 m |
+
+The other two are the stairs check: the flight it picks on Knartas is climbed at 30 fps (2.57 m) and not at 60 (-2.59 m).

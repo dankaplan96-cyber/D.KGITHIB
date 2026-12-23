@@ -31,11 +31,14 @@
 //     corners walked by someone who sees the view 0.12 s late, as near his path as with a view at rest; it rests while he aims, is
 //     locked on, fights, stands, talks, within a second of the right stick, and when he comes toward the lens for a moment;
 //     keyboard, Follow, Fixed, Classic and the setting off as with the old switch; down Citadel's lanes
+//  9  Free, pushed about by a tall wall: hit from the front, the back and either side with his back to the temple's wall, by pad and by
+//     keys, standing and walking off it: the arm, drawn in under 1.5 m, is eased out again: no step of the camera over 0.35 m in a frame
+//     (it leapt 0.8 to 1 m as the wall made room), in nothing solid
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
-const PARTS = (process.env.PART || '1,2,3,4,5,6,7,8').split(',');
+const PARTS = (process.env.PART || '1,2,3,4,5,6,7,8,9').split(',');
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07-dig.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 async function session(q = '') {
   const { browser, page } = await launch({ width: 960, height: 540 }); const ev = (f, a) => page.evaluate(f, a);
@@ -255,5 +258,23 @@ if (PARTS.includes('8')) {
   check('8 keyboard, Follow, Fixed, Classic, the setting off, a room: as with the old switch', JSON.stringify([n.same, n.room]) === JSON.stringify([old.same, old.room]), { now: [n.same, n.room], old: [old.same, old.room] });
   check("8 down Citadel's lanes from door to door: no step over 0.85 m, in nothing solid, no swinging to and fro, and more behind him", n.lanes.step <= 0.85 && n.lanes.solid === 0 && n.lanes.swings <= n.lanes.secs / 3 && n.lanes.hidden <= old.lanes.hidden * 1.1 + 30 && n.lanes.off < old.lanes.off * 0.7, { now: n.lanes, old: old.lanes });
   check('8 ?padcam2312=old-return: the view stays where it was', Math.abs(old.held[90].left) > 80 && old.rest.none.turned === 0, { held: old.held, rest: old.rest.none });
+}
+if (PARTS.includes('9')) {
+  const N = await session(), n = await N.ev(async () => {
+    const G = game, h = G.hero, R = G.camRig, W = G.rooms.desert.group.position, o = {}, V = (v) => [v.x, v.y, v.z].map((x) => +x.toFixed(2));
+    for (const dev of ['pad', 'kbd']) for (const walk of [false, true]) {
+      T.mode('free', 'modern', dev); T.put('desert'); h.setBehaviour('normal');
+      const r = (o[`${dev}${walk ? ', walking off it' : ''}`] = { step: 0, solid: 0, least: 99, n: 0 });
+      for (const off of [61.2, 61.6, 62]) for (const from of [0, 0, 180, 0, 90, -90, 0]) {
+        if (!r.n || Math.hypot(h.pos.x - W.x - off, h.pos.z - W.z + 88) > 1.5 || from === 180) { T.off(); h.pos.set(W.x + off, G.physics.groundAt(W.x + off, W.z - 88, 60), W.z - 88); h.angle = Math.PI / 2; h.vy = 0; h.vel.set(0, 0); R.snap(); R.yaw = -Math.PI / 2; T.f(1.5); if (G.state !== 'play') P.settle(); }
+        const a = h.angle + (from * Math.PI) / 180, p = G.camera.position.clone();
+        h.hp = h.maxHp; h.invuln = 0; h.damage(0, { x: h.pos.x + Math.sin(a), z: h.pos.z + Math.cos(a) });
+        for (let i = 0; i < 90; i++) { if (walk && i === 30) T.toward(Math.PI / 2); G.doorCool = 9; G.frame(1 / 60, false); const c = G.camera.position, d = c.distanceTo(p); p.copy(c); r.n++; r.least = Math.min(r.least, +R.occDist.toFixed(2)); if (R._solidAt(c, 0)) r.solid++; if (d > r.step) { r.step = +d.toFixed(3); r.at = { off, from, i, occ: +R.occDist.toFixed(2), hero: V(h.pos), cam: V(c) }; } }
+        T.off();
+      }
+    }
+    return o; });
+  await N.browser.close();
+  check('9 pushed about by a tall wall in Free, pad and keys: the arm drawn in under 1.5 m and eased out again, no step over 0.35 m, in nothing solid', Object.values(n).every((r) => r.least < 1.4 && r.step <= 0.35 && r.solid === 0), n);
 }
 done();
