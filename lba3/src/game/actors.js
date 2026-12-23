@@ -10,7 +10,7 @@ import { HeroCombat, COMBAT } from './combat.js';
 import { WATER_FLOOR, GRAVITY, STUCK282_OLD, STUCK288_OLD, STUCK301_OLD, FALL613 } from '../engine/physics.js';
 import { SoftParticles } from '../engine/softfx.js';
 import { PAD1412 } from '../engine/input.js';
-import { PAD_LINE, PAD_FIXED } from '../engine/padcam2312.js';
+import { PAD_LINE, PAD_FIXED, PAD_RETURN } from '../engine/padcam2312.js';
 import { offScene } from './offscene.js';
 import { SlashTrail } from './slashtrail.js';
 import { coinGeo, heartGeo, flaskGeo, cloverGeo, crystalModel, bonusMat } from './bonuslook.js';
@@ -32,7 +32,7 @@ const PADSEARCH613 = typeof location === 'undefined' || !/[?&]padsearch613=old\b
 // `?jumprep=old`: as before.
 export const AIMLINE = typeof location === 'undefined' || !/[?&]aimline=old\b/.test(location.search);
 const JUMPREP = typeof location === 'undefined' || !/[?&]jumprep=old\b/.test(location.search);
-const RET_BAND = (8 * Math.PI) / 180, RET_NEW = (10 * Math.PI) / 180, RET_FLICK = 7, RET_FLICK_S = 0.15, RET_REST = 0.12, RET_FADE = (120 * Math.PI) / 180;   // (PADCAM-2312: Hero._retLine)
+const RET_BAND = (8 * Math.PI) / 180, RET_NEW = (10 * Math.PI) / 180, RET_FLICK = 7, RET_FLICK_S = 0.1, RET_REST = 0.12, RET_FADE = (120 * Math.PI) / 180;   // (PADCAM-2312: Hero._retLine)
 const LINE_BACK = 0.5;   // (PADCAM-2312: Hero.inputYaw)
 export const JUMP_REST = 0.2, JUMP_KEEP = 0.12;   // (JUMP_KEEP: a press kept past the rest's end, for a long frame)
 
@@ -1066,6 +1066,13 @@ export class Hero extends Actor {
   // kept: let go, or turned more than 20°, the stick reads the view again. The view turned by hand steers him as always,
   // and brings the kept line back to the view on the way (LINE_BACK of what it turns)
   inputYaw(mv, g) {
+    if (!PAD_RETURN) return this._inputYaw(mv, g);
+    // (asked more than once in a frame: one answer, or the thumb would seem to rest in between)
+    const k = this._iyK ??= { f: -1, x: 0, y: 0, v: 0 }, f = g.camRig._fid || 0;
+    if (k.f !== f || k.x !== mv.x || k.y !== mv.y || this.reanchor) { k.v = this._inputYaw(mv, g); k.f = f; k.x = mv.x; k.y = mv.y; }
+    return k.v;
+  }
+  _inputYaw(mv, g) {
     const rig = g.camRig, yaw = rig.stickYaw, free = PAD_LINE && rig.mode === 'free', back = rig.backN !== this.backN;
     this.backN = rig.backN;
     const ret = (rig.retYaw || 0) - (this.retYaw0 ?? (rig.retYaw || 0)), a0 = this.stick0;
