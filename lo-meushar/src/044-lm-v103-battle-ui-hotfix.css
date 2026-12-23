@@ -1,0 +1,82 @@
+
+/* Battle UI hotfix: avoid overlap */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#lm-boss-mech-strip:not(:where(#combat-screen,#combat-screen *)) {
+  bottom:108px!important;
+  max-width:620px!important;
+}
+@media(max-width:760px) {
+  
+
+
+
+
+  
+
+
+  
+
+
+
+  #lm-boss-mech-strip:not(:where(#combat-screen,#combat-screen *)) {
+    bottom:186px!important;
+    max-width:92vw!important;
+  }
+}

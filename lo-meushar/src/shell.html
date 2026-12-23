@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-lm-boot="pending">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>לא מאושר — סיפור על אורי</title>
+<script id="lm-38-audioctx">@@INCLUDE 001-lm-38-audioctx.js@@</script>
+<style id="lm-local-fonts">@@INCLUDE 002-lm-local-fonts.css@@</style>
+<style id="lm-33-layer-order">/* 0.33: lm33 is declared first so its !important phone rules outrank the later mobileApproved layer */
+@layer lm33, mobileApproved;
+</style>
+<style id="s1">@@INCLUDE 004-s1.css@@</style>
+<style id="s3">@@INCLUDE 005-s3.css@@</style>
+<style id="ui-polish">@@INCLUDE 006-ui-polish.css@@</style>
+
+<style id="experience-flow-final-polish">@@INCLUDE 007-experience-flow-final-polish.css@@</style>
+
+
+<style id="menu-uiux-final-polish">@@INCLUDE 008-menu-uiux-final-polish.css@@</style>
+
+
+<style id="battle-clean-v2-final">@@INCLUDE 009-battle-clean-v2-final.css@@</style>
+
+
+<style id="lm-cinematic-opening-style">@@INCLUDE 010-lm-cinematic-opening-style.css@@</style>
+
+
+<style id="lm-mature-ux-polish-v4">@@INCLUDE 011-lm-mature-ux-polish-v4.css@@</style>
+
+</head>
+<body dir="rtl">
+<style id="lm-36-mea">@@INCLUDE 012-lm-36-mea.css@@</style>
+<script id="lm-36-mea-js">@@INCLUDE 013-lm-36-mea-js.js@@</script>
+<div id="app" dir="rtl">
+
+  <!-- מסך פתיחה -->
+  <section id="title-screen" class="screen">
+    <div id="title-gears"></div>
+    <h1 id="title-logo" class="display">לא מאושר</h1>
+    <p id="title-sub">סיפור על אורי, אמנות רחוב, ועיר שמנסה למחוק כל דבר שמסתכל בחזרה.</p>
+    <p id="title-spray">▓ שברי צבע על קיר של גלגלי שיניים ▓</p>
+    <div id="title-actions">
+    <button class="menu-btn primary" id="btn-new">🎮 משחק חדש</button>
+    <button class="menu-btn" id="btn-continue">▶️ המשך</button>
+    <button class="menu-btn" id="btn-load-title">💾 טעינת שמירה</button>
+    <button class="menu-btn" id="btn-settings-title">⚙️ הגדרות</button>
+    <button class="menu-btn" id="btn-credits">📜 על המשחק</button>
+    </div>
+  </section>
+
+  <!-- אשף התחלת משחק חדש -->
+  <section id="new-game-setup" class="screen hidden">
+    <div id="ngs-wrap">
+      <div id="ngs-head">
+        <h2 class="display">איך בא לך לשחק?</h2>
+        <p id="ngs-sub">אפשר להחליף בכל רגע בהגדרות.</p>
+        <div id="ngs-progress"><div id="ngs-progress-fill"></div></div>
+        <div id="ngs-step-label"></div>
+      </div>
+      <div id="ngs-body"></div>
+      <div id="ngs-nav">
+        <button class="menu-btn" id="ngs-cancel">ביטול</button>
+        <div style="flex:1"></div>
+        <button class="menu-btn" id="ngs-back">חזרה</button>
+        <button class="menu-btn primary" id="ngs-next">הבא</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- שכבת עולם 3D -->
+  <div id="world3d-screen" class="hidden">
+    <canvas id="game3d"></canvas>
+    <div id="hud3d" class="hidden">
+      <span class="loc"><span id="hud-loc-ic"></span><span id="hud-loc-name"></span></span>
+      <span class="hud-chip">💎 <b id="hud-crystals">0</b></span>
+      <span class="hud-chip">🎨 <b id="hud-pig">0/0</b></span>
+      <span class="hud-chip"><span id="hud-lvl">רמה 1</span> · 🌳<b id="hud-sp">0</b></span>
+      <span class="hud-chip art-style-chip" id="hud-style" title="מצב יצירה — משנה איך אורי נלחם"></span>
+      <span class="hud-chip">😰 <span class="meter anx" id="hud-anx" style="width:60px"><i></i></span></span>
+      <button class="hud-btn" id="hud-help">❔</button>
+      <button class="hud-btn" id="hud-map">🗺️</button>
+      <button class="hud-btn" id="hud-menu">☰</button>
+    </div>
+    <div id="move-hint">👆 לחצו על מקום כדי ללכת לשם · על נקודה זוהרת כדי לחקור</div>
+    <div id="objective-banner"><span id="objective-text"></span></div>
+    <div id="dbg-panel"></div>
+    <div id="scene-caption3d"></div>
+    <div id="act-cluster">
+      <div id="act-hint"></div>
+      <button id="act-btn" class="dim"><span class="ic">👣</span></button>
+    </div>
+  </div>
+
+  <!-- מסך סצנה (2D — נשמר לתאימות/דיאלוג) -->
+  <section id="scene-screen" class="screen hidden"></section>
+
+  <!-- שכבת דיאלוג — overlay עליון מעל 3D -->
+  <div id="dialog-layer" class="hidden" role="dialog" aria-live="polite">
+    <div id="dlg-log" class="hidden"></div>
+    <div id="dialog-box">
+      <div id="dlg-controls">
+        <button class="dlg-ctl" id="dlg-logbtn" title="יומן">📜</button>
+        <button class="dlg-ctl" id="dlg-auto" title="קידום אוטומטי">אוטו</button>
+        <button class="dlg-ctl" id="dlg-skip" title="טקסט מיידי">⏩</button>
+      </div>
+      <div id="dlg-box-click">
+        <div id="dlg-head">
+          <div id="dlg-portrait">📖</div>
+          <div id="dlg-name"></div>
+        </div>
+        <div id="dlg-text"></div>
+        <div id="dlg-choices"></div>
+        <div id="dlg-next" class="hidden">▾</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- מסך קרב -->
+  <section id="combat-screen" class="screen hidden">
+    <div id="combat-stage">
+      <div id="anx-warning"></div>
+      <div id="turn-banner"></div>
+      <!-- מטרת קרב — באנר קצר מתחת ל-HUD -->
+      <div id="battle-objective" class="hidden"></div>
+      <!-- אזור הבמה: רק אויבים, צפים מעל ה-3D -->
+      <div id="battle-arena">
+        <div id="enemy-side">
+          <div id="enemy-zone"></div>
+          <div id="boss-extra"></div>
+          <div id="boss-parts"></div>
+        </div>
+      </div>
+      <div id="fx-layer"></div>
+      <!-- מד חרדה — פינה עליונה -->
+      <div id="combat-hud-row">
+        <span class="hud-chip anx-chip">😰 <span class="meter anx" id="combat-anx" style="width:120px"><i></i><small></small></span></span>
+        <button id="log-toggle" class="hud-chip" aria-label="לוג קרב">📜</button>
+      </div>
+      <!-- ═══ אזור תחתון: Party | מרכז (תצוגה+לוג) | פקודות ═══ -->
+      <div id="combat-bottom-ui">
+        <div id="party-panel">
+          <div id="party-zone"></div>
+        </div>
+        <div id="center-battle-panel">
+          <div id="action-preview" class="hidden"></div>
+          <div id="combat-log"></div>
+        </div>
+        <div id="commands-panel">
+          <div id="combat-menu"></div>
+        </div>
+      </div>
+      <div id="sub-menu" class="hidden"></div>
+      <!-- הודעת בחירת יעד -->
+      <div id="target-prompt" class="hidden"></div>
+    </div>
+  </section>
+
+  <!-- בחירת הרכב לפני קרב משמעותי (בוסים) -->
+  <section id="party-select-screen" class="screen hidden">
+    <div id="ps-wrap">
+      <h2 class="display">בחר עד 3 דמויות לקרב</h2>
+      <p id="ps-boss-name" style="color:var(--paper-dim)"></p>
+      <h3>⚔️ פעילים</h3>
+      <div id="ps-active" class="ps-grid"></div>
+      <h3>🧠 מאחור</h3>
+      <div id="ps-support" class="ps-grid"></div>
+      <button id="ps-start" class="pill gold" style="margin-top:14px;font-size:1.05em;padding:12px 24px">התחל קרב</button>
+    </div>
+  </section>
+
+  <!-- קנבס סופי -->
+  <section id="canvas-screen" class="screen hidden">
+    <h2 id="canvas-title" class="display">הקנבס הריק</h2>
+    <p id="canvas-desc"></p>
+    <canvas id="final-canvas"></canvas>
+    <div id="canvas-progress" class="meter harm" style="height:16px"><i style="width:0"></i></div>
+    <p style="color:#6b6355">התקדמות: <b id="canvas-pct">0%</b></p>
+  </section>
+
+  <!-- מסך סיום -->
+  <section id="ending-screen" class="screen hidden"></section>
+
+  <!-- מפה -->
+  <section id="map-screen" class="hidden">
+    <div id="map-hud" class="screen-hud">
+      <span class="loc">🗺️ לא מאושר</span>
+      <button class="hud-btn" id="map-close">✕ סגירה</button>
+    </div>
+    <div id="map-wrap"></div>
+    <p style="text-align:center;color:var(--paper-dim);padding:0 12px 4px;font-size:.78em">📍 אתה כאן · 🏆 הובס · 🕊️ נפתר בשלום · ❗ משימה · 🔒 נעול</p>
+    <p style="text-align:center;color:var(--paper-dim);padding:0 12px 12px;font-size:.85em">בחרו מחוז לנסיעה.</p>
+  </section>
+
+  <!-- תפריט -->
+  <section id="menu-screen" class="hidden" role="dialog" aria-label="תפריט המשחק">
+    <div id="menu-hud" class="screen-hud">
+      <span class="loc">☰ תפריט</span>
+      <button class="hud-btn" id="menu-close">✕ סגירה</button>
+    </div>
+    <div id="menu-tabs"></div>
+    <div id="menu-body"></div>
+  </section>
+
+  <div id="save-indicator"><span class="sp">🔄</span><span class="txt">נשמר</span></div>
+  <div id="toasts"></div>
+  <div id="modal" class="hidden" role="dialog" aria-modal="true"><div id="modal-box"></div></div>
+  <input type="file" id="import-file" accept="application/json" style="display:none">
+</div>
+
+<script id="lm-scheduler">@@INCLUDE 014-lm-scheduler.js@@</script>
+<script id="lm-title-owner">@@INCLUDE 015-lm-title-owner.js@@</script>
+<script>@@INCLUDE 016-script.js@@</script>
+<script id="lm-50-colour">@@INCLUDE 016b-lm-50-colour.js@@</script>
+<script>@@INCLUDE 017-script.js@@</script>
+<script>@@INCLUDE 018-script.js@@</script>
+<script>@@INCLUDE 019-script.js@@</script>
+<script>@@INCLUDE 020-script.js@@</script>
+<script>@@INCLUDE 021-script.js@@</script>
+<script>@@INCLUDE 022-script.js@@</script>
+<script>@@INCLUDE 023-script.js@@</script>
+<script>@@INCLUDE 024-script.js@@</script>
+<script>@@INCLUDE 025-script.js@@</script>
+
+<script id="experience-flow-final-patch">@@INCLUDE 026-experience-flow-final-patch.js@@</script>
+
+
+<script id="menu-uiux-final-script">@@INCLUDE 027-menu-uiux-final-script.js@@</script>
+
+
+<script id="jrpg-pacing-balance-final">@@INCLUDE 028-jrpg-pacing-balance-final.js@@</script>
+
+
+
+<style id="experience-depth-nospoilers-style">@@INCLUDE 029-experience-depth-nospoilers-style.css@@</style>
+
+<script id="experience-depth-nospoilers-v3">@@INCLUDE 030-experience-depth-nospoilers-v3.js@@</script>
+
+
+<style id="lm-final-qa-polish-css">@@INCLUDE 031-lm-final-qa-polish-css.css@@</style>
+
+<script id="lm-final-qa-polish-js">@@INCLUDE 032-lm-final-qa-polish-js.js@@</script>
+
+
+<script id="lm-cinematic-opening-script">@@INCLUDE 033-lm-cinematic-opening-script.js@@</script>
+
+
+
+<script id="lm-unique-boss-mechanics-v1">@@INCLUDE 034-lm-unique-boss-mechanics-v1.js@@</script>
+
+
+
+<style id="lm-critical-ux-fixes-v2">@@INCLUDE 035-lm-critical-ux-fixes-v2.css@@</style>
+
+<script id="lm-critical-ux-fixes-v2-js">@@INCLUDE 036-lm-critical-ux-fixes-v2-js.js@@</script>
+
+
+<script id="lm-control-dialogue-ux-v4">@@INCLUDE 037-lm-control-dialogue-ux-v4.js@@</script>
+
+
+
+<!-- ============================================================
+     לא מאושר — גרסה 0.9.0
+     Dialogue & Fun Pass: קצב, הצלחה, ייחוד דמויות ודיאלוגים טבעיים
+     ============================================================ -->
+<style id="lm-v090-dialogue-fun-pass">@@INCLUDE 038-lm-v090-dialogue-fun-pass.css@@</style>
+<script id="lm-v090-dialogue-fun-pass-js">@@INCLUDE 039-lm-v090-dialogue-fun-pass-js.js@@</script>
+
+
+
+<!-- ============================================================
+     לא מאושר — גרסה 0.9.1
+     Character & Reward Loop: פעולה משמעותית, רגעי קשר, DBT עם תוצאה, קצב תגמולים
+     ============================================================ -->
+<style id="lm-v091-character-reward-loop-style">@@INCLUDE 040-lm-v091-character-reward-loop-style.css@@</style>
+<script id="lm-v091-character-reward-loop-js">@@INCLUDE 041-lm-v091-character-reward-loop-js.js@@</script>
+
+
+
+<!-- ============================================================
+     לא מאושר — גרסה 0.10.0
+     פרק 4: העיר עונה — Chapter IV content pass
+     ============================================================ -->
+<style id="lm-v100-chapter-four-style">@@INCLUDE 042-lm-v100-chapter-four-style.css@@</style>
+<script id="lm-v100-next-chapter-js">@@INCLUDE 043-lm-v100-next-chapter-js.js@@</script>
+
+
+<style id="lm-v103-battle-ui-hotfix">@@INCLUDE 044-lm-v103-battle-ui-hotfix.css@@</style>
+<script id="lm-v103-battle-layout-fix">@@INCLUDE 045-lm-v103-battle-layout-fix.js@@</script>
+
+
+<!-- ============================================================
+     לא מאושר — גרסה 0.10.4
+     Battle Readability + Human Dialogue Polish
+     תיקון: מסך קרב קומפקטי, בלי חפיפות, וטקסטים פחות מערכתיים
+     ============================================================ -->
+<style id="lm-v104-battle-dialogue-polish">@@INCLUDE 046-lm-v104-battle-dialogue-polish.css@@</style>
+<script id="lm-v104-battle-dialogue-polish-js">@@INCLUDE 047-lm-v104-battle-dialogue-polish-js.js@@</script>
+
+<style id="lm-v0124-battle-layout-clean">@@INCLUDE 048-lm-v0124-battle-layout-clean.css@@</style>
+
+
+<style id="lm-v0126-title-fixes">@@INCLUDE 049-lm-v0126-title-fixes.css@@</style>
+
+
+
+
+<!-- ============================================================
+     לא מאושר — גרסה 0.10.1
+     תיקון קטן: Blowjaga — Latifa special ability naming
+     ============================================================ -->
+<script id="lm-v101-latifa-blowjaga">@@INCLUDE 050-lm-v101-latifa-blowjaga.js@@</script>
+
+
+<!-- ============================================================
+     לא מאושר — גרסה 0.10.2
+     עדכון ביצועים: יעד 60FPS, רינדור חלק, DPR דינמי, מצב תאימות
+     ============================================================ -->
+<style id="lm-v102-performance-ui">@@INCLUDE 051-lm-v102-performance-ui.css@@</style>
+<script id="lm-v102-performance-60fps">@@INCLUDE 052-lm-v102-performance-60fps.js@@</script>
+
+
+<script id="lm-v0105-menu-world-eye-polish">@@INCLUDE 053-lm-v0105-menu-world-eye-polish.js@@</script>
+<style id="lm-v106-battle-ffx">@@INCLUDE 054-lm-v106-battle-ffx.css@@</style>
+<script id="lm-v106-battle-ffx-humanized">@@INCLUDE 055-lm-v106-battle-ffx-humanized.js@@</script>
+
+<script id="lm-v107-dialogue-pass">@@INCLUDE 056-lm-v107-dialogue-pass.js@@</script>
+
+
+<style id="lm-v123-title-restore-css">@@INCLUDE 057-lm-v123-title-restore-css.css@@</style>
+<script id="lm-v123-restore-stable-title-music">@@INCLUDE 058-lm-v123-restore-stable-title-music.js@@</script>
+
+<style id="lm-v127-combat-readability">@@INCLUDE 059-lm-v127-combat-readability.css@@</style>
+
+<style id="lm-v127b-combat-layout-fix">@@INCLUDE 060-lm-v127b-combat-layout-fix.css@@</style>
+<script id="lm-v127b-mech-strip-relocate">@@INCLUDE 061-lm-v127b-mech-strip-relocate.js@@</script>
+
+<style id="lm-v128-bright-and-big">@@INCLUDE 062-lm-v128-bright-and-big.css@@</style>
+<script id="lm-v128-arena-light-and-chip">@@INCLUDE 063-lm-v128-arena-light-and-chip.js@@</script>
+
+<style id="lm-v128b-meter-number-fix">
+/* גרסה 0.12.8: מספר על מד החיים לא ייחתך — מד גבוה מספיק והמספר ממורכז אנכית */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* מד המומנטום הדק — עדיין ללא מספר */
+
+
+
+
+
+
+
+</style>
+
+<script id="lm-v128c-diagnostic">@@INCLUDE 065-lm-v128c-diagnostic.js@@</script>
+
+<style id="lm-v128d-reveal-arena">@@INCLUDE 066-lm-v128d-reveal-arena.css@@</style>
+
+<style id="lm-v129-fx-drama">@@INCLUDE 067-lm-v129-fx-drama.css@@</style>
+
+<style id="lm-v129b-hide-global-anx">@@INCLUDE 068-lm-v129b-hide-global-anx.css@@</style>
+
+<style id="lm-v129c-world-tasks-walk">@@INCLUDE 069-lm-v129c-world-tasks-walk.css@@</style>
+<script id="lm-v129c-world-refresh">@@INCLUDE 070-lm-v129c-world-refresh.js@@</script>
+
+
+<style id="lm-v1211-attack-fx">@@INCLUDE 071-lm-v1211-attack-fx.css@@</style>
+<script id="lm-v1211-attack-fx-js">@@INCLUDE 072-lm-v1211-attack-fx-js.js@@</script>
+
+<style id="lm-013-responsive-layout">@@INCLUDE 073-lm-013-responsive-layout.css@@</style>
+
+<script id="lm-013-lifecycle">@@INCLUDE 074-lm-013-lifecycle.js@@</script>
+
+<style id="lm-014-art-direction">@@INCLUDE 075-lm-014-art-direction.css@@</style>
+<!-- Embedded artwork; keep separate from readable battle-controller code. -->
+<script id="battle-art-resource">@@INCLUDE 076-battle-art-resource.js@@</script>
+<script id="combat-experience">@@INCLUDE 077-combat-experience.js@@</script>
+<script id="lm-014-battle-director">@@INCLUDE 078-lm-014-battle-director.js@@</script>
+
+<script id="lm15-arena">@@INCLUDE 079-lm15-arena.js@@</script>
+
+<script id="world-art-16">@@INCLUDE 080-world-art-16.js@@</script>
+<script id="story-chronology-17">@@INCLUDE 081-story-chronology-17.js@@</script>
+<style id="visual-edition-18">@@INCLUDE 082-visual-edition-18.css@@</style>
+<style id="combat-dock-19">@@INCLUDE 083-combat-dock-19.css@@</style>
+<script id="battle-menu-pages">@@INCLUDE 084-battle-menu-pages.js@@</script>
+<script id="combat-dock-19-script">@@INCLUDE 085-combat-dock-19-script.js@@</script>
+<style id="battle-composition-20">@@INCLUDE 086-battle-composition-20.css@@</style>
+<style id="jrpg-corners-21">@@INCLUDE 087-jrpg-corners-21.css@@</style>
+<style id="combat-interaction-feedback">@@INCLUDE 088-combat-interaction-feedback.css@@</style>
+<script id="mouse-target-selection">@@INCLUDE 089-mouse-target-selection.js@@</script>
+<style id="mouse-first-controls">@@INCLUDE 090-mouse-first-controls.css@@</style>
+<style id="battle-sized-layout">@@INCLUDE 091-battle-sized-layout.css@@</style>
+<style id="phone-layout-26">@@INCLUDE 092-phone-layout-26.css@@</style>
+<script id="phone-ui-26">@@INCLUDE 093-phone-ui-26.js@@</script>
+<style id="touch-browser-27">@@INCLUDE 094-touch-browser-27.css@@</style>
+<script id="touch-input-27">@@INCLUDE 095-touch-input-27.js@@</script>
+<style id="flow-layout-28">@@INCLUDE 096-flow-layout-28.css@@</style>
+<script id="flow-layout-hooks-28">@@INCLUDE 097-flow-layout-hooks-28.js@@</script>
+<style id="portrait-focus-29">@@INCLUDE 098-portrait-focus-29.css@@</style>
+<script id="guidance-placement-29">@@INCLUDE 099-guidance-placement-29.js@@</script>
+<style id="approved-mobile-layout">@@INCLUDE 100-approved-mobile-layout.css@@</style>
+<script id="combat-fullscreen-controller">@@INCLUDE 101-combat-fullscreen-controller.js@@</script>
+<script id="lm-shell-30">@@INCLUDE 102-lm-shell-30.js@@</script>
+<!-- ============================================================
+     לא מאושר — גרסה 0.30.0
+     Flow, Clarity & Life
+     1. תיקון היתקעות: דיאלוג שנפתח אחרי קרב הוסתר מאחורי מסך הקרב.
+     2. ניקוי כיתובים בעולם הפתוח — כותרת אחת לכל דבר.
+     3. אנימציית נשימה/חיות אמיתית לדמות בעולם הפתוח.
+     ============================================================ -->
+<style id="lm-31-flow-clarity">@@INCLUDE 103-lm-31-flow-clarity.css@@</style>
+
+<script id="lm-31-flow-clarity-js">@@INCLUDE 104-lm-31-flow-clarity-js.js@@</script>
+
+<style id="lm-31-fixes">@@INCLUDE 105-lm-31-fixes.css@@</style>
+
+<style id="lm-32-ff7">@@INCLUDE 106-lm-32-ff7.css@@</style>
+<script id="lm-32-ff7-js">@@INCLUDE 107-lm-32-ff7-js.js@@</script>
+<style id="lm-33-modern">@@INCLUDE 108-lm-33-modern.css@@</style>
+<script id="lm-33-modern-js">@@INCLUDE 109-lm-33-modern-js.js@@</script>
+<script id="lm-34-bigworld-js">@@INCLUDE 110-lm-34-bigworld-js.js@@</script>
+<style id="lm-35-opening">@@INCLUDE 111-lm-35-opening.css@@</style>
+<script id="lm-35-opening-js">@@INCLUDE 112-lm-35-opening-js.js@@</script>
+<script id="lm-36-audio-js">@@INCLUDE 113-lm-36-audio-js.js@@</script>
+<script id="lm-36-world-js">@@INCLUDE 114-lm-36-world-js.js@@</script>
+<script id="lm-37-foes-js">@@INCLUDE 115-lm-37-foes-js.js@@</script>
+<style id="lm-39-polish">@@INCLUDE 116-lm-39-polish.css@@</style>
+<script id="lm-39-polish-js">@@INCLUDE 117-lm-39-polish-js.js@@</script>
+<script id="lm-40-chars-js">@@INCLUDE 118-lm-40-chars-js.js@@</script>
+<style id="lm-41-style">
+@layer lm33 {
+  /* progress/reward cards never cover the enemies mid-battle */
+  body.in-combat .lm-mini-reward{display:none!important;}
+}
+</style>
+<script id="lm-41-foes-js">@@INCLUDE 120-lm-41-foes-js.js@@</script>
+<style id="lm-43-joy">@@INCLUDE 121-lm-43-joy.css@@</style>
+<script id="lm-43-feedback-js">@@INCLUDE 122-lm-43-feedback-js.js@@</script>
+<style id="lm-45-life">@@INCLUDE 123-lm-45-life.css@@</style>
+<script id="lm-45-life-js">@@INCLUDE 124-lm-45-life-js.js@@</script>
+<script id="lm-46-cast-js">@@INCLUDE 125-lm-46-cast-js.js@@</script>
+<script id="lm-46-bosses-js">@@INCLUDE 126-lm-46-bosses-js.js@@</script>
+<script id="lm-46-arenas-js">@@INCLUDE 127-lm-46-arenas-js.js@@</script>
+<script id="lm-46-landmarks-js">@@INCLUDE 128-lm-46-landmarks-js.js@@</script>
+<script id="lm-46-map-js">@@INCLUDE 129-lm-46-map-js.js@@</script>
+<script id="lm-50-light">@@INCLUDE 130-lm-50-light.js@@</script>
+<script id="lm-50-cast-data">@@INCLUDE 131-lm-50-cast-data.js@@</script>
+<script id="lm-50-cast">@@INCLUDE 132-lm-50-cast.js@@</script>
+<style id="lm-50-battle-css">@@INCLUDE 133-lm-50-battle.css@@</style>
+<script id="lm-50-battle">@@INCLUDE 134-lm-50-battle.js@@</script>
+<style id="lm-50-start-css">@@INCLUDE 135-lm-50-start.css@@</style>
+<script id="lm-50-title-art">@@INCLUDE 135c-lm-50-title-art.js@@</script>
+<script id="lm-50-voice">@@INCLUDE 135b-lm-50-voice.js@@</script>
+<script id="lm-50-start">@@INCLUDE 136-lm-50-start.js@@</script>
+<script id="lm-50-bosses">@@INCLUDE 137-lm-50-bosses.js@@</script>
+<script id="lm-50-motion">@@INCLUDE 138-lm-50-motion.js@@</script>
+<script id="lm-50-fantasy">
+@@INCLUDE 139-lm-50-fantasy.js@@
+</script>
+<script id="lm-51-text">@@INCLUDE 140-lm-51-text.js@@</script>
+<script id="lm-51-places">@@INCLUDE 141-lm-51-places.js@@</script>
+<style id="lm-51-ui-css">@@INCLUDE 143-lm-51-ui.css@@</style>
+<script id="lm-51-ui">@@INCLUDE 142-lm-51-ui.js@@</script>
+<script id="lm-52-foe-data">@@INCLUDE 144-lm-52-foe-data.js@@</script>
+<script id="lm-52-foes">@@INCLUDE 145-lm-52-foes.js@@</script>
+<script id="lm-52-film">@@INCLUDE 146-lm-52-film.js@@</script>
+<script id="lm-52-world">@@INCLUDE 147-lm-52-world.js@@</script>
+<script id="lm-53-lines">@@INCLUDE 148-lm-53-lines.js@@</script>
+<script id="lm-53-voice">@@INCLUDE 149-lm-53-voice.js@@</script>
+<style id="lm-53-talk-css">@@INCLUDE 151-lm-53-talk.css@@</style>
+<style id="lm-56-battle-css">@@INCLUDE 162b-lm-56-battle.css@@</style>
+<script id="lm-53-talk">@@INCLUDE 150-lm-53-talk.js@@</script>
+<script id="lm-54-five">@@INCLUDE 152-lm-54-five.js@@</script>
+<script id="lm-55-thing-data">@@INCLUDE 153-lm-55-thing-data.js@@</script>
+<script id="lm-55-things">@@INCLUDE 154-lm-55-things.js@@</script>
+<script id="lm-55-places">@@INCLUDE 155-lm-55-places.js@@</script>
+<script id="lm-55-people">@@INCLUDE 157-lm-55-people.js@@</script>
+<script id="lm-55-sight">@@INCLUDE 156-lm-55-sight.js@@</script>
+<script id="lm-55-paint">@@INCLUDE 158-lm-55-paint.js@@</script>
+<script id="lm-55-items">@@INCLUDE 159-lm-55-items.js@@</script>
+<script id="lm-55-windows">@@INCLUDE 161-lm-55-windows.js@@</script>
+<script id="lm-56-battle">@@INCLUDE 162-lm-56-battle.js@@</script>
+<script id="lm-57-streets">@@INCLUDE 163-lm-57-streets.js@@</script>
+<script id="lm-57-stages">@@INCLUDE 164-lm-57-stages.js@@</script>
+<script id="lm-57-icons">@@INCLUDE 165-lm-57-icons.js@@</script>
+<script id="lm-57-battle">@@INCLUDE 166-lm-57-battle.js@@</script>
+<script id="lm-57-windows">@@INCLUDE 167-lm-57-windows.js@@</script>
+<script id="lm-57-menu">@@INCLUDE 168-lm-57-menu.js@@</script>
+<script id="lm-55-title">@@INCLUDE 160-lm-55-title.js@@</script>
+</body>
+</html>

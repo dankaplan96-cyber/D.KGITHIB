@@ -1,0 +1,211 @@
+
+/* Clear legacy panel dimensions and nested surfaces; one dock owns the layout. */
+
+
+
+
+#combat-screen#combat-screen :is(#party-panel,#commands-panel,#center-battle-panel):not(:where(#combat-screen,#combat-screen *)) {
+  width:auto!important;
+  height:auto!important;
+  max-height:none!important;
+  min-height:0!important;
+  min-width:0!important;
+  flex:none!important;
+  padding:0!important;
+  margin:0!important;
+  background:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  overflow:visible!important;
+  justify-content:flex-start!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#combat-screen#combat-screen #combat-log:empty:not(:where(#combat-screen,#combat-screen *)),#combat-screen#combat-screen #action-preview:empty:not(:where(#combat-screen,#combat-screen *)) {
+  display:none!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#combat-screen#combat-screen #battle-beat:has(#beat-title:empty):not(:where(#combat-screen,#combat-screen *)) {
+  display:none!important;
+}
+body.in-combat #game3d:not(:where(#combat-screen,#combat-screen *)) {
+  left:var(--battle-view-left,0px)!important;
+  width:var(--battle-view-width,100%)!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@media(max-width:700px) {
+  
+
+
+
+
+  
+
+
+
+  
+
+
+  
+
+
+  
+
+
+  
+
+
+}

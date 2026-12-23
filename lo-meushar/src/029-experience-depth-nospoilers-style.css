@@ -1,0 +1,216 @@
+
+/* ===== Experience Depth + No Spoilers UX Pass ===== */
+.lm-soft-shell:not(:where(#combat-screen,#combat-screen *)) {
+  max-width:880px;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.lm-hero-card:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:28px!important;
+  padding:20px!important;
+  background:radial-gradient(120% 140% at 85% 0%,rgba(255,79,163,.16),rgba(42,31,22,.82) 42%,rgba(18,13,9,.88))!important;
+  border:1.5px solid rgba(255,209,102,.44)!important;
+  box-shadow:0 12px 38px rgba(0,0,0,.42)!important;
+}
+.lm-hero-title:not(:where(#combat-screen,#combat-screen *)) {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:1.25em;
+  color:var(--gold);
+  font-family:'Suez One','Heebo',serif;
+  margin-bottom:6px;
+}
+.lm-next-step:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:1.06em;
+  line-height:1.55;
+  margin:10px 0;
+  padding:12px 14px;
+  border-radius:18px;
+  background:rgba(58,210,198,.08);
+  border:1px solid rgba(58,210,198,.36);
+}
+.lm-mini-grid:not(:where(#combat-screen,#combat-screen *)) {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:10px;
+}
+.lm-pill-card:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:20px!important;
+  background:rgba(255,255,255,.045)!important;
+  border:1px solid rgba(201,154,75,.26)!important;
+  padding:12px 14px!important;
+  line-height:1.45;
+}
+.lm-pill-card b:not(:where(#combat-screen,#combat-screen *)) {
+  color:var(--gold);
+}
+.lm-action-row:not(:where(#combat-screen,#combat-screen *)) {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.lm-action-row button:not(:where(#combat-screen,#combat-screen *)),.lm-soft-btn:not(:where(#combat-screen,#combat-screen *)) {
+  border:1.5px solid var(--brass-d);
+  border-radius:999px;
+  padding:9px 16px;
+  background:rgba(34,26,19,.82);
+  color:var(--paper);
+}
+.lm-action-row button.primary:not(:where(#combat-screen,#combat-screen *)),.lm-soft-btn.primary:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:var(--pink);
+  color:var(--pink);
+  background:rgba(74,35,56,.42);
+}
+.lm-action-row button:hover:not(:where(#combat-screen,#combat-screen *)),.lm-soft-btn:hover:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:var(--gold);
+}
+.lm-step-list:not(:where(#combat-screen,#combat-screen *)) {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:8px;
+}
+.lm-step:not(:where(#combat-screen,#combat-screen *)) {
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  border-radius:16px;
+  padding:10px 12px;
+  background:rgba(0,0,0,.18);
+  border:1px solid rgba(201,154,75,.2);
+}
+.lm-step.done:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:.65;
+}
+.lm-step.now:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:var(--pink);
+  background:rgba(255,79,163,.08);
+}
+.lm-step .dot:not(:where(#combat-screen,#combat-screen *)) {
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(255,255,255,.08);
+  flex:none;
+  color:var(--gold);
+}
+.lm-city-feed:not(:where(#combat-screen,#combat-screen *)) {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.lm-city-feed .lm-event:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:16px;
+  padding:9px 12px;
+  background:rgba(58,210,198,.06);
+  border:1px solid rgba(58,210,198,.25);
+  font-size:.9em;
+}
+.lm-hidden-note:not(:where(#combat-screen,#combat-screen *)) {
+  text-align:center;
+  color:var(--paper-dim);
+  border:1px dashed rgba(201,154,75,.35);
+  border-radius:18px;
+  padding:14px;
+  background:rgba(0,0,0,.12);
+}
+.lm-skill-map:not(:where(#combat-screen,#combat-screen *)) {
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:16px;
+  margin-top:12px;
+  padding:4px;
+}
+.lm-skill-node:not(:where(#combat-screen,#combat-screen *)) {
+  position:relative;
+  border-radius:24px;
+  padding:14px;
+  min-height:120px;
+  background:rgba(42,31,22,.72);
+  border:1.5px solid rgba(201,154,75,.38);
+  box-shadow:0 8px 22px rgba(0,0,0,.28);
+  line-height:1.45;
+}
+.lm-skill-node.owned:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:var(--lime);
+  background:rgba(55,72,35,.42);
+}
+.lm-skill-node.next:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:var(--gold);
+  box-shadow:0 0 18px rgba(255,209,102,.24);
+}
+.lm-skill-node.hidden-future:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:.58;
+  border-style:dashed;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.lm-skill-node .buy:not(:where(#combat-screen,#combat-screen *)) {
+  margin-top:10px;
+  border-radius:999px;
+}
+.lm-secret-map-node .mname:not(:where(#combat-screen,#combat-screen *)) {
+  filter:none!important;
+}
+.lm-secret-map-node button:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:.78!important;
+}
+.lm-whatnow-fab:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  left:16px;
+  bottom:16px;
+  z-index:58;
+  border-radius:999px;
+  border:1.5px solid var(--gold);
+  background:rgba(20,15,10,.92);
+  color:var(--gold);
+  padding:9px 15px;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);
+  font-weight:700;
+}
+body.in-combat .lm-whatnow-fab:not(:where(#combat-screen,#combat-screen *)),body.title-mode .lm-whatnow-fab:not(:where(#combat-screen,#combat-screen *)) {
+  display:none!important;
+}
+.lm-dbt-tool:not(:where(#combat-screen,#combat-screen *)) {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid rgba(58,210,198,.35);
+  border-radius:999px;
+  padding:5px 10px;
+  margin:3px;
+  background:rgba(58,210,198,.06);
+  font-size:.86em;
+}
+.lm-dbt-tool.learned:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:var(--lime);
+  color:var(--lime);
+}
+@media(max-width:720px) {
+  .lm-hero-card:not(:where(#combat-screen,#combat-screen *)) {
+    border-radius:22px!important;
+    padding:16px!important;
+  }
+  .lm-mini-grid:not(:where(#combat-screen,#combat-screen *)) {
+    grid-template-columns:1fr;
+  }
+  .lm-whatnow-fab:not(:where(#combat-screen,#combat-screen *)) {
+    left:10px;
+    right:10px;
+    bottom:10px;
+  }
+  .lm-skill-map:not(:where(#combat-screen,#combat-screen *)) {
+    grid-template-columns:1fr;
+  }
+}

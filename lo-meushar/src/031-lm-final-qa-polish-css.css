@@ -1,0 +1,135 @@
+
+/* ===== FINAL QA POLISH — תיקוני זרימה, No-Spoilers, DBT וקרב ===== */
+#scene-screen.lm-2d-fallback:not(:where(#combat-screen,#combat-screen *)) {
+  background:
+    radial-gradient(900px 520px at 50% 20%, rgba(255,79,163,.12), transparent 60%),
+    radial-gradient(700px 520px at 20% 90%, rgba(58,210,198,.10), transparent 65%),
+    #0f0b08;
+}
+#scene-screen.lm-2d-fallback .screen-hud:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:0 0 22px 22px;
+  margin:0 auto;
+  max-width:980px;
+  width:calc(100% - 28px);
+}
+#scene-screen.lm-2d-fallback #scene-wrap:not(:where(#combat-screen,#combat-screen *)) {
+  margin:18px auto 22px;
+  width:min(1120px,calc(100% - 28px));
+  border:1.5px solid rgba(201,154,75,.52);
+  border-radius:28px;
+  overflow:hidden;
+  box-shadow:0 18px 60px rgba(0,0,0,.48);
+  background:#17110d;
+}
+#scene-screen.lm-2d-fallback #scene-caption:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:0 0 28px 28px;
+}
+#scene-screen.lm-2d-fallback .hotspot:not(:where(#combat-screen,#combat-screen *)) {
+  box-shadow:0 10px 30px rgba(0,0,0,.45);
+}
+.lm-npc-role:not(:where(#combat-screen,#combat-screen *)) {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  margin-inline-end:6px;
+  padding:2px 8px;
+  border-radius:999px;
+  border:1px solid rgba(255,209,102,.55);
+  background:rgba(255,209,102,.12);
+  font-size:.72em;
+  color:var(--gold);
+}
+.lm-hidden-future-box:not(:where(#combat-screen,#combat-screen *)) {
+  border:1.5px dashed rgba(201,154,75,.55)!important;
+  background:rgba(0,0,0,.18)!important;
+  color:var(--paper-dim)!important;
+  text-align:center;
+}
+.lm-dbt-mini-panel:not(:where(#combat-screen,#combat-screen *)) {
+  display:grid;
+  gap:12px;
+  margin-top:8px;
+}
+.lm-dbt-situation:not(:where(#combat-screen,#combat-screen *)) {
+  padding:14px 16px;
+  border-radius:18px;
+  border:1.5px solid rgba(58,210,198,.45);
+  background:rgba(58,210,198,.08);
+  line-height:1.55;
+}
+.lm-dbt-result:not(:where(#combat-screen,#combat-screen *)) {
+  padding:12px 14px;
+  border-radius:16px;
+  background:rgba(255,209,102,.08);
+  border:1px solid rgba(255,209,102,.38);
+  line-height:1.55;
+}
+.dbt-tool-btn:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:18px!important;
+  min-height:76px;
+  text-align:start!important;
+  background:rgba(20,15,10,.75)!important;
+  border:1.5px solid rgba(201,154,75,.55)!important;
+  padding:12px 14px!important;
+}
+.dbt-tool-btn:hover:not(:where(#combat-screen,#combat-screen *)),.dbt-tool-btn:focus-visible:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:var(--gold)!important;
+  box-shadow:0 0 0 3px rgba(255,209,102,.22)!important;
+}
+.dbt-tool-btn.lm-recommended:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:var(--cyan)!important;
+  background:rgba(58,210,198,.09)!important;
+}
+.dbt-tool-btn .lm-tool-fit:not(:where(#combat-screen,#combat-screen *)) {
+  display:block;
+  margin-top:4px;
+  color:var(--cyan);
+  font-size:.75em;
+}
+.lm-area-summary-card:not(:where(#combat-screen,#combat-screen *)) {
+  line-height:1.65;
+}
+.lm-area-summary-card .lm-mini-grid:not(:where(#combat-screen,#combat-screen *)) {
+  margin-top:10px;
+}
+/* קרב: רקע fallback יפה במקום שחור + לוג מתקפל */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@media (max-width:700px) {
+  
+
+
+
+
+  .lm-dbt-mini-panel:not(:where(#combat-screen,#combat-screen *)) {
+    gap:8px;
+  }
+}

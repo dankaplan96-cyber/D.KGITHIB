@@ -1,0 +1,34 @@
+
+/* ---- 1. שכבת הדיאלוג תמיד מעל מסך הקרב ----
+   לשניהם היה z-index:40, ומסך הקרב מופיע אחריו ב-DOM — לכן הדיאלוג
+   שאחרי הניצחון נצבע מתחתיו: לא נראה, לא ניתן ללחיצה, והמשחק נתקע. */
+#dialog-layer{ z-index:80 !important; }
+/* בזמן דיאלוג — להנמיך את לוח הקרב כדי שהטקסט ייקרא */
+body.dialog-open #combat-hud,
+body.dialog-open #combat-menu,
+body.dialog-open #sub-menu{ opacity:.10 !important; pointer-events:none !important; transition:opacity .22s ease; }
+
+/* ---- 2. פחות רעש על המסך ---- */
+/* מד ה-FPS הוא כלי פיתוח — מופיע רק עם F9 */
+#lm-fps-meter:not(.on){ display:none !important; }
+/* מחוון השמירה ישב בדיוק מעל כפתור ☰ */
+#save-indicator{ top:54px !important; left:12px !important; }
+body.in-combat #save-indicator{ display:none !important; }
+/* בועת הרמז נעלמת ברכות */
+#hint-bubble{ transition:opacity .45s ease, transform .45s ease; }
+#objective-banner{ transition:opacity .35s ease; }
+/* טוסטים לא מכסים חלון פתוח — כותרת מסך הקרב הוסתרה מאחוריהם */
+html body:has(#modal:not(.hidden)) #toasts{ display:none !important; }
+/* ---- חגיגה אחת, לא שלוש ----
+   על הצלחה אחת (למשל הדבקת עין) נפתחו שלושה כרטיסים שונים שאומרים
+   כמעט אותו דבר: lm-success-card, lm-mini-reward ו-lm-world-cue.
+   נשאר העשיר מביניהם. */
+html body:has(.lm-success-card) :is(.lm-mini-reward,#lm-world-cue),
+html body:has(.lm-mini-reward) #lm-world-cue{ display:none !important; }
+html body:has(:is(.lm-success-card,.lm-mini-reward)) #objective-banner{ opacity:0 !important; }
+
+/* מיני־משחק האמנות הוא מסך מלא: כיתובי העולם לא צריכים להיות מעליו */
+html body:has(#canvas-screen:not(.hidden))
+  :is(#lm-context-card,#lm-world-cue,#hint-bubble,#objective-banner,#act-cluster,#move-hint,#scene-caption3d,.lm-whatnow-fab,#hud3d){
+  display:none !important; pointer-events:none !important;
+}

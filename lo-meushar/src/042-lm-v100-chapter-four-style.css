@@ -1,0 +1,59 @@
+
+:root:not(:where(#combat-screen,#combat-screen *)) {
+  --lm-ch4:#a9f0ff;
+  --lm-ch4-pink:#ff6fb2;
+  --lm-ch4-glow:rgba(169,240,255,.24);
+}
+#lm-version-pill span:last-child:not(:where(#combat-screen,#combat-screen *)) {
+  color:var(--lm-ch4)!important;
+}
+.lm-ch4-chip:not(:where(#combat-screen,#combat-screen *)) {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid rgba(169,240,255,.5);
+  background:rgba(169,240,255,.08);
+  color:var(--lm-ch4);
+  border-radius:999px;
+  padding:3px 9px;
+  font-size:.74em;
+  font-weight:800;
+  margin-inline-start:6px;
+}
+.lm-ch4-reply:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  left:50%;
+  top:84px;
+  transform:translateX(-50%);
+  z-index:140;
+  max-width:min(460px,86vw);
+  border:1.5px solid rgba(169,240,255,.55);
+  background:linear-gradient(180deg,rgba(19,31,36,.94),rgba(13,10,8,.94));
+  box-shadow:0 18px 52px rgba(0,0,0,.5),0 0 34px var(--lm-ch4-glow);
+  border-radius:26px;
+  padding:14px 18px;
+  color:var(--paper);
+  animation:lmCh4Reply 4.1s ease forwards;
+  text-align:right;
+  pointer-events:none;
+  backdrop-filter:blur(14px);
+}
+.lm-ch4-reply b:not(:where(#combat-screen,#combat-screen *)) {
+  color:var(--gold);
+}
+.lm-ch4-reply small:not(:where(#combat-screen,#combat-screen *)) {
+  display:block;
+  margin-top:6px;
+  color:var(--lm-ch4);
+}
+@keyframes lmCh4Reply {0%{opacity:0;transform:translateX(-50%) translateY(-12px) scale(.96)}10%,84%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-8px) scale(.98)}}
+.lm-ch4-summary-card:not(:where(#combat-screen,#combat-screen *)) {
+  border:1.5px solid rgba(169,240,255,.42)!important;
+  background:linear-gradient(180deg,rgba(169,240,255,.08),rgba(255,111,178,.06))!important;
+  border-radius:22px!important;
+  box-shadow:0 16px 48px rgba(0,0,0,.28);
+}
+body.reduce-motion .lm-ch4-reply:not(:where(#combat-screen,#combat-screen *)) {
+  display:none!important;
+  animation:none!important;
+}

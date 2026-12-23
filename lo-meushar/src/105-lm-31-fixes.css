@@ -1,0 +1,29 @@
+
+/* 0.31: a dialogue opened while the battle screen is up (final boss lines,
+   post-battle moments) must sit above #combat-screen, which shares z-index 40
+   and comes later in the DOM. Stays under the map (65), menu (70) and modal (110). */
+#app #dialog-layer:not(.hidden){z-index:55!important;}
+/* a line that opens during a mini-game (z 95) must not hide behind it */
+body:has(#canvas-screen:not(.hidden)) #app #dialog-layer:not(.hidden){z-index:97!important;}
+/* Mini-games (eye/mirror/final canvas) draw on a translucent screen: the world HUD,
+   objective pill and "what now" button showed through and covered the mini-game title
+   and instructions. The mini-game owns the foreground while it is open. */
+body:is(:has(#canvas-screen:not(.hidden)),:has(#party-select-screen:not(.hidden)),:has(#ending-screen:not(.hidden))) :is(#hint-bubble,#toasts,#hud3d,#objective-banner,#move-hint,#scene-caption3d,#act-cluster,#world-layout28,.lm-whatnow-fab,#lm-context-card,#lm-world-cue){visibility:hidden!important;pointer-events:none!important;}
+/* The eye mini-game switches the screen to a dark theme whose centre was see-through,
+   while the title/description kept the dark ink of the light paper theme (unreadable). */
+#app #canvas-screen.lm-eye-upgrade:not(.hidden){background:radial-gradient(900px 560px at 50% 30%,rgba(255,79,163,.16),transparent 65%),rgba(22,18,14,.94)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
+#app #canvas-screen.lm-eye-upgrade #canvas-title{color:var(--gold)!important;}
+#app #canvas-screen.lm-eye-upgrade p{color:var(--paper-dim)!important;}
+/* The approved combat layout hides #battle-objective, but setBattleObjective() writes an
+   inline display:block, so it leaked out as half-clipped text along the top edge. */
+#combat-screen #battle-objective{display:none!important;}
+/* 0.35: legacy floating action name had no card to sit on and stuck to the top edge */
+#combat-screen .fx-action-name{display:none!important;}
+#combat-screen .dmg-float{display:none!important;}
+/* Boss party picker is position:absolute with no z-index, so it opened underneath the
+   3D world (fixed, z-index 1) and the menu: tapping a boss with 4+ party members did
+   nothing visible. Lift it above the world, map and menu, under modals and toasts. */
+/* Same stacking bug on the ending screen: after the final canvas the player saw the
+   3D alley again instead of their ending. */
+#app #ending-screen:not(.hidden){position:fixed!important;inset:0!important;z-index:96!important;background:linear-gradient(#081725d9,#071421f7),var(--battle-art,none) center/cover,#0b1420!important;}
+#app #party-select-screen:not(.hidden){position:fixed!important;inset:0!important;z-index:75!important;background:radial-gradient(1200px 700px at 70% -10%,#3a2b1c 0%,var(--ink) 55%)!important;overflow-y:auto!important;}

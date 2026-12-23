@@ -1,0 +1,14 @@
+
+/* גרסה 0.12.9: אפשר ללחוץ על הרצפה ללכת בזמן דיאלוג לא-קרבי */
+body.lm-walk-in-dialog #dialog-layer:not(:where(#combat-screen,#combat-screen *)) {
+  /* השכבה מכסה רק את החלק התחתון (תיבת הדיאלוג); הרצפה למעלה נשארת לחיצה */
+  pointer-events:none!important;
+  background:transparent!important;
+}
+body.lm-walk-in-dialog #dialog-layer #dialog-box:not(:where(#combat-screen,#combat-screen *)),
+body.lm-walk-in-dialog #dialog-layer #dlg-choices:not(:where(#combat-screen,#combat-screen *)),
+body.lm-walk-in-dialog #dialog-layer .dlg-advance:not(:where(#combat-screen,#combat-screen *)),
+body.lm-walk-in-dialog #dialog-layer button:not(:where(#combat-screen,#combat-screen *)) {
+  pointer-events:auto!important;
+  /* תיבת הדיאלוג וכפתוריה עדיין לחיצים */;
+}

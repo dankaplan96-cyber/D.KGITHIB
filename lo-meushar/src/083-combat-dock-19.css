@@ -1,0 +1,410 @@
+
+/* Combat 0.19: a single responsive command dock. Higher scope supersedes legacy fixed layouts. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#combat-screen#combat-screen :is(#party-panel,#commands-panel,#center-battle-panel):not(:where(#combat-screen,#combat-screen *)) {
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#combat-screen#combat-screen :is(.cmd-btn,.sub-item):hover:not(:disabled):not(:where(#combat-screen,#combat-screen *)) {
+  border-color:#ffe5ab!important;
+  box-shadow:inset 0 0 0 1px #ffe5ab,0 4px 12px #0004!important;
+  filter:brightness(1.1)!important;
+}
+#combat-screen#combat-screen :is(button,summary):focus-visible:not(:where(#combat-screen,#combat-screen *)) {
+  outline:3px solid #ffe1a0!important;
+  outline-offset:3px!important;
+}
+#combat-screen#combat-screen :is(.cmd-btn,.sub-item):active:not(:disabled):not(:where(#combat-screen,#combat-screen *)) {
+  filter:brightness(.9)!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#combat-screen#combat-screen .sub-item:last-child:not(:where(#combat-screen,#combat-screen *)) {
+  grid-column:1/-1;
+  min-height:44px!important;
+  text-align:center!important;
+  background:#162536!important;
+  border-style:dashed!important;
+}
+#combat-screen#combat-screen .sub-item:disabled:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:.6!important;
+  cursor:not-allowed!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#combat-screen#combat-screen #action-preview:not(.hidden):not(:where(#combat-screen,#combat-screen *)) {
+  display:block!important;
+  flex:1;
+  min-width:0;
+  font-size:12px!important;
+  padding:8px!important;
+  background:#1d3143!important;
+  border:1px solid #526d80!important;
+  border-radius:8px!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+@media(max-width:700px) {
+  
+
+
+
+  
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+  
+
+
+
+  
+
+
+  
+
+
+
+  
+
+
+
+
+  
+
+
+  
+
+
+  
+
+
+
+  
+
+
+  
+
+
+}
+@media(max-height:540px) and (min-width:701px) {
+  
+
+
+  
+
+
+
+
+  
+
+
+
+}
+@media(prefers-reduced-motion:reduce) {
+  
+
+
+}
+/* Preview belongs to the footer, including legacy overlay mode. */
+
+
+
+
+
+
+
+
+
+body.high-contrast #combat-screen#combat-screen :is(.cmd-btn,.sub-item,#combat-bottom-ui):not(:where(#combat-screen,#combat-screen *)) {
+  background:#08131e!important;
+  color:#fff!important;
+  border-color:#f0e3c2!important;
+}
+body.reduce-motion #combat-screen#combat-screen .cmd-btn:not(:where(#combat-screen,#combat-screen *)) {
+  transition:none!important;
+}

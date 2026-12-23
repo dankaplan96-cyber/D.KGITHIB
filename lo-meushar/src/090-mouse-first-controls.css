@@ -1,0 +1,6 @@
+
+#combat-screen#combat-screen#combat-screen :is(.cmd-btn,.sub-item,summary,.targetable):not(:where(#combat-screen,#combat-screen *)){cursor:pointer;}
+#combat-screen#combat-screen#combat-screen #sub-menu button:last-child:not(:where(#combat-screen,#combat-screen *)){position:sticky!important;bottom:0!important;z-index:2!important;background:#14243a!important;border:1px solid #c8b278!important;min-height:48px!important;}
+
+
+

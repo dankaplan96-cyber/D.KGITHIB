@@ -1,0 +1,689 @@
+
+/* Ink / aged gold / turquoise. One combat surface, three distinct chronological beats. */
+
+
+
+
+
+
+
+
+
+
+#combat-screen.screen:not(.overlay3d):not(:where(#combat-screen,#combat-screen *)) {
+  background-image:linear-gradient(0deg,#090f1bd9,#10172b33),var(--battle-art)!important;
+  background-size:cover!important;
+  background-position:center!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.bd-heading:not(:where(#combat-screen,#combat-screen *)) {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  min-width:0;
+}
+.bd-sigil:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:26px;
+  color:var(--gold-battle);
+}
+.bd-heading h2:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:clamp(17px,2vw,23px);
+  margin:0;
+  color:#f0e1b9;
+  line-height:1.2;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#bd-phases .active:not(:where(#combat-screen,#combat-screen *)) {
+  color:#e7cd91;
+}
+#bd-phases i:not(:where(#combat-screen,#combat-screen *)) {
+  font-style:normal;
+  opacity:.5;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#battle-beat[data-kind="enemy"]:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:#ce829b;
+}
+#battle-beat[data-kind="result"]:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:#75d6c7;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#combat-screen.screen .cmd-btn:hover:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:#e3c98a!important;
+  background:#314255!important;
+  transform:translateY(-1px);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#combat-screen.screen .sub-item:disabled:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:.4!important;
+}
+
+
+
+
+
+body.in-combat #game3d:not(:where(#combat-screen,#combat-screen *)) {
+  position:absolute!important;
+  top:var(--battle-view-top,110px)!important;
+  left:0!important;
+  width:100%!important;
+  height:var(--battle-view-height,50vh)!important;
+}
+body.in-combat .lm-battle-cry:not(:where(#combat-screen,#combat-screen *)),body.in-combat .lm-reward-pop:not(:where(#combat-screen,#combat-screen *)),body.in-combat .lm-ch4-reply:not(:where(#combat-screen,#combat-screen *)) {
+  display:none!important;
+}
+body.in-combat .lm-dmg-pop:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:24px!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+.intro-sheet:not(:where(#combat-screen,#combat-screen *)) {
+  width:min(600px,100%);
+  text-align:center;
+  animation:introReveal .65s ease-out;
+}
+.intro-kicker:not(:where(#combat-screen,#combat-screen *)) {
+  color:#92bbbF;
+  font-size:12px;
+  letter-spacing:.07em;
+}
+.intro-rule:not(:where(#combat-screen,#combat-screen *)) {
+  width:48px;
+  height:2px;
+  background:#d3b576;
+  margin:22px auto;
+}
+.intro-sheet h1:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:clamp(30px,7vw,58px);
+  color:#f0dfb6;
+  line-height:1.12;
+  margin:0 0 20px;
+  text-shadow:0 3px 30px #000;
+}
+.intro-sheet p:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:16px;
+  line-height:1.8;
+  color:#ccd5de;
+  margin:0 auto 26px;
+  max-width:490px;
+}
+.intro-tactics:not(:where(#combat-screen,#combat-screen *)) {
+  display:flex;
+  justify-content:center;
+  gap:22px;
+  margin:20px 0 30px;
+  color:#a9bacb;
+  font-size:12px;
+}
+.intro-tactics b:not(:where(#combat-screen,#combat-screen *)) {
+  display:block;
+  font-size:15px;
+  color:#ddc58f;
+  margin-bottom:5px;
+}
+.intro-sheet .menu-btn:not(:where(#combat-screen,#combat-screen *)) {
+  background:linear-gradient(135deg,#c2a66b,#e2cc98)!important;
+  color:#172134!important;
+  border-color:#ecdaae!important;
+  border-radius:5px!important;
+  font-weight:700;
+  min-height:48px;
+}
+.intro-sheet>small:not(:where(#combat-screen,#combat-screen *)) {
+  display:block;
+  margin-top:12px;
+  font-size:11px;
+  color:#91a6b9;
+}
+.victory-hero:not(:where(#combat-screen,#combat-screen *)) {
+  padding:28px 10px;
+  text-align:center;
+  background:linear-gradient(0deg,#0e1726e8,#0e172655),var(--battle-art);
+  background-size:cover;
+  border-radius:8px;
+}
+.victory-hero>span:not(:where(#combat-screen,#combat-screen *)) {
+  color:#9ed6ca;
+  font-size:12px;
+}
+.victory-hero h2:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:32px;
+  color:#ecd59e;
+  margin:10px 0;
+}
+.victory-xp:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:36px;
+  color:#e2c88c;
+  font-weight:700;
+}
+.victory-xp small:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:13px;
+  font-weight:400;
+}
+.victory-details p:not(:where(#combat-screen,#combat-screen *)) {
+  padding:7px 0;
+  border-bottom:1px solid #ffffff12;
+  font-size:13px;
+}
+@keyframes introReveal {from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+body.reduce-motion .intro-sheet:not(:where(#combat-screen,#combat-screen *)) {
+  animation:none!important;
+}
+@media(max-width:700px) {
+
+
+
+
+
+
+
+  .bd-heading h2:not(:where(#combat-screen,#combat-screen *)) {
+    max-width:230px;
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  .intro-sheet p:not(:where(#combat-screen,#combat-screen *)) {
+    font-size:14px;
+    line-height:1.7;
+  }
+  .intro-tactics:not(:where(#combat-screen,#combat-screen *)) {
+    gap:14px;
+    font-size:11px;
+  }
+}
+@media(max-height:550px) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+  .intro-sheet h1:not(:where(#combat-screen,#combat-screen *)) {
+    font-size:28px;
+  }
+  .intro-sheet p:not(:where(#combat-screen,#combat-screen *)) {
+    font-size:12px;
+    margin-bottom:8px;
+  }
+  .intro-rule:not(:where(#combat-screen,#combat-screen *)) {
+    margin:8px auto;
+  }
+  .intro-tactics:not(:where(#combat-screen,#combat-screen *)) {
+    margin:10px 0;
+  }
+  .intro-sheet>small:not(:where(#combat-screen,#combat-screen *)) {
+    display:none;
+  }
+}
+/* The same visual language carries through the opening, menus and dialogue. */
+#title-screen:not(:where(#combat-screen,#combat-screen *)) {
+  background-image:linear-gradient(0deg,#080e1af0,#0b142bbd),var(--battle-art)!important;
+  background-size:cover!important;
+  background-position:center!important;
+}
+#title-gears:not(:where(#combat-screen,#combat-screen *)) {
+  display:none!important;
+}
+#title-logo:not(:where(#combat-screen,#combat-screen *)) {
+  background:linear-gradient(180deg,#f2e2b8,#c5a46b)!important;
+  background-clip:text!important;
+  -webkit-background-clip:text!important;
+  filter:drop-shadow(0 5px 20px #0008)!important;
+}
+#title-screen .menu-btn:not(:where(#combat-screen,#combat-screen *)) {
+  background:#132239e6!important;
+  border:1px solid #7f91a066!important;
+  border-radius:6px!important;
+  box-shadow:0 4px 15px #0003!important;
+}
+#title-screen .menu-btn.primary:not(:where(#combat-screen,#combat-screen *)) {
+  background:linear-gradient(130deg,#bca06a,#e2cc98)!important;
+  color:#122034!important;
+  border-color:#f0ddaf!important;
+  font-weight:700;
+}
+#menu-screen:not(:where(#combat-screen,#combat-screen *)) {
+  background:linear-gradient(135deg,#111d30,#080f1d)!important;
+}
+#menu-screen .card:not(:where(#combat-screen,#combat-screen *)),#menu-screen .lm-pill-card:not(:where(#combat-screen,#combat-screen *)) {
+  background:#17253a!important;
+  border-color:#68778955!important;
+  border-radius:8px!important;
+}
+#dialog-box:not(:where(#combat-screen,#combat-screen *)) {
+  background:linear-gradient(125deg,#0e182aee,#182840f2)!important;
+  border:1px solid #bba46c99!important;
+  border-radius:10px!important;
+  box-shadow:0 12px 60px #0008!important;
+}
+#dlg-name:not(:where(#combat-screen,#combat-screen *)) {
+  color:#dfc58e!important;
+}
+#dlg-text:not(:where(#combat-screen,#combat-screen *)) {
+  color:#e3e8ed!important;
+}
+.choice-btn:not(:where(#combat-screen,#combat-screen *)) {
+  background:#1c3049!important;
+  border-color:#a1b7c355!important;
+  border-radius:5px!important;
+}
+#modal-box:not(:where(#combat-screen,#combat-screen *)) {
+  background:linear-gradient(135deg,#17263d,#0b1526)!important;
+  border:1px solid #c9ad7477!important;
+  border-radius:10px!important;
+}
+#modal-actions button.primary:not(:where(#combat-screen,#combat-screen *)) {
+  background:#dcc18a!important;
+  color:#152237!important;
+  border-color:#ead6ac!important;
+  font-weight:700;
+}

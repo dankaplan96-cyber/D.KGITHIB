@@ -1,0 +1,498 @@
+
+/* VISUAL EDITION 0.18 — presentation only; no gameplay or event-handler changes. */
+:root:not(:where(#combat-screen,#combat-screen *)) {
+  --v18-ink:#0a1420;
+  --v18-panel:#142331;
+  --v18-raised:#1b3041;
+  --v18-line:#627b8b66;
+  --v18-gold:#e5ca94;
+  --v18-teal:#83ded2;
+  --v18-text:#f3efe5;
+  --v18-muted:#bdcbd3;
+  --v18-shadow:0 16px 48px #0005;
+  --v18-radius:14px;
+  --menu-shell:#101e2cf5;
+  --menu-glass:#1b2e40e8;
+  --menu-line:#81999955;
+}
+/* Offline typography: use the device's Hebrew font without a network request. */
+body:not(:where(#combat-screen,#combat-screen *)),button:not(:where(#combat-screen,#combat-screen *)),input:not(:where(#combat-screen,#combat-screen *)),select:not(:where(#combat-screen,#combat-screen *)),textarea:not(:where(#combat-screen,#combat-screen *)) {
+  font-family:Arial,"Noto Sans Hebrew","Segoe UI",sans-serif;
+}
+button:not(:where(#combat-screen,#combat-screen *)),input:not(:where(#combat-screen,#combat-screen *)),select:not(:where(#combat-screen,#combat-screen *)),textarea:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:inherit;
+}
+button:not(:where(#combat-screen,#combat-screen *)) {
+  touch-action:manipulation;
+}
+.display:not(:where(#combat-screen,#combat-screen *)) {
+  font-family:Arial,"Noto Sans Hebrew",sans-serif;
+  font-weight:800;
+  letter-spacing:-.035em;
+}
+:is(button,a,input,select,textarea,summary):focus-visible:not(:where(#combat-screen,#combat-screen *)) {
+  outline:3px solid var(--v18-teal)!important;
+  outline-offset:4px!important;
+}
+button:disabled:not(:where(#combat-screen,#combat-screen *)) {
+  cursor:not-allowed;
+}
+/* Opening poster: the existing embedded artwork supplies the city atmosphere. */
+#title-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(380px,100%);}
+#title-screen.screen:not(:where(#combat-screen,#combat-screen *)) {
+  background:linear-gradient(180deg,#06101b50 0%,#07131bd9 42%,#07131b 100%),var(--battle-art)!important;
+  background-size:cover!important;
+  background-position:center 38%!important;
+  color:var(--v18-text);
+  gap:10px!important;
+  padding:clamp(24px,5vh,60px) 20px max(24px,env(safe-area-inset-bottom))!important;
+  min-height:100dvh;
+  overflow-y:auto;
+  isolation:isolate;
+}
+#title-screen:not(:where(#combat-screen,#combat-screen *))::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 50% 23%,#ddb66b19,transparent 60%);
+}
+#title-gears:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:.14!important;
+  pointer-events:none!important;
+}
+#title-screen #title-logo:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:clamp(54px,10vw,112px)!important;
+  line-height:.98!important;
+  color:#f4e7c5!important;
+  text-shadow:0 4px 36px #0009!important;
+  margin:0 0 12px!important;
+  max-width:100%;
+  flex-shrink:0;
+}
+#title-screen #title-sub:not(:where(#combat-screen,#combat-screen *)) {
+  max-width:470px!important;
+  font-size:clamp(15px,2vw,18px)!important;
+  line-height:1.7!important;
+  color:#d7e0e0!important;
+  margin:0!important;
+  text-wrap:balance;
+}
+#title-screen #title-spray:not(:where(#combat-screen,#combat-screen *)) {
+  display:none;
+  color:#b6c9ca!important;
+  font-size:11px!important;
+  letter-spacing:.03em;
+  margin:2px 0 14px!important;
+}
+#title-screen .menu-btn:not(:where(#combat-screen,#combat-screen *)) {
+  width:100%!important;
+  min-height:50px!important;
+  padding:13px 22px!important;
+  border:1px solid #94aab04d!important;
+  border-radius:12px!important;
+  background:#142b39e6!important;
+  color:#e3eceb!important;
+  box-shadow:0 4px 14px #0003,inset 0 1px #ffffff08!important;
+  font-size:15px!important;
+  font-weight:600;
+  line-height:1.35;
+  transition:background .18s,border-color .18s,transform .18s;
+}
+#title-screen .menu-btn.primary:not(:where(#combat-screen,#combat-screen *)) {
+  background:linear-gradient(120deg,#eddbb1,#d8ba7d)!important;
+  color:#152431!important;
+  border-color:#f4dfb2!important;
+  box-shadow:0 8px 26px #ceaa6330!important;
+}
+#title-screen .menu-btn:disabled:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:.48!important;
+  box-shadow:none!important;
+}
+#title-screen #btn-settings-title:not(:where(#combat-screen,#combat-screen *)),#title-screen #btn-credits:not(:where(#combat-screen,#combat-screen *)) {
+  background:#0e2331b3!important;
+}
+/* Common surfaces: restrained borders, consistent corners, no text glow. */
+#menu-screen:not(:where(#combat-screen,#combat-screen *)) {
+  background:radial-gradient(ellipse at 90% 0%,#25445177,transparent 55%),#091420f7!important;
+  color:var(--v18-text)!important;
+}
+#menu-hud:not(:where(#combat-screen,#combat-screen *)),#menu-tabs:not(:where(#combat-screen,#combat-screen *)) {
+  background:#142736f2!important;
+  border:1px solid var(--v18-line)!important;
+  border-radius:var(--v18-radius)!important;
+  box-shadow:0 4px 18px #0002!important;
+}
+#menu-body:not(:where(#combat-screen,#combat-screen *)) {
+  background:#0f1d2bdd!important;
+  border:1px solid #71889640!important;
+  border-radius:18px!important;
+  color:var(--v18-text)!important;
+}
+#menu-screen :is(.card,.panel,.lm-hero-card,.lm-pill-card,.row):not(:where(#combat-screen,#combat-screen *)) {
+  border-color:#7c969e3d!important;
+  background-color:#182b3bb3!important;
+  border-radius:12px!important;
+}
+#menu-screen :is(h1,h2,h3):not(:where(#combat-screen,#combat-screen *)) {
+  color:#ead6af!important;
+  text-shadow:none!important;
+  line-height:1.3;
+}
+#menu-screen :is(p,small):not(:where(#combat-screen,#combat-screen *)) {
+  line-height:1.65;
+}
+#menu-tabs .tab-btn:not(:where(#combat-screen,#combat-screen *)) {
+  background:#192d3e!important;
+  border:1px solid transparent!important;
+  color:#c4d2d9!important;
+  border-radius:9px!important;
+  min-height:44px;
+  padding:10px 14px!important;
+}
+#menu-tabs .tab-btn.active:not(:where(#combat-screen,#combat-screen *)) {
+  color:#b9f3e9!important;
+  border-color:#78d0c280!important;
+  background:#24474e!important;
+  box-shadow:inset 0 -2px #83ded2!important;
+}
+#modal:not(:where(#combat-screen,#combat-screen *)) {
+  background:#020a13b8!important;
+  backdrop-filter:blur(8px);
+}
+#modal-box:not(:where(#combat-screen,#combat-screen *)) {
+  background:linear-gradient(145deg,#1b3041,#10212f)!important;
+  color:var(--v18-text)!important;
+  border:1px solid #93b1b66b!important;
+  border-radius:20px!important;
+  box-shadow:0 24px 90px #0009!important;
+  line-height:1.65;
+}
+#modal-box h2:not(:where(#combat-screen,#combat-screen *)) {
+  color:var(--v18-gold)!important;
+  line-height:1.3;
+}
+#modal-actions:not(:where(#combat-screen,#combat-screen *)) {
+  gap:10px;
+  flex-wrap:wrap;
+}
+#modal-actions button:not(:where(#combat-screen,#combat-screen *)) {
+  min-height:46px;
+  border-radius:10px!important;
+  padding:10px 18px!important;
+  line-height:1.4;
+}
+#modal-actions button.primary:not(:where(#combat-screen,#combat-screen *)) {
+  background:#e6cf9c!important;
+  color:#122635!important;
+  border-color:#f4dfb4!important;
+}
+#new-game-setup:not(:where(#combat-screen,#combat-screen *)) {
+  background:radial-gradient(ellipse at top,#29444e,#091420 70%)!important;
+}
+#ngs-wrap:not(:where(#combat-screen,#combat-screen *)) {
+  background:#112432f5!important;
+  border:1px solid var(--v18-line)!important;
+  border-radius:20px!important;
+  box-shadow:var(--v18-shadow)!important;
+}
+#ngs-head h2:not(:where(#combat-screen,#combat-screen *)) {
+  color:var(--v18-gold)!important;
+}
+#ngs-progress:not(:where(#combat-screen,#combat-screen *)) {
+  background:#07111d!important;
+  border-radius:20px!important;
+  overflow:hidden;
+}
+#ngs-progress-fill:not(:where(#combat-screen,#combat-screen *)) {
+  background:linear-gradient(90deg,#438d94,#a0e7d5)!important;
+}
+/* World HUD: keep the existing positions and hit areas. */
+#hud3d:not(:where(#combat-screen,#combat-screen *)) {
+  background:linear-gradient(#091623f5,#102735eb)!important;
+  border-bottom:1px solid #b5c6bd40!important;
+  box-shadow:0 4px 20px #0003!important;
+  backdrop-filter:blur(10px);
+}
+#hud3d .loc:not(:where(#combat-screen,#combat-screen *)) {
+  color:#f0dab0!important;
+  font-weight:700;
+}
+.hud-chip:not(:where(#combat-screen,#combat-screen *)) {
+  background:#192e3edd!important;
+  border:1px solid #8da8ad38!important;
+  border-radius:8px!important;
+  color:#d7e4e7!important;
+  box-shadow:inset 0 1px #ffffff05!important;
+  font-variant-numeric:tabular-nums;
+}
+.hud-chip b:not(:where(#combat-screen,#combat-screen *)) {
+  color:#f2d99c!important;
+  font-weight:700;
+}
+.hud-btn:not(:where(#combat-screen,#combat-screen *)),.dlg-ctl:not(:where(#combat-screen,#combat-screen *)) {
+  background:#20384b!important;
+  color:#ebf0ed!important;
+  border:1px solid #93afba55!important;
+  border-radius:9px!important;
+  box-shadow:0 2px 6px #0002!important;
+}
+#objective-banner:not(:where(#combat-screen,#combat-screen *)) {
+  background:linear-gradient(100deg,#122936f5,#183b43f0)!important;
+  border:1px solid #80b8b061!important;
+  border-inline-start:3px solid #d8bf86!important;
+  border-radius:10px!important;
+  box-shadow:0 5px 20px #0004!important;
+}
+#objective-text:not(:where(#combat-screen,#combat-screen *)) {
+  color:#edf2e6!important;
+  text-shadow:none!important;
+  font-size:14px!important;
+  line-height:1.55!important;
+}
+#move-hint:not(:where(#combat-screen,#combat-screen *)),#act-hint:not(:where(#combat-screen,#combat-screen *)),#scene-caption3d:not(:where(#combat-screen,#combat-screen *)) {
+  color:#e3edee!important;
+  text-shadow:0 2px 6px #000!important;
+}
+#act-btn:not(:where(#combat-screen,#combat-screen *)) {
+  background:radial-gradient(circle at 30% 20%,#387780,#193f4c)!important;
+  border:2px solid #8bcfc6!important;
+  box-shadow:0 5px 22px #0005,inset 0 1px #ffffff38!important;
+}
+#act-btn.dim:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:#728998!important;
+  filter:saturate(.5);
+}
+/* Dialogue has a quieter surface so Hebrew text remains the focal point. */
+#dialog-box:not(:where(#combat-screen,#combat-screen *)) {
+  background:linear-gradient(135deg,#172e3ff7,#0e202ff9)!important;
+  border:1px solid #98b0b35e!important;
+  border-top:2px solid #dcc697!important;
+  border-radius:18px!important;
+  box-shadow:0 -8px 50px #0006!important;
+  color:var(--v18-text)!important;
+}
+#dlg-portrait:not(:where(#combat-screen,#combat-screen *)) {
+  background:#213e4b!important;
+  border-radius:12px!important;
+  box-shadow:0 4px 16px #0003!important;
+}
+#dlg-name:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:15px!important;
+  font-weight:700!important;
+}
+#dlg-text:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:clamp(16px,1.8vw,19px)!important;
+  line-height:1.75!important;
+  color:#eff1e9!important;
+  text-shadow:none!important;
+  overflow-wrap:break-word;
+}
+.choice-btn:not(:where(#combat-screen,#combat-screen *)) {
+  background:#233c4f!important;
+  border:1px solid #88a7b15c!important;
+  border-radius:10px!important;
+  color:#eff2eb!important;
+  min-height:48px!important;
+  line-height:1.55!important;
+  box-shadow:0 2px 8px #0002!important;
+}
+.choice-btn .key:not(:where(#combat-screen,#combat-screen *)) {
+  background:#11232f!important;
+  color:#b3e5db!important;
+  border-radius:5px!important;
+}
+#dlg-next:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:9px!important;
+  color:#f2dfb5!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Results: victory, defeat modals and the ending share the same visual language. */
+.victory-hero:not(:where(#combat-screen,#combat-screen *)) {
+  border:1px solid #d6be7955;
+  border-radius:14px!important;
+  overflow:hidden;
+}
+.victory-xp:not(:where(#combat-screen,#combat-screen *)) {
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.04em;
+}
+.victory-details p:not(:where(#combat-screen,#combat-screen *)) {
+  color:#d5e4e4!important;
+  border-color:#adc3c22b!important;
+}
+#ending-screen:not(:where(#combat-screen,#combat-screen *)) {
+  background:linear-gradient(#081725b8,#071421f5),var(--battle-art)!important;
+  background-position:center!important;
+  background-size:cover!important;
+  color:#edf1e8!important;
+  gap:16px!important;
+  padding:32px 20px max(28px,env(safe-area-inset-bottom))!important;
+  overflow:auto!important;
+}
+#ending-screen>h1:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:clamp(30px,5vw,52px)!important;
+  color:#f0d8a4!important;
+  line-height:1.2!important;
+  text-shadow:0 4px 28px #0005!important;
+}
+#ending-screen>p:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:16px!important;
+  line-height:1.8!important;
+  color:#d4e1e2!important;
+  text-wrap:pretty;
+}
+#ending-stats:not(:where(#combat-screen,#combat-screen *)) {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px;
+  max-width:650px;
+  margin:4px auto 12px;
+}
+#ending-stats .hud-chip:not(:where(#combat-screen,#combat-screen *)) {
+  padding:10px 14px!important;
+  line-height:1.5;
+}
+#ending-screen .menu-btn:not(:where(#combat-screen,#combat-screen *)) {
+  min-height:48px;
+  border-radius:12px!important;
+  background:#1a3546!important;
+  color:#e9eeeb!important;
+  border:1px solid #8fb0b869!important;
+}
+#ending-screen .menu-btn.primary:not(:where(#combat-screen,#combat-screen *)) {
+  background:#e3ca96!important;
+  color:#132936!important;
+  border-color:#f6dfb2!important;
+}
+/* Motion is limited to controls; touch screens do not inherit hover movement. */
+@media(hover:hover) {
+  #title-screen .menu-btn:hover:not(:disabled):not(:where(#combat-screen,#combat-screen *)),.choice-btn:hover:not(:disabled):not(:where(#combat-screen,#combat-screen *)) {
+    background:#2c4d5c!important;
+    border-color:#c7d5cc!important;
+    transform:translateY(-2px);
+  }
+  #title-screen .menu-btn.primary:hover:not(:disabled):not(:where(#combat-screen,#combat-screen *)) {
+    background:#f1dfb7!important;
+  }
+  #combat-screen.screen .cmd-btn:hover:not(:disabled):not(:where(#combat-screen,#combat-screen *)) {
+    background:#36596d!important;
+    border-color:#a8d5d1!important;
+  }
+}
+@media(max-width:600px) {
+  #title-screen.screen:not(:where(#combat-screen,#combat-screen *)) {
+    gap:8px!important;
+    padding-top:max(28px,env(safe-area-inset-top))!important;
+  }
+  #title-screen #title-logo:not(:where(#combat-screen,#combat-screen *)) {
+    font-size:64px!important;
+  }
+  #title-screen #title-sub:not(:where(#combat-screen,#combat-screen *)) {
+    font-size:15px!important;
+    max-width:340px!important;
+  }
+  #title-screen .menu-btn:not(:where(#combat-screen,#combat-screen *)) {
+    min-height:48px!important;
+    padding:11px 18px!important;
+  }
+  #title-screen #title-spray:not(:where(#combat-screen,#combat-screen *)) {
+    margin-bottom:6px!important;
+  }
+  #dlg-text:not(:where(#combat-screen,#combat-screen *)) {
+    font-size:16px!important;
+    line-height:1.65!important;
+  }
+  #modal-box:not(:where(#combat-screen,#combat-screen *)) {
+    border-radius:16px!important;
+  }
+  #ending-screen>p:not(:where(#combat-screen,#combat-screen *)) {
+    font-size:15px!important;
+  }
+}
+@media(max-height:650px) {
+  #title-screen.screen:not(:where(#combat-screen,#combat-screen *)) {
+    justify-content:flex-start!important;
+    gap:7px!important;
+  }
+  #title-screen #title-logo:not(:where(#combat-screen,#combat-screen *)) {
+    font-size:48px!important;
+    margin-bottom:4px!important;
+  }
+  #title-screen #title-sub:not(:where(#combat-screen,#combat-screen *)) {
+    font-size:14px!important;
+    line-height:1.5!important;
+  }
+  #title-screen #title-spray:not(:where(#combat-screen,#combat-screen *)) {
+    margin:0 0 4px!important;
+  }
+  #title-screen .menu-btn:not(:where(#combat-screen,#combat-screen *)) {
+    min-height:44px!important;
+    padding:9px 16px!important;
+  }
+  #ending-screen:not(:where(#combat-screen,#combat-screen *)) {
+    justify-content:flex-start!important;
+  }
+}
+/* Accessibility overrides win over decorative colors and transitions. */
+body.high-contrast :is(#hud3d,#dialog-box,#modal-box,#menu-body,.hud-chip,.choice-btn):not(:where(#combat-screen,#combat-screen *)) {
+  background:#07111b!important;
+  color:#fff!important;
+  border-color:#dceae9!important;
+}
+body.high-contrast #dlg-text:not(:where(#combat-screen,#combat-screen *)) {
+  color:#fff!important;
+}
+body.reduce-motion :is(button,.choice-btn,.menu-btn):not(:where(#combat-screen,#combat-screen *)),body.reduce-motion #title-gears:not(:where(#combat-screen,#combat-screen *)),body.reduce-motion #title-gears .gear:not(:where(#combat-screen,#combat-screen *)) {
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
+}
+@media(prefers-reduced-motion:reduce) {
+  :is(.menu-btn,.choice-btn,.cmd-btn,.hud-btn):not(:where(#combat-screen,#combat-screen *)) {
+    transition:none!important;
+    animation:none!important;
+  }
+  #title-gears:not(:where(#combat-screen,#combat-screen *)),#title-gears .gear:not(:where(#combat-screen,#combat-screen *)) {
+    animation:none!important;
+  }
+}

@@ -1,0 +1,354 @@
+
+/* ============================================================
+   MENU UI/UX FINAL POLISH — פחות רשימות, יותר בלוקים ועץ יכולות
+   ============================================================ */
+:root:not(:where(#combat-screen,#combat-screen *)) {
+  --menu-shell:rgba(18,13,9,.78);
+  --menu-glass:rgba(42,31,22,.72);
+  --menu-soft:rgba(255,255,255,.045);
+  --menu-line:rgba(201,154,75,.28);
+  --menu-glow:0 22px 70px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.05);
+}
+/* מסך התפריט כולו: לא דבוק לקצוות, אלא צף כמו לוח משחק */
+#menu-screen:not(:where(#combat-screen,#combat-screen *)) {
+  background:
+    radial-gradient(900px 520px at 68% 4%, rgba(255,79,163,.12), transparent 62%),
+    radial-gradient(820px 500px at 16% 96%, rgba(58,210,198,.09), transparent 60%),
+    rgba(8,6,5,.94) !important;
+  padding:clamp(10px,2vw,24px) !important;
+  gap:12px !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+#menu-screen.hidden:not(:where(#combat-screen,#combat-screen *)) {
+  display:none!important;
+}
+/* טאבים: בלוק מעוגל במרכז, לא פס דבוק למעלה */
+#menu-tabs:not(:where(#combat-screen,#combat-screen *)) {
+  width:min(1120px, calc(100vw - 24px));
+  flex:0 0 auto !important;
+  display:flex !important;
+  justify-content:center !important;
+  gap:8px !important;
+  flex-wrap:wrap !important;
+  overflow:visible !important;
+  margin:0 auto !important;
+  padding:10px !important;
+  border:1.5px solid var(--menu-line) !important;
+  border-radius:26px !important;
+  background:linear-gradient(180deg,rgba(46,34,24,.82),rgba(20,15,10,.78)) !important;
+  box-shadow:var(--menu-glow) !important;
+  backdrop-filter:blur(10px);
+}
+#menu-tabs:not(:where(#combat-screen,#combat-screen *))::-webkit-scrollbar {
+  height:0;
+}
+.tab-btn:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:999px !important;
+  border:1.5px solid rgba(201,154,75,.33) !important;
+  border-bottom:1.5px solid rgba(201,154,75,.33) !important;
+  background:rgba(20,15,10,.52) !important;
+  padding:10px 15px !important;
+  min-height:42px;
+  color:var(--paper-dim) !important;
+  box-shadow:none !important;
+  white-space:nowrap;
+}
+.tab-btn.on:not(:where(#combat-screen,#combat-screen *)) {
+  color:#1b120d !important;
+  border-color:var(--gold) !important;
+  background:linear-gradient(135deg,var(--gold),#f7b95e) !important;
+  box-shadow:0 0 18px rgba(255,209,102,.32) !important;
+  font-weight:800;
+}
+.tab-btn:hover:not(.on):not(:where(#combat-screen,#combat-screen *)) {
+  border-color:var(--pink) !important;
+  background:rgba(255,79,163,.09) !important;
+  transform:translateY(-1px);
+}
+/* גוף התפריט: shell צף, מעוגל, מרכזי */
+#menu-body:not(:where(#combat-screen,#combat-screen *)) {
+  width:min(1120px, calc(100vw - 24px));
+  flex:0 1 auto !important;
+  max-height:calc(100vh - 128px) !important;
+  margin:0 auto !important;
+  padding:clamp(14px,2.2vw,28px) !important;
+  overflow:auto !important;
+  border:1.5px solid var(--menu-line);
+  border-radius:30px;
+  background:
+    linear-gradient(180deg,rgba(43,32,22,.82),rgba(17,12,8,.82)),
+    radial-gradient(600px 360px at 25% 0%, rgba(255,79,163,.08), transparent 60%);
+  box-shadow:var(--menu-glow);
+  scrollbar-width:thin;
+  scrollbar-color:var(--brass-d) transparent;
+}
+#menu-body>*:not(:where(#combat-screen,#combat-screen *)) {
+  max-width:1000px !important;
+  margin-inline:auto !important;
+}
+#menu-body h3:not(:where(#combat-screen,#combat-screen *)) {
+  margin:12px 0 10px;
+  color:var(--gold);
+}
+/* כותרת קונטקסט שנוספת דינמית לכל טאב */
+.ux-menu-hero:not(:where(#combat-screen,#combat-screen *)) {
+  max-width:1000px;
+  margin:0 auto 16px !important;
+  padding:18px 20px;
+  border:1.5px solid rgba(255,209,102,.34);
+  border-radius:28px;
+  background:
+    radial-gradient(520px 150px at 80% 0%, rgba(255,79,163,.16), transparent 60%),
+    linear-gradient(180deg,rgba(255,255,255,.055),rgba(0,0,0,.08));
+  box-shadow:0 12px 34px rgba(0,0,0,.28);
+}
+.ux-menu-hero-title:not(:where(#combat-screen,#combat-screen *)) {
+  font-family:'Suez One','Heebo',serif;
+  font-size:1.22em;
+  color:var(--gold);
+  margin-bottom:4px;
+}
+.ux-menu-hero-sub:not(:where(#combat-screen,#combat-screen *)) {
+  color:var(--paper-dim);
+  font-size:.92em;
+  line-height:1.45;
+}
+/* כל הכרטיסים הופכים לבלוקים מעוגלים, לא מלבנים שטוחים */
+.card:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:26px !important;
+  border:1.5px solid rgba(201,154,75,.30) !important;
+  background:
+    linear-gradient(180deg,rgba(59,43,29,.74),rgba(30,22,16,.70)) !important;
+  box-shadow:0 14px 38px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.045) !important;
+  padding:18px 20px !important;
+  overflow:hidden;
+}
+.card:hover:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:rgba(255,209,102,.48) !important;
+}
+.grid2:not(:where(#combat-screen,#combat-screen *)) {
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr)) !important;
+  gap:16px !important;
+}
+/* שורות מידע: במקום רשימה עם קווים — צ'יפים/בלוקים */
+.row:not(:where(#combat-screen,#combat-screen *)) {
+  border-bottom:none !important;
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(201,154,75,.16);
+  border-radius:18px;
+  padding:10px 13px !important;
+  margin:7px 0;
+}
+.row span:first-child:not(:where(#combat-screen,#combat-screen *)) {
+  color:var(--paper-dim);
+}
+.pill:not(:where(#combat-screen,#combat-screen *)),.slot-actions button:not(:where(#combat-screen,#combat-screen *)),.skill-node .buy:not(:where(#combat-screen,#combat-screen *)),.buy:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:999px !important;
+  padding:7px 13px !important;
+}
+/* תיק/ציוד/שמירות/הישגים: פחות תחושת טבלה, יותר cards */
+.save-slot:not(:where(#combat-screen,#combat-screen *)),.shop-item:not(:where(#combat-screen,#combat-screen *)),.sketch-entry:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:20px !important;
+  border:1px solid rgba(201,154,75,.22) !important;
+  background:rgba(255,255,255,.04) !important;
+  padding:12px 14px !important;
+}
+.settings-wrap:not(:where(#combat-screen,#combat-screen *)) {
+  max-width:900px !important;
+}
+.settings-group:not(:where(#combat-screen,#combat-screen *)) {
+  background:rgba(255,255,255,.035);
+  border:1px solid rgba(201,154,75,.18);
+  border-radius:24px;
+  padding:14px 16px;
+}
+.set-row:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:18px !important;
+  border-color:rgba(201,154,75,.18) !important;
+  background:rgba(0,0,0,.12) !important;
+}
+.seg:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:999px !important;
+}
+.seg button:first-child:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:0 999px 999px 0;
+}
+.seg button:last-child:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:999px 0 0 999px;
+}
+/* ============================================================
+   עץ יכולות — לא רשימה
+   ============================================================ */
+.char-picker:not(:where(#combat-screen,#combat-screen *)) {
+  justify-content:center;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(201,154,75,.18);
+  border-radius:999px;
+  padding:8px;
+  width:max-content;
+  max-width:100%;
+}
+.char-tab:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:999px !important;
+  padding:10px 16px !important;
+  min-height:42px;
+}
+.char-tab.on:not(:where(#combat-screen,#combat-screen *)) {
+  background:linear-gradient(135deg,var(--pink),var(--gold)) !important;
+  color:#1a0f14 !important;
+  border-color:#fff !important;
+  font-weight:800;
+}
+.skill-branch:not(:where(#combat-screen,#combat-screen *)) {
+  position:relative;
+  border-radius:30px !important;
+  padding:22px !important;
+  overflow:visible !important;
+}
+.skill-branch:not(:where(#combat-screen,#combat-screen *))::before {
+  content:"";
+  position:absolute;
+  inset:74px 36px 34px 36px;
+  border-radius:24px;
+  background:
+    linear-gradient(90deg, transparent 0 5%, rgba(255,209,102,.14) 5% 6%, transparent 6% 49%, rgba(255,209,102,.14) 49% 51%, transparent 51% 94%, rgba(255,209,102,.14) 94% 95%, transparent 95%),
+    linear-gradient(180deg, transparent 0 25%, rgba(58,210,198,.12) 25% 26%, transparent 26% 58%, rgba(58,210,198,.12) 58% 59%, transparent 59%);
+  pointer-events:none;
+  opacity:.8;
+}
+.skill-branch>h3:not(:where(#combat-screen,#combat-screen *)),
+.skill-branch>p:not(:where(#combat-screen,#combat-screen *)) {
+  position:relative;
+  z-index:1;
+}
+.skill-branch.branch-char:not(:where(#combat-screen,#combat-screen *)),
+.skill-branch:not(.branch-char):not(:where(#combat-screen,#combat-screen *)) {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(215px,1fr));
+  gap:18px;
+  align-items:stretch;
+}
+.skill-branch.branch-char>h3:not(:where(#combat-screen,#combat-screen *)),
+.skill-branch.branch-char>p:not(:where(#combat-screen,#combat-screen *)),
+.skill-branch:not(.branch-char)>h3:not(:where(#combat-screen,#combat-screen *)) {
+  grid-column:1/-1;
+}
+.skill-node:not(:where(#combat-screen,#combat-screen *)) {
+  position:relative;
+  z-index:1;
+  min-height:124px;
+  display:flex !important;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:10px !important;
+  padding:16px !important;
+  border-radius:28px !important;
+  border:2px solid rgba(201,154,75,.28) !important;
+  background:
+    radial-gradient(160px 70px at 84% 0%, rgba(255,79,163,.12), transparent 62%),
+    linear-gradient(180deg,rgba(32,24,18,.92),rgba(20,15,11,.86)) !important;
+  box-shadow:0 10px 26px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.045);
+}
+.skill-node:not(:where(#combat-screen,#combat-screen *))::after {
+  content:"";
+  position:absolute;
+  inset:auto 50% -14px auto;
+  width:2px;
+  height:14px;
+  background:linear-gradient(var(--gold),transparent);
+  opacity:.35;
+}
+.skill-node span:first-child:not(:where(#combat-screen,#combat-screen *)) {
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,209,102,.25);
+}
+.skill-node span:nth-child(2):not(:where(#combat-screen,#combat-screen *)) {
+  line-height:1.45;
+}
+.skill-node.owned:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:rgba(155,225,93,.75) !important;
+  background:
+    radial-gradient(180px 90px at 84% 0%, rgba(155,225,93,.17), transparent 62%),
+    linear-gradient(180deg,rgba(32,45,22,.84),rgba(20,24,12,.84)) !important;
+}
+.skill-node.locked:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:.58 !important;
+  filter:saturate(.55);
+  border-style:dashed !important;
+}
+.skill-node:not(.locked):not(.owned):not(:where(#combat-screen,#combat-screen *)) {
+  border-color:rgba(255,209,102,.45) !important;
+}
+.skill-node .buy:not(:where(#combat-screen,#combat-screen *)) {
+  margin-inline-start:0 !important;
+  align-self:flex-start;
+  background:rgba(255,209,102,.12);
+}
+.branch-p:not(:where(#combat-screen,#combat-screen *)) {
+  border-inline-start:none !important;
+  box-shadow:inset 0 0 0 1px rgba(255,79,163,.18), 0 14px 38px rgba(0,0,0,.28) !important;
+}
+.branch-r:not(:where(#combat-screen,#combat-screen *)) {
+  border-inline-start:none !important;
+  box-shadow:inset 0 0 0 1px rgba(255,209,102,.18), 0 14px 38px rgba(0,0,0,.28) !important;
+}
+.branch-n:not(:where(#combat-screen,#combat-screen *)) {
+  border-inline-start:none !important;
+  box-shadow:inset 0 0 0 1px rgba(58,210,198,.18), 0 14px 38px rgba(0,0,0,.28) !important;
+}
+/* גלריה, קודקס ומשימות — קלפים זורמים במקום רשימות ארוכות */
+#menu-body .sketch-entry:not(:where(#combat-screen,#combat-screen *)),
+#menu-body .gallery-item:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:22px !important;
+}
+#menu-body .card h3 + .row:not(:where(#combat-screen,#combat-screen *)),
+#menu-body .card h3 + .sketch-entry:not(:where(#combat-screen,#combat-screen *)) {
+  margin-top:10px;
+}
+/* מובייל: עדיין בלוקים, אבל לא נדחף לקצוות */
+@media (max-width:720px) {
+  #menu-screen:not(:where(#combat-screen,#combat-screen *)) {
+    padding:8px !important;
+    justify-content:flex-start !important;
+  }
+  #menu-tabs:not(:where(#combat-screen,#combat-screen *)) {
+    width:calc(100vw - 16px);
+    justify-content:flex-start !important;
+    flex-wrap:nowrap !important;
+    overflow-x:auto !important;
+    border-radius:22px !important;
+  }
+  .tab-btn:not(:where(#combat-screen,#combat-screen *)) {
+    padding:9px 13px !important;
+    font-size:.88em !important;
+  }
+  #menu-body:not(:where(#combat-screen,#combat-screen *)) {
+    width:calc(100vw - 16px);
+    max-height:calc(100vh - 96px) !important;
+    border-radius:24px;
+    padding:14px !important;
+  }
+  .card:not(:where(#combat-screen,#combat-screen *)) {
+    border-radius:22px !important;
+    padding:15px !important;
+  }
+  .grid2:not(:where(#combat-screen,#combat-screen *)),.skill-branch.branch-char:not(:where(#combat-screen,#combat-screen *)),.skill-branch:not(.branch-char):not(:where(#combat-screen,#combat-screen *)) {
+    grid-template-columns:1fr !important;
+  }
+  .char-picker:not(:where(#combat-screen,#combat-screen *)) {
+    width:100%;
+    justify-content:flex-start;
+    overflow-x:auto;
+    flex-wrap:nowrap;
+  }
+  .skill-branch:not(:where(#combat-screen,#combat-screen *))::before {
+    display:none;
+  }
+}

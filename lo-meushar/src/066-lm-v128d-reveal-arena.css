@@ -1,0 +1,37 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ה-:not(:where(#combat-screen,#combat-screen *))::before וה-::after — עדינים, לא קוברים את מרכז הזירה */
+#combat-screen.overlay3d::before {
+  background:radial-gradient(900px 380px at 50% 0%, rgba(90,55,105,.16), rgba(0,0,0,0) 70%)!important;
+  opacity:1!important;
+}
+
+
+
+
+/* הקנבס עצמו — לוודא שהוא נראה ומעל שכבת הרקע השחורה של האפליקציה */
+body.in-combat #world3d-screen:not(:where(#combat-screen,#combat-screen *)) {
+  z-index:2!important;
+}
+body.in-combat #game3d:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:1!important;
+  visibility:visible!important;
+}
+
+
+
+

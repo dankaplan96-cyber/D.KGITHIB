@@ -1,0 +1,31 @@
+
+/* v0.12.3: לא מחליפים את מסך הפתיחה — רק מוודאים שהוא לחיץ ומעל שכבות אחרות */
+#title-screen:not(:where(#combat-screen,#combat-screen *)) {
+  pointer-events:auto!important;
+  z-index:100!important;
+}
+#title-screen .menu-btn:not(:where(#combat-screen,#combat-screen *)),#title-screen button:not(:where(#combat-screen,#combat-screen *)) {
+  pointer-events:auto!important;
+}
+#title-screen:not(:where(#combat-screen,#combat-screen *))::before,#title-screen:not(:where(#combat-screen,#combat-screen *))::after {
+  pointer-events:none!important;
+}
+#lm-title-music-note:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  left:18px;
+  bottom:18px;
+  z-index:150;
+  direction:rtl;
+  color:rgba(255,238,210,.72);
+  font-size:.82rem;
+  background:rgba(20,12,8,.55);
+  border:1px solid rgba(255,209,102,.35);
+  border-radius:999px;
+  padding:6px 10px;
+  opacity:0;
+  transition:opacity .35s ease;
+  pointer-events:none;
+}
+#lm-title-music-note.show:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:1;
+}

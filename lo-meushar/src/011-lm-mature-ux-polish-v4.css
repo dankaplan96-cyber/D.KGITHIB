@@ -1,0 +1,169 @@
+
+/* ===== Mature UX Polish v4 — פחות רעש, יותר כוונה ===== */
+body:not(:where(#combat-screen,#combat-screen *))::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:2;
+  background:radial-gradient(900px 520px at 50% 46%,transparent 0%,transparent 62%,rgba(0,0,0,.18) 100%);
+}
+body.in-combat:not(:where(#combat-screen,#combat-screen *))::before, body.dialog-open:not(:where(#combat-screen,#combat-screen *))::before {
+  display:none;
+}
+#move-hint:not(:where(#combat-screen,#combat-screen *)) {
+  top:auto!important;
+  bottom:18px!important;
+  left:50%!important;
+  right:auto!important;
+  transform:translateX(-50%);
+  width:max-content;
+  max-width:min(680px,86vw);
+  background:rgba(18,13,10,.64);
+  border:1px solid rgba(255,209,102,.34);
+  border-radius:999px;
+  padding:6px 14px;
+  color:var(--paper-dim);
+  backdrop-filter:blur(8px);
+}
+#act-cluster:not(:where(#combat-screen,#combat-screen *)) {
+  right:28px!important;
+  bottom:32px!important;
+}
+#act-btn:not(:where(#combat-screen,#combat-screen *)) {
+  /* [cleanup] size removed — single owner is phone-layout-26 */
+  border-radius:30px!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.06) inset!important;
+}
+#act-hint:not(:where(#combat-screen,#combat-screen *)) {
+  max-width:280px!important;
+  padding:8px 13px!important;
+  background:rgba(16,12,10,.86)!important;
+  backdrop-filter:blur(10px);
+}
+#objective-banner:not(:where(#combat-screen,#combat-screen *)) {
+  top:58px!important;
+}
+#objective-text:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:.88em!important;
+  border-radius:999px!important;
+  padding:7px 15px!important;
+  background:rgba(16,12,9,.76)!important;
+  backdrop-filter:blur(8px);
+}
+#dialog-box:not(:where(#combat-screen,#combat-screen *)) {
+  width:min(980px,92vw)!important;
+  margin:0 auto 20px!important;
+  border-radius:26px!important;
+  padding:18px 20px!important;
+  background:linear-gradient(180deg,rgba(34,25,18,.93),rgba(15,11,8,.93))!important;
+  backdrop-filter:blur(12px);
+}
+#dlg-text:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:1.05em!important;
+  line-height:1.62!important;
+}
+#dlg-name:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:1.02em!important;
+}
+.choice-btn:not(:where(#combat-screen,#combat-screen *)) {
+  padding:12px 16px!important;
+  background:rgba(255,255,255,.045)!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.lm-control-tip:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  top:104px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:18;
+  background:rgba(16,12,9,.72);
+  border:1px solid rgba(255,209,102,.38);
+  border-radius:999px;
+  padding:5px 12px;
+  font-size:.78em;
+  color:var(--paper-dim);
+  backdrop-filter:blur(8px);
+  pointer-events:none;
+  opacity:0;
+  transition:.25s;
+}
+.lm-control-tip.show:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:1;
+}
+@media (max-width:760px) {
+  
+
+
+
+
+  .cmd-btn:not(:where(#combat-screen,#combat-screen *)) {
+    min-width:88px!important;
+  }
+  
+
+
+
+  
+
+
+  /* [cleanup] #act-btn 74px rule removed — single owner is phone-layout-26 */
+}

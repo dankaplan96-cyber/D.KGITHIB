@@ -1,0 +1,9 @@
+
+@layer lm33 {
+#lm43-joy{position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;z-index:30;touch-action:none;
+  background:radial-gradient(circle,rgba(20,16,32,.18) 0%,rgba(20,16,32,.42) 70%);border:2px solid rgba(255,255,255,.22);box-shadow:inset 0 0 18px rgba(0,0,0,.35);display:none;}
+#lm43-joy i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd1ea,#ff6fb5 55%,#c2357d);box-shadow:0 4px 12px rgba(0,0,0,.45);transition:transform .12s ease;}
+#lm43-joy.on i{transition:none;}
+#lm43-joy.on{border-color:rgba(255,140,198,.6);}
+body.lm43-joy-on.lm43-in-world:not(.in-combat):not(.dialog-open):not(.lm35-op) #lm43-joy{display:block;}
+}

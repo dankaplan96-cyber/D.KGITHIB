@@ -1,0 +1,119 @@
+
+/* 0.32 — "FF7 pass": window skin, battle transition, limit gauge, field polish, mini-games.
+   Presentation only; layout of the approved combat screen is kept (sizes, grid, positions). */
+:root{
+  --ff7-win:linear-gradient(180deg,#5068c4 0%,#2f409a 36%,#1a2570 72%,#121a55 100%);
+  --ff7-edge:#e8ebf4;
+  --ff7-inner:#6d79b0;
+  --ff7-text:#ffffff;
+  --ff7-shadow:1px 1px 0 #0a1035,0 0 2px rgba(10,16,53,.6);
+  --ff7-hand:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 22'%3E%3Cpath d='M33 6.5c0-1.7-1.3-3-3-3H19.5c-1.6 0-2.4-1-3.6-1.9C14.7.7 13.4.2 12 .9 10.8 1.5 10.5 3 11.2 4.1l.9 1.4H3.4C1.9 5.5.8 6.6.8 8s1.1 2.5 2.6 2.5h9.2v1.2H9.9c-1.3 0-2.3 1-2.3 2.3s1 2.3 2.3 2.3h2.5v.6c-1 .2-1.7 1.1-1.7 2.1 0 1.2 1 2.2 2.2 2.2H27c3.3 0 6-2.7 6-6Z' fill='%23fff' stroke='%23222a55' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M12.6 10.5h6M12.4 14.3h5.5M12.9 17.5h4.5' stroke='%237a84b4' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+/* ---------- window skin ---------- */
+#app#app #dialog-box,
+#app#app #modal-box,
+#combat-screen#combat-screen #party-panel,
+#combat-screen#combat-screen #commands-panel,
+#combat-screen#combat-screen .sheet-panel,
+#combat-screen#combat-screen #battle-intro .intro-sheet,
+#app#app .ff7-win{
+  background:var(--ff7-win)!important;
+  border:2px solid var(--ff7-edge)!important;
+  border-radius:9px!important;
+  box-shadow:inset 0 0 0 2px var(--ff7-inner),inset 0 10px 18px rgba(255,255,255,.07),0 8px 26px rgba(0,0,0,.55)!important;
+  color:var(--ff7-text)!important;
+  text-shadow:var(--ff7-shadow);
+}
+#app#app #dialog-box #dlg-name{color:#fff!important;letter-spacing:.3px;}
+#app#app #dialog-box #dlg-text{color:#fff!important;}
+#app#app #dialog-box :is(.dlg-ctl,#dlg-choices button),
+#app#app #modal-box button{
+  background:rgba(8,14,52,.35)!important;border:1px solid rgba(232,235,244,.45)!important;color:#fff!important;
+  border-radius:7px!important;box-shadow:none!important;text-shadow:var(--ff7-shadow);position:relative;
+}
+#app#app #modal-box button.primary{background:rgba(255,255,255,.16)!important;border-color:#fff!important;font-weight:700;}
+#app#app #modal-box :is(h2,h3,p,div,span,b){color:inherit;}
+#app#app #modal-box h3{color:#fff!important;border-bottom:1px solid rgba(232,235,244,.35);padding-bottom:6px;}
+/* combat strip becomes floating windows */
+#combat-screen#combat-screen #combat-bottom-ui{background:linear-gradient(180deg,rgba(6,10,30,0),rgba(6,10,30,.55) 35%)!important;}
+#combat-screen#combat-screen #party-panel,#combat-screen#combat-screen #commands-panel{padding:6px!important;pointer-events:auto;}
+#combat-screen#combat-screen #party-zone .ally-card{border:1px solid transparent;border-radius:7px;}
+#combat-screen#combat-screen #party-zone .ally-card.active{background:rgba(255,255,255,.13)!important;border-color:rgba(255,255,255,.75)!important;}
+#combat-screen#combat-screen #party-zone .face{background:rgba(8,14,52,.55)!important;border:1px solid rgba(232,235,244,.5);}
+#combat-screen#combat-screen #party-zone .nm{color:#fff;font-weight:700;}
+#combat-screen#combat-screen .meter{background:rgba(6,10,36,.75)!important;border:1px solid rgba(232,235,244,.35);}
+#combat-screen#combat-screen #party-zone .meter.hp>i{background:linear-gradient(90deg,#3a6fe0,#a9cbff)!important;}
+#combat-screen#combat-screen #party-zone .meter.res>i{background:linear-gradient(90deg,#2f9a5b,#a8f0b9)!important;}
+#combat-screen#combat-screen #enemy-zone .enemy-card{background:var(--ff7-win)!important;border:2px solid var(--ff7-edge)!important;border-radius:8px!important;box-shadow:inset 0 0 0 1px var(--ff7-inner),0 4px 12px rgba(0,0,0,.45)!important;color:#fff!important;}
+#combat-screen#combat-screen #combat-menu .cmd-btn{background:rgba(8,14,52,.32)!important;border:1px solid rgba(232,235,244,.4)!important;color:#fff!important;text-shadow:var(--ff7-shadow);position:relative;}
+#combat-screen#combat-screen #combat-menu .cmd-btn[data-core='talk']{border:1px solid rgba(232,235,244,.4)!important;}
+#combat-screen#combat-screen #combat-menu .cmd-btn:is(:hover,:focus-visible){background:rgba(255,255,255,.16)!important;border-color:#fff!important;}
+#combat-screen#combat-screen #sub-menu button{background:rgba(8,14,52,.3)!important;border:1px solid rgba(232,235,244,.35)!important;color:#fff!important;position:relative;}
+/* pointing-hand cursor (RTL: sits on the right, points at the option) */
+:is(#combat-screen #combat-menu .cmd-btn,#combat-screen #sub-menu button,#app #dlg-choices button,#app #modal-box button,#ff7-mg-actions button):is(:hover,:focus-visible)::after{
+  content:"";position:absolute;right:4px;top:50%;width:26px;height:18px;margin-top:-9px;
+  background:var(--ff7-hand) center/contain no-repeat;pointer-events:none;z-index:3;
+  animation:ff7Hand .6s ease-in-out infinite alternate;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));
+}
+@keyframes ff7Hand{from{transform:translateX(0)}to{transform:translateX(5px)}}
+@media (pointer:coarse){:is(#combat-screen #combat-menu .cmd-btn,#combat-screen #sub-menu button,#app #dlg-choices button,#app #modal-box button,#ff7-mg-actions button):is(:hover,:focus-visible)::after{display:none}}
+
+/* ---------- limit gauge ---------- */
+#combat-screen#combat-screen #party-zone .ally-card.ff7-has-limit .moment{display:block!important;height:13px!important;margin-top:3px;position:relative;}
+#combat-screen#combat-screen #party-zone .ally-card.ff7-has-limit .moment>i{background:linear-gradient(90deg,#d4365d,#ff9fb5)!important;transition:width .35s ease-out;}
+#combat-screen#combat-screen #party-zone .ally-card.moment-ready.ff7-has-limit .moment>i{background:linear-gradient(90deg,#ff3d6e,#ffd166,#6ee7ff,#ff3d6e)!important;background-size:300% 100%!important;animation:ff7LimitFlow 1s linear infinite;}
+#combat-screen#combat-screen #party-zone .ally-card.ff7-has-limit .moment::after{content:"LIMIT";position:absolute;inset:0;text-align:center;font:800 10px/13px Arial,sans-serif;letter-spacing:2px;color:#ffd6df;text-shadow:1px 1px 0 #0a1035;}
+#combat-screen#combat-screen #party-zone .ally-card.moment-ready.ff7-has-limit .moment::after{color:#fff;animation:ff7Blink .5s steps(2,end) infinite;}
+@keyframes ff7LimitFlow{from{background-position:0 0}to{background-position:300% 0}}
+@keyframes ff7Blink{50%{opacity:.25}}
+#combat-screen#combat-screen #combat-menu .ff7-limit-btn{grid-column:1 / -1;background:linear-gradient(90deg,rgba(212,54,93,.55),rgba(255,209,102,.35),rgba(110,231,255,.45))!important;background-size:200% 100%!important;animation:ff7LimitFlow 1.6s linear infinite;border:2px solid #fff!important;font-weight:800;letter-spacing:.5px;}
+#ff7-limit-banner{position:fixed;inset:0;z-index:250;pointer-events:none;display:grid;place-items:center;}
+#ff7-limit-banner .bar{width:100%;padding:18px 12px;text-align:center;background:linear-gradient(90deg,transparent,rgba(10,16,60,.92) 18%,rgba(10,16,60,.92) 82%,transparent);border-block:2px solid rgba(232,235,244,.85);transform:scaleY(0);animation:ff7BarIn 1.25s cubic-bezier(.2,.8,.2,1) forwards;}
+#ff7-limit-banner small{display:block;font:800 13px/1 Arial,sans-serif;letter-spacing:6px;color:#ffd166;margin-bottom:8px;}
+#ff7-limit-banner b{display:block;font-family:'Suez One','Heebo',serif;font-size:clamp(26px,5vw,52px);color:#fff;text-shadow:0 0 18px rgba(110,231,255,.9),2px 2px 0 #0a1035;}
+#ff7-limit-banner::before{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:ff7Flash .45s ease-out .05s;}
+@keyframes ff7BarIn{0%{transform:scaleY(0);opacity:0}14%{transform:scaleY(1.15);opacity:1}22%{transform:scaleY(1)}82%{transform:scaleY(1);opacity:1}100%{transform:scaleY(.6);opacity:0}}
+@keyframes ff7Flash{0%{opacity:0}20%{opacity:.75}100%{opacity:0}}
+.ally-card.ff7-limit-pop{animation:ff7CardPop .7s ease-out;}
+@keyframes ff7CardPop{0%{box-shadow:0 0 0 0 rgba(255,209,102,.9)}100%{box-shadow:0 0 0 14px rgba(255,209,102,0)}}
+
+/* ---------- battle transition ---------- */
+#ff7-swirl{position:fixed;inset:0;z-index:400;pointer-events:none;overflow:hidden;background:#000;animation:ff7SwirlOut 1.2s ease-in forwards;}
+#ff7-swirl .snap{position:absolute;inset:-12%;background-size:cover;background-position:center;transform-origin:50% 50%;animation:ff7Swirl .7s cubic-bezier(.5,0,.85,.35) forwards;}
+#ff7-swirl .rays{position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,rgba(0,0,0,0) 0 9deg,rgba(0,0,0,.85) 9deg 18deg);opacity:0;animation:ff7Rays .7s ease-in forwards;}
+#ff7-swirl .flash{position:absolute;inset:0;background:#fff;opacity:0;animation:ff7Flash .3s ease-out;}
+@keyframes ff7Swirl{0%{transform:rotate(0) scale(1);filter:blur(0) brightness(1)}55%{filter:blur(2px) brightness(1.5)}100%{transform:rotate(300deg) scale(3.4);filter:blur(12px) brightness(2.6);opacity:0}}
+@keyframes ff7Rays{0%{opacity:0;transform:rotate(0) scale(1.6)}60%{opacity:.9}100%{opacity:1;transform:rotate(-140deg) scale(.6)}}
+@keyframes ff7SwirlOut{0%,58%{opacity:1}100%{opacity:0}}
+
+/* ---------- damage numbers: FF-style drop & bounce ---------- */
+.lmfx-dmg{direction:ltr;unicode-bidi:isolate;font-family:Arial Black,Arial,'Heebo',sans-serif!important;font-weight:900!important;-webkit-text-stroke:1.5px #0a1035;text-shadow:2px 2px 0 #0a1035,0 0 10px rgba(0,0,0,.6)!important;animation:ff7Bounce 1.05s ease-out forwards!important;}
+@keyframes ff7Bounce{0%{transform:translate(-50%,-150%) scale(1.25);opacity:0}12%{transform:translate(-50%,-50%) scale(1);opacity:1}24%{transform:translate(-50%,-95%)}36%{transform:translate(-50%,-50%)}46%{transform:translate(-50%,-68%)}56%{transform:translate(-50%,-50%)}85%{transform:translate(-50%,-50%);opacity:1}100%{transform:translate(-50%,-60%);opacity:0}}
+
+/* ---------- field: location card + fade ---------- */
+#ff7-fade{position:fixed;inset:0;z-index:90;background:#000;pointer-events:none;animation:ff7FadeIn .7s ease-out forwards;}
+@keyframes ff7FadeIn{from{opacity:1}to{opacity:0}}
+#ff7-loc{position:fixed;top:max(74px,calc(env(safe-area-inset-top) + 70px));left:50%;z-index:91;pointer-events:none;padding:10px 26px;min-width:200px;text-align:center;transform:translateX(-50%);animation:ff7Loc 2.8s ease-in-out forwards;}
+#ff7-loc b{display:block;font-family:'Suez One','Heebo',serif;font-size:clamp(20px,3.4vw,30px);}
+#ff7-loc small{display:block;opacity:.85;font-size:13px;margin-top:2px;}
+@keyframes ff7Loc{0%{opacity:0;transform:translate(-50%,-10px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
+
+/* ---------- mini-games ---------- */
+#app #canvas-screen.ff7-mg:not(.hidden){background:radial-gradient(900px 560px at 50% 35%,rgba(80,104,196,.28),transparent 65%),rgba(10,12,30,.95)!important;}
+#app #canvas-screen.ff7-mg #canvas-title{color:#fff!important;text-shadow:var(--ff7-shadow),0 0 14px rgba(110,231,255,.45)!important;}
+#app #canvas-screen.ff7-mg p{color:#d7dcf0!important;}
+#app #canvas-screen.ff7-mg #canvas-progress,#app #canvas-screen.ff7-mg #canvas-progress+p{display:none!important;}
+#app #canvas-screen.ff7-mg #final-canvas{border:2px solid var(--ff7-edge)!important;border-radius:12px!important;box-shadow:inset 0 0 0 2px var(--ff7-inner),0 16px 40px rgba(0,0,0,.6)!important;background:#0d1238!important;touch-action:none;}
+#app #canvas-screen.ff7-mg #final-canvas.ff7-shake{animation:ff7Shake .32s linear;}
+@keyframes ff7Shake{20%{transform:translate(-6px,2px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,3px)}80%{transform:translate(2px,-1px)}}
+#ff7-mg-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;}
+#ff7-mg-actions button{min-height:48px;padding:10px 22px;font:700 16px 'Heebo',sans-serif;color:#fff;background:var(--ff7-win);border:2px solid var(--ff7-edge);border-radius:9px;box-shadow:inset 0 0 0 2px var(--ff7-inner);text-shadow:var(--ff7-shadow);cursor:pointer;position:relative;}
+#ff7-mg-actions button.primary{background:linear-gradient(180deg,#6a83e0,#33459f 60%,#1d2a7a)!important;}
+#ff7-mg-actions button:active{transform:scale(.97);}
+
+.lmfx-dmg[style*="rgb(255, 91, 91)"]{color:#fff!important;}
+/* dealToFoe also spawned a second, older floating number; the bouncing one is enough */
+.dmg-float3d{display:none!important;}
+/* action name window (FF7 shows it as a small blue window at the top) */
+#combat-screen#combat-screen #battle-beat{background:var(--ff7-win)!important;border:2px solid var(--ff7-edge)!important;border-radius:8px!important;box-shadow:inset 0 0 0 2px var(--ff7-inner),0 6px 18px rgba(0,0,0,.5)!important;color:#fff!important;text-shadow:var(--ff7-shadow);left:50%!important;right:auto!important;transform:translateX(-50%);width:max-content;max-width:min(560px,86%);padding:8px 22px!important;}
+@media (prefers-reduced-motion:reduce){#ff7-swirl,#ff7-swirl *,#ff7-limit-banner *,.lmfx-dmg,#ff7-loc,#ff7-fade{animation-duration:.01s!important;}}

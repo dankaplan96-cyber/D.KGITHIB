@@ -1,0 +1,110 @@
+
+:root:not(:where(#combat-screen,#combat-screen *)) {
+  --lm-v091:#3ad2c6;
+  --lm-v091-warm:#ffd166;
+}
+#lm-version-pill span:last-child:not(:where(#combat-screen,#combat-screen *)) {
+  color:var(--lm-v091-warm);
+}
+.lm-mini-reward:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  right:22px;
+  top:94px;
+  z-index:132;
+  max-width:min(390px,86vw);
+  padding:14px 17px;
+  border-radius:24px;
+  border:1.5px solid rgba(58,210,198,.55);
+  background:linear-gradient(180deg,rgba(18,28,27,.92),rgba(13,10,8,.92));
+  color:var(--paper);
+  box-shadow:0 16px 48px rgba(0,0,0,.44);
+  backdrop-filter:blur(14px);
+  opacity:0;
+  transform:translateY(-10px) scale(.96);
+  animation:lmMiniReward 3.8s ease forwards;
+  pointer-events:none;
+  text-align:right;
+}
+.lm-mini-reward .h:not(:where(#combat-screen,#combat-screen *)) {
+  font-weight:900;
+  color:var(--gold);
+  margin-bottom:4px;
+  font-size:1.02em;
+}
+.lm-mini-reward .b:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:.9em;
+  line-height:1.55;
+  color:var(--paper);
+}
+.lm-mini-reward .r:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:.78em;
+  margin-top:7px;
+  color:var(--cyan);
+}
+@keyframes lmMiniReward {0%{opacity:0;transform:translateY(-12px) scale(.96)}10%,82%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-8px) scale(.98)}}
+.lm-bond-flash:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  left:50%;
+  bottom:132px;
+  transform:translateX(-50%);
+  z-index:135;
+  border-radius:999px;
+  border:1.5px solid rgba(255,209,102,.62);
+  background:rgba(16,11,8,.88);
+  color:var(--paper);
+  padding:10px 18px;
+  box-shadow:0 14px 44px rgba(0,0,0,.48);
+  backdrop-filter:blur(14px);
+  animation:lmBondFlash 2.8s ease forwards;
+  pointer-events:none;
+  font-weight:800;
+  text-align:center;
+}
+.lm-bond-flash small:not(:where(#combat-screen,#combat-screen *)) {
+  display:block;
+  color:var(--paper-dim);
+  font-weight:500;
+  margin-top:3px;
+}
+@keyframes lmBondFlash {0%{opacity:0;transform:translateX(-50%) translateY(12px) scale(.96)}13%,80%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(8px) scale(.98)}}
+.lm-role-chip:not(:where(#combat-screen,#combat-screen *)) {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  border-radius:999px;
+  border:1px solid rgba(255,209,102,.28);
+  background:rgba(255,209,102,.06);
+  padding:3px 8px;
+  color:var(--gold);
+  font-size:.74em;
+  margin-inline-start:6px;
+  vertical-align:middle;
+}
+
+
+
+
+
+
+
+
+
+.lm-dbt-consequence:not(:where(#combat-screen,#combat-screen *)) {
+  border-radius:18px;
+  border:1px solid rgba(255,209,102,.42);
+  background:rgba(255,209,102,.06);
+  padding:12px 14px;
+  line-height:1.55;
+  margin-top:8px;
+}
+.lm-dbt-consequence b:not(:where(#combat-screen,#combat-screen *)) {
+  color:var(--gold);
+}
+.dbt-tool-btn.lm-best:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:rgba(155,225,93,.72)!important;
+  box-shadow:0 0 0 2px rgba(155,225,93,.12);
+}
+body.reduce-motion .lm-mini-reward:not(:where(#combat-screen,#combat-screen *)),body.reduce-motion .lm-bond-flash:not(:where(#combat-screen,#combat-screen *)) {
+  display:none!important;
+  animation:none!important;
+}
