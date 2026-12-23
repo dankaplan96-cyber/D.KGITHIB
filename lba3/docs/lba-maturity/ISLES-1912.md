@@ -391,6 +391,63 @@ in the same load: all 61 sit on `undergas.json`'s decor within 0.007 m. Nothing 
 So the original has one outdoor door on Under Celebration, and it is on a building we have. No door is lacking: no SHUT
 door is added, and no new line or IHOMES entry is needed.
 
+### The door on the original's spot
+
+| door | old (x, z) | new (x, z) | the original's spot | off in plan |
+|---|---|---|---|---|
+| `undergas-8--39`, the gauge room (room `ih_undergas_8_m39`) | (8.13, -41.79), the north wall | (9.98, -38.95), the east wall | 129: (10.70, -38.95), 9.36 m up | 0.72 m (was 3.83 m); our floor 8.78 m |
+
+The id, the room, the route and saves are as they were. The ground before it is level.
+
+### The pump engine
+
+Both engines are ours only (the owner, 19.12: move the one the fitter tends to free ground, cut the other).
+
+- The first: (-13, -17.5), half on the bank at the yard's south rim -> (-12.5, -20.0) on the yard's level ground, its pipe's
+  end with it. The fitter tends it there. 1.2 m or more clear of the crate, the sign and the pipe round it.
+- The second, at (-30.29, -34.29), is cut. The foreman, who stood by it, reads the shuttle's board instead.
+- **Nothing else moved.** The first pass moved the engine before the island's pieces were dealt. One seeded draw deals them
+  all, so every lamp, sign, planter and bin after it went elsewhere, a lamp and a planter onto the lava. Now the
+  yard is dealt as before (with the door on its old wall, `dealt1912` in `zislands.js`) and `settle1912` moves the engine
+  and takes the second out afterwards. One bin, which stood on what is now crust, went onto the bank: (38.21, -26.29) ->
+  (44.79, -23.9).
+- **The story's old mine and its seam** (`story/arsenal.js`, `story/wave5.js`) look for clear ground when the island is
+  built. With the second engine gone they jumped 17 m, onto its spot. `R.cut1912` keeps that ground counted as taken: the
+  mine is at (-36.72, -19.35), as before.
+
+### The cooled channels (the owner, 19.12: the lava cooled, on the original's layout)
+
+- The layout (`CHANNELS1912`) is the original's lava cells on its own ground grid, numbers only.
+- The crust is one sheet laid on the ground: dark plates of uneven size with ropy streaks, dark joints, a dim orange ember
+  in some of them (the tile is painted in code, 512 px for 6.4 m, warped so it does not repeat by eye). It ends plate by
+  plate. It casts no shadow, gives no light and has no collider. The first pass's crack lines and red-brown tint read as dirt.
+- It keeps off the steep banks, but on the fall from the high yard's east edge (x -2 to 9, z -32 to -24), where the
+  original's lava came down, it runs down the face.
+- No paving piece lies on the crust or on a way over it (`offPave1912`): the old patches' kerbs stood up through it.
+
+### The three ways across
+
+The first pass's crossings stood 5 to 11 m from where anyone walks, two of them between banks of slope 2 that he cannot climb.
+They are now on the walks' own lines:
+
+| way | where it crosses | length on the crust |
+|---|---|---|
+| the lookout <-> the gauge room's door | (16.27, -27.5), north-south | 6.4 m |
+| the lookout <-> the east shore | (34.0, 5.14), east-west | 13 m |
+| the lookout <-> the south-east pool | (36.8, 30.82), east-west | 2 m |
+
+Each is a trodden earth track between two rows of low stones (0.14 m, no collider), 3 m on up each bank. The original's
+banks there rise up to 1.7 (he walks straight up 1.1). `grade1912` makes each an even ramp between a foot and a top at the
+ground's own height: 22 of the ground's points moved, at most 2.2 m, the steepest metre 1.06. The tops stand clear of the
+big jar at (19.5, 3.1) and the crates at (30.4, 32.1), so nothing is left hanging. Without the ways the door, the east shore
+and the south-east are cut off from the gas works, so these are the three the island needs.
+
+### Kept as it is, decided
+
+- The south cape: the harness's walk to it stalls between the tree at (27.7, 41.5) and the pit west of it, the same with the
+  switch off; the ground east of the tree is 3 m wide and clear.
+- Ground cover ours (the owner, 19.12). The paved yard is level and unchanged (2673 paved cells both ways).
+
 ## The I0 compare after the merge
 
 `tests/isles1912i0.mjs` now also dumps the far-side story spots on each island (`story/depth.js` `FARS`, exported for

@@ -9,12 +9,13 @@
 //     north as before; the ground before it level;
 //   - the pump engine within 8 m of its old spot on free, level ground, the fitter's spot with it; the second engine cut;
 //   - the channels: the crust on the original's layout (the terrain's colour there darker than before, the same off it),
-//     the cracks one mesh with an emissive (no light added), the stone rims at three crossings, no collider (the walked
-//     ground under a rim the terrain's); none of it with the switch off;
+//     the cooled lava one sheet that casts no shadow, lying on the ground, with a dim emissive (no light added), the stone
+//     rims at the three ways where people cross, no collider (the walked ground under a rim the terrain's), the banks
+//     there no steeper than he can walk straight up; none of it with the switch off;
 //   - paving: as before (the same paved cells and paving pieces);
-//   - what moved, listed old -> new; nothing else;
-//   - INPUT (the harness's walk): from the arrival to the gauge room's door, in, out; over each crossing (no worse than
-//     before); to the pump engine; his feet on the floor at each stop.
+//   - what moved, listed old -> new; nothing else: every piece the planner deals compared (planters, lamps and bins too),
+//     and the story's old mine and its seam (story/arsenal.js, story/wave5.js) where they stood;
+//   - INPUT (the harness's walk): from the arrival to the gauge room's door, in, out; over each crossing, both ways; to the pump engine; his feet on the floor at each stop.
 // Also one frame's draw calls from the arrival, both ways. SERVE=1 answers this checkout. Two loads.
 // Automated runtime only (SwiftShader).
 import fs from 'node:fs';
@@ -60,6 +61,9 @@ const state = (page) => page.evaluate(async () => {
   const nth = {}; (R.peopleSpots || []).forEach((q) => { if (!q || q.x == null) return; const d = q.near === 'door' && (R.shutDoors || []).find((e) => Math.hypot(e.x + Math.sin(e.ry) - q.x, e.z + Math.cos(e.ry) - q.z) < 0.05); spots['spot ' + (d ? 'before ' + d.id : q.near + ' ' + (nth[q.near] = (nth[q.near] ?? -1) + 1))] = loc(q.x, q.z); });
   spots['pad'] = loc(R.pad.x, R.pad.z); spots['arrival'] = loc(R.spawn.x, R.spawn.z); if (R.board) spots['board'] = loc(R.board.x, R.board.z);
   const doors = (R.shutDoors || []).map((d) => ({ id: d.id, sill: loc(d.sill.x, d.sill.z), y: r2(d.y), ry: r2(d.ry ?? 0), extra: !!d.extra1912 }));
+  const ad = G.story.arsenal?.adit; if (ad) { spots['the old mine'] = loc(ad.x, ad.z); spots['the old mine\'s sign'] = loc(ad.sign.x, ad.sign.z); }
+  R.group.traverse((m) => { if (m.name === 'wave5 seam') { m.updateWorldMatrix(true, false); spots['the seam'] = loc(m.matrixWorld.elements[12], m.matrixWorld.elements[14]); } });
+  const ZI = await import('/src/game/zislands.js'), plan = ZI.planOf('undergas').P.items.map((q) => `${q.kind} ${r2(q.x)} ${r2(q.z)}`);
   const T = R.terrain; let paved = 0; for (let x = -55; x < 55; x += 0.5) for (let z = -55; z < 55; z += 0.5) if (T.paveKind?.(x, z) === 'square') paved++;
   let wa11 = 0; R.group.traverse((m) => { if (/pav/i.test(m.name || '')) wa11++; });
   const front = (R.shutDoors || []).map((d) => { const a = d.ry ?? 0, s = Math.sin(a), c = Math.cos(a), ys = [];
@@ -68,30 +72,38 @@ const state = (page) => page.evaluate(async () => {
   // (the terrain's vertex colour nearest a point, island-local: its brightness)
   let tm = null; R.group.traverse((m) => { if (m.isMesh && m.name === 'terrain') tm = m; });
   const tcol = (x, z) => { const p = tm.geometry.attributes.position, c = tm.geometry.attributes.color; let best = 1e9, bi = -1; for (let i = 0; i < p.count; i++) { const d = (p.getX(i) + tm.position.x - x) ** 2 + (p.getZ(i) + tm.position.z - z) ** 2; if (d < best) { best = d; bi = i; } } return r2((c.getX(bi) + c.getY(bi) + c.getZ(bi)) / 3); };
-  const cols = { on: [[21, -27], [31.7, -5], [36, 5]].map(([x, z]) => tcol(x, z)), off: [[21, -20], [5, 5], [-15, -25]].map(([x, z]) => tcol(x, z)) };
-  // (the cracks: the meshes with their emissive; the lights in the scene)
-  const cracks = []; R.group.traverse((m) => { if (m.isMesh && m.material?.emissive?.getHexString?.() === 'ff4a10') cracks.push({ verts: m.geometry.attributes.position.count, vc: !!m.material.vertexColors, ei: m.material.emissiveIntensity }); });
+  const cols = { on: [[21, -27], [31.7, -5], [34, -20]].map(([x, z]) => tcol(x, z)), track: [[16.3, -27.5], [36, 5]].map(([x, z]) => tcol(x, z)), off: [[21, -20], [5, 5], [-15, -25]].map(([x, z]) => tcol(x, z)) };
+  // (the cooled lava's sheet: its height over the walked ground; the lights in the scene)
+  const sheet = []; R.group.traverse((m) => { if (!m.isMesh || m.material?.name !== 'undergas-lava') return; const p = m.geometry.attributes.position; let lo = 9, hi = -9;
+    for (let i = 0; i < p.count; i += 3) { const d = p.getY(i) - T.heightAt(p.getX(i), p.getZ(i)); lo = Math.min(lo, d); hi = Math.max(hi, d); }
+    sheet.push({ tris: m.geometry.index.count / 3, casts: m.castShadow, ei: m.material.emissiveIntensity, over: [r2(lo), r2(hi)] }); });
   let lights = 0; G.scene.traverse((q) => { if (q.isLight) lights++; });
   const ch = R.channels1912 || null;
   // (no collider on a rim: the walked height on each rim stone's line the terrain's)
   const rimGround = ch ? ch.ways.flatMap((w) => [-1.18, 1.18].map((v) => { const x = o.x + w.x - w.dz * v, z = o.z + w.z + w.dx * v; return r2(G.physics.groundAt(x, z, 80) - T.heightAt(x - o.x, z - o.z)); })) : [];
+  // (the ways: the steepest metre of walked ground along each, from 5 m before the channel to 5 m past it)
+  const steep = ch ? ch.ways.map((w) => { let m = 0; for (let u = w.u0 - 5; u < w.u1 + 4; u += 0.25) { const at = (q) => T.heightAt(w.x + w.dx * q, w.z + w.dz * q); m = Math.max(m, Math.abs(at(u + 1) - at(u))); } return r2(m); }) : [];
   // (the crew's stops: the fitter's at the pump engine, the foreman's)
   const IL = await import('/src/game/islandlife.js'), crew = {};
   for (const p of IL.ISLE_PEOPLE.undergas.people) for (const q of p.rounds.ord || []) crew[q.id] = [q.ax, q.az];
   const rr = G.renderer.renderer; rr.info.autoReset = false; rr.info.reset(); G.renderer.render(); const calls = rr.info.render.calls; rr.info.autoReset = true;
-  return { spots, doors, paved, wa11, front, cols, cracks, lights, ch: ch && { cracks: ch.cracks, rims: ch.rims, ways: ch.ways }, rimGround, calls, crew };
+  return { spots, doors, paved, wa11, front, cols, sheet, lights, plan, steep, ch: ch && { rims: ch.rims, ways: ch.ways }, rimGround, calls, crew };
 });
 
 // ---------------------------------------------------------------- before (?isles1912undergas=old)
 let old;
-const WAYS = [[21.0, -27.0, 0, 1, -2.4, 2.4], [31.7, -5.0, 1, 0, -2.0, 2.0], [39.8, 20.0, 1, 0, -1.6, 1.6]];
+// the three ways where people cross (isles1912/undergas.js CROSS1912): from the lookout to the gauge room's door, from the
+// lookout to the east shore, to the south-east pool; each walked there and back, from 3 m before the channel to 3 m past it
+const WAYS = [[16.27, -27.5, 0, 1, -3.4, 3.0], [34.0, 5.14, 1, 0, -6.8, 6.2], [36.8, 30.82, 1, 0, -1.0, 1.0]];
 const across = (page) => page.evaluate((WAYS) => {
   const G = game, R = G.rooms.isle_undergas, o = R.group.position, h = G.hero, out = [];
   for (const [x, z, dx, dz, u0, u1] of WAYS) {
-    const ax = o.x + x + dx * (u0 - 1.5), az = o.z + z + dz * (u0 - 1.5), bx = o.x + x + dx * (u1 + 1.5), bz = o.z + z + dz * (u1 + 1.5);
-    h.pos.set(ax, G.physics.groundAt(ax, az, 80), az); G.step(0.3);
-    const g = P.go(bx, bz, { tol: 0.6, maxT: 30 });
-    out.push({ r: g.r, left: +Math.hypot(h.pos.x - bx, h.pos.z - bz).toFixed(2), feet: +(h.pos.y - G.physics.groundAt(h.pos.x, h.pos.z, h.pos.y + 0.3)).toFixed(3) });
+    const A = [o.x + x + dx * (u0 - 3), o.z + z + dz * (u0 - 3)], B = [o.x + x + dx * (u1 + 3), o.z + z + dz * (u1 + 3)];
+    h.pos.set(A[0], G.physics.groundAt(A[0], A[1], 80), A[1]); G.step(0.3);
+    for (const [q, back] of [[B, false], [A, true]]) {
+      const g = P.go(q[0], q[1], { tol: 0.6, maxT: 40 });
+      out.push({ back, r: g.r, t: +(g.t || 0).toFixed(1), left: +Math.hypot(h.pos.x - q[0], h.pos.z - q[1]).toFixed(2), feet: +(h.pos.y - G.physics.groundAt(h.pos.x, h.pos.z, h.pos.y + 0.3)).toFixed(3) });
+    }
   }
   return out;
 }, WAYS);
@@ -120,9 +132,11 @@ const fi = s.crew.fi_pump, fiOld = old.crew.fi_pump;
 check(`the fitter tends the engine where it stands (his stop ${fi} -> the engine ${pNow}; before ${fiOld} -> ${pOld}); the foreman, whose engine is cut, reads the shuttle's board (${s.crew.uf_board ?? '-'}; before by the cut engine ${old.crew.uf_pump ?? '-'})`, !!fi && Math.hypot(fi[0] - pNow[0], fi[1] - pNow[1]) < 0.05 && Math.hypot(fiOld[0] - pOld[0], fiOld[1] - pOld[1]) < 0.05 && !s.crew.uf_pump && !!s.crew.uf_board && Math.hypot(s.crew.uf_board[0] - s.spots.board[0], s.crew.uf_board[1] - s.spots.board[1]) < 0.05 && !!old.crew.uf_pump, { now: s.crew, old: old.crew });
 
 // ---------------------------------------------------------------- the channels
-check(`the crust on the original's channels: the terrain darker there than before (${s.cols.on} now, ${old.cols.on} before), the same off them (${s.cols.off} now, ${old.cols.off} before)`, s.cols.on.every((v, i) => v < old.cols.on[i] - 0.05) && s.cols.off.every((v, i) => Math.abs(v - old.cols.off[i]) < 0.01), { now: s.cols, old: old.cols });
-check(`the cracks: one mesh (${s.cracks.length}; ${s.ch?.cracks} cracks, ${s.cracks[0]?.verts} vertices) with vertex colours and a dim emissive (${s.cracks[0]?.ei}), no light added (${s.lights} lights, ${old.lights} before); none with the switch off`, s.cracks.length === 1 && s.cracks[0].vc && s.cracks[0].ei <= 0.5 && s.ch?.cracks > 50 && s.lights === old.lights && old.cracks.length === 0 && !old.ch, { now: s.cracks, old: old.cracks });
-check(`the stone rims at the three crossings (${s.ch?.rims} stones), no collider (the walked ground on their lines the terrain's: ${s.rimGround})`, s.ch?.ways.length === 3 && s.ch.rims >= 12 && s.rimGround.every((v) => Math.abs(v) <= 0.02), { ch: s.ch, rimGround: s.rimGround });
+check(`the crust on the original's channels: the terrain darker there than before (${s.cols.on} now, ${old.cols.on} before), the same off them (${s.cols.off} now, ${old.cols.off} before); the ways' trodden earth lighter than the crust (${s.cols.track})`, s.cols.track.every((v) => v > Math.max(...s.cols.on) + 0.1) && s.cols.on.every((v, i) => v < old.cols.on[i] - 0.05) && s.cols.off.every((v, i) => Math.abs(v - old.cols.off[i]) < 0.01), { now: s.cols, old: old.cols });
+const sh = s.sheet[0];
+check(`the cooled lava: one sheet (${s.sheet.length}; ${sh?.tris} triangles), no shadow of its own, lying on the ground (${sh?.over} m over it), its embers dim (${sh?.ei}), no light added (${s.lights} lights, ${old.lights} before); none with the switch off`, s.sheet.length === 1 && !sh.casts && sh.over[0] >= 0 && sh.over[1] <= 0.05 && sh.ei <= 0.7 && s.lights <= old.lights && old.sheet.length === 0 && !old.ch, { now: s.sheet, old: old.sheet });
+check(`the stone rims at the three ways people cross by (${s.ch?.rims} stones), where the test walks them; no collider (the walked ground on their lines the terrain's: ${s.rimGround})`, s.ch?.ways.length === 3 && s.ch.ways.every((w, i) => w.x === WAYS[i][0] && w.z === WAYS[i][1] && w.dx === WAYS[i][2]) && s.ch.rims >= 12 && s.rimGround.every((v) => Math.abs(v) <= 0.02), { ch: s.ch, rimGround: s.rimGround });
+check(`the banks of the ways no steeper than he walks straight up (1.1; the steepest metre of each: ${s.steep})`, s.steep.length === 3 && s.steep.every((v) => v < 1.1), s.steep);
 console.log('draw calls (the channels and the cut engine): now ' + s.calls + ', before ' + old.calls);
 check(`no draw call added (${s.calls} now, ${old.calls} before)`, s.calls <= old.calls, { now: s.calls, old: old.calls });
 
@@ -135,12 +149,10 @@ const newOnes = Object.keys(s.spots).filter((k) => !(k in old.spots)), goneAll =
 console.log('MOVED (island-local m, old -> new):'); for (const m of moved) console.log(`  ${m.k}: (${m.old}) -> (${m.now})  ${m.d} m`);
 console.log('NEW: ' + newOnes.map((k) => k + ' (' + s.spots[k] + ')').join(', '));
 console.log('GONE: ' + goneAll.map((k) => k + ' (' + old.spots[k] + ')').join(', '));
-// (the yard's own pieces are dealt by the island's seeded draw over its free ground; with the engine moved and the
-//  second cut that ground is not the same, so they are dealt again: the three warning signs stay in the gas works' yard
-//  (within 10 m of (-14, -26), where they are dealt), the gas works' signpost within a metre)
-const allowed = new RegExp(`^(door ${ROOM}|shut ${GAUGE}|spot before ${GAUGE}|item pump 0|item warn [0-2]|item signpost 1)$`);
-const inYard = moved.filter((m) => /^item warn/.test(m.k)).every((m) => Math.hypot(m.now[0] + 14, m.now[1] + 26) <= 10.5), sign = moved.find((m) => m.k === 'item signpost 1');
-check('nothing moved but the gauge room\'s door, its trigger, the resident\'s place before it, the pump engine, and the yard\'s warning signs (in the yard) and its signpost (within 1 m); no giver, sight, pad or board; gone only the second engine; nothing new', moved.every((m) => allowed.test(m.k)) && inYard && (!sign || sign.d <= 1.0) && newOnes.length === 0 && goneAll.length === 1 && goneAll[0] === 'item pump 1', { moved, newOnes, goneAll });
+const allowed = new RegExp(`^(door ${ROOM}|shut ${GAUGE}|spot before ${GAUGE}|item pump 0)$`);
+check('nothing moved but the gauge room\'s door, its trigger, the resident\'s place before it and the pump engine; no giver, sign, sight, pad, board, nor the story\'s old mine and seam; gone only the second engine; nothing new', moved.every((m) => allowed.test(m.k)) && newOnes.length === 0 && goneAll.length === 1 && goneAll[0] === 'item pump 1' && 'the old mine' in s.spots && 'the seam' in s.spots, { moved, newOnes, goneAll });
+const cut = old.plan.filter((k) => !s.plan.includes(k)), put = s.plan.filter((k) => !old.plan.includes(k));
+check(`every piece the planner deals where it was (${s.plan.length} now, ${old.plan.length} before) but the two engines, the pipe to the first and the bin that stood on the crust`, cut.length === 4 && put.length === 3 && [...cut, ...put].every((k) => /^(pump|pipe|bin) /.test(k)), { cut, put });
 
 // ---------------------------------------------------------------- INPUT
 const walk = await page.evaluate(({ GAUGE, ROOM }) => {
@@ -164,8 +176,8 @@ const L = (k) => walk.find((w) => w.k === k) || {};
 check('INPUT: from the arrival to the gauge room\'s door on the east; in (its room), out (within 2.8 m of its sill)', L('before the gauge room').r === 'arrived' && L('the gauge room').inside === ROOM && L('the gauge room').out === 'isle_undergas' && L('the gauge room').fromSill <= 2.8, walk.slice(0, 2));
 check('INPUT: to the pump engine (reachable)', L('to the pump engine').r === 'arrived', walk.slice(2));
 const ac = await across(page);
-for (const [i, w] of ac.entries()) console.log(`  crossing ${i + 1}: ${w.r}, ${w.left} m short (before: ${old.across[i].r}, ${old.across[i].left} m), feet ${w.feet}`);
-check('INPUT: over each of the three crossings no worse than before (within 0.1 m of where the walk ended before)', ac.every((w, i) => w.left <= old.across[i].left + 0.1), { now: ac, old: old.across });
+for (const [i, w] of ac.entries()) console.log(`  crossing ${(i >> 1) + 1}${w.back ? ' back' : ''}: ${w.r}, ${w.t} s, ${w.left} m short (before: ${old.across[i].r}, ${old.across[i].t} s), feet ${w.feet}`);
+check('INPUT: over each of the three crossings, there and back', ac.length === 6 && ac.every((w) => w.r === 'arrived' && w.left <= 0.65), { now: ac, old: old.across });
 check('INPUT: his feet on the floor at every stop on the island (within 3 cm)', [...walk, ...ac].every((w) => w.feet == null || Math.abs(w.feet) <= 0.03), [...walk, ...ac].filter((w) => w.feet != null && Math.abs(w.feet) > 0.03));
 await browser.close();
 done();

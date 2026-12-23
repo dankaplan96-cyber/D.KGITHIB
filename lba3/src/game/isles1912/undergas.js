@@ -182,14 +182,15 @@ export const channelAt = (x, z) => { const P = CHANNELS1912, i = Math.floor((x -
 const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the ways across, where people really cross (measured: the walks' own plans): from the lookout to the gauge room's door,
 // from the lookout to the east shore, and to the south-east pool. The first pass's rims stood 5-11 m from them, two of the
-// three between banks of slope 2 that nobody can walk. [a point on the way x, z, its direction x, z]
-export const CROSS1912 = [[16.27, -27.5, 0, 1], [34.0, 5.14, 1, 0], [36.8, 30.82, 1, 0]];
-const RIM_OUT = 1.18, BANK_RISE = 0.75, BANK_OUT = 9, WAY_ON = 3;
+// three between banks of slope 2 that nobody can walk. [a point on the way x, z, its direction x, z; each bank's ramp: its
+// foot and its top, m along the way from the point]
+export const CROSS1912 = [[16.27, -27.5, 0, 1, [-3.32, -6.74], [3.5, 5.2]], [34.0, 5.14, 1, 0, [-6.6, -11.74], [7.1, 10.51]], [36.8, 30.82, 1, 0, [0.87, -4.27], [0.87, 6.0]]];
+const RIM_OUT = 1.18, WAY_ON = 3;
 let WAYS_ = null;
 // each way with where it meets the channel's two edges, u0 and u1 (m along it from its point)
-const ways1912 = () => WAYS_ ||= CROSS1912.map(([x, z, dx, dz]) => {
+const ways1912 = () => WAYS_ ||= CROSS1912.map(([x, z, dx, dz, r0, r1]) => {
   let u0 = 0, u1 = 0; while (u0 > -14 && channelAt(x + dx * (u0 - 0.2), z + dz * (u0 - 0.2))) u0 -= 0.2; while (u1 < 14 && channelAt(x + dx * (u1 + 0.2), z + dz * (u1 + 0.2))) u1 += 0.2;
-  return { x, z, dx, dz, u0: +u0.toFixed(2), u1: +u1.toFixed(2) };
+  return { x, z, dx, dz, u0: +u0.toFixed(2), u1: +u1.toFixed(2), ramps: [r0, r1] };
 });
 const onWay = (w, x, z) => [(x - w.x) * w.dx + (z - w.z) * w.dz, (x - w.x) * -w.dz + (z - w.z) * w.dx];
 // the trodden track's share at a point (the terrain's earth and path tint): between the rims, and WAY_ON m on past each edge
@@ -199,19 +200,19 @@ export function way1912(x, z) {
   for (const w of ways1912()) { const [u, v] = onWay(w, x, z); k = Math.max(k, smooth(1.9, 0.8, Math.abs(v)) * smooth(w.u0 - WAY_ON, w.u0 - WAY_ON + 1.5, u) * smooth(w.u1 + WAY_ON, w.u1 + WAY_ON - 1.5, u)); }
   return k;
 }
-// the banks where the ways go down onto the channel: the original's rise up to 1.4 (he walks up 1.1), eased to 0.75 by
-// lowering the ground's points within 1.9 m of the way, only ever down (zislands.js: the built ground; the yard is dealt
-// over the ground as it was)
+// the banks where the ways go down onto the channel: the original's rise up to 1.7 there (he walks straight up 1.1); each an
+// even ramp from its foot to its top, both at the ground's own height (cut and fill, the points within 1.9 m of the way),
+// the tops clear of the big jar and the crates that stand by them (zislands.js: the built ground; the yard is dealt over
+// the ground as it was)
 const grade1912 = (L) => {
   const h = L.heights.slice(), x0 = -((L.nx - 1) * L.cell) / 2, z0 = -((L.nz - 1) * L.cell) / 2;
   const at = (x, z) => { const u = (x - x0) / L.cell, v = (z - z0) / L.cell, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, q = (a, b) => L.heights[b * L.nx + a] ?? 0; return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g; };
-  for (const w of ways1912()) {
-    const e0 = at(w.x + w.dx * w.u0, w.z + w.dz * w.u0), e1 = at(w.x + w.dx * w.u1, w.z + w.dz * w.u1);
+  for (const w of ways1912()) for (const [f, t] of w.ramps) {
+    const hf = at(w.x + w.dx * f, w.z + w.dz * f), ht = at(w.x + w.dx * t, w.z + w.dz * t);
     for (let j = 0; j < L.nz; j++) for (let i = 0; i < L.nx; i++) {
       const k = j * L.nx + i; if (h[k] == null) continue;
-      const [u, v] = onWay(w, x0 + i * L.cell, z0 + j * L.cell), t = Math.max(w.u0 - u, u - w.u1);
-      if (Math.abs(v) > 1.9 || t <= 0 || t > BANK_OUT) continue;
-      h[k] = Math.min(h[k], Math.round((u < w.u0 ? e0 : e1) + BANK_RISE * 100 * t));
+      const [u, v] = onWay(w, x0 + i * L.cell, z0 + j * L.cell), q = (u - f) / (t - f);
+      if (Math.abs(v) < 1.9 && q > 0.02 && q < 0.98) h[k] = Math.round(hf + (ht - hf) * q);
     }
   }
   return { ...L, heights: h };
