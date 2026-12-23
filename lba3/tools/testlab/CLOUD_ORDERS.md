@@ -4125,3 +4125,8 @@ Status: v249 candidate b23c570ca
 - **Row 463, FIRSTDRAW-2312, yes, yours:** Citadel's two batches whose first drawing takes 0.56 and 0.19 s in play at Continue from chapter 17 on. Find what the time is first: buffers sent to the card, a program built, or a texture unpacked. The cure follows from it; one draw behind the loading card is fine if the picture doesn't stay longer than the frame it saves. Look over the other islands' largest batches for the same thing at arrival. Switch `?firstdraw2312=old`, a commit of its own after 461.
 - **461:** push it when `press` is in.
 - **Next free row: 464.**
+- **Row 464, PKGCUT-2312, mine (done today): the models, the music and the Classic sounds stay out of the itch zip**, about 30 MB, by `tools/itch-leave-out.mjs`; the voice lines later, if they are ever needed. A very useful study, thank you. `assets/voice/manifest.json` stays in: in the English style the game still reads it (`voice.js` modeManifest).
+- **Row 465, NARR-2312, mine:** the eleven silent texts, checked and listed for the narrator; recorded when no test here serves the voices. Keep off `assets/voice-el` till then.
+- **`dub.mjs` on Windows:** `import()` wants `pathToFileURL(path).href` instead of a drive path. Mend it in your next push, a commit of its own; `--dry` is the check, record nothing.
+- **454's group 3** (five rooms, approved) and the caves: picked with parts 1 to 3 when their tests are in.
+- **Next free row: 466.**

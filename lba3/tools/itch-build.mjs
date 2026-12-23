@@ -15,6 +15,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUTZIP = process.argv[2] || join(ROOT, 'awakening-itch.zip');
 const OUT = join(tmpdir(), 'lba3-itch-' + process.pid);
 const { gameFiles } = await import(new URL('./game-files.mjs', import.meta.url));
+const { LEAVE_OUT, leftOut } = await import(new URL('./itch-leave-out.mjs', import.meta.url));   // (PKGCUT-2312)
 rmSync(OUT, { recursive: true, force: true });
 let n = 0, bytes = 0;
 const put = (from, to) => { const d = join(OUT, to); mkdirSync(dirname(d), { recursive: true }); cpSync(from, d); n++; bytes += statSync(from).size; };
@@ -28,11 +29,13 @@ const put = (from, to) => { const d = join(OUT, to); mkdirSync(dirname(d), { rec
 const MAX_MB = 470;
 const VOICE_KBPS = 56;   // (the voices' bitrate in the itch zip; 0: as they are)
 const putText = (from, to, text) => { const d = join(OUT, to); mkdirSync(dirname(d), { recursive: true }); writeFileSync(d, text); n++; bytes += Buffer.byteLength(text); };
+let cut = 0;
 let ffmpeg = false;
 try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); ffmpeg = true; } catch { console.warn('itch-build: no ffmpeg, the music ships as it is'); }
 for (const [, src] of Object.entries(gameFiles())) {
   if (src.startsWith('src/') && src !== 'src/build-stamp.js') continue;   // (packed into src/main.js below)
   if (src === 'assets/bake.bin') continue;   // (ITCH-SIZE: bake.pack below)
+  { const r = leftOut(src); if (r) { r.n = (r.n || 0) + 1; cut += statSync(join(ROOT, src)).size; continue; } }   // (PKGCUT-2312: asked for only with an ?…=old switch)
   if (src.startsWith('assets/poly/') && src.endsWith('.json')) { putText(join(ROOT, src), src, JSON.stringify(JSON.parse(readFileSync(join(ROOT, src), 'utf-8')))); continue; }
   if (ffmpeg && src.startsWith('assets/music/') && src.endsWith('.mp3')) {
     const d = join(OUT, src); mkdirSync(dirname(d), { recursive: true });
@@ -43,6 +46,8 @@ for (const [, src] of Object.entries(gameFiles())) {
   if (ffmpeg && VOICE_KBPS && src.startsWith('assets/voice-el/')) continue;   // (ITCH-SIZE: the packs re-made below)
   put(join(ROOT, src), src);
 }
+for (const r of LEAVE_OUT) if (!r.n) throw new Error(`PKGCUT-2312: ${r.re} matches no file: the list (tools/itch-leave-out.mjs) is out of date`);
+console.log(`itch-build: left out ${LEAVE_OUT.reduce((a, r) => a + r.n, 0)} files only an ?…=old switch asks for, ${(cut / 1048576).toFixed(1)} MB as they lie in the repository`);
 // ITCH-SIZE: the dubbed voices re-encoded at VOICE_KBPS mono (they are 64), each line on its own as in the repository's
 // packs (tools/voices/pack.mjs: a pack is its lines' mp3 files back to back), the packs written again line by line in
 // the same order and the index (manifest.json packs.files[].bytes, packs.at[].o/.n) set to the new bytes, so the game
