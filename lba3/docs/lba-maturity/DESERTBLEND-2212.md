@@ -153,12 +153,14 @@ Balanced and Medium every shadow is the full piece's at any distance.
 
 | | Whole | Light |
 |---|---|---|
-| The ring | 13,114 triangles, two draws (two cells) | 3,891, one draw; six parts, each left out when out of view |
+| The ring | 13,112 triangles, two draws (two cells) | 3,891, one draw; six parts, each left out when out of view |
 | A palm | 1,044 to 1,182 | 272 to 297: 24 for a frond, one for each leaflet and side, so that its edge stays notched |
 
 - **How.** The still palms went into the dry shrubs' batch (`kit.js` `LodBatch`), which is drawn anyway, so they cost no draw of
   their own; each is left out by itself when out of view. The ring has a batch of its own, made when the passes over the
-  finished area are done (`regions.js` `finish`), so the bank behind it is still drawn as its rock. The oasis's three swaying
+  finished area are done (`regions.js` `finish`). The ground in front of it stays ground (23.12): `bank512.js` had drawn two
+  triangles of the west shore's bank as the ring's rock, in the whole pieces only, so far off and on Low nothing was drawn
+  there. The guard's BANK found it once it had the island with its files (KITWAIT-2312). The oasis's three swaying
   heads change with their trunks. Nothing in `kit.js`, `drawbatch.js` or `main.js` changed.
 - **When.** By the nearer of him and the camera: light from 75 m of the ring and 85 m of a palm, whole again at 71 and 81. The
   4 m between keep it from flickering when he goes to and fro on the line. The ring changes as a whole.

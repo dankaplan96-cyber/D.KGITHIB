@@ -143,9 +143,12 @@ const part = (g, from) => {   // (the triangles `from` of a geometry whose corne
 // sway and are drawn by themselves; returns { tint(colour): the fronds' (the oasis's level), settle(): the ring's half, once the
 // passes over a finished area have run (regions.js finish: the bank behind the ring drawn as its rock is in its mesh) }
 export function blendFar({ B, group, shrubs, crowns, leaf, mat }) {
-  const D = BLEND_KIT.data(), out = { tint() {}, settle() {}, ring: null, palms: null }; if (!BATCH.on || !D?.parts) return out;
+  const D = BLEND_KIT.data(), out = { tint() {}, settle() {}, made() {}, ring: null, palms: null }; if (!BATCH.on || !D?.parts) return out;
   const take = (f) => { const T = []; for (const [mat, list] of B.items) { const rest = list.filter((e) => !(f(e[0]) && T.push([...e, mat]))); if (rest.length < list.length) { if (rest.length) B.items.set(mat, rest); else B.items.delete(mat); } } return T; };
   const own = BLEND.ringFar && [...B.items].find(([, l]) => l.length === 1 && l[0][0].userData.ring2212);
+  // (the ground in front of it stays ground: engine/bank512.js draws a steep bank as the wall behind it, in that wall's mesh, and
+  //  the light parts, far off and on Low, had none of it: two triangles of the west shore were a hole)
+  if (own) out.made = (L) => { for (const q of L) if (q.material === own[0]) q.userData.noBank = true; };
   if (own) out.settle = () => {
     const whole = group.children.find((q) => q.isMesh && !q.isBatchedMesh && q.material === own[0]); if (!whole || out.ring) return; whole.removeFromParent();
     const mat = own[0], { tile, tint } = own[1][0][0].userData.ring2212, g = whole.geometry, p = g.attributes.position, n = g.index.count / 3, by = D.parts.map(() => []), box = D.parts.map(() => [9e9, 9e9, -9e9, -9e9]);
