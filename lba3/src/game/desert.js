@@ -130,6 +130,10 @@ import { mooredFerry2112 } from './ferry2112.js';
 export const DESERT = { x: 3400, z: 0 };
 const SIZE = 300, SEGS = 300;   // (the original's island reaches 141 m from our centre; 1 m points, as before, on whole metres: the dig's walls and discs sample as they did)
 const BASE = 5.0;
+// HEDGE-2312 (the owner, 23.12, row 448): the violet crystal hedge round the dig's second terrace thinned to under half,
+// and the old FERRY TICKETS board off Bashir's house (Ines sells them at the harbour office). `?hedge2312=old`, `?ticketboard=old`
+const HEDGE2312 = typeof location === 'undefined' || !/[?&]hedge2312=old\b/.test(location.search);
+const TICKETBOARD_OLD = typeof location !== 'undefined' && /[?&]ticketboard=old\b/.test(location.search);
 // DIGGATE-2112 (the owner, 21.12: "you could pass before I put in the code"): the dig's rim rope closes round to the gate (the dig, below); ?diggate2112=old: as before
 const DIGGATE2112 = typeof location === 'undefined' || !/[?&]diggate2112=old\b/.test(location.search);
 const SEA_Y = -0.2;
@@ -2138,11 +2142,11 @@ export function* buildDesertSteps(scene, physics) {
       }
       // (and their crystal crept along the whole lip of the second terrace: the shored wall to the floor is 1.6 m he could
       //  drop anywhere, so a low hedge of it runs right round, leaning out over the drop)
-      const lipR = DIG.r - 8 + 0.85, lip0 = nA + 0.39, lipN = 120;
+      const lipR = DIG.r - 8 + 0.85, lip0 = nA + 0.39, lipN = HEDGE2312 ? 70 : 120;   // (HEDGE-2312: 0.8 m apart, about 0.4 m clear between two: he sees sand through it and still that he does not fit)
       for (let i = 0; i < lipN; i++) {
         const b = lip0 + (i + 0.5) / lipN * (Math.PI * 2 - 0.78), rr = lipR + (r9() - 0.5) * 0.3, x = DIG.x + Math.cos(b) * rr, z = DIG.z + Math.sin(b) * rr;
         gem(x, z, -Math.cos(b), -Math.sin(b), 0.55 + r9() * 0.5, 0.16 + r9() * 0.07, 0.25 + r9() * 0.35);
-        gem(x + Math.cos(b) * 0.2, z + Math.sin(b) * 0.2, Math.cos(b + 1.4), Math.sin(b + 1.4), 0.4 + r9() * 0.35, 0.13 + r9() * 0.05, 0.2 + r9() * 0.3);
+        if (!HEDGE2312 || i % 2) gem(x + Math.cos(b) * 0.2, z + Math.sin(b) * 0.2, Math.cos(b + 1.4), Math.sin(b + 1.4), 0.4 + r9() * 0.35, 0.13 + r9() * 0.05, 0.2 + r9() * 0.3);
       }
       const crust = nestCrust(parts, 'violet'); group.add(crust);
       const boxAt = (b, rr, hw, hd) => cols.push(col({ type: 'box', x: DIG.x + Math.cos(b) * rr, z: DIG.z + Math.sin(b) * rr, hw, hd, rot: -Math.atan2(Math.cos(b), -Math.sin(b)), top: y2 + 3.0, noStand: true, seeThrough: true }));   // (above a jump's reach)
@@ -2521,14 +2525,14 @@ export function* buildDesertSteps(scene, physics) {
   { const d = R.baldino.door; R.shutDoors.push({ id: 'kesh-baldino', x: d.x, z: d.z, y: d.y, sill: d.sill, ry: d.ry }); }   // (BALDINO-HOUSE: shut, its board and line: ihomes.js EXCEPT)
   for (const d of R.postDoors || []) R.shutDoors.push(d);
   // DESERT-73 (?desert73=new): Port Ludo's old houses keep LBA2's painted boards, faded: the beach bar's over S39's door
-  // (our kesh0, Brosk's store now) and the ferry ticket office's over S40's (Bashir's home now); read from before each
+  // (our kesh0, Brosk's store now) and, with ?ticketboard=old, the ferry ticket office's over S40's (Bashir's home now); read from before each
   // door, off its way in (desertlife.js reads). The Hacienda's name board beside its door.
   if (D73) {
     const k0 = houseDoors[0], s40 = R.oldHomes?.s40, sp = [];
     // (S39's over its door, above the awning, under the roof's edge; read from 1.6 m before the door, beside its way in)
     if (k0) { const a = k0.ry, fx = Math.sin(a), fz = Math.cos(a), lx = Math.cos(a), lz = -Math.sin(a), bx = k0.sill.x, bz = k0.sill.z;
       sp.push([bx + fx * 0.1, H(k0.sill.x, k0.sill.z) + 3.12, bz + fz * 0.1, a, 1.3, 0]); R.reads.push({ id: 'bar73', ...W(bx + fx * 1.6 + lx * 1.2, bz + fz * 1.6 + lz * 1.2), r: 1.0 }); }
-    if (s40?.sill) { const a = s40.ry, fx = Math.sin(a), fz = Math.cos(a), bx = s40.sill.x - ox, bz = s40.sill.z - oz, lx = Math.cos(a), lz = -Math.sin(a), sx = bx + lx * 1.6, sz = bz + lz * 1.6;
+    if (TICKETBOARD_OLD && s40?.sill) { const a = s40.ry, fx = Math.sin(a), fz = Math.cos(a), bx = s40.sill.x - ox, bz = s40.sill.z - oz, lx = Math.cos(a), lz = -Math.sin(a), sx = bx + lx * 1.6, sz = bz + lz * 1.6;
       sp.push([sx + fx * 0.16, s40.y + 3.1, sz + fz * 0.16, a, 1.5, 1]); R.reads.push({ id: 'tickets73', ...W(sx + fx * 1.2, sz + fz * 1.2), r: 1.0 }); }   // (over the string course)
     const hs = R.hacienda?.sign;
     if (hs) sp.push([hs.x + 0.04, hs.y, hs.z, Math.PI / 2, 1.0, 2]);
