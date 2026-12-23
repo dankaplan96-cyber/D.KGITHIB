@@ -22,6 +22,7 @@
 import * as THREE from 'three';
 import { solveHand, restoreJoints, PALM } from '../engine/handik.js';
 import { hand613 } from './props613.js';
+import { REACH, outAt, gripAt } from '../engine/useact.js';   // (USEACT-2312)
 
 // kind 'top': palms down on a top under the hands or just before them (lo..hi m over the feet, × the body's scale);
 // face: else against the side of what stands there (a loom, a shelf, a machine: taller than a table); ground: the
@@ -626,4 +627,35 @@ export function workHands(game, actor) {
   if (!actor.rig?.j?.armR?.hand) return;
   actor.rig._ov = actor.rig._ov || [];
   actor.rig.contact = (rig, dt) => { touch(game, actor, rig, dt); if (GAR613) headGuard(game, actor, rig, dt); hand613(actor, rig); };   // (ORDER-134: the work pose's prop in the right hand: props613.js)
+}
+
+// USEACT-2312: the player's own hands on what he works at (engine/useact.js): the same finding and solving as the residents'
+// above, once an action, from the pose with the hands out. Nothing there within reach: the movement alone (he is never
+// stood down: the game does the thing either way)
+export const heroStats = { n: 0, on: 0, last: null };
+export function heroHands(g, a) {
+  const rig = a.rig; if (!rig?.j?.armR?.hand) return;
+  rig._ov = rig._ov || [];
+  rig.contact ||= (r, dt) => {
+    const U = r._use, spec = U && REACH[U.fam];
+    if (!spec || r.anim !== 'use' || !r.root.visible) return;
+    const t = r.actionT, root = r.root, p = root.position, yaw = root.rotation.y, sc = root.scale.y || 1, fx = Math.sin(yaw), fz = Math.cos(yaw), j = r.j;
+    if (U.P === undefined) {
+      if (outAt(U, t) < 0.75) return;
+      root.updateMatrixWorld(true);
+      gather(g, U, 'use', p.x + fx * 0.45 * sc, p.y + 0.9 * sc, p.z + fz * 0.45 * sc);
+      U.P = plan(r, spec, {}, p.y, sc, fx, fz);
+      if (!U.P && spec.hands.length > 1) U.P = plan(r, U.one = { ...spec, hands: ['R'] }, {}, p.y, sc, fx, fz);   // (a thin thing: one hand on it)
+      if (U.P) U.P.lift = 0;
+      heroStats.n++; if (U.P) heroStats.on++; heroStats.last = { fam: U.fam, on: !!U.P, hands: U.P ? (U.one || spec).hands.length : 0, kind: U.P?.kind, lean: U.P?.lean };
+    }
+    const P = U.P; if (!P) return;
+    U.w = Math.min(1, U.w + dt * 9);
+    const w = U.w * gripAt(U, t); if (w <= 0.002) return;
+    root.updateMatrixWorld(true);
+    const store = r._ov;
+    if (P.lean) { store.push([j.torso, j.torso.rotation.x, j.torso.rotation.y, j.torso.rotation.z]); j.torso.rotation.x += P.lean * w; j.torso.updateMatrixWorld(true); }
+    palms(j);
+    for (const side of (U.one || spec).hands) { aim(P, P[side], side === 'R' ? _pR : _pL, fx, fz, 0); solveHand(j['arm' + side], side, _T, w, store); }
+  };
 }

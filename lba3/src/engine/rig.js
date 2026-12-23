@@ -6,6 +6,7 @@
 // hierarchical bodies with keyframed animations; here each animation is a
 // function of time producing target joint angles that the joints ease
 // toward, so states blend into each other.
+import { usePose } from './useact.js';   // (USEACT-2312)
 import * as THREE from 'three';
 import { damp, angleDiff, clamp } from './math.js';
 import { textures } from './textures.js';
@@ -748,6 +749,7 @@ export class Rig {
       // over a moment instead of snapping into the new pose in a frame
       const prev = this.anim;
       if (FAST.has(prev) && !FAST.has(anim)) this.blendT = 0.3;
+      else if (prev === 'use' && this._use) { this.blendT = 0.22; this._use = null; }   // (USEACT-2312)
       else if (!this.planting && (prev === 'walk' || prev === 'run' || prev === 'sneak') && (anim === 'idle' || anim === 'talk' || anim === 'listen')) this.blendT = 0.22;
       // (ANIM-POLISH, the player's body only) starts, stops and gait switches are blended on the targets themselves (Rig._xfade),
       // not left to the joints' own easing, which makes the first frame the biggest step
@@ -1409,6 +1411,7 @@ export class Rig {
     // spread one arm away from the body on top of armOut)
     let hipsZ = 0, hipsYaw = null;
 
+    let useP = null;
     const walkLike = a === 'walk' || a === 'run' || a === 'sneak';
     if (walkLike) {
       // one full cycle = two steps; stride grows with speed
@@ -1831,6 +1834,9 @@ export class Rig {
       armOut = Q.out;
       torsoX = mix('torso'); hipsY = 0.93 - 0.05 * Math.max(0, th / Q.down.th);
       T.legL = -0.35; T.legR = 0.3; T.kneeL = 0.3 + Math.max(0, th) * 0.7; T.kneeR = 0.2 + Math.max(0, th) * 0.5;
+    } else if (a === 'use' && this._use && (useP = usePose(T, this._use, this.actionT))) {
+      // (USEACT-2312: the player's own work, by what it is: useact.js)
+      hipsY = useP.hipsY; torsoX = useP.torsoX; torsoY = useP.torsoY; torsoZ = useP.torsoZ; headX = useP.headX; armOut = useP.armOut;
     } else if (a === 'use') {
       // both hands on a wheel/lever, cranking
       const w = Math.sin(this.actionT * 7);

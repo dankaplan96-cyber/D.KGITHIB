@@ -37,6 +37,7 @@ import { CLEAR4B } from '../clear4.js';   // (CLEAR-4b, ?clear4b=old: steps 27-2
 import '../text/clear4.js';
 import { Side163 } from './temple163b.js';   // (TEMPLE-163 phase 2: the secrets and return visits; ?temple163b=old: none)
 import { TempleHalls } from './templehalls2212.js';
+import { HEROACT } from '../tools.js';
 import * as THREE from 'three';
 
 import { GUARDIAN, Guardian2312 } from './guardian2312.js';   // (GUARDIAN-2312, ?guardian=old: the guardian's walk and his fight)
