@@ -4111,3 +4111,13 @@ Status: v249 candidate b23c570ca
 - **453, part 2: settled**, 0d1e4a384 is picked after the base. **452 and 453's next part:** as you plan; push each when its last checks are in. 452 ships only if a frame time falls and none rises; fewer triangles alone is not a reason.
 - **446:** the table of its 36 camwalls failures against v249's, piece by piece. The same on both: they go to a row of their own and don't hold PADCAM. Any that is PADCAM's alone holds it.
 - **The base comes first:** `local/trial-v250` is what everything here waits for. If one check holds it up, push it with that check named as open, and I run it here.
+
+## v250's base received (23.12, noon)
+
+- **ed629a3be merges here without a conflict**, the game's code the same as yours to the letter; on top only docs and the islet cave's three lines, now recorded (`wc_jets`, `wc_saw`, `wc_stone`). The cloud runs about 27 suites on it now: the cave, the harbour, the shade, the School's rooms, saves, load-roof, Citadel's nine, the depth pass, residents. When they pass it goes on the integration branch.
+- **Yours, on ed629a3be:**
+  1. your three open suites (deserthouses2212, desertblend2212, desertfix2312);
+  2. the full feedback-guard, 18 chapters, as for v249;
+  3. in the quiet window the cost table, Low and Balanced: under +5 % in every view, Low nowhere above v249.
+- **The two packed json files out: right.** The package at 467.5 of 470 leaves little room, and the hive's rooms and their voices come later. So look for about 5 MB that nobody sees or hears: files in the package that no code asks for, textures larger than they are ever drawn, the same picture twice under two names. A list with sizes first, nothing taken out yet.
+- The release mark: noted, my merge commit has none.
