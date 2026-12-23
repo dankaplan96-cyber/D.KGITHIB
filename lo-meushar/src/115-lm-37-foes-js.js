@@ -130,20 +130,14 @@
   /* ================= the alley wall ================= */
   function buildWall(it){
     const g=new THREE.Group(); g.name='lm37-wall';
-    const wall=bx(7.2,3.8,.4,std(0x6a6c72,{roughness:.95})); wall.position.set(0,1.9,-.6); g.add(wall);
-    const cap=bx(7.5,.18,.6,std(0x55575d)); cap.position.set(0,3.85,-.6); g.add(cap);
-    // weathering: a few lighter patches of fresh whitewash
-    for(let i=0;i<5;i++){ const p=new THREE.Mesh(new THREE.PlaneGeometry(.8+Math.random()*1.2,.5+Math.random()*.8),std(0xd8d8d2,{roughness:1})); p.position.set(-3+i*1.5,.8+Math.random()*2.2,-.39); g.add(p); }
+    const Q=window.LM52FILM; Q.block(g,-.6);
     const beaten=hasF('beat_malbin'), painted=hasF('mural_alley');
     let eyesM=null;
     if(beaten){
-      const pts=[[-1.9,1.25],[-1.1,1.65],[-.4,1.4],[.35,1.9],[1.05,1.6],[1.85,2.05]], pink=glow(0xff4fa3);
-      for(let i=0;i<pts.length-1;i++){ const a=pts[i],b=pts[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]); const geo=new THREE.BoxGeometry(len+.04,.13,.04); geo.translate((len+.04)/2,0,0);
-        const s=new THREE.Mesh(geo,pink); s.position.set(a[0],a[1],-.38); s.rotation.z=Math.atan2(b[1]-a[1],b[0]-a[0]); g.add(s); }
-      if(painted){ eyesM=[-.75,.75].map(x=>{ const e=new THREE.Mesh(new THREE.CircleGeometry(.26,24),glow(0xffe3f1)); e.position.set(x,2.75,-.38); g.add(e); return e; }); }
+      const m=Q.mural(g,-.39); m.s1.userData.set(1); m.s2.userData.set(1); if(painted){ m.smile.userData.set(1); m.eyes.forEach(e=>{ e.visible=true; }); eyesM=m.eyes; }
     }
     it.group.add(g);
-    W3.colliders=(W3.colliders||[]).filter(c=>!c.f37); W3.colliders.push({x:it.x,z:it.z-.6,hw:3.6,hd:.3,f37:true});
+    W3.colliders=(W3.colliders||[]).filter(c=>!c.f37); W3.colliders.push({x:it.x,z:it.z-.6,hw:4.05,hd:.32,f37:true});
     FW.wall={g,eyes:eyesM};
   }
 

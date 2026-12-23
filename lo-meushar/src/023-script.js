@@ -431,11 +431,11 @@ function addInteractable(scene, x,z, icon, label, color, run, opts){
   const dim=!!opts.dim; // נקודה שהמשימה בה הושלמה: בלי זוהר-משימה
   // עמוד אור זוהר
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.5,opts.tall?4.5:2.8,10,1,true),
-    new THREE.MeshBasicMaterial({color:dim?0x8a8a8a:(color||PAL.gold), transparent:true, opacity:dim?.05:.22, side:THREE.DoubleSide}));
+    new THREE.MeshBasicMaterial({color:dim?0x8a8a8a:(color||PAL.gold), transparent:true, opacity:dim?.05:.22, side:THREE.DoubleSide, depthWrite:false})); // the light must not hide the face behind it
   beam.position.y=(opts.tall?2.3:1.4);
   // בסיס זוהר בקרקע
   const ringGeo=new THREE.RingGeometry(.5,.75,20);
-  const ringBase=new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({color:dim?0x8a8a8a:(color||PAL.gold), transparent:true, opacity:dim?.14:.55, side:THREE.DoubleSide}));
+  const ringBase=new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({color:dim?0x8a8a8a:(color||PAL.gold), transparent:true, opacity:dim?.14:.55, side:THREE.DoubleSide, depthWrite:false}));
   ringBase.rotation.x=-Math.PI/2; ringBase.position.y=.05;
   // אבן סיון מרחפת
   const marker=new THREE.Mesh(new THREE.OctahedronGeometry(dim?.18:.32,0), dim?new THREE.MeshStandardMaterial({color:0x9a9a9a}):emat(color||PAL.gold,1.1));
@@ -443,7 +443,7 @@ function addInteractable(scene, x,z, icon, label, color, run, opts){
   g.add(beam,ringBase,marker);
   // אור נקודתי עדין — רק לנקודות פעילות
   let light=null;
-  if(!dim){ light=new THREE.PointLight(color||PAL.gold, .5, 9); light.position.y=(opts.tall?3:1.8); g.add(light); }
+  if(!dim){ light=new THREE.PointLight(color||PAL.gold, .5, 9); light.position.y=(opts.tall?3.6:3.2); g.add(light); }
   if(opts.mesh) g.add(opts.mesh);
   g.position.set(x,0,z);
   scene.add(g);
@@ -890,8 +890,8 @@ function updateCamera(dt){
     const fov=phone?Math.min(60,2*Math.atan(Math.tan(horizontal/2)/aspect)*180/Math.PI):base;
     if(Math.abs(W3.camera.fov-fov)>.01){W3.camera.fov=fov;W3.camera.updateProjectionMatrix();}
   }
-  const scale=phone&&explore?.82:1; // 0.50: the hero was under 8% of the screen height on a phone
-  const rawCamY=W3.camHeight*(phone&&explore?.72:1);
+  const scale=phone&&explore?.8:1; // 0.50: the hero was under 8% of the screen height on a phone
+  const rawCamY=W3.camHeight*(phone&&explore?.62:1);
   const cl=lmCameraClearance(px,pz,yaw,W3.camDist*scale,rawCamY);
   const cx=px + Math.sin(yaw)*cl.reach;
   const cz=pz + Math.cos(yaw)*cl.reach;

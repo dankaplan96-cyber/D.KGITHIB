@@ -139,8 +139,10 @@
   }
   function place(p){
     const k=p.a+(p.b-p.a)*p.u, x=p.vertical?p.lane:p.sign*k, z=p.vertical?p.sign*k:p.lane;
-    const dx=x-p.mesh.position.x, dz=z-p.mesh.position.z;
-    p.mesh.position.set(x,0,z);
+    const dx=x-(p.px==null?x:p.px), dz=z-(p.pz==null?z:p.pz); p.px=x; p.pz=z;
+    // passers-by step round you, not through you
+    let ox=0, oz=0; if(W3.player){ const a=x-W3.player.position.x, b=z-W3.player.position.z, q=Math.hypot(a,b), w=q<1.5?Math.min(1.15,(1.5-q)*1.6):0; p.av=(p.av||0)+(w-(p.av||0))*.12; if(p.av>.01){ const s=p.vertical?(a>=0?1:-1):(b>=0?1:-1); if(!w||!p.as) p.as=p.as||s; if(p.vertical) ox=p.as*p.av; else oz=p.as*p.av; } else p.as=0; }
+    p.mesh.position.set(x+ox,0,z+oz);
     if(Math.abs(dx)+Math.abs(dz)>1e-4) p.face=Math.atan2(dx,dz);
     if(p.yaw==null) p.yaw=p.face||0; let d=(p.face||0)-p.yaw; d=Math.atan2(Math.sin(d),Math.cos(d)); p.yaw+=d*.09; p.mesh.rotation.y=p.yaw;
   }

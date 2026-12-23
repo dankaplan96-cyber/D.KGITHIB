@@ -259,7 +259,7 @@
       else { if(s.kind==null) s.kind=hero?0:Math.floor(((Math.abs(V2.x*7.3+V2.z*3.1)+(u.spec50||0))%1)*STAND.length); const base=cat?CATSTAND:STAND[s.kind]; w.set(base); breathe(w,n,s.seed,1); w[9]+=.05*sin(n*.33+s.seed); w[10]=hy+.06*sin(n*.47+s.seed);
         // now and then: a stretch, a look around, a shift of weight
         s.fi=(s.fi==null?3+s.seed:s.fi)-dt; if(s.fi<0){ s.fi=(hero?5:7)+Math.random()*8; s.fk=Math.floor(Math.random()*3); s.fp=null; s.ft=s.fd=1.6; if(Math.random()<.62&&!(s.xL&&(s.xL.own||s.xR.own))){ const Q=cat?CATFID:FID; s.fp=Q[Math.floor(Math.random()*Q.length)]; s.ft=s.fd=s.fp.d; } } if(s.ft>0&&s.v<.2){ s.ft-=dt; const q=1-s.ft/(s.fd||1.6), k=s.fp?io(q/.22)*io((1-q)/.22):sin(PI*c01(q)); if(s.fp){ mix(w,s.fp.p,k,w); if(s.fp.f) s.fp.f(w,n*s.fp.r,k); } else if(s.fk===0) w[10]+=.75*k*(s.seed>3?1:-1); else if(s.fk===1){ w[9]-=.25*k; w[6]-=.14*k; w[F.aL+2]-=.3*k; w[F.aR+2]+=.3*k; } else { w[0]*=1-2*k; w[8]*=1-2*k; w[5]*=1-2*k; } }
-        const m=c01((s.v-.12)/.9); if(m>0){ const sc=(g.scale.x||1)*(cat?.78:1), am=io((s.v/sc-1.5)/3.6); s.ph+=Math.min(30,PI*2*s.v*duty(am)/(2*stride(am)*sc))*dt; run(s.ph,am,tmpA); tmpA[8]-=clamp(s.turn*.06,-.3,.3)*(.4+.6*am); tmpA[5]-=clamp(s.turn*.02,-.1,.1)*am; tmpA[10]+=clamp(s.turn*.1,-.5,.5); mix(w,tmpA,m,w); if(hero){ const st2=Math.floor(s.ph/PI); if(st2!==s.stp){ s.stp=st2; if(am>.7) puff(V2.x-sin(g.rotation.y)*.15,V2.z-cos(g.rotation.y)*.15,1,0,.5); } } }
+        const m=c01((s.v-.12)/.9); if(m>0){ const sc=(g.scale.x||1)*(cat?.78:1), am=io((s.v/sc-1.5)/3.6); s.ph+=Math.min(30,PI*2*s.v*duty(am)/(2*stride(am)*sc))*dt; run(s.ph,am,tmpA); gait(u,s,am,tmpA,cat); tmpA[8]-=clamp(s.turn*.06,-.3,.3)*(.4+.6*am); tmpA[5]-=clamp(s.turn*.02,-.1,.1)*am; tmpA[10]+=clamp(s.turn*.1,-.5,.5); mix(w,tmpA,m,w); if(hero){ const st2=Math.floor(s.ph/PI); if(st2!==s.stp){ s.stp=st2; if(am>.7) puff(V2.x-sin(g.rotation.y)*.15,V2.z-cos(g.rotation.y)*.15,1,0,.5); } } }
         // weight: leaning into the start, digging in to stop, and rocking once before standing still
         { const ac=clamp((s.v-(s.pv==null?s.v:s.pv))/Math.max(dt,.004),-40,40); s.pv=s.v; s.ac=(s.ac||0)+(ac-(s.ac||0))*(1-Math.exp(-dt*14)); const h=Math.min(dt,.033); s.lv=(s.lv||0)+((clamp(s.ac*.017,-.34,.26)-(s.ln||0))*150-(s.lv||0)*13)*h; s.ln=(s.ln||0)+s.lv*h;
           const L0=s.ln; w[3]+=L0*.45; w[6]+=L0*.75; w[9]-=L0*.55; if(L0<-.03){ const b=c01(-L0*3.2); w[1]-=.1*b; w[F.fL+2]+=.2*b; w[F.fR+2]-=.07*b; w[F.aL+2]-=.4*b; w[F.aR+2]+=.4*b; w[F.aL]-=.3*b; w[F.aR]-=.3*b; } } }
@@ -271,6 +271,16 @@
   function talk(g,s,w,n,hero){ const D=typeof Dlg!=='undefined'?Dlg:null, sp=D&&D.typing&&D.steps&&D.steps[D.i]&&D.steps[D.i].s, F0=g.userData.ffx; let on=false; if(sp&&s.v<.2){ if(hero) on=sp==='eilam'; else if(sp!=='eilam'&&sp!=='n'){ if(near.sp!==sp||near.i!==D.i){ near.sp=sp; near.i=D.i; near.g=null; near.d=7; } const d=Math.hypot(V2.x-PP.x,V2.z-PP.z); if(d<near.d-.01){ near.d=d; near.g=g; } on=near.g===g; } }
     s.tk=(s.tk||0)+((on?1:0)-(s.tk||0))*.12; if(s.tk>.02&&!s.xR.own){ const k=s.tk, a=sin(n*3.3+s.seed), b=sin(n*2.1+s.seed*2); w[F.aR]+=(-.62-.22*a-w[F.aR])*k; w[F.aR+1]+=(-.25-w[F.aR+1])*k; w[F.aR+2]+=(.22+.12*b-w[F.aR+2])*k; w[F.eR]+=(1.35+.3*b-w[F.eR])*k; w[9]+=.05*a*k; w[7]+=.08*b*k; }
     if(F0.mood&&F0.face){ const open=on&&Math.floor(n*7)%2===0; if(open!==!!s.mo){ s.mo=open; F0.mood(open?'talk':'open'); } } }
+  // nobody walks like anybody else
+  const GAIT={
+    dan:(o,ph,a)=>{ o[5]*=1.7; o[4]*=1.25; o[7]*=1.25; o[6]-=.07; o[9]-=.03; o[14]-=.16; o[18]+=.16; o[12]*=.8; o[16]*=.8; o[15]+=.3*(1-a); o[19]+=.3*(1-a); o[F.fL]-=.03; o[F.fR]+=.03; }, // a swagger
+    nora:(o,ph,a)=>{ o[12]*=1.3; o[16]*=1.3; o[15]=o[15]*.65+.1; o[19]=o[19]*.65+.1; o[6]-=.03; o[5]*=.6; o[9]+=.02; }, // she marches
+    miko:(o,ph,a)=>{ const b=Math.abs(sin(ph)); o[1]+=.05*b; o[14]-=.35; o[18]+=.35; o[8]+=.07*sin(ph); o[11]-=.08*sin(ph); }, // half a skip
+    andy:(o,ph,a)=>{ const k=1-a; o[6]+=.12; o[9]+=.08; o[12]=o[12]*(1-.75*k)+.12*k; o[16]=o[16]*(1-.75*k)+.12*k; o[15]+=.6*k; o[19]+=.6*k; }, // hands in his pockets
+    cat:(o,ph,a)=>{ const b=Math.abs(sin(ph)); o[1]+=.045*b*(.4+a); o[3]+=.1*a; o[6]+=.12+.14*a; o[9]-=.14+.12*a; o[12]-=.35*a; o[16]-=.35*a; o[14]-=.14; o[18]+=.14; o[15]+=.35; o[19]+=.35; }, // light, low, on the toes
+    latifa:(o,ph,a)=>{ o[5]*=1.9; o[4]*=1.4; o[0]*=1.8; o[6]-=.06; o[9]+=.04; o[12]*=.7; o[16]*=.7; }, // glides, and knows it
+    a:(o,ph,a)=>{ o[6]+=.09; o[9]+=.05; o[12]*=.6; o[16]*=.6; }, b:(o,ph,a)=>{ o[5]*=1.5; o[1]+=.02*Math.abs(sin(ph)); o[11]+=.05*sin(ph); }, c:(o,ph,a)=>{ o[12]*=1.25; o[16]*=1.25; o[6]-=.04; }};
+  function gait(u,s,am,o,cat){ const w=u.who; if(w==='eilam') return; if(cat){ GAIT.cat(o,s.ph,am); if(w==='latifa') GAIT.latifa(o,s.ph,am); return; } const f=GAIT[w]||GAIT['abc'[Math.floor((s.seed||0)*7)%3]]; if(f) f(o,s.ph,am); }
   const near={sp:null,i:-1,g:null,d:7};
   function pose(rigs){ const n=nowS(), dt=Math.min(.05,n-last||.016); last=n; if(typeof W3==='undefined') return;
     if(W3.mode==='combat'){ if(typeof CB3==='undefined') return; Object.values(CB3.allyMeshes).concat(CB3.foeMeshes||[]).forEach(shade); for(const id in CB3.allyMeshes) try{ one(CB3.allyMeshes[id],id,dt,n); }catch(e){ err(e); } (CB3.foeMeshes||[]).forEach(m=>{ if(m&&m.visible) try{ one(m,null,dt,n); }catch(e){ err(e); } }); }
@@ -310,7 +320,7 @@
 
   function install(){
     if(window.LM50M) return; if(!(window.__LM_FF7_32__&&window.LM50&&window.LM50B&&typeof CombatMotion23!=='undefined')){ setTimeout(install,60); return; }
-    window.LM50M={FID,CATFID,pose,queue,write,run,breathe,mix,P,ST,HERO,rigOf,st,N,F,GUARD,HURT,KO,CASTUP,CASTIN};
+    window.LM50M={FID,CATFID,SIT,CATSTAND,STAND,stride,duty,pose,queue,write,run,breathe,mix,P,ST,HERO,rigOf,st,N,F,GUARD,HURT,KO,CASTUP,CASTIN};
     queueCombatMotion23=queue; updateCombatMotion23=step;
     const raw=window.enterCombat3D; window.enterCombat3D=function(){ const r=raw.apply(this,arguments); try{ Object.keys(CB3.allyMeshes).forEach(id=>{ const m=CB3.allyMeshes[id], g=rigOf(m); if(g){ arm(id,g); } }); if(combat()) stage(); }catch(e){ err(e); } return r; };
     const pr=window.LM50B.guardResult; window.LM50B.guardResult=function(f,targets){ const r=pr.apply(this,arguments); try{ const ms=targets.filter(t=>t&&t.alive).map(t=>CB3.allyMeshes[t.id]); if(r==='perfect'){ ms.forEach(m=>queue(m,'parry',f._mesh)); setTimeout(()=>{ if(f.alive&&f._mesh) queue(f._mesh,'hit',null,{force:true}); },60); } else if(r==='good') ms.forEach(m=>queue(m,'guard')); }catch(e){ err(e); } return r; };
