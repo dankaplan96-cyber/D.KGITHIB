@@ -27,6 +27,7 @@
 // CONTRACT: buildCitadelContainers(root, physics, W) → W.containers {placed:[{id,x,z,kind}], skipped:[...]};
 //           buildRegionContainers(rooms, physics) → {regionId: {placed, skipped}}; each placed one is pushed to
 //           W.givers / R.givers as { id, x, z, y?, r, top, kinds, n, kind }.
+import { CIT2212 } from './finishcit2212.js';
 import { CP2 } from './citadelpolish2.js';
 import * as THREE from 'three';
 import * as P from './props.js';
@@ -288,6 +289,7 @@ export function buildCitadelContainers(root, physics, W) {
       if (at) break;
     }
     if (!at) { skipped.push(`${c.id} (${c.x.toFixed(1)}, ${c.z.toFixed(1)}): ${first}`); continue; }
+    if (CIT2212.foot && Math.hypot(at.x + 62.85, at.z + 2.9) < 0.3) at = { x: at.x, z: -1.95 };   // (FINISHCIT-2212: it stood on the kerb by the promenade's flight: beside it)
     const y = H(at.x, at.z) - 0.02, ry = c.ry ?? ((at.x * 7.3 + at.z * 3.1) % (Math.PI * 2));
     const got = kit.at(at.x, y, at.z, ry, () => {
       const f = BUILD[c.kind](kit);
