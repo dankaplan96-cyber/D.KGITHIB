@@ -3,10 +3,11 @@
 // round2312), in the same geometry and material, as sleeve2312.js and caps2312.js: no triangle, bone, material or draw added,
 // no file in assets/poly changed.
 //   ?charround2312=old-belts    the belts as loaded         (old: every step of the round off)
+//   ?charround2312=old-aprons   the aprons as loaded
 import { S2312, sub, cross, norm, at, key, aoKey } from './sleeve2312.js';
 
 const off = (part) => new RegExp(`(^|,)old(-${part})?(,|$)`).test(S2312.q);
-export const FIT2312 = { belts: !off('belts'), stats: {}, ms: 0 };
+export const FIT2312 = { belts: !off('belts'), aprons: !off('aprons'), stats: {}, ms: 0 };
 if (typeof window !== 'undefined') window.__fit2312 = FIT2312;
 
 const PAIR = new Set(['twinsen', 'twinsen_fig', 'zoe']);                         // (the approved pair: as they are)
@@ -21,6 +22,7 @@ export function fit2312(P0, name, L, on = FIT2312) {
   if (!P0?.si || !L || PAIR.has(name)) return P0;
   const t0 = performance.now(), M = { P0, P: null, mine: () => (M.P ||= { ...P0, pos: Array.from(P0.pos), nrm: Array.from(P0.nrm), col: Array.from(P0.col), si: Array.from(P0.si), sw: Array.from(P0.sw), aoMap: P0.aoMap && new Map(P0.aoMap) }) };
   if (on.belts && !OVER.has(name)) belt(M, name, L);
+  if (on.aprons && L.apron) apron(M, name, L);
   FIT2312.ms += performance.now() - t0;
   return M.P || P0;
 }
@@ -143,4 +145,174 @@ function belt(M, name, L) {
     }
     FIT2312.stats[name] = { belt: seen.size, out: +Math.max(0, ...push.map((s) => s.d)).toFixed(4) };
   }
+}
+
+// ---- The aprons. The face is a sheet of 5 by 5 corners laid 12 mm off a formula of the body: a belly's or a coat's corner between
+// them stood through it (Pippa's red triangle). Its shoulder straps were straight sticks from the bib to the shoulder, inside
+// the chest but for their two ends, and nothing down the back; the hem and the pocket were one flat board each on a curved
+// face: only their corners came out, as splinters, and on a short apron the pocket hung below it. Now the face goes out
+// until all of the cloth is behind it; the sticks' triangles are the straps, flat on the chest,
+// over the shoulder and down to the belt behind (as the moles and the Grobos have had them), and the hem, in the face's bends.
+// Its parts by colour: the face, straps, pocket and hem by colour (cast_poly.py: 0.9, 0.88 and 0.8 of the face's; Dusa's 0.85 and 0.75)
+const shadeOf = (P, v, color, k) => [16, 8, 0].every((b, i) => Math.abs(P.col[v * 3 + i] - ((color >> b) & 255) * k) < 1.7);
+// the front of some triangles at a spot (x, y): the nearest to the viewer, and the weights there
+function frontAt(P, T) {
+  const X = P.pos;
+  return (x, y) => {
+    let z = -Infinity, w = null;
+    for (const v of T) {
+      const i = v * 3, ay = X[i + 1], by = X[i + 4], cy = X[i + 7];
+      if ((ay > y && by > y && cy > y) || (ay < y && by < y && cy < y)) continue;
+      const ax = X[i], bx = X[i + 3], cx = X[i + 6], D = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+      if (Math.abs(D) < 1e-10) continue;
+      const a = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / D, b = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / D, c = 1 - a - b;
+      if (a < -1e-6 || b < -1e-6 || c < -1e-6) continue;
+      const q = a * X[i + 2] + b * X[i + 5] + c * X[i + 8]; if (q > z) { z = q; w = [[v, a], [v + 1, b], [v + 2, c]]; }
+    }
+    return w && { z, w };
+  };
+}
+const aoAt = (P, w) => { let s = 0, n = 0; for (const [v, k] of w) { const f = P.aoMap?.get(aoKey(at(P, v))); if (f !== undefined) { s += f * k; n += k; } } return n ? s / n : undefined; };
+const FACE = 0.010, ON = 0.005, PATCH = 0.014, PATCH_LONG = 0.024, HALF = 0.014, LAY = 0.006;   // (m: the face off the cloth, the hem and the pocket off the face, half a strap, a strap off the cloth)
+
+function apron(M, name, L) {
+  const P = M.mine(), color = num(L.apron), leg = P.bones.map((b) => /^(knee)/.test(b)), T = [];
+  for (let v = 0, n = P.pos.length / 3; v < n; v += 3) { let b = 0; for (let k = 1; k < 4; k++) if (P.sw[v * 4 + k] > P.sw[v * 4 + b]) b = k; if (leg[P.si[v * 4 + b]]) T.push(v); }
+  const body = trunk(P), parts = { face: [], strap: [], pocket: [], hem: [], short: [] }, taken = new Set();
+  const face = pieces(P, body.filter((v) => ink(P, v) === color)).filter((s) => s.x[0] < -0.05 && s.x[1] > 0.05 && s.z[1] > 0.05 && s.y[1] - s.y[0] > 0.3)[0];
+  if (!face || (face.t.length !== 64 && face.t.length !== 16)) return;
+  for (const s of pieces(P, body.filter((v) => ink(P, v) !== color && [0.9, 0.88, 0.85, 0.8, 0.75].some((k) => shadeOf(P, v, color, k))))) {
+    const is = (k, n) => s.t.length === n && shadeOf(P, s.t[0], color, k), what = is(0.9, 20) ? 'strap' : is(0.88, 2) ? 'pocket' : is(0.8, 2) ? 'hem' : is(0.85, 2) ? (s.y[0] > face.y[1] - 0.02 ? 'short' : 'pocket') : is(0.75, 2) ? 'pocket' : null;   // (Dusa's hem is a board as wide as the face: laid on it as the pocket is)
+    if (what) { parts[what].push(s); for (const v of s.t) taken.add(v); }
+  }
+  for (const v of face.t) taken.add(v);
+  const small = pieces(P, body.filter((v) => !taken.has(v) && lo(P, v, 1) > face.y[0] && hi(P, v, 1) < face.y[1] && lo(P, v, 0) > -0.05 && hi(P, v, 0) < 0.05 && lo(P, v, 2) > 0)).filter((s) => s.y[1] - s.y[0] < 0.08 && s.t.length <= 36);
+  const old = frontAt(M.P0, face.t.filter((v) => Math.abs(P.nrm[v * 3 + 2]) > 0.3)), on = small.filter((s) => { const f = old((s.x[0] + s.x[1]) / 2, (s.y[0] + s.y[1]) / 2); return f && s.z[1] > f.z; });
+  for (const s of on) for (const v of s.t) taken.add(v);   // (a buckle worn over the apron stays over it)
+  const wide = face.x[1] + 0.05,
+    under = body.concat(T).filter((v) => !taken.has(v) && hi(P, v, 2) > 0 && hi(P, v, 1) > face.y[0] - 0.02 && lo(P, v, 1) < face.y[1] + 0.2 && lo(P, v, 0) < wide && hi(P, v, 0) > -wide), cloth = frontAt(P, under);
+
+  // the face: each place (x, y) of it out over its cloth, then whole triangles till no cloth is before them. Its weights stay:
+  // on a skirt they are drawn a little ahead of the cloth's, which keeps it in front on the walk. Dusa's hangs over trousers
+  // on a skirt's weights, and the thighs came through it: that one goes with the legs.
+  const legs = face.t.length === 16;
+  const G = new Map(), gk = (v) => `${Math.round(P.pos[v * 3] * 2000)}_${Math.round(P.pos[v * 3 + 1] * 2000)}`;
+  for (const t of face.t) for (let v = t; v < t + 3; v++) { const k = gk(v); let g = G.get(k); if (!g) G.set(k, (g = { x: P.pos[v * 3], y: P.pos[v * 3 + 1], z: -Infinity, v: [] })); g.z = Math.max(g.z, P.pos[v * 3 + 2]); g.v.push(v); }
+  // (a short apron's foot spread by 7 cm in 3 cm of height, into two thin wings: no row wider than a long one's slope makes it)
+  const rows = []; for (const g of [...G.values()].sort((a, b) => b.y - a.y)) { const l = rows[rows.length - 1]; if (l && l.y - g.y < 0.004) { l.g.push(g); l.half = Math.max(l.half, Math.abs(g.x)); } else rows.push({ y: g.y, g: [g], half: Math.abs(g.x) }); }
+  if (face.t.length === 64) for (let i = 2; i < rows.length; i++) { const most = rows[i - 1].half + (rows[i - 1].y - rows[i].y) * 0.2, k = most / rows[i].half; if (k < 1) { for (const g of rows[i].g) g.x *= k; rows[i].half = most; } }
+  const halfAt = (y) => { for (let i = 1; i < rows.length; i++) if (y >= rows[i].y) return rows[i].half + ((rows[i - 1].half - rows[i].half) * (y - rows[i].y)) / (rows[i - 1].y - rows[i].y); return rows[rows.length - 1].half; };
+  // (more room below: for a knee, and because a sheet's middle moves up to 8 mm unlike the cloth's when the skirt swings)
+  const low = legs ? face.y[0] + 0.2 : rows[3].y - face.y[0] > 0.05 ? rows[3].y + 0.004 : -1;
+  for (const g of G.values()) {
+    g.z0 = g.z; let c = cloth(g.x, g.y);
+    if (!c) { const a = cloth(g.x - 0.04, g.y), b = cloth(g.x + 0.04, g.y); if (a && b) c = { z: Math.max(a.z, b.z), w: [...a.w.map(([v, k]) => [v, k / 2]), ...b.w.map(([v, k]) => [v, k / 2])] }; else c = a || b; }   // (between two legs: half of each)
+    if (c) { g.z = Math.max(g.z, c.z + (g.y > low ? FACE : legs ? 0.03 : 0.02)); if (legs) g.w = blend(P, c.w); }
+    // (its middle hung half on each leg, so it stood still while a thigh swung out past it: half on the front skirt's bone,
+    // which always goes with the leg in front)
+    if (legs && g.w && Math.abs(g.x) < 0.01 && g.y < face.y[0] + 0.3) { const b = P.bones.indexOf('skirtF'); if (b >= 0) g.w = [[b, 0.5], [g.w[0][0], 0.25], [g.w[1][0], 0.25], [0, 0]]; }
+  }
+  const front = face.t.map((t) => [G.get(gk(t)), G.get(gk(t + 1)), G.get(gk(t + 2))]).filter(([a, b, c]) => a !== b && b !== c && a !== c && Math.abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) > 1e-6);
+  const N = 8, S = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= N - i; j++) S.push([i / N, j / N, 1 - (i + j) / N]);
+  const spots = front.map((g) => S.map((s) => { const c = cloth(g[0].x * s[0] + g[1].x * s[1] + g[2].x * s[2], g[0].y * s[0] + g[1].y * s[1] + g[2].y * s[2]); return c ? [s, c.z + FACE * 0.7] : null; }).filter(Boolean));
+  for (let pass = 0; pass < 12; pass++) {
+    let more = 0;
+    front.forEach((g, i) => { for (const [s, z] of spots[i]) { const d = z - (g[0].z * s[0] + g[1].z * s[1] + g[2].z * s[2]); if (d < 1e-4) continue; more = Math.max(more, d); const q = s[0] * s[0] + s[1] * s[1] + s[2] * s[2]; for (let k = 0; k < 3; k++) g[k].z += (d * s[k]) / q; } });
+    if (more < 5e-4) break;
+  }
+  for (const g of G.values()) for (const v of g.v) move(M, v, [g.x, g.y, P.pos[v * 3 + 2] + g.z - g.z0], g.w);
+  const sheet = frontAt(P, face.t.filter((v, i) => front.length && Math.abs((P.pos[v * 3 + 3] - P.pos[v * 3]) * (P.pos[v * 3 + 7] - P.pos[v * 3 + 1]) - (P.pos[v * 3 + 6] - P.pos[v * 3]) * (P.pos[v * 3 + 4] - P.pos[v * 3 + 1])) > 1e-6));
+  relight(P, face.t);
+
+  // the pocket: inside the face, over the row where the face bends on the walk (it was laid across it, and sank in), and
+  // clear of its bends from side to side
+  for (const s of parts.pocket) {
+    const up = s.y[1] - s.y[0] < 0.03 ? 0 : legs ? 0 : Math.max(0, (rows[3].y - face.y[0] > 0.05 ? rows[3].y + 0.004 : face.y[0] + 0.05) - s.y[0]); let d = 0; const mid = [];
+    const C = [[s.x[0], s.y[1] + up], [s.x[1], s.y[1] + up], [s.x[0], s.y[0] + up], [s.x[1], s.y[0] + up]].map(([x, y]) => ({ x, y, f: sheet(x, y) })); if (C.some((c) => !c.f)) continue;
+    for (let i = 0; i <= 8; i++) for (let j = 0; j <= 4; j++) { const a = i / 8, b = j / 4, f = sheet(s.x[0] + (s.x[1] - s.x[0]) * a, s.y[1] + up + (s.y[0] - s.y[1]) * b); if (f) mid.push(f.z - ((C[0].f.z * (1 - a) + C[1].f.z * a) * (1 - b) + (C[2].f.z * (1 - a) + C[3].f.z * a) * b)); }
+    d = Math.max(0, ...mid) + (!legs && rows[3].y - face.y[0] > 0.05 ? PATCH_LONG : PATCH);   // (a long apron's foot swings further)
+    for (const t of s.t) for (let v = t; v < t + 3; v++) { const c = C[(P.pos[v * 3 + 1] > (s.y[0] + s.y[1]) / 2 ? 0 : 2) + (P.pos[v * 3] > 0 ? 1 : 0)]; move(M, v, [c.x, c.y, c.f.z + d], blend(P, (s.x[1] < 0.09 && sheet(0, c.y) || c.f).w)); }   // (a pocket goes with the face's middle, which swings furthest)
+    relight(P, s.t);
+  }
+  // a buckle over it: out by as much as the face went there, and with it
+  for (const s of on) { const x = (s.x[0] + s.x[1]) / 2, y = (s.y[0] + s.y[1]) / 2, a = old(x, y), b = sheet(x, y); if (!b) continue; const w = blend(P, b.w), d = Math.max(b.z - a.z, b.z + 0.004 - s.z[1]); for (const t of s.t) for (let v = t; v < t + 3; v++) move(M, v, [P.pos[v * 3], P.pos[v * 3 + 1], P.pos[v * 3 + 2] + d], w); }
+
+  // Dusa's two straps, one board each: clear of the coat
+  for (const s of parts.short) {
+    const board = frontAt(P, s.t); let d = 0; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 6; j++) { const x = s.x[0] + ((s.x[1] - s.x[0]) * i) / 4, y = s.y[0] + ((s.y[1] - s.y[0]) * j) / 6, c = cloth(x, y), m = board(x, y); if (c && m) d = Math.max(d, c.z + ON - m.z); }
+    for (const t of s.t) for (let v = t; v < t + 3; v++) { const c = cloth(P.pos[v * 3], P.pos[v * 3 + 1]); move(M, v, [P.pos[v * 3], P.pos[v * 3 + 1], P.pos[v * 3 + 2] + d], c && blend(P, c.w)); }
+  }
+  if (parts.strap.length === 2) straps(P, L, parts, face, G, sheet, halfAt, body.filter((v) => !taken.has(v)));
+  FIT2312.stats[name] = { ...FIT2312.stats[name], face: +Math.max(...[...G.values()].map((g) => g.z - g.z0)).toFixed(4), straps: parts.strap.length };
+}
+
+// the sticks' and the hem's 42 triangles laid anew: 8 quads a strap, 4 along the hem, one to spare (shut, behind the face)
+function straps(P, L, parts, face, G, sheet, halfAt, cloth) {
+  const slots = [...parts.strap[0].t, ...parts.strap[1].t, ...(parts.hem[0]?.t || [])], sc = P.col.slice(parts.strap[0].t[0] * 3, parts.strap[0].t[0] * 3 + 3), hv = parts.hem[0]?.t[0], hc = hv != null ? P.col.slice(hv * 3, hv * 3 + 3) : null;
+  let next = 0;
+  const put = (q, c) => {   // (q: four corners { p, w, f }, round the quad as seen from outside)
+    const n = norm(cross(sub(q[1].p, q[0].p), sub(q[2].p, q[0].p)));
+    for (const tri of [[0, 1, 2], [0, 2, 3]]) { const t = slots[next++]; tri.forEach((k, i) => write(P, t + i, q[k], q[k].n || n, c)); }
+  };
+  const B = beltOf(P, num(L.belt))[0], foot = B ? B.y[1] - 0.005 : waistOf(P) + 0.03, topRow = [...G.values()].filter((g) => g.y > face.y[1] - 0.004), top = face.y[1], half = Math.max(...topRow.map((g) => g.x));
+  for (const side of [1, -1]) {
+    const xs = side * (half - HALF), T = [-1, 0, 1].map((e) => cut(P, cloth, xs + e * HALF)), cy = (top + foot) / 2, ray = (e, a) => T[e + 1](cy, a);
+    // the way over the shoulder: from the bib's top to the belt behind, the outline at the strap's middle, and its 9 stations
+    // where it bends most
+    const way = []; for (let i = 0; i <= 90; i++) { const a = -Math.PI * 0.5 + (i / 90) * Math.PI * 2, h = ray(0, a); if (h) way.push({ a, r: h.r, z: h.r * Math.cos(a), y: cy + h.r * Math.sin(a) }); }
+    const from = way.findIndex((p) => p.z > 0 && p.y >= top - 0.012), to = way.findIndex((p, i) => i > from && p.z < 0 && p.y <= foot); if (from < 0 || to < 0) return;
+    const line = way.slice(from, to + 1), st = [0, line.length - 1];
+    while (st.length < 9) {
+      let worst = -1, wi = -1;
+      for (let k = 0; k + 1 < st.length; k++) { const A = line[st[k]], C = line[st[k + 1]], l = Math.hypot(C.y - A.y, C.z - A.z) || 1; for (let i = st[k] + 1; i < st[k + 1]; i++) { const d = Math.abs((line[i].y - A.y) * (C.z - A.z) - (line[i].z - A.z) * (C.y - A.y)) / l + 1e-4 * Math.min(i - st[k], st[k + 1] - i); if (d > worst) { worst = d; wi = i; } } }
+      if (wi < 0) break; st.push(wi); st.sort((a, b) => a - b);
+    }
+    const rows = st.map((i, k) => { const a = line[i].a, m = ray(0, a); return [-1, 1].map((e) => { const h = ray(e, a) || m, r = Math.max(h.r, m.r - 0.004) + LAY; return { p: [xs + e * HALF, cy + r * Math.sin(a), r * Math.cos(a)], w: blend(P, h.w), f: aoAt(P, h.w), r, a, e }; }); });
+    // (between two stations the cloth may still stand out: both go out by that)
+    for (let pass = 0; pass < 3; pass++) for (let k = 0; k + 1 < rows.length; k++) for (let i = 1; i < 8; i++) for (const e of [0, 1]) {
+      const A = rows[k][e], C = rows[k + 1][e], t = i / 8, y = A.p[1] + (C.p[1] - A.p[1]) * t - cy, z = A.p[2] + (C.p[2] - A.p[2]) * t, h = ray(e ? 1 : -1, Math.atan2(y, z)); if (!h) continue;
+      const d = h.r + LAY * 0.6 - Math.hypot(y, z); if (d > 0) for (const q of [A, C]) { q.r += d; q.p = [q.p[0], cy + q.r * Math.sin(q.a), q.r * Math.cos(q.a)]; }
+    }
+    const f0 = sheet(xs, top - 0.004); if (f0) for (const q of rows[0]) { q.p = [q.p[0], top - 0.006, Math.max(q.p[2], f0.z - 0.004)]; }   // (its foot tucked behind the bib's edge)
+    for (let k = 0; k + 1 < rows.length; k++) put([rows[k][0], rows[k][1], rows[k + 1][1], rows[k + 1][0]], sc);
+  }
+  if (hc) {   // the hem: a band in each of the face's four columns
+    const row = (y) => [-1, -0.5, 0, 0.5, 1].map((k) => { const x = k * halfAt(y), f = sheet(x * 0.995, Math.max(y, face.y[0] + 5e-4)); return f && { p: [x, y, f.z + ON], w: blend(P, f.w), f: aoAt(P, f.w) }; }), a = row(face.y[0]), b = row(face.y[0] + 0.025);
+    if (a.every(Boolean) && b.every(Boolean)) for (let i = 0; i < 4 && next + 2 <= slots.length; i++) put([a[i], a[i + 1], b[i + 1], b[i]], hc);
+  }
+  for (const q = [...G.values()][0]; next < slots.length;) { const t = slots[next++]; for (let i = 0; i < 3; i++) write(P, t + i, { p: [q.x, q.y, q.z - 0.005], w: q.w || blend(P, [[q.v[0], 1]]) }, [0, 0, 1], sc); }
+}
+function write(P, v, q, n, c) {
+  const p = q.p.map(Math.fround);
+  for (let i = 0; i < 3; i++) { P.pos[v * 3 + i] = p[i]; P.nrm[v * 3 + i] = n[i]; P.col[v * 3 + i] = c[i]; }
+  for (let i = 0; i < 4; i++) { P.si[v * 4 + i] = q.w[i][0]; P.sw[v * 4 + i] = q.w[i][1]; }
+  if (P.aoMap && q.f !== undefined && !P.aoMap.has(aoKey(p))) P.aoMap.set(aoKey(p), q.f);
+}
+// the outline of some triangles in the plane at x: how far out it is from (y0, 0) at an angle (0 to the front, up a quarter turn)
+function cut(P, T, x) {
+  const X = P.pos, S = [];
+  for (const v of T) {
+    const q = [];
+    for (let k = 0; k < 3 && q.length < 2; k++) { const i = v + k, j = v + ((k + 1) % 3), a = X[i * 3], b = X[j * 3]; if (a === b || (a - x) * (b - x) > 0) continue; const t = (x - a) / (b - a); q.push([X[i * 3 + 1] + (X[j * 3 + 1] - X[i * 3 + 1]) * t, X[i * 3 + 2] + (X[j * 3 + 2] - X[i * 3 + 2]) * t, i, j, t]); }
+    if (q.length === 2) S.push(q);
+  }
+  return (y0, a) => {
+    const sa = Math.sin(a), ca = Math.cos(a); let best = null;
+    for (const [p, q] of S) {
+      const py = p[0] - y0, dy = q[0] - p[0], dz = q[1] - p[1], det = sa * dz - ca * dy; if (Math.abs(det) < 1e-9) continue;
+      const r = (py * dz - p[1] * dy) / det, s = (py * ca - p[1] * sa) / det;
+      if (r > 0 && s >= -1e-6 && s <= 1 + 1e-6 && (!best || r > best.r)) best = { r, w: [[p[2], (1 - s) * (1 - p[4])], [p[3], (1 - s) * p[4]], [q[2], s * (1 - q[4])], [q[3], s * q[4]]] };
+    }
+    return best;
+  };
+}
+
+// the normals as they were shared (corners at one place with one normal have one again), of the faces as they are now
+function relight(P, T) {
+  const g = new Map();
+  for (const t of T) {
+    const n = cross(sub(at(P, t + 1), at(P, t)), sub(at(P, t + 2), at(P, t)));
+    for (let v = t; v < t + 3; v++) { const m = [P.nrm[v * 3], P.nrm[v * 3 + 1], P.nrm[v * 3 + 2]], k = key(at(P, v)); let l = g.get(k); if (!l) g.set(k, (l = [])); let e = l.find((x) => x.m[0] * m[0] + x.m[1] * m[1] + x.m[2] * m[2] > 0.995); if (!e) l.push((e = { m, s: [0, 0, 0], v: [] })); for (let q = 0; q < 3; q++) e.s[q] += n[q]; e.v.push(v); }
+  }
+  for (const l of g.values()) for (const e of l) { if (Math.hypot(...e.s) < 1e-12) continue; const n = norm(e.s); for (const v of e.v) for (let q = 0; q < 3; q++) P.nrm[v * 3 + q] = n[q]; }
 }
