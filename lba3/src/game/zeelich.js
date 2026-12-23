@@ -2464,7 +2464,7 @@ export function* buildZeelichSteps(scene, physics) {
       reset() { pad.position.y = DECK; padCol.top = DECK; this.down = false; this.busy = false; },
     };
     keepClear(34, -8, 62, 8);
-    return { ...W(PAD.x, PAD.z), y: DECK, gate: W(GATE.x - 1.2, 0), console: W(CX, CZ), stop: consoleStop, shield: shieldApi, pad: W(PAD.x, PAD.z), lift };
+    return { ...W(PAD.x, PAD.z), y: DECK, gate: W(GATE.x - 1.2, 0), console: { ...W(CX, CZ), glintAt: { ...W(CX - 0.11, CZ + 0.04), y: Y0 + 1.06 } }, stop: consoleStop, shield: shieldApi, pad: W(PAD.x, PAD.z), lift };
   }
 
   // ================================================================ the sea of clouds, puffs, distant islets

@@ -248,7 +248,7 @@ check('Ilka waits at the dig rim, clear of the keypad', rim.present && rim.d > 1
 const ik1 = await ev(() => P.talk('ilka')); const s1 = await said();
 check('Ilka at the rim before he goes down: "go on down" (INPUT)', ik1.r === 'talked' && has(s1, /knees did those ramps/), { ik1, s1 });
 // down the terraces on foot, past the crack beside the last ramp (mites on the way are fought as a player would)
-const down = await ev(() => { const G = game, D = G.rooms.desert.dig, c = D.crack; let r; for (let k = 0; k < 8 && Math.abs(G.hero.pos.y - D.bottomY) > 0.8; k++) { r = P.go(c.x + (D.x - c.x) * 0.3, c.z + (D.z - c.z) * 0.3, { tol: 0.8, maxT: 120 }); P.settle(); } return { r: r?.r, y: +G.hero.pos.y.toFixed(2) }; });
+const down = await ev(() => { const G = game, D = G.rooms.desert.dig, c = D.crack; let r, wells = 0; for (let k = 0; k < 8 && Math.abs(G.hero.pos.y - D.bottomY) > 0.8; k++) { r = P.go(c.x + (D.x - c.x) * 0.3, c.z + (D.z - c.z) * 0.3, { tol: 0.8, maxT: 120 }); P.settle(); if (G.story.sp613?.needMp?.()) { wells++; P.talk('ilka', { run: true }); P.settle(); } } return { r: r?.r, y: +G.hero.pos.y.toFixed(2), wells }; });   // (NESTMAGIC-2312: out of magic before the mites are dead, back to Ilka as the step says)
 let s2 = await said();
 const down2 = await ev(() => { const D = game.rooms.desert.dig; let r; for (let k = 0; k < 4; k++) { r = P.go(D.x, D.z, { tol: 1.0, maxT: 40 }); P.settle(); if (r.r !== 'state:dialog') break; } return r.r; });   // (a line said on the way stops the walk: he goes on after it)
 s2 = s2.concat(await said());

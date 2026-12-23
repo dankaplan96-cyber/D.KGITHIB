@@ -25,6 +25,7 @@ import { hintWindow } from '../ch1718.js';   // (CH17-ENTRY: the council-of-both
 import { HEATBOX } from '../zeelife.js';
 import { MillWork } from './millwork.js';   // (PLACES-164 §6: the old mill's work line, Dusa and her cart)
 import { ZLiftCall } from './zliftcall.js';   // (ZPOLISH: the Cistern Rise's lift by hand between the story's beats)   // (HEAD-613 part 2: Fennick's heat box, on a stand of its own: fen_box follows it)
+const TUPWASH = typeof location === 'undefined' || !/[?&]tupwash=old\b/.test(location.search);
 // BZGROUND-613 (KNOWN-613 #10, tests/zeelich-life.mjs): Bzizz put back on his place by the story while up on the roof
 // stays there (stepBzizz); ?bzground613=old: as before (he could fly 'down' from the street into the ground under it)
 const BZGROUND613 = typeof location === 'undefined' || !/[?&]bzground613=old\b/.test(location.search);
@@ -126,7 +127,9 @@ export class ZeelichLife extends ChapterBase {
         S('yar_depot', 13.6, 5.4, 12, 8, [6, 9], 'stand', { carry: 'basket' }),
       ], { colors: { tunic: '#3f8a66', tunicTrim: '#f2c45a', belt: '#7a4a2a' }, dress: 0 }),   // (dress 0: her own colours, no dress number taken from the others on nara_b; no kit piece: a draw each)
       def('zr_tuppa', 'zmole2_h', '#d8a070', 0.8, [
-        S('tup_wash', -1.6, 6.5, -1.6, 7.6, [12, 18], 'tend', { carry: null }),
+        // (TUPWASH-2312, the local agents, 23.12, row 451: the line is hung at z 6.7 (the south house's post is too near its own
+        //  spot), and she stood 0.2 m from it with a cloth through her hood: 1.1 m before it now. ?tupwash=old)
+        S('tup_wash', -1.6, TUPWASH ? 5.6 : 6.5, -1.6, TUPWASH ? 6.7 : 7.6, [12, 18], 'tend', { carry: null }),
         S('tup_house', 2.4, 9.0, 2.4, 11.8, [9, 13]),
         S('tup_fruit', 22.0, -5.3, 20.6, -7.6, [6, 9], 'browse', { carry: 'basket' }),
       ]),

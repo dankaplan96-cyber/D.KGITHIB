@@ -40,6 +40,12 @@ import '../text/spellsunique.js';
 import { CLEAR4 } from '../clear4.js';   // (CLEAR-4: each leg of the lightning detour names the ferry, and the way back)
 import '../text/clear4.js';
 
+// NESTMAGIC-2312 (row 447): the lightning costs 3 magic, and with less and a shelled mite left nothing said how to go on.
+// Now the step itself becomes Ilka at the dig's rim (her crystal water), its star on her, a toast when it happens and the
+// Hint's row; and she fills him up at any talk while the nest holds, not only below 3. `?nestmagic=old`: as before
+const NESTMAGIC = typeof location === 'undefined' || !/[?&]nestmagic=old\b/.test(location.search);
+const BOLT_MP = 3;   // (weapons.js ARMS.lightning.mp)
+
 const ORDER_KEYS = ['well', 'project', 'zeelich', 'dig', 'steam', 'pass', 'observatory', 'evacuation', 'council', 'throttle', 'ballastra', 'balances', 'survey', 'network', 'shell', 'core', 'home'];
 const IX = (k) => ORDER_KEYS.indexOf(k);
 // the fortress shelter (story/throttle.js FORT, story/evacuation.js FORT_RY); at(f, s): f m out from the door, s along it
@@ -120,9 +126,10 @@ export class Spells613 extends ChapterBase {
     }
     // (SPELLS-UNIQUE-2112: at the dig's rim while the nest holds the ramp, out of magic for the lightning: Ilka tops it up)
     //  (once he has met their shells she says so; before that she tops it up quietly and says what she would have)
-    if (id === 'ilka' && this.c4Guard() && A.lightning && g.hero.mp < 3) {
-      this.refill(); g.audio.play('heal'); g.hud.toast('wz_toast_magic');
-      if (f.su_bounce && !f.su_ilkaMp) { f.su_ilkaMp = true; return c([['ilka', 'su_c4_ilka_mp']]); }
+    if (id === 'ilka' && this.c4Guard() && A.lightning && g.hero.mp < (NESTMAGIC ? g.hero.mpMax : BOLT_MP)) {
+      const out = g.hero.mp < BOLT_MP;
+      this.refill(); g.audio.play('heal'); g.hud.toast('w8t_gift_magic');
+      if ((NESTMAGIC ? out : f.su_bounce) && !f.su_ilkaMp) { f.su_ilkaMp = true; return c([['ilka', 'su_c4_ilka_mp'], ...(NESTMAGIC && !f.su_bounce && !f.c4_bottom ? [['ilka', 'c4_ilka_down']] : [])]); }   // (before he has been down: her word on the way too)
     }
     // chapter 6: Ker'aooc in Lhar (he heals, as at the School); at the winch, the ward
     if (id === 'keraooc' && this.key === 'pass' && this.placeFirst('keraooc', npc) !== undefined) {
@@ -160,6 +167,17 @@ export class Spells613 extends ChapterBase {
   }
   c4Guard() { return SPELLSUNIQUE && this.on && this.key === 'dig' && !!this.f.c4_digOpen && !this.guardOver() && this.isTwinsen(); }
   guardIds() { return ['dmite0', 'dmite1', 'dmite2']; }
+  // (NESTMAGIC-2312) out of magic for the lightning while the nest holds, for a moment (`_dry`, 2.5 s: a dead mite's magic may be on its way to him, or the last cast
+  // still killing the last of them), and Ilka there to give it back
+  needMp() { return NESTMAGIC && !!this._dry && this.c4Guard(); }
+  dryTick(dt) {
+    const g = this.game, dry = NESTMAGIC && !!this.A.lightning && this.c4Guard() && g.hero.mp < BOLT_MP && !!this.npc('ilka')?.present;
+    this._dryT = dry ? (this._dryT || 0) + dt : 0;
+    const now = dry && (this._dry || this._dryT > 2.5);
+    if (now === !!this._dry) return;
+    this._dry = now; g.updateObjective();
+    if (now && g.state === 'play') g.hud.toast('su_c4_mp_toast', null, 4600);
+  }
   // the nest as the flags have it (fx: the last mite just died: it cracks and falls in)
   showNest(fx = false) {
     const N = this.nest(); if (!N) return;
@@ -200,6 +218,7 @@ export class Spells613 extends ChapterBase {
     const mites = g.enemies.filter((e) => /^dmite\d$/.test(e.id || ''));
     if (this.guardOver()) { for (const e of mites) if (e.shelled) e.dropShell(false); return; }
     if (this.key !== 'dig' || !f.c4_digOpen) return;
+    if (g.state === 'play') this.dryTick(dt);
     const N = this.nest();
     // (a guard thrown off the terrace, a gust or a knock: back on its ground after a moment, as if it climbed)
     for (const e of mites) {
@@ -453,7 +472,7 @@ export class Spells613 extends ChapterBase {
     this.catchUp();
     this.ensureFort(); this.showFort();
     if (this.fort) { this.fort.spin = this.f.sp_c10fan ? 2.2 : 0; this.fort.clearT = 30; }
-    this._afterKey = null; this._afterThen = null; this._windBusy = false; this._suLine = null;
+    this._afterKey = null; this._afterThen = null; this._windBusy = false; this._suLine = null; this._dry = false; this._dryT = 0;
     if (SPELLSUNIQUE) { this.guardLoad(); this.showNest(); }
     for (const L of this.later || []) L.show?.();
   }
@@ -485,6 +504,7 @@ export class Spells613 extends ChapterBase {
     }
     if (this.c4Need() && this.oh) return f.a_pearl ? this.goal('oh_sp_ber') + this.sub(true, 'sp_c4_sub_pearl') : this.goal('oh_sp_pearl') + this.sub(false, 'oh_sp_sub_ber');
     if (this.c4Need()) return this.goal('sp_c4_obj') + this.sub(!!f.a_pearl, 'sp_c4_sub_pearl') + this.sub(false, 'sp_c4_sub_ber');
+    if (this.needMp()) return this.goal('su_c4_mp_obj') + this.sub(false, 'su_c4_mp_sub');   // (NESTMAGIC-2312)
     if (this.c4Guard()) return this.goal('su_c4_obj') + this.sub(false, 'su_c4_sub');   // (SPELLS-UNIQUE-2112: the nest)
     if (this.c10Open() && f.sp_c10learn) return this.goal('sp_c10_obj') + this.sub(!!f.sp_c10fire, 'sp_c10_sub_fire') + this.sub(!!f.sp_c10fan, 'sp_c10_sub_fan');
     return null;
@@ -493,6 +513,7 @@ export class Spells613 extends ChapterBase {
   onDesert() { const d = this.story.chapters[IX('dig')]; return d?.onDesert ? d.onDesert() : true; }
   // CLEAR-4: the Hint for the detour's two legs (the generic one had no solution): the pearl, then Bersimon's tent
   hint() {
+    if (this.needMp()) { const n = this.npc('ilka'); return { id: 'su:c4mp', dir: 'su_h_mp_dir', place: 'su_h_mp_pl', sol: ['su_h_mp_sol', { k: this.game.hud?.key?.('interact') ?? 'E' }], mark: n ? { x: n.pos.x, z: n.pos.z } : null }; }   // (NESTMAGIC-2312)
     if (this.c4Guard()) { const N = this.nest(), H = this.game.hud; return { id: 'su:c4nest', dir: 'su_h_nest_dir', place: 'su_h_nest_pl', sol: ['su_h_nest_sol', { r: H?.key?.('swap') ?? 'R', k: H?.key?.('attack') ?? 'K' }], mark: N ? { x: N.x, z: N.z } : null }; }   // (SPELLS-UNIQUE-2112)
     if (!CLEAR4 || !this.on || !this.isTwinsen() || !this.c4Need()) return null;
     const k = { k: this.game.hud?.key?.('interact') ?? 'E' };
@@ -511,7 +532,10 @@ export class Spells613 extends ChapterBase {
       if (!f.a_pearl) return room === 'school' ? this.stars(this.starNpc('magus')) : this.stars(WIZ.school.door);
       return room === 'wtent' ? this.stars(this.starNpc('bersimon')) : this.stars(WIZ.tent.door || WIZ.tent);
     }
-    if (this.c4Guard() && this.nest() && !room) return this.stars(this.nest());   // (SPELLS-UNIQUE-2112: the nest on the last ramp)
+    // (NESTMAGIC-2312: Desert Island is a room of its own, so with `!room` neither star ever showed: the chapter's own stood
+    //  over the pit's middle instead)
+    if (this.needMp()) return this.stars(this.starNpc('ilka'));
+    if (this.c4Guard() && this.nest() && (NESTMAGIC || !room)) return this.stars(this.nest());   // (SPELLS-UNIQUE-2112: the nest on the last ramp)
     if (this.c10Open() && f.sp_c10learn && this.fort && !room) return this.stars(...(!f.sp_c10fire ? [this.fort.fireAt] : []), ...(!f.sp_c10fan ? [this.fort.ventAt] : []));
     return null;
   }
