@@ -265,7 +265,9 @@ for (const C of CASES) {
       const M = G.regions.built('hamalayi'), Cn = G.regions.built('council');
       const start = C.ways.from === 'gate' ? { x: M.monastery.gate.x, z: M.monastery.gate.z } : { x: h.pos.x, z: h.pos.z };
       let pts = [];
-      if (C.ways.to === 'prompts' || C.ways.to === 'ferry') pts = prompts().filter((p) => p.x != null && !p.kind.startsWith('npc') && Math.hypot(p.x - m0.x, p.z - m0.z) < 10 && (C.ways.to !== 'ferry' || /ferry/.test(p.kind))).map((p) => ({ x: p.x, z: p.z, tol: Math.max(0.6, Math.min(p.r, 2.0) - 0.25), what: p.kind }));
+      if (C.ways.to === 'prompts' || C.ways.to === 'ferry') pts = prompts().filter((p) => p.x != null && !p.kind.startsWith('npc') && Math.hypot(p.x - m0.x, p.z - m0.z) < 10 && (C.ways.to !== 'ferry' || /ferry|^ftBoard/.test(p.kind))).map((p) => ({ x: p.x, z: p.z, tol: Math.max(0.6, Math.min(p.r, 2.0) - 0.25), what: p.kind }));
+      // (the ferry by ticket, FERRYTICKET-2112: the board, and Marlo who takes the ticket, in place of the old boarding prompt)
+      if (C.ways.to === 'ferry') { const n = G.npcs.find((q) => q.def.id === 'ft_hand' && q.present && !q.away); if (n) pts.push({ x: n.pos.x, z: n.pos.z, tol: 1.6, what: 'Marlo' }); }
       if (C.ways.to === 'yard') pts = [{ x: M.monastery.yard.x, z: M.monastery.yard.z + 2, tol: 1.0, what: 'the yard' }];
       if (C.ways.to === 'dais') pts = [{ x: Cn.center.x, z: Cn.center.z - 2.4, tol: 0.8, what: 'before the dais' }];
       for (const p of pts) p.what += `@${p.x.toFixed(1)},${p.z.toFixed(1)}`;

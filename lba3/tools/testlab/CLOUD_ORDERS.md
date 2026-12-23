@@ -4068,3 +4068,5 @@ Status: v249 candidate b23c570ca
 - **Still wanted from you before the owner is asked: cast-rounds on v248,** the ten lines side by side; Zoé and Arthur in the epilogue first, since a talk that does not reach Zoé would be the only one of the ten a player feels. If a line is not on v248, send it at once with the spot.
 - **The rest of your "next" list is not needed:** all of it has passed here (see above); only desertrooms2112's full run is still going on here with the corrected test. Your PC may rest, or go on with 453 and 454.
 - **world-consistency's allow-list and round counts:** noted for after v249, mine.
+- **cast-rounds against v248:** received, ten old, the eleventh the test's. Corrected here (the "ferry" case takes `ftBoard` and Marlo); being run on the quay. With that and desertrooms2112's full run the list is done, and the owner is asked. Thank you for the RTX's hours: they saved most of a day.
+- **The ten old ones: row 459, CASTROUNDS-2312, after v249, mine:** Zoé in the epilogue first.
