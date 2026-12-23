@@ -16,7 +16,8 @@
 //                 the nearest level open ground (crater1912SaneSpot)
 import { smoothstep } from '../engine/math.js';
 import { MAX_SLOPE } from '../engine/physics.js';
-import { C19, CRATER_ZONE, CRATER_SAND, CRATER_FLIGHT, CRATER_FORECOURT, CRATER_LANE, CRATER_TRENCH } from './desert1812/crater.js';
+import { C19, CRATER_ZONE, CRATER_SAND, CRATER_FLIGHT, CRATER_FORECOURT, CRATER_LANE, CRATER_TRENCH, CRATER_GULLY } from './desert1812/crater.js';
+import { texround } from '../engine/texround2312.js';
 import { LANE_SLAB, laneRock } from './desertfix2312.js';
 export { C19 as CRATER1912 };
 
@@ -45,13 +46,25 @@ export function craterPave(x, z, oh) {
   const k = Math.max(1 - smoothstep(-0.2, 0.4, rectSd(CRATER_FLIGHT, x, z)), 1 - smoothstep(-0.3, 0.5, rectSd(CRATER_FORECOURT, x, z)), LANE_SLAB ? 0 : 1 - smoothstep(-0.3, 0.5, polySd(CRATER_LANE, x, z)));   // (DESERTFIX-2312: the lane's paving is a slab)
   return k > 0 ? k * (1 - smoothstep(1.0, 1.4, oh)) : 0;
 }
+// (TEXROUND-2312, ?texround2312=old-ground: the gully's sand is one level strip along its floor, rock on its banks)
+const STRIP = texround('ground');
+export function craterStrip(x, z, oh) {
+  if (!STRIP || !C19 || x < 3 || x > 18.5 || z < -15 || z > -3) return 0;
+  const T = CRATER_GULLY; let d = Infinity, f = 0;
+  for (let i = 0; i < T.pts.length - 1; i++) {
+    const [x0, z0, h0] = T.pts[i], [x1, z1, h1] = T.pts[i + 1], dx = x1 - x0, dz = z1 - z0;
+    const q = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz))), e = Math.hypot(x - x0 - q * dx, z - z0 - q * dz);
+    if (e < d) { d = e; f = h0 + q * (h1 - h0); }
+  }
+  return (1 - smoothstep(T.w - T.soft, T.w + T.soft, d)) * (1 - smoothstep(T.h - T.softH, T.h + T.softH, oh - f + d * T.lean));
+}
 // sand (0..1) on ground that is high but sand in the original: the dunes outside the flight, the east plateau, its gully
 function craterSand(x, z, oh) {
   const S = CRATER_SAND;
   let s = smoothstep(S.flightOut.z + 0.6, S.flightOut.z - 0.6, z) * smoothstep(S.flightOut.x - 0.6, S.flightOut.x + 0.6, x);
   s = Math.max(s, smoothstep(S.plateau.x - 0.6, S.plateau.x + 0.6, x) * smoothstep(S.plateau.h + 0.3, S.plateau.h - 0.3, oh) * smoothstep(S.plateau.z + 0.6, S.plateau.z - 0.6, z));
   const g = S.gully, gd = rectSd(g, x, z);
-  if (gd < 0.6) s = Math.max(s, (1 - smoothstep(-0.6, 0.6, gd)) * smoothstep(g.h + 0.3, g.h - 0.3, oh));
+  if (STRIP) s = Math.max(s, craterStrip(x, z, oh)); else if (gd < 0.6) s = Math.max(s, (1 - smoothstep(-0.6, 0.6, gd)) * smoothstep(g.h + 0.3, g.h - 0.3, oh));
   return s;
 }
 // the ground's paint in the crater: { w: the zone's weight, rock, dirt, pave } (null outside), from the original's
@@ -62,8 +75,9 @@ export function craterSurf(x, z, oh, td = Infinity) {
   const dirt = craterTrench(x, z), pave = craterPave(x, z, oh);
   let rock = smoothstep(0.55, 0.95, oh) * (1 - craterSand(x, z, oh));
   rock *= (1 - dirt) * (1 - pave) * smoothstep(2.4, 4.0, td);
-  if (laneRock(x, z)) rock = 1 - dirt;
-  return { w, rock, dirt, pave };
+  const strip = craterStrip(x, z, oh);
+  if (laneRock(x, z)) rock = (1 - dirt) * (1 - strip);   // (the gully's first metre lies in the lane's box: its floor stays sand)
+  return { w, rock, dirt, pave, strip };
 }
 // the island's scatter (rocks, shrubs, cacti) kept off the crater: its ring, floor, lanes and ledge path, and the gully
 export function craterClear(x, z, oh, r = 0) {
