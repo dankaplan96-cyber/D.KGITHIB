@@ -1065,10 +1065,13 @@ export class Hero extends Actor {
   // kept: let go, or turned more than 20°, the stick reads the view again. The view turned by hand steers him as always,
   // and brings the kept line back to the view on the way (LINE_BACK of what it turns)
   inputYaw(mv, g) {
-    const rig = g.camRig, yaw = rig.yaw, free = PAD_LINE && rig.mode === 'free';
+    const rig = g.camRig, yaw = rig.stickYaw, free = PAD_LINE && rig.mode === 'free', back = rig.backN !== this.backN;
+    this.backN = rig.backN;
     if ((rig.mode !== 'follow' && !free) || Math.hypot(mv.x, mv.y) <= 0.08) { this.refYaw = null; this.reanchor = false; return yaw; }
     const a = Math.atan2(mv.x, mv.y);
     if (this.reanchor) { this.reanchor = false; this.refStick = a; this.refYaw = this.angle - Math.PI + a; this.refHand = rig.handYaw || 0; }
+    // (PADCAM-2312: R3 swings the view behind him: a direction held goes on the way it went)
+    else if (back && this.refYaw == null) { this.refStick = a; this.refYaw = rig.yaw; this.refHand = rig.handYaw || 0; }
     if (free) {
       if (this.refYaw == null) return yaw;
       if (Math.abs(angleDiff(this.refStick, a)) > Math.PI / 9) { this.refYaw = null; return yaw; }

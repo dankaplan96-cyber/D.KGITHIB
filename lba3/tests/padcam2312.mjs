@@ -6,11 +6,15 @@
 //     60°, the stick reads the view; the view turned by the right stick meanwhile steers him and takes the line back to itself
 //     Follow and Fixed walk to the same places as with the old switch, to the centimetre
 //     the old switch: the School sends him straight back in, S40 turns him more than 90°
+//  2  R3 with nothing to lock, and Enter (?padcam2312=old-r3): from any heading the view is behind him within 0.35 s, eased (no
+//     step over 15° a frame), one way round, the shorter, never in anything solid; his back to a house, it ends clear of it
+//     and sees him; a stick held meanwhile does not turn him, one pushed meanwhile takes him where the view ends; Free, and
+//     Follow walking toward the view; a lock-on, a room and Fixed as before; the old switch: nothing moves
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
-const PARTS = (process.env.PART || '1').split(',');
+const PARTS = (process.env.PART || '1,2').split(',');
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07-dig.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 async function session(q = '') {
   const { browser, page } = await launch({ width: 960, height: 540 }); const ev = (f, a) => page.evaluate(f, a);
@@ -62,5 +66,35 @@ if (PARTS.includes('1')) {
   await O.browser.close();
   check('1 Follow, Fixed and Classic: out of S40 and on, the same places as with the old switch', JSON.stringify(same) === JSON.stringify(sameOld), { now: same, old: sameOld });
   check('1 ?padcam2312=old-line: out of the School the held stick sends him back in, out of S40 it turns him over 90°', old.school.back && old.s40.off > 90, old);
+}
+if (PARTS.includes('2')) {
+  const R3 = () => {
+    const G = game, h = G.hero, R = G.camRig, D = 180 / Math.PI, o = {}, { to, a } = T.door('ih_house_s40');
+    const key = (on) => { if (T.dev === 'pad') { PAD.buttons[11].pressed = on; PAD.buttons[11].value = on ? 1 : 0; } else on ? G.input.keys.add('Enter') : G.input.keys.delete('Enter'); };
+    const gap = () => T.ad(h.angle + Math.PI, R.yaw);
+    const run = (secs = 1, at = null) => { const a0 = h.angle, r = { from: Math.round(gap()), secs: null, step: 0, turned: 0, back: 0, solid: 0, him: 0 }; let y = R.yaw, dir = 0; key(true);
+      for (let i = 0; i < secs * 60; i++) { at?.(i); G.frame(1 / 60, false); if (i === 1) key(false); const d = T.ad(y, R.yaw); y = R.yaw; r.turned += d; r.step = Math.max(r.step, Math.abs(d)); if (Math.abs(d) > 0.3) { if (dir && Math.sign(d) !== dir) r.back++; dir = Math.sign(d); } if (r.secs == null && Math.abs(gap()) < 2) r.secs = +((i + 1) / 60).toFixed(2); if (R._solidAt(G.camera.position, 0.05)) r.solid++; r.him = Math.max(r.him, Math.abs(T.ad(a0, h.angle))); }
+      r.to = Math.round(gap()); r.turned = Math.round(r.turned); r.step = +r.step.toFixed(1); r.him = Math.round(r.him); r.arm = +G.camera.position.distanceTo(h.pos).toFixed(1); r.sees = R._sees(G.camera.position, h.pos); return r; };
+    for (const dev of ['pad', 'kbd']) { T.mode('free', 'modern', dev); T.put('desert');
+      for (const g of [90, -130, 178]) { R.yaw = h.angle + Math.PI + g / D; T.f(1.2); o[`${dev} ${g}`] = run(); } }
+    T.mode('free');
+    T.put('desert'); T.stick(-90); T.f(1.2); o.held = run(1.2); T.off(); T.f(0.4);
+    T.put('desert'); R.yaw = h.angle + Math.PI + 120 / D; T.f(1.2); const a0 = h.angle; o.pushed = run(1.2, (i) => i === 8 && T.stick(0)); o.pushed.off = Math.round(Math.abs(T.ad(a0, h.angle))); T.off(); T.f(0.4);
+    T.put('desert', to.x, to.z, a + Math.PI); R.yaw = h.angle + Math.PI + 140 / D; T.f(1.2); o.wall = run(1.5);
+    T.put('desert'); R.yaw = h.angle + Math.PI + 90 / D; T.f(1.2); R.lockOn = ((was) => { o.was = was; return () => ({ x: h.pos.x + 4, y: h.pos.y, z: h.pos.z }); })(R.lockOn); R.recenter(); o.lock = !!R._back; R.lockOn = o.was; delete o.was;
+    T.put('ih_house_s40'); { const y = R.yaw; run(0.5); o.room = +T.ad(y, R.yaw).toFixed(2); }
+    T.mode('follow'); T.put('desert'); T.stick(175); T.f(1); o.follow = run(1.2); T.off(); T.f(0.4);
+    T.mode('lba'); T.put('desert'); T.f(1); h.angle += 2; T.f(0.3); o.fixed = []; key(true); for (let i = 0; i < 90; i++) { G.frame(1 / 60, false); if (i === 1) key(false); if (i % 15 === 0) o.fixed.push(+R.yaw.toFixed(4)); }
+    return o; };
+  const N = await session(), n = await N.ev(R3); await N.browser.close();
+  const O = await session('&padcam2312=old-r3'), old = await O.ev(R3); await O.browser.close();
+  const good = (r) => r.secs != null && r.secs <= 0.35 && r.step <= 15 && r.back === 0 && r.solid === 0 && r.to === 0 && Math.abs(r.turned) <= 181;
+  const swings = Object.entries(n).filter(([k]) => /^(pad|kbd) /.test(k)).map(([, r]) => r);
+  check('2 Free: R3 and Enter swing the view behind him within 0.35 s, eased, the shorter way, in nothing solid', swings.length === 6 && swings.every((r) => good(r) && Math.abs(Math.abs(r.turned) - Math.abs(r.from)) <= 2 && r.him === 0), swings);
+  check('2 a stick held meanwhile keeps his line; one pushed meanwhile takes him where the view ends', good(n.held) && Math.abs(n.held.from) > 60 && n.held.him <= 1 && n.pushed.off <= 3, { held: n.held, pushed: n.pushed });
+  check('2 his back to a house: it ends beside it, 4 m or more off, and sees him', n.wall.solid === 0 && n.wall.back === 0 && n.wall.step <= 15 && n.wall.arm >= 4 && n.wall.sees && Math.abs(n.wall.to) <= 90, n.wall);
+  check('2 Follow, walking toward the view: the same, his line kept', good(n.follow) && Math.abs(n.follow.from) > 150 && n.follow.him <= 1, n.follow);
+  check('2 a lock-on and a room: no swing; Fixed the same as with the old switch', !n.lock && n.room === 0 && new Set(n.fixed).size > 3 && JSON.stringify(n.fixed) === JSON.stringify(old.fixed), { lock: n.lock, room: n.room, fixed: n.fixed, old: old.fixed });
+  check('2 ?padcam2312=old-r3: nothing moves in Free', Object.entries(old).filter(([k]) => /^(pad|kbd) /.test(k)).every(([, r]) => r.turned === 0 && r.to === r.from), old);
 }
 done();

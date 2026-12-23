@@ -58,6 +58,7 @@
 import * as THREE from 'three';
 import { clamp, lerp, smoothstep, damp, dampAngle, angleDiff, noise2 } from './math.js';
 import { EYE } from './occlude.js';
+import { PAD_R3 } from './padcam2312.js';
 
 // LIFTCAM-244 (P244, the user on a pad at Citadel's cargo lift: "when the lift finishes, the screen jumps"). A ride's
 // held shot (an override) let go with handBack() is eased into the camera's own view over HAND_BACK_S instead of cut to it.
@@ -138,6 +139,8 @@ const FIX_T = 0.6, FIX_K = 4, FIX_GO = 1.5, FIX_COOL = 1, FIX_NONE = 4, FIX_STIL
 // scenery between it and him draws it in quickly but eased (≤ OCC_IN_V m/s, never a jump), and it lets out only after
 // the way has been clear for OCC_HOLD s (≤ OCC_OUT_V m/s): no pumping in and out along a wall
 const AUTO_V = (24 * Math.PI) / 180, AUTO_A = (45 * Math.PI) / 180, AUTO_MIN = (25 * Math.PI) / 180, AUTO_OFF = (4 * Math.PI) / 180, AUTO_MAX = (115 * Math.PI) / 180, AUTO_IDLE = 2, STEADY = 0.6;
+// PADCAM-2312: the swing behind him (R3, Enter; Free and Follow)
+const BACK_S = 0.33, BACK_ARM = 4, BACK_STEP = Math.PI / 18, BACK_FAR = Math.PI / 2, BACK_IN_V = 40;
 const OCC_IN_V = 8, OCC_OUT_V = 2.5, OCC_HOLD = 0.7, OCC_A = 30, OCC_A_OUT = 5, OCC_DELAY = 0.2, TALL_FREE = 1.0;
 // CAM-FOLLOW, the chase camera (_chase): the arm from his pivot (CH_PIVOT m over the ground under him) is CH_DIST's arm
 // long at its pitch (Settings → Camera distance; the user: "too close and too low" → Medium, a step out and up, then Far fits best: the default), with a CH_FOV° lens; it looks CH_AHEAD m ahead of him, CH_LOOK m up (eased at CH_LOOK_W 1/s). The heading
@@ -632,7 +635,7 @@ export class CameraRig {
 
   // CAM-FOLLOW: the Follow camera's distance and height (Settings → Camera distance: near, medium, far)
   setFollowDistance(d) { this.chDist = CH_DIST[d] ?? CH_DIST.medium; this.isoMax = ISO_MAX[d] ?? ISO_MAX.far; }
-  setMode(m) { this.mode = m === 'free' || m === 'follow' ? m : 'lba'; this.lba.init = false; if (this.fr) this.fr.init = false; if (this.ch) this.ch.init = false; }
+  setMode(m) { this.mode = m === 'free' || m === 'follow' ? m : 'lba'; this.lba.init = false; this._back = null; if (this.fr) this.fr.init = false; if (this.ch) this.ch.init = false; }
   // Interiors: fixed isometric view rotated 45°, like LBA2's indoor scenes.
   setIso(room) { this.iso = room; this.snap(); }
   // a scene change (a door, an exit, travel, a load, a respawn): the next frame starts the new shot outright, behind
@@ -651,7 +654,34 @@ export class CameraRig {
     return true;
   }
   toggleView() { this.view = 1 - this.view; }
-  recenter() { this.lba.behind = true; }
+  recenter() {
+    this.lba.behind = true;
+    // (PADCAM-2312: only Fixed reads that; Free and Follow swing round behind him. Not with a lock-on, whose shot it would break)
+    if (PAD_R3 && this.mode !== 'lba' && !this.iso && !this.override && !this.lockOn?.() && !this.aimHold?.()) { this._back = { s: 0, t: 0, off: null, to: null }; this.backN = (this.backN || 0) + 1; }
+  }
+  // the heading a stick pushed now is read against: the view's, or the one a swing behind him ends on (Hero.inputYaw)
+  get stickYaw() { return this._back?.to ?? this.yaw; }
+  // PADCAM-2312, the swing behind him: how much of what is left it covers in this frame (smoothstep over BACK_S), 1 at its end
+  _backStep(dt) {
+    const B = this._back;
+    B.t += dt;
+    const k = Math.min(1, B.t / BACK_S), s = k * k * (3 - 2 * k), f = k >= 1 ? 1 : (s - B.s) / (1 - B.s);
+    B.s = s;
+    return f;
+  }
+  // Free: the heading nearest his back (off it, within BACK_FAR; the side the view is on first) from which the camera has
+  // BACK_ARM m or more; none: the longest
+  _backOff(t, cp, sp, yaw) {
+    const need = Math.min(BACK_ARM, this.dist);
+    const side = angleDiff(yaw, this.yaw) < 0 ? -1 : 1;
+    let best = 0, arm = -1;
+    for (let a = 0; a <= BACK_FAR + 1e-6; a += BACK_STEP) for (const sg of a ? [side, -side] : [1]) {
+      const d = Math.min(this.dist, this.occluded(t, cp, sp, yaw + sg * a, this.dist, true, true), this._tallFree(t, cp, sp, yaw + sg * a, this.dist));
+      if (d >= need) return sg * a;
+      if (d > arm + 0.25) { arm = d; best = sg * a; }
+    }
+    return best;
+  }
   shake(s = 0.35) { this.shakeT = Math.max(this.shakeT, s * (this.shakeScale ?? 1)); }
 
   // how far along the view from Twinsen before something solid is in the way (`sight`: only what really hides him —
@@ -758,6 +788,7 @@ export class CameraRig {
     // (CAM-2: a drag of the mouse or a finger with no free orbit to turn is let go, not kept for later: it used to pile
     // up through the LBA view, a room or a cutscene and swing the free orbit round all at once when it came back)
     if (input && !(this.mode === 'free' && !this.iso && !this.override && !this.cine)) input.camera(dt);
+    if (this._back && (this._snap || this.override || this.iso || this.cine)) this._back = null;   // (PADCAM-2312: another shot: the swing is let go)
     if (this.cine) { this._hb = null; return; } // a cinematic places the camera itself (src/engine/cinematic.js)
     const snap = this._snap;
     this._snap = false;
@@ -1666,6 +1697,27 @@ export class CameraRig {
     }
   }
 
+  // PADCAM-2312, Follow's swing behind him (_back): the chase's heading and its swing off his back together, the shorter way,
+  // to his back — or, blocked there at every length of the arm, to the cheapest clear view round it (_chaseSearch)
+  _chaseBack(dt, C, T, full, pq, heroV) {
+    const B = this._back, f = C.goal;
+    if (B.off == null) {
+      B.off = 0; B.rise = 0;
+      if (!C.door && this._chaseKeep(T, f, 0, 0, full, pq, heroV) === Infinity) {
+        const S = { fi: 0, ci: 0, walk: false, best: null };
+        this._chaseSearch(S, T, f, full, pq, heroV);
+        if (S.best) { B.off = S.best.sw; B.rise = S.best.rise; }
+      }
+      Object.assign(C, { swGoal: B.off, riseGoal: B.rise, swV: 0, riseV: 0, swAt: C.clk ?? 0, srch: null, sideT: 0, blockT: 0, baseT: 0, walkSw: false });
+    }
+    B.to = f + B.off;
+    const k = this._backStep(dt), st = angleDiff(C.yaw + C.sw, B.to) * k, ds = (B.off - C.sw) * k;
+    C.sw += ds; C.yaw += st - ds; C.dyc = st - ds; C.rise += (B.rise - C.rise) * k;
+    C.vyaw = k >= 1 ? 0 : st / dt;
+    this.why.swingBy = 'back';
+    if (k >= 1) this._back = null;
+  }
+
   // CAM-FOLLOW: the chase camera behind his back (see the header and CH_*)
   _chase(dt, hero, heroAngle, input, snap) {
     const cam = this.cam, P = this.physics, W = this.why, C = (this.ch ??= { init: false });
@@ -1694,6 +1746,8 @@ export class CameraRig {
     // where the view wants to look from: behind his back, or behind his shoulder on the line from the target
     const facing = () => (lock ? Math.atan2(hero.x - tp.x, hero.z - tp.z) + CH_SHOULDER : heroAngle + Math.PI);
     const fresh = snap || !C.init;
+    if (lock || fresh) this._back = null;
+    const B = this._back;   // (PADCAM-2312: the swing behind him, taken below in place of the chase's own)
     if (fresh) {
       Object.assign(C, { init: true, yaw: facing(), vyaw: 0, goal: facing(), h: gy, vh: 0, band: gy, hold: false, arm: null, armV: 0, clearT: 0, lift: 0, vlift: 0, pv: null, fPrev: null, steadyT: 0, lowT: 0, stuckT: 0, pT: null });
       cam.fov = CH_FOV;
@@ -1730,7 +1784,8 @@ export class CameraRig {
       //  view comes round behind him as after any turn. Not with a lock-on, which frames the target itself)
       const aimHeld = !lock && !fresh && !!this.aimHold?.();
       const vt = CH_VMAX * clamp(1 - ((C.arm ?? 0) - (C.want ?? 0)) / CH_LAG, 0.2, 1);   // (the turn's cap, below)
-      if (C.hold || aimHeld) { C.vyaw *= Math.exp(-CH_W * dt); C.yaw += C.vyaw * dt; C.goal = C.yaw; }
+      if (B) { C.hold = false; C.goal = f; C.vyaw = 0; }
+      else if (C.hold || aimHeld) { C.vyaw *= Math.exp(-CH_W * dt); C.yaw += C.vyaw * dt; C.goal = C.yaw; }
       else if (!fresh) {
         C.y = C.yaw; C.vy = C.vyaw;
         // (the arm still far out from where it must come in to: the view turns no faster than it can come in — never a
@@ -1852,7 +1907,8 @@ export class CameraRig {
         if (PIPECAM && r[1]) { at(_pb, yw, r[0], T2, r[2] === 2 ? r[3] : pq(r[0])); if (this._pipeHides(_pb, _ph.set(hero.x + T2.x - T.x, hero.y, hero.z + T2.z - T.z))) r[1] = false; }
         return r;
       };
-      this._chaseClear(dt, C, T, C.hold || lock ? C.yaw : C.yaw + angleDiff(C.yaw, C.goal), full, pq, _t.set(hero.x, hero.y, hero.z), fresh, lock, C.dyc ?? 0, C.vmaxNow ?? CH_VMAX, backArm);
+      if (B) this._chaseBack(dt, C, T, full, pq, _t.set(hero.x, hero.y, hero.z));
+      else this._chaseClear(dt, C, T, C.hold || lock ? C.yaw : C.yaw + angleDiff(C.yaw, C.goal), full, pq, _t.set(hero.x, hero.y, hero.z), fresh, lock, C.dyc ?? 0, C.vmaxNow ?? CH_VMAX, backArm);
       W.swing = angleDiff(y1 - (C.dyc ?? 0), C.yaw + C.sw); W.off = C.sw; W.chase = C.dyc ?? 0;   // (the swing off his back, and the chase's own turn this frame: tests/lib/camrec.js traces)
     }
     // CAM-CLEAR-2: stuck close behind a post (the way out through it blocked, the arm it wants clear beyond it): the
@@ -3202,6 +3258,8 @@ export class CameraRig {
     const d = input ? input.camera(dt) : { dx: 0, dy: 0 };
     const W = this.why, o0 = this.occDist, A = (this.fr ??= { init: false });
     W.user = Math.abs(d.dx) + Math.abs(d.dy);
+    const B = this._back, bf = B ? this._backStep(dt) : 0;
+    if (B) d.dx = 0;   // (PADCAM-2312: the thumb that presses R3 tips its stick: the swing has the view while it lasts)
     this.yaw -= d.dx;
     this.handYaw = (this.handYaw || 0) - d.dx;   // (PADCAM-2312: all the player has turned it: Hero.inputYaw)
     this.pitch = clamp(this.pitch + d.dy, 0.08, 1.2);
@@ -3230,6 +3288,7 @@ export class CameraRig {
       const want = A.on ? clamp(gap * 1.2, -AUTO_V, AUTO_V) : 0, a = (A.on || moving ? AUTO_A : 3 * AUTO_A) * dt;   // (he stops: so does it, quickly)
       A.yawV += clamp(want - A.yawV, -a, a);
       if (this.idleT === 0) A.yawV = 0;   // (the player's hand on the camera wins at once)
+      if (B) { A.yawV = 0; A.on = false; }
       this.yaw += A.yawV * dt; W.auto = A.yawV * dt;
     }
     this.dist = damp(this.dist, 9.5, 3, dt);
@@ -3240,13 +3299,24 @@ export class CameraRig {
     this.target.y += (gy - this.target.y) * (1 - Math.exp(-dt * 4));
     const t = this.target;
     const cp = Math.cos(this.pitch), sp2 = Math.sin(this.pitch);
+    // PADCAM-2312: the swing behind him, by the shorter way; the way he faces now, so a turn he is in is followed
+    if (B) {
+      B.off ??= this._backOff(t, cp, sp2, heroAngle + Math.PI);
+      const y0 = this.yaw;
+      this.yaw += angleDiff(this.yaw, (B.to = heroAngle + Math.PI + B.off)) * bf;
+      W.swing = angleDiff(y0, this.yaw); W.swingBy = 'back';
+    }
     // scenery or a wall between it and him draws it in: quickly but eased, and out again only once the way has stayed
     // clear (thin things — a tree, a post, a rail — he shows between: the camera only keeps its own spot out of them)
     // (CAM-2: a passing post or corner — in the way under OCC_DELAY s — moves nothing, the silhouette shows him; a wall
     // too tall to rise over beside the camera's way draws it in ahead of time, eased, instead of the keep-out's jump)
     {
-      const want = Math.min(this.dist, this.occluded(t, cp, sp2, this.yaw, this.dist, true, true), this._tallFree(t, cp, sp2, this.yaw, this.dist));
-      if (this.occDist > this.dist + 0.5 || snap) { this.occDist = want; A.occV = 0; A.clearT = 0; A.blockT = 0; }
+      const reach = (yw) => Math.min(this.dist, this.occluded(t, cp, sp2, yw, this.dist, true, true), this._tallFree(t, cp, sp2, yw, this.dist)), want = reach(this.yaw);
+      if (B) {
+        // (it comes in over the swing to what the rest of the way round leaves it, never past a wall on the way)
+        const e = angleDiff(this.yaw, B.to), g = bf < 1 ? Math.min(want, reach(this.yaw + e / 3), reach(this.yaw + (2 * e) / 3), reach(B.to)) : want, o = Math.min(this.occDist, this.dist);
+        this.occDist = Math.min(g < o ? o + (g - o) * bf : o, Math.max(want, o - BACK_IN_V * dt)); A.occV = 0; A.blockT = A.clearT = 0;
+      } else if (this.occDist > this.dist + 0.5 || snap) { this.occDist = want; A.occV = 0; A.clearT = 0; A.blockT = 0; }
       else {
         if (want < this.occDist - 0.05) { A.clearT = 0; A.blockT = (A.blockT || 0) + dt; } else { A.blockT = 0; A.clearT += dt; }
         const goal = A.blockT > OCC_DELAY || (A.clearT > OCC_HOLD && want > this.occDist) ? want : null;
@@ -3299,6 +3369,7 @@ export class CameraRig {
       A.vlift = Math.max(0, A.vlift);
     } else if (hard > A.lift) { A.lift = hard; A.vlift = Math.max(0, A.vlift); }   // (CAM-2: and let down eased, as in _lba)
     A.hv = hv;
+    if (B && bf >= 1) this._back = null;
     { const ko = [cam.position.x - x, cam.position.y - y - A.lift, cam.position.z - z], k0 = this._ko || ko; W.keep = Math.hypot(ko[0] - k0[0], ko[1] - k0[1], ko[2] - k0[2]); this._ko = ko; }
     cam.lookAt(this.look);
   }

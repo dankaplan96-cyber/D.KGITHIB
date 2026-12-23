@@ -2,6 +2,9 @@
 // part, ?padcam2312=old-line (several: old-line,old-r3), or ?padcam2312=old for all of them:
 //   line   a stick or key held through a door or a way out keeps his line in Free too, as Follow has done since CAM-DOORS
 //          (actors.js Hero.inputYaw, camera.js _free's handYaw)
+//   r3     R3 with nothing to lock, and Enter, put the camera behind him in Free and Follow (only Fixed read them): a swing of
+//          BACK_S s the shorter way round, ending where the camera can stand (camera.js recenter, _backStep); a stick held
+//          meanwhile keeps his line, one pushed meanwhile reads the view it ends on (actors.js Hero.inputYaw)
 const Q = (() => { try { return (new URLSearchParams(globalThis.location?.search || '').get('padcam2312') || '').split(','); } catch { return []; } })();
 export const padcam = (part) => !Q.includes('old') && !Q.includes('old-' + part);
-export const PAD_LINE = padcam('line');
+export const PAD_LINE = padcam('line'), PAD_R3 = padcam('r3');
