@@ -22,6 +22,10 @@ const LOOK_ROOMS = new Set([...IHOME_IDS, ...HC_ROOMS]);   // (ROOMS-161: the Ha
 // (m from the door's sill: the trigger's middle and its reach (to 1.3 m out and 0.85 m either side: a portico's columns or
 //  a step keep him that far from some sills); where he comes out, just past its reach)
 const IN = 0.45, REACH = 0.85, OUT = 1.45;
+// (BUNKDOOR-2212, registry row 425: the Desert's bunkhouse. Out of its door the walk through the fade took him on west to
+//  0.7 m from the post cabin's porch post, 2 m from its own door and as near the cabin's: turned back, he could end in the
+//  cabin. Out of this door he stops where he lands, before it (main.js transWalk, `still`). ?bunkdoor2212=old)
+const STILL_OUT = new Set(typeof location === 'undefined' || !/[?&]bunkdoor2212=old\b/.test(location.search) ? ['s28'] : []);
 // (WORKPLAN 9.11 Wave C item 5: two doors stand on patches across the clouds, out of reach on foot — Otringal's quay
 //  cargo store in the barges' yard, its dock worker's house on the west quay. Where the walk from the island's shuttle
 //  toward each one meets the cloud gap, a look says so: FAR_LOOK_R m round that spot on the near shore. Mosquibee's honey
@@ -67,7 +71,7 @@ export class IsleHomes extends ChapterBase {
     const d = R?.shutDoors?.find((e) => e.id === id);
     if (!d?.sill) return R ? { room: reg, x: R.spawn.x, z: R.spawn.z, a: R.spawn.a } : null;
     const a = d.ry ?? 0;
-    return { room: reg, x: d.sill.x + Math.sin(a) * OUT, z: d.sill.z + Math.cos(a) * OUT, a };
+    return { room: reg, x: d.sill.x + Math.sin(a) * OUT, z: d.sill.z + Math.cos(a) * OUT, a, still: STILL_OUT.has(id) };
   }
   // a region just built: our doors are ours (not the generic "Locked."), and the shut ones carry their sign
   regionBuilt(ids) { for (const id of ids) if (REGIONS.includes(id)) this.mark(id); }

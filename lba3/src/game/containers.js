@@ -38,6 +38,7 @@ import { ISLES, SLOTS, ISLE_AT } from './zislands.js';
 import * as EP from './props-esmer.js';
 import { Batch, tm, pm, bbox, cyl } from './kit.js';
 import { DESERT, coastDist, trackDist, oasisKeep1812 } from './desert.js';
+import { dt2Keep } from './deserttown2.js';
 import { OASIS_D1 } from './desert1812/oasis.js';   // (DESERT-1812 D1)
 import { TRACKS } from './desert1812/paths.js';
 import { routeDist, keshClear } from './keshlife.js';
@@ -459,6 +460,7 @@ export function regionKeep(R) {
       if (coastDist(lx, lz) < 5) return 'coast';
       if (trackDist(lx, lz, OASIS_D1 ? TRACKS : undefined) < 2.6) return 'track';
       if (OASIS_D1 && oasisKeep1812(lx, lz)) return 'oasis';
+      if (dt2Keep(lx, lz)) return 'lanes';   // (DESERTTOWN2-2112: the town's south lanes stay clear)
       if (routeDist(lx, lz) < 3.2) return 'yacht route';
       if (keshClear(lx, lz, 0.8)) return 'kesh';
       if (P && x > P.x0 - 3 && x < P.x1 + 3 && z > P.z0 - 3 && z < P.z1 + 3) return 'post';

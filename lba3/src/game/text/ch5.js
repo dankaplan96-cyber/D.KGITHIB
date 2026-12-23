@@ -2,6 +2,7 @@
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
 import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
+import { oldFerryText } from '../ferrytext.js';   // (FERRYTICKET-2112: ?ferryticket=old puts the old ferry lines back)
 
 Object.assign(STR.en, {
   p_dig: 'Dig', p_fill: 'Fill', p_board: 'Board', p_relief: 'Open',
@@ -15,7 +16,8 @@ Object.assign(STR.en, {
   c5_hesk_1: "The old hall under the dunes, east of the camp road. Half buried. My grandfather worked there. He hated it.",
   c5_tarra_1: 'Then open it. Kesh has been thirsty long enough.',
   c5_dallan_1: 'Attention, Kesh. By order of the Sunbridge Project, the ferry at the pier is requisitioned for the evacuation.',
-  c5_doran_1: "Requisitioned? That's MY ferry! Well. The Project's. But I'm the one who sails it!",
+  c5_doran_1: "Requisitioned? That's MY ferry! Well. The harbour's. But I'm the one who sails it!",
+  oft_c5_doran_1: "Requisitioned? That's MY ferry! Well. The Project's. But I'm the one who sails it!",
   c5_dallan_2: 'The evacuation list is posted on the stall. Pick-up points: the research post. Project staff only.',
   c5_weaver_1: "Project staff only? There are sixty of us in Kesh!",
   c5_dallan_3: 'I follow the plan.',
@@ -99,3 +101,4 @@ Object.assign(STR.en, {
   it_shovel: 'Shovel', itd_shovel: "Press {e} at a sand drift to dig through it. Brosk's old shovel.",
 });
 old613();
+oldFerryText();

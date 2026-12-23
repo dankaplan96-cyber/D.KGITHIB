@@ -21,6 +21,8 @@ import { PLACE325_OLD } from './place325.js';   // (PLACE-325: the depot's barre
 import { loadDome118 } from './dome118.js';   // (ORDER-118: the west islet's top, the Dino-Fly's secret; ?dome209=1 only)
 import { geo613, mat613 } from './props613.js';   // (VEHICLES-141: the crane's barge; ?vehicles141=old: the code-built one)
 import { KEY141 } from './vehicles141.js';
+import { DORANBOAT2112 } from './desertown2112.js';   // (DORANBOAT-2112: one ferry model on every route; ?doranboat2112=old)
+import { ferry2112, PUBLIC } from './ferry2112.js';
 import { P117, geo117 } from './props117.js';   // (ORDER-117: the harbour's net heap, benches and signposts rebuilt in Blender; ?props117=old: before)
 import { buildHarbourShed } from './harbourshed.js';
 import { mergeStatic } from '../engine/merge.js';
@@ -46,6 +48,7 @@ import { kitFlight1412 } from './kitsteps1412.js';
 import { parapet169 } from './build169.js';   // (BUILD-169: the passage's north door, a landing with a parapet; ?build169=old)
 import { ST1512 } from './stone1512.js';   // (STONE-1512: the promenade flight's sides in the walls' stone; ?stone1512=old)
 import { BUSY1812, B18, copeStones, COPE18 } from './busy1812.js';   // (BUSY-1812: the copings calm and straight; ?busy1812=old)
+import { FINISH2112 } from './finish2112.js';   // (FINISH-2112: the promenade flight's open side, a cheek wall; ?finish2112=old)
 
 // ================================================================== layout
 // Everything that the vegetation scatter must keep clear of (world.js asks
@@ -1395,6 +1398,7 @@ export function fishingBoat() {   // (exported for #68 stage 1: Port-Belooga's m
 function buildFerry(W, parent, x, z) {
   const grp = new THREE.Group(); grp.position.set(x, 0, z); parent.add(grp);
   const L = 12.5, Bm = 4.4, H0 = 1.95; // gunwale above water
+  const vg = DORANBOAT2112 ? new THREE.Group() : grp;   // (DORANBOAT-2112, ?doranboat2112=old: this look; else it is not shown and ferry2112.js's is)
   const hull = cached('ferryhull', () => hullGeometry({ L, B: Bm, D: 2.9, sheer: 0.55, transom: 0.82, t: 0.1, nu: 34, nv: 18,
     paint: (c, y, u, v, inner) => {
       if (inner) c.set('#6a7480');
@@ -1403,7 +1407,7 @@ function buildFerry(W, parent, x, z) {
       else if (y > -0.32) c.set(y > -0.12 ? '#e0b860' : '#c89a48'); // brass sheer band
       else c.set('#2f8c8a');                         // teal hull
     } }));
-  mesh(grp, hull.geo, tm('teal', { vc: true, color: '#ffffff', rough: 0.55, metal: 0.25 }), 0, H0, 0);
+  mesh(vg, hull.geo, tm('teal', { vc: true, color: '#ffffff', rough: 0.55, metal: 0.25 }), 0, H0, 0);
   const deckY = H0 - 0.22;
   // deck: outline of the inner hull at deck height
   {
@@ -1413,11 +1417,11 @@ function buildFerry(W, parent, x, z) {
     pts.forEach(([a, b], i) => (i ? s.lineTo(a, b) : s.moveTo(a, b)));
     for (let i = n; i >= 0; i--) s.lineTo(pts[i][0], -pts[i][1]);
     const dg = extrude(s, 0.12, TILE.deck); dg.rotateX(Math.PI / 2);
-    mesh(grp, dg, tm('deck', { color: '#c8c4d4', rough: 0.7, metal: 0.2 }), 0, deckY, 0);
+    mesh(vg, dg, tm('deck', { color: '#c8c4d4', rough: 0.7, metal: 0.2 }), 0, deckY, 0);
   }
   const teal = tm('teal', { rough: 0.55, metal: 0.3 }), brass = tm('brass', { rough: 0.38, metal: 0.75 }), white = tm('concrete', { color: '#f4f0e8', rough: 0.6 });
   // cabin with portholes
-  const cab = new THREE.Group(); cab.position.set(-1.6, deckY, 0); grp.add(cab);
+  const cab = new THREE.Group(); cab.position.set(-1.6, deckY, 0); vg.add(cab);
   mesh(cab, bbox(5.2, 2.0, 3.0, 0.12, 2), white, 0, 1.0, 0);
   mesh(cab, bbox(5.5, 0.16, 3.3, 0.06, 1.5), brass, 0, 2.06, 0);
   mesh(cab, bbox(5.25, 0.3, 3.05, 0.04, 1), teal, 0, 0.15, 0);
@@ -1429,7 +1433,7 @@ function buildFerry(W, parent, x, z) {
     mesh(cab, new THREE.CircleGeometry(0.18, 16), glass, px, 1.15, s * 1.515, s > 0 ? 0 : Math.PI, { cast: false });
   }
   // wheelhouse on top
-  const wh = new THREE.Group(); wh.position.set(-0.4, deckY + 2.14, 0); grp.add(wh);
+  const wh = new THREE.Group(); wh.position.set(-0.4, deckY + 2.14, 0); vg.add(wh);
   mesh(wh, bbox(2.4, 1.5, 2.4, 0.1, 2), white, 0, 0.75, 0);
   mesh(wh, bbox(2.7, 0.18, 2.7, 0.06, 1.5), brass, 0, 1.58, 0);
   const win = pm('#2a5a70', 0.1, { metalness: 0.4, emissive: '#2a9ac0', emissiveIntensity: 0.25 });
@@ -1438,20 +1442,20 @@ function buildFerry(W, parent, x, z) {
   mesh(wh, cyl(0.04, 0.04, 1.2, 6, 1), brass, -0.6, 2.2, 0);
   mesh(wh, new THREE.SphereGeometry(0.11, 12, 8), glowCyan(), -0.6, 2.85, 0, 0, { cast: false });
   // funnel (brass, teal band, emblem)
-  mesh(grp, lathe([[0.62, 0], [0.62, 0.15], [0.55, 0.2], [0.58, 1.9], [0.66, 2.0], [0.66, 2.12], [0.5, 2.12]], 20, 1.2), brass, -3.4, deckY + 2.1, 0);
-  mesh(grp, cyl(0.6, 0.59, 0.42, 20, 1.2), teal, -3.4, deckY + 3.2, 0);
-  for (const s of [-1, 1]) mesh(grp, cached('emq', () => new THREE.PlaneGeometry(1, 1)), emblemMaterial(), -3.4, deckY + 3.15, s * 0.6, s > 0 ? 0 : Math.PI, { cast: false }).scale.setScalar(0.62);
+  mesh(vg, lathe([[0.62, 0], [0.62, 0.15], [0.55, 0.2], [0.58, 1.9], [0.66, 2.0], [0.66, 2.12], [0.5, 2.12]], 20, 1.2), brass, -3.4, deckY + 2.1, 0);
+  mesh(vg, cyl(0.6, 0.59, 0.42, 20, 1.2), teal, -3.4, deckY + 3.2, 0);
+  for (const s of [-1, 1]) mesh(vg, cached('emq', () => new THREE.PlaneGeometry(1, 1)), emblemMaterial(), -3.4, deckY + 3.15, s * 0.6, s > 0 ? 0 : Math.PI, { cast: false }).scale.setScalar(0.62);
   // big emblem on the cabin sides
   for (const s of [-1, 1]) {
-    const e = mesh(grp, cached('emq', () => new THREE.PlaneGeometry(1, 1)), emblemMaterial(), 1.25 - 1.6, deckY + 1.15, s * 1.53, s > 0 ? 0 : Math.PI, { cast: false });
+    const e = mesh(vg, cached('emq', () => new THREE.PlaneGeometry(1, 1)), emblemMaterial(), 1.25 - 1.6, deckY + 1.15, s * 1.53, s > 0 ? 0 : Math.PI, { cast: false });
     e.scale.setScalar(1.25);
   }
-  for (const s of [-1, 1]) { const e = mesh(grp, cached('emq', () => new THREE.PlaneGeometry(1, 1)), emblemMaterial(), 3.6, H0 - 0.95, s * (hull.hb(0.79) + 0.04), s > 0 ? 0 : Math.PI, { cast: false, rz: 0 }); e.scale.setScalar(0.95); }
+  for (const s of [-1, 1]) { const e = mesh(vg, cached('emq', () => new THREE.PlaneGeometry(1, 1)), emblemMaterial(), 3.6, H0 - 0.95, s * (hull.hb(0.79) + 0.04), s > 0 ? 0 : Math.PI, { cast: false, rz: 0 }); e.scale.setScalar(0.95); }
   // bow: hatch, bitts, mast with a lamp
-  mesh(grp, bbox(1.4, 0.35, 1.4, 0.06, 1), teal, 2.6, deckY + 0.17, 0);
-  mesh(grp, bbox(1.5, 0.08, 1.5, 0.03, 1), tm('hazard', { rough: 0.6 }), 2.6, deckY + 0.38, 0);
-  mesh(grp, cyl(0.07, 0.09, 3.2, 8, 1), brass, 4.4, deckY + 1.6, 0);
-  mesh(grp, new THREE.SphereGeometry(0.12, 12, 8), glowCyan(), 4.4, deckY + 3.25, 0, 0, { cast: false });
+  mesh(vg, bbox(1.4, 0.35, 1.4, 0.06, 1), teal, 2.6, deckY + 0.17, 0);
+  mesh(vg, bbox(1.5, 0.08, 1.5, 0.03, 1), tm('hazard', { rough: 0.6 }), 2.6, deckY + 0.38, 0);
+  mesh(vg, cyl(0.07, 0.09, 3.2, 8, 1), brass, 4.4, deckY + 1.6, 0);
+  mesh(vg, new THREE.SphereGeometry(0.12, 12, 8), glowCyan(), 4.4, deckY + 3.25, 0, 0, { cast: false });
   // railing following the deck edge (teal posts, brass top rail)
   {
     const n = 22, top = [], mid = [];
@@ -1465,13 +1469,14 @@ function buildFerry(W, parent, x, z) {
       }
       top.push(pts1); mid.push(pts2);
     }
-    for (const p of top) mesh(grp, tube(p, 0.04, 6, 1), brass, 0, 0, 0, 0, { cast: false });
-    for (const p of mid) mesh(grp, tube(p, 0.025, 6, 1), teal, 0, 0, 0, 0, { cast: false });
-    instances(grp, cached('rpost', () => cyl(0.03, 0.03, 0.95, 6).translate(0, 0.475, 0)), teal, posts, { cast: false });
+    for (const p of top) mesh(vg, tube(p, 0.04, 6, 1), brass, 0, 0, 0, 0, { cast: false });
+    for (const p of mid) mesh(vg, tube(p, 0.025, 6, 1), teal, 0, 0, 0, 0, { cast: false });
+    instances(vg, cached('rpost', () => cyl(0.03, 0.03, 0.95, 6).translate(0, 0.475, 0)), teal, posts, { cast: false });
   }
   // lifebuoys
   const buoy = cached('buoy', () => { const g = new THREE.TorusGeometry(0.3, 0.09, 8, 20); const c = []; const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)); const red = Math.floor(((a + Math.PI) / (Math.PI * 2)) * 8) % 2; const cc = new THREE.Color(red ? '#d8402a' : '#f4f0e8'); c.push(cc.r, cc.g, cc.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; });
-  for (const s of [-1, 1]) mesh(grp, buoy, VC(), -0.2, deckY + 1.15, s * 1.62, s > 0 ? 0 : Math.PI);
+  for (const s of [-1, 1]) mesh(vg, buoy, VC(), -0.2, deckY + 1.15, s * 1.62, s > 0 ? 0 : Math.PI);
+  if (DORANBOAT2112) ferry2112(grp);   // (DORANBOAT-2112: the one ferry model of every route, ferry2112.js, its sizes this one's: the gangway and the colliders below fit it as before)
   // gangway from the pier to the deck
   const gw = new THREE.Group(); gw.position.set(2.0, 0, 2.05); grp.add(gw);
   const gwLen = 1.6;
@@ -1495,7 +1500,7 @@ function buildFerry(W, parent, x, z) {
   cols.push(P.add({ type: 'box', x: x - 2.4, z: z + (Bm / 2 - 0.12), hw: 4.0, hd: 0.08, rot: 0, top: deckY + 1.0, noStand: true, seeThrough: true }));
   cols.push(P.add({ type: 'box', x: x + 4.0, z: z + (Bm / 2 - 0.3), hw: 1.4, hd: 0.08, rot: -0.25, top: deckY + 1.0, noStand: true, seeThrough: true }));
 
-  const glow = new THREE.PointLight('#5ae0ff', 2.5, 7, 2); glow.position.set(-1.6, deckY + 1.2, 2.6); grp.add(glow);
+  const glow = new THREE.PointLight(PUBLIC ? '#ffd9a0' : '#5ae0ff', PUBLIC ? 1.6 : 2.5, 7, 2); glow.position.set(-1.6, deckY + 1.2, 2.6); grp.add(glow);
   W.updaters.push((dt, tt) => {
     if (!grp.visible) return;
     grp.position.y = Math.sin(tt * 0.9) * 0.04 * (0.6 + W.storm);
@@ -3636,6 +3641,23 @@ function buildFlatTown(W, root) {
       B.add(cached('promFlankS', () => boxUV(new THREE.ShapeGeometry(mir), WALL_TILE)), rubS, S.xa, TOWN_FLAT - base, S.zS + 0.012);
     }
     for (let i = 0; i < S.n; i++) physics.add({ type: 'box', x: S.xa - (i + 0.5) * tr, z: (S.zN + S.zS) / 2, hw: tr / 2, hd: depth / 2, rot: 0, top: TOWN_FLAT + (i + 1) * rise, seeThrough: true });
+    // FINISH-2112 (C1): its +z side stood open over the low ground beside it (the drop 0.76 m a third of the way up, 3.2 m
+    // where the promenade's inland wall begins). A cheek wall in that wall's rubble along it, from the street to the
+    // inland wall's face: its coping one line through the nosings, 0.4 m over them, meeting the inland wall's coping
+    // flush; down into the ground all along. Colliders beside each tread, 0.5 m over it (never stood on; `block`, so they
+    // stop him from that tread and the next two). The treads' own boxes never stop him (risers 0.19, under the 0.55 m
+    // step), so they make no slot with the cheek for the engine's slot fill (NOTCHES-275); the run checks it.
+    if (FINISH2112) {
+      const CW = 0.25, xe = PROM.xi + 0.05 - 0.02, Lc = S.xa - xe, xm = (S.xa + xe) / 2, k = -rise / tr, zc = S.zS + CW / 2;
+      const nose = (x) => TOWN_FLAT + rise * (1 + (S.xa - x) / tr), UP = PROM_H + 0.02 - nose(xe), line = (x) => nose(x) + UP;
+      const foot = TOWN_FLAT - 0.6, hgt = line(xe) - 0.2 - foot, sh = (g) => g.clone().applyMatrix4(new THREE.Matrix4().makeShear(k, 0, 0, 0, 0, 0));
+      // (FINISHCIT-2212: its courses level as the wall's it meets, laid by the metre after the shear: sheared with it, they ran
+      //  down the flight's slope)
+      B.add(boxUV(sh(wallBox(Lc, hgt, CW, 0.03)), WALL_TILE), rubS, xm, line(xm) - 0.2 - hgt / 2, zc);
+      B.add(sh(bbox(Lc + 0.02, 0.22, CW + 0.06, 0.03, TILE.stone)), cope, xm, line(xm) - 0.11, zc);
+      for (let i = 0; i < S.n; i++) { const xc = S.xa - (i + 0.5) * tr; if (xc < xe) break;
+        physics.add({ type: 'box', x: xc, z: zc, hw: tr / 2 + 0.03, hd: CW / 2 + 0.03, rot: 0, top: TOWN_FLAT + (i + 1) * rise + 0.5, noStand: true, block: true, seeThrough: true }); }
+    }
   }
   // the square's plaza: its steps, stone rings round it, each from under the street to its tread (world.js plaza walks
   // the incline under them, a step of 0.21 m is no wall)

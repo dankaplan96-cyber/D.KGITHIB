@@ -2,18 +2,21 @@
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
 import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
+import { oldFerryText } from '../ferrytext.js';   // (FERRYTICKET-2112: ?ferryticket=old puts the old ferry lines back)
 
 Object.assign(STR.en, {
   n_hesk: 'Hesk', n_tarra: 'Mother Tarra', n_ilka: 'Professor Ilka', n_dallan: 'Dallan', n_dkid: 'Sani', n_dtrader: 'Brosk', n_weaver: 'Lumi',
   p_rope: 'Pick Up', p_desk: 'Search', p_code: 'Enter Code', p_carving: 'Inspect', p_ride: 'Ride', p_listen: 'Listen', p_push: 'Push',
 
   // arrival
-  c4_arrive: 'Back on Twinsun, Doran trades the ship for the Project\'s ferry. Two days south of Citadel, it slides into the shallows of Desert Island.',
+  c4_arrive: "Back on Twinsun, Doran trades the ship for the harbour ferry. Two days south of Citadel, it slides into the shallows of Desert Island.",
+  oft_c4_arrive: 'Back on Twinsun, Doran trades the ship for the Project\'s ferry. Two days south of Citadel, it slides into the shallows of Desert Island.',
   c4_doran_1: "Port Ludo, and Kesh grown up around it. I'll wait at the pier. Don't let the sun cook your brain.",
   c4_tw_arrive: "A professor the Project sacked. Someone in the village must know her.",
 
   // the village
-  c4_kid_1: "You came on the Project's ferry. Mum says Project people take the water and leave the bill.",
+  c4_kid_1: "You came on the ferry. Mum says the Project people on it take the water and leave the bill.",
+  oft_c4_kid_1: "You came on the Project's ferry. Mum says Project people take the water and leave the bill.",
   c4_kid_pump: "I hear the pump from my roof. Every gust it goes clack, clack, grrrk. Two gears clack. One grinds.",
   c4_kid_pump2: "Not a clacky one! Watch them when the wind pulls. The grinding one doesn't turn. It spits sand.",
   c4_kid_leak: 'Now it goes thump, thump, and then splash. On the ground, not in the oasis.',
@@ -149,3 +152,4 @@ Object.assign(STR.en, {
   it_notebook: "Ilka's notebook", itd_notebook: 'Survey drawings of the dig. The gate code: 4-1-7.',
 });
 old613();
+oldFerryText();

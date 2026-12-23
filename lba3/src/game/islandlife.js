@@ -37,7 +37,12 @@ import { otrBarDoors } from './otrbar.js';
 import { Kit, MAT, rbox, cyl } from './props.js';
 import { skiff as eSkiff } from './props-esmer.js';   // (PLACES-164 §13: the skiff that waits off Knartas' harbour)
 import { PLACES164 } from './places164.js';   // (PLACES-164 §13: Knartas' boat comes in by the light; Mosquibee's shuttle shadow)
+import { isle1912 } from './isles1912/common.js';
 import { NEW1912 as UG1912, ANCHORS as UG_A } from './isles1912/undergas.js';   // (ISLES-1912 Under Celebration: the pump engine moved, the second one cut)
+// ISLESTOPS-2112: two residents' stops on the planner's ground again after the islands as the original's (ISLES-1912): the
+// porter's knock at the hotel's moved door stood 1 m off it, Quill's "boats" stop over the clouds where Knartas' basin
+// now is; ?islestops2112=old: as before
+const ISLESTOPS2112 = typeof location === 'undefined' || !/[?&]islestops2112=old\b/.test(location.search);
 const UG_PUMP = UG_A.pump, UG_BOARD = { x: -40.08, z: -34.82 };
 
 const PI = Math.PI;
@@ -111,8 +116,9 @@ export const ISLE_PEOPLE = {
   ] },
   // ---------------------------------------------------------------- Knartas: the harbour (pad −23.8, −41.8; HARBOUR −15.8, −16.8)
   knartas: { people: [
+    // (ISLESTOPS-2112: Quill's boats stop on the quay by the skiff's tie, facing it)
     { id: 'kn_quill', char: 'oku', tint: '#e8f4ff', color: '#90b8e0', speed: 0.8, rounds: {
-      ord: [at('qu_boats', -20.6, -30.4, 'stand', [12, 18], { d: 2.6, gest: ['nod'] }), at('qu_light', -15.8, -16.8, 'stand', [10, 14], { d: 1.0, gest: ['sigh'] }), at('qu_bench', -14.3, -35.8, 'stand', [6, 9])],
+      ord: [at('qu_boats', -20.6, -30.4, 'stand', [12, 18], ISLESTOPS2112 && isle1912('knartas') ? { d: 4.6, dir: PI / 2, gest: ['nod'] } : { d: 2.6, gest: ['nod'] }), at('qu_light', -15.8, -16.8, 'stand', [10, 14], { d: 1.0, gest: ['sigh'] }), at('qu_bench', -14.3, -35.8, 'stand', [6, 9])],
     } },
     { id: 'kn_nets', char: 'nara_c', tint: '#f0fff4', color: '#a0e0b8', speed: 0.85, rounds: {
       ord: [at('ne_rack1', -29.8, -38.3, 'browse', [18, 26], { d: 1.0 }), at('ne_crate', -17.3, -40.3, 'put', [5, 7], { carry: 'basket', d: 1.0, dir: PI }), at('ne_rack2', -11.8, -41.8, 'browse', [16, 22], { d: 1.0, carry: null })],
@@ -325,7 +331,12 @@ export function isleDefs(game) {
       for (const p of I.people) {
         R._isleStops[p.id] = Object.fromEntries(Object.entries(p.rounds).map(([k, st]) => [k, st.map((s) => {
           // (the porter goes in at the hotel's own door)
-          if (s.door && hd && s.id === 'po_hotel') return { id: s.id, act: 'knock', dur: s.dur, ...(s.carry !== undefined ? { carry: s.carry } : {}), x: hd.out.x, z: hd.out.z, a: hd.out.a + PI, door: { x: hd.x, z: hd.z } };
+          if (s.door && hd && s.id === 'po_hotel') {
+            let x = hd.out.x, z = hd.out.z, a = hd.out.a + PI;
+            // (ISLESTOPS-2112: the slot outside the door off the planner's ground: the nearest of it, facing the door)
+            if (ISLESTOPS2112) { const nv = navOf(game); if (!nv.walkable(x, z)) { const q = near(nv, (px, pz) => nv.walkable(px, pz), x, z); if (!q.unresolved) { x = q.x; z = q.z; a = Math.atan2(hd.x - x, hd.z - z); } } }
+            return { id: s.id, act: 'knock', dur: s.dur, ...(s.carry !== undefined ? { carry: s.carry } : {}), x, z, a, door: { x: hd.x, z: hd.z } };
+          }
           return resolveStop(game, R, s, o, avoid);
         })]));
       }

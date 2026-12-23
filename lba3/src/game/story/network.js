@@ -18,6 +18,7 @@ import { VALVE_EFFECT, buildGlider, buildRelay } from '../valveroom.js';
 import { SHAFT_TOP } from '../island.js';
 import { storyJourney } from '../travelfilm.js';
 import { NetThread } from './netline.js';
+import { V2212 } from '../vehicles2212.js';
 import { NetB8 } from './balances.js';   // (EXP-3: Tessa's B-8 on the valve room's relay, the expanded campaign only)
 import { MillHoist } from './millhoist.js';   // (#27 PACE: Oku's sack hoist, the old mill's second way up)
 import '../text/ch10.js';
@@ -33,6 +34,9 @@ import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
 import { gaugeCanvas } from '../closeup613w3.js';
 import { dialFaceCanvas } from '../dials613.js';
 import { PLACES164 } from '../places164.js';   // (PLACES-164 §5: Arthur's slip of Zoé's marks; the signal by the dials)
+// GUARDWALK-2212 (row 430): Dallan's guard at the bore walks all the way back to his cabin, also when the clone and the sentry
+// fall first and the station is done meanwhile (he was gone from one frame to the next). ?guardwalk2212=old: as before
+const GUARDWALK = typeof location === 'undefined' || !/[?&]guardwalk2212=old\b/.test(location.search);
 
 const STATIONS = ['mill', 'valves', 'light', 'bore', 'dome'];
 // PLACES-164 §15 (the owner's brief): each station, as it joins, answers with a sound of its own place already heard
@@ -178,7 +182,7 @@ export class Network extends ChapterBase {
       // (STAND-DOWN: the guard is a man of Dallan's old roster. When he comes out, Dallan, at the bore, orders him to stand
       //  down under the council's order, and he walks back to his cabin: the clone and the sentry are FunFrock's machines,
       //  reactivated by the project, and they keep to their old orders. Once he is gone he stays gone, after a load too.)
-      out.push({ id: 'nguard', kind: 'guardG', group: 'nbore', x: gd.x, z: gd.z, angle: face(gd.x, gd.z), when: (f) => live(f) && !!f.c10_boreW2 && (this.boreWant ?? 2) > 1 && (!f.c10_guardDown || !!this.guardLeaving) });
+      out.push({ id: 'nguard', kind: 'guardG', group: 'nbore', x: gd.x, z: gd.z, angle: face(gd.x, gd.z), when: (f) => (live(f) && !!f.c10_boreW2 && (this.boreWant ?? 2) > 1 && (!f.c10_guardDown || !!this.guardLeaving)) || (GUARDWALK && this.isCur(f) && !!f.c10_guardDown && !!this.guardLeaving) });   // (GUARDWALK-2212: his walk back is finished, also when the two machines fall before he is in)
     }
     if (D?.bore && D.post) {
       // the sentry automaton at the post's gate: the last of the second wave (it keeps its post: it comes at him when he walks to it)
@@ -189,7 +193,8 @@ export class Network extends ChapterBase {
       const d = M.observatory.door, g = M.monastery.gate;
       // on the open ridge: a crystal crawler on its own, then two mites near the dome's door
       out.push({ id: 'ncrawler', kind: 'crawler', x: g.x + (d.x - g.x) * 0.5, z: g.z + (d.z - g.z) * 0.5, group: 'nridge', when: (f) => this.isCur(f) && !!f.c10_pim && !f.c10_dome });
-      [0.86, 0.9].forEach((t, i) => out.push({ id: 'nmite' + i, kind: 'mite', x: g.x + (d.x - g.x) * t + (i ? 2 : -2), z: g.z + (d.z - g.z) * t, group: 'nridge2', when: (f) => this.isCur(f) && !!f.c10_pim && !f.c10_dome }));
+      // (SPELLS-UNIQUE-2112: crystal-shelled, as chapter 4's: a later use of the lightning; the gust still pushes them)
+      [0.86, 0.9].forEach((t, i) => out.push({ id: 'nmite' + i, kind: 'mite', shell: true, x: g.x + (d.x - g.x) * t + (i ? 2 : -2), z: g.z + (d.z - g.z) * t, group: 'nridge2', when: (f) => this.isCur(f) && !!f.c10_pim && !f.c10_dome }));
     }
     return out;
   }
@@ -293,6 +298,13 @@ export class Network extends ChapterBase {
     const from = ['citadel', 'desert', 'hamalayi'].includes(here) && (g.room?.id ?? 'citadel') === here ? this.gliderSpot(here) : null, to = from ? this.gliderSpot(dest) : null;
     const go = (then) => this.flyTo(dest, then);
     if (from && to) storyJourney(g, { from, to, mode: 'glider', aboard: [hesk], landWith: [hesk] }, go); else go();
+  }
+  // VEHICLES-2212: there is one glider in this chapter, Hesk's, at his landings; the field's own is away (story/index.js,
+  // story/kesh.js). A flight picked at a field's board is flown with him: from where it stands to where he sets it down, so
+  // no craft appears at an empty field or is gone as the film ends (travel.js travelTo). false: not now, the plain journey
+  fieldFlight(p) {
+    if (!V2212.twogliders || !this.isCur() || !this.f.c10_started || p.mode !== 'glider' || !this.gliderAt?.[this.region()]) return false;
+    this.fly(p.region); return true;
   }
   flyTo(dest, then = null) {
     const g = this.game;
@@ -649,10 +661,15 @@ export class Network extends ChapterBase {
   // STAND-DOWN: a second after the Grobo guard comes out of his cabin, Dallan (at the bore) orders him to stand down, and he
   // walks back to his cabin's door. Dallan was project security on this island for a year: the guard answers to him, the
   // machines do not. (Only while Dallan is there and the guard is up; once, saved as c10_guardDown.)
+  guardGone() {
+    if (!this.guardLeaving) return;
+    const gd = this.game.enemies.find((e) => e.def?.id === 'nguard');
+    if (!gd || gd.gone || !gd.present) { this.guardLeaving = false; this.story.refreshCast({ walk: true }); }
+  }
   standDownGuard(dt) {
     const g = this.game, f = this.f;
     const gd = g.enemies.find((e) => e.def?.id === 'nguard'), dl = this.npc('dallan');
-    if (this.guardLeaving && (!gd || gd.gone || !gd.present)) { this.guardLeaving = false; this.story.refreshCast({ walk: true }); }
+    this.guardGone();
     if (f.c10_guardDown || !gd || !gd.present || !gd.alive || !dl?.present) { this.guardSeen = 0; return; }
     this.guardSeen = (this.guardSeen || 0) + dt;
     if (this.guardSeen < 1.0 || g.state !== 'play') return;
@@ -672,6 +689,7 @@ export class Network extends ChapterBase {
     this.nudge(dt, 'c10_valves2', vstuck, 60, 'p190_c10_valves2');
     this.nudge(dt, 'c10_valves3', vstuck, 150, 'p190_c10_valves3');
     if (this.room() === 'hamalayi') this.M.snow.focus = g.hero.pos;
+    if (GUARDWALK && f.c10_bore) this.guardGone();
     if (!f.c10_boreRelay || f.c10_bore) { if (this.boreWant != null) { this.boreWant = undefined; this.boreT = 0; } }
     else if (g.state === 'play') {
       const ds = this.boreDrones();

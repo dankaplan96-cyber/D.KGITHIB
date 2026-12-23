@@ -86,7 +86,7 @@ r = await ev(async ([G0, VIEWS, FB]) => { const o = {}, G = game, D = G.rooms.de
   o.bw = TT.walk([[-87.0, -10.5], [-88.0, -15.4], [-100, -16.6], [-111, -17.8], [-116.0, -19.6], [-118.3, -22.5], door]); o.bat = TT.here(); o.bclear = TT.clear();
   o.back = TT.walk([[-118.3, -22.5], [-116.0, -19.6], [-100, -16.6], [-88.0, -15.4], [-87.0, -10.5], [-86.0, -6.0]]); o.kat = TT.here();
   return o; }, [GREEN_LH, VIEW.toString(), FERRY_D5.board]);
-check('2 from Kesh\'s plaza (the fountain) down to the harbour\'s plaza and along the north quay to the ferry\'s stop, by the keys: the stop\'s menu offered there (chapter 4)', r.town.r === 'arrived' && r.quay.r === 'arrived' && r.stop.r === 'arrived' && r.sclear < 0.03 && r.it?.kind === 'isleShuttle' && r.it?.id === 'desert_ferry', { town: r.town, quay: r.quay, stop: r.stop, at: r.sat, it: r.it });
+check('2 from Kesh\'s plaza (the fountain) down to the harbour\'s plaza and along the north quay to the ferry\'s stop, by the keys: the stop\'s menu offered there (chapter 4)', r.town.r === 'arrived' && r.quay.r === 'arrived' && r.stop.r === 'arrived' && r.sclear < 0.03 && (r.it?.kind === 'isleShuttle' || r.it?.kind === 'ftBoard') && r.it?.id === 'desert_ferry', { town: r.town, quay: r.quay, stop: r.stop, at: r.sat, it: r.it });
 check('2 the FERRY board in the play camera\'s view, face on, from where the way from town comes onto the north quay and along it', [r.view1, r.view2].every((v) => v.inFrame && v.face > 0.5 && !v.blocked), { fromRamp: r.view1, fromQuay: r.view2 });
 check('2 from the stop down the arm to the landing, by the keys, clear', r.down.r === 'arrived' && Math.abs(r.dat.y - ARM.top) < 0.15 && r.dclear < 0.03, { walk: r.down, at: r.dat });
 check('2 from the beach up the breakwater\'s root, along its crest, round the corner to the green lighthouse\'s door, by the keys', r.bw.r === 'arrived' && r.bclear < 0.03, { walk: r.bw, at: r.bat, clear: r.bclear });
@@ -95,7 +95,11 @@ check('2 and back along the breakwater to the beach', r.back.r === 'arrived', { 
 // chapter 4: the board's menu at the stop takes him to Citadel (the keys, the menu)
 r = await ev(() => { const G = game, f = G.travel.points.desert_ferry;
   TT.put(-75, -68.8, -Math.PI / 2); TT.walk([[-80.2, -68.6]]); P.face(f.x, f.z);
-  const it = G.findInteractable(); if (it?.kind !== 'isleShuttle') return { r: 'no menu', kind: it?.kind };
+  const it = G.findInteractable();
+  if (it?.kind === 'ftBoard') {   // (FERRYTICKET-2112: the board is read; the crossing bought from Marlo at the gangway)
+    G.hero.coins = Math.max(G.hero.coins, 10); const b = P.ferryTicket('desert_ferry', 'citadel_ferry'); const c = G.travel.points.citadel_ferry, h = G.hero;
+    return { r: b.r === 'boarded' ? 'rode' : b.r, items: b.items, state: G.state, room: G.room?.id ?? null, d: +Math.hypot(h.pos.x - c.x, h.pos.z - c.z).toFixed(1) }; }
+  if (it?.kind !== 'isleShuttle') return { r: 'no menu', kind: it?.kind };
   P.tap('KeyE', 0.1);
   const items = [...document.querySelectorAll('#shop .item')].map((b) => b.querySelector('span').textContent);
   const i = items.findIndex((t) => t.startsWith('Citadel'));
@@ -109,9 +113,12 @@ check('2 chapter 4: the board\'s menu (Citadel Harbour) takes him over to Citade
 r = await ev(async () => { const G = game, h = G.hero, p = G.travel.points.citadel_ferry, L = p.landing || p, D = G.rooms.desert;
   const a = Math.atan2(L.x - p.x, L.z - p.z), x = p.x + Math.sin(a) * 6, z = p.z + Math.cos(a) * 6;
   G.exitRoom({ x, z, a: a + Math.PI }, true); P.settle();
-  const here = () => { const it = G.findInteractable(); return it?.kind === 'isleShuttle' && it.point?.id === 'citadel_ferry'; };
+  const here = () => { const it = G.findInteractable(); return (it?.kind === 'isleShuttle' || it?.kind === 'ftBoard') && it.point?.id === 'citadel_ferry'; };
   P.go(p.x, p.z, { tol: Math.max(1.5, p.r - 1.2), run: true, stopWhen: here, maxT: 150 }); P.face(p.x, p.z);
   if (!here()) return { r: 'no menu', kind: G.findInteractable()?.kind };
+  if (G.findInteractable()?.kind === 'ftBoard') {   // (FERRYTICKET-2112: the ticket from Ines at the harbour office, handed to Marlo)
+    G.hero.coins = Math.max(G.hero.coins, 10); const b = P.ferryTicket('citadel_ferry', 'desert_ferry');
+    return { r: b.r === 'boarded' ? 'rode' : b.r, via: b.via, room: G.room?.id, state: G.state, at: TT.here(), d: +Math.hypot(h.pos.x - D.dock.x, h.pos.z - D.dock.z).toFixed(2), clear: TT.clear() }; }
   P.tap('KeyE', 0.1);
   const items = [...document.querySelectorAll('#shop .item')].map((b) => b.querySelector('span').textContent);
   const i = items.findIndex((t) => t.startsWith('Desert Island'));
@@ -130,7 +137,7 @@ r = await ev(async () => { const G = game, f = G.flags, D = G.rooms.desert, { t 
   P.settle(); TT.put(-75, -68.8, -Math.PI / 2); TT.walk([[-80.2, -68.6]]);
   const it = G.findInteractable();
   return { ch: f.chapterKey, taken: !!f.c5_ferryTaken, shown: !!D.ferry?.group?.visible, it: it && { kind: it.kind, id: it.point?.id }, closedLine: t('tr_ferry_closed_desert') !== 'tr_ferry_closed_desert' }; });
-check('2b chapter 5 (the Project took the ferry): no ferry moored at the quay, no ferry menu at the stop', r.ch === 'steam' && r.taken && !r.shown && !(r.it?.kind === 'isleShuttle'), r);
+check('2b chapter 5 (the Project took the ferry): no ferry moored at the quay, no ferry menu at the stop', r.ch === 'steam' && r.taken && !r.shown && !(r.it?.kind === 'isleShuttle' || r.it?.kind === 'ftBoard'), r);
 console.log('INFO 2b the shut stop\'s line (tr_ferry_closed_desert): ' + (r.closedLine ? 'written: the board says it' : 'not written yet (listed for the cloud; story/islands.js does not read it yet): the stop says nothing, as before'));
 await browser.close();
 

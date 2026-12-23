@@ -28,6 +28,8 @@
 import * as THREE from 'three';
 import { gemGeo, coreOfGem, linkedCore, asShell } from './crystallook.js';
 import { Terrain } from '../engine/terrain.js';
+import { V2212, onSkids, gliderRun } from './vehicles2212.js';
+import { buildGlider } from './valveroom.js';
 import { STUCK320_OLD } from '../engine/physics.js';
 import { quietRock } from './quietrock.js';
 import { textures } from '../engine/textures.js';
@@ -332,7 +334,15 @@ export function* buildHamalayiSteps(scene, physics) {
   // (P65-2 OVERLAP-SWEEP: the group 0.06 m under the snow, was 0.2 m over it: the fuselage's belly hung 25 cm over the
   //  snow at its lowest; now it rests in it)
   const glider = new THREE.Group(); glider.position.set(LANDING.x + 5, H(LANDING.x + 5, LANDING.z - 2) - 0.06, LANDING.z - 2); glider.rotation.set(0.05, 0.6, 0.12); group.add(glider);
-  {
+  let gliderCol;
+  if (V2212.hamglider) {
+    // (VEHICLES-2212: Hesk's own glider, the one of Citadel's field and the Desert's, on its skids on the slope, its nose where
+    //  the films fly it; its collider the fuselage, the wing walked under, as theirs (travel.js). ?vehicles2212=old-hamglider)
+    const GB = new Batch(glider), x = LANDING.x + 5, z = LANDING.z - 2;
+    for (const o of buildGlider().children) { o.updateMatrix(); GB.addM(o.geometry, o.material, o.matrix.clone()); }
+    GB.build(); onSkids(glider, H, x, z, 0.6);
+    gliderCol = col({ type: 'box', x, z, hw: 0.9, hd: 2.9, rot: 0.6, top: glider.position.y + 1.7, noStand: true });
+  } else {
     const GB = new Batch(glider), body = pm('#c8b890', 0.55), trim = pm('#7a2a1a', 0.5);
     GB.add(cyl(0.7, 0.45, 5.0, 14, 0), body, 0, 1.0, 0, Math.PI / 2, 0, 0);
     GB.add(bbox(9.5, 0.12, 1.5, 0.04, 1), body, 0, 1.85, -0.3);
@@ -342,11 +352,12 @@ export function* buildHamalayiSteps(scene, physics) {
     // (rot as the glider's own turn, 0.6: a box's rot is its mesh's rotation.y, as the houses' below. It was -0.6, the
     //  mirror image: the wing was walked through on one side and an unseen wall stood across the snow on the other,
     //  with Hesk's mark inside it)
-    col({ type: 'box', x: LANDING.x + 5, z: LANDING.z - 2, hw: 4.8, hd: 1.4, rot: 0.6, top: H(LANDING.x + 5, LANDING.z - 2) + 2, noStand: true });
+    gliderCol = col({ type: 'box', x: LANDING.x + 5, z: LANDING.z - 2, hw: 4.8, hd: 1.4, rot: 0.6, top: H(LANDING.x + 5, LANDING.z - 2) + 2, noStand: true });
   }
   R.landing = { ...W(LANDING.x, LANDING.z), a: Math.PI };
   R.glider = W(LANDING.x + 5, LANDING.z - 2);
   R.gliderObj = glider;   // (TRAVEL-1: the journey film flies its twin)
+  R.gliderCol = gliderCol;   // (VEHICLES-2212: off with it while the story's own glider stands in the Hamalayi)
   // a stone house (props-mountain.js): placed on the lowest ground under its footprint; door spot as before
   // (door·w − w/2 + 0.5 along the front, 0.9 m out), so R.hut and the village's doors don't move
   const smokes = [], houses = [];
@@ -1025,7 +1036,8 @@ export function* buildHamalayiSteps(scene, physics) {
     // (REVIEW-HAMALAYI: none on a walk or in the icefall's spur — one stood him on top of it at the tree bridge's north end;
     //  marked after the draws, kept in the list, so nothing else moves or changes its shape)
     for (const q of rocks) q.off = PATHS.some(([P, hw]) => seg(P, q.x, q.z) < hw + q.s) || (Math.abs(q.x + 10) < 3.6 && q.z < -15.5 && q.z > -27)
-      || Math.hypot(q.x - GOATS.x, q.z - GOATS.z) < 3.4 + q.s || Math.hypot(q.x - SHUT.x, q.z - SHUT.z) < 1.4 + q.s;   // (THE SECOND SHIFT: the goats' house, the shutter)
+      || Math.hypot(q.x - GOATS.x, q.z - GOATS.z) < 3.4 + q.s || Math.hypot(q.x - SHUT.x, q.z - SHUT.z) < 1.4 + q.s   // (THE SECOND SHIFT: the goats' house, the shutter)
+      || (V2212.hamglider && gliderRun(q.x - LANDING.x - 5, q.z - LANDING.z + 2, 0.6, q.s));   // (VEHICLES-2212: a boulder stood in the glider's nose, on its run)
     const rm = pm('#ffffff', 0.95, { vertexColors: true });
     for (let v = 0; v < 3; v++) lodInstances(group, rockGeometry(v + 1), rockGeometry(v + 1, 1), rm, rocks.filter((r, i) => i % 3 === v && !r.off && !lba1.within(r.x, r.z, 0.8)));
     // (FEET-66B: every stone an obstacle (block): a boulder's flat top held him up to 0.5 m over its dome, and the small ones, with no collider, he walked through; as drawn, neither is stood on)

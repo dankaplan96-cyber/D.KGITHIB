@@ -34,7 +34,14 @@ import { MAT, rbox, plane, cyl as pcyl, sphere, torus, canvasTex } from './props
 import { esmerShuttle, SHIP102 } from './shuttle.js';
 import { CP16 } from './ch1416polish.js';
 import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+import { DSM2112, exitRail, ledgeRock } from './desertseam2112.js';   // (DESERTSEAM-2112: the hatch's way out in line with the ramp, the ledge's rock; ?desertseam2112=old)
+import { bwRockMat } from './breakwater2012.js';
+import { textures } from '../engine/textures.js';
+import { DW2112 } from './desertwalk2112.js';   // (DESERTWALK-2112 lid: the pit's and the ramp's ground; ?desertwalk2112=old)
 import { W167T, mesaDrifts167 } from './world167t.js';   // (WORLD-167t: the top's sand; ?world167=old)
+import { DESERTROOMS2112 } from './desertrooms2112.js';   // (DESERTROOMS-2112: the side rooms' daises decked, the dorm's fall of rock in stone)
+import { DLT2112, LAST_POSTS, shelfGround } from './desertlast2112.js';   // (DESERTLAST-2112: the climb's last two posts outside the way up; ?desertlast2112=old)
+import { climbRope } from './desertedge2112.js';   // (DESERTEDGE-2112: the climb's rope stops him; ?desertedge2112=old)
 
 
 export const E202 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('esmer202') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?esmer202=old)
@@ -59,7 +66,7 @@ export const EB = {
   lid: { half: 3.0, y: 9.5, rampW: 1.2, rampL: 2.2 }, // the X lid, 1 m lower, a ramp down to it on its south side
   hatch: { dx: 1.5, dz: -1.5, r: 0.8 },              // the lid's broken quarter (north-east): the way down the shaft
   // (CH1416-POLISH: he came up facing the hole he had climbed out of, 2.356; now the ramp out of the lid's pit, south)
-  hatchOut: { dx: -1.4, dz: 1.4, a: CP16 ? 0 : 2.356 },         // where the shaft's ladder puts him: the lid's south-west quarter
+  hatchOut: { dx: DSM2112.exit ? -0.6 : -1.4, dz: 1.4, a: CP16 ? 0 : 2.356 },         // where the shaft's ladder puts him: the lid's south-west quarter
   // BU-70's family on the top's east half (offsets from the mesa's centre): the drying mats round `pad`, the beacon's mast,
   // the washing line's post, the lean-to's back wall
   family: { pad: [4.6, 3.0], mast: [5.6, -4.6], post: [0.6, -6.4], leanto: [-5.2, 3.2] },
@@ -136,10 +143,23 @@ export function esmerGround(x, z, h) {
   if (td < 3) h += (T.y - h) * smoothstep(3, 0.3, td);
   // the X lid 1 m lower (a short wall round it), and the ramp down into it on its south side
   const ld = sqD(x, z, L.half);
-  if (ld < 0.3) h = L.y + (h - L.y) * smoothstep(-0.02, 0.3, ld);
-  if (Math.abs(dx) < L.rampW + 0.3 && dz > L.half - 0.3 && dz < L.half + L.rampL + 0.3) {
-    const ry = L.y + Math.max(0, Math.min(1, (dz - L.half) / L.rampL)) * (T.y - L.y);
-    h += (Math.min(h, ry) - h) * smoothstep(L.rampW + 0.3, L.rampW, Math.abs(dx));
+  if (DW2112.lid) {
+    // (DESERTWALK-2112 lid: the 1 m grid's last points before the concrete held the top, so the ground sloped up across
+    //  the lid's outer metre, through the plates (0.4 m over them at the rim) and over the ramp's sides. Every grid point
+    //  within a metre of the pit or the ramp's cut now lies under the plates (their underside, ly − 0.10) or on the ramp's
+    //  line: the climb back to the top happens under the concrete, inside the rim and the ramp's cheeks)
+    const mouth = Math.abs(dx) < L.rampW + 0.2 && dz > L.half - 0.05;
+    if (ld < 1.05 && !mouth) h = Math.min(h, L.y - 0.12);
+    if (Math.abs(dx) < L.rampW + 1.05 && dz > L.half - 0.3 && dz < L.half + L.rampL + 0.3) {
+      const ry = L.y + Math.max(0, Math.min(1, (dz - L.half) / L.rampL)) * (T.y - L.y);
+      h = Math.min(h, Math.abs(dx) < L.rampW + 0.2 ? ry : ry - 0.12);
+    }
+  } else {
+    if (ld < 0.3) h = L.y + (h - L.y) * smoothstep(-0.02, 0.3, ld);
+    if (Math.abs(dx) < L.rampW + 0.3 && dz > L.half - 0.3 && dz < L.half + L.rampL + 0.3) {
+      const ry = L.y + Math.max(0, Math.min(1, (dz - L.half) / L.rampL)) * (T.y - L.y);
+      h += (Math.min(h, ry) - h) * smoothstep(L.rampW + 0.3, L.rampW, Math.abs(dx));
+    }
   }
   // the path: the climb at its heights (cut into the flank, filled below it), the lead held dry
   const n = pathNear(x, z), w = EB.halfW;
@@ -151,7 +171,7 @@ export function esmerGround(x, z, h) {
   // him on the path's sloping outer edge there, 0.6 m low)
   const od = Math.hypot(x - DOOR.out.x, z - DOOR.out.z);
   if (od < 3.1) h += (DOOR.y - h) * smoothstep(3.1, 1.6, od);
-  return h;
+  return shelfGround(x, z, h);   // (DESERTLAST-2112: the shelf the climb's last two posts stand on)
 }
 // no stone, shrub or cactus of the island's scatter on the path, the top or before the door (filtered after the draws)
 export function esmerClear(x, z, r = 0) {
@@ -181,9 +201,14 @@ export function buildEsmerPlaces(C) {
     const h = T.half, l = L.half, rw = L.rampW + 0.2, th = 0.3;
     const slab = (x0, x1, z0, z1) => B.add(bbox(x1 - x0, th, z1 - z0, 0.04, 2.6), M.concrete, cx + (x0 + x1) / 2, y - th / 2 + 0.02, cz + (z0 + z1) / 2);   // (its top 2 cm over the ground; BU-70's things on it: bu70.js PAD.y)
     slab(-h, h, -h, -l); slab(-h, -l, -l, l); slab(l, h, -l, l); slab(-h, -rw, l, h); slab(rw, h, l, h);
+    // (DESERTWALK-2112 lid: past the ramp's head to the top's edge the concrete had a 2.8 m gap, bare rock 2 cm under
+    //  the slabs' tops; the strip is concrete now, as the rest of the top)
+    if (DW2112.lid) { const z0 = l + L.rampL + 0.05; slab(-rw, rw, z0, h); col({ type: 'box', x: cx, z: cz + (z0 + h) / 2, hw: rw, hd: (h - z0) / 2, top: y + 0.02, bottom: y - th + 0.02 }); }
     // (DESFEET-1712: each piece of the concrete holds him at its top)
     if (DESFEET1712) for (const [x0, x1, z0, z1] of [[-h, h, -h, -l], [-h, -l, -l, l], [l, h, -l, l], [-h, -rw, l, h], [rw, h, l, h]])
       col({ type: 'box', x: cx + (x0 + x1) / 2, z: cz + (z0 + z1) / 2, hw: (x1 - x0) / 2, hd: (z1 - z0) / 2, top: y + 0.02, bottom: y - th + 0.02 });
+    out.rail = exitRail({ B, M, col, cx, cz, y, h, rw: L.rampW });   // (DESERTSEAM-2112: across the way straight on from the ramp, before the edge)
+    out.ledge = ledgeRock({ B, mat: bwRockMat(textures), H, path: (x, z) => { const n = pathNear(x, z); return n.d < EB.halfW + 0.6 ? n.y : null; }, cx, cz, y, h });   // (DESERTSEAM-2112: the rock under the corner over the climb)
     // four Esmer landing posts at the corners, dark; the north-east one knocked over
     for (const [sx, sz] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) {
       const px = cx + sx * (h - 0.6), pz = cz + sz * (h - 0.6);
@@ -222,6 +247,9 @@ export function buildEsmerPlaces(C) {
     B.add(bbox(l - 0.2, 0.02, l - 0.2, 0.005, 1), M.dark, hx, ly + 0.005, hz);
     for (const s of [-1, 1]) rod(B, [hx + s * 0.25, ly - 0.2, hz + 0.4], [hx + s * 0.25, ly + 0.55, hz + 0.4], 0.035, M.iron, 6);
     col({ type: 'box', x: hx + 0.2, z: hz - q + 0.05, hw: q, hd: 0.12, top: ly + 1.95, noStand: true });
+    // (DESERTWALK-2112 lid: the ground now lies under the plates, so the whole lid holds him at the plates' top, the seams
+    //  between them and the broken quarter too, where the ground held him before)
+    if (DW2112.lid) col({ type: 'box', x: cx, z: cz, hw: l, hd: l, top: ly + 0.02, bottom: ly - 0.1, tread: true });
     // the lid's steel rim round its 1 m drop, open where the ramp comes down
     // (SWEEP-318: the rim lay inside the concrete's edge, its top and inner face in the concrete's planes (seen
     //  flickering from the path); it now stands 6 mm over the concrete and 3 mm proud of its inner edge)
@@ -244,6 +272,13 @@ export function buildEsmerPlaces(C) {
       const u = (i + 0.5) / n;
       col({ type: 'box', x: cx, z: cz + l + u * L.rampL, hw: L.rampW, hd: L.rampL / n / 2, top: ly + u * (T.y - ly) + 0.01, bottom: ly - 0.1, tread: true, rockToe: true });
     }
+    // (DESERTWALK-2112 lid: the ramp's cut closed at its sides by two concrete cheeks, from the ramp's edge to the top's
+    //  concrete, as tall as the cut is deep; the ground behind them is under the concrete)
+    if (DW2112.lid) for (const s of [-1, 1]) {
+      const hl = (L.rampL + 0.06) / 2, zc = cz + l + hl, xc = cx + s * (L.rampW + 0.1);
+      B.add(bbox(0.2, T.y + 0.02 - (ly - 0.1), hl * 2, 0.02, 1), M.concrete, xc, (T.y + 0.02 + ly - 0.1) / 2, zc);
+      col({ type: 'box', x: xc, z: zc, hw: 0.1, hd: hl, top: T.y + 0.02, bottom: ly - 0.1 });
+    }
     out.hatch = { ...W(hx, hz), r: EB.hatch.r };
     out.hatchOut = { x: cx + EB.hatchOut.dx, z: cz + EB.hatchOut.dz, a: EB.hatchOut.a };
     out.reads.push({ id: 'e202_lid', ...W(cx - 1.2, cz + 1.0), r: 1.2 });
@@ -259,16 +294,18 @@ export function buildEsmerPlaces(C) {
 
   // ---------------------------------------------------------------- the climb: rope on posts along the outer edge
   {
-    const n = 14;
+    const n = 14, last = DLT2112.rope ? 15 : n;   // (DESERTLAST-2112: a 15th post, the rope turned in to the top's corner)
     let prev = null;
-    for (let i = 0; i <= n; i++) {
-      const u = 0.03 + (0.94 * i) / n, p = spiralAt(u), rr = p.r + EB.halfW + 0.25;
-      const px = cx + rr * Math.sin(p.a), pz = cz + rr * Math.cos(p.a), py = H(px, pz);
+    const posts = [];
+    for (let i = 0; i <= last; i++) {
+      const u = Math.min(1, 0.03 + (0.94 * i) / n), p = spiralAt(u), rr = p.r + EB.halfW + 0.25;
+      const [px, pz] = DLT2112.rope && LAST_POSTS[i] ? LAST_POSTS[i] : [cx + rr * Math.sin(p.a), cz + rr * Math.cos(p.a)], py = H(px, pz);
       B.add(cyl(0.06, 0.07, 1.05, 6, 0), M.darkWood, px, py + 0.5, pz);
       col({ type: 'cyl', x: px, z: pz, r: 0.09, top: py + 1.0, noStand: true, seeThrough: true });
       if (prev) rod(B, [prev[0], prev[1] + 0.9, prev[2]], [px, py + 0.9, pz], 0.018, M.rope, 4);
-      prev = [px, py, pz];
+      prev = [px, py, pz]; posts.push([px, py, pz, p.y]);
     }
+    out.rope = climbRope({ R, col, W, posts, centre: EB.mound });
   }
 
   // ---------------------------------------------------------------- the base's round door in the cut face
@@ -357,6 +394,10 @@ const rail = (B, mat, x0, z0, x1, z1, y) => {
   for (let i = 0; i <= n; i++) { const u = i === 0 ? e : i === n ? 1 - e : i / n; B.k.add(rbox(0.06, 0.95, 0.06, 0.01), mat, x0 + (x1 - x0) * u, y + 0.47, z0 + (z1 - z0) * u); }
   B.col((x0 + x1) / 2, (z0 + z1) / 2, ax ? L / 2 : 0.06, ax ? 0.06 : L / 2, y + 1.0, { noStand: true, seeThrough: true });
 };
+// (DESERTROOMS-2112: a dais's top in the guard post's steel deck plate, 2 cm in from its edges and 2 cm over its top: the
+//  dorm's and the lobby's daises were the rubble's dark busy stones all over, read as a black heap from the room view;
+//  drawn only, the dais's collider is its own; ?desertrooms2112=old: bare)
+const deck = (B, mt, x0, x1, z0, z1, top) => { if (DESERTROOMS2112) B.k.add(rbox(x1 - x0 - 0.04, 0.05, z1 - z0 - 0.04, 0.012), mt.steel, (x0 + x1) / 2, top - 0.005, (z0 + z1) / 2); };
 // sand drifted in (a low flattened mound: walked over), dust in a corner
 const drift = (B, mt, x, z, sx, sz, h = 0.14, y = 0) => B.k.add(sphere(1.0, 14, 7), mt.sand, x, y, z, 0, { sx, sy: h, sz });
 // things dropped and left: a helmet, a cup, papers, a glove
@@ -561,7 +602,7 @@ function buildDorm(scene, physics) {
   k.add(rbox(0.06, 0.02, 2.2, 0.01), mt.dark, -LX - 0.1, 0.01, 0);   // (the way back: a dark sill in the near rim)
   // the bunks' dais (+0.9) along the back wall, two steps up across its front
   const dz1 = BZ + 3.4;
-  plat(B, mt.rough, LX, 2.0, BZ, dz1, 0.9);
+  plat(B, mt.rough, LX, 2.0, BZ, dz1, 0.9); deck(B, mt, LX, 2.0, BZ, dz1, 0.9);
   steps(B, mt.steel, -1.6, dz1 + 0.84, 0, -1, 3.0, 0, 0.9, { rise: 0.3, run: 0.42, inside: 1 });
   rail(B, mt.teal, LX, dz1, -3.1, dz1, 0.9); rail(B, mt.teal, -0.1, dz1, 2.0, dz1, 0.9); rail(B, mt.teal, 2.0, BZ, 2.0, dz1, 0.9);
   for (const bx of [LX + 1.1, LX + 3.2]) {
@@ -586,8 +627,9 @@ function buildDorm(scene, physics) {
   // the loft (+4.7): shelves along the left wall's top, crates on them (out of reach)
   k.add(rbox(1.4, 0.12, D - 1.0, 0.02), mt.steel, LX + 0.7, 4.7, 0.5); for (const z of [-2.5, 0.5, 3.5]) k.add(rbox(0.9, 0.7, 0.9, 0.03), mt.plank, LX + 0.6, 4.7 + 0.41, z);
   for (const z of [-1.5, 2.6, 4.8]) k.add(rbox(0.08, 4.7, 0.08, 0.01), mt.steel, LX + 1.35, 2.35, z);
-  // the back right corner fell in: rock and sand (blocked)
-  for (let i = 0; i < 9; i++) { const a = i * 0.7; k.add(rbox(0.8 + (i % 3) * 0.3, 0.5 + (i % 4) * 0.35, 0.7 + (i % 2) * 0.4, 0.12), mt.rough, -LX - 1.6 + Math.cos(a) * 1.1, 0.3 + (i % 3) * 0.35, BZ + 1.6 + Math.sin(a) * 1.0, a); }
+  // the back right corner fell in: rock and sand (blocked) (DESERTROOMS-2112: the mesa's own sandstone, not the rubble's dark stones)
+  const fallen = MAT.stone('sand', 1);
+  for (let i = 0; i < 9; i++) { const a = i * 0.7; k.add(rbox(0.8 + (i % 3) * 0.3, 0.5 + (i % 4) * 0.35, 0.7 + (i % 2) * 0.4, 0.12), DESERTROOMS2112 ? fallen : mt.rough, -LX - 1.6 + Math.cos(a) * 1.1, 0.3 + (i % 3) * 0.35, BZ + 1.6 + Math.sin(a) * 1.0, a); }
   drift(B, mt, -LX - 1.5, BZ + 2.4, 2.2, 1.8, 0.7);
   B.col(-LX - 1.6, BZ + 1.8, 1.6, 1.8, 1.6, { noStand: true });
   drift(B, mt, -0.5, 3.6, 1.4, 1.0, 0.12);
@@ -606,7 +648,7 @@ function buildLobby(scene, physics) {
   R.spawn = { ...B.world(0, -BZ - 2.4), a: Math.PI };
   // the stair's dais (+0.9) in the back left, three steps up; the stairwell down on it (to the hangar's gallery)
   const dz1 = BZ + 3.4;
-  plat(B, mt.rough, LX, -0.4, BZ, dz1, 0.9);
+  plat(B, mt.rough, LX, -0.4, BZ, dz1, 0.9); deck(B, mt, LX, -0.4, BZ, dz1, 0.9);
   steps(B, mt.steel, -2.4, dz1 + 1.26, 0, -1, 2.6, 0, 0.9, { rise: 0.3, run: 0.42 });
   rail(B, mt.teal, LX, dz1, -3.7, dz1, 0.9); rail(B, mt.teal, -1.1, dz1, -0.4, dz1, 0.9); rail(B, mt.teal, -0.4, BZ, -0.4, dz1, 0.9);
   const st = L.stair;

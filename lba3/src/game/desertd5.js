@@ -12,14 +12,17 @@
 //   d5SaneSpot(R, at, ox, oz)                              an old save on the old pier (to the landing) or inside one
 //                                                          of D5's pieces (the old knolls' lighthouses: clear of them)
 // `?desert1812=old`: nothing (desert1812/harbour.js D5).
+import { basinBoatPaint } from './vehicles2212.js';   // (VEHICLES-2212: the basin's boat a local fishing boat; ?vehicles2212=old-basinboat)
 import { kitMaterial } from './kitpack.js';
 import { DESERT1812K_KIT } from './desert1812plan.js';
 import { geo613, mat613, K138 } from './props613.js';
 import { esmerShuttle } from './shuttle.js';
+import { bwFlat, bwSlabGeo } from './finish2112desert.js';   // (FINISH-2112: the breakwater's slabs at one height, paved in one frame; ?finish2112=old)
 import { bbox, tm, TILE } from './kit.js';
 import { textures } from '../engine/textures.js';
 import { hfCrest, hfSlabs, hfNoStand } from './desertflat.js';   // (HARBOURFLAT-2012: the breakwater's walk a flat slab on each collider, the rubble under it; the pallet not stood on; ?harbourflat=old: the kit's)
 import { BW2012, bwPaving, bwRough, bwRock, bwRockMat, BWROCK, bwRevetment } from './breakwater2012.js';   // (BREAKWATER-2012: the slabs paved in large irregular stones, not flagstones; ?breakwater2012=old: HARBOURFLAT's)
+import { ferryQuay2112, fqTopAt, FQB, FQ_LINES, fqKitGeometry } from './desertquay2112.js';   // (FERRYQUAY-2112: the berth quay in the arm's stone; ?ferryquay2112=old)
 import { D5, ARM, ARM_RY, ARM_RAMP, BREAKWATER, BW_PLAN, GREEN_LH, RED_LH, HARBOUR_KIT, HARBOUR_CRATES, SHUTTLE_D5, OLD_PIER, FERRY_MOOR, FERRY_D5 } from './desert1812/harbour.js';
 
 const KIT = DESERT1812K_KIT;
@@ -117,13 +120,14 @@ export function buildD5({ R, B, col, H, W, group, physics }) {
     const E = D?.pieces?.[name];
     if (!E) return null;   // (the kit not loaded: nothing placed; props613.js fetches it with the desert)
     const c = Math.cos(ry), s = Math.sin(ry), at = (lx, lz) => [x + c * lx + s * lz, z - s * lx + c * lz];
-    for (const kind of Object.keys(E.slots)) { const g = hfCrest(name, kind, KIT.geometry(name, kind), E, { x, z, ry, H }), rough = bwRough(name) && kind === 'stone';   // (BREAKWATER-2012: its rubble in the island's calm cliff stone)
+    for (const kind of Object.keys(E.slots)) { const g = basinBoatPaint(name, kind, fqKitGeometry(name, kind, hfCrest(name, kind, KIT.geometry(name, kind), E, { x, z, ry, H }))), rough = bwRough(name) && kind === 'stone';   // (BREAKWATER-2012: its rubble in the island's calm cliff stone)
       B.add(rough ? bwRock(g, { x, z, ry }) : g, rough ? bwRockMat(textures) : kitMaterial(kind), x, y, z, 0, ry, 0); }
     for (const b of E.colliders || []) {
       const [bx, bz] = at(b.x, b.z), q = { type: 'box', x: bx, z: bz, hw: b.w / 2, hd: b.d / 2, rot: ry + (b.ry || 0), top: y + b.y + b.h, noStand: !!b.noStand || hfNoStand(name), seeThrough: true };
       col(q); solids.push({ ...q, piece: name });
     }
-    for (const [lx, lz, w, d, by, top] of hfSlabs(name, E)) { const [sx, sz] = at(lx, lz); B.add(bbox(w, 0.16, d, BW2012 ? 0 : 0.02, 6.0), BW2012 ? bwPaving() : stone, sx, y + top - 0.08, sz, 0, ry + by, 0); }   // (HARBOURFLAT-2012: large calm flags, the texture 6 m a repeat; BREAKWATER-2012: its own paving, 6 m a repeat, square edges: no line where two slabs meet)
+    const flat = BW2012 && bwFlat(name), cs = flat ? (E.colliders || []).filter((b) => !b.noStand) : null;   // (FINISH-2112: the breakwater's slabs at one height, paved in one frame; ?finish2112=old; with ?breakwater2012=old HARBOURFLAT's flagstones)
+    for (const [i, [lx, lz, w, d, by, top]] of hfSlabs(name, E).entries()) { const [sx, sz] = at(lx, lz); if (flat) { B.add(bwSlabGeo(w, d, ry + by, sx, sz), bwPaving(), sx, y + cs[i].y + cs[i].h + 0.01 - 0.08, sz); continue; } B.add(bbox(w, 0.16, d, BW2012 ? 0 : 0.02, 6.0), BW2012 ? bwPaving() : stone, sx, y + top - 0.08, sz, 0, ry + by, 0); }   // (HARBOURFLAT-2012: large calm flags, the texture 6 m a repeat; BREAKWATER-2012: its own paving, 6 m a repeat, square edges: no line where two slabs meet)
     const sp = {};
     for (const [k, v] of Object.entries(E.spots || {})) { const [sx, sz] = at(v.p[0], v.p[2]); sp[k] = { ...W(sx, sz), y: y + v.p[1] }; }
     const P = { name, x: +x.toFixed(3), z: +z.toFixed(3), ry: +ry.toFixed(4), y: +y.toFixed(3), spots: sp };
@@ -133,7 +137,7 @@ export function buildD5({ R, B, col, H, W, group, physics }) {
   const lowUnder = (name, x, z, ry) => {   // (the lowest ground under its colliders: no side hangs over the sand)
     const E = D?.pieces?.[name]; if (!E) return H(x, z);
     const c = Math.cos(ry), s = Math.sin(ry); let y = Infinity;
-    for (const b of E.colliders || []) for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) { const lx = b.x + u * b.w, lz = b.z + v * b.d; y = Math.min(y, H(x + c * lx + s * lz, z - s * lx + c * lz)); }
+    for (const b of E.colliders || []) for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) { const lx = b.x + u * b.w, lz = b.z + v * b.d; const px = x + c * lx + s * lz, pz = z - s * lx + c * lz; y = Math.min(y, fqTopAt(px, pz) ?? H(px, pz)); }   // (FERRYQUAY-2112b: on the quay ring, its top)
     return y < Infinity ? y : H(x, z);
   };
 
@@ -142,13 +146,18 @@ export function buildD5({ R, B, col, H, W, group, physics }) {
   //      the sea
   {
     const L = ARM.z1 - ARM.z0, cz = (ARM.z0 + ARM.z1) / 2, cx = ARM.x(cz), top = ARM.top, bot = SEA - 1.6, ry = ARM_RY;
+    // (its top: under FERRYQUAY-2112g from the middle of the ring's water coping line, which runs on across it; the ring's floor
+    //  over its end: one laid quay, no bands out of line)
+    const zt = FQB ? FQ_LINES.zN - 0.31 : ARM.z0, Lt = ARM.z1 - zt, czt = (zt + ARM.z1) / 2, cxt = ARM.x(czt);
     B.add(bbox(ARM.w, top - 0.12 - bot, L, 0.05, TILE.stone), stone, cx, (top - 0.12 + bot) / 2, cz, 0, ry, 0);
     for (const k of [-1, 1]) { const ox = k * (ARM.w / 2 - 0.3) * Math.cos(ry), oz = -k * (ARM.w / 2 - 0.3) * Math.sin(ry);
-      B.add(bbox(0.62, 0.14, L + 0.02, 0.03, 1.2), coping, cx + ox, top - 0.07, cz + oz, 0, ry, 0); }
-    B.add(bbox(ARM.w - 1.2, 0.12, L, 0.0, TILE.stone), coping, cx, top - 0.07, cz, 0, ry, 0);   // (1 cm under the copings: no shared top face)
+      B.add(bbox(0.62, 0.14, Lt + 0.02, 0.03, 1.2), coping, cxt + ox, top - 0.07, czt + oz, 0, ry, 0); }
+    B.add(bbox(ARM.w - 1.2, 0.12, Lt, 0.0, TILE.stone), coping, cxt, top - 0.07, czt, 0, ry, 0);   // (1 cm under the copings: no shared top face)
     const q = { type: 'box', x: cx, z: cz, hw: ARM.w / 2, hd: L / 2, rot: ry, top, seeThrough: true };
     col(q); solids.push({ ...q, piece: 'arm', tread: true });
   }
+
+  ferryQuay2112({ B, col, solids, stone, coping });   // (FERRYQUAY-2112: the basin's north quay built as the arm is; ?ferryquay2112=old)
 
   // ---- the breakwater (kit), its foot at the sea's level (the kit's origin: its axis at the waterline, top 2.7 m)
   for (const [name, x, z, ry] of BW_PLAN) put(name, x, z, ry, 0);
@@ -174,6 +183,7 @@ export function buildD5({ R, B, col, H, W, group, physics }) {
         }
       }
     }
+    if (FQB && name === 'harbourPallet') { const E = D?.pieces?.[name], back = Math.max(0.6, ...(E?.colliders || []).map((b) => b.z + b.d / 2)); z = Math.min(z, FQ_LINES.zN - back - 0.1); }   // (FERRYQUAY-2112b: wholly on the ring, behind its north face)
     const y = yk === 'sea' ? (name === 'harbourBoat' ? SEA + 0.05 : SEA - 0.05) : lowUnder(name, x, z, ry);
     const P = put(name, x, z, ry, y);
     if (P) { P.orig = [x0, z0]; P.moved = +Math.hypot(x - x0, z - z0).toFixed(2); }

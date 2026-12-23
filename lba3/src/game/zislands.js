@@ -742,6 +742,8 @@ function planIsland(name, L, A, debug = false) {
   stamp(pad.x, pad.z, 5.0, keep); stamp(pad.x, pad.z, 3.6, walk, 0);
   // (MOSQLIFT-812: the honey lift's top walk lands on the hilltop: its landing stays clear of beds and hives)
   for (const [x0, x1, z0, z1] of (S.keepClear || []).filter(() => MOSQ812 && !MOSQSTEPS)) rect((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, (k) => { keep[k] = 1; });
+  // (ISLES-1912 Celebration: S.keep1912, a piece our branch moved (the temple's portal) kept clear of dressing as well)
+  for (const [x0, x1, z0, z1] of S.keep1912 || []) rect((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, (k) => { keep[k] = 1; });
   for (const f of A.floors || []) if (f.stair) rect((f.x0 + f.x1) / 2, (f.z0 + f.z1) / 2, (f.x1 - f.x0) / 2 + 0.8, (f.z1 - f.z0) / 2 + 0.8, (k) => { keep[k] = 1; });   // (stairs stay clear)
   if (spawn) { stamp(spawn.x, spawn.z, 2.0, keep); line(pad.x, pad.z, spawn.x, spawn.z, (k) => { keep[k] = 1; return true; }); view(spawn.x, spawn.z, Math.sin(spawn.a), Math.cos(spawn.a), { stamp: true }); }
   // (DOOR-SWEEP: the way in to every house door stays clear of our dressing, 2.2 m out and 0.7 m either side of the

@@ -39,7 +39,14 @@ const dist = (a, b) => +Math.hypot(a[0] - b[0], a[1] - b[1]).toFixed(2);
 
 // ---------------------------------------------------------------- 1 the places, chapter 4
 await fromSave('base-07-dig.save.json', '');
-let r = await ev(() => { const G = game, D = G.rooms.desert, o = TT.o, d = D.oasisD1, L = (p) => p && [+(p.x - o.x).toFixed(2), +(p.z - o.z).toFixed(2)];
+// (DESERTTESTS-2112: HARBOURFLAT-2012, the owner 20.12 "wherever there is paving it should be level", laid Kesh's paved
+//  block (desertflat.js PAVED 'town', x −64.5…−39, z −46…−15) at one level, 1.85 m, blended 2.5 m past its edge. The old
+//  pool's disc reaches into the block's north-east corner and its blend (east to x −36.5): there the ground is the
+//  level's, not the original's (−1.26 m at (−38, −22), in the blend). Those points are checked against the level instead;
+//  the rest of the disc against the original, as before. ?harbourflat=old: the whole disc against the original)
+const NMIN = 60;   // (the disc points still checked against the original: 69 on 0e9654ac9, 134 with ?harbourflat=old)
+const HFI = await ev(async () => { const m = await import('/src/game/desertflat.js'); const t = m.PAVED.find((a) => a.id === 'town'); return { on: !!m.HF, r: t.r, soft: t.soft, y: m.LV.town }; });
+let r = await ev((HFI) => { const G = game, D = G.rooms.desert, o = TT.o, d = D.oasisD1, L = (p) => p && [+(p.x - o.x).toFixed(2), +(p.z - o.z).toFixed(2)];
   const pond = D.group.children.find((m) => m.name === 'oasis pond'); let wc = null;
   if (pond) { pond.updateMatrixWorld(true); const p = pond.geometry.attributes.position, v = new pond.position.constructor(); let sx = 0, sz = 0;
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(pond.matrixWorld); sx += v.x; sz += v.z; } wc = [+(sx / p.count - o.x).toFixed(2), +(sz / p.count - o.z).toFixed(2)]; }
@@ -48,15 +55,18 @@ let r = await ev(() => { const G = game, D = G.rooms.desert, o = TT.o, d = D.oas
   const palms = G.physics.colliders.filter((c) => c.type === 'cyl' && c.r < 0.5 && c.top > 5 && Math.hypot(c.x - o.x + 70, c.z - o.z - 46) < 10).map((c) => [+(c.x - o.x).toFixed(2), +(c.z - o.z).toFixed(2)]);
   // the ground at the old places against the original's (clear of house 4 and its door's front, which keep Kesh's plain)
   const H = (x, z) => G.physics.terrain.heightAt(o.x + x, o.z + z), O = (x, z) => D.origHeight(o.x + x, o.z + z);
-  let worst = 0, at = null, n = 0;
+  let worst = 0, at = null, n = 0; const pv = { n: 0, blend: 0, worst: 0, at: null };
   // (the old pool's disc, r 8, north to z −10: the plaza's edge north of it is the town's, D2's; under S36 its floor)
   for (let z = -23; z <= -10; z++) for (let x = -48; x <= -32; x++) { if (Math.hypot(x + 40, z + 15) > 8) continue; if (x > -48.2 && x < -42.4 && z > -20.4 && z < -11.6) continue;
+    const tOut = Math.max(HFI.r.x0 - x, x - HFI.r.x1, HFI.r.z0 - z, z - HFI.r.z1);   // (metres outside the town's paved block)
+    if (HFI.on && tOut <= 0) { pv.n++; const e = H(x, z) - HFI.y; if (Math.abs(e) > Math.abs(pv.worst)) { pv.worst = +e.toFixed(2); pv.at = [x, z]; } continue; }
+    if (HFI.on && tOut < HFI.soft) { pv.blend++; continue; }   // (the level's blend into the sand: harbourflat2012's)
     n++; const e = H(x, z) - O(x, z); if (Math.abs(e) > Math.abs(worst)) { worst = +e.toFixed(2); at = [x, z]; } }
   let pw = 0, pat = null; for (let z = -13; z <= -4; z++) for (let x = -34; x <= -25; x++) { if (Math.hypot(x + 29.5, z + 8.5) > 4.5) continue; const e = H(x, z) - O(x, z); if (Math.abs(e) > Math.abs(pw)) { pw = +e.toFixed(2); pat = [x, z]; } }
   const SL = G.npcs.find((q) => q.def.id === 'safi');
   return { d1: !!d, kit: d?.kit, oasis: L(D.oasis), wc, house: house && [house.x, house.z], gate: gate && [gate.x, gate.z], posts, palms, door: d && L(d.door),
     pump: L(D.pump), pipe: L(D.oasisPipe), pour: L(D.oasis.pour), sani: L(D.oasis.sani), edge: L(D.oasisEdge), drink: L(D.oasisDrink), stake: L(D.oasisStake),
-    oldGround: { worst, at, n }, oldPump: { worst: pw, at: pat }, safi: !!SL, shut: (D.quiet613 || []).filter((q) => q.id === 'kesh-s36').map(L), inShut: (D.shutDoors || []).some((q) => q.id === 'kesh-s36') }; });
+    oldGround: { worst, at, n }, oldPaved: pv, oldPump: { worst: pw, at: pat }, safi: !!SL, shut: (D.quiet613 || []).filter((q) => q.id === 'kesh-s36').map(L), inShut: (D.shutDoors || []).some((q) => q.id === 'kesh-s36') }; }, HFI);
 check('1 D1 on: the kit\'s torch posts and granite house built', r.d1 && r.kit, r);
 check(`1 the pool's water within 1.5 m of the original's (its middle ${r.wc} against ${ORIG.water}: ${r.wc && dist(r.wc, ORIG.water)} m; R.oasis ${r.oasis})`, r.wc && dist(r.wc, ORIG.water) < 1.5 && dist(r.oasis, ORIG.water) < 1.5, r.wc);
 check(`1 the granite house S36 within 1.5 m of the original's (${r.house}: ${r.house && dist(r.house, ORIG.s36)} m), its door within 1.5 m of the original's door (${r.door}: ${r.door && dist(r.door, ORIG.s36door)} m)`, r.house && dist(r.house, ORIG.s36) < 1.5 && r.door && dist(r.door, ORIG.s36door) < 1.5 && (KD2 ? r.shut.length === 0 : r.shut.length === 1 && !r.inShut), { house: r.house, door: r.door, shut: r.shut, inShut: r.inShut });
@@ -64,7 +74,7 @@ check(`1 the torch posts on the original's (${JSON.stringify(r.posts)})`, r.post
 check(`1 the oasis's three palms on the original's (${JSON.stringify(r.palms)})`, r.palms.length === 3 && ORIG.palms.every((p) => r.palms.some((q) => dist(p, q) < 1.5)), r.palms);
 check(`1 the pump kept by the pool (the original has none) at (-54, 40); the pour spot ${r.pour} within 3 m of the pipe's end ${r.pipe}`, dist(r.pump, [-54, 40]) < 0.05 && dist(r.pour, r.pipe) < 3.0 && dist(r.pipe, r.oasis) < 8, { pump: r.pump, pipe: r.pipe, pour: r.pour });
 check('1 the oasis\'s anchors at the new pool: its edge, Sani\'s spot, the drinking place, Ilka\'s stake', [r.edge, r.sani, r.drink, r.stake].every((p) => p && dist(p, r.oasis) < 13), { edge: r.edge, sani: r.sani, drink: r.drink, stake: r.stake });
-check(`1 the ground at the old pool's place the original's within 0.5 m (worst ${r.oldGround.worst} m at ${r.oldGround.at}, ${r.oldGround.n} points), at the old pump's (worst ${r.oldPump.worst} m at ${r.oldPump.at})`, Math.abs(r.oldGround.worst) <= 0.5 && Math.abs(r.oldPump.worst) <= 0.5, { pool: r.oldGround, pump: r.oldPump });
+check(`1 the ground at the old pool's place the original's within 0.5 m (worst ${r.oldGround.worst} m at ${r.oldGround.at}, ${r.oldGround.n} points), at the old pump's (worst ${r.oldPump.worst} m at ${r.oldPump.at}); where it is Kesh's paved block, its level (HARBOURFLAT-2012: ${r.oldPaved.n} points, worst ${r.oldPaved.worst} m at ${r.oldPaved.at}; ${r.oldPaved.blend} in its blend)`, Math.abs(r.oldGround.worst) <= 0.5 && Math.abs(r.oldPump.worst) <= 0.5 && Math.abs(r.oldPaved.worst) <= 0.05 && r.oldGround.n >= NMIN, { pool: r.oldGround, paved: r.oldPaved, pump: r.oldPump });
 // the people: Safi's jars and her stop at the pool; Tamu's and Bashir's looks at it
 r = await ev(async () => { const G = game, o = TT.o, SL = await import('/src/game/storylife.js'), WR = await import('/src/game/walkrounds.js');
   const ro = WR.desertRoster(G).flatMap((p) => (p.rounds || p.stops || [])).filter((s) => /oasis/.test(s.id || ''));

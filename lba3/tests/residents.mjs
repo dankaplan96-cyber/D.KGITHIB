@@ -128,6 +128,9 @@ const install = () => ev(async () => {
     for (const n of ns) { const r = rec.get(n); out.people[n.def.id] = { moved: +r.moved.toFixed(1), stops: [...r.stops], tmr0: +r.tmr0.toFixed(1), st0: r.st0, post: ST.ON_POST.has(n.def.id), near: [...r.near].slice(0, 4), hits: [...r.hits].slice(0, 3), st: n.st, log: n.log.slice(-4) }; }
     out.msPerFrame = +(W.reduce((a, w) => a + w.stats.ms, 0) / frames).toFixed(4);
     for (const w of W) w.measure = false;
+    // (DESERTBITS-2112: one who came to a shared act (a talk, a spell: up to 26 s, and the wait for its mate) as the 20 s
+    //  began, and is at it still: played on until it goes on to its next stop, 45 s at most)
+    for (const n of ns) { const r = rec.get(n); if (r.moved > 0.5 || r.stops.size > 1 || !['chat', 'pairwait'].includes(n.st)) continue; const id = n.stop?.id; let t = 0; while (t < 45 && n.stop?.id === id) { G.step(0.1); t += 0.1; } out.people[n.def.id].later = n.stop?.id !== id ? +t.toFixed(1) : null; }
     out.flagsSame = JSON.stringify(G.flags) === f0;
     out.state = G.state;
     return out;
@@ -147,7 +150,7 @@ await install();
 const verdictPlay = (label, fp) => {
   for (const [id, q] of Object.entries(fp.people)) {
     const exempt = q.post || q.tmr0 > 18;   // (on post by design, or in a long sit or dwell begun before the 20 s)
-    check(`${label}, ${id}: in 20 s of free play ${exempt ? '(on post or a long sit: not asked to walk) ' : 'it moves; '}it never dwells within 1.5 m of a mark, a door or a prompt; no collider overlap`, (exempt || q.moved > 0.5 || q.stops.length > 1) && !q.near.length && !q.hits.length, q);
+    check(`${label}, ${id}: in 20 s of free play ${exempt ? '(on post or a long sit: not asked to walk) ' : 'it moves; '}it never dwells within 1.5 m of a mark, a door or a prompt; no collider overlap`, (exempt || q.moved > 0.5 || q.stops.length > 1 || q.later) && !q.near.length && !q.hits.length, q);
   }
   check(`${label}: nothing of the residents goes into the flags (nothing saved); play goes on`, fp.flagsSame && fp.state === 'play', { flagsSame: fp.flagsSame, state: fp.state });
 };

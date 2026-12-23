@@ -2405,23 +2405,63 @@ export function writeBodyStencil(obj) {
     for (const m of [o.material].flat()) { m.stencilWrite = true; m.stencilRef = 1; m.stencilFunc = THREE.AlwaysStencilFunc; m.stencilZPass = THREE.ReplaceStencilOp; }
   });
 }
-let silMat = null;
-export function addSilhouette(rig, color = '#40c8ff') {
+// SIL-2312 (the owner, 23.12, row 449): "behind something he has a blue shadow, and part of the legs' anatomy shows in it: I
+// would like it more even, more modern". The figure was drawn at half strength with every layer of the body blended over the
+// last (the far leg through the near one, the legs through the tunic). Now each pixel is filled once (the stencil is set as
+// it is drawn), so it is one flat shape, and a thin bright line runs round it: the same body a little out along its normals,
+// where the shape has not been drawn, and only behind something at least SIL_EDGE_GAP m nearer (or the ground at his feet
+// would get a line). `?sil2312=old`: as before
+const SIL2312 = typeof location === 'undefined' || !/[?&]sil2312=old\b/.test(location.search);
+const SIL_EDGE_PX = 2.4, SIL_EDGE_GAP = 0.25;   // px at 1080 lines; m
+let silMat = null, silEdgeMat = null;
+function silEdge() {
+  if (silEdgeMat) return silEdgeMat;
+  const U = { uSilPx: { value: new THREE.Vector2(0.004, 0.004) } };
+  silEdgeMat = new THREE.MeshBasicMaterial({
+    color: '#c8f0ff', transparent: true, opacity: 0.85, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false,
+    stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc,
+    stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.ReplaceStencilOp,
+  });
+  silEdgeMat.name = 'silEdge'; silEdgeMat.userData.U = U;
+  silEdgeMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uSilPx = U.uSilPx;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 uSilPx;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+      { vec2 sd = transformedNormal.xy; float sl = length( sd );
+        if ( sl > 1e-4 ) gl_Position.xy += sd / sl * uSilPx * gl_Position.w;
+        vec4 sn = projectionMatrix * vec4( mvPosition.xy, mvPosition.z + ${SIL_EDGE_GAP.toFixed(2)}, 1.0 );
+        gl_Position.z = sn.z / sn.w * gl_Position.w; }`);
+  };
+  silEdgeMat.customProgramCacheKey = () => 'silEdge2312';
+  return silEdgeMat;
+}
+const _silSize = new THREE.Vector2();
+export function addSilhouette(rig, color = SIL2312 ? '#52c4ff' : '#40c8ff') {
   const mesh = rig?.mesh;
   if (!mesh?.isSkinnedMesh || rig.silhouette) return;
   // the eyes share one material with every character: the hero's get their own copy before it writes the stencil
   for (const e of [...(rig.j?.eyes || []), ...(rig.mouth ? [rig.mouth] : [])]) e.traverse((o) => { if (o.isMesh) o.material = o.material.clone(); });
   writeBodyStencil(rig.root);
   silMat ??= new THREE.MeshBasicMaterial({
-    color, transparent: true, opacity: 0.5, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false,
+    color, transparent: true, opacity: SIL2312 ? 0.46 : 0.5, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false,
     stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc,
-    stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.KeepStencilOp,
+    stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: SIL2312 ? THREE.ReplaceStencilOp : THREE.KeepStencilOp,
   });
   const sil = new THREE.SkinnedMesh(mesh.geometry, silMat);
   sil.frustumCulled = false; sil.castShadow = false; sil.receiveShadow = false;
   sil.renderOrder = 10;
   mesh.add(sil);
   sil.bind(mesh.skeleton, mesh.bindMatrix);
+  if (SIL2312) {
+    const edge = new THREE.SkinnedMesh(mesh.geometry, silEdge());
+    edge.name = 'silEdge'; edge.frustumCulled = false; edge.castShadow = false; edge.receiveShadow = false; edge.renderOrder = 11;
+    edge.onBeforeRender = (r) => {
+      const t = r.getRenderTarget(), z = t ? _silSize.set(t.width, t.height) : r.getDrawingBufferSize(_silSize), k = 2 * SIL_EDGE_PX * Math.max(0.6, z.y / 1080);
+      silEdgeMat.userData.U.uSilPx.value.set(k / z.x, k / z.y);
+    };
+    sil.add(edge);   // (its child: hidden with it by the films, rides and close-ups that hide it)
+    edge.bind(mesh.skeleton, mesh.bindMatrix);
+  }
   rig.silhouette = sil;
 }
 // EXP-1: the people of a place a save may never reach (the expansion's Ballastra cast: tessa, docker1-3, ~0.9 MB each)

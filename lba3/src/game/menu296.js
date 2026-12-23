@@ -28,7 +28,7 @@ export const AUTO_OF = { controls: 'moveAuto', camera: 'camAuto' };
 const MAIN = ['lang', 'textSize', 'difficulty', 'controls', 'camera', 'quality'];
 const MORE = [['m296_g_dialogue', ['autoTalk', 'textSpeed', 'voiceMode', 'music', 'sfx', 'voice']],
   ['m296_g_comfort', ['shake', 'camDist', 'aimAssist', 'lockMode', 'tips']],
-  ['m296_g_picture', ['fps', 'hud', 'weather', 'visual', 'minimap', 'perf', 'bench']]];   // (BENCH-613: the benchmark, last)
+  ['m296_g_picture', ['fps', 'hud', 'weather', 'visual', 'minimap', 'perf', 'bench', 'stutter', 'stuttersave']]];   // (BENCH-613: the benchmark, last)
 const KBD = ['kbCamSens', 'kbInvert'], PAD = ['padCamSens', 'padInvert', 'padDead', 'padRumble', 'padGlyphs'];
 
 // Settings saved before MENU-296 (menuV < 1) take their two Auto flags from Controls by Device; the master Volume starts
@@ -43,6 +43,7 @@ export function migrateSettings(s) {
   s.moveAuto = onOff(s.moveAuto) || 'on'; s.camAuto = onOff(s.camAuto) || 'on';
   const v = +s.volume; s.volume = Number.isFinite(v) ? Math.min(1, Math.max(0, Math.round(v * 100) / 100)) : 1;
   if (s.perf !== 'on') s.perf = 'off';
+  if (s.stutter !== 'on') s.stutter = 'off';   // (STUTTER-2212: the stutter recorder)
 }
 // the escape's single switch, from the two flags (both Auto: on), and back (the old page's switch sets both)
 export const autoControlsOf = (s) => (s.moveAuto === 'on' && s.camAuto === 'on' ? 'on' : 'off');
@@ -75,7 +76,12 @@ export function buildSettings296() {
   vol.dataset.hint = 'volume';
   const perf = el('div', 'set-row', '<span class="set-label" data-i18n="m296_perf"></span><div class="seg" data-setting="perf"><button data-v="off" data-i18n="m296_perf_off"></button><button data-v="on" data-i18n="m296_perf_on"></button></div><p class="set-hint"></p>');
   perf.dataset.hint = 'perf';
-  S.querySelector('.set-panel').append(perf);   // (found below with the others)
+  // (STUTTER-2212: the stutter recorder's switch, and its Save)
+  const stut = el('div', 'set-row', '<span class="set-label" data-i18n="st_label"></span><div class="seg" data-setting="stutter"><button data-v="off" data-i18n="m296_perf_off"></button><button data-v="on" data-i18n="m296_perf_on"></button></div><p class="set-hint"></p>');
+  stut.dataset.hint = 'stutter';
+  const stSave = el('button', 'set-row set-link', '<span class="set-label" data-i18n="st_savelabel"></span><span class="set-go" data-i18n="st_go"></span>');
+  stSave.dataset.act = 'stuttersave'; stSave.dataset.hint = 'stuttersave';
+  S.querySelector('.set-panel').append(perf, stut, stSave);   // (found below with the others)
   // one page: the seven rows, the two links, the fold
   const page = el('section', 'set-page on');
   page.dataset.page = 'all';

@@ -23,6 +23,7 @@ import { SQUARE as SQUARE1, STREET, KERB, HATCH, WASH } from './desert1812/kesh.
 import { GRAVES2, CEMETERY_DUNE, D4, C19 } from './desert1812/crater.js';
 export { KERB, HATCH, GRAVES2, WASH };
 import './text/desertpolish4.js';
+import { DL2112 } from './desertleft2112.js';   // (DESERTLEFT-2112: the kerb laid in the ramp's slope)
 
 // (on only over DESERT-POLISH-1 and its breaker's pass, as desertpolish1.js's own copy: the square, the arch and the café
 //  it furnishes are theirs; ?desertpolish1=old or ?dp1fix=old turns this off too)
@@ -110,7 +111,12 @@ export function buildPolish4(C) {
   // ================================================================ the old town's boundary: a kerb of red stone under the arch
   // (flush with the paving, 4 cm proud: no step; Port Ludo's warm paving ends at it, Kesh's grey begins: dp4Warm)
   { const { x, z0, z1 } = KERB, n = 8;
-    for (let i = 0; i < n; i++) { const z = z0 + (i + 0.5) * (z1 - z0) / n; B.add(bbox(0.3, 0.14, (z1 - z0) / n - 0.03, 0.02, 1), M.red, x, H(x, z) - 0.03, z, 0, ((i * 7) % 3 - 1) * 0.02, 0); }
+    // (DESERTLEFT-2112: on the street's end, which climbs the way up at a third: each stone laid in the ground's slope
+    //  under it, along the street (rz) and across it (rx), so it stands 4 cm proud along its whole width, not 9 cm at its
+    //  low edge and a centimetre under the sand at its high one. ?desertleft2112=old(-kerb): level stones, as before)
+    for (let i = 0; i < n; i++) { const z = z0 + (i + 0.5) * (z1 - z0) / n, dz = (z1 - z0) / n;
+      const rz = DL2112.kerb ? Math.atan((H(x + 0.15, z) - H(x - 0.15, z)) / 0.3) : 0, rx = DL2112.kerb ? -Math.atan((H(x, z + dz / 2) - H(x, z - dz / 2)) / dz) : 0;
+      B.add(bbox(0.3, 0.14, dz - 0.03, 0.02, 1), M.red, x, H(x, z) - 0.03, z, rx, ((i * 7) % 3 - 1) * 0.02, rz); }
     reads.push({ id: 'kerb', ...W(x + 0.8, z0 + 0.3), r: 0.9 }); }
 
   // ================================================================ Baldino's house: his letter box, his note; the workroom through the shutter

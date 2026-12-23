@@ -14,6 +14,7 @@
 //   the original waits for a key (a demo slide ends 4 s after the text); here it also ends by itself after AUTO s.
 import { t } from './i18n.js';
 import { stage, lookOf, TURN } from './itemlook.js';
+import { ownLook } from './itemlooks2212.js';   // (ITEMLOOKS-2212)
 
 const GROW = 0.4, SHRINK = 0.3, TURN_IN = 0.5, TURN_OUT = 0.4;
 const SKIP_AFTER = 0.5;   // a key counts from here (the box is full; the key that took the object is let go)
@@ -37,7 +38,7 @@ export class FoundObject {
   // and never runs under the box. Bought at a stall, it waits till he leaves the stall (several in turn), the coin's
   // sound saying the purchase was made.
   give(id, nameKey, then = null, { icon } = {}) {
-    const it = { look: lookOf(id, icon), id, name: t(nameKey), then };
+    const it = { look: ownLook(nameKey) || lookOf(id, icon), id, name: t(nameKey), then };
     const s = this.game.state;
     if (!this.cur && then && s === 'play') this.start(it);
     else { this.q.push(it); if (s === 'shop') this.game.audio.play('coin'); }

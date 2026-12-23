@@ -22,6 +22,10 @@ import { pumpWaits } from '../pumproom.js';
 import '../text/thread.js';
 import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';   // (CLOSEUP-613 wave 1: the two cocks enlarged; ?closeup613w1=old: a prompt each)
 import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
+// PUMPSTAR-2212 (a tester, 22.12: "got stuck with the pump for a while, it was not obvious what to check"): down in the
+// pump room the step's star stayed on the door up in the lane, so nothing in the room was marked. Now it stands on the
+// step's own thing, one at a time. `?pumpstar=old`: the door only.
+export const PUMPSTAR = typeof location === 'undefined' || !/[?&]pumpstar=old\b/.test(location.search);
 const FEEL = { upper: 'p_feel_up', lower: 'p_feel_lo', copper: 'p_feel_cu' };   // (UI-P92: the three pipes' prompts)
 
 
@@ -82,8 +86,21 @@ export class PumpLine {
     if (!this.on || !f.c1_water || f.c1_tour) return null;
     const star = (p) => [{ x: p.x, z: p.z, kind: 'star', color: gold, r: 7, edge: true }];
     if (!f.ct_dry || (this.done && !f.ct_home)) return star(W.houses[0]);
+    if (PUMPSTAR && !this.done && g.room?.id === 'pumproom') { const p = this.step(); if (p) return star(p).map((m) => ({ ...m, glint: { x: m.x, z: m.z, y: p.up - 0.5, what: p.what } })); }
     if (!this.done) return K ? star(K) : [];
     return null;
+  }
+  // the room's thing for the step in hand (PUMPSTAR-2212). The answers stay his: of the three pipes the middle one until he
+  // has had his hand on an old one, then the new one; of the two cocks the place between them
+  step() {
+    const f = this.f, U = this.R?.pump, at = (p, up, what) => ({ x: p.x, z: p.z, up, what }); if (!U) return null;   // (up: the thing's middle over the floor (at 0), for the glint)
+    if (!f.ct_bypass) {
+      if (!f.ct_diagram) return at(U.diagram, 2.0, 'ct_diagram');
+      if (!f.ct_felt) return this.feltOld ? at(U.feel.copper, 1.05, 'ct_feel') : at(U.feel.lower, 1.4, 'ct_feel');
+      const a = U.cocks.upper.wheel || U.cocks.upper, b = U.cocks.lower.wheel || U.cocks.lower;
+      return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, up: 1.2, what: 'ct_cock' };
+    }
+    return !f.ct_strip ? at(U.gauge, 1.2, 'ct_strip') : !f.ct_plate ? at(U.plate, 0.6, 'ct_plate') : null;
   }
   journal() { const f = this.f; return [{ key: 'ct_j_dry', done: !!f.ct_dry }, { key: 'ct_j_bypass', done: !!f.ct_bypass }, { key: 'ct_j_strip', done: !!(f.ct_strip && f.ct_plate) }].filter((l) => l.done && this.on); }
   items() { const f = this.f; return f.ct_strip && !f.zt_bench ? [{ id: 'pstrip', icon: 'strip' }] : []; }
@@ -139,6 +156,7 @@ export class PumpLine {
       case 'ct_diagram': g.audio.play('paper'); ch.chain([['hero', 'ct_diagram']], () => { if (!f.ct_diagram) { f.ct_diagram = true; g.updateObjective(); g.save(false); } }); return true;
       case 'ct_feel': {
         const p = it.at || U.feel[it.which];
+        if (it.which !== 'copper') this.feltOld = true;
         at(p, () => {
           if (it.which === 'copper') { U.shake('copper', 0.5); g.audio.play('rattle', p); }
           ch.chain([['hero', 'ct_feel_' + it.which], ...(it.which === 'copper' && !f.ct_felt ? [['hero', 'ct_follow']] : [])], () => { if (it.which === 'copper' && !f.ct_felt) { f.ct_felt = true; g.updateObjective(); g.save(false); } });

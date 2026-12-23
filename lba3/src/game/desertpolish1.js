@@ -53,6 +53,7 @@ import { PLACES164 } from './places164.js';
 import { DF2012 } from './desertfix2012.js';   // (DESERTFIX-2012: the bazaar's back wall a wall, not a floor; ?desertfix2012=old)
 import { W1812, stillWater, stillDisc, stillRect } from './oldwater.js';   // (WATER-1812: the fountain's and the trough's water; ?water1812=old)   // (PLACES-164 §9: the trough first, then the fountain; the bowls lifted out)
 import { DESFEET1712 } from './esmer202.js';
+import { DW2112 } from './desertwalk2112.js';   // (DESERTWALK-2112 kerbs: the crater flight's step lines; ?desertwalk2112=old)
 import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812b: the cemetery's steps drawn as one built stair; ?stair1812=old)   // (DESFEET-1712: the grave slabs and the path's flags hold his feet at their tops; ?desfeet1712=old)
 
 // ------------------------------------------------------------------ places (desert.js's local frame, metres)
@@ -403,9 +404,23 @@ export function buildPolish1(C) {
     }
     reads.push({ id: 'graves', ...W(CRATER_GRAVES_READ.x, CRATER_GRAVES_READ.z), r: CRATER_GRAVES_READ.r });
     const F = CRATER_FLIGHT;
-    for (const kz of F.kerbs) { const x = (F.x0 + F.x1) / 2, L = F.x1 - F.x0 - 0.2, g = Math.min(H(F.x0 + 0.3, kz), H(x, kz), H(F.x1 - 0.3, kz));
+    if (!DW2112.kerbs) for (const kz of F.kerbs) { const x = (F.x0 + F.x1) / 2, L = F.x1 - F.x0 - 0.2, g = Math.min(H(F.x0 + 0.3, kz), H(x, kz), H(F.x1 - 0.3, kz));
       B.add(bbox(L, 0.16, 0.32, 0.03, 1), calm, x, g + 0.01, kz);
       col({ type: 'box', x, z: kz, hw: L / 2, hd: 0.16, top: g + 0.09, bottom: g - 0.1, tread: true }); }
+    // (DESERTWALK-2112 kerbs: each line only where the ground under it is level, out from the flight's middle in 10 cm
+    //  steps while both its edges stay within 1.5 cm of the middle's height, 5 cm short of where it rises; 2 cm proud, a
+    //  line in the paving he walks over, not a step)
+    if (DW2112.kerbs) for (const kz of F.kerbs) {
+      const xm = (F.x0 + F.x1) / 2, g = H(xm, kz), lv = (x) => Math.abs(H(x, kz - 0.16) - g) <= 0.015 && Math.abs(H(x, kz + 0.16) - g) <= 0.015;
+      let xa = xm, xb = xm;
+      while (xa - 0.1 > F.x0 && lv(xa - 0.1)) xa -= 0.1;
+      while (xb + 0.1 < F.x1 && lv(xb + 0.1)) xb += 0.1;
+      xa += 0.05; xb -= 0.05;
+      if (xb - xa < 0.6) continue;
+      const x = (xa + xb) / 2, L = xb - xa;
+      B.add(bbox(L, 0.16, 0.32, 0.03, 1), calm, x, g - 0.06, kz);
+      col({ type: 'box', x, z: kz, hw: L / 2, hd: 0.16, top: g + 0.02, bottom: g - 0.1, tread: true });
+    }
   }
   if (!C19) {
     const K = CEMETERY, g = K.y, wallH = 0.8;

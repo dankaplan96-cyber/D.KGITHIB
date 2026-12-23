@@ -72,6 +72,7 @@ const throwGear = (kind, i) => ev(([kind, i]) => {
   const G = game, g = G.rooms.desert.pump.gears[i], h = G.hero, want = G.room.ballTargets.find((t) => t[kind] === i);
   const key = () => JSON.stringify([G.flags.c4_gear1, G.flags.c4_gearMiss || 0]);
   const aimed = () => G.targeting?.throwTarget?.({ x: Math.sin(h.angle), z: Math.cos(h.angle) });
+  let beside = 0;
   for (let k = 0; k < 5; k++) {
     const r = [4.2, 5.0, 3.6, 5.6, 4.6][k];
     P.go(g.x + g.nx * r, g.z + g.nz * r, { tol: 0.35, maxT: 40 }); P.settle();
@@ -83,7 +84,10 @@ const throwGear = (kind, i) => ev(([kind, i]) => {
       P.tap(Math.sin(da) > 0 ? 'ArrowRight' : 'ArrowLeft', 0);
     }
     const onMark = aimed() === want, f0 = key(); P.tap('KeyF', 0.05); G.step(1.6); P.settle();
-    if (key() !== f0) return { k, r: 'hit', kind, onMark };
+    // (DESERTGREEN-2112: the ball sometimes strikes the gear beside the marked one. For the jammed gear only that gear
+    //  counts: he throws again, as a player does. Before, a neighbour's ring was taken for the hit, and everything after it
+    //  failed, in two of my five runs. Each such throw is counted in `beside`)
+    if (key() !== f0) { if (kind === 'gear' && !G.flags.c4_gear1) { beside++; P.settle(); continue; } return { k, r: 'hit', kind, onMark, beside }; }
   }
   return { r: 'missed', kind };
 }, [kind, i]);
@@ -129,6 +133,7 @@ check('the journal recalls Brosk, Sani and the sound gear (facts, not the answer
 const sa2 = await ev(() => P.talk('dkid', { run: true })); s = await said();
 check('Sani\'s hint grows after the mistake: the grinding one doesn\'t turn, it spits sand (INPUT)', sa2.r === 'talked' && has(s, /It spits sand/), { sa2, s });
 const w2 = await throwGear('gear', 1); s = await said(); ps = await pumpState();
+check('GEARAIM-2212: no throw with the marker on the jammed gear is answered by the gear beside it', !w2.beside, w2.beside);
 check('the jammed gear knocked loose (INPUT): the train turns, the water sprays at the joint', w2.r === 'hit' && ps.gear1 && ps.state === 'leak' && ps.spray && ps.loose && ps.target && has(s, /Sand bursts out/) && has(s, /sprays out of a pipe joint/), { w2, ps, s });
 check('the objective: stop the leak in the pipe', /Stop the leak in the pipe|Push the spraying pipe joint back in/.test(await obj()), await obj());   // (CLEAR-4: the joint and the action)
 await ev(() => { const J = game.rooms.desert.pump.joint; P.go(J.x - 2.4, J.z + 2.2, { tol: 0.5 }); P.face(J.x, J.z); game.step(0.5); });
@@ -221,7 +226,8 @@ await said();
 const throwAt = (sel) => ev((sel) => {
   const G = game, D = G.rooms.desert.dig, tg = G.room.ballTargets.find((t) => t[sel[0]] === sel[1]);
   const key = () => JSON.stringify([G.flags.c4_seal0, G.flags.c4_seal1, G.flags.c4_seal2, G.flags.c4_coldHits]);
-  const dx = D.x - tg.x, dz = D.z - tg.z, d = Math.hypot(dx, dz);
+  // (in front of it: toward the middle on the old ring; out along its face on SPELLS-UNIQUE-2112's fan round the ramp's foot)
+  const S = sel[0] === 'seal' ? D.seals[sel[1]] : D.cold[sel[1]], dx = S?.face ? S.face.x : D.x - tg.x, dz = S?.face ? S.face.z : D.z - tg.z, d = Math.hypot(dx, dz);
   for (let k = 0; k < 4; k++) {
     const sp = [0, 0.3, -0.3, 0.6][k], r = 2.6 + (k % 2) * 0.6, ca = Math.cos(sp), sa = Math.sin(sp);
     const ux = (dx * ca - dz * sa) / d, uz = (dx * sa + dz * ca) / d;
@@ -242,9 +248,9 @@ check('Ilka waits at the dig rim, clear of the keypad', rim.present && rim.d > 1
 const ik1 = await ev(() => P.talk('ilka')); const s1 = await said();
 check('Ilka at the rim before he goes down: "go on down" (INPUT)', ik1.r === 'talked' && has(s1, /knees did those ramps/), { ik1, s1 });
 // down the terraces on foot, past the crack beside the last ramp (mites on the way are fought as a player would)
-const down = await ev(() => { const G = game, D = G.rooms.desert.dig, c = D.crack; let r; for (let k = 0; k < 4 && Math.abs(G.hero.pos.y - D.bottomY) > 0.8; k++) { r = P.go(c.x + (D.x - c.x) * 0.3, c.z + (D.z - c.z) * 0.3, { tol: 0.8, maxT: 120 }); P.settle(); } return { r: r?.r, y: +G.hero.pos.y.toFixed(2) }; });
+const down = await ev(() => { const G = game, D = G.rooms.desert.dig, c = D.crack; let r, wells = 0; for (let k = 0; k < 8 && Math.abs(G.hero.pos.y - D.bottomY) > 0.8; k++) { r = P.go(c.x + (D.x - c.x) * 0.3, c.z + (D.z - c.z) * 0.3, { tol: 0.8, maxT: 120 }); P.settle(); if (G.story.sp613?.needMp?.()) { wells++; P.talk('ilka', { run: true }); P.settle(); } } return { r: r?.r, y: +G.hero.pos.y.toFixed(2), wells }; });   // (NESTMAGIC-2312: out of magic before the mites are dead, back to Ilka as the step says)
 let s2 = await said();
-const down2 = await ev(() => { const D = game.rooms.desert.dig; const r = P.go(D.x, D.z, { tol: 1.0, maxT: 40 }); P.settle(); return r.r; });
+const down2 = await ev(() => { const D = game.rooms.desert.dig; let r; for (let k = 0; k < 4; k++) { r = P.go(D.x, D.z, { tol: 1.0, maxT: 40 }); P.settle(); if (r.r !== 'state:dialog') break; } return r.r; });   // (a line said on the way stops the walk: he goes on after it)
 s2 = s2.concat(await said());
 let F = await fl();
 const iC = s2.findIndex((l) => /Warm air from a crack/.test(l)), iB = s2.findIndex((l) => /Five stone discs on pillars/.test(l));

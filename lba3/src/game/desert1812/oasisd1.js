@@ -9,6 +9,9 @@ import { roomOcc, occCollider } from '../roomocc.js';
 import { quiet613 } from '../doors613.js';
 import { KESH_D2 } from './kesh.js';
 import { OASIS_D1, OASIS, POOL, poolSdX, poolOut, poolRim, TORCH_GATE, S36, PUMP, PUMP_TANK, PIPE_J, OLD_POOL } from './oasis.js';
+import { pm, TILE } from '../kit.js';
+import { textures } from '../../engine/textures.js';
+import { DL2112 } from '../desertleft2112.js';
 
 // the kit (assets/poly/desert1812kit.json, DESERT-1812-KIT.md), fetched with the desert (props613.js kitsFor613)
 // (DESERT-1812 D5a: one wiring of the kit, desert1812plan.js's, as the cloud asked; these names stay for D1/D2's readers)
@@ -47,6 +50,64 @@ export function poolGeometry(off = 0, fade = true) {
   return g;
 }
 
+// DESERTLEFT-2112 (?desertleft2112=old(-mud): as before): the pool's dry bed, desert.js's mud (poolGeometry(0.7), one
+// flat brown, pm('#8a6a48', 1), the only user of that material), given a calm mud look on its own material:
+//   the island's own trodden-dirt texture (textures().dirt, the paths' tile, 3 m) on world-metre UVs, divided by its
+//   mean colour and mixed in at 45 %: only its grain shows, the tone stays the story's (desert.js R.oasis.setLevel sets
+//   this material's colour exactly as before: dry #9a7a52, wet #6a5a3a);
+//   a vertex-colour shading over it: up to 20 % darker toward the bed's middle, where the water stood last, a paler crust
+//   (10 %) along its rim, and a broad, faint mottle (2.6 m and 1.1 m, ±5 %). No pattern finer than the texture's own grain.
+// It now takes the palms' shadows as the sand round it does. Found by its material, renamed 'oasis mud'.
+const MUD_MEAN = new Map();
+function texMean(t) {   // (the texture's mean colour in linear light, as 1 / mean per channel: dometex.js's rule)
+  if (MUD_MEAN.has(t)) return MUD_MEAN.get(t);
+  let k = [1, 1, 1];
+  try {
+    const c = t.image, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, m = [0, 0, 0];
+    const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    for (let i = 0; i < d.length; i += 16) for (let j = 0; j < 3; j++) m[j] += lin(d[i + j]);
+    const n = d.length / 16; k = m.map((v) => n / v);
+  } catch { /* (no canvas: the texture's grain at its own strength, k 1) */ }
+  MUD_MEAN.set(t, k);
+  return k;
+}
+const hash2 = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
+function vnoise(x, z) {   // (value noise, 0..1, smooth)
+  const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+  const a = hash2(i, j), b = hash2(i + 1, j), c = hash2(i, j + 1), d = hash2(i + 1, j + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+export function mudLook(group) {
+  const old = pm('#8a6a48', 1), mud = group.children.find((m) => m.isMesh && m.material === old);
+  if (!mud) return null;
+  const g = mud.geometry, ps = g.attributes.position, n = ps.count, uv = new Float32Array(n * 2), col = new Float32Array(n * 3);
+  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  for (let i = 0; i < n; i++) {
+    const x = OASIS.x + ps.getX(i), z = OASIS.z + ps.getZ(i), sd = poolSdX(x, z);
+    uv[i * 2] = x / TILE.dirt; uv[i * 2 + 1] = z / TILE.dirt;
+    const deep = sm(0, -5, sd), crust = 1 - sm(0, 1.0, Math.abs(sd + 0.3));   // (deep: 0 at the water's edge, 1 at 5 m in; crust: a 1 m band along the rim)
+    const mott = (vnoise(x / 2.6 + 11, z / 2.6) - 0.5) * 0.07 + (vnoise(x / 1.1, z / 1.1 + 7) - 0.5) * 0.035;
+    const k = (1 - 0.2 * deep) * (1 + 0.1 * crust) * (1 + mott);
+    col[i * 3] = k * 1.01; col[i * 3 + 1] = k; col[i * 3 + 2] = k * 0.98;
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const map = textures().dirt, K = texMean(map);
+  const m = new THREE.MeshStandardMaterial({ color: old.color.clone(), roughness: 1, map, vertexColors: true });
+  m.name = 'oasis mud';
+  const base = THREE.Material.prototype.onBeforeCompile, key = THREE.Material.prototype.customProgramCacheKey;
+  m.onBeforeCompile = function (sh, r) {
+    base.call(this, sh, r);   // (the world's own hooks first: depthlook.js)
+    sh.uniforms.uMudK = { value: new THREE.Vector3(...K) };
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 uMudK;')
+      .replace('#include <map_fragment>', '#ifdef USE_MAP\n  diffuseColor.rgb *= mix(vec3(1.0), texture2D(map, vMapUv).rgb * uMudK, 0.45);\n#endif');
+  };
+  m.customProgramCacheKey = function () { return key.call(this) + '|mud2112'; };
+  mud.material = m; mud.name = 'oasis mud'; mud.receiveShadow = true;
+  return mud;
+}
+
 // C: { R, B, col, H, W, group, physics, ox, oz } (desert.js's, before B.build)
 // (DESERT-1812 D2: S36 is Tarra's house now, kesh.js HOUSES[2]: desert.js lists its door with the other houses'
 //  ('kesh-house2', R.houseDoors and R.shutDoors) from the kit's door face; the quiet door 'kesh-s36' goes)
@@ -61,6 +122,7 @@ export function buildOasisD1(C) {
   if (!OASIS_D1) return null;
   const { R, B, col, H, W, physics, ox, oz } = C;
   const out = (R.oasisD1 = { cols: [], kit: false, pieces: [] });
+  if (DL2112.mud) out.mud = mudLook(C.group);   // (DESERTLEFT-2112: the dry bed's calm mud look)
   const D = DESERT1812KIT.data();
   const camVol = (c, name) => occCollider(roomOcc(R, physics.terrain), c, { name });
   // a kit piece at (x, y, z) turned ry, its box colliders with it (the kit's frame: +z its front; three.js's turn)
