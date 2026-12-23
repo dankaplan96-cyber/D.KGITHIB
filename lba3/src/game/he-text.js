@@ -9684,6 +9684,18 @@ Object.assign(STR.he, {
   rf_miss: 'בפעם הבאה, דג. בפעם הבאה.',
 });
 
+// ---- he/wardcave2212.js
+// Hebrew for ../wardcave2212.js (HE-TEXT): same keys.
+
+Object.assign(STR.he, {
+  wc_jets: 'הסילונים הישנים עוד עובדים. בלי לחש הגנה אני לא עובר פה.',
+  wc_saw: 'החליד לגמרי. בפעם הקודמת הוא כמעט תפס לי את השרוול.',
+  wc_stone: 'אבן ההגנה. פעם למדתי כאן את הלחש, ואותה השארתי מאחור.',
+  wc_toast: 'ההגנה נמשכת עכשיו 20 שניות',
+  a_toast_protect20: 'הגנה: 20 שניות',
+  itd_protect20: "במשך עשרים שניות, מכות פוגעות בחצי מהכוח. המגן של קר'אווק, לרגע שבו קרב נהיה קשה. 3 קסם.",
+});
+
 // ---- he/wave4.js
 // Hebrew for ../wave4.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of entries
 // in a list. A key missing here shows the English. Action prompts are infinitives (P92).
