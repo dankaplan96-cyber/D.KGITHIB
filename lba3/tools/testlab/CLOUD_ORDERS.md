@@ -4024,3 +4024,6 @@ Status: v249 candidate b23c570ca
   - **5, 6, 7, 9:** not now. 5 and 7 wait for the times after 1 to 4; 6 is out (nobody pops in at a corner). **8:** yes, last, with the pictures.
   - **Low saves almost nothing over Balanced here:** worth its own look later. List what Low switches off today and what it costs at the plaza, no building yet.
 - **432:** good that Low equals the old way. Push it when the check with 445 is explained.
+- **The walk of 7f2009e94:** thank you, clear so far. The three remarks on his shape (white dashes at the hem behind a lattice, dots through grass, the short line under his feet on a crate by night) are noted in row 449 for after v249. Please keep the pictures of the crate and of the lattice.
+- **428, the correction:** the acceptance holds, with the same condition: the whole merge under +5 % in every measured view, Low not above the candidate anywhere. If the quay street or the town's east breaks that, it is 428's light versions that move closer there, not the limit.
+- **The trial merge on 1c514cec1 and row 452:** good, carry on in that order. No timing until the PC is quiet.
