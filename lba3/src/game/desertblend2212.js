@@ -5,7 +5,7 @@
 //   ?desertblend2212=old        none of it (the kit is not fetched)
 //   =old-rocks  =old-palms      the code-built rocks; ORDER-142's palms
 //   =old-ao                     the new pieces without their baked shading
-//   =old-ringfar                the ring in the island's merged batches, always whole (as before its far version)
+//   =old-ringfar  =old-palmfar  the ring, the palms in the island's merged batches, always whole (as before their far versions)
 // What stands where, how high, and every collider are the builders' own, as before: only what is drawn changes.
 import * as THREE from 'three';
 import { makeKit } from './kitpack.js';
@@ -13,7 +13,7 @@ import { mergeGeos, BATCH, LodBatch, LOD_BATCHES } from './kit.js';
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').getAll('desertblend2212').flatMap((v) => v.split(',')); } catch { return []; } })();
 const on = !Q.includes('old');
-export const BLEND = { rocks: on && !Q.includes('old-rocks'), palms: on && !Q.includes('old-palms'), ao: !Q.includes('old-ao'), ringFar: !Q.includes('old-ringfar') };
+export const BLEND = { rocks: on && !Q.includes('old-rocks'), palms: on && !Q.includes('old-palms'), ao: !Q.includes('old-ao'), ringFar: !Q.includes('old-ringfar'), palmFar: !Q.includes('old-palmfar') };
 export const KEYBLEND2212 = '2212', BLEND_URL = 'assets/poly/desertblend2212.json', BLEND_ON = BLEND.rocks || BLEND.palms;
 export const BLEND_KIT = makeKit(BLEND_URL, 'desertblend2212');
 
@@ -35,13 +35,14 @@ function slot(name, kind, ao = null) {
 // ------------------------------------------------------------------ the palms
 // desert.js palm142's own record: the trunk (its wood and its nuts), the fronds where they stand, the crown about its
 // pivot (the oasis's sway), the crown's top. Green: palmA-C by the palm's number; dry: palmDryA-C, as tall
-export function blendPalm(v, dry = false) {
+export function blendPalm(v, dry = false, light = '') {
   if (!BLEND.palms || !BLEND_KIT.data()) return null;
-  const name = (dry ? 'palmDry' : 'palm') + 'ABC'[v % 3];
+  const name = (dry ? 'palmDry' : 'palm') + 'ABC'[v % 3] + light;
   if (GEO.has(name)) return GEO.get(name);
-  const id = new THREE.Matrix4(), wood = slot(name, 'wood'), nuts = slot(name, 'stone'), fronds = slot(name, 'cloth'), p = BLEND_KIT.data().pieces[name].spots.crown.p, pivot = new THREE.Vector3(...p);
+  const id = new THREE.Matrix4(), wood = slot(name, 'wood'), nuts = slot(name, 'stone'), fronds = slot(name, 'cloth'), p = BLEND_KIT.data().pieces[name.replace('Light', '')].spots.crown.p, pivot = new THREE.Vector3(...p);
   fronds.computeBoundingBox();
   const N = { trunk: mergeGeos([[wood, id], ...(nuts ? [[nuts, id]] : [])], true), fronds, crown: mergeGeos([[fronds, new THREE.Matrix4().makeTranslation(-pivot.x, -pivot.y, -pivot.z)]], true), pivot, top: fronds.boundingBox.max.y, own: true };
+  for (const k of ['trunk', 'fronds', 'crown']) N[k].userData.palm2212 = { v, dry, k };   // (blendFar)
   GEO.set(name, N);
   return N;
 }
@@ -88,12 +89,13 @@ export function blendSpotted(k, tint) {
 }
 
 // ------------------------------------------------------------------ far off: the light versions
-// (tools/blender/desertblend2212_light.py) The ring leaves the island's merged batch, where a cell is drawn whole
-// or not at all, for a batch of its own pieces (kit.js LodBatch: one draw, every piece culled by itself):
+// (tools/blender/desertblend2212_light.py) The ring and the palms leave the island's merged batch, where a cell is drawn whole
+// or not at all, for two batches of their own pieces (kit.js LodBatch: one draw each, every piece culled by itself):
 //   the ring   in six parts, one draw where its two cells were two; light once he and the camera are FAR.ring m from it
-// What casts is always the full piece. Without WEBGL_multi_draw, or with the switch above: the island's batch, as before.
+//   the palms  in the dry shrubs' batch, which is drawn anyway: no draw more; each light FAR.palm m from him and the camera
+// What casts is always the full piece. Without WEBGL_multi_draw, or with the switches above: the island's batch, as before.
 // Nothing nearer than FAR changes; light from FAR + OUT, whole again at FAR + IN: a step to and fro on the line shows nothing.
-export const FAR = { ring: 70, IN: 1, OUT: 5 };
+export const FAR = { ring: 70, palm: 80, IN: 1, OUT: 5 };
 
 // bm's pieces I { id, hi, lo, d(x, z): metres to it in bm's own axes, near }: each main pass chooses by where its camera and he
 // stand, each shadow pass draws the full pieces and leaves out what cannot throw a shadow into the view (as shadowcull.js does with the
@@ -115,7 +117,7 @@ function farBatch(bm, L) {
     return P.onBeforeRender.call(this, r, scene, cam, ...a);
   };
   const B = LOD_BATCHES.find((b) => b.mesh === bm), up = B.update.bind(B);
-  B.update = (focus, near) => { up(focus, near); him.x = focus.x; him.z = focus.z; };
+  B.update = (focus, near) => { up(focus, near); him.x = focus.x; him.z = focus.z; B.moved?.(look); };
   return B;
 }
 // the merged batches a talk's camera keeps its shots clear of (camera.js, main.js camRig.batches) have these pieces no more: the
@@ -123,6 +125,7 @@ function farBatch(bm, L) {
 function forCamera(group, list) {
   for (const L of list.values()) { const m = new THREE.Mesh(mergeGeos(L, false), new THREE.MeshBasicMaterial()); m.name = 'blendSight'; m.userData.drawBatch = m.userData.drawBatched = true; m.layers.disableAll(); m.matrixAutoUpdate = false; group.add(m); }
 }
+const cellOf = (x, z) => Math.floor(x / 48) + ',' + Math.floor(z / 48);
 const part = (g, from) => {   // (the triangles `from` of a geometry whose corners are its own)
   const q = new THREE.BufferGeometry(), I = g.index;
   for (const [k, w] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) { const a = g.attributes[k].array, A = new Float32Array(from.length * 3 * w); let n = 0;
@@ -131,10 +134,11 @@ const part = (g, from) => {   // (the triangles `from` of a geometry whose corne
   q.setIndex([...Array(from.length * 3).keys()]); return q;
 };
 
-// B: the island's batch before it is merged; returns { settle(): the ring's batch made, once the passes over a finished area
-// have run (regions.js finish: the bank behind the ring drawn as its rock is in its mesh) }
-export function blendFar({ B, group }) {
-  const D = BLEND_KIT.data(), out = { settle() {}, ring: null }; if (!BATCH.on || !D?.parts) return out;
+// B: the island's batch before it is merged; shrubs: the shrubs' own batch; crowns: the oasis's palms (desert.js), whose heads
+// sway and are drawn by themselves; returns { tint(colour): the fronds' (the oasis's level), settle(): the ring's half, once the
+// passes over a finished area have run (regions.js finish: the bank behind the ring drawn as its rock is in its mesh) }
+export function blendFar({ B, group, shrubs, crowns, leaf, mat }) {
+  const D = BLEND_KIT.data(), out = { tint() {}, settle() {}, ring: null, palms: null }; if (!BATCH.on || !D?.parts) return out;
   const take = (f) => { const T = []; for (const [mat, list] of B.items) { const rest = list.filter((e) => !(f(e[0]) && T.push([...e, mat]))); if (rest.length < list.length) { if (rest.length) B.items.set(mat, rest); else B.items.delete(mat); } } return T; };
   const own = BLEND.ringFar && [...B.items].find(([, l]) => l.length === 1 && l[0][0].userData.ring2212);
   if (own) out.settle = () => {
@@ -149,5 +153,24 @@ export function blendFar({ B, group }) {
     const bm = L.build(), I = L.inst.map((q) => ({ id: q.k, hi: q.hi, lo: q.lo, now: q.hi, near: true, far: FAR.ring, d: far })); L.lod = false; bm.name = 'ringBatch'; bm.userData.gpuGroup = 'scenery';
     farBatch(bm, I); forCamera(group, S); out.ring = { mesh: bm, list: I };
   };
+  if (BLEND.palms && BLEND.palmFar && shrubs?.isBatchedMesh && shrubs.material === mat) {
+    const T = take((g) => g.userData.palm2212).map(([g, m]) => [g.userData.palm2212, m]), sight = new Map(), I = [], ids = new Map(), white = new THREE.Color(1, 1, 1);
+    for (const c of crowns) if (c.n2212 && c.g.visible) { c.g.remove(c.trunk); c.g.updateMatrix(); T.push([{ v: c.n2212.v, dry: false, k: 'trunk' }, c.g.matrix.clone()]); }
+    const geoOf = ({ v, dry, k }, l) => blendPalm(v, dry, l)[k], all = new Set(T.flatMap(([q]) => [geoOf(q, ''), geoOf(q, 'Light')]));
+    let nv = shrubs._maxVertexCount, ni = shrubs._maxIndexCount; for (const g of all) { nv += g.attributes.position.count; ni += g.index.count; }
+    shrubs.setInstanceCount(shrubs._maxInstanceCount + T.length); shrubs.setGeometrySize(nv, ni); for (const g of all) ids.set(g, shrubs.addGeometry(g)); shrubs.boundingSphere = shrubs.boundingBox = null;
+    for (const [q, m] of T) {
+      const e = m.elements, x = e[12], z = e[14], hi = ids.get(geoOf(q, '')), i = shrubs.addInstance(hi), key = cellOf(x, z);
+      shrubs.setMatrixAt(i, m); shrubs.setColorAt(i, white);
+      I.push({ id: i, hi, lo: ids.get(geoOf(q, 'Light')), now: hi, near: true, far: FAR.palm, d: (a, b) => Math.hypot(a - x, b - z), k: q.k });
+      if (!sight.has(key)) sight.set(key, []); sight.get(key).push([geoOf(q, ''), m]);
+    }
+    forCamera(group, sight);
+    // the oasis's three heads, each with its own trunk
+    const heads = crowns.filter((c) => c.n2212 && c.g.visible).map((c) => ({ head: c.head, hi: c.head.geometry, lo: blendPalm(c.n2212.v, false, 'Light').crown, trunk: I.find((q) => q.k === 'trunk' && q.d(c.g.position.x, c.g.position.z) < 0.01) }));
+    farBatch(shrubs, I).moved = (look) => { look(); for (const h of heads) { const g = h.trunk.whole ? h.hi : h.lo; if (h.head.geometry !== g) h.head.geometry = g; } };
+    out.tint = (c) => { for (const q of I) if (q.k === 'fronds') shrubs.setColorAt(q.id, c); }; out.tint(leaf.color);
+    out.palms = { mesh: shrubs, list: I, heads };
+  }
   return out;
 }
