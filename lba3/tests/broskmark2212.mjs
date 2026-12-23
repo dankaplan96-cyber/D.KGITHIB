@@ -11,6 +11,9 @@
 //      half solid over his head for no longer than its own fade at the start (0.10 s; 0.15 allowed), and at the talk's end
 //      it is not over it; with ?awninghead2212=old it comes back solid over his head from the front-east corner
 //      (measured 23.12, 15 talks a side: up to 0.43 s from the front, 0.25 s front-west, 0.57 s front-east)
+//   8  COUNTERWEST-2312 (row 458): his Talk at both ends of the counter on the customers' side, with him at his mark and at his
+//      wares; not from behind it where he is out of reach, nor before it once he looks across the water; with ?counterwest=old
+//      none at the west end
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
@@ -42,6 +45,10 @@ const AWNING = async (angs) => { const THREE = await import('three'), G = game, 
     out[ang] = { st, solid: BT.r2(solid), over }; P.settle(); G.step(0.3); }
   return out; };
 
+// what Twinsen, looking at Brosk, is offered from each place (the counter's middle is 0, 0), Brosk held at [mark, wares, water]
+const COUNTER = () => { const G = game, S = BT.D.npcSpots.trader, mx = S.x - BT.o.x, mz = S.z - BT.o.z, at = { mark: [mx, mz], wares: [mx + 0.2, mz + 0.55], water: [mx + 1.6, mz - 3.1] }, out = {};
+  for (const [k, [bx, bz]] of Object.entries(at)) for (const [w, x, z] of [['west', -1.85, 0.48], ['east', 1.85, 0.48], ['behind', -0.6, -3.8]]) { BT.put(-43.1 + x, -1 + z); BT.hold(bx, bz); P.face(BT.B().pos.x, BT.B().pos.z); G.step(0.1); out[k + ' ' + w] = P.target()?.id === 'dtrader'; }
+  return out; };
 const N = await session('');
 const m = await N.ev(() => { const G = game, S = BT.D.npcSpots.trader, y = G.physics.terrain.heightAt(S.x, S.z); BT.put(-38, -5.5); BT.B().placeAt({ x: S.x, z: S.z, a: S.a }); return { mark: [BT.r2(S.x - BT.o.x), BT.r2(S.z - BT.o.z), S.a], blocked: G.physics.blockedAt(S.x, S.z, y, 0.4), wares: G.physics.blockedAt(S.x + 0.2, S.z + 0.55, y, 0.2) }; });
 check('1 his mark 0.9 m east of the counter\'s middle, behind it, facing his customers, on free ground', m.mark[0] === -42.2 && m.mark[1] === -2.4 && m.mark[2] === 0 && !m.blocked, m);
@@ -60,7 +67,11 @@ check('4 nobody else within a metre of his mark meanwhile', round.close > 1.0, r
 const aw = await N.ev(AWNING, [0, -0.6, 0.6, 0.4]);
 check('7 his talk from the front and both front corners: the canvas is not solid over his head beyond its own fade (0.15 s), nor over it at the end', Object.values(aw).every((t) => t.st === 'dialog' && t.solid <= 0.15 && !t.over), aw);
 const saves = []; for (const [x, z] of [[-42.2, -2.4], [-43.1, -2.4]]) saves.push(await N.ev(([x, z]) => { P.settle(); BT.put(x + 0, z, 0); BT.h.pos.set(BT.o.x + x, BT.h.pos.y, BT.o.z + z); game.save(false); return localStorage.getItem('lba3_save_v1'); }, [x, z]));
+const ends = await N.ev(COUNTER);
 await N.browser.close();
+const C = await session('&counterwest=old'), endsOld = await C.ev(COUNTER); await C.browser.close();
+check('8 his Talk at both ends of the counter, with him at his mark and at his wares; not from behind out of reach, nor while he looks across the water', ['mark', 'wares'].every((k) => ends[k + ' west'] && ends[k + ' east'] && !ends[k + ' behind']) && !['west', 'east', 'behind'].some((w) => ends['water ' + w]), ends);
+check('8 ?counterwest=old: none at the west end, the rest the same', !endsOld['mark west'] && !endsOld['wares west'] && Object.keys(ends).every((k) => / west$/.test(k) || ends[k] === endsOld[k]), endsOld);
 for (const [i, sv] of saves.entries()) { const L = await session('', sv); const q = await L.ev(() => { const G = game, b = BT.B(), h = BT.h; P.settle(); G.step(0.5); P.settle(); const d0 = Math.hypot(h.pos.x - b.pos.x, h.pos.z - b.pos.z), at = BT.at(h), solid = +G.physics.overlapAt(h.pos.x, h.pos.z, h.pos.y, h.radius || 0.4).toFixed(3); const g = P.go(BT.o.x - 41.4, BT.o.z - 5.0, { tol: 0.4, maxT: 15 }); return { room: G.room?.id, at, brosk: BT.at(b), d: BT.r2(d0), solid, away: g.r }; }); await L.browser.close();
   check(`5 a save made on ${i ? 'the old mark' : 'his mark'}: loaded, he stands free of Brosk (0.6 m) and of the stall, and walks away`, q.room === 'desert' && q.d > 0.6 && q.solid < 0.05 && q.away === 'arrived', q); }
 const O = await session('&deserthouses2212=old');

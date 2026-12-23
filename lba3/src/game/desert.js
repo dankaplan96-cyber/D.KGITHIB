@@ -98,7 +98,7 @@ import { aoGround } from './desertaoground.js';   // (DESERTAO-2212)
 import { hfGround } from './desertflat.js';   // (HARBOURFLAT-2012: the harbour's sand and every paved area level, each one plane or one straight ramp; ?harbourflat=old: as before)
 import { FINISH2112, QUAY2112, quayGround, quayNoWarm } from './finish2112.js';   // (FINISH-2112: the quay street's east end, level paving and a flight to the arch; ?finish2112=old)
 import { buildFinishDesert } from './finish2112desert.js';
-import { VILLAGE, KESH_KEEP, STALL, HOUSES, COOL_KEEP, BOARD_KEEP, STREET, KESH_SPOTS, CAFE_AT, WASH_AT, KESH_D2 as KD2, KESH_PLAZA, KESH_BLOCK, KESH_PAVED, KESH_EARTH, KESH_COURT, HOUSES_OLD, COOL_Y } from './desert1812/kesh.js';   // (DESERT-1812 D2: the town on the original's block; ?desert1812=old as before)
+import { COUNTERWEST, BROSK_COUNTER, VILLAGE, KESH_KEEP, STALL, HOUSES, COOL_KEEP, BOARD_KEEP, STREET, KESH_SPOTS, CAFE_AT, WASH_AT, KESH_D2 as KD2, KESH_PLAZA, KESH_BLOCK, KESH_PAVED, KESH_EARTH, KESH_COURT, HOUSES_OLD, COOL_Y } from './desert1812/kesh.js';   // (DESERT-1812 D2: the town on the original's block; ?desert1812=old as before)
 import { OASIS, PUMP, PUMP_JAM, PIPE_J, GEAR_S, GEAR_Y, PUMP_TANK, OASIS_KEEP, PUMP_KEEP, PIPE_OUT, OASIS_D1 as OD1, POOL_COL, POOL_BANK, POOL_PALMS, PUMP_PAD_Y, POOL_CUT, S36, OLD_POOL, OLD_PUMP, TORCH_GATE, poolSd, poolSdX, poolOut, poolRim } from './desert1812/oasis.js';
 import { buildOasisD1, poolGeometry, s36DoorSpots } from './desert1812/oasisd1.js';
 import { houseBody2212, baldino2212 } from './deserthouses2212.js';   // (DESERTHOUSES-2212: a village house's body from its own model; ?deserthouses2212=old)
@@ -2627,6 +2627,7 @@ export function* buildDesertSteps(scene, physics) {
     trader: spot(KS.trader),   // (behind the stall's counter)
     weaver: R.kesh.lumi,   // (at her loom, in the sail's shade: keshlife.js)
   };
+  if (COUNTERWEST) R.counter = { ...BROSK_COUNTER, ...W(BROSK_COUNTER.x, BROSK_COUNTER.z) };   // (COUNTERWEST-2312)
   R.spawn = { ...R.dock };
   R.plaza = W(KESH_PLAZA.x, KESH_PLAZA.z);   // (DESERT-1812 D2: the new plaza by the fountain; ?desert1812=old the round plaza's middle)
   R.oasisEdge = OD1 ? { ...W(POOL_BANK.edge[0], POOL_BANK.edge[1]), a: Math.atan2(OASIS.x - POOL_BANK.edge[0], OASIS.z - POOL_BANK.edge[1]) } : W(OASIS.x + OASIS.r + 1.6, OASIS.z + 2.0);

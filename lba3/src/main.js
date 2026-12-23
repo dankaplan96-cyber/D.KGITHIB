@@ -3355,6 +3355,14 @@ class Game {
   }
 
   // ------------------------------------------------ interaction
+  // COUNTERWEST-2312: how much nearer someone behind his counter (the room's `counter`: along x, its customers on +z) is to
+  // Twinsen before it, measured to the point behind it level with him. Only read where he is out of reach himself
+  overCounter(n, c) {
+    const h = this.hero.pos, bx = n.pos.x - c.x, bz = n.pos.z - c.z;
+    if (Math.abs(bx) > c.hw || bz > 0 || bz < -c.back || h.z <= c.z) return 0;
+    const x = c.x + Math.max(-c.hw, Math.min(c.hw, h.x - c.x));
+    return Math.max(0, Math.hypot(n.pos.x - h.x, n.pos.z - h.z) - Math.hypot(x - h.x, n.pos.z - h.z));
+  }
   findInteractable() {
     const h = this.hero, W = this.world;
     let best = null, bd = 1e9;
@@ -3413,19 +3421,21 @@ class Game {
     // people: not from well above them (a roof, a ledge, the top of a stair: TALK_ABOVE); the one Twinsen faces in
     // reach is remembered, so a room search at his feet or to his side does not take the prompt from them
     let faced = null, fd = 1e9, fa = 0;
+    const counter = this.room?.counter;
     for (const n of this.npcs) {
       if (!n.present || n.def.noTalk || h.pos.y - n.pos.y > TALK_ABOVE) continue;
       // (FACE-3's open item: someone behind a counter (def.talkAhead m) answers only from in front of it; from the kiosk's
       //  back corner Corla's prompt opened through its back wall and she turned away from her hatch)
       if (n.def.talkAhead != null && (h.pos.x - n.pos.x) * Math.sin(n.def.angle) + (h.pos.z - n.pos.z) * Math.cos(n.def.angle) < n.def.talkAhead) continue;
-      const d = Math.hypot(n.pos.x - h.pos.x, n.pos.z - h.pos.z);
+      let d = Math.hypot(n.pos.x - h.pos.x, n.pos.z - h.pos.z);
+      const over = counter && d >= 2.6 && n.def.id === counter.id ? this.overCounter(n, counter) : 0; d -= over;   // (COUNTERWEST-2312)
       if (!(d < 2.6)) continue;   // (STABILIZATION: out of reach either way — consider() takes 2.6 m at most, faced 2.2 —: no prompt object a frame for each of the ~70 people)
       const a = aim(n.pos.x, n.pos.z);
       // (behind: in the half-plane at his back, not right on top of him)
       const o = { kind: 'npc', npc: n, label: n.def.id === 'pippa' || this.story.shops?.sells(n) ? 'p_shop' : 'p_talk', behind: d >= 0.5 && a < 0 };
       // (G1-QUEST #17: someone at his back gets the prompt only at arm's length: 1.5 m behind him, "Talk" showed with
       //  nobody in front of him)
-      consider(dist(n.pos.x, n.pos.z) + (n.ambient ? 0.45 : 0) + (o.behind ? 0.6 : 0), 2.6, o);   // (a walking resident gives way to the story's people on a tie: WORLD-LIFE)
+      consider(dist(n.pos.x, n.pos.z) - over + (n.ambient ? 0.45 : 0) + (o.behind ? 0.6 : 0), 2.6, o);   // (a walking resident gives way to the story's people on a tie: WORLD-LIFE)
       if (d < 2.2 && d < fd && a > 0.7) { fd = d; fa = a; faced = o; }
     }
     if (!this.room) {
