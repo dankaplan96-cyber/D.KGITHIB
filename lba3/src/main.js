@@ -27,6 +27,7 @@ const WALL512 = (() => { try { return new URLSearchParams(globalThis.location?.s
 import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
+import { installDepthTwins } from './engine/depthtwins.js';
 import { Bench } from './engine/bench.js';
 import { StutterLog, STUTTER_URL } from './engine/stutterlog.js';   // (STUTTER-2212: the stutter recorder, off by default)
 import { arm613, save613, PERF613MENU } from './engine/perf613run.js';   // (PERF-RESEARCH-613: `?perf613run` starts the laptop's benchmark run once a game is in play)
@@ -611,6 +612,7 @@ class Game {
     warmMark(warmMaterial);   // (the enemies' "?" / "!" sprites: noticemark.js)
     this.renderer.warmSync = () => syncWarm(this.scene);   // (PERF-167 A: materials drawn only later, prepared with the scene: warmup.js)
     this.perf = new Perf(this.renderer.renderer); this.perf.game = this;
+    installDepthTwins(this.renderer.renderer);   // (PERF-613: the shadow pass's depth program worked out once per kind of caster)
     // (PERF-BATTERY: the static casters drawn into a cached shadow map only when needed: engine/shadowcache.js)
     this.shadowCache = new ShadowCache(this.renderer.renderer, this.env.sun, () => this.shadowCull.area, () => LOD_BATCHES.map((b) => b.mesh));
     // (PERF-BATTERY-2: still instanced casters join the cache, but not the vegetation tiles that switch detail with distance)
