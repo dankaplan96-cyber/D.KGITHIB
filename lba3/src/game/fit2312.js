@@ -326,27 +326,39 @@ function relight(P, T) {
 // ---- The pockets on a skirt's or a coat's front: one flat board each (and its flap), 4 mm off the cloth,
 // so on the walk the skirt came through them in splinters. Now they follow its bends and lie clear of them; their weights stay
 // (as the aprons': a little ahead of the cloth on purpose).
-const POCKET = 0.014, FLAP = 0.004;   // (m off the cloth; a flap off its pocket)
+const POCKET = 0.014, FLAP = 0.013;   // (m off the cloth; a flap off its pocket)
 function pockets(M, name, L0) {
   const P0 = M.P || M.P0, body = trunk(P0), all = pieces(P0, body), top = waistOf(P0) + 0.02;
   const board = all.filter((s) => s.t.length === 2 && s.y[1] < top && s.x[1] - s.x[0] < 0.17 && s.y[1] - s.y[0] < 0.17 && s.x[1] - s.x[0] > 0.02 && s.z[0] > 0 && s.t.every((v) => P0.nrm[v * 3 + 2] > 0.45));
   const own = num(L0.apron), flat = board.filter((s) => own < 0 || ![1, 0.9, 0.88, 0.85, 0.8, 0.75].some((k) => shadeOf(P0, s.t[0], own, k)));   // (an apron's pocket: laid with it)
   if (!flat.length) return;
   const cloth = frontAt(P0, all.filter((s) => s.t.length > 60).flatMap((s) => s.t).filter((v) => hi(P0, v, 2) > 0));
-  const mid = (s) => [(s.x[0] + s.x[1]) / 2, (s.y[0] + s.y[1]) / 2], L = [];
-  for (const s of flat) { const [x, y] = mid(s), c = cloth(x, y), f = frontAt(P0, s.t)(x, y); if (c && f && Math.abs(f.z - c.z) < 0.016) L.push({ s, off: f.z - c.z }); }   // (under an apron, or over a bag: left)
-  let most = 0;
-  for (const { s, off } of L.sort((a, b) => a.off - b.off)) {
-    const over = L.some((o) => o.s !== s && o.off < off - 5e-4 && o.s.x[0] < s.x[1] && o.s.x[1] > s.x[0] && o.s.y[0] < s.y[1] && o.s.y[1] > s.y[0]);
+  const mid = (s) => [(s.x[0] + s.x[1]) / 2, (s.y[0] + s.y[1]) / 2], tall = (s) => s.y[1] - s.y[0], L = [];
+  for (const s of flat) { const [x, y] = mid(s), c = cloth(x, y), f = frontAt(P0, s.t)(x, y); if (c && f && Math.abs(f.z - c.z) < 0.016) L.push(s); }   // (under an apron, or over a bag: left)
+  // (a flap: the low board across a pocket's upper edge)
+  const under = (s) => L.find((o) => o !== s && tall(s) < tall(o) * 0.5 && Math.abs(mid(s)[0] - mid(o)[0]) < 0.02 && s.y[0] < o.y[1] && s.y[1] > o.y[1] - 0.02);
+  let most = 0, flaps = 0;
+  const put = (e, z, w) => { most = Math.max(most, z - e.p[2]); move(M, e.v, [e.p[0], e.p[1], z], w); };
+  for (const s of L.filter((q) => !under(q))) {
     const P = M.mine(), T = s.t.map((t) => [0, 1, 2].map((k) => { const p = at(P, t + k), c = cloth(p[0], p[1]); return c && { v: t + k, p, c }; }));
     if (T.some((q) => q.some((c) => !c))) continue;
     let d = 0; const N = 5;
     for (const q of T) for (let i = 0; i <= N; i++) for (let j = 0; j <= N - i; j++) { const w = [i / N, j / N, 1 - (i + j) / N], g = (f) => w[0] * f(q[0]) + w[1] * f(q[1]) + w[2] * f(q[2]), c = cloth(g((e) => e.p[0]), g((e) => e.p[1])); if (c) d = Math.max(d, c.z - g((e) => e.c.z)); }
-    d += POCKET + (over ? FLAP : 0);
-    for (const q of T) for (const e of q) { most = Math.max(most, e.c.z + d - e.p[2]); move(M, e.v, [e.p[0], e.p[1], e.c.z + d]); }
+    for (const q of T) for (const e of q) put(e, e.c.z + d + POCKET);
     relight(M.P, s.t);
   }
-  if (L.length) FIT2312.stats[name] = { ...FIT2312.stats[name], pockets: L.length, pocketOut: +most.toFixed(4) };
+  // the flap is a part of its pocket: it lies on the pocket's own face and goes with it, so neither can come through the other
+  for (const s of L) {
+    const o = under(s); if (!o) continue;
+    const P = M.mine(), V = o.t.flatMap((t) => [t, t + 1, t + 2]), near = (x, y) => V.reduce((b, v) => (Math.hypot(P.pos[v * 3] - x, P.pos[v * 3 + 1] - y) < Math.hypot(P.pos[b * 3] - x, P.pos[b * 3 + 1] - y) ? v : b));
+    const C = [near(o.x[0], o.y[0]), near(o.x[1], o.y[0]), near(o.x[0], o.y[1]), near(o.x[1], o.y[1])]; if (new Set(C.map((v) => key(at(P, v)))).size < 4) continue;
+    for (const t of s.t) for (let v = t; v < t + 3; v++) {
+      const p = at(P, v), a = (p[0] - o.x[0]) / (o.x[1] - o.x[0]), b = (p[1] - o.y[0]) / (o.y[1] - o.y[0]), four = (q, r) => [(1 - q) * (1 - r), q * (1 - r), (1 - q) * r, q * r], cut = (q) => Math.min(1, Math.max(0, q));
+      put({ v, p }, four(a, b).reduce((z, w, i) => z + w * P.pos[C[i] * 3 + 2], 0) + FLAP, blend(P, four(cut(a), cut(b)).map((w, i) => [C[i], w])));
+    }
+    relight(M.P, s.t); flaps++;
+  }
+  if (L.length) FIT2312.stats[name] = { ...FIT2312.stats[name], pockets: L.length, flaps, pocketOut: +most.toFixed(4) };
 }
 
 // ---- a Rabbibunny's glasses: the rims' inner thirds and the bridge ran inside the snout, so two open hooks stood by the eyes.

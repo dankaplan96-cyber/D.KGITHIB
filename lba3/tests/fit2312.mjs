@@ -6,7 +6,7 @@
 //       nobody's belt is worse in any pose than it was
 //   F3  no cloth stands before an apron, standing, talking, walking and at work; nowhere more than before
 //   F4  a Rabbibunny's glasses are before the face all round, rim and bridge
-//   F6  no pocket on a skirt's or an apron's front is under the cloth on the walk (12 % at most)
+//   F6  no pocket on a skirt's or an apron's front is under the cloth on the walk (12 % at most), and no flap under its own pocket (9 %)
 //   F5  the eyes' mark: on everybody's but Twinsen's and Zoé's; without it the shader's light is the old one, word for word
 //   node tests/fit2312.mjs
 import { readFileSync, existsSync } from 'node:fs';
@@ -106,7 +106,7 @@ check(`F2  no belt bitten standing, talking or walking (${belts} belts; before: 
 check(`F3  no cloth before an apron (${aprons} aprons; before: up to ${was3.toFixed(0)} %)`, !f3.length && aprons === 12, few(f3));
 check('F2/F3  nobody worse in any pose, at work included', !worse.length, few(worse));
 // ---- F6
-const f6 = []; let was6 = 0, pk = 0;
+const f6 = [], f7 = []; let was6 = 0, pk = 0, was7 = 0, fl = 0;
 for (const n of NAMES) {
   const P = load(n), Q = F.fit2312(P, n, CH.LOOKS[n], ALL); if (Q === P || !F.FIT2312.stats[n]) continue;
   // (the flat pairs of triangles the step moved on the front, below the belt; the cloth: every piece of more than 60 triangles)
@@ -117,9 +117,13 @@ for (const n of NAMES) {
   for (const t of T) { const g = root(t); if (!G.has(g)) G.set(g, []); G.get(g).push(t); }
   const cloth = [...G.values()].filter((g) => g.length > 60).flat(), pat = [...G.values()].filter((g) => g.length === 2 && g.every((t) => P.nrm[t * 9 + 2] > 0.45 && ringY(P, t)[0] < 1.05 && P.pos[t * 9] !== Q.pos[t * 9] || P.pos[t * 9 + 2] !== Q.pos[t * 9 + 2]) && Math.abs(P.pos[g[0] * 9 + 1] - P.pos[g[1] * 9 + 1]) < 0.2 && /skirt|hips/.test(main(P, g[0])));
   if (!pat.length || UNDER.has(n)) continue; pk += pat.length;
+  const span = (g, i) => { const q = g.flatMap((t) => [0, 1, 2].map((k) => P.pos[(t * 3 + k) * 3 + i])); return [Math.min(...q), Math.max(...q)]; }, box = pat.map((g) => ({ g, x: span(g, 0), y: span(g, 1) }));
+  const pairs7 = box.flatMap((s) => { const o = box.find((o) => o !== s && s.y[1] - s.y[0] < (o.y[1] - o.y[0]) * 0.5 && Math.abs(s.x[0] + s.x[1] - o.x[0] - o.x[1]) < 0.04 && s.y[0] < o.y[1] && s.y[1] > o.y[1] - 0.02); return o ? [[s.g, o.g]] : []; }); fl += pairs7.length;
+  if (pairs7.length) for (const ps of ['idle', 'walk:44', 'walk:50', 'walk:56', 'walk:62', 'walk:68', 'walk:74', 'walk:80', 'walk:86', 'walk:92', 'walk:96']) { const M = bones(n, ps, P), W0 = skin(P, M), W1 = skin(Q, M); for (const [g, o] of pairs7) { const a = before(W0, g, o, 0.05, () => true), b = before(W1, g, o, 0.05, () => true); was7 = Math.max(was7, a); if (b > (ps === 'idle' ? 0.5 : 9)) f7.push(`${n} ${ps} ${b.toFixed(0)} % (was ${a.toFixed(0)})`); } }
   for (const ps of ['idle', 'walk:50', 'walk:62', 'walk:74', 'walk:86', 'walk:96']) { const M = bones(n, ps, P), W0 = skin(P, M), W1 = skin(Q, M); for (const g of pat) { const a = before(W0, g, cloth, 0.03, (N) => N[2] > 0), b = before(W1, g, cloth, 0.03, (N) => N[2] > 0); was6 = Math.max(was6, a); if (b > 12) f6.push(`${n} ${ps} ${b.toFixed(0)} % (was ${a.toFixed(0)})`); } }
 }
 check(`F6  no pocket under the cloth on the walk (${pk} pockets and flaps; before: up to ${was6.toFixed(0)} %)`, !f6.length && pk > 40, few(f6));
+check(`F6  no flap under its own pocket, standing or walking (${fl} flaps; before: up to ${was7.toFixed(0)} %)`, !f7.length && fl > 20, few(f7));
 // ---- F4
 const f4 = []; let was4 = 0, pairs = 0;
 for (const n of NAMES) {
