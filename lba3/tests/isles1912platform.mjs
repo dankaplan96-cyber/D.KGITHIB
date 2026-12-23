@@ -50,7 +50,7 @@ const state = (page) => page.evaluate(async () => {
   (R.pois || []).forEach((q) => { spots['sight ' + q.word] = loc(q); });
   spots.pad = loc(R.pad); spots.arrival = loc(R.spawn); spots.clapper = loc(IL.ISLE_THINGS.platform.clapper); spots['mine front'] = loc(R.wannie.mine); spots['lift foot'] = loc(R.wannie.liftBottom);
   const one = (k) => { const q = R.items.find((i) => i.kind === k); return loc(q); };
-  const boards = R.items.filter((q) => q.kind === 'signpost').flatMap((q) => (q.o?.boards || q.boards || []).map((b) => [b.text, r2(b.tx), r2(b.tz)]));
+  const ZI = await import('/src/game/zislands.js'), boards = ZI.planOf('platform').P.items.filter((q) => q.kind === 'signpost').flatMap((q) => (q.o?.boards || []).map((b) => [b.text, r2(b.tx), r2(b.tz)]));
   const d = (R.shutDoors || []).map((q) => ({ id: q.id, extra: !!q.extra1912, signed: !!q._signed }));
   const rr = G.renderer.renderer; rr.info.autoReset = false; rr.info.reset(); G.renderer.render(); const cost = [rr.info.render.calls, rr.info.render.triangles]; rr.info.autoReset = true;
   return { spots, mine: one('mineMouth'), lift: one('liftTower'), boards, doors: d, left: (R.leftOut || []).filter((q) => /door/.test(q.why || '')).length, cost };
