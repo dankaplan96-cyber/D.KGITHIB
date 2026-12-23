@@ -2114,10 +2114,16 @@ class Game {
     this.story.start();
   }
   // STUTTER-2212: once a frame of play is on the canvas (the frames wait while a load's programs are made: gfxHold)
+  // (the tests' fixed stepping, which only they set: no frame is drawn by itself then, so a load's picture, and the keys it
+  //  holds back, stayed up to 6 s: it ends with the freeze. CONTPEOPLE-2312)
+  get testFreeze() { return !!this._testFreeze; }
+  set testFreeze(v) { this._testFreeze = !!v; if (v && this._whenDrawn) { this._whenDrawn(); this.picKeys = null; } }
   // (CONTPEOPLE-2312: `n` of them, where people are built in the first; time away in another tab doesn't count: a gap is 1 s at most)
   whenDrawn(fn, n = 1) {
     let t0 = performance.now(), left = 6000; this._draws = 0;
-    const look = () => { const now = performance.now(); left -= CONTPEOPLE ? Math.min(now - t0, 1000) : now - t0; t0 = now; if (this._draws >= n || left < 0) fn(); else requestAnimationFrame(look); };
+    if (this.testFreeze) { fn(); this.picKeys = null; return; }
+    const end = this._whenDrawn = () => { if (this._whenDrawn === end) { this._whenDrawn = null; fn(); } };
+    const look = () => { if (this._whenDrawn !== end) return; const now = performance.now(); left -= CONTPEOPLE ? Math.min(now - t0, 1000) : now - t0; t0 = now; if (this._draws >= n || left < 0) end(); else requestAnimationFrame(look); };
     requestAnimationFrame(look);
   }
   // loads the autosave, or a manual slot's key (SAVE-SLOTS: Load Game); either goes through the same migration
