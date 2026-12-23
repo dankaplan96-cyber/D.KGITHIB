@@ -107,3 +107,20 @@ frame one would feel in the quiet windows, so they are not worth their risk.
 on an RTX 4060. Ballastra's hanging cloths are registered, but none was on show in the check; nor could
 the air ferry's envelope be reached by play (her deck is not open at that point of the story). The opening film's sets
 (`story/opening.js`) switch the same way and were not looked at.
+
+**Still long: the first arrival on Desert Island** (23.12, 13:36 to 13:56, `counts/stall2.mjs`; Balanced, from Zeelich, headless Chrome
+on the same PC, other tests running, six runs; in brackets three runs with the processor slowed six times). All of it is behind the loading
+card, but the card stands still for as long as a step lasts. Build steps in the order they run, the median:
+
+| Step | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ms | 1 302 (8 679) | 157 (1 149) | 58 (569) | 88 (700) | 16 (124) | 244 (1 822) | 318 (2 352) |
+
+- **Step 1, 0.99 to 1.50 s (8.3 to 9.5 slowed): the next thing to cut on this island.** It is the ground alone. Profiled (one run, slowed):
+  `groundGrid` (desert.js) 49 %, the terrain's mesh from it (`terrain.js` _build) 48 %; in both the time goes to `heightFn`, `splatFn`, `colorFn`
+  and what they ask at every point (rock, track, crater, coast). To try: split it with a `yield` between the two and by rows, then bake
+  the grid, if it proves the same on every start (not checked).
+- **The longest frame of the arrival, 1.21 to 2.00 s (10.4 to 11.4 slowed),** is the last step with what follows it at once in
+  `regions.js` finish: what the game and the story add to the built island 41 % (`regionBuilt`; sculpted stones, `rockGeometry`, are 22 % of the whole), the step itself 22 %,
+  `retile` 20 %, the reading of the Blender kits 8 to 9 %.
+- From the way in to play: 5.2 to 7.5 s (36 slowed).

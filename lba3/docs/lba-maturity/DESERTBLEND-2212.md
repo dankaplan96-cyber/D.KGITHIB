@@ -248,7 +248,7 @@ on its first run.
 
 With the light versions (23.12), each on its first run on the final code: module-parse PASS, desertblend2212 19/19 (seven new: what is whole
 and light where, the change-over's line, the preset in play and in a loaded save, each switch), desertgreen2112 15/15, desertrim2112
-12/12, desertbits2112 12/12, deserttown2 11/11, desert-break 12/12. chapter4: still to run on this code.
+12/12, desertbits2112 12/12, deserttown2 11/11, desert-break 12/12. chapter4 62/62 on the trial merge for v250 (local/trial2-v249-2312, e11bdc454).
 
 - **A check that changed.** `desertblend2212` first asked that no rock stand more than 0.2 m outside the ring's colliders, and
   failed on the ridge's foot (0.47 m), on ground too steep to stand on. It now measures what matters: at every place he can
