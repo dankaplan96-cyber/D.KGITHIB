@@ -35,18 +35,17 @@ Seven views, the same before and after (`?desertfix2312=old`), draws / triangles
 
 ## Tests
 
-Automated runtime, RTX 4060, one browser at a time. `tests/desertfix2312.mjs` 18/18 (by his own held keys; `ONLY=11` the rope, `ALL=1` 69 places in every mode). desert-break 12/12, desertbits2112 12/12, desertrim2112 12/12, deserttown2 11/11, p68-saves 128/128, desert-polish3 25/25, chapter4 62/62, module-parse PASS.
+Automated runtime, RTX 4060, one browser at a time. `tests/desertfix2312.mjs` 18/18 (by his own held keys; `ONLY=11` the rope, `ALL=1` 69 places in every mode). desert-break 12/12, desertbits2112 12/12, desertrim2112 12/12, deserttown2 11/11, p68-saves 128/128, desert-polish3 25/25, chapter4 62/62, module-parse PASS. After the merge with 7016f44c2: desertfix2312 with `ALL=1`, chapter4 and module-parse, all passed.
 
-**feedback-guard: 189 of 190, one FAIL open.** Chapter 9, TALKVIEW: `zr_tuppa` at (2398.4, 6.5) on Zeelich, her face behind a merged batch about 3 m from the lens.
+**feedback-guard, chapter 9 TALKVIEW, `zr_tuppa` at (2398.4, 6.5) on Zeelich: cause found, not from this branch.** On the merge with 7016f44c2 the full run passes 190 of 190, twice: in the first she was on her way to the fruit stall, in the second, at the same game time (452.6 s), at the line with 2 of 5 rays cut (3 is a FAIL). Before the merge this branch failed 3 of 3, 1 of 1 with `?desertfix2312=old`, and b23c570ca passed 4 of 4. It depends on the moment the check looks.
 
-| Version | Run | Result |
-| --- | --- | --- |
-| This branch | all 18 chapters | FAIL, 3 of 3 |
-| This branch, `?desertfix2312=old` | all 18 chapters | FAIL, 1 of 1 |
-| This branch | chapter 9 alone; 4 to 9; 1 to 9 | PASS, 1 of 1 each |
-| b23c570ca (where this branch starts) | all 18 chapters | PASS, 4 of 4 (one with her held at that spot) |
-| f93d09c56 | all 18 chapters | PASS, 1 of 1 |
+- Where: `zeelich29.js` asks for the washing line at z 7.6. The placer finds the south house's post (2398.9, 9.05) too near and moves the line 0.9 m, to z 6.7. Her stop `tup_wash` (`story/zeelife.js`) stayed at z 6.5, so she stands 0.2 m from the line, the cloths (7.11 to 8.16 m) before and through her head (face at 7.5 m).
+- When: her stop there is about 50 s of the game's time in this check (talks hold her). The guard meets her there or elsewhere on her round, by the time the loads and steps before took: so the earlier split between the versions is read as chance of the moment (those runs were not recorded).
+- The same on both sides, chapter 9, 70 looks along her round: this branch 11 of 26 hidden at the line and 0 of 44 elsewhere; 7016f44c2 alone 9 of 26 and 0 of 44.
+- A player: she sticks through the cloths whenever she works there. Of her ten lines only one is long enough for the dialogue box and the talk camera (chapters 4 to 8, every second talk); the rest are remarks over her head. With the box forced (`remarks.on = false`), 4 camera starts a side: her face is clear from behind and from both sides (hidden in 3 of 189 looks, one start, its first moment), and hidden all through in 2 of 4 from across the line.
+- The camera sees it (`hidBatch: 'face'`): no spot within `FV_FACE` of her front is clear, and it keeps the best one. The first search then tries the plain two-shot (`_talkPose`); the second look at `FV_CHECK` (camera.js) does not.
+- Tried in a separate folder, not in this branch: her stop at z 5.6 facing z 6.7: 0 of 70. The two-shot tried at the second look too: 4 of 26 at the line.
 
-The registry (GUARD-319, kits on) already has the same person at the same spot, failing in a long run only and not attributed. No part of this work touches Zeelich, and it fails with all of them switched off. The cause is not found.
+`TVREC=zr_tuppa` on the guard writes down what is before her face, passed or failed.
 
 Before and after pictures: `captures/desertfix-2312/`, parts 1 to 10 (part 11 shows nothing).
