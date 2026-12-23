@@ -4,7 +4,8 @@
 //   1  a save on Citadel: every program a frame draws with until the picture has gone was asked for ahead; old: at least one was not
 //   2  a save on Principal Island: the same for its butterflies, hens, buoys and smoke; old: at least four were not
 //   3  nothing of the stand-ins is ever drawn, and the title comes no later than before (the times are printed; 1.5 s are judged)
-// "On the spot": the frame draws a material that has no program at all, or one the browser has not finished.
+// "On the spot": the frame's own draw makes the program, or draws with one the browser has not finished. (A material worn for the
+// first time whose program is there and ready is not: it costs a millisecond or so. The first run of this test counted those too.)
 import fs from 'node:fs';
 import { launch, open, checker, done } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' }), only = process.argv.slice(2).filter((a) => /^\d$/.test(a)), on = (n) => !only.length || only.includes(String(n));
@@ -18,9 +19,9 @@ async function load(q, name) {
   const r = await page.evaluate(async () => {
     const g = game, R = g.renderer.renderer, L = document.querySelector('#loading'), out = { ready: Math.round(g.loadTimes?.total ?? performance.now()), rest: g.loadTimes?.restPrograms ?? null, spot: [], warmDrawn: 0 }, f = R.renderBufferDirect, seen = new Set();
     R.renderBufferDirect = function (cam, sc, geo, mat, obj, grp) {
-      const p = R.properties.get(mat).currentProgram, late = !p || !p.isReady(), t = performance.now();
+      const p = R.properties.get(mat).currentProgram, late = !p || !p.isReady(), had = late && new Set(R.info.programs.filter((x) => x.isReady()).map((x) => x.id)), t = performance.now();
       if (/^warm/.test(obj.name)) out.warmDrawn++;
-      try { return f.call(this, cam, sc, geo, mat, obj, grp); } finally { const now = R.properties.get(mat).currentProgram; if (late && now && !seen.has(now.id)) { seen.add(now.id); out.spot.push([Math.round(performance.now() - t), (mat.name || mat.type) + (obj.isInstancedMesh ? ', instanced' : ''), String(obj.name || obj.parent?.name || obj.type).slice(0, 40)]); } }
+      try { return f.call(this, cam, sc, geo, mat, obj, grp); } finally { const now = R.properties.get(mat).currentProgram; if (late && now && !had.has(now.id) && !seen.has(now.id)) { seen.add(now.id); out.spot.push([Math.round(performance.now() - t), (mat.name || mat.type) + (obj.isInstancedMesh ? ', instanced' : ''), String(obj.name || obj.parent?.name || obj.type).slice(0, 40)]); } }
     };
     const t0 = performance.now(); document.querySelector('[data-act="continue"]').click();
     let up = false; await new Promise((ok) => { const go = () => { const h = L.classList.contains('hidden'); if (!h) up = true; if ((up && h) || performance.now() - t0 > 90000) ok(); else requestAnimationFrame(go); }; requestAnimationFrame(go); });

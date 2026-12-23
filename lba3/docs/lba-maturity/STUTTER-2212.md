@@ -124,3 +124,18 @@ card, but the card stands still for as long as a step lasts. Build steps in the 
   `regions.js` finish: what the game and the story add to the built island 41 % (`regionBuilt`; sculpted stones, `rockGeometry`, are 22 % of the whole), the step itself 22 %,
   `retile` 20 %, the reading of the Blender kits 8 to 9 %.
 - From the way in to play: 5.2 to 7.5 s (36 slowed).
+
+## The Acer's report of 22.12, and what memory rules out (read 23.12)
+
+The owner's benchmark there (build 0.51.0, Chrome 159, plugged in, 1536x864 at 1.25, 16:37):
+
+- Chrome drew on the GTX 1050, not on the built-in Intel card.
+- On Balanced seven of the eight routes held 60 fps, the arrival 58.4. No frame was over 33.4 ms in them. The longest of the
+  whole report, 244 ms, came in the last run (Medium, 55.4 fps); there the screen itself came every 17.6 ms.
+- The processor worked 9.1 ms (median) and 13.7 (95th percentile) of the 16.7 a frame has in the street, 10.1 and 13 in the
+  sweep. The card needed 9.5 and 10.3. So the processor has little to spare.
+- The report's speed check of the processor read 4.1 to 4.5 ms in all runs but two: 10.8 in the first (the street, which held
+  60 fps all the same) and 6.0 in the last. That is a short slowdown each time, not one that lasts; what made it is not known.
+
+The card's memory is not it: at 1920x1080 on the RTX 4060 Chrome's use of the card came to 1.5 GB on High after ten places, of
+the 4 GB the GTX 1050 has. No more is concluded here before the owner's recording of a stutter.
