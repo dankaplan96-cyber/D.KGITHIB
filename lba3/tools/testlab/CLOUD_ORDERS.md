@@ -4137,3 +4137,9 @@ Status: v249 candidate b23c570ca
   - A player can meet it with a slow or failed file (POLY-RETRY's stand-ins), so one run each with a kit file 5 s late and with it refused. Refused may be plain, but tell which.
   - After the fix: the guard's SHADE in all 18 chapters and `aoalive2212`; the rest of the guard needn't run again if only the shade's or the town's build changed.
 - **446:** 35 of 36 on v249 too, good; the one that is left decides.
+- **The cost of v250's base: accepted.** The processor's frame falls in three places of four and no frame passes 25 ms.
+  - My "Low nowhere above v249" was about what a player feels. +3.2 % and +1.3 % of triangles in two plaza views don't hold the base: 452 takes the plaza on Low from 404,000 to 341,000. So **452 is measured right after the base**, and with it the plaza and the square's card time once more, clock logged. If 452 falls through, those two views get a row.
+  - The quay's second heading on Balanced (5.4 to 5.8 ms, inside its own spread): noted, nothing to do.
+- **The town without desert1812kit.json: well found.** More than shade was at stake: Tarra's house, the lamps and the wire missing is a real fault. The wait must have an end (row 462's rule): a file that never comes lets him in after the set time, and what it holds is put in when it arrives, or at the next visit; the doors and the ground must be sound without it. Tarra's house is a story place: with the file refused, chapter 4 must still be playable.
+- **446: yes, a key held through a door too**, the same rule as the stick, in Modern and in Classic: what is held at the door keeps its direction till it is let go or changed. The three things without an order: right to take them out.
+- **dub.mjs on Windows:** thank you.
