@@ -29,10 +29,12 @@ person will need 12 to 20.
 **Strengths.** The town is the game's best shop window: dense, colourful, full of people with an opinion. Lines are
 short and dry, and each voice is its own. The knocking pipe pulls the player outside before anybody gives an order.
 Petting the Dino-Fly (A15) is pure LBA. The outline that shows Twinsen through a tree works (A8).
+**Talks outdoors are filmed well**: from the side, cutting to whoever speaks, with everyone in the frame (A6).
+(Somebody who skips lines in under a second sees only his back; that is their choice.)
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| W1 | **In a talk, the camera stands right behind Twinsen.** His cape covers the middle of the picture (A5). Lulu is completely hidden (A6). A signpost takes a third of the first talk with Zoé (A4). | People are this game's best thing, and the talk is where they should be seen. This is met many times an hour. | Go over his shoulder: put him in the outer fifth. With two speakers, frame both and leave him out. Reject a spot when a prop fills more than about 15 % of the picture. Talk camera. **M** | played, almost every outdoor talk |
+| W1 | In the **first talk of the game** a signpost fills a third of the picture from three of the four angles used (A4, A5). | Zoé is the first person he speaks with outdoors. | Move the signpost 3 m along the lane. **S** | played at reading pace, every time |
 | W2 | The goal reads **"Next: Optional: what did Tim throw in the well?"** (A9). | He goes after an optional thing thinking it is the way on. The owner's rule is that optional tasks stay secret. | Add `pr_obj_tim` to `OPTIONAL_SUBS` in `src/game/journal613.js`. **S** | played, every time |
 | W3 | A counter is shown as a step: "Next: 0/3", "Next: 3/3" (A10). | It reads as a bug. | In `src/game/hud.js` (about line 440) join a bare counter to the goal: "Wake the three dark crystals 2/3". **S** | played |
 | W4 | **"Stuck? The journal (J) has a hint."** appears exactly when he succeeds (A10), and again after the yard. | The game says he failed at the moment he won. | Reset the timer on any progress, and hold it back for 20 s after any toast. `hint613.js`. **S** | played, twice |
