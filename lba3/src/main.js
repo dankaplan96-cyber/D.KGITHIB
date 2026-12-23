@@ -572,6 +572,7 @@ class Game {
         if (r.done) break;
       }
       this.world = r.value;
+      this.world.root.userData.lone613 = true;   // (PERF-RESEARCH-613 §17, engine/drawbatch.js LOOSE613: Citadel's lone pieces joined over wider squares)
     }
     this.terrain = this.world.terrain;
     this.physics = this.world.physics;

@@ -31,6 +31,12 @@ import { MW, walkCheckNote } from './drawcull.js';
 import { TEXARRAY, arrayable, layerOf, arrayTwinOf, keyOf, flushArraysSteps, NA613, arrayableLin, keyLin, arrayTwinNA } from './texarray.js';
 
 export const CELL = 48;
+// PERF-RESEARCH-613 §17 (off by default until the user has seen it: a few far pixels differ; `?perf613loose=on`): in an area that asks (root.userData.lone613: Citadel, main.js) a
+// piece that is alone of its kind in its cell joins the other lone ones of its kind over LOOSE613.n × CELL. Unlike `?loose`
+// below, an array piece joins by the order rule of any run (overlapRuns), and a piece of a radius under LOOSE613.r stays
+// alone, so the distance detail (shadowcull.js, which never leaves out a batched piece) can still leave it out far off.
+export const LOOSE613 = { on: typeof location !== 'undefined' && /[?&]perf613loose=on\b/.test(location.search), n: 3, r: 0.6 };
+const big613 = (o) => o.geometry.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() >= LOOSE613.r;
 // PERF-CPU, tried: lone pieces gathered per LOOSE.n × CELL
 //  (off: lone pieces were drawn on their own, each at its material's point of three's order; in a batch they move — the
 //   same coincident-face change as above, 0.36 % of the Medium interior's pixels. `?loose` turns it on for probes)
@@ -254,7 +260,7 @@ class Area {
   // batches either way: the steps are the build's own loops, cut between pieces and between cells.
   constructor(root, cell, fold = true, arrays = false, loose = LOOSE.n, exactArr = true, staged = false) {
     this.wide = WIDE.on && !!root.userData?.wideCut;   // (WIDECUT-208: the area's opt-in)
-    this.root = root; this.cells = new Map(); this.members = []; this.ms = 0; this.cell = cell; this.ids = 0; this.loose = loose;
+    this.root = root; this.cells = new Map(); this.members = []; this.ms = 0; this.cell = cell; this.ids = 0; this.loose = loose; this.lone613 = LOOSE613.on && root.userData?.lone613 ? LOOSE613.n : 1;
     const t0 = performance.now();
     this.gen = this.make(fold, arrays, exactArr);
     if (!staged) { while (!this.gen.next().done); this.gen = null; this.ms = performance.now() - t0; }
@@ -335,10 +341,12 @@ class Area {
     // PERF-CPU: a whole piece alone in its cell (of its kind: on the arrivals, 81 of Zeelich's pieces — a crate, a sign, a
     // lamp post with its own texture size) joins the other lone pieces of its kind in a coarser cell (LOOSE × the cell)
     // instead of drawing on its own. Only what was alone moves; a cell with two or more pieces keeps its size.
-    if (this.loose > 1) {
+    const wide = Math.max(this.loose, this.lone613);
+    if (wide > 1) {
       const lone = [];
-      for (const [k, C] of this.cells) if (C.list.length === 1 && C.list[0].cells.length === 1 && C.list[0].parts.get(C.id) === null) { lone.push(C.list[0]); this.cells.delete(k); }
-      const L = this.cell * this.loose;
+      // (an array piece's place in the order is its run's: overlapRuns has already grouped the lone ones)
+      for (const [k, C] of this.cells) if (C.list.length === 1 && C.list[0].cells.length === 1 && C.list[0].parts.get(C.id) === null && (this.loose > 1 || (!C.list[0].pre && big613(C.list[0].o)))) { lone.push(C.list[0]); this.cells.delete(k); }
+      const L = this.cell * wide;
       for (const M of lone) {
         _c.copy(M.geo.boundingSphere.center).applyMatrix4(M.o.matrixWorld);
         const key = M.kind.key + '|loose|' + Math.floor(_c.x / L) + ',' + Math.floor(_c.z / L);
@@ -569,6 +577,12 @@ class Area {
     };
     const coplanar = (x, y) => { let A = planesOf(x), B = planesOf(y); if (A.n > B.n) [A, B] = [B, A]; const K = A.list; for (let i = 0; i < A.n; i++) { const k = K[i]; if (B.has(k) || B.has(k + PLANE_D) || B.has(k - PLANE_D)) return true; } return false; };
     D.partsMs = performance.now() - tp; tp = performance.now();
+    // (PERF-RESEARCH-613 §17: the lone pieces grouped over a larger square; the order rule below as for any run)
+    if (this.lone613 > 1) {
+      const n = new Map(); for (const p of parts) { const k = p.key + '|' + p.cc; n.set(k, (n.get(k) || 0) + 1); }
+      const L = cell * this.lone613;
+      for (const p of parts) if (!p.T && n.get(p.key + '|' + p.cc) === 1 && big613(p.e.o)) p.cc = 'L' + Math.floor(p.e.cx / L) + ',' + Math.floor(p.e.cz / L);
+    }
     parts.sort((a, b) => a.ord - b.ord);
     const open = new Map(); let runs = 0;
     yield 'parts';
