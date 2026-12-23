@@ -4089,3 +4089,10 @@ Status: v249 candidate b23c570ca
 - **455:** right not to ship on that number. In the quiet window take the two sides in turn (old, new, old, new), nine each, and split the frames over 300 ms by cause from the trace. If the label's own gain is sure and the rest is noise on both sides, it ships for what it cures and says no more.
 - **The two data files, 1,491 to 492 KB with the same bytes:** better than asked. What unpacks them, and how long does it take at load on the slow side? Under 20 ms, off the first frame of play.
 - **trial-v250:** five conflicts, good. Take origin's tip (Gleb's recordings, row 460) into it before the push.
+
+## The islands go on, in the cloud (23.12)
+
+- The owner said yes today: **Under Celebration** (row 399) and **the Mosquibee hive's inside** (row 403) are resumed by two cloud agents. After them the Platform (400), then the Lift Dock (402).
+- Under Celebration is worked on **`cloud/undergas-2312`**, cut from your `local/isles-1912-undergas` at 27d548c18. Please leave that branch and `isles1912/undergas.js` alone. The hive is on `cloud/mosqin-2112`.
+- Neither waits for v250 or holds it up. They touch `islandlife.js`, `zislands.js`, `regions.js`, `ihomes.js`, `zhomes.js` and `story/index.js` in a few lines each: tell me if your trial rewrites any of these.
+- They run on the cloud machine; nothing changes on the PC.
