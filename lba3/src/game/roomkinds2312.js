@@ -18,8 +18,8 @@ import { M, MAT, canvasTex } from './props.js';
 import { texround, NEXT2312 } from '../engine/texround2312.js';
 
 export const ROOMS2312 = texround('rooms');
-// the rooms the owner has said yes to (23.12: the first five); the others wear theirs with ?texround2312=next until he has
-const SHOWN = new Set(['house', 'cellar', 'nbrhouse', 'tavern', 'pharmacy', 'ticket', 'bazoo', 'baggage', 'bagdown', 'tavcellar']);
+// the rooms the owner has said yes to (23.12); the others wear theirs with ?texround2312=next until he has
+const SHOWN = new Set(['house', 'cellar', 'nbrhouse', 'tavern', 'pharmacy', 'ticket', 'bazoo', 'baggage', 'bagdown', 'tavcellar', 'cschool', 'nellhouse', 'school', 'schoolfoyer', 'schoolpractice']);
 export const ours = (room) => ROOMS2312 && (NEXT2312 || SHOWN.has(room));
 
 // ---------------------------------------------------------------- the painters: light and neutral, drawn in 512 units
@@ -189,10 +189,10 @@ export const WEAR = {
   // the temple under the park (scenes 100–102): its walls and paving stay, the tops of its walls plain long stones
   temple: { cap: () => SURF.coping('#c3ab82') },
   // the School of Magic: one building, one grey stone (LBA2's scenes 27, 28, 33), calmer; the entrance hall paved in great
-  // slabs, the study hall in squares, the practice room in small ones
+  // slabs, the study hall in squares, the practice room in metre slabs
   schoolfoyer: { wall: () => SURF.ashlar('#bab6ae', 0.04), floor: () => SURF.flags('#aaa399'), pave: () => SURF.flags('#b5afa2'), cap: () => SURF.coping(GREY) },
   school: { wall: () => SURF.ashlar('#aeaba4', 0.12), floor: () => SURF.square(2 / 3, '#97948e', 0.7), checks: () => SURF.square(2 / 3, '#a39f97', 0.7), cap: () => SURF.coping(GREY) },
-  schoolpractice: { wall: () => SURF.ashlar('#bab6ae', 0.04), floor: () => SURF.square(0.5, '#aca597', 0.7), cap: () => SURF.coping(GREY) },
+  schoolpractice: { wall: () => SURF.ashlar('#bab6ae', 0.04), floor: () => SURF.square(1, '#aca597', 0.7), cap: () => SURF.coping(GREY) },
   // a school: cream plaster over its wainscot and honey boards
   cschool: { wall: () => SURF.plaster('#fbeecb', 0.2) },
 };
