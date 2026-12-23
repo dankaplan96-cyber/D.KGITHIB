@@ -18,7 +18,7 @@ const { browser, page, errs } = await launch({ width: 960, height: 540 });
 const { check, done } = checker({ info: 'always' });
 const ev = (f, a) => page.evaluate(f, a);
 const boot = async (mode) => {
-  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : ''), { waitUntil: 'load', timeout: 180000 });
+  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine&items=old' + (process.env.QUERY ? '&' + process.env.QUERY : ''), { waitUntil: 'load', timeout: 180000 });
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing, null, { timeout: +process.env.BOOT_TIMEOUT || 300000 });
   await page.click(`[data-act="${mode}"]`, { timeout: 120000 });
   await ev(() => {

@@ -8990,6 +8990,7 @@
   {"key": "mq_crowd_laugh", "ch": "pass", "since": "2312"},
   {"key": "mq_crowd_cheer", "ch": "pass", "since": "2312"},
   {"key": "mq_door_locked", "ch": "pass", "since": "2312"},
-  {"key": "mq_door_won", "ch": "pass", "since": "2312"}
+  {"key": "mq_door_won", "ch": "pass", "since": "2312"},
+  {"key": "it23_n_o1", "ch": "home", "since": "2312"}
  ]
 }

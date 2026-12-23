@@ -13,7 +13,8 @@ import { regionOf, planetOf, PLANETS } from './travel.js';
 import { mapBuilder, regionPlaces, roomName, palOf } from './mapdraw.js';
 import { stage, lookOf, TURN } from './itemlook.js';
 import { splitLead } from './inventory.js';   // (ANSWERS-269: openShow's line, the inventory's first sentence)
-import { TOOL_IDS } from './tools.js';
+import { TOOL_IDS, LANCE } from './tools.js';
+import { ITEMS, coldLance, forkHears } from './items2312.js';   // (ITEMS-2312: the joined tools)
 import './text/wswitch.js';   // (WEAPON-SWITCH: the pill's key hint)
 import './text/modes.js';   // (BEHAVIOUR-MODES: the mode caption)
 import { narrOf } from '../engine/voice.js';   // (NAMETAG-1812: a sign the Dino-Fly reads in Twinsen's box shows no name)
@@ -267,7 +268,7 @@ export class HUD {
     // ammunition: darts, the pistol's crystal charge (or its magic cost), the spell's magic cost
     const a = h.arms || {};
     // (EQUIP-2b: the heat flask's carried heat, the seconds it has left; '—' cold)
-    const ammo = w === 'blowgun' ? `${a.darts}` : w === 'laser' ? (a.charge > 0 ? `◆${a.charge}` : '✦2') : w === 'lightning' ? '✦3' : w === 'wind' ? '✦2' : w === 'lance' ? `${a.water}/8` : w === 'heatflask' ? (a.heat > 0 ? `${Math.ceil(a.heat)}s` : '—') : w === 'coldflask' ? `${a.cold}/6` : '';
+    const ammo = w === 'blowgun' ? `${a.darts}` : w === 'laser' ? (a.charge > 0 ? `◆${a.charge}` : '✦2') : w === 'lightning' ? '✦3' : w === 'wind' ? '✦2' : w === 'lance' ? `${a.water}/${LANCE.tank}` : w === 'heatflask' ? (a.heat > 0 ? `${Math.ceil(a.heat)}s` : '—') : w === 'coldflask' ? `${a.cold}/6` : '';
     let ae = el.querySelector('.ammo');
     if (!ae) { ae = document.createElement('span'); ae.className = 'ammo'; ae.style.cssText = 'font-weight:800;color:#ffe35a;font-size:13px;min-width:1ch'; el.querySelector('.name').after(ae); }
     if (this._ammo !== ammo) { this._ammo = ammo; ae.textContent = ammo; ae.style.display = ammo ? '' : 'none'; }
@@ -298,7 +299,7 @@ export class HUD {
     this.weaponShowT = Math.max(0, (this.weaponShowT || 0) - 1 / 60);
     const engaged = c.busy || g.targeting?.lock || g.combat > 0.3;
     // POCKET-SET: the set held out reads out on the pill: its dial (nearness of a hidden hum), lit on each pip
-    const reads = this.pocketMeter(el, w === 'pocketset' ? g.gadgets?.tools : null);
+    const reads = this.pocketMeter(el, w === 'pocketset' || (w === 'fork' && forkHears(a)) ? g.gadgets?.tools : null);
     el.classList.toggle('show', this.weaponShowT > 0 || !!engaged || held > 0 || reads);
     if (this.flashT > 0) { this.flashT -= 1 / 60; if (this.flashT <= 0) el.classList.remove('flash'); }
   }
@@ -383,7 +384,7 @@ export class HUD {
   }
   // a weapon's icon (markup: EQUIP-1's drawn ball and sword, equiplook.js; the others their glyph)
   wpIcon(h, w) { return w === 'ball' ? ballIcon(h.magicLevel) : w === 'sword' ? SWORD_ICON : SPELLSUNIQUE && w === 'lightning' ? LIGHTNING_ICON : SPELLSUNIQUE && w === 'wind' ? WIND_ICON : WEAPON_INFO[w]?.icon || ''; }
-  wpName(h, w) { return t(w === 'blowgun' && h.arms?.blowtron ? 'wp_blowtron' : 'wp_' + w); }
+  wpName(h, w) { return t(w === 'blowgun' && h.arms?.blowtron ? 'wp_blowtron' : w === 'lance' && coldLance(h.arms) ? 'wp_coldlance' : 'wp_' + w); }
   weaponFlash() { const el = $('#weapon'); el?.classList.add('flash'); this.flashT = 0.25; this.weaponShowT = 1.5; }
   // the selector ring: open while held; returns the chosen weapon when it closes
   weaponSelect(open, h, input) {
@@ -395,14 +396,16 @@ export class HUD {
     // way: the line between the blowgun and the sword (ru), the fork between the sword and the laser (rd), the flask
     // between the glove and the fists (ld). The ball keeps the top to itself.
     const DIRS = { up: 'ball', right: 'sword', down: 'pulse', left: 'fists', ur: 'blowgun', dr: 'laser', dl: 'glove', ul: 'lightning', ds: 'pocketset', dt: 'lance', ru: 'line', rd: 'fork', ld: 'heatflask', lu: 'wind' };
+    // (ITEMS-2312: the pistol's big slot holds Arthur's set, then the fork it joins; the small slots they had, and the heat flask's, are gone)
+    if (ITEMS) { DIRS.dr = h.combat.has('fork') ? 'fork' : 'pocketset'; delete DIRS.ds; delete DIRS.rd; delete DIRS.ld; }
     const ANG = { up: 0, ur: 2, ru: 3, right: 4, rd: 5, dr: 6, ds: 7, down: 8, dt: 9, dl: 10, ld: 11, left: 12, lu: 13, ul: 14 };   // (sixteenths of a turn, clockwise from up)
     const SMALL = new Set(['ds', 'dt', 'ru', 'rd', 'ld', 'lu']);   // (lu: SPELLS-613's wind gust, beside the lightning)
     if (open) {
       if (!this.wselOpen) {
         this.wselOpen = true; this.wselPick = h.combat.weapon; el.classList.remove('hidden');
-        if (!el.querySelector('.slot[data-dir="ld"]')) {
+        if (!el.querySelector('.slot[data-dir="dt"]')) {
           // a wider ring (the four axis slots are re-placed on it too): eight round slots, the small ones further out
-          for (const d of ['ur', 'dr', 'dl', 'ul', 'ds', 'dt', 'ru', 'rd', 'ld', ...(SPELLS613 ? ['lu'] : [])]) if (!el.querySelector(`.slot[data-dir="${d}"]`)) { const s = document.createElement('div'); s.className = 'slot'; s.dataset.dir = d; el.insertBefore(s, el.querySelector('.mid')); }
+          for (const d of ['ur', 'dr', 'dl', 'ul', 'ds', 'dt', 'ru', 'rd', 'ld', ...(SPELLS613 ? ['lu'] : [])]) if (DIRS[d] && !el.querySelector(`.slot[data-dir="${d}"]`)) { const s = document.createElement('div'); s.className = 'slot'; s.dataset.dir = d; el.insertBefore(s, el.querySelector('.mid')); }
           Object.assign(el.style, { width: '330px', height: '330px', margin: '-165px 0 0 -165px' });
           for (const s of el.querySelectorAll('.slot')) {
             const k = ANG[s.dataset.dir] * Math.PI / 8, sm = SMALL.has(s.dataset.dir), sz = sm ? 46 : 66, r = sm ? 148 : 108, c = 165 - sz / 2;

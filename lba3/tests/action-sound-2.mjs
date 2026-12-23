@@ -19,11 +19,12 @@
 //      at 0 silences it; small under big (a tiptoe under a step, a kash under a found object)
 //   9. the cost: play() on the main thread, per call
 // Automated runtime only (headless, SwiftShader); nothing listened to.
+// (ITEMS-2312: driven with ?items=old, the tools it uses as they were; the new ones: tests/items2312.mjs)
 import { launch, open, menu, checker } from './lib/boot.mjs';
 const { check, done } = checker({ info: 'always' });
 const { browser, page, errs } = await launch({ width: 960, height: 540 });
 const ev = (f, a) => page.evaluate(f, a);
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?nocine&items=old'); await menu(page, 'new');
 check('the audio context runs (the first click)', await ev(() => game.audio.ctx?.state === 'running'), await ev(() => game.audio.ctx?.state));
 await ev(() => {
   const G = game, A = G.audio;

@@ -41,6 +41,7 @@ import * as THREE from 'three';
 import { writeBodyStencil } from './characters.js';
 import { Kit } from './props.js';
 import { ch19Piece } from './art19.js';
+import { ITEMS, forkHears, coldLance } from './items2312.js';
 
 export const POCKET = { cool: 8, deafR: 10, deafT: 3, sense: 12 };
 export const LANCE = { tank: 8, range: 6.5, push: 3, bossPush: 0.8, freeze: 2, cool: 0.45, spray: 0.26, width: 0.2 };
@@ -187,6 +188,23 @@ export function flaskModel() {
 
 // CH19: the Cold Flask in hand (art19.js: PART-B batch 2's, or the stand-in)
 export function coldFlaskModel() { const g = ch19Piece('coldFlask'); writeBodyStencil(g); return g; }
+// ITEMS-2312: Bram's lance with Mira's flask clamped on its barrel (its window shows the cold, as the flask's did)
+export function coldLanceModel() {
+  const g = lanceModel(), fl = ch19Piece('coldFlask');
+  fl.scale.setScalar(0.62); fl.position.set(-0.075, -0.13, 0.0); fl.rotation.set(0, -Math.PI / 2, 0); g.add(fl);
+  part(g, new THREE.TorusGeometry(0.044, 0.006, 5, 14), M('#d8a848', { metalness: 0.7, roughness: 0.32 }), -0.075, -0.2, 0, Math.PI / 2); done(g);
+  g.userData.cell = fl.userData.cell;
+  writeBodyStencil(g);
+  return g;
+}
+// ITEMS-2312: Ilka's fork with Arthur's set strapped to its handle, the dial toward him
+export function forkSetModel() {
+  const g = forkModel(), s = pocketSetModel();
+  s.scale.setScalar(0.5); s.position.set(0, 0.035, 0.03); g.add(s);
+  g.userData.needle = s.userData.needle;
+  writeBodyStencil(g);
+  return g;
+}
 
 export class Tools {
   constructor(game) {
@@ -223,20 +241,25 @@ export class Tools {
   held() { const w = this.h.combat?.weapon; return TOOL_IDS.includes(w) ? w : null; }
   // what using `w` would need right now: null = fine, else a toast key (the HUD greys the pill)
   short(w) {
-    if (w === 'lance') return this.arms.water > 0 ? null : 'e2_toast_empty';
+    if (w === 'lance') return this.arms.water > 0 ? null : coldLance(this.arms) ? 'it23_toast_dry' : 'e2_toast_empty';
     if (w === 'heatflask') return this.arms.heat > 0 ? null : 'e2_toast_cold';
     if (w === 'coldflask') return this.arms.cold > 0 ? null : 'c19_toast_dry';
     return null;
   }
   cool(w) {
     if (w === 'pocketset') return this.squealCool / (POCKET.cool * (this.game.flags?.sh_pcell ? 0.5 : 1));
-    if (w === 'fork') return this.forkCool / FORK.cool;
+    if (w === 'fork') return this.forkCool / this.forkRest();
     if (w === 'line') return this.zip || this.cord ? 1 : this.castCool / LINE.cool;
     if (w === 'heatflask') return this.blastCool / FLASK.cool;
     if (w === 'rlens') return (this.lensCool || 0) / LENS_COOL;
     if (w === 'coldflask') return (this.sprayCool || 0) / COLD.cool;
     return this.jetCool / LANCE.cool;
   }
+
+  // (ITEMS-2312: Tibbo's fresh cell sits in Arthur's set, and the set on the fork)
+  forkRest() { return FORK.cool * (forkHears(this.arms) && this.game.flags?.sh_pcell ? 0.5 : 1); }
+  // is the tool in his hand one that hears a hum (the pocket set; the fork, which carries it)?
+  listens() { const w = this.held(); return w === 'pocketset' || (w === 'fork' && forkHears(this.arms)); }
 
   // the attack key with a tool in hand (combat.js); true when it did something (the combat controller plants him)
   fire(w, aim) {
@@ -279,7 +302,8 @@ export class Tools {
   jet(aim) {
     const g = this.game, h = this.h, a = this.arms, L = LANCE, P = g.physics;
     if (this.jetCool > 0) return false;
-    if (!(a.water > 0)) { this.stats.empty++; g.hud.toast('e2_toast_empty'); this.sound('dry'); return false; }
+    const cold = coldLance(a);
+    if (!(a.water > 0)) { this.stats.empty++; g.hud.toast(cold ? 'it23_toast_dry' : 'e2_toast_empty', { e: g.hud.kref?.('interact') ?? 'E' }); this.sound('dry'); return false; }
     a.water--;
     this.jetCool = L.cool;
     h.angle = Math.atan2(aim.x, aim.z);
@@ -300,7 +324,10 @@ export class Tools {
     this.sprays.push({ from: from.clone(), dir: dir.clone(), len, t: L.spray });
     this.sound('jet');
     this.stats.jets++;
-    if (hit) this.soak(hit, dir);
+    // (ITEMS-2312: with Mira's flask on it the first metres are the cold spray; what that takes, the jet leaves alone)
+    const C = cold ? this.coldCone() : null;
+    if (C && (C.n || C.story)) { /* taken */ }
+    else if (hit) { if (!(cold && hit.chill?.())) this.soak(hit, dir); }
     else if (g.story.jetHit?.({ from, dir, len, end })) this.stats.story++;
     this.lastJet = { len: +len.toFixed(2), hit: hit?.id || null };
     return true;
@@ -352,7 +379,7 @@ export class Tools {
   ring(aim) {
     const g = this.game, h = this.h, F = FORK;
     if (this.forkCool > 0) return false;
-    this.forkCool = F.cool;
+    this.forkCool = this.forkRest();
     if (aim) h.angle = Math.atan2(aim.x, aim.z);
     h.rig.play('pulse'); h.rig.actionT = 0;
     this.sound('ring');
@@ -368,6 +395,13 @@ export class Tools {
       const y = e.pos.y + (e.aimY ?? 0.8);
       g.particles.burst(e.pos.x, y, e.pos.z, '#bff8ff', 10, 2.2);
       g.hud.float('♪', { x: e.pos.x, y: y + 0.8, z: e.pos.z }, '#bff8ff');
+    }
+    // (ITEMS-2312: Arthur's set on its handle takes up the note: the drones lose their aim, as from its squeal)
+    if (forkHears(this.arms)) for (const e of g.enemies) {
+      if (!e.alive || !e.present || !e.squeal || Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z) > POCKET.deafR || Math.abs(e.pos.y - h.pos.y) > 6 || !e.squeal(POCKET.deafT)) continue;
+      this.stats.deafened++;
+      const y = e.pos.y + (e.aimY ?? 1.2);
+      g.particles.burst(e.pos.x, y, e.pos.z, '#ffe35a', 8, 2); g.hud.float('?', { x: e.pos.x, y: y + 0.8, z: e.pos.z }, '#ffe35a');
     }
     const story = !!g.story.forkHit?.({ x: h.pos.x, y: h.pos.y, z: h.pos.z, fx, fz, reach: F.reach });
     if (story) this.stats.story++;
@@ -628,6 +662,12 @@ export class Tools {
     a.cold--; this.sprayCool = C.cool;
     if (aim) h.angle = Math.atan2(aim.x, aim.z);
     h.rig.play('pulse'); h.rig.actionT = 0;
+    this.coldCone();
+    return true;
+  }
+  // the cold itself, a short cone from where he stands (the flask's spray; the lance's first metres): { n, story }
+  coldCone() {
+    const g = this.game, h = this.h, a = this.arms, C = COLD;
     this.sound('steam');
     const fx = Math.sin(h.angle), fz = Math.cos(h.angle), ox = h.pos.x + fx * 0.55, oy = h.pos.y + 1.1, oz = h.pos.z + fz * 0.55;
     // the spray: a fan of cold mist as far as it reaches, sinking a little (the soft pool; no light)
@@ -646,12 +686,12 @@ export class Tools {
     }
     const story = !!g.story.coldHit?.({ x: h.pos.x, y: h.pos.y, z: h.pos.z, fx, fz, r: C.r + 0.6, half: C.half });
     this.stats.sprays = (this.stats.sprays || 0) + 1; this.stats.glassed = (this.stats.glassed || 0) + n;
-    this.lastSpray = { n, story, left: a.cold };
-    return true;
+    return (this.lastSpray = { n, story, left: coldLance(a) ? a.water : a.cold });
   }
   // refilled at water (kit2.js, story/ch19.js); false without the flask or when it was full
   coldFill() {
     const a = this.arms;
+    if (coldLance(a)) return this.fill();
     if (!a.coldflask || a.cold >= COLD.tank) return false;
     a.cold = COLD.tank; this.stats.coldFills = (this.stats.coldFills || 0) + 1;
     this.sound('fill');
@@ -690,6 +730,8 @@ export class Tools {
       if (M.fork) M.fork.userData.bead.material.emissiveIntensity = 0.6 + 3.2 * this.ringGlow;
       if (M.heatflask) M.heatflask.userData.cell.material.emissiveIntensity = A?.heat > 0 ? 0.5 + 2 * (A.heat / FLASK.keep) : 0;
       if (M.coldflask?.userData.cell) M.coldflask.userData.cell.material.emissiveIntensity = A?.cold > 0 ? 0.3 + 1.6 * (A.cold / COLD.tank) : 0;
+      if (M.forkset) M.forkset.userData.bead.material.emissiveIntensity = 0.6 + 3.2 * this.ringGlow;
+      if (M.coldlance?.userData.cell) M.coldlance.userData.cell.material.emissiveIntensity = 0.3 + 1.6 * Math.min(1, (A?.water || 0) / LANCE.tank);
       if (M.line) M.line.userData.tip.visible = !this.cord && !this.zip;
       // (a warm flask in hand breathes a faint shimmer at its neck, twice a second)
       if (this.held() === 'heatflask' && A?.heat > 0 && g.state === 'play' && (this.wispT -= dt) <= 0) { this.wispT = 0.5; const p = this.heldAt('heatflask'); g.particles.burst(p.x, p.y + 0.05, p.z, '#ffd0a0', 1, 0.35); }
@@ -709,10 +751,8 @@ export class Tools {
       }
     }
     // the tool in his hand: the lance's sight-tube shows the water left; the pocket set listens
-    const held = this.held();
-    const m = g.weapons?.models?.lance;
-    if (m) m.userData.level.scale.y = Math.max(0.02, (this.arms?.water || 0) / LANCE.tank);
-    this.listen(held === 'pocketset' && g.state === 'play' && !h.dead, dt);
+    for (const m of [g.weapons?.models?.lance, g.weapons?.models?.coldlance]) if (m) m.userData.level.scale.y = Math.max(0.02, (this.arms?.water || 0) / LANCE.tank);
+    this.listen(this.listens() && g.state === 'play' && !h.dead, dt);
   }
   // the pocket set, tuned: the nearest hum within reach sets the whistle's pace and pitch and the needle's heading
   listen(on, dt) {
@@ -728,7 +768,7 @@ export class Tools {
     }
     if (best) best.k = 1 - best.d / POCKET.sense;
     this.sense = best;
-    const model = g.weapons?.models?.pocketset;
+    const model = g.weapons?.models?.[this.held() === 'fork' ? 'forkset' : 'pocketset'];
     if (model) model.userData.needle.rotation.z = THREE.MathUtils.lerp(model.userData.needle.rotation.z, best ? 0.9 - best.k * 1.8 : 0.9 + Math.sin(g.time * 7) * 0.08, Math.min(1, dt * 8));
     if (!best) { N.visible = false; this.pipT = 0; return; }
     // the needle: at his feet, toward the hum, brighter as it nears; right on top of it, it turns slowly round
