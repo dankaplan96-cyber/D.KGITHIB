@@ -71,6 +71,9 @@ const helpers = () => ev(async () => {
         for (let k = kk + 1; k < kk + 6; k++) { const bi = ti + di * k, bj = tj + dj * k; if (Hh(bi, bj) === lo) { F.push([key(ti, tj), key(bi, bj)]); break; } }
       }
     }
+    // (a cell with something standing in its middle, a pod, a lamp, is walked round)
+    const ends = [key(...from), key(...to)], taken = (i, j) => { if (ends.includes(key(i, j))) return false; const c = Q.cell(i, j); return game.physics.blockedAt(c.x, c.z, (Hh(i, j) ?? 0) * 0.434, 0.3); };
+    for (let j = 0; j < G.NJ; j++) for (let i = 0; i < G.NI; i++) if (Hh(i, j) != null && !under.has(key(i, j)) && !F.some((f) => f.includes(key(i, j))) && taken(i, j)) under.add(key(i, j));
     for (let j = 0; j < G.NJ; j++) for (let i = 0; i < G.NI; i++) {
       const h = Hh(i, j); if (h == null || under.has(key(i, j))) continue;
       for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const h2 = Hh(i + di, j + dj); if (h2 != null && !under.has(key(i + di, j + dj)) && Math.abs(h2 - h) <= 1) add(key(i, j), key(i + di, j + dj)); }
@@ -105,9 +108,11 @@ const helpers = () => ev(async () => {
   window.steer = (x, z, tol, maxT = 8) => { const h = game.hero; let t = 0;
     while (t < maxT) { const d = Math.hypot(x - h.pos.x, z - h.pos.z); if (d <= tol) return { r: 'arrived', t }; P.face(x, z, 0.5); P.holdFor(['ArrowUp'], Math.min(0.1, d / 6 + 0.02)); t += 0.1; }
     return { r: 'timeout', t }; };
-  // turned to the point first, then P.go: P.go takes a slow turn on the spot (over 2.5 s) for being stuck and backs off
-  // 0.4 s with ArrowDown, on a pad's edge into the well (traced 23.12: five of five at the ground pad's north walk)
-  window.turnGo = (x, z, tol, maxT) => { if (Math.hypot(x - game.hero.pos.x, z - game.hero.pos.z) > tol) P.face(x, z); return P.go(x, z, { tol, maxT, fight: false }); };
+  // from cell to cell (under a metre and a half, in a straight line) by plain keys: turned to it, ArrowUp held. Not P.go, the
+  // harness's planner, which this room defeats twice (23.12): it takes a slow turn for being stuck and backs off a pad's
+  // edge, and where the point is beside a rail's foot it takes the same point on the well's floor, under the pad, for it.
+  // (a longer way, over the floor between the stilts: P.go)
+  window.turnGo = (x, z, tol, maxT) => { const h = game.hero, d = Math.hypot(x - h.pos.x, z - h.pos.z); if (d < 1.6) { const r = steer(x, z, tol, 6); if (r.r === 'arrived') return r; } if (d > tol) P.face(x, z); return P.go(x, z, { tol, maxT, fight: false, planTol: 0.3 }); };
   // walk from where he stands to cell `to` by input: P.go to each waypoint in turn (steer on the treads)
   window.mqWalk = (room, to, floor0 = false) => {
     const G = game, h = G.hero; if (G.room?.id !== room) return { r: 'not in ' + room };

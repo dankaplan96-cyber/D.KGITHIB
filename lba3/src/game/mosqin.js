@@ -411,7 +411,7 @@ function queen(scene, physics) {
   // the entry walk's rope rails (a gap at the low step, the way back up), lanterns along the carpet, pods in their cradles
   rail(B, G, M, [[gi(22.4), gj(52)], [gi(22.4), gj(55)], [gi(22.4), gj(58)], [gi(22.4), gj(61.4)]], 2 * L);
   rail(B, G, M, [[gi(18.6), gj(56.2)], [gi(18.6), gj(58.8)], [gi(18.6), gj(61.4)]], 2 * L);
-  const H = lamps(B, G, M, [[gi(19), gj(52)], [gi(18.8), gj(62.8)], [gi(22.2), gj(62.8)], [gi(19), gj(40.8)], [gi(22.2), gj(40.8)], [gi(16.1), gj(32)], [gi(24.9), gj(32)], [gi(15.4), gj(27)], [gi(28.6), gj(27.2)], [gi(15.3), gj(43.3)], [gi(35), gj(32)], [gi(37.8), gj(34.9)], [gi(34), gj(40.2)]]);
+  const H = lamps(B, G, M, [[gi(19), gj(52)], [gi(18.8), gj(62.8)], [gi(22.2), gj(62.8)], [gi(19), gj(40.8)], [gi(22.2), gj(40.8)], [gi(16.1), gj(31.72)], [gi(24.9), gj(31.72)], [gi(15.4), gj(27)], [gi(28.6), gj(27.2)], [gi(15.3), gj(43.3)], [gi(35), gj(32)], [gi(37.8), gj(34.9)], [gi(34), gj(40.2)]]);
   A.halos(B.group, H);
   for (const [x, z] of [[12.3, 25.2], [13.3, 25.2], [28.8, 25.2], [12.3, 30], [28.8, 30], [14.1, 40.6], [11.2, 36.4], [34, 46.9], [33, 46.9]]) { const c = Q.cell(gi(x), gj(z)); k.at(G.X(gi(x)), c.y, G.Z(gj(z)), x, () => A.pod(k, M, 0.95)); B.ccol(G.X(gi(x)), G.Z(gj(z)), 0.36, c.y + 1.5, { noStand: true, bottom: c.y - 0.1 }); }
   for (const [x, z, ry, f] of [[12.5, 32.3, 0, A.rack], [14.6, 40.6, Math.PI / 2, A.honeyTable], [28.4, 40.2, 0, A.waxStack]]) onPad(B, G, gi(x), gj(z), ry, (kk) => f(kk, M));
