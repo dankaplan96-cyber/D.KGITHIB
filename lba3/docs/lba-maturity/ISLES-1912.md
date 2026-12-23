@@ -538,7 +538,7 @@ The same with the switch off (the same test, the same figures). Coming down is e
 ### Pictures
 
 Outside the repo, for the owner (the play camera, 2x, before and after): the landing, the company's front, the road, the
-lift, the hill's shut door.
+mine, the hill's shut door, and one wide view up the road.
 
 ## The I0 compare after the merge
 
@@ -653,7 +653,7 @@ time. Automated runtime only.
 
 | test | result |
 |---|---|
-| `isles1912platform` (new: the switch; the landing; every door in its place and the one more; what names the mine and the lift goes with them; nothing else moved; INPUT: mine, lift, company, the road, Father Umber and his line, the clapper, the crew's six places, the shut door, in and out of the mine; feet on the floor) | PASS 14/14 |
+| `isles1912platform` (new: the switch; the landing; every door in its place and the one more; what names the mine and the lift goes with them; nothing else moved; INPUT: mine, lift, company, the road, Father Umber and his line, the clapper, the crew's six places, the shut door, in and out of the mine; feet on the floor; an old save made where the mine stands) | PASS 15/15 |
 | `isles1912i0` against `30e881028` (`I0REF`, recorded on it), with `I0NOW=&isles1912platform=old` and `I0CHANGED=` empty | PASS 59/59: all seven islands as they were to the mm with `?isles1912platform=old`, and with `?isles1912=old` |
 | `isles1912i0`, the first run | 3 FAIL on `room.aoMs`, a time in ms and not a place; the test leaves such values out now |
 | `world167z` | PASS 25/25 (the first run: 1 FAIL, the handle for the lift's crates lay inside a crate; moved) |
