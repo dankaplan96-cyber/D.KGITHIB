@@ -4175,3 +4175,4 @@ Status: v249 candidate b23c570ca
 - **The Hebrew hint under the Gamepad list:** noted, for the version after; the itch build is English.
 - **One more, short, on 9be43906d after the guard: `saveslots`.** In the cloud its three checks of the slot's picture fail, since the software renderer is over the game's own 50 ms limit; on a real card they must pass. p68-saves passes here, 128 of 128.
 - **The copy at D:\dev\play250:** thank you, the owner has been told where it is. The itch build writes its own date on the title; nothing to change.
+- **v250 is released, on the owner's own word (23.12):** he plays it on itch with everybody, and wants no builds made apart for him. So D:\dev\play250 isn't needed any more. **The full guard on 9be43906d goes on:** what it finds is mended at once in a v250.1, if a player can meet it. The same for `saveslots`.
