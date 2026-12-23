@@ -45,6 +45,7 @@ export class GoalGlow {
       g.findInteractable();
       const C = g._pick; let bd = ON;
       for (let i = 0; i < C.n; i++) { const o = C.o[i]; if (!o || o.kind === 'npc' || g.notGoalKind(o.kind) || !(C.x[i] === C.x[i])) continue; const e = Math.hypot(C.x[i] - m.x, C.z[i] - m.z); if (e < bd) { bd = e; p = { x: C.x[i], z: C.z[i], y: h.pos.y, what: o.what || o.kind }; } }
+      if (p && m.glintAt) Object.assign(p, m.glintAt);   // (GLINTAT-2312: the star knows where on the thing it shows, once E does something there: the brake's knob, the console's screen, the ticket, the arch over the wall before it. y: 0.5 m under it, as a floor's)
     } finally { h.pos.x = ox; h.pos.y = oy; h.pos.z = oz; h.angle = oa; }
     if (this.known.size > 60) this.known.clear();
     this.known.set(key, { t: g.time, p });
