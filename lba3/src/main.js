@@ -2191,7 +2191,7 @@ class Game {
     //  scene's shot frames him on purpose: off there. Its one material, shared by all his bodies; the story's own per-mesh
     //  switches (a ferry, a ride, a close-up) are left as they are)
     const sm = this.hero?.rig?.silhouette?.material;
-    if (sm) sm.visible = !SIL_OFF.has(s);
+    if (sm) { sm.visible = !SIL_OFF.has(s); for (const c of this.hero.rig.silhouette.children) if (c.name === 'silEdge') c.material.visible = sm.visible; }   // (and its line: SIL-2312)
   }
   // ACT-RESUME (lba3-controls, 23.11): a one-shot action whose moment has passed (his hand on the tap, the valve, a kick,
   // a pick-up: its callback ran and opened a talk, a found box or a film) ends when play comes back. It used to wait out

@@ -894,6 +894,8 @@ export class Temple163 extends ChapterBase {
     if (id !== 'butemple' || !T) return null;
     const z = this.zone(), c = this.cart;
     const cartP = c ? { x: c.wx, z: c.wz } : null;
+    // (GLINTAT-2312: the glint on the cart: the brake's red knob while it is on, over the bench after; it lay inside the body)
+    if (cartP) { if (c.at === 'cart0' && !f.t163_brake) { const v = T.cart.brake.localToWorld((this._bv ??= new THREE.Vector3()).set(0, 0.8, 0)); cartP.glintAt = { x: v.x, y: v.y - 0.5, z: v.z }; } else cartP.glintAt = { x: c.wx, y: (c.y ?? g.hero.pos.y) + 0.75, z: c.wz }; }
     const toLow = () => (T.ladder.open && (z === 'hall') ? T.ladder.top : cartP);
     const toHall = () => (T.ladder.open ? T.ladder.foot : cartP);
     switch (s) {

@@ -207,7 +207,7 @@ const n2e = await timed(() => {
   const G = game; const out = T.through(G.rooms.bl_tunnel.exits[0]); const GD = G.rooms.bl_gardens.gardens, B = GD.ballTargets;
   // (FIX-195: Wenna says what is missing and where the latches are; they glint, the ball's aim lists them, the star is on one)
   const we = T.talk('bl_wenna'), aim = G.ballAimTargets().filter((q) => q === B.gate2Latch || q === B.gate3Latch).map((q) => q.r);
-  window.__fx = { we: we.said, aim, tell: GD.latchTell.on, star: T.ch().target()?.label, obj: T.obj() };
+  window.__fx = { we: we.said, aim, tell: GD.latchTell.on, star: T.ch().target()?.label, near: (() => { const h = G.hero.pos, d = (n) => { const q = T.ch().latchPlace(n); return Math.hypot(h.x - q.x, h.z - q.z); }; return d(2) < d(3) ? 'fx_mk_kiln' : 'fx_mk_sea'; })(), obj: T.obj() };   // (STARHINT-613: the star is on the nearer latch)
   const s1 = T.ball({ ...B.gate3Latch }, 'bl_g3'), s2 = T.ball({ ...B.gate3Latch }, 'bl_g3'), k1 = T.ball({ ...B.gate2Latch }, 'bl_g2');
   for (let i = 0; i < 30; i++) { G.step(0.1); if (G.state === 'dialog') P.settle(); } P.settle();
   P.grab?.(12); P.settle();
@@ -215,7 +215,7 @@ const n2e = await timed(() => {
   return { fx: window.__fx, out: out.room, s1, s2, k1, gates: [1, 2, 3].map((i) => GD.gate.get(i)), flows: GD.channels.flows, rafts: GD.rafts.state, walk: GD.walkways.level, kiln: GD.kiln.running, ...T.view(), said: window.__said.slice(-10) };
 });
 console.log('N2 latches:', JSON.stringify(n2e).slice(0, 1500));
-check('FIX-195: Wenna names the sea\'s share and the latches across the channel; both latches glint, in the ball\'s aim with r 0.55; the star on the sea\'s latch; the objective names the latches; the glint off once shared', n2e.fx.we.some((l) => /sea's getting a third/.test(l)) && n2e.fx.we.some((l) => /latches are across the channel/.test(l)) && n2e.fx.tell && n2e.fx.aim.length === 2 && n2e.fx.aim.every((r) => r === 0.55) && n2e.fx.star === 'fx_mk_sea' && /latches outside/.test(n2e.fx.obj) && n2e.fx.tellAfter === false, n2e.fx);
+check('FIX-195: Wenna names the sea\'s share and the latches across the channel; both latches glint, in the ball\'s aim with r 0.55; the star on the nearer latch; the objective names the latches; the glint off once shared', n2e.fx.we.some((l) => /sea's getting a third/.test(l)) && n2e.fx.we.some((l) => /latches are across the channel/.test(l)) && n2e.fx.tell && n2e.fx.aim.length === 2 && n2e.fx.aim.every((r) => r === 0.55) && n2e.fx.star === n2e.fx.near && /latches outside/.test(n2e.fx.obj) && n2e.fx.tellAfter === false, n2e.fx);
 check("the latches by the ball across the channel: the sea's gate down to shut, the kiln's to half", n2e.s1.hit && n2e.s2.hit && n2e.k1.hit && n2e.gates.join() === '2,1,0', { gates: n2e.gates, s1: n2e.s1.said, k1: n2e.k1.said });
 check("shared: the gardens' channel full and the kiln's wheel steady; the basins rise, the rafts recover; Wenna's thanks and a clover", n2e.bl.n2 && n2e.flows.gardens > 0.6 && n2e.flows.kiln > 0.25 && n2e.flows.kiln < 0.45 && n2e.kiln && n2e.rafts === 1 && n2e.walk === 1 && n2e.said.some((l) => /this week's water/.test(l)), { flows: n2e.flows, rafts: n2e.rafts, walk: n2e.walk });
 const n2f = await timed(() => { const co = T.talk('bl_corvin'); return { co, ...T.view() }; });

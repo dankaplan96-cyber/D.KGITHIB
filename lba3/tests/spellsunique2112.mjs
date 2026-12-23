@@ -143,6 +143,16 @@ const k1 = await ev(() => { const G = game, D = G.rooms.desert.dig, N = D.nest, 
 log('k1', JSON.stringify(k1.tries));
 check('ch4: while the mites live there is no way down to the dig\'s floor (WALK, JUMP: the ramp, its edges, the crust, the terrace\'s lip all round)', k1.any.length === 0 && k1.tries.every((t) => t.y0 > 1.2), k1.any);
 
+// NESTMAGIC-2312 (row 447): out of magic with the nest up: the step, the star, the toast and the Hint are Ilka at the rim; on
+// foot to her and her water; then the mites again. And with some magic left she fills it up all the same
+const nm = await ev(() => { const G = game, h = G.hero, sp = G.story.sp613, obj = () => document.querySelector('#objective')?.textContent || '', il = P.npc('ilka'); h.invuln = 999; _said.length = 0; _toasts.length = 0;
+  const star = () => { const s = sp.markers(); return s && s.length === 1 ? +Math.hypot(s[0].x - il.pos.x, s[0].z - il.pos.z).toFixed(1) : null; };
+  const o0 = obj(), N = G.rooms.desert.dig.nest, onNest = () => { const s = sp.markers(); return s?.length === 1 && Math.hypot(s[0].x - N.x, s[0].z - N.z) < 1; }, star0 = onNest(); h.mp = 2; G.step(0.5); const early = obj(); for (let i = 0; i < 35; i++) G.step(0.1); const dry = { obj: obj(), star: star(), toasts: _toasts.slice(), hint: sp.hint()?.id };
+  const t0 = G.time, r = P.talk('ilka'); P.settle(); G.step(0.3); const after = { r: r?.r ?? r, t: +(G.time - t0).toFixed(1), mp: h.mp, max: h.mpMax, obj: obj(), nest: onNest(), hint: sp.hint()?.id, said: _said.slice() };
+  h.mp = 4; for (let i = 0; i < 35; i++) G.step(0.1); const some = obj(); P.talk('ilka'); P.settle(); return { o0, star0, early, dry, after, some, mp4: h.mp, il: il.present }; });
+check('ch4: out of magic before the nest: the step, its star, a toast and the Hint send him to Ilka at the rim', /crystal mites/i.test(nm.o0) && nm.star0 && nm.early === nm.o0 && /Ilka/.test(nm.dry.obj) && nm.dry.star === 0 && nm.dry.toasts.filter((k) => k === 'su_c4_mp_toast').length === 1 && nm.dry.hint === 'su:c4mp', nm);
+check('ch4: on foot up to her (WALK, TALK): his magic full, her line, the mites the step again; with some left she fills it too', nm.after.mp === nm.after.max && nm.after.said.some((l) => /Crystal water/.test(l)) && /crystal mites/i.test(nm.after.obj) && nm.after.nest && nm.after.hint === 'su:c4nest' && /crystal mites/i.test(nm.some) && nm.mp4 === nm.after.max, nm);
+
 // the lightning: the bolt from his raised hand, chained through them
 const l1 = await ev(() => { const G = game, D = G.rooms.desert.dig, N = D.nest, h = G.hero; h.invuln = 99; _said.length = 0;
   const a0 = Math.atan2(N.z - D.z, N.x - D.x), x = D.x + Math.cos(a0 - 0.55) * 10.7, z = D.z + Math.sin(a0 - 0.55) * 10.7; T.stand(x, z, N.x, N.z);

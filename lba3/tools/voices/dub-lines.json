@@ -5238,6 +5238,21 @@
   },
   {
    "ch": "dig",
+   "id": "l165_odo2",
+   "key": "l165e_od_ship1"
+  },
+  {
+   "ch": "dig",
+   "id": "l165_odo2",
+   "key": "l165e_od_ship2"
+  },
+  {
+   "ch": "dig",
+   "id": "l165_odo2",
+   "key": "l165e_od_flower"
+  },
+  {
+   "ch": "dig",
    "id": "bu_odo",
    "key": "l165_odo_slot"
   },

@@ -68,7 +68,8 @@
 // as having disturbed the game and the chapter is loaded again in a fresh page. A load that does not finish is LOAD FAIL.
 //
 // Env: CHAPTERS=1,3,16 (default all), ONLY=MENU,EPICK,... (default all), FRESH=1, QUERY=guard319=old (or any fix's
-//      own =old: the boot's QUERY), STUCKMS (per patch, default 12000), WALKS (seconds, default 20), JSON=<file> (the
+//      own =old: the boot's QUERY), STUCKMS (per patch, default 12000), WALKS (seconds, default 20), TVREC=<id> (TALKVIEW: all
+//      that is before that person's face, passed or failed), JSON=<file> (the
 //      table as JSON). SERVE=1 serves this checkout (no http.server needed). One browser at a time.
 // Evidence wording: automated runtime only (SwiftShader).
 import { launch, open, menu, checker } from './lib/boot.mjs';
@@ -390,8 +391,13 @@ const cTalkView = (only = null) => ev(async (only) => {
       // (SUITE-SWEEP-612b: a resident talked to is engaged, as the game's talk does — story/citizens.js — and stands; left
       //  walking, its round went on through the shot and could carry its face out of the frame)
       const eng = !!n.engage && !n.engaged; if (eng) n.engage();
+      // (TVREC=<id>: what the talk camera asked and what stands before that person's face, hidden or not, to compare runs)
+      const R = G.camRig, REC = window.__tvRec === id ? { lists: [], t0: G.time, w0: performance.now() } : null, bl0 = R._bl, kept0 = R._blM ? performance.now() - R._blM.t : null;
+      if (REC) R._bl = function () { const m0 = this._blM, l = bl0.call(this); REC.lists.push({ held: +(this.tk?.held ?? 0).toFixed(2), game: +(G.time - REC.t0).toFixed(2), kept: this._blM === m0, age: Math.round(performance.now() - this._blM.t), list: l }); return l; };
+      const p0 = [n.pos.x, n.pos.z], st0 = { stop: n.stop?.id ?? n.stopId ?? null, state: n.wstate ?? n.state ?? null };
       G.talkers = new Set([n]); G.speaker = n; G.setState('dialog');
       for (let i = 0; i < 45; i++) G.step(1 / 30);
+      if (REC) delete R._bl;
       cam.updateMatrixWorld();
       const hd = n.rig.j.head.getWorldPosition(new V()), s = n.rig.root.scale.y || 1;
       const right = new V().subVectors(cam.position, hd).setY(0).normalize().cross(new V(0, 1, 0));
@@ -407,6 +413,21 @@ const cTalkView = (only = null) => ev(async (only) => {
           ray.set(cam.position, d.normalize()); ray.near = Math.max(0.12, cam.near); ray.far = L - 0.12 * s;
           const hit = ray.intersectObjects(meshes, false)[0];
           if (hit) { cut++; by ||= (hit.object.name || hit.object.parent?.name || hit.object.type) + '@' + hit.distance.toFixed(1); }
+        }
+        if (REC) {
+          const S = R.tk || {}, fresh = R.batches(), r2 = (v) => +v.toFixed(2), rays = [], fi = R.faceOf(n.pos);
+          const cellOf = (o) => { for (const A of G.drawBatch?.areas?.values?.() || []) for (const m of [A.cells, A.farCells]) if (m) for (const C of m.values()) if (C.mesh === o) return C; return null; };
+          for (const p of pts) {
+            const d = p.clone().sub(cam.position), L = d.length(); ray.set(cam.position, d.normalize()); ray.near = Math.max(0.12, cam.near); ray.far = L - 0.12 * s;
+            const q = { L: r2(L), hits: [] };
+            for (const x of ray.intersectObjects(meshes, false).slice(0, 3)) {
+              const o = x.object, C = cellOf(o), pieces = [];
+              for (const M of C?.list || []) { const out = []; M.o.raycast(ray, out); for (const y of out) if (Math.abs(y.distance - x.distance) < 0.02) { const nm = []; for (let k = M.o; k && nm.length < 5; k = k.parent) nm.push(k.name || k.type); const bb = new THREE.Box3().setFromObject(M.o); pieces.push({ of: nm.join('<'), box: [bb.min, bb.max].map((v) => v.toArray().map(r2)), mat: M.o.material?.name || M.o.material?.type }); break; } }
+              q.hits.push({ d: r2(x.distance), at: x.point.toArray().map(r2), name: o.name, cell: C?.key?.slice(-60) ?? null, n: C?.list?.length, inScene: (() => { let k = o; while (k.parent) k = k.parent; return k === G.scene; })(), vis: vis(o), inFresh: fresh.includes(o), inAsked: REC.lists.map((l) => l.list.includes(o)), pieces: pieces.slice(0, 3) });
+            }
+            rays.push(q);
+          }
+          res.rec = { id, order: ppl.indexOf(n), prev: ppl[ppl.indexOf(n) - 1]?.def?.id, time: r2(G.time), took: Math.round(performance.now() - REC.w0), at: [n.pos.x, n.pos.y, n.pos.z].map(r2), was: p0.map(r2), angle: r2(n.angle), anim: n.forceAnim || n.anim || n.rig?.anim || null, ...st0, face: hd.toArray().map(r2), scale: s, hero: h.pos.toArray().map(r2), cam: cam.position.toArray().map(r2), dir: cam.getWorldDirection(new V()).toArray().map(r2), keptAge0: kept0 == null ? null : Math.round(kept0), lists: REC.lists.map(({ list, ...l }) => ({ ...l, n: list.length })), freshN: fresh.length, camSaysHid: { fresh: !!fi && R._batchOver(cam.position, fi, fresh), asked: REC.lists.map((l) => !!fi && R._batchOver(cam.position, fi, l.list)) }, shot: { fav: S.fav === n.pos ? 'her' : S.fav === h.pos ? 'him' : S.fav ? 'other' : null, why: S.shot?.why, hidBatch: S.shot?.hidBatch, checked: S.checked, held: r2(S.held || 0) }, cut, rays };
         }
         if (only) { window.__tvHold = { tk0, sp0, here, n: eng ? n : null }; res.held = true; return res; }   // (TVSHOT: left in the shot for a picture; cTalkRelease puts it back)
         if (cut >= 3) res.hid.push({ id, cut, by, at: [+n.pos.x.toFixed(1), +n.pos.z.toFixed(1)], cam: [+cam.position.x.toFixed(1), +cam.position.y.toFixed(1), +cam.position.z.toFixed(1)] });
@@ -645,7 +666,9 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
   await guard(c, 'TALKVIEW', async () => {
     if (process.env.TVLOG) await ev(() => { window.__tvLog = true; });
     if (process.env.TVPIN) { const [id, xz] = process.env.TVPIN.split(':'), [x, z] = xz.split(',').map(Number); await ev((a) => { window.__tvPin = a; }, { id, x, z }); }
+    if (process.env.TVREC) await ev((a) => { window.__tvRec = a; }, process.env.TVREC);
     const r = await cTalkView();
+    if (r.rec) { console.log('TVREC ' + JSON.stringify(r.rec)); delete r.rec; }
     // (TVSHOT=<dir>: a picture of each hidden face's shot)
     if (process.env.TVSHOT) for (const x of r.hid || []) { await cTalkView(x.id); fs.mkdirSync(process.env.TVSHOT, { recursive: true }); await page.screenshot({ path: path.join(process.env.TVSHOT, `ch${c.n}-${x.id}.png`) }); await cTalkRelease(); } if (r.na) row(c, 'TALKVIEW', 'N/A', r.na); else if (!r.judged) row(c, 'TALKVIEW', 'N/A', `nobody to talk to in the frame out here (${r.people} people, ${r.none.length} with no spot)`); else row(c, 'TALKVIEW', !r.hid.length && !r.out.length ? 'PASS' : 'FAIL', { people: r.people, judged: r.judged, ...(r.hid.length || r.out.length ? {} : { ok: 'faces clear' }), judged: r.judged, hid: r.hid.slice(0, 6), out: r.out.slice(0, 6), none: r.none.length, ...(r.seq ? { seq: r.seq } : {}) }); });
   if (on('PEOPLES')) await guard(c, 'PEOPLES', async () => { const r = await cPeoples(!!process.env.PFULL); if (process.env.PFULL) fs.writeFileSync(process.env.PFULL + '-ch' + c.n + '.json', JSON.stringify(r, null, 1));
