@@ -57,7 +57,9 @@ The neighbours, on this branch (8b3c28d8b with row 468, 23.12):
 - `music`: PASS. `dub-170`, with a line from 25 of its about 400 speakers: every part in the browser passes, among them a line
   whose file is not there and the change of Voice Style and back.
 - `voice-161`: the parts that listen pass; 0 and 2e fail on a list of voices, known from before v249.
-- `voice-undubbed` part 2 and `title-music` part B fail, and fail the same way on 8b3c28d8b without this row.
+- `voice-undubbed` part 2 fails, and fails the same way on 8b3c28d8b without this row.
+- `title-music`: PASS. Its part B failed on both at first: on this PC `register-gpu.mjs` put its own browser arguments in place
+  of the test's. It now keeps the test's.
 - `talkdelay-268` stops before it opens a browser, and `dub-170` parts 0 and 0d read files only: not this row's.
 
-All of them are in `tests/KNOWN-FAULTS.md`.
+What still fails is in `tests/KNOWN-FAULTS.md`.
