@@ -124,6 +124,10 @@ export const KESH_SPOTS = {
   kid: D2 ? { x: -47.0, z: 2.6, a: Math.PI - 0.5 } : { x: BALDINO.x + 6.8, z: BALDINO.z + 1.55, a: 0.6 },
   trader: { x: STALL.x + (BROSK22 ? 0.9 : 0), z: STALL.z - 1.4, a: 0 },
 };
+// (COUNTERWEST-2312: his counter, for main.js overCounter: he answers across it along its whole length (hw either side of its
+//  middle) while he is behind it, at his mark or at his wares (back m at most). ?counterwest=old: only within reach of himself)
+export const COUNTERWEST = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('counterwest') !== 'old'; } catch { return true; } })();
+export const BROSK_COUNTER = { id: 'dtrader', x: STALL.x, z: STALL.z, hw: 1.45, back: 1.95 };
 // the children's pebble stone (storylife.js KESH_LIFE): 1.6 m west of the boy's mark and 2.85 m north, where his round
 // kneels at it (castrounds.js dkid)
 export const PEBBLES = D2 ? { x: KESH_SPOTS.kid.x - 1.6, z: KESH_SPOTS.kid.z - 2.85 } : { x: -45.6, z: -6.85 };

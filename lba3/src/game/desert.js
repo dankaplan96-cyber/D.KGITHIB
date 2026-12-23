@@ -98,7 +98,7 @@ import { aoGround } from './desertaoground.js';   // (DESERTAO-2212)
 import { hfGround } from './desertflat.js';   // (HARBOURFLAT-2012: the harbour's sand and every paved area level, each one plane or one straight ramp; ?harbourflat=old: as before)
 import { FINISH2112, QUAY2112, quayGround, quayNoWarm } from './finish2112.js';   // (FINISH-2112: the quay street's east end, level paving and a flight to the arch; ?finish2112=old)
 import { buildFinishDesert } from './finish2112desert.js';
-import { VILLAGE, KESH_KEEP, STALL, HOUSES, COOL_KEEP, BOARD_KEEP, STREET, KESH_SPOTS, CAFE_AT, WASH_AT, KESH_D2 as KD2, KESH_PLAZA, KESH_BLOCK, KESH_PAVED, KESH_EARTH, KESH_COURT, HOUSES_OLD, COOL_Y } from './desert1812/kesh.js';   // (DESERT-1812 D2: the town on the original's block; ?desert1812=old as before)
+import { COUNTERWEST, BROSK_COUNTER, VILLAGE, KESH_KEEP, STALL, HOUSES, COOL_KEEP, BOARD_KEEP, STREET, KESH_SPOTS, CAFE_AT, WASH_AT, KESH_D2 as KD2, KESH_PLAZA, KESH_BLOCK, KESH_PAVED, KESH_EARTH, KESH_COURT, HOUSES_OLD, COOL_Y } from './desert1812/kesh.js';   // (DESERT-1812 D2: the town on the original's block; ?desert1812=old as before)
 import { OASIS, PUMP, PUMP_JAM, PIPE_J, GEAR_S, GEAR_Y, PUMP_TANK, OASIS_KEEP, PUMP_KEEP, PIPE_OUT, OASIS_D1 as OD1, POOL_COL, POOL_BANK, POOL_PALMS, PUMP_PAD_Y, POOL_CUT, S36, OLD_POOL, OLD_PUMP, TORCH_GATE, poolSd, poolSdX, poolOut, poolRim } from './desert1812/oasis.js';
 import { buildOasisD1, poolGeometry, s36DoorSpots } from './desert1812/oasisd1.js';
 import { houseBody2212, baldino2212 } from './deserthouses2212.js';   // (DESERTHOUSES-2212: a village house's body from its own model; ?deserthouses2212=old)
@@ -113,7 +113,7 @@ import { VALLEY, SCHOOL_YARD, DORM, CRATER_CUT } from './desert1812/crater.js';
 // (DESERTFIX-2012: the crossing over the rock ridge west of the cemetery, eased as VALLEY is)
 const KESH_PASS = { x0: -38.5, x1: -28.5, z0: -20.0, z1: -13.0, k: 1.0, soft: 1.5 };
 import { buildD4, d4Clear, d4SaneSpot } from './desertd4.js';   // (DESERT-1812 D4: the crater's kit pieces; ?desert1812=old: none)
-import { CRATER1912, craterSurf, craterClear, crater1912SaneSpot } from './crater1912.js';   // (CRATER-1912: the crater as the original's; ?crater1912=old)
+import { CRATER1912, craterStrip, craterSurf, craterClear, crater1912SaneSpot } from './crater1912.js';   // (CRATER-1912: the crater as the original's; ?crater1912=old)
 import { CELL as FC, I0 as FI0, J0 as FJ0, NI as FNI, NJ as FNJ, UNIT as FU, WINDOW as FWIN, HEIGHTS as FHEIGHTS } from './desert1812/craterfine.js';   // (CRATER-1912: the original's every height over the crater)
 import { W167T, VENT167, hall167, hallDrift167, MASK167_ROCKS } from './world167t.js';   // (WORLD-167t: the condenser hall's door and vents, the saguaros' arms; ?world167=old)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
@@ -587,9 +587,11 @@ function clearW(x, z, h, unpaved) {
 // CRATER-1912: in the cemetery crater the original's paint (crater1912.js craterSurf: rock on the whole ring, sand on
 // its floor, cobbles, the ledge path's earth), blended into the rule below over its zone's edge
 const craterAt = (x, z) => (CRATER1912 ? craterSurf(x, z, origH(x, z), trackDist(x, z)) : null);
+// (TEXROUND-2312: the gully's sand goes on past the crater's zone, up to the plateau)
+const gullyAt = (x, z) => (x > 3 && x < 18.5 && z > -15 && z < -3 ? craterStrip(x, z, origH(x, z)) : 0);
 function rockAt(x, z, h, slope) {
-  const cs = craterAt(x, z), r0 = cs && cs.w >= 1 ? 0 : rockAt0(x, z, h, slope);
-  return cs ? r0 + (Math.max(cs.rock, smoothstep(0.7, 1.0, slope)) - r0) * cs.w : Math.max(r0, ridgeRock(x, z, h));   // (and any face near too steep to walk: rock, never sand)
+  const cs = craterAt(x, z), r0 = cs && cs.w >= 1 ? 0 : rockAt0(x, z, h, slope) * (1 - gullyAt(x, z));
+  return cs ? r0 + (Math.max(cs.rock, smoothstep(0.7, 1.0, slope) * (1 - cs.strip)) - r0) * cs.w : Math.max(r0, ridgeRock(x, z, h));   // (and any face near too steep to walk: rock, never sand)
 }
 function rockAt0(x, z, h, slope) {
   const old = smoothstep(0.75, 1.3, slope) + (h > 10.5 ? 0.45 : 0);
@@ -983,7 +985,7 @@ export function* buildDesertSteps(scene, physics) {
   // --- ground
   const R0 = {};
   const ground = groundGrid();
-  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: ground.at, visY: (x, z, h) => laneVisY(x, z, hacVisY(x, z, dt2VisY(x, z, h))), colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'desert'), cobble: TX.concrete } });   // (QUIET-ROCK: the outcrops' flat rock the quiet granite, in the cliff tile's colour)
+  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: ground.at, visY: (x, z, h) => laneVisY(x, z, hacVisY(x, z, dt2VisY(x, z, h))), colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'desert'), cobble: TX.concrete }, t2312: true });   // (QUIET-ROCK: the outcrops' flat rock the quiet granite, in the cliff tile's colour)
   R0.trapFixes = ground.fixed; R0.pits3 = ground.pits3;   // (DESERT-POLISH-3: the stray pools found, [x, z, points, kept])
   group.add(terrain.mesh);
   physics.terrain.addPatch(terrain, ox, oz);
@@ -2627,6 +2629,7 @@ export function* buildDesertSteps(scene, physics) {
     trader: spot(KS.trader),   // (behind the stall's counter)
     weaver: R.kesh.lumi,   // (at her loom, in the sail's shade: keshlife.js)
   };
+  if (COUNTERWEST) R.counter = { ...BROSK_COUNTER, ...W(BROSK_COUNTER.x, BROSK_COUNTER.z) };   // (COUNTERWEST-2312)
   R.spawn = { ...R.dock };
   R.plaza = W(KESH_PLAZA.x, KESH_PLAZA.z);   // (DESERT-1812 D2: the new plaza by the fountain; ?desert1812=old the round plaza's middle)
   R.oasisEdge = OD1 ? { ...W(POOL_BANK.edge[0], POOL_BANK.edge[1]), a: Math.atan2(OASIS.x - POOL_BANK.edge[0], OASIS.z - POOL_BANK.edge[1]) } : W(OASIS.x + OASIS.r + 1.6, OASIS.z + 2.0);

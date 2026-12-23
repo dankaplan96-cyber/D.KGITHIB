@@ -25,7 +25,7 @@ import { WATER_FLOOR, NOTCH284, STUCK287_OLD, STUCK288_OLD } from './engine/phys
 // there. `?wall512=old`: as before.
 const WALL512 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('wall512') !== 'old'; } catch { return true; } })();
 import { prefetchTitleMusic, MOODS } from './engine/music.js';
-import { driveMouth, setVoiceMode } from './engine/voice.js';
+import { driveMouth, setVoiceMode, MEMVOICE } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
 import { installDepthTwins } from './engine/depthtwins.js';
 import { Bench } from './engine/bench.js';
@@ -69,6 +69,7 @@ import { hourLook } from './engine/lightlamps.js';   // (PERF-RESEARCH-613 §13:
 import { bankMasonry } from './engine/bank512.js';
 import { TEXARRAY } from './engine/texarray.js';
 import { warmShadowPrograms, warmPassPrograms, syncWarm, warmMaterial } from './engine/warmup.js';
+import { restPrograms, lateKinds } from './engine/firstdraw2312.js';   // (FIRSTDRAW-2312, row 463: ?firstdraw2312=old)
 import { PresetWarm, WARM309 } from './engine/warm309.js';   // (WARM-309: a preset's programs made before it is applied; `?warm309=old` as before)
 import { SKY261 } from './engine/sky261.js';
 import { Input, BACKDOOR, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE, PAD_KNOWN, PAD1412, padRecord } from './engine/input.js';
@@ -976,6 +977,7 @@ class Game {
     // uploaded in title frames, besides the first frame's 19)
     await step('Almost there…', 0.955, 'batchUpload', 600);
     this._uploaded?.delete(this.world.root); this.uploadGeometry(this.world.root);
+    this.loadTimes.restPrograms = restPrograms(this.renderer, this.world.root);   // (FIRSTDRAW-2312: its draw batches' own, made after the programs step)
     { const tex = new Set(); this.scene.traverse((o) => { for (const m of [].concat(o.material || [])) { for (const k in m) if (m[k]?.isTexture && !m[k].isRenderTargetTexture) tex.add(m[k]); if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k]?.value; if (v?.isTexture && !v.isRenderTargetTexture) tex.add(v); } } });
       for (const t of tex) R.initTexture(t); }
     this.uploadSkeletons();
@@ -1045,6 +1047,7 @@ class Game {
     // (P156: a title track still decoding gets a moment more — never a wait on a fetch: a slow one plays when it arrives)
     if (this.titleMusic) await Promise.race([this.titleMusic, new Promise((r) => setTimeout(r, TITLE_MUSIC_WAIT))]);
     this.loadTimes.titleMusic = !!this.audio.music?.buffers.get(MOODS.title)?.buf;
+    if (MEMVOICE) this.titleMusic = null;   // (MEMVOICE-2312: this promise held the title's tune, 37 MB unpacked, for the whole game; the music's own cache has it while it is wanted)
     $('#loading').classList.add('hidden');
     // (P156: in a page's frame — itch.io runs the game in one — the keys go to the frame only once it has the focus: the
     //  "Run game" click left it on the page round it, so the first key did nothing, sound included)
@@ -1138,6 +1141,7 @@ class Game {
   // after an area's build (src/game/regions.js): its containers, travel points, cast, the story's things in it, its
   // lamps; containers searched before the game was loaded give again; the cast is placed again
   regionBuilt(gid, rooms) {
+    lateKinds(gid);   // (FIRSTDRAW-2312)
     if (!this.regionsLive) return;   // (startup: the story's construction reads whatever is built by then)
     const P = this.physics, ids = Object.keys(rooms);
     this.regions.peek(() => {
@@ -3355,6 +3359,14 @@ class Game {
   }
 
   // ------------------------------------------------ interaction
+  // COUNTERWEST-2312: how much nearer someone behind his counter (the room's `counter`: along x, its customers on +z) is to
+  // Twinsen before it, measured to the point behind it level with him. Only read where he is out of reach himself
+  overCounter(n, c) {
+    const h = this.hero.pos, bx = n.pos.x - c.x, bz = n.pos.z - c.z;
+    if (Math.abs(bx) > c.hw || bz > 0 || bz < -c.back || h.z <= c.z) return 0;
+    const x = c.x + Math.max(-c.hw, Math.min(c.hw, h.x - c.x));
+    return Math.max(0, Math.hypot(n.pos.x - h.x, n.pos.z - h.z) - Math.hypot(x - h.x, n.pos.z - h.z));
+  }
   findInteractable() {
     const h = this.hero, W = this.world;
     let best = null, bd = 1e9;
@@ -3413,19 +3425,21 @@ class Game {
     // people: not from well above them (a roof, a ledge, the top of a stair: TALK_ABOVE); the one Twinsen faces in
     // reach is remembered, so a room search at his feet or to his side does not take the prompt from them
     let faced = null, fd = 1e9, fa = 0;
+    const counter = this.room?.counter;
     for (const n of this.npcs) {
       if (!n.present || n.def.noTalk || h.pos.y - n.pos.y > TALK_ABOVE) continue;
       // (FACE-3's open item: someone behind a counter (def.talkAhead m) answers only from in front of it; from the kiosk's
       //  back corner Corla's prompt opened through its back wall and she turned away from her hatch)
       if (n.def.talkAhead != null && (h.pos.x - n.pos.x) * Math.sin(n.def.angle) + (h.pos.z - n.pos.z) * Math.cos(n.def.angle) < n.def.talkAhead) continue;
-      const d = Math.hypot(n.pos.x - h.pos.x, n.pos.z - h.pos.z);
+      let d = Math.hypot(n.pos.x - h.pos.x, n.pos.z - h.pos.z);
+      const over = counter && d >= 2.6 && n.def.id === counter.id ? this.overCounter(n, counter) : 0; d -= over;   // (COUNTERWEST-2312)
       if (!(d < 2.6)) continue;   // (STABILIZATION: out of reach either way — consider() takes 2.6 m at most, faced 2.2 —: no prompt object a frame for each of the ~70 people)
       const a = aim(n.pos.x, n.pos.z);
       // (behind: in the half-plane at his back, not right on top of him)
       const o = { kind: 'npc', npc: n, label: n.def.id === 'pippa' || this.story.shops?.sells(n) ? 'p_shop' : 'p_talk', behind: d >= 0.5 && a < 0 };
       // (G1-QUEST #17: someone at his back gets the prompt only at arm's length: 1.5 m behind him, "Talk" showed with
       //  nobody in front of him)
-      consider(dist(n.pos.x, n.pos.z) + (n.ambient ? 0.45 : 0) + (o.behind ? 0.6 : 0), 2.6, o);   // (a walking resident gives way to the story's people on a tie: WORLD-LIFE)
+      consider(dist(n.pos.x, n.pos.z) - over + (n.ambient ? 0.45 : 0) + (o.behind ? 0.6 : 0), 2.6, o);   // (a walking resident gives way to the story's people on a tie: WORLD-LIFE)
       if (d < 2.2 && d < fd && a > 0.7) { fd = d; fa = a; faced = o; }
     }
     if (!this.room) {

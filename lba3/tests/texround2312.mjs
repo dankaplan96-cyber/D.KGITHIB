@@ -6,6 +6,8 @@
 //   1. the switch: off, no texture of ours is painted; on, they are
 //   2. no two rooms he walks between (PAIRS, both of them on) wear both the same wall and the same floor; before, some did
 //   3. nothing moved: the same triangles in the room's own pieces, and every collider the same, both ways
+//   5. the crater's gully (part ground): sand all along its floor's line; before, rock broke it
+//   6. the ground's new edge and grain on Citadel and the Desert Island alone: every other terrain asks for none
 //   4. no growth: our textures are at most 512 px, and take less memory in all than the most they may (MB)
 // SERVE=1 answers this checkout.
 import { launch, open, menu, checker } from './lib/boot.mjs';
@@ -38,8 +40,11 @@ async function look(query) {
       const cols = G.physics.colliders.filter((q) => !q.camSkip && Math.abs(q.x - at.x) < 45 && Math.abs(q.z - at.z) < 45).map((q) => ['x', 'z', 'top', 'hw', 'hd', 'r', 'rot'].map((k) => (typeof q[k] === 'number' ? Math.round(q[k] * 1000) : '-')).join()).sort();
       out[id] = { wall: top(wall), floor: top(floor), tris, cols: cols.join(';'), n: cols.length, in: G.room?.id, lamps: ((A) => A ? [A.sites, A.lights, A.noBulb, A.halos].join() : 'none')(AUDIT.get(id)) };
     }
+    G.regions.ensure('desert', 'test'); const D = G.rooms.desert, o = D.group.position, L = (await import('/src/game/desert1812/crater.js')).CRATER_GULLY.pts, gully = [];
+    for (let i = 0; i < L.length - 1; i++) for (const q of [0, 0.5]) gully.push(+D.rockWeight(o.x + L[i][0] + (L[i + 1][0] - L[i][0]) * q, o.z + L[i][1] + (L[i + 1][1] - L[i][1]) * q).toFixed(2));
+    G.regions.ensure('p68', 'test'); const TS = [['citadel', G.physics.terrain], ...G.physics.terrain.patches.map((p) => [Object.keys(G.rooms).find((id) => { const q = G.rooms[id]?.group?.position; return q && Math.hypot(q.x - p.cx, q.z - p.cz) < 1; }) || '?', p.t])].map(([id, t]) => [id, !!t.t2312, ((k) => { t.mesh.traverse((o) => { if (o.isMesh && !k) k = [o.material].flat()[0].customProgramCacheKey(); }); return /-t2312/.test(k); })('')]);
     const K = await import('/src/game/roomkinds2312.js'), sizes = new Map(); G.scene.traverse((o) => { for (const m of [o.material].flat()) { const t = m?.map; if (t?.name?.startsWith('k2312:')) sizes.set(t.name, t.image.width); } });
-    return { on: K.ROOMS2312, ours: ROOMS.filter((id) => K.ours(id)), painted: Object.entries(K.PAINTED), sizes: [...sizes], out };
+    return { on: K.ROOMS2312, ours: ROOMS.filter((id) => K.ours(id)), painted: Object.entries(K.PAINTED), sizes: [...sizes], gully, terrains: TS, out };
   }, ROOMS);
   await browser.close(); return res;
 }
@@ -56,6 +61,9 @@ const lamps = ROOMS.filter((id) => O.out[id].lamps !== N.out[id].lamps);
 check('no wall taken for a lamp: the same lamps, lights and halos in every room', lamps.length === 0 && ROOMS.some((id) => O.out[id].lamps !== 'none'), lamps.map((id) => [id, O.out[id].lamps, N.out[id].lamps]));
 check('nothing moved: the same triangles in every room\'s pieces', moved.length === 0, moved.map((id) => [id, O.out[id].tris, N.out[id].tris]));
 check('nothing moved: every collider the same', cols.length === 0, cols.map((id) => [id, O.out[id].n, N.out[id].n]));
+check("the crater's gully: sand all along its floor (before, rock broke it)", N.gully.every((r) => r < 0.5) && O.gully.some((r) => r > 0.5), { now: N.gully, old: O.gully });
+const only = (r, L) => r.terrains.length > 2 && r.terrains.every(([id, on, key]) => on === key && on === L.includes(id)) && ['citadel', 'desert', 'p68'].every((id) => r.terrains.some((t) => t[0] === id));
+check('the new ground on Citadel and the Desert Island alone, with the switch off on none', only(N, ['citadel', 'desert']) && only(O, []), { now: N.terrains, old: O.terrains });
 const mb = N.sizes.reduce((s, [, w]) => s + w * w * 4 * 4 / 3, 0) / 1048576;
 check(`no growth: our textures at most 512 px, under ${MB} MB in all`, N.sizes.every(([, w]) => w <= 512) && mb < MB, { mb: +mb.toFixed(2), sizes: N.sizes, ms: Object.fromEntries(N.painted) });
 done();

@@ -1,4 +1,4 @@
-# MOSQIN-2112: Mosquibee's inner space (survey and plan, phase 1: no game code)
+# MOSQIN-2112: Mosquibee's inner space (survey, plan, and what was built)
 
 21.12.2026, cloud agent, branch `cloud/mosq-inside-2112` from `origin/ccr-c1c2c4b9-dep6ed` at `c7d9b0cac` (v248).
 
@@ -334,6 +334,54 @@ Targets, at any of six sampled spots per room, the same conditions:
    - The puzzle, the crowd, the prize, failure and retry.
    - The aftermath by state.
    - The journal entry and the Hebrew.
+
+## Phase 2 and 3, as built (23.12)
+
+The owner chose idea B, the whole Nest, and the Blowtron as the prize. All of it is behind `?mosqin=old`, which gives
+the game without it (a save made inside still loads and leads out). Status: the owner saw the
+pictures and approved it on 23.12; on its branch, ready to merge.
+
+**Files.** `src/game/mosqin.js` (the three rooms), `mosqinplan.js` (their plan, numbers only), `mosqinart.js` (what stands
+in them), `story/mosqin.js` (people, trial, journal), `text/mosqin.js` and its Hebrew, `tests/mosqin2112.mjs`.
+
+**The player's way.**
+1. From chapter 6, with the blowgun, Queen Astrid outdoors says: come to my hall, Zuzz will show you the way in. The journal has it.
+2. Down the honey hoist to the keepers' hall. Zuzz: follow the lamps up through the comb. The hall's back door is the way in.
+3. The Nest. Lanterns stand from the keepers' door to the Queen's, each seen from the one before; the last stretch has a
+   red carpet, and her door a crown and banners. Whoever falls follows the bright cells in the well's floor to the low step.
+4. The Queen's hall. Before her throne she tells the rule and the arena's gate opens; lamps lead to it.
+5. The arena. Three barred doors, numbered in honey cells. The gallery above has a grate over each: a look down moves the
+   view through the bars onto that alcove's cushion. The prize cannot be seen from the floor.
+6. A wrong door: the crowd laughs, the bars drop, and the Queen says what to do (look from the gallery, go out, try again).
+   Out to the hall and back in, the doors work again and the prize is behind one picked anew. No limit on tries.
+7. The right door: the hive's Blowtron, or 35 kashes to one who bought his at Nara's.
+
+**Faults found while finishing, and their cause.**
+- The way back up from the well's floor stopped. Each joint between two pads was a hole 1-2 cm wide, and 5 cm at the
+  flight along a wall: `physics.js` holds a man 5 cm inside a brick's edge and closes the hair between two bricks only over
+  nothing, and here the well's floor lies below. An unseen strip lies in each joint now. The game's fault.
+- After that the test's own walker still fell: the harness takes a turn of over 2.5 s for being stuck and steps back 0.4 s,
+  off the pad. The test turns him first now. The test's fault.
+- Some of the dressing stood in the flights of the Queen's hall (a table, two lamps), and two rails closed a small
+  flight's foot. Moved, or left out.
+- A wrong door's bars let him in for two seconds and then shut him in the alcove. That door's solid stays shut now.
+- The bars moved only after the lines had been read, so the crowd laughed at a shut door: the story's update stands still while
+  a line is up, a room's own updaters do not. The arena's updater moves them now.
+- A lamp stood on the walking line to the arena's gate, and one between him and the camera where he first comes in. Moved.
+- The Nest's west stair, up to the high gallery, stuck him near its top (3 cm of room between the upper pad and the rail) and
+  its foot ended over the well. The rail stands further out, the top treads run on under the landing, and one floor cell
+  lies in line with the foot. In the hall an end of a joint strip stood 0.12 m out in the middle of a small flight and
+  stopped him; a strip runs on now only over floor at its own height or a layer lower.
+- The harness's planner (`P.go`) takes a point on the well's floor, under a pad, for the pad's own where a rail or a door is
+  near. The test walks from pad to pad and through the doors by held keys. The test's fault.
+
+**Checked without a browser** (the rooms built in node, `physics.js` as it is, his radius 0.40 m): every row and column of the three rooms each
+centimetre, no crack; every flight up and down; a flood from each entrance reaches every part meant to be walked.
+
+**In the game** (automated runtime only, SwiftShader): `mosqin2112` 41 of 41; `island-doors` on Mosquibee 7 of 7; the whole
+way walked by input from Queen Astrid outdoors to the prize and back out, a wrong door on the way. The most drawn at six
+spots a room, 1280x720, balanced: the Nest 69 calls and 210,363 triangles, the Queen's hall 78 and 134,507, the arena with its
+crowd 93 and 119,925. Not run: `room-cutaway` on the three rooms, `isles1912mosquibee`. Not checked: a real graphics card.
 
 ## 4. Questions for the owner
 

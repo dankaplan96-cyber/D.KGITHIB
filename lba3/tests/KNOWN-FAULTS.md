@@ -16,9 +16,12 @@ If a failure listed here is the game's own old fault, it says so and has, or get
 | camwalls | 36 checks, 35 of them on v249 too | the test's: it depends on how many frames the title draws |
 | cast-rounds | 10 | the test's: it doesn't settle an open line first |
 | world-consistency | 4 | the test's: outdated lists of people |
-| wall512-arrival, ownerplay1212 (4), occluders (5), controls, solidnpc | old, from before v249 | not sorted yet |
+| wall512-arrival, occluders (5), controls, solidnpc | old, from before v249 | not sorted yet |
 | lazyregions (last check), dinofly206 (H3), voice-161 (2), duball-271, tester-fixes (exitapp), perf613-shadow (2) | old, from before v249 | not sorted yet |
-| any suite with `REFUSE=<file>` under fixed stepping | says `fetchretry.js` is missing | the harness's: Chrome names the script that asked, not the refused file (`tests/lib/boot.mjs`); the mend comes with the local agents' next row |
 | saveslots (3: the slot picture) in the cloud | no picture taken | the software renderer's: the game drops the picture by design when taking it holds the page over 50 ms (237 there); to be judged on a real card |
 | save-migration run by a queue | connection refused at port 8123 | the way it is run: it starts no server of its own, so one must stand at port 8123 |
 | island-people (1: the Platform, Father Umber asks for the clapper) | `ask` false, the same on v249's code; the errand itself goes through (taken, the bell rung, 10 kashes) | looks like the test's: it reads the flag before it closes his lines; not looked into further |
+| isles-bar (the high town's clinic by its door from the lane) | the walker is "stuck" before the door, so Sister Ione isn't met; the other 12 pass | old: word for word the same on v250 (619010b87), 23.12; not sorted yet whether the test's or the game's |
+| voice-undubbed (2: `?voice302=old`) | no record of the line within 20 s | not sorted; the same on 8b3c28d8b (23.12). What players hear (part 1: silent) passes |
+| talkdelay-268 | stops at once: no line of its speaker in the well's pack it names | the test's: it names packs by number, and they were made anew (23.12); no browser is reached |
+| dub-170 (0, 0d) | 0: twelve things and guards with idle words but no voice; 0d: it says `c2_bal_sealed1` has no recording; looked at on 23.12: it has one (manifest, pack zeelich-2, 7.5 s), so the test's | 0: the test's list; 0d: the test's. Part 2a says a line of each of about 400 speakers, near half an hour: 25 of them were run on 23.12, and every other part passes |

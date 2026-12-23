@@ -55,6 +55,7 @@ import { ZHOMES, ZHOME_AT, buildZHome } from './zhomes.js';
 import { IHOME_IDS, IHOME_AT, buildIHome, IH } from './ihomes.js';
 import { DESERTROOMS2112, buildTarra2112 } from './desertrooms2112.js';   // (DESERTROOMS-2112: the desert's interiors pass)
 import { HC_ROOMS, HC_AT, buildHacienda161, ROOMS161 } from './rooms161.js';   // (ROOMS-161: the Hacienda's courtyard, baths and the room under them)
+import { MQ_ROOMS, MQ_AT, buildMosqIn } from './mosqin.js';   // (MOSQIN-2112: Mosquibee's inside, the Nest, the Queen's hall and the trial arena)
 import { HAM_ROOMS, HAM_AT, buildHamRoom } from './hamrooms.js';
 import { buildZTerminalRoom } from './zterminal.js';
 import { ZCELL_AT, buildZCell } from './zcell.js';   // (VESK-CELL: the council house's holding room on Zeelich, after the ending)
@@ -115,6 +116,8 @@ for (const [k, v] of Object.entries(WM_AT)) AT[k] = [v.x, v.z];   // (WAVE6 H-16
 for (const [k, v] of Object.entries(KR_AT)) AT[k] = [v.x, v.z];   // (KEYS-CLOVER: the four rooms behind the small-key doors)
 for (const [k, v] of Object.entries(HC_AT)) AT[k] = [v.x, v.z];   // (ROOMS-161: registered with or without ?rooms161=old, so a save inside loads; only the bar's door to them needs the switch)
 REF.hacienda161 = 160;
+for (const [k, v] of Object.entries(MQ_AT)) AT[k] = [v.x, v.z];   // (MOSQIN-2112: registered with or without ?mosqin=old, so a save inside loads; only the keepers' hall door needs the switch)
+REF.mosqin = 200;
 for (const id of ['bu_ship', 'bu_craft', 'bu_well']) AT[id] = [T161_AT[id].x, T161_AT[id].z];   // (ROOMS-161 step 2: registered with or without ?rooms161=old, so a save inside loads)
 if (TEMPLE163) for (const id of ['bu_cata', 'bu_old']) AT[id] = [T161_AT[id].x, T161_AT[id].z];   // (TEMPLE-163; with the switch off a save inside one goes back outdoors, main.js load)
 if (ROOMS161) REF.butemple = 400; REF.bu161 = 200;
@@ -192,6 +195,7 @@ function groupDefs() {
   for (const id of IHOME_IDS) add(id, [id], DESERTROOMS2112 && ROOMS161 && id === 'ih_kesh_house2' ? (sc, ph) => buildTarra2112(sc, ph, { at: IHOME_AT[id], reg: IH }) : buildIHome(id));   // (DESERTROOMS-2112: Tarra's house at S36's size and plan; ?desertrooms2112=old the generic room)   // (ISLE-HOMES: the islands' and Kesh's houses inside, ihomes.js: a group each)
   for (const id of HAM_ROOMS) add(id, [id], buildHamRoom(id));   // (HAMALAYI-LIFE: the monastery's hall inside, hamrooms.js)
   add('hacienda161', HC_ROOMS, (S, P) => buildHacienda161(S, P, IH));   // (ROOMS-161: the Hacienda's four rooms behind its bar, rooms161.js: one lazy group)
+  add('mosqin', MQ_ROOMS, buildMosqIn);   // (MOSQIN-2112: one lazy group, mosqin.js)
   add('ballastra', ['ballastra', 'bl_shed'], buildBallastra, buildBallastraSteps);   // (EXPANSION W-1: Float Harbor and Tessa's shed, src/game/ballastra/)
   add('bl_arches', ['bl_arches', 'bl_oren', 'bl_mags', 'bl_pump', 'bl_cradles'], buildArches, buildArchesSteps);   // (EXP-3: + the Cradle Hall)   // (EXPANSION W-2: the Arch District and its three rooms, src/game/ballastra/)
   add('bl_gardens', ['bl_gardens', 'bl_tunnel', 'bl_kiln', 'bl_house'], buildGardens, buildGardensSteps);   // (EXP-3: + the House of Balances)   // (EXPANSION W-3: the Water Gardens, the service tunnel and Corvin's kiln, src/game/ballastra/)

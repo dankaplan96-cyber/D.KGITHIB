@@ -190,6 +190,9 @@ const WARM = new Set();
 let _warmGroup = null, _warmN = -1, _warmGeo = null;
 export function warmMaterial(m) { if (m?.isMaterial) WARM.add(m); return m; }
 export const warmMaterials = () => [...WARM];
+// FIRSTDRAW-2312: a stand-in of its own kind (an instanced mesh: another program than a plain one of the same material)
+const WARMOBJ = [];
+export const warmObject = (o) => { o.frustumCulled = o.castShadow = o.receiveShadow = o.matrixAutoUpdate = false; o.userData.warm = true; WARMOBJ.push(o); };
 // STUTTER-2212: a canvas, a porch roof or a mast that fades while it stands between the camera and Twinsen changes its
 // material from solid to see-through, and three needs another program for that: it was compiled on the first frame it faded,
 // in view (the camera's first turn beside the desert's bazaar). A material registered here (warmFade) has a second one kept
@@ -221,6 +224,7 @@ export function syncWarm(scene) {
   if (!_warmGroup) { _warmGroup = new THREE.Group(); _warmGroup.name = 'warmStandIns'; _warmGroup.visible = false; _warmGroup.matrixAutoUpdate = false; _warmGroup.userData.keep = true; }
   if (_warmGroup.parent !== scene) scene.add(_warmGroup);
   if (FADEWARM) syncFades();
+  while (WARMOBJ.length) _warmGroup.add(WARMOBJ.pop());
   if (_warmN === WARM.size) return _warmGroup;
   const have = new Set(_warmGroup.children.map((c) => c.material));
   for (const m of WARM) {

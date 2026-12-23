@@ -53,6 +53,14 @@ function netFail(url, why, list) {
   fail(kind, `${why} ${url}`); list?.push(`${kind}: ${why} ${url}`);
 }
 
+// REFUSE and the read that stands still (fetchretry.js jsonNow, under the tests' fixed stepping): Chrome's console line names
+// the script that asked, not the refused file. The file itself is counted by 'requestfailed', and a script that is really
+// missing has a 'requestfailed' of its own, so the line says nothing new
+function refusedLine(url, text) {
+  if (!process.env.REFUSE || !/net::ERR_FAILED/.test(text) || !/\.m?js([?#]|$)/.test(url)) return false;
+  report.notes.push(`the refused file, asked for by ${url} (REFUSE)`); return true;
+}
+
 // Attach the policy's listeners to a page. Returns the page's list of FAIL messages (strings, for printing).
 export function watch(page) {
   watched = true;
@@ -62,7 +70,7 @@ export function watch(page) {
     if (m.type() !== 'error') return;
     const t = m.text();
     // Chromium's own line for a failed request: classified by its URL with the network rules below
-    if (/^Failed to load resource/.test(t)) { const u = m.location()?.url; if (u) return netFail(u, t.replace(/^Failed to load resource: /, ''), errs); }
+    if (/^Failed to load resource/.test(t)) { const u = m.location()?.url; if (u && refusedLine(u, t)) return; if (u) return netFail(u, t.replace(/^Failed to load resource: /, ''), errs); }
     errorMsg('console error', t, errs);
   });
   page.on('response', (r) => { if (r.status() >= 400) netFail(r.url(), `HTTP ${r.status()}`, errs); });
