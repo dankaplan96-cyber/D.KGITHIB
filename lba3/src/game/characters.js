@@ -18,6 +18,7 @@ import { H292, hands292All, hands292, LATER_2312 } from './hands292.js';   // (H
 import { S2312, sleeve2312, hollowTone } from './sleeve2312.js';   // (CHARROUND-2312: a sleeve that reaches the wrist reads as an opening, not a plate; ?charround2312=old-sleeve, as loaded)
 import { CAPS2312, caps2312 } from './caps2312.js';   // (CHARROUND-2312: a cap sits over the brows, not over the eyes; ?charround2312=old-caps, as loaded)
 import { fit2312, eyeMark, shaderEyes } from './fit2312.js';   // (CHARROUND-2312: belts, aprons, pockets and glasses lie on what they are worn on; the eyes' light; ?charround2312=old-belts, -aprons, -pockets, -glasses, -eyes, as before)
+import { shape2312 } from './shape2312.js';   // (CHARROUND-2312: the shapes the owner chose: short hair for the tufts; ?charround2312=old-hair, as loaded)
 import { POPIN } from './popin240.js';
 import { POLY_RETRY, jsonRetry } from './fetchretry.js';   // (POLY-RETRY, row 356: a failed model request asked again; ?polyretry=old, once)   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
 
@@ -2477,8 +2478,9 @@ export function addSilhouette(rig, color = SIL2312 ? '#52c4ff' : '#40c8ff') {
 export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'docker1_b', 'docker1_c', 'arch1', 'arch2', 'arch3', 'reed1', 'reed2', 'reed3',   // (ORDER-121: the arch dwellers and the reed people)
   'ztri3', 'ztri4', 'ztri5', 'ztri6', 'ztri7', 'ztri8', 'ztri9', 'ztri10',   // (ORDER-143: the Sups beyond ztri1/ztri2)
   ...Object.keys(V144), ...Object.keys(V137)];   // (ORDER-144: the women and children; ORDER-137: the second round of shapes)
-// (CHARROUND-2312: the steps of the characters' round on a model as loaded: the sleeve's end, the cap off the eyes, belts, aprons, glasses)
+// (CHARROUND-2312: the steps of the characters' round on a model as loaded: the shapes, the sleeve's end, the cap off the eyes, belts, aprons, glasses)
 function round2312(j, n) {
+  j = shape2312(j, n, LOOKS[n]);
   if (S2312.on) j = sleeve2312(j, n);
   if (CAPS2312.on) j = caps2312(j, n);
   return fit2312(j, n, LOOKS[n]);
