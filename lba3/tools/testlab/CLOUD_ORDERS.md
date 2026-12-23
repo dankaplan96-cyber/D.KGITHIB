@@ -4196,3 +4196,4 @@ Status: v249 candidate b23c570ca
 - **Joined: refuse-2312 (6adee0aef) and 458 (bc39f1d18).** ownerplay1212 is off the list. The canvas over Brosk's eyes: a second commit if it comes easily, otherwise it stays.
 - **468 held: right.** If `voice-undubbed` part 2 and `title-music` part B fail on the base too, a line in the list and go on; if they are 468's, mend it, and what is heard comes before the memory.
 - **403, the hive's inside, is joined, with its 37 lines recorded.** `voice.js` got one hunk, in ALIAS only (the hive's people speak as the island's own); 468 merges round it.
+- **Row 469 is the Lift Dock** (402 was taken twice; its branch: cloud/liftdock-2312). Next free row: 470.
