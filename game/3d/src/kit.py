@@ -231,3 +231,15 @@ def dense(bm, L=.45):
         n = int(e.calc_length() / L)
         if n: g.setdefault(min(n, 40), []).append(e)
     for n, es in sorted(g.items(), reverse=True): bmesh.ops.subdivide_edges(bm, edges=[e for e in es if e.is_valid], cuts=n, use_grid_fill=True)
+
+def _ink(): return mat('ink', '#171b24', .32), mat('eyew', '#fdfdfa', .22)
+def eyes(C, par, c, R, au, av, w, h, lid=None):
+    """Two eyes with their own pivots (blinking) and brows (mood)."""
+    ink, eyew = _ink(); sin, cos = math.sin, math.cos
+    for s in (-1, 1):
+        n = 'L' if s < 0 else 'R'; a = math.radians(au * s); bv = math.radians(av); p = (c[0] + R[0] * sin(a) * cos(bv), c[1] + R[1] * sin(bv), c[2] + R[2] * cos(a) * cos(bv))
+        e = Part(C.name + '_eye' + n, p, par); e.ball(eyew, p, (w, h, w * .5), rot=(0, au * s * .6, 0), seg=26); q = (p[0] - s * w * .1, p[1] - h * .04, p[2] + w * .24)
+        e.ball(ink, q, (w * .6, h * .62, w * .3), seg=20); e.ball(eyew, (q[0] - w * .2, q[1] + h * .24, q[2] + w * .245), (w * .17, h * .17, w * .07), seg=10); e.ball(eyew, (q[0] + w * .18, q[1] - h * .24, q[2] + w * .25), (w * .08, h * .08, w * .04), seg=8)
+        if lid: e.ball(lid, (p[0], p[1] + h * .12, p[2] + w * .02), (w * 1.07, h * .98, w * .62), seg=24, cut=((0, .18, 0), (0, -1, 0)))
+        e.done(C); b = Part(C.name + '_brow' + n, (p[0], p[1] + h * 1.32, p[2]), par); b.tube(ink, curve([(p[0] - w * .95, p[1] + h * 1.24, p[2] + w * .3), (p[0], p[1] + h * 1.4, p[2] + w * .42), (p[0] + w * .95, p[1] + h * 1.24, p[2] + w * .3)], 8), w * .19, 8, taper=[.5, .8, 1, 1.05, 1.05, 1.05, 1, .8, .5]); b.done(C)
+def smile(p, y, z, w, r=.015, up=1): p.tube(_ink()[0], curve([(-w, y + w * .3 * up, z - .012), (-w * .5, y, z), (w * .5, y, z), (w, y + w * .3 * up, z - .012)], 12), r, 8, taper=[.45, .75, .95, 1, 1, 1, 1, 1, 1, 1, .95, .75, .45])

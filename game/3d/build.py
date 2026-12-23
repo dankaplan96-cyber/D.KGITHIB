@@ -6,5 +6,5 @@ r = subprocess.run([NM + '/.bin/esbuild', D + '/src/main.js', '--bundle', '--for
 if r.returncode: sys.exit(r.stderr)
 safe = lambda t: t.replace('</script', '<\\/script'); rd = lambda p: safe(open(D + '/src/' + p, encoding='utf8').read())
 s = open(G, encoding='utf8').read(); i = s.index('<head>') + 6; s = s[:i] + '\n<script>' + rd('iso.js') + '</script>' + s[i:]
-i = s.rindex('</body>'); s = s[:i] + '<script>' + rd('demo.js') + '</script>\n<!-- three.js, MIT License, (c) three.js authors -->\n<script>' + safe(r.stdout) + '</script>\n' + s[i:]
-s = s.replace('<title>', '<title>דוגמת תלת ממד: ', 1); open(O, 'w', encoding='utf8').write(s); print(O, len(s.encode()) // 1024, 'KB')
+i = s.rindex('</body>'); s = s[:i] + '<script>' + rd('start.js') + '</script>\n<!-- three.js, MIT License, (c) three.js authors -->\n<script>' + safe(r.stdout) + '</script>\n' + s[i:]
+s = s.replace('<title>', '<title>תלת ממד: ', 1); open(O, 'w', encoding='utf8').write(s); print(O, len(s.encode()) // 1024, 'KB')
