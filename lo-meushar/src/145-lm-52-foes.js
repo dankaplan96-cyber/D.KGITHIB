@@ -148,7 +148,7 @@
       const g=pack([mk(0xd8508a,0x5a1848,-1.15,.2,1.45,.25,0,0xffd84a),mk(0x5a5ae0,0x1c1c68,0,-.35,1.85,0,1.2,0x7af0ff),mk(0x2aa88a,0x0e4a44,1.15,.2,1.45,-.25,2.4,0xff8ac8)]); g.userData.battleHeight=4.2; const run=g.userData.f37, k=cloud(g,12,(t,i)=>{ const q=(t*.25+i/12)%1; return [Math.sin(i*2.4+t*.4)*1.7,2.2+q*2.1,.4,.8,(1-q)*Math.min(1,q*5)]; },[0xffd84a,0x7af0ff,0xff8ac8],.22,.9); g.userData.f37=(t,mv)=>{ run(t,mv); k(t); }; return g; }
   });
   function install(){ if(window.LM52F) return; if(!(window.LM41&&window.LM52FOES&&window.__LM50X__&&window.LM50&&typeof window.buildBoss==='function')){ setTimeout(install,60); return; }
-    window.LM52F={MOB,BOSS,AN,creature,body,pack,halo,BASE,mod,rot,up,prop,cloud,boss,still};
+    window.LM52F={MOB,BOSS,AN,creature,body,pack,halo,BASE,mod,rot,up,prop,cloud,boss,still,geo};
     const raw=window.LM41.mob; window.LM41.mob=function(id){ if(MOB[id]) try{ return MOB[id](); }catch(e){ console.warn('[LM52 mob '+id+']',e); } return raw.apply(this,arguments); };
     const rb=window.buildBoss; window.buildBoss=function(id){ if(BOSS[id]) try{ return BOSS[id](); }catch(e){ console.warn('[LM52 boss '+id+']',e); } return rb.apply(this,arguments); }; }
   const later=()=>setTimeout(()=>setTimeout(install,40),0);

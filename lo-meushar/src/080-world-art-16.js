@@ -139,6 +139,7 @@ function dressAlleyDetails16(){
 }
 // Street-scale props, batched once; collision footprints use the existing solver.
 function dressAlleyStreet16(id='alley'){
+ if(window.LM55&&LM55.own&&LM55.own(id))return;
  const themes={market:['stall','crates','plant'],clock:['bench','plant','crates'],roof:['plant','bench','plant'],factory:['machine','crates','machine'],station:['bench','crates','plant'],under:['crystal','ruin','crystal'],reservoir:['crystal','ruin','crystal'],cityhall_low:['shelf','bench','plant'],trash_archive:['crates','shelf','crates'],baryohai:['plant','bench','plant'],printshop:['machine','shelf','crates'],fredroom:['shelf','bench','crates'],notmydept:['shelf','bench','plant'],bridge:['ruin','plant','ruin'],citytalk:['stall','bench','plant'],answerwall:['plant','bench','ruin']};
  if(id!=='alley'&&!themes[id])return;
  if(!W3.scene||W3.scene.getObjectByName('Alley street furniture'))return;
@@ -158,6 +159,10 @@ function dressAlleyStreet16(id='alley'){
   const hw=kind==='stall'?1.5:kind==='bench'?1.5:1,hd=kind==='stall'?1.2:.85;
   if(W3.colliders.some(c=>Math.abs(c.x-x)<c.hw+hw+.8&&Math.abs(c.z-z)<c.hd+hd+.8))continue;
   if(spots.some(p=>Array.isArray(p)&&Math.hypot(p[0]-x,p[1]-z)<Math.hypot(hw,hd)+3.2))continue;
+  if(window.LM55&&LM55.ready()){ // sculpted, not boxes
+   root.userData.bt=root.userData.bt||new LM55.Batch(root); const bt=root.userData.bt, ry=(Math.abs(x)>10?(x>0?-Math.PI/2:Math.PI/2):0), T={bench:['bench',1.1],plant:['planter',1.35],crates:['crates',1.05],shelf:['shelf',.8],machine:['press',.85],crystal:['crystals',1.05],ruin:['pillar',.9],stall:['cart',1.05]}[kind];
+   bt.put(T[0],x,z,{ry:ry+(T[0]==='crates'?.4:0),s:T[1],shadow:true,ink:true,pal:kind==='plant'?LM55.foliage():null}); W3.colliders.push({x,z,hw,hd});accepted.push({x,z,kind,hw,hd}); continue;
+  }
   function box(color,dx,y,dz,sx,sy,sz,rz=0){
    dummy.position.set(x+dx,y,z+dz);dummy.rotation.set(0,0,rz);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();batches[color].items.push(dummy.matrix.clone());
   }
@@ -201,6 +206,7 @@ function dressAlleyStreet16(id='alley'){
     for(let x=-boundary.x;x<=boundary.x;x+=4)rail(x,.6,sign*(boundary.z+.65),.16,1.2,.16);
     for(let z=-boundary.z;z<=boundary.z;z+=4)rail(sign*(boundary.x+.65),.6,z,.16,1.2,.16);
   }
+ if(root.userData.bt)root.userData.bt.done();
  batches.forEach(b=>{if(!b.items.length)return;const mesh=new THREE.InstancedMesh(geo,b.material,b.items.length);b.items.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.instanceMatrix.needsUpdate=true;mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=true;root.add(mesh);});
  root.userData.sites=accepted;W3.scene.add(root);
 }

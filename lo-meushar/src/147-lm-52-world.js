@@ -13,7 +13,7 @@
   function want(){ if(typeof G==='undefined'||!G||!Array.isArray(G.party)) return []; const act=(G.activeParty||[]).concat(G.party); return [...new Set(act)].filter(id=>id!=='eilam'&&id!=='yechiel'&&CHAR_SPECS[id]).slice(0,2); }
   const mine=g=>{ for(const k in FO.m) if(FO.m[k].g===g) return true; return false; };
   // someone who already stands in this place as part of the story is not copied
-  function census(){ const here=new Set(); (W3.interactables||[]).forEach(it=>{ if(!it.group||!it.group.visible) return; if(it.hotspotId&&CHAR_SPECS[it.hotspotId]) here.add(it.hotspotId); }); (W3.npcs||[]).forEach(n=>{ if(n&&n.visible!==false&&n.userData&&n.userData.who&&!mine(n)) here.add(n.userData.who); }); FO.ids=want().filter(id=>!here.has(id)); }
+  function census(){ const here=new Set(); (W3.interactables||[]).forEach(it=>{ if(!it.group||!it.group.visible) return; if(it.hotspotId&&CHAR_SPECS[it.hotspotId]) here.add(it.hotspotId); if(it.kind==='talk') it.group.traverse(o=>{ if(o.userData.who&&o.userData.cast50) here.add(o.userData.who); }); }); (W3.npcs||[]).forEach(n=>{ if(n&&n.visible!==false&&n.userData&&n.userData.who&&!mine(n)) here.add(n.userData.who); }); FO.ids=want().filter(id=>!here.has(id)); }
   function drop(id){ const f=FO.m[id]; if(f&&f.g.parent) f.g.parent.remove(f.g); if(f) f.on=false; }
   function spot(i,o){ // a place on the trail, a step to the side of it
     const P=W3.player.position, T=FO.trail, D=1.05+.95*i; let left=D, ax=P.x, az=P.z, dx=Math.sin(W3.player.rotation.y), dz=Math.cos(W3.player.rotation.y); o.x=ax; o.z=az;
@@ -31,7 +31,7 @@
     FO.ids.forEach((id,i)=>{ let f=FO.m[id]; if(!f){ const g=window.buildChar(CHAR_SPECS[id]); g.name='LM52 party'; g.userData.who=id; g.traverse(o=>{ o.castShadow=false; }); g.add(shadow()); f=FO.m[id]={g,v:0,on:false}; }
       const g=f.g; spot(i,S); if(g.parent!==W3.scene) W3.scene.add(g); if(!f.on||Math.hypot(g.position.x-S.x,g.position.z-S.z)>12){ f.on=true; f.v=0; g.position.set(S.x,P.y,S.z); g.rotation.set(0,W3.player.rotation.y,0); }
       const talk=DC.on, dx=S.x-g.position.x, dz=S.z-g.position.z, d=Math.hypot(dx,dz); let go=talk?0:d>(f.v>.1?.12:.55)?Math.min(d*3.4,Math.max(1.6,FO.pv*1.35+1.2)):0; f.v+=(go-f.v)*Math.min(1,dt*(go>f.v?7:10)); if(f.v<.05) f.v=0;
-      if(f.v>0&&d>.02){ const m=Math.min(d,f.v*dt), nx=g.position.x+dx/d*m, nz=g.position.z+dz/d*m; g.position.x=nx; g.position.z=nz; }
+      if(f.v>0&&d>.02){ const m=Math.min(d,f.v*dt), nx=g.position.x+dx/d*m, nz=g.position.z+dz/d*m, X=g.position.x, Z=g.position.z; if(!blocked(nx,nz)||blocked(X,Z)){ g.position.x=nx; g.position.z=nz; } else if(!blocked(nx,Z)) g.position.x=nx; else if(!blocked(X,nz)) g.position.z=nz; else if(d>3) f.on=false; }
       // give way: to you, and to each other
       const push=(x,z,r)=>{ const a=g.position.x-x, b=g.position.z-z, q=Math.hypot(a,b); if(q<r&&q>.001){ const e=(r-q)*Math.min(1,dt*9), nx=g.position.x+a/q*e, nz=g.position.z+b/q*e; if(!blocked(nx,nz)){ g.position.x=nx; g.position.z=nz; } } }; push(P.x,P.z,.85); FO.ids.forEach(o=>{ const h=FO.m[o]; if(h&&h!==f&&h.on) push(h.g.position.x,h.g.position.z,.8); });
       g.position.y=P.y; let yaw=g.rotation.y; if(f.v>.35&&d>.05) yaw=Math.atan2(dx,dz); else if(talk){ const q=DC.subG&&DC.subG!==g&&DC.sub?DC.sub:P; yaw=Math.atan2(q.x-g.position.x,q.z-g.position.z); } else if(FO.still>1.1) yaw=i%2?Math.atan2(P.x-g.position.x,P.z-g.position.z):W3.player.rotation.y+.35; g.rotation.y+=wrapA(yaw-g.rotation.y)*Math.min(1,dt*(f.v>.35?9:4));
@@ -45,13 +45,13 @@
   function rigIn(o){ let r=null; o.traverse(n=>{ if(!r&&n.userData&&n.userData.cast50) r=n; }); return r; }
   function body(sp){ if(sp==='eilam') return W3.player; if(!sp||sp==='n') return null; const P=W3.player.position; if(FO.m[sp]&&FO.m[sp].on&&FO.m[sp].g.parent&&FO.ids.includes(sp)) return FO.m[sp].g; let best=null, bd=9;
     (W3.interactables||[]).forEach(it=>{ if(!it.group||!it.group.visible) return; const d=Math.hypot(it.x-P.x,it.z-P.z); if(d>8) return; const r=rigIn(it.group); if(!r) return; if(it.hotspotId===sp||r.userData.who===sp){ if(d<bd){ bd=d; best=r; } } }); if(best) return best;
-    (W3.npcs||[]).forEach(n=>{ if(n&&n.visible&&n.userData&&n.userData.who===sp){ const d=Math.hypot(n.position.x-P.x,n.position.z-P.z); if(d<bd){ bd=d; best=n; } } }); return best; }
+    (W3.npcs||[]).forEach(n=>{ if(n&&n.visible&&n.userData&&n.userData.who===sp){ const d=Math.hypot(n.position.x-P.x,n.position.z-P.z); if(d<bd){ bd=d; best=n; } } }); if(!best&&/^lm[45]5_/.test(sp)) best=beside(/B$/.test(sp)?1:0); return best; }
   function headOf(g,o){ const h=g.userData.parts&&g.userData.parts.head; if(h) h.getWorldPosition(o); else { g.getWorldPosition(o); o.y+=1.6; } o.y+=.16*(g.scale.y||1); return o; }
   const ray={r:null}; function clear(a,b){ if(!ray.r) ray.r=new THREE.Raycaster(); const L=typeof LM_CAM!=='undefined'&&LM_CAM.meshes; if(!L) return 1; t1.copy(b).sub(a); const len=t1.length(); ray.r.set(a,t1.normalize()); ray.r.far=len+.25; const h=ray.r.intersectObjects(L,false).find(x=>{ let q=x.object; while(q){ if(!q.visible||q.userData.cast50) return false; q=q.parent; } return true; }); return h?clamp((h.distance-.25)/len,0,1):1; }
   let A,B,E,K;
   const inWorld=g=>{ let q=g; while(q){ if(q===W3.scene) return true; q=q.parent; } return false; };
   // nobody was named: if the nearest thing you could talk to is a person, it is them
-  function beside(){ const P=W3.player.position; let b=null, bd=2.9; (W3.interactables||[]).forEach(it=>{ if(!it.group||!it.group.visible) return; const d=Math.hypot(it.x-P.x,it.z-P.z); if(d<bd){ bd=d; b=it; } }); return b?rigIn(b.group):null; }
+  function beside(k){ const P=W3.player.position; let b=null, bd=2.9; (W3.interactables||[]).forEach(it=>{ if(!it.group||!it.group.visible) return; const d=Math.hypot(it.x-P.x,it.z-P.z); if(d<bd){ bd=d; b=it; } }); return b?(k?null:rigIn(b.group))||(window.LM55S&&LM55S.near?LM55S.near(b.x,b.z,1.9,k):null):null; }
   // their column of light goes out while you talk
   function glowOf(g,on){ if(on){ (DC.dark||[]).forEach(o=>{ o.visible=true; }); DC.dark=[]; return; } glowOf(null,true); (W3.interactables||[]).forEach(it=>{ if(it.group&&g&&rigIn(it.group)===g) [it.beam,it.marker,it.ringBase].forEach(o=>{ if(o&&o.visible){ o.visible=false; DC.dark.push(o); } }); }); }
   // where the camera belongs for this line, from where the two of them stand right now
@@ -71,8 +71,8 @@
     if(DC.go&&DC.subG){ place(DC.subG,DC.oth,DC.wide,DC.side); E.lerpVectors(t2,E,DC.k); const k=DC.fresh?1:1-Math.exp(-dt*7); DC.fresh=false; DC.eye.lerp(E,k); DC.look.lerp(K,k); DC.sub={x:A.x,z:A.z}; } }
   function face(g,x,z,dt,k){ if(!g||g.userData.lm45sit) return; g.getWorldPosition(t1); let y=Math.atan2(x-t1.x,z-t1.z), q=g.parent, off=0; while(q&&q!==W3.scene){ off+=q.rotation.y; q=q.parent; } g.rotation.y+=wrapA(y-off-g.rotation.y)*Math.min(1,dt*(k||6)); }
   function camera(dt){ const c=W3.camera; if(live()) shoot(dt); else { if(DC.on) glowOf(null,true); DC.on=false; DC.go=false; DC.key=null; DC.steps=null; }
-    const on=DC.on&&DC.go; if(DC.on&&DC.mate&&W3.player){ if(!DC.home.length||DC.home[0]!==DC.mate) DC.home=[DC.mate,DC.mate.rotation.y]; const P=W3.player.position; DC.mate.getWorldPosition(t2); const mx=t2.x, mz=t2.z; if(!mine(DC.mate)) face(DC.mate,P.x,P.z,dt); face(W3.player,mx,mz,dt); }
-    else if(!DC.on&&DC.home.length){ const [g,y]=DC.home; if(!mine(g)){ g.rotation.y+=wrapA(y-g.rotation.y)*Math.min(1,dt*3); if(Math.abs(wrapA(y-g.rotation.y))<.02) DC.home=[]; } else DC.home=[]; }
+    const on=DC.on&&DC.go; if(DC.on&&DC.mate&&W3.player){ if(!DC.home.length||DC.home[0]!==DC.mate) DC.home=[DC.mate,DC.mate.rotation.y]; const P=W3.player.position; DC.mate.getWorldPosition(t2); const mx=t2.x, mz=t2.z; if(!mine(DC.mate)&&!DC.mate.userData.lm45sit) face(DC.mate,P.x,P.z,dt); face(W3.player,mx,mz,dt); }
+    else if(!DC.on&&DC.home.length){ const [g,y]=DC.home; if(!mine(g)&&!g.userData.lm45sit){ g.rotation.y+=wrapA(y-g.rotation.y)*Math.min(1,dt*3); if(Math.abs(wrapA(y-g.rotation.y))<.02) DC.home=[]; } else DC.home=[]; }
     const s=dt/.55; DC.w=clamp(DC.w+(on?s:-s),0,1); DC.base.copy(c.position); if(DC.w<=0) return; DC.t+=dt; const k=DC.w*DC.w*(3-2*DC.w);
     if(on){ if(!DC.c0){ DC.c0=V(); DC.l0=V(); } DC.c0.copy(DC.eye); DC.l0.copy(DC.look); DC.c0.lerp(DC.l0,Math.min(.1,DC.t*.012)); } // a slow push in
     DC.q.copy(c.quaternion); E.copy(DC.c0); c.position.copy(E); c.lookAt(DC.l0); DC.q2.copy(c.quaternion); c.position.lerpVectors(DC.base,E,k); c.quaternion.copy(DC.q).slerp(DC.q2,k); }

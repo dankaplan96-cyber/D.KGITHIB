@@ -425,6 +425,8 @@ function loadEnv3D(sceneId){
   W3.camera.lookAt(W3.player.position.x, 1.4, W3.player.position.z-4);
 }
 
+const DROP3D={};
+function paintDrop3D(r){ if(DROP3D[r]) return DROP3D[r]; const P=[[0,-1],[.38,-.93],[.72,-.68],[.88,-.3],[.84,.05],[.62,.42],[.36,.82],[.16,1.24],[.05,1.55],[0,1.7]]; const g=new THREE.LatheGeometry(P.map(([x,y])=>new THREE.Vector2(x*r,y*r)),14); g.userData.shared=true; return DROP3D[r]=g; }
 function addInteractable(scene, x,z, icon, label, color, run, opts){
   opts=opts||{};
   const g=new THREE.Group();
@@ -438,7 +440,7 @@ function addInteractable(scene, x,z, icon, label, color, run, opts){
   const ringBase=new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({color:dim?0x8a8a8a:(color||PAL.gold), transparent:true, opacity:dim?.14:.55, side:THREE.DoubleSide, depthWrite:false}));
   ringBase.rotation.x=-Math.PI/2; ringBase.position.y=.05;
   // אבן סיון מרחפת
-  const marker=new THREE.Mesh(new THREE.OctahedronGeometry(dim?.18:.32,0), dim?new THREE.MeshStandardMaterial({color:0x9a9a9a}):emat(color||PAL.gold,1.1));
+  const marker=new THREE.Mesh(paintDrop3D(dim?.17:.27), dim?new THREE.MeshStandardMaterial({color:0x9a9a9a}):emat(color||PAL.gold,1.1));
   marker.position.y=(opts.tall?4.4:2.9);
   g.add(beam,ringBase,marker);
   // אור נקודתי עדין — רק לנקודות פעילות
@@ -892,6 +894,8 @@ function updateCamera(dt){
   }
   const scale=phone&&explore?.8:1; // 0.50: the hero was under 8% of the screen height on a phone
   const rawCamY=W3.camHeight*(phone&&explore?.62:1);
+  const eyes=window.LM55S&&LM55S.on?LM55S:null;
+  if(eyes&&!steering&&!still&&(W3.camLift||0)>.35&&Date.now()>(W3.autoCameraHoldUntil||0)) W3.camYaw=yaw+eyes.swing(px,pz,yaw)*dt; // a wall right behind you: drift round to the open side
   const cl=lmCameraClearance(px,pz,yaw,W3.camDist*scale,rawCamY);
   const cx=px + Math.sin(yaw)*cl.reach;
   const cz=pz + Math.cos(yaw)*cl.reach;
@@ -899,8 +903,10 @@ function updateCamera(dt){
   W3.camera.position.x += (cx-W3.camera.position.x)*k;
   W3.camera.position.z += (cz-W3.camera.position.z)*k;
   W3.camera.position.y += (cl.camY-W3.camera.position.y)*k;
+  if(eyes) eyes.hold(W3.camera.position,px,pz);
+  const lift=W3.camLift=(W3.camLift||0)+((cl.lift||0)-(W3.camLift||0))*Math.min(1,k*1.8), ahead=4*(1-lift)+.1*lift;
   // מביט אל נקודה מעט לפני השחקן, בכיוון ההפוך לזווית
-  W3.camera.lookAt(px - Math.sin(yaw)*4, 1.4, pz - Math.cos(yaw)*4);
+  W3.camera.lookAt(px - Math.sin(yaw)*ahead, 1.4-.35*lift, pz - Math.cos(yaw)*ahead);
 }
 
 /* ---------- לולאת רינדור ---------- */

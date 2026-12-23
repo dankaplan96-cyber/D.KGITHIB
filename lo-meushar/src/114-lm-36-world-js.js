@@ -74,7 +74,7 @@
   /* ---------- build ---------- */
   function build(id){
     clear();
-    if(typeof W3==='undefined'||!W3.scene) return;
+    if(typeof W3==='undefined'||!W3.scene||(window.LM55&&LM55.own&&LM55.own(id))) return;
     seed=0; for(const ch of id) seed=(seed*33+ch.charCodeAt(0))>>>0; seed=(seed^0x5bd1e995)>>>0;
     const root=new THREE.Group(); root.name='World details (0.36)'; WD.root=root; WD.scene=id;
     const BW=window.LM_BIGWORLD||{}; const B=(id==='alley')?{x:44,z:42}:{x:50,z:50};
@@ -108,13 +108,15 @@
 
     // street furniture on the sidewalks
     const bins=[],binLids=[],cabs=[],planters=[],flowers=[],tables=[],umbrellas=[],scooters=[],wheels=[],kiosks=[],hydrants=[];
-    const slots=[];
+    const slots=[], bt=window.LM55&&LM55.ready()?new LM55.Batch(root):null, fol=bt&&LM55.foliage();
     for(let k=inner+3;k<Math.max(B.x,B.z)-6;k+=4.5) for(const s of [-1,1]) for(const side of [-1,1]){ slots.push([side*(AV+1.9),s*k,'v']); slots.push([s*k,side*(AV+1.9),'h']); }
     slots.forEach(([x,z,o])=>{
       if(Math.abs(x)>B.x-3||Math.abs(z)>B.z-3) return; if(rand()<.38) return;
       const ry=o==='v'?(x>0?-Math.PI/2:Math.PI/2):(z>0?Math.PI:0);
       const kind=pick(['bin','bin','cab','planter','planter','cafe','scooter','kiosk','hydrant']);
       if(!freeSpot(x,z,kind==='kiosk'||kind==='cafe'?1.4:.8)) return;
+      if(bt){ const T={bin:['bin',1,.55],cab:['cab',1,.65],planter:['planter',1.15,.7],cafe:['cafe',1,1.1],scooter:['scooter',1.15,0],kiosk:['kiosk',.95,1.15],hydrant:['hydrant',1,0]}[kind], C=pick([0xe85d75,0x3fb6a8,0xf2b134,0x6c7ae0]);
+        bt.put(T[0],x,z,{s:T[1],ry:ry+(kind==='scooter'?.5:0),pal:kind==='planter'?Object.assign({GLOW2:new THREE.Color(pick(PAL)).getHex()},fol):kind==='cafe'||kind==='scooter'||kind==='kiosk'?{GLOW2:C}:null}); if(kind==='planter'&&freeSpot(x+(o==='v'?0:1.2),z+(o==='v'?1.2:0),.5)) bt.put('planter',x+(o==='v'?0:1.2),z+(o==='v'?1.2:0),{s:.85,pal:fol}); if(T[2]) W3.colliders.push({x,z,hw:T[2],hd:T[2],w36:true}); return; }
       if(kind==='bin'){ bins.push(M(x,.5,z,.7,1,.7,ry)); binLids.push(M(x,1.05,z,.8,.1,.8,ry)); W3.colliders.push({x,z,hw:.4,hd:.4,w36:true}); }
       if(kind==='cab'){ cabs.push(M(x,.75,z,1.1,1.5,.5,ry)); W3.colliders.push({x,z,hw:.6,hd:.6,w36:true}); }
       if(kind==='planter'){ planters.push(M(x,.35,z,1.4,.7,.7,ry)); for(let f=0;f<5;f++) flowers.push(M(x+(rand()-.5)*1.1,.8+rand()*.15,z+(rand()-.5)*.5,.22,.22,.22)); W3.colliders.push({x,z,hw:.7,hd:.7,w36:true}); }
@@ -125,6 +127,7 @@
       if(kind==='kiosk'){ kiosks.push(M(x,1.1,z,1.8,2.2,1.4,ry)); umbrellas.push(M(x,2.35,z,2.2,.2,1.8,ry)); W3.colliders.push({x,z,hw:1,hd:1,w36:true}); }
       if(kind==='hydrant'){ hydrants.push(M(x,.35,z,.3,.7,.3)); }
     });
+    if(bt) bt.done();
     inst(box,std(0x2f6b45),bins,root); inst(box,std(0x23503a),binLids,root);
     inst(box,std(0x9aa3a8,{metalness:.3}),cabs,root); inst(box,std(0x8a5a3c),planters,root);
     const fl=inst(new THREE.IcosahedronGeometry(.6,0),new THREE.MeshStandardMaterial({roughness:.6}),flowers,root); if(fl&&fl.setColorAt){ flowers.forEach((_,i)=>fl.setColorAt(i,new THREE.Color(pick(PAL)))); fl.instanceColor.needsUpdate=true; }

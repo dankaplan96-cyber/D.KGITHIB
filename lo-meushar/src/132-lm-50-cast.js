@@ -102,7 +102,7 @@
     pablo:{cape:0xc02838,capeD:0x5a1020,glow:0xffd050,gear:['cat_hat','cat_cape']},
     latifa:{cape:0x5a34b8,capeD:0x24124e,glow:0x9af0ff,gear:['cat_witch','cat_cape']} };
   const TINT=[0x3a5ab0,0xc83a5a,0x2f9a8a,0xe0903a,0x7a4ac8,0xe8e0f4,0x3f8a4a,0xe86aa0,0x2a2448,0xb05a28], CLOTH=[0x9a2a3a,0x24568a,0x2f7a5a,0x6a3a9a,0xb86a24,0x3a3f70], SETS=[['halfcape','bracer'],['scarf','pouches'],['ranger','pouches','greaves'],['cape','bracer'],['tails','bracer'],['elf','cape'],['pouches','greaves'],['elf','scarf','bracer']];
-  function styleOf(s,L){ if(s.id&&STYLE[s.id]) return STYLE[s.id]; for(const k in STYLE){ const t=typeof CHAR_SPECS!=='undefined'&&CHAR_SPECS[k]; if(t&&t.shirt===s.shirt&&(t.cat?t.fur===s.fur:t.skin===s.skin)) return STYLE[k]; }
+  function styleOf(s,L){ if(s.style) return s.style; if(s.id&&STYLE[s.id]) return STYLE[s.id]; for(const k in STYLE){ const t=typeof CHAR_SPECS!=='undefined'&&CHAR_SPECS[k]; if(t&&t.shirt===s.shirt&&(t.cat?t.fur===s.fur:t.skin===s.skin)) return STYLE[k]; }
     const h=Math.abs(Math.round((s.shirt||0)*13+(s.hair||0)*7+(s.pants||0)*3+(s.fur||0)))>>>0; if(s.cat) return {cape:CLOTH[h%6],gear:h%3===0?['cat_scarf']:[]};
     if(L.top==='uniform'||L.cap) return {cape:mix(s.shirt||0x444444,0x1a1c30,.55).getHex(),trim:0xd8dce8,glow:0xff4a5a,gear:L.cap?['pauldron','bracer','greaves']:['cape','pauldron']}; // the city's enforcers
     if(s.look&&!s.id) return {cape:mix(s.shirt||0x444444,0x1a1030,.5).getHex(),tip:mix(s.hair??0x2a1c14,s.accent??0xffffff,.45).getHex(),glow:s.accent,gear:['cape','bracer','greaves']}; // bosses keep their own colours

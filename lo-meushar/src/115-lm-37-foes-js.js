@@ -172,7 +172,7 @@
       const bang=new THREE.Mesh(new THREE.PlaneGeometry(.5,.9),new THREE.MeshBasicMaterial({map:bangTex(),transparent:true,depthWrite:false})); bang.position.y=3.0; bang.visible=false; root.add(bang);
       it.group.add(root); quiet(it);
       const calm=FW.recent&&performance.now()-(FW.recent[hid]||-1e9)<25000; // just fled from this one: leave the hero alone for a while
-      FW.list.push({it,root,actors,bang,boss:!!L.boss,patrol:!!L.patrol&&!reduced(),home:{x:it.x,z:it.z},state:'idle',wander:{x:it.x,z:it.z,t:0},noticed:0,passive:calm,trig:0});
+      FW.list.push({it,root,actors,bang,boss:!!L.boss,patrol:!!L.patrol&&!reduced(),rad:L.boss?1.2:(L.mobs.length-1)*.65+.55,home:{x:it.x,z:it.z},state:'idle',wander:{x:it.x,z:it.z,t:0},noticed:0,passive:calm,trig:0});
     });
   }
   let BANG=null;
@@ -183,11 +183,11 @@
   /* ================= behaviour ================= */
   function alert(){ try{ const c=window.LMAUDIO&&LMAUDIO.ctx(); if(!c||c.state!=='running'||(G&&G.settings&&G.settings.sfx===false)) return; const t=c.currentTime+.01, v=.07*((G.settings.sfxVolume==null?70:G.settings.sfxVolume)/100);
     [[0,880],[.09,1320]].forEach(([d,f])=>{ const o=c.createOscillator(),g=c.createGain(); o.type='square'; o.frequency.value=f; g.gain.setValueAtTime(.0001,t+d); g.gain.exponentialRampToValueAtTime(v,t+d+.01); g.gain.exponentialRampToValueAtTime(.0001,t+d+.12); o.connect(g); g.connect(c.destination); o.start(t+d); o.stop(t+d+.14); }); }catch(e){} }
-  function blocked(x,z){ return (W3.colliders||[]).some(c=>Math.abs(c.x-x)<c.hw+.4&&Math.abs(c.z-z)<c.hd+.4); }
+  function blocked(x,z,r){ r=r||.4; return (W3.colliders||[]).some(c=>Math.abs(c.x-x)<c.hw+r&&Math.abs(c.z-z)<c.hd+r); }
   function moveGroup(e,tx,tz,speed,dt){
     const it=e.it, dx=tx-it.x, dz=tz-it.z, d=Math.hypot(dx,dz); if(d<.05) return false;
-    const st=Math.min(d,speed*dt), nx=it.x+dx/d*st, nz=it.z+dz/d*st;
-    if(blocked(nx,nz)&&!blocked(it.x,it.z)) return false; // free to step out of a tight spot, never into one
+    const st=Math.min(d,speed*dt), R=e.rad||.4; let nx=it.x+dx/d*st, nz=it.z+dz/d*st;
+    if(blocked(nx,nz,R)&&!blocked(it.x,it.z,R)){ if(Math.abs(dx)>.2&&!blocked(it.x+Math.sign(dx)*st,it.z,R)){ nx=it.x+Math.sign(dx)*st; nz=it.z; } else if(Math.abs(dz)>.2&&!blocked(it.x,it.z+Math.sign(dz)*st,R)){ nx=it.x; nz=it.z+Math.sign(dz)*st; } else return false; } // slide along it; // free to step out of a tight spot, never into one
     it.x=nx; it.z=nz; it.group.position.x=nx; it.group.position.z=nz; { const r=e.root.rotation, q=Math.atan2(dx,dz)-r.y; r.y+=Math.atan2(Math.sin(q),Math.cos(q))*Math.min(1,dt*9); } return true;
   }
   function tick(dt){

@@ -17,7 +17,8 @@
   const BW={peds:[],birds:null,drops:[],arrive:null,scene:null,t:0};
   window.LM_BIGWORLD=BW;
 
-  function boundsFor(id){ return BOUNDS[id]||DEFAULT_B; }
+  const own=id=>(window.LM55&&LM55.own&&LM55.own(id))||null;
+  function boundsFor(id){ const o=own(id); return o?o.B:BOUNDS[id]||DEFAULT_B; }
   function sceneName(id){ return (typeof SCENES!=='undefined'&&SCENES[id]&&SCENES[id].name)||''; }
 
   /* ---------- where the story content already sits ---------- */
@@ -85,6 +86,10 @@
     const win=inst(windows,new THREE.MeshBasicMaterial({color:0xffffff}),false);
     if(win&&win.setColorAt){ const lit=new THREE.Color(0xffc77a), warm=new THREE.Color(0xf2a65a), dark=new THREE.Color(0x27303b);
       for(let i=0;i<windows.length;i++){ const r=rand(); win.setColorAt(i,r<.28?lit:r<.4?warm:dark); } if(win.instanceColor) win.instanceColor.needsUpdate=true; }
+    if(window.LM55&&LM55.ready()){ const bt=new LM55.Batch(root), fol=LM55.foliage(), P=[]; // sculpted street furniture
+      plazas.forEach(([x,z],i)=>{ const k=i%3; bt.put(LM55.treeKind(id,i),x,z,{s:1.12+.12*k,ry:i*1.7,pal:fol,shadow:true}); bt.put('bench',x-2.1,z,{ry:Math.PI/2,s:.9}); bt.put('bench',x+2.1,z,{ry:-Math.PI/2,s:.9}); bt.put('planter',x+(k-1)*1.6,z+2.6,{pal:fol}); });
+      lamps.forEach(([x,z])=>{ const v=Math.abs(x)<Math.abs(z), ry=v?(x>0?Math.PI:0):(z>0?Math.PI/2:-Math.PI/2), s=1.2; bt.put('lamp',x,z,{ry,s}); P.push([x+Math.cos(ry)*.86*s,3.2*s,z-Math.sin(ry)*.86*s,null]); });
+      bt.done(); root.userData.lamps=P; lamps.length=0; trees.length=0; benches.length=0; root.userData.lampAt=P.map(p=>[p[0],p[2]]); }
     inst(benches,new THREE.MeshStandardMaterial({color:0x876047,roughness:.9}),false);
     if(lamps.length){
       const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.08,.11,4.2,6),new THREE.MeshStandardMaterial({color:0x2a3438,metalness:.4,roughness:.6}),lamps.length);
@@ -139,10 +144,11 @@
   }
   function place(p){
     const k=p.a+(p.b-p.a)*p.u, x=p.vertical?p.lane:p.sign*k, z=p.vertical?p.sign*k:p.lane;
+    { const sd=window.LM55S&&LM55S.on?LM55S.side(x,z,p.vertical):0; const t9=performance.now(), d9=Math.min(.3,(t9-(p.st||t9))/1000); p.st=t9; p.sh=p.sh==null?sd:p.sh+(sd-p.sh)*(1-Math.exp(-d9*4.5)); } // round a parked car, not through it
     const dx=x-(p.px==null?x:p.px), dz=z-(p.pz==null?z:p.pz); p.px=x; p.pz=z;
     // passers-by step round you, not through you
     let ox=0, oz=0; if(W3.player){ const a=x-W3.player.position.x, b=z-W3.player.position.z, q=Math.hypot(a,b), w=q<1.5?Math.min(1.15,(1.5-q)*1.6):0; p.av=(p.av||0)+(w-(p.av||0))*.12; if(p.av>.01){ const s=p.vertical?(a>=0?1:-1):(b>=0?1:-1); if(!w||!p.as) p.as=p.as||s; if(p.vertical) ox=p.as*p.av; else oz=p.as*p.av; } else p.as=0; }
-    p.mesh.position.set(x+ox,0,z+oz);
+    p.mesh.position.set(x+ox+(p.vertical?p.sh:0),0,z+oz+(p.vertical?0:p.sh));
     if(Math.abs(dx)+Math.abs(dz)>1e-4) p.face=Math.atan2(dx,dz);
     if(p.yaw==null) p.yaw=p.face||0; let d=(p.face||0)-p.yaw; d=Math.atan2(Math.sin(d),Math.cos(d)); p.yaw+=d*.09; p.mesh.rotation.y=p.yaw;
   }
@@ -165,7 +171,7 @@
     spots.forEach(([x,z],i)=>{
       if(G.flags&&G.flags[dropFlag(id,i)]) return;
       const g=new THREE.Group();
-      const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.38,0),new THREE.MeshStandardMaterial({color:0xff4fa3,emissive:0xff4fa3,emissiveIntensity:1.1,roughness:.3}));
+      const gem=new THREE.Mesh((typeof paintDrop3D==='function'?paintDrop3D(.34):new THREE.OctahedronGeometry(.38,0)),new THREE.MeshStandardMaterial({color:0xff4fa3,emissive:0xff4fa3,emissiveIntensity:1.1,roughness:.3}));
       gem.position.y=1.2;
       const beam=new THREE.Mesh(new THREE.CylinderGeometry(.05,.3,3.2,8,1,true),new THREE.MeshBasicMaterial({color:0xff8fc8,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide}));
       beam.position.y=1.6;
@@ -197,10 +203,10 @@
   function gateTargets(id){
     const here=DISTRICTS[districtOfScene(id)]||{x:50,y:50};
     const open=Object.keys(DISTRICTS).filter(k=>DISTRICTS[k].scene!==id&&!DISTRICTS[k].final&&(()=>{try{return districtUnlocked(k);}catch(e){return false;}})());
-    const out={}; const used=new Set();
+    const out={}; const used=new Set(), O=own(id);
     // the map is drawn right-to-left: a larger map x lies further west
     const vec=k=>{ const d=DISTRICTS[k]; if(typeof d.x!=='number') return null; return {x:-(d.x-here.x),y:d.y-here.y}; };
-    const order=['N','E','S','W'];
+    const order=O&&O.gates||['N','E','S','W'];
     order.forEach(dir=>{
       let best=null,bs=-1e9; const D=DIRS[dir];
       open.forEach(k=>{ if(used.has(k)) return; const v=vec(k); if(!v) return; const len=Math.hypot(v.x,v.y)||1;
@@ -213,9 +219,11 @@
   function addGates(id){
     if(typeof addInteractable!=='function'||typeof DISTRICTS==='undefined') return;
     const B=boundsFor(id), targets=gateTargets(id);
+    const O=own(id);
     Object.keys(DIRS).forEach(dir=>{
-      const D=DIRS[dir], x=D.x*(B.x-2), z=D.z*(B.z-2), key=targets[dir];
-      const mesh=typeof buildCityGate==='function'?buildCityGate():new THREE.Group(); mesh.rotation.y=D.ry;
+      if(O&&O.gates&&(!O.gates.includes(dir)||!targets[dir])) return;
+      const D=DIRS[dir], x=D.x*(B.x-(O&&O.indoor?.35:2)), z=D.z*(B.z-(O&&O.indoor?.35:2)), key=targets[dir];
+      const mesh=O&&O.indoor?LM55.one('door',{s:1.15,pal:O.doorPal}):typeof buildCityGate==='function'?buildCityGate():new THREE.Group(); mesh.rotation.y=D.ry;
       mesh.traverse(o=>{ if(o.isLight) o.visible=false; });
       const label=key?('אל '+DISTRICTS[key].name):'הדרך נמשכת';
       const run=()=>{
@@ -235,14 +243,15 @@
     if(typeof W3==='undefined'||!W3.scene||W3.mode!=='explore') return;
     seed=0; for(const c of id) seed=(seed*31+c.charCodeAt(0))>>>0; seed=(seed^0x9e3779b9)>>>0;
     BW.scene=id;
-    const {inner,plazas}=buildOuterCity(id);
-    widenHorizon(id);
-    if(!reduced()){ addPedestrians(id,inner); addBirds(id); } else { BW.peds=[]; BW.birds=null; }
+    const O=own(id), {inner,plazas}=O?{inner:12,plazas:O.drops}:buildOuterCity(id);
+    if(!O) widenHorizon(id);
+    if(O){ BW.peds=[]; BW.birds=null; if(O.birds&&!reduced()) addBirds(id); }
+    else if(!reduced()){ addPedestrians(id,inner); addBirds(id); } else { BW.peds=[]; BW.birds=null; }
     addDrops(id,plazas,inner);
     // arriving through a gate: start just inside the opposite avenue mouth, looking in
     if(BW.arrive&&BW.arrive.to===id&&W3.player){
       const dir=OPP[BW.arrive.from], D=DIRS[dir], B=boundsFor(id);
-      W3.player.position.set(D.x*(B.x-13),0,D.z*(B.z-13)); // camera (8 behind) stays clear of the gate's light beam
+      const back=O?(O.indoor?3.5:7):13; W3.player.position.set(D.x*(B.x-back),0,D.z*(B.z-back)); // camera (8 behind) stays clear of the gate's light beam
       W3.camYaw=Math.atan2(D.x,D.z); W3.walkTarget=null;
       if(W3.camera){ W3.camera.position.set(W3.player.position.x+Math.sin(W3.camYaw)*8,6,W3.player.position.z+Math.cos(W3.camYaw)*8); }
     }

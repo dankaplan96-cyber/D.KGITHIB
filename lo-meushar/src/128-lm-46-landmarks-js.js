@@ -64,7 +64,7 @@
       if(W3.colliders) W3.colliders.push({x:-9.2,z:-6,hw:4.6,hd:1.05,l46:true});
       const steam=puffs(g,6,0xe8eef0); L.anim.push(t=>steam.forEach((m,i)=>{ const k2=(t*.15+i/6)%1; m.position.set(-9.2+k2*2,3.8+k2*4,-6-k2); const s=.4+k2*1.6; m.scale.set(s,s,s); m.material.opacity=(1-k2)*.35; })); },
     roof(g){ hide(o=>(o.geometry.type==='BoxGeometry'&&near(o,6,1.5,-4,.4))||(o.geometry.type==='SphereGeometry'&&near(o,6,4.5,-4,.4)));
-      const ship=new THREE.Group(); ship.position.set(6,0,-4); ship.rotation.y=-.4; g.add(ship);
+      const ship=new THREE.Group(); ship.position.set(6,0,-4); ship.rotation.y=-.4; g.add(ship); if(W3.colliders) W3.colliders.push({x:6,z:-4,hw:2,hd:1.3,l46:true});
       const k=new K().add(G.sph,0x9a5a42,V(0,4.6,0),[0,0,.18],V(3.2,1.25,1.25)).add(G.sph,0x7a4434,V(-1.2,4.9,.7),null,V(.8,.4,.5)).add(G.sph,0xb07a5a,V(.9,4.2,-.8),null,V(.6,.35,.4));
       for(let i=0;i<5;i++) k.add(new THREE.TorusGeometry(1.25,.04,6,24),0x5a3428,V(-2+i,4.6+i*.18-.36,0),[0,Math.PI/2,0],V(1,1-Math.abs(i-2)*.12,1-Math.abs(i-2)*.12));
       k.add(G.box,0x7a4434,V(-3.1,4.2,0),[0,0,.3],V(.8,.08,1.6)).add(G.box,0x7a4434,V(-3.1,4.2,0),[0,0,.3],V(.8,1.2,.08));

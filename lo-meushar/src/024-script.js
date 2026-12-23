@@ -29,12 +29,14 @@ function gear3D(x,y,z,r,color,spd){
   g.position.set(x,y,z); g.userData.spin=true; g.userData.spinSpd=spd||(.3+Math.random()*.3); return g;
 }
 function tree3D(x,z,color){
+  if(window.LM55&&LM55.ready()){ const k=Math.abs(Math.round(x*7+z*13))%3; return LM55.one(k===1?'treet':'tree',{x,z,ry:x*3+z,s:.8+.1*k,pal:LM55.foliage()}); }
   const g=new THREE.Group();
   const trunk=cyl(.18,.3,1.7,0x6a4526,10); trunk.position.y=.85; g.add(trunk);
   for(let i=0;i<3;i++){ const leaf=sph(1.1-i*.28,color||PAL.grass,10); leaf.scale.y=.85; leaf.position.y=1.7+i*.55; g.add(leaf); }
   g.position.set(x,0,z); g.rotation.y=Math.random()*6; return g;
 }
 function lamp3D(x,z,color){
+  if(window.LM55&&LM55.ready()){ const g=LM55.one('lamp',{x,z,ry:x>0?Math.PI:0}), l=new THREE.PointLight(color||PAL.gold,.7,14); l.position.set(.86,3.2,0); g.add(l); return g; }
   const g=new THREE.Group();
   const pole=cyl(.07,.12,3,PAL.iron,10); pole.position.y=1.5; g.add(pole);
   const arm=cyl(.05,.05,.5,PAL.iron,8); arm.rotation.z=Math.PI/2; arm.position.set(.25,3,0); g.add(arm);
@@ -45,6 +47,7 @@ function lamp3D(x,z,color){
 }
 /* שער עיר — סמן יציאה למפה, מובחן וזוהר: שני עמודי פליז, קשת, פנסים, ופס-רצפה מנחה */
 function buildCityGate(){
+  if(window.LM55&&LM55.ready()) return LM55.gate();
   const g=new THREE.Group();
   const c=(typeof PAL!=="undefined"&&PAL.cyan)?PAL.cyan:0x3ad2c6;
   // עמודים
@@ -68,6 +71,7 @@ function buildCityGate(){
 }
 /* פח אשפה ירושלמי — משטח ההדבקה של עיניים. withEye=true: העין כבר מצוירת עליו */
 function binMesh3D(withEye){
+  if(window.LM55&&LM55.ready()){ const g=LM55.one('bin'); if(withEye) g.add(LM55.one('eye',{y:.68,z:.52,rx:-.1,s:.62,shadow:false})); return g; }
   const g=new THREE.Group();
   const body=box(1.15,1.0,0.85,0x2e6b46); body.position.y=.55; g.add(body); // ירוק עירייה
   const lid=box(1.2,.1,.9,0x1f4a30); lid.position.set(0,1.08,-.04); lid.rotation.x=-.12; g.add(lid);
@@ -82,6 +86,7 @@ function binMesh3D(withEye){
 }
 /* עמוד רחוב עם ארון חשמל — משטח המראות. withMirror=true: דיסקו-מראה כבר תלויה */
 function poleMesh3D(withMirror){
+  if(window.LM55&&LM55.ready()){ const g=LM55.one('pole'); if(withMirror){ const d=LM55.one('disco',{x:.05,y:2.62,z:.33,s:.95}); g.add(d); } return g; }
   const g=new THREE.Group();
   const pole=cyl(.08,.11,3.2,PAL.iron,10); pole.position.y=1.6; g.add(pole);
   const jbox=box(.42,.6,.24,0x7a7d80); jbox.position.set(0,1.25,.14); g.add(jbox); // ארון חשמל אפור
@@ -171,10 +176,10 @@ const ENV3D = {
     build(s){
       s.add(building(-13,-6,7,9,7,0x2b2742)); s.add(building(13,-6,7,9,7,0x2b2742));
       // רציף + פסי רכבת
-      const platform=box(20,.5,4,0x3a3555); platform.position.set(0,.25,-2); s.add(platform);
-      for(let i=-9;i<10;i+=1.5){ const rail=box(.1,.15,4,PAL.iron); rail.position.set(i,.6,-6); s.add(rail); }
-      s.add(box(24,.1,.3,PAL.brass).translateY(.6).translateZ(-5)); 
-      const r2=box(24,.1,.3,PAL.brass); r2.position.set(0,.6,-7); s.add(r2);
+      const platform=box(20,.1,4,0x3a3555,.02); platform.position.set(0,.03,-2); s.add(platform);
+      for(let i=-9;i<10;i+=1.5){ const rail=box(.1,.15,4,PAL.iron); rail.position.set(i,.02,-6); s.add(rail); }
+      s.add(box(24,.1,.3,PAL.brass).translateY(.07).translateZ(-5)); 
+      const r2=box(24,.1,.3,PAL.brass); r2.position.set(0,.07,-7); s.add(r2);
       // רכבת רחוקה
       const train=box(3,2,6,PAL.iron); train.position.set(-12,1.5,-6); s.add(train);
       s.add(lamp3D(-6,0,PAL.purple)); s.add(lamp3D(6,0,PAL.purple));
@@ -183,20 +188,23 @@ const ENV3D = {
     build(s){
       s.add(building(-11,-6,7,9,7,0x16262c)); s.add(building(11,-8,8,10,8,0x132228));
       // עמודים עתיקים
-      for(let i=0;i<4;i++){ const col=cyl(.6,.7,7,0x1a2a30); col.position.set(-9+i*6,3.5,-8); s.add(col);
+      const L5=window.LM55&&LM55.ready()?LM55:null;
+      if(L5) for(let i=0;i<4;i++){ s.add(L5.one('pillar',{x:-9+i*6,z:-8,s:1.9+.5*(i%2),ry:i,pal:{PAPER:0x7ab8b4,TRIM:0x5ff0e0}})); }
+      else for(let i=0;i<4;i++){ const col=cyl(.6,.7,7,0x1a2a30); col.position.set(-9+i*6,3.5,-8); s.add(col);
         const cap=box(1.6,.6,1.6,0x22343a); cap.position.set(-9+i*6,7,-8); s.add(cap); }
       // גבישים זוהרים
-      for(let i=0;i<10;i++){ const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.4+Math.random()*.4,0), new THREE.MeshBasicMaterial({color:PAL.cyan, transparent:true, opacity:.8}));
-        cr.position.set(-12+Math.random()*24,.5+Math.random(),-8+Math.random()*16); s.add(cr);
-        const gl=new THREE.PointLight(PAL.cyan,.4,6); gl.position.copy(cr.position); s.add(gl); }
+      for(let i=0;i<10;i++){ const cr=L5?L5.one('crystals',{s:.8+Math.random()*.8,ry:i,pal:{GLOW2:[0x5ff0e0,0x7affc8,0x6ab8ff][i%3]}}):new THREE.Mesh(new THREE.OctahedronGeometry(.4+Math.random()*.4,0), new THREE.MeshBasicMaterial({color:PAL.cyan, transparent:true, opacity:.8}));
+        cr.position.set((i%2?1:-1)*(8+Math.random()*5),L5?0:.5+Math.random(),-9+i*1.9); s.add(cr);
+        const gl=new THREE.PointLight(PAL.cyan,.4,6); gl.position.copy(cr.position); gl.position.y=1; s.add(gl); }
     }},
   reservoir:{ sky:0x4d2a5e, fog:0x241a3d, ground:0x1c1430, accent:PAL.pink, sun:0xffc7e5,
     build(s){
       // מרחב סוריאליסטי — פיסות מרחפות
-      for(let i=0;i<8;i++){ const chunk=box(2+Math.random()*2,.5,2+Math.random()*2,[0x3a2c20,PAL.brassD,0x4d2a5e][i%3]);
+      if(window.LM55&&LM55.ready()) LM55.drift(s); // furniture that forgot which way is down
+      else for(let i=0;i<8;i++){ const chunk=box(2+Math.random()*2,.5,2+Math.random()*2,[0x3a2c20,PAL.brassD,0x4d2a5e][i%3]);
         chunk.position.set((Math.random()-.5)*24, 1+Math.random()*6, (Math.random()-.5)*24); chunk.rotation.set(Math.random()*.3,Math.random(),Math.random()*.3); s.add(chunk); }
       // מראות מרחפות
-      for(let i=0;i<5;i++){ const m=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2), new THREE.MeshStandardMaterial({color:0xffffff,metalness:.8,roughness:.2}));
+      if(!(window.LM55&&LM55.ready())) for(let i=0;i<5;i++){ const m=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2), new THREE.MeshStandardMaterial({color:0xffffff,metalness:.8,roughness:.2}));
         m.position.set((Math.random()-.5)*20,2+Math.random()*4,(Math.random()-.5)*20); m.rotation.y=Math.random()*6; s.add(m); }
       const orb=sph(2,PAL.pink,10); orb.position.set(0,6,-10); orb.material=new THREE.MeshBasicMaterial({color:PAL.pink,transparent:true,opacity:.4}); s.add(orb);
     }},

@@ -6,12 +6,12 @@
 /* מיקומי אינטראקציה תלת-ממדיים לכל מחוז (x,z בעולם) */
 const HOT3D = {
   alley:{ wall:[0,-6], pablo:[4,4], dan:[1,5], adi:[-4,5], ariela:[6,3], eyes:[-7,3], mailbox:[8,5], eyespot1:[-2,-3], eyespot3:[2,-1], mirrorspot1:[5,1], mirrorspot3:[-5,2], inspector:[7,2], training1:[-8,7], patrol_alley:[-4.8,-5], exit_map:[10,0] },
-  market:{ shop:[-8,2], latifa:[3,-3], parade_sq:[7,4], mural_m:[-9,-4], training2:[9,6], shosh:[-2,5], rafi:[4,6], chen:[-6,6], andy_m:[0,-2], eyespot2:[-5,-3], eyespot4:[2,-5], eyespot5:[-3,3], mirrorspot2:[1,4], mirrorspot4:[6,-4], patrol_market:[5.6,-1], exit_map:[11,0] },
-  clock:{ yechiel:[-8,4], judge_hall:[0,-4], archive:[8,-4], mural_c:[-3,-8], training3:[9,6], patrol_clock:[-4,2], exit_map:[11,0] },
-  roof:{ nora:[6,-4], nest:[-6,-6], luna_spot:[1,-8.5], mural_r:[-9,-4], patrol_roof:[2,4], exit_map:[11,0] },
-  factory:{ miko:[7,4], mother_hall:[0,-6], quiet_people:[-8,4], mural_f:[-3,-9], training4:[9,6], patrol_factory:[4,-2], exit_map:[11,0] },
+  market:{ shop:[-8,2], latifa:[3,-3], parade_sq:[7,4], mural_m:[-11.2,-0.8], training2:[9,6], shosh:[-2,5], rafi:[4,6], chen:[-6,6], andy_m:[0,-2], eyespot2:[-5,-3], eyespot4:[2,-5], eyespot5:[-3,3], mirrorspot2:[1,4], mirrorspot4:[6,-4], patrol_market:[5.6,-1], exit_map:[11,0] },
+  clock:{ yechiel:[-8,4], judge_hall:[0,-4], archive:[6.1,-4], mural_c:[-3,-8], training3:[9,6], patrol_clock:[-4,2], exit_map:[11,0] },
+  roof:{ nora:[5.4,-1.3], nest:[-6,-6], luna_spot:[1,-8.5], mural_r:[-9,-3], patrol_roof:[2,4], exit_map:[11,0] },
+  factory:{ miko:[7,4], mother_hall:[0,-6], quiet_people:[-8,4], mural_f:[-3.2,-5.2], training4:[9,6], patrol_factory:[4,-2], exit_map:[11,0] },
   station:{ silent:[0,-6], board:[7,2], mural_s:[-8,-4], patrol_station:[-4,4], exit_map:[11,0] },
-  under:{ leech_lair:[0,-6], heart_ruins:[7,-6], mural_u:[-9,-4], training5:[9,6], patrol_under:[-4,3], exit_map:[11,0] },
+  under:{ leech_lair:[0,-6], heart_ruins:[7,-6], mural_u:[-11,-1.2], training5:[8,8], patrol_under:[-4,3], exit_map:[11,0] },
   reservoir:{ finale:[0,-8], exit_map:[11,0] },
   /* פרק 2 */
   cityhall_low:{ reception:[-6,2], moked_booth:[-2,-3], archive_worker:[3,-2], lostform_spot:[0,4], patrol_cityhall:[6,2], uniform_hall:[0,-7], exit_map:[10,0] },
@@ -24,7 +24,7 @@ const HOT3D = {
   bridge:{ bridge_mid:[0,1], keeper_spot:[0,-6], doubt_edge:[-7,4], daydream_rail:[7,4], exit_map:[9,1] },
 };
 const HOT3D_MESH = {
-  mural:(sceneId,hid,painted)=>muralWall3D(0,0, Math.PI, painted, {market:PAL.gold,clock:0x8fb7ff,roof:PAL.lime,factory:PAL.grey,station:PAL.purple,under:PAL.cyan}[sceneId]||PAL.pink),
+  mural:(sceneId,hid,painted)=>window.LM55&&LM55.ready()&&LM55.mural?LM55.mural(sceneId,painted):muralWall3D(0,0, Math.PI, painted, {market:PAL.gold,clock:0x8fb7ff,roof:PAL.lime,factory:PAL.grey,station:PAL.purple,under:PAL.cyan}[sceneId]||PAL.pink),
 };
 
 /* דורס enterScene כדי לטעון סביבה תלת-ממדית + אינטראקציות */
@@ -300,7 +300,7 @@ function buildScene3DInteractables(id){
     const bossFlag=BOSS_HOTSPOT_FLAG[h.id];
     const bossCleared = bossFlag && hasFlag(bossFlag);
     if(isMural){ mesh=HOT3D_MESH.mural(id,h.id, hasFlag(muralFlag(id))); color=PAL.pink; }
-    if(h.kind==="exit"){ color=PAL.cyan; if(typeof buildCityGate==="function") mesh=buildCityGate(); }
+    if(h.kind==="exit"){ color=PAL.cyan; mesh=(window.LM55&&LM55.exitMesh&&LM55.exitMesh(id,h.id))||(typeof buildCityGate==="function"?buildCityGate():null); }
     if(h.kind==="fight"){
       color = bossCleared ? PAL.lime : PAL.red;
       if(bossCleared){ icon="🏆"; label=label+" (הושלם)"; dim=true; } // המשימה הושלמה — בלי זוהר-משימה
@@ -308,7 +308,8 @@ function buildScene3DInteractables(id){
     if(h.kind==="talk"){ color=PAL.lime;
       let who = h.id;
       if(!CHAR_SPECS[who]){ who = h.id.replace(/_.*$/,"") ; }
-      if(CHAR_SPECS[who]){ mesh=buildChar(CHAR_SPECS[who]); mesh.rotation.y=Math.PI; }
+      if(window.LM55P&&LM55P.has(h.id)) mesh=LM55P.stand(h.id);
+      else if(CHAR_SPECS[who]){ mesh=buildChar(CHAR_SPECS[who]); mesh.rotation.y=Math.PI; }
     }
     if(h.kind==="shop"){ color=PAL.gold; const stall=box(2,1.2,1.4,0x5a3a1a); stall.position.y=.6; mesh=stall; }
     // פחים ועמודים אמיתיים — משטחי האמנות של אורי

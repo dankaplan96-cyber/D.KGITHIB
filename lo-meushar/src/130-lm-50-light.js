@@ -20,7 +20,7 @@
 
   function lampSpots(){ // every bulb in the district, whichever version of the game put it there
     const out=[], v=new THREE.Vector3(), m=new THREE.Matrix4(); W3.scene.updateMatrixWorld(true);
-    W3.scene.traverse(o=>{
+    W3.scene.traverse(o=>{ if(o.userData.lamps) o.userData.lamps.forEach(p=>out.push(p));
       if(o.isPointLight&&!o.userData.lm50){ o.visible=false; if(o.parent&&o.parent.isGroup&&o.parent!==W3.scene){ o.getWorldPosition(v); if(v.y>1.5&&v.y<6) out.push([v.x,v.y,v.z,o.color.clone()]); } }
       if(o.isInstancedMesh&&o.geometry.type==='SphereGeometry'&&o.parent&&/0\.34/.test(o.parent.name||'')) for(let i=0;i<o.count;i++){ o.getMatrixAt(i,m); v.setFromMatrixPosition(m).applyMatrix4(o.matrixWorld); if(v.y>3) out.push([v.x,v.y,v.z,null]); } });
     return out; }
@@ -36,13 +36,13 @@
     const warm=new THREE.Color(M.pool), n=spots.length;
     if(n){ const pg=new THREE.PlaneGeometry(1,1); pg.rotateX(-Math.PI/2);
       const mk=(tex,op)=>new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
-      const pools=new THREE.InstancedMesh(pg,mk(poolTex,.75),n), O=new THREE.Object3D(), c=new THREE.Color(), pts=new Float32Array(n*3), pc=new Float32Array(n*3);
+      const pools=new THREE.InstancedMesh(pg,mk(poolTex,window.LM55&&LM55.own&&LM55.own(id)?(LM55.own(id).indoor?.3:.42):.75),n), O=new THREE.Object3D(), c=new THREE.Color(), pts=new Float32Array(n*3), pc=new Float32Array(n*3);
       spots.forEach(([x,y,z,col],i)=>{ c.copy(warm); if(col) c.lerp(col,.45); O.position.set(x,.07+i%7*.002,z); O.scale.setScalar(8.5); O.updateMatrix(); pools.setMatrixAt(i,O.matrix); pools.setColorAt(i,c); pts.set([x,y,z],i*3); pc.set([c.r,c.g,c.b],i*3); });
       pools.frustumCulled=false; pools.renderOrder=1; g.add(pools);
       const hg=new THREE.BufferGeometry(); hg.setAttribute('position',new THREE.BufferAttribute(pts,3)); hg.setAttribute('color',new THREE.BufferAttribute(pc,3));
       const halos=new THREE.Points(hg,new THREE.PointsMaterial({map:haloTex,size:4.2,vertexColors:true,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending,fog:false})); halos.frustumCulled=false; g.add(halos); }
     // stars and a moon
-    if(id!=='under'){ const N=240, a=new Float32Array(N*3); for(let i=0;i<N;i++){ const th=i*2.39996, h=.18+((i*0.618)%1)*.8, r=Math.sqrt(1-h*h); a.set([Math.cos(th)*r*105,h*105,Math.sin(th)*r*105],i*3); }
+    const own=window.LM55&&LM55.own&&LM55.own(id); if(id!=='under'&&!(own&&(own.indoor||own.day))){ const N=240, a=new Float32Array(N*3); for(let i=0;i<N;i++){ const th=i*2.39996, h=.18+((i*0.618)%1)*.8, r=Math.sqrt(1-h*h); a.set([Math.cos(th)*r*105,h*105,Math.sin(th)*r*105],i*3); }
       const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(a,3)); const st=new THREE.Points(sg,new THREE.PointsMaterial({map:haloTex,color:0xdfe6ff,size:1.5,transparent:true,opacity:.75,depthWrite:false,fog:false})); st.frustumCulled=false; g.add(st);
       const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:radial([[0,1],[.2,1],[.23,.35],[.5,.1],[1,0]]),color:0xfff2d8,transparent:true,depthWrite:false,fog:false})); moon.position.set(-38,46,-84); moon.scale.setScalar(34); g.add(moon); }
     if(W3.renderer){ W3.renderer.toneMappingExposure=1.02; if(W3.renderer.shadowMap) W3.renderer.shadowMap.needsUpdate=true; }
