@@ -39,6 +39,7 @@ import { TEMPLE163 } from '../temple161plan.js';
 import { CLEAR4 } from '../clear4.js';   // (CLEAR-4, ?clear4=old: every step says where and what; Doran's way on the first talk)
 import '../text/clear4.js';
 import { DISCAIM, isDigDisc } from '../discaim2012.js';   // (DISCAIM-2012: a throw at a disc is answered by that disc; ?discaim2012=old)
+import { GEARAIM, isPumpGear } from '../gearaim2212.js';   // (GEARAIM-2212: a throw at a gear is answered by that gear; ?gearaim2212=old)
 import { regionOf } from '../travel.js';   // (TEMPLE-163, ?temple163=old: the temple's part of the chapter in story/temple163.js)
 import { GuardWalk, GUARDWALK } from './guardwalk1912.js';   // (GUARD-WALK-1912: the gate guard walks to the bunk cabin in a storm and back; ?guardwalk=old)
 import { SPELLSUNIQUE } from '../spellsunique.js';   // (SPELLS-UNIQUE-2112: the floor's whole width counts as the bottom, for the fan of discs)
@@ -415,9 +416,11 @@ export class Dig extends ChapterBase {
     // the pump (from his arrival on: he may fix it before Tarra asks): the jammed gear frees, a sound one rings. The
     // gears sit close together, so the nearest one the ball reaches is the one struck
     if (f.c4_started && !f.c4_gear1) {
+      // (GEARAIM-2212: their reaches overlap, so a throw aimed at one of them is answered by that one alone: gearaim2212.js)
+      const at = GEARAIM && g.ball?.state === 'fly' && isPumpGear(g.ball.aimT) ? g.ball.aimT : null;
       let tg = null, bd = 1e9;
       for (const t of g.room.ballTargets) {
-        if (t.gear == null && t.gearOk == null) continue;
+        if ((t.gear == null && t.gearOk == null) || (at && t !== at)) continue;
         const d = Math.hypot(p.x - t.x, p.y - t.y, p.z - t.z);
         if (d <= (t.r || 0.8) + 0.15 && d < bd) { bd = d; tg = t; }
       }

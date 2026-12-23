@@ -28,10 +28,11 @@ import * as THREE from 'three';
 import { FERRYQUAY2112 } from './desertown2112.js';
 import { D5, ARM, ARM_RY } from './desert1812/harbour.js';
 import { TILE } from './kit.js';
+import { DSM2112 } from './desertseam2112.js';
 
 const HFON = (() => { try { const q = new URLSearchParams(globalThis.location?.search || ''); return q.get('harbourflat') !== 'old' && q.get('desert1812') !== 'old'; } catch { return true; } })();
 export const FQB = FERRYQUAY2112 && D5 && HFON;
-const SEA = -0.2, TOP = ARM.top, COP = TOP + 0.01, CW = 0.62, FOOT = SEA - 1.6;
+const SEA = -0.2, TOP = ARM.top, COP = TOP + (DSM2112.coping ? 0 : 0.01), CW = 0.62, ACOP = TOP + 0.01, FOOT = SEA - 1.6;
 const armFace = (z) => ARM.x(z) + ARM.w / 2;
 export const FQ_LINES = {
   zN: -66.5, xE: -51.6, zS: -51.4, xC: -66.6,          // (the water's faces)
@@ -116,8 +117,11 @@ export function ferryQuay2112({ B, col, solids, stone, coping }) {
   if (!floorMat) { floorMat = coping.clone(); floorMat.polygonOffset = true; floorMat.polygonOffsetFactor = -1; floorMat.polygonOffsetUnits = -2; }
   const { zN, xE, zS, xC, zO, xO, zSO, xW, armEnd, xYard, ramp, xT, zE } = L;
   const floor = [], cop = [], wall = [];
-  // the copings (0.62 m, 1 cm over the floor; each corner in one of them): along the water, and over the north wall
-  cop.push(top(AF, xE, zN - CW, zN, COP), top(xE, xE + CW, zN - CW, zS + CW, COP), top(xC + CW, xE, zS, zS + CW, COP), top(xC, xC + CW, zS, zSO, COP), top(xYard, xO, zO, zO + CW, COP), top(xW, FQ_BACK[0].x0, zO, zO + CW, COP));
+  // the copings (0.62 m; each corner in one of them): along the water, and over the north wall. DESERTSEAM-2112: flush
+  //  with the floor (1 cm over it before: the lip broke into a jagged line at a distance); over the arm's end the one
+  //  quad rises 1 cm to its south edge, over the arm's own copings (ACOP)
+  cop.push(top(AF, xE, zN - CW, zN, COP), top(xE, xE + CW, zN - CW, zS + CW, COP), top(xC + CW, xE, zS, zS + CW, COP), top(xC, xC + CW, zS, zSO, COP), top(xYard, xO, zO, zO + CW, COP));
+  (DSM2112.coping ? floor : cop).push(top(xW, FQ_BACK[0].x0, zO, zO + CW, COP));   // (DESERTSEAM-2112: behind the FERRY board the floor runs on to the edge, one laid stone as over the arm's end: a 2.7 m strip of narrower stones there read as a ragged line)
   wall.push(faceZ(zN - CW, AF, xE, TOP, COP, -1), faceZ(zO + CW, xYard, xO, TOP, COP, 1), faceX(xE + CW, zN - CW, zS + CW, TOP, COP, 1), faceX(xC + CW, zS + CW, zSO, TOP, COP, 1), faceZ(zS + CW, xC + CW, xE, TOP, COP, 1), faceZ(zO + CW, xW, FQ_BACK[0].x0, TOP, COP, 1), faceX(FQ_BACK[0].x0, zO, zO + CW, TOP, COP, 1));   // (their 1 cm inner lips)
   // the arm's end (FERRYQUAY-2112g, DESERTPLAY): its two copings and its paving, laid along its 3.7° turn, met the ring's
   //  square-laid floor in bands out of line. The ring's floor runs on over the arm's end to the water's coping line
@@ -125,8 +129,8 @@ export function ferryQuay2112({ B, col, solids, stone, coping }) {
   //  the coping (desertd5.js). Their west edges follow the arm's face, its stone face up to them
   { const aw = (z) => ARM.x(z) - ARM.w / 2 / Math.cos(ARM_RY), a0 = aw(armEnd), a1 = aw(zN - CW), a2 = aw(zN), up = { n: [0, 1, 0], tile: TILE.stone };
     floor.push({ ...up, v: [[a0, TOP, armEnd], [a1, TOP, zN - CW], [AF, TOP, zN - CW], [AF, TOP, armEnd]] });
-    cop.push({ ...up, v: [[a1, COP, zN - CW], [a2, COP, zN], [AF, COP, zN], [AF, COP, zN - CW]] });
-    wall.push({ n: [-1, 0, 0], tile: TILE.stone, v: [[a0, TOP - 0.3, armEnd], [a2, TOP - 0.3, zN], [a2, COP, zN], [a0, COP, armEnd]] }); }
+    cop.push({ ...up, v: [[a1, COP, zN - CW], [a2, ACOP, zN], [AF, ACOP, zN], [AF, COP, zN - CW]] });
+    wall.push({ n: [-1, 0, 0], tile: TILE.stone, v: [[a0, TOP - 0.3, armEnd], [a2, TOP - 0.3, zN], [a2, ACOP, zN], [a0, COP, armEnd]] }); }
   // the floors between them, and the yard's rise
   floor.push(top(xW, AF, zO + CW, armEnd, TOP), top(AF, ramp.x0, zO + CW, zN - CW, TOP), top(ramp.x0, xYard, zO, zN - CW, TOP), top(xYard, xO, zO + CW, zN - CW, TOP), top(xE + CW, xO, zN - CW, zS + CW, TOP), top(xC + CW, xO, zS + CW, zSO, TOP));
   floor.push(top(ramp.x0, xYard, ramp.z0, ramp.z1, ramp.lo, ramp.hi));

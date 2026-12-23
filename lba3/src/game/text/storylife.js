@@ -47,7 +47,7 @@ Object.assign(STR.en, {
   n_sc_in1: 'Lila', n_sc_in2: 'Teb', n_sc_in3: 'Oona',
 
   rs_sc_master_0: "Magic is mostly patience. The rest is not setting your sleeve on fire.",
-  rs_sc_master_1: "The herbs need water and the pupils need watching. Some days I mix them up.",
+  rs_sc_master_1: "The old wizards need dusting and the pupils need watching. Some days I mix them up.",
   rs_sc_pupa_0: "We're practising the wind spell. Joss's version mostly moves his hat.",
   rs_sc_pupa_work: "Shh! If I spill this, the sage won't forgive me.",
   rs_sc_pupb_0: "I'm going to be a Weather Wizard like Bersimon. I've already got the eyebrows.",
@@ -115,7 +115,7 @@ Object.assign(STR.en, {
   rs_dg_dig_1: "Twelve years ago this was a temple park. Now it's a hole with a fence round it.",
   rs_dg_clerk_1: "Stamps, signatures, crates. The desert doesn't care, but the office does.",
   rs_sc_pupa_1: "Master Orbo says I'm a natural. A natural what, he didn't say.",
-  rs_sc_pupb_1: "Don't step on the sage. It sulks for a week.",
+  rs_sc_pupb_1: "Don't lean on the lid. He sulks for a week.",
   rs_sc_in2_1: "Rector Hougo has eyes in the back of his hat. I'm sure of it.",
   rs_lh_bero_0: "Lhar's had worse winters. Never a warmer one, though. That's the strange part.",
   rs_lh_bero_1: "My grandfather built that house. I'm carrying it up a cliff one sack at a time.",

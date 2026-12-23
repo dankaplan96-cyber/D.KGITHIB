@@ -11,6 +11,7 @@ import { mergeGeos } from './kit.js';
 import { D139, key139, fp139 } from './dress139.js';
 import { geo613, piece613, mat613, ready613, load613 } from './props613.js';
 import { goodsSpots, regionKeep } from './containers.js';
+import { HAC, DRESS_PINS } from './deserthac2112.js';   // (DESERTHAC-2112: Desert Island's pieces keep the places they had)
 
 // the pieces an area's houses get, in order (left out: what needs a place of its own — a pen's gate, a canal landing's
 // pole, a wall top's trays, a counter's weights, a lawn's sundial)
@@ -56,7 +57,9 @@ function dressArea(R, physics) {
     if (!g) { out.skipped.push(name + ': not in the kit'); continue; }
     const fp = fp139(pc), box = { hw: fp.hw, hd: fp.hd }, r = Math.hypot(fp.hw, fp.hd);
     let at = null;
-    for (let t = 0; t < seeds.length && !at; t++) { const i = (si + t) % seeds.length; if (used.has(i)) continue;
+    const pins = HAC && reg === 'desert' ? DRESS_PINS : null, pin = pins?.[name];
+    if (pin) at = { x: pin[0] + o.x, z: pin[1] + o.z, ry: pin[2], gy: physics.groundAt(pin[0] + o.x, pin[1] + o.z), i: -1 };
+    else if (!pins) for (let t = 0; t < seeds.length && !at; t++) { const i = (si + t) % seeds.length; if (used.has(i)) continue;
       const sp = goodsSpots(physics, R, seeds[i][0], seeds[i][1], r, box)[0];
       if (!sp || sp.ry == null || doorWay(sp.x, sp.z, r) || mine.some((m) => Math.hypot(m.x - sp.x, m.z - sp.z) < m.r + r + 1.2)) continue;
       const gy = physics.groundAt(sp.x, sp.z);

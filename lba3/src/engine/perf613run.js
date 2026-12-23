@@ -25,10 +25,10 @@ export function arm613(getGame, show) {
 }
 
 // the report saved as a file in the browser's Downloads (lba3-perf613-<date>.txt); the address's run and the menu's
-export function save613(text) {
+export function save613(text, name = 'perf613') {   // (STUTTER-2212: name 'stutter')
   try {
     const a = document.createElement('a'), d = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
-    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = `lba3-perf613-${d}.txt`;
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = `lba3-${name}-${d}.txt`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   } catch (e) { console.warn('perf613run: the file was not saved', e); }
 }

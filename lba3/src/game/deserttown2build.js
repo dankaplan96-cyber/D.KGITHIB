@@ -18,7 +18,7 @@ const yOf = (y, x, z) => { if (typeof y === 'number') return y; const t = Math.m
 export const dt2H = (H) => (DT2 ? (x, z) => { let y = H(x, z); for (const w of WALLS) if (x > w.x0 - 0.02 && x < w.x1 + 0.02 && z > w.z0 - 0.02 && z < w.z1 + 0.02) y = Math.max(y, w.top); return y; } : H);
 
 // quads [a, b, c, d] with their normal and UVs, two triangles each
-function geo(quads) {
+export function geo(quads) {
   const P = [], N = [], U = [];
   for (const { v, n, uv } of quads) for (const i of [0, 1, 2, 0, 2, 3]) { P.push(...v[i]); N.push(...n); U.push(...uv[i]); }
   const g = new THREE.BufferGeometry();
@@ -28,21 +28,21 @@ function geo(quads) {
 // one course of dressed stone along x or z: the stone texture's first row across its width w, its stones along it
 // (its first row: the texture's top `row` of its height)
 let row = 0;
-const course = (x, z, along, x0, z0, w) => { if (!row) { const L = layoutOf('stone'); row = L?.blocks?.[0] ? L.blocks[0][3] / L.N : 0.17; } const k = row * 0.94 / w; return along === 'x' ? [x * k, 1 - row * 0.03 - Math.abs(z - z0) * k] : [z * k, 1 - row * 0.03 - Math.abs(x - x0) * k]; };
+export const course = (x, z, along, x0, z0, w) => { if (!row) { const L = layoutOf('stone'); row = L?.blocks?.[0] ? L.blocks[0][3] / L.N : 0.17; } const k = row * 0.94 / w; return along === 'x' ? [x * k, 1 - row * 0.03 - Math.abs(z - z0) * k] : [z * k, 1 - row * 0.03 - Math.abs(x - x0) * k]; };
 const STONES = 4.4;   // (m a repeat of the paving's texture: stones of 0.4 to 0.95 m)
-const flat = (x0, x1, z0, z1, y, uv) => {
+export const flat = (x0, x1, z0, z1, y, uv) => {
   const c = [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], v = c.map(([x, z]) => [x, yOf(y, x, z), z]), a = v[1].map((q, i) => q - v[0][i]), b = v[3].map((q, i) => q - v[0][i]);
   const n = new THREE.Vector3(...a).cross(new THREE.Vector3(...b)).normalize();
   return { v, n: [n.x, n.y, n.z], uv: c.map(([x, z]) => uv(x, z)) };
 };
 
 // the lanes cut at every edge and every kerb's inner line; a cell within a kerb's width of the outside is kerb
-function lanes() {
-  const K = KERB_W, all = [...FLOORS, ...JOINS], stones = [], kerb = [];
+export function lanes(FLOORS_ = FLOORS, JOINS_ = JOINS) {   // (DESERTHAC-2112: the Hacienda's apron by the same rule)
+  const K = KERB_W, all = [...FLOORS_, ...JOINS_], stones = [], kerb = [];
   const lines = (a, b) => [...new Set(all.flatMap((f) => [f[a], f[b], f[a] + K, f[a] - K, f[b] + K, f[b] - K]).map((v) => +v.toFixed(3)))].sort((p, q) => p - q);
   const X = lines('x0', 'x1'), Z = lines('z0', 'z1'), at = (x, z, L) => L.find((f) => x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1);
   for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < X.length - 1; i++) {
-    const x0 = X[i], x1 = X[i + 1], z0 = Z[j], z1 = Z[j + 1], cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, f = at(cx, cz, FLOORS);
+    const x0 = X[i], x1 = X[i + 1], z0 = Z[j], z1 = Z[j + 1], cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, f = at(cx, cz, FLOORS_);
     if (!f) continue;
     const free = (dx, dz) => !at(cx + dx * K, cz + dz * K, all);
     const ex = free(-1, 0) ? -1 : free(1, 0) ? 1 : 0, ez = free(0, -1) ? -1 : free(0, 1) ? 1 : 0;
@@ -57,7 +57,7 @@ function lanes() {
   }
   return { stones, kerb };
 }
-const face = (side, w, y0, y1, tile, o = 0) => {
+export const face = (side, w, y0, y1, tile, o = 0) => {
   const t = (a, b) => [a / tile, b / tile];
   if (side === 'N') return { v: [[w.x1, y0, w.z0 - o], [w.x0, y0, w.z0 - o], [w.x0, y1, w.z0 - o], [w.x1, y1, w.z0 - o]], n: [0, 0, -1], uv: [t(-w.x1, y0), t(-w.x0, y0), t(-w.x0, y1), t(-w.x1, y1)] };
   if (side === 'S') return { v: [[w.x0, y0, w.z1 + o], [w.x1, y0, w.z1 + o], [w.x1, y1, w.z1 + o], [w.x0, y1, w.z1 + o]], n: [0, 0, 1], uv: [t(w.x0, y0), t(w.x1, y0), t(w.x1, y1), t(w.x0, y1)] };
@@ -107,13 +107,18 @@ function rockGeo({ k: id }) {
 }
 
 let paveMat = null, kerbMat = null, rockMat = null;
+// the lanes' two materials and the walls' coping, made once (DESERTHAC-2112 lays its apron in the same)
+export function paveMats() {
+  const coping = tm('stone', { color: '#e2dccf' });
+  if (!paveMat) { paveMat = bwPaving().clone(); paveMat.name = 'dt2Paving'; paveMat.color.set('#d3d2d0'); kerbMat = coping.clone(); for (const m of [paveMat, kerbMat]) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; } }
+  return { pave: paveMat, kerb: kerbMat, coping };
+}
 export function buildTown2({ R, B, col, H, W, physics, palm }) {
   if (!DT2) return;
-  const stone = tm('stone', { color: '#cfc2aa' }), coping = tm('stone', { color: '#e2dccf' });   // (the quay ring's own two)
+  const stone = tm('stone', { color: '#cfc2aa' }), { coping } = paveMats();   // (the quay ring's own two)
   const solids = [];
   const solid = (q, o = {}) => { col({ type: 'box', rot: 0, seeThrough: true, ...q }); solids.push({ ...q, ...o }); };
   // the paving and its kerbs, over the terrain's edge line (the ground under them is drawn lower)
-  if (!paveMat) { paveMat = bwPaving().clone(); paveMat.name = 'dt2Paving'; paveMat.color.set('#d3d2d0'); kerbMat = coping.clone(); for (const m of [paveMat, kerbMat]) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; } }
   const { stones, kerb } = lanes();
   B.add(geo(stones), paveMat); B.add(geo(kerb), kerbMat);
   // the walls: faces on the lower ground, the coping's course (0.16 m, 3 cm proud on the faces) flush with the upper one

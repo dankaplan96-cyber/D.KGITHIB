@@ -155,7 +155,7 @@ const LIV = fs.existsSync(new URL('../src/game/ferrylivery.js', import.meta.url)
 if (!LIV) console.log('INFO 8 no ferrylivery.js in this build: the livery is not checked (the ferry model is the berth\'s own)');
 if (LIV) {
 r = await livery();
-// (the owner chose the new boat, ferry2112.js, for every berth: she wears the line's mark on her bow, and no name board)
+// (the owner chose the new boat, ferry2112.js, for every berth: she wears the line's mark on her bow; her name boards: VEHICLES-2212, tests/vehicles2212.mjs)
 check('8 the ferry at every berth: no Project emblem; the line\'s mark on her bow', [r.cit, r.des, r.p68].every((b) => b.project === 0 && b.line >= 1), r);
 // the film's twin carries it: a crossing with the films on, looked at while she leaves
 r = await ev(() => { const G = game, F = G.travel.films; F.on = true; const p = T.stop('citadel_ferry'); if (G.room) { G.exitRoom({ x: p.x + 2, z: p.z, a: -Math.PI / 2 }, true); P.settle(); } G.hero.coins = 10;

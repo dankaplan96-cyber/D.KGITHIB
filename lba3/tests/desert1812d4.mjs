@@ -40,7 +40,7 @@ const near = (p, x, z, r) => p && Math.hypot(p.x - x, p.z - z) < r;
 
 // ---------------------------------------------------------------- 1 the place, chapter 4
 await fromSave('base-07-dig.save.json', '');
-let r = await ev(([V, PATH]) => { const G = game, D = G.rooms.desert, o = TT.o;
+let r = await ev(async ([V, PATH]) => { const FQ = await import('/src/game/desertquay2112.js'), EDGE = FQ.FQB ? FQ.FQ_EDGE : null, G = game, D = G.rooms.desert, o = TT.o;
   const H = (x, z) => G.physics.terrain.heightAt(o.x + x, o.z + z), O = (x, z) => D.origHeight(o.x + x, o.z + z);
   const seg = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); };
   const off = []; let n = 0;
@@ -60,10 +60,18 @@ let r = await ev(([V, PATH]) => { const G = game, D = G.rooms.desert, o = TT.o;
   let lo = Infinity, hi = -Infinity; for (let z = -76; z <= -70; z += 0.5) for (let x = -72.5; x <= -68.5; x += 0.5) { const h = H(x, z); lo = Math.min(lo, h); hi = Math.max(hi, h); }
   // the old forecourt, the bridge and the stair down to the plaza (x -67.4…-59.6): no collider left; the filled channel
   //  and the strip to the plaza level at the plaza's 0.3 m
-  const fore = G.physics.colliders.filter((c) => c.enabled !== false && c.x - o.x > -67.4 && c.x - o.x < -59.6 && c.z - o.z > -76.2 && c.z - o.z < -69.2).length;
+  // (DESERTTESTS2-2212: FERRYQUAY-2112h built that edge as one ramp, x -68 to -66, the ring's whole length: its treads,
+  //  0.1 m deep, are the only colliders meant to be there. Told apart by the ramp's own length and place; anything else
+  //  counts, and the treads must fall in even steps from the yard to the plaza)
+  const inFore = G.physics.colliders.filter((c) => c.enabled !== false && c.x - o.x > -67.4 && c.x - o.x < -59.6 && c.z - o.z > -76.2 && c.z - o.z < -69.2);
+  const isTread = (c) => EDGE && Math.abs(c.hd - (EDGE.z1 - EDGE.z0) / 2) < 0.01 && Math.abs(c.z - o.z - (EDGE.z0 + EDGE.z1) / 2) < 0.01 && Math.abs(c.hw - 0.11) < 0.01 && c.x - o.x < EDGE.x1 && c.top <= EDGE.hi + 0.01;
+  const fore = inFore.filter((c) => !isTread(c)).length;
+  const edge = EDGE && G.physics.colliders.filter((c) => c.enabled !== false && isTread(c)).sort((a, b) => a.x - b.x).map((c) => +c.top.toFixed(3));
+  const edgeOk = !EDGE || (edge.length === 20 && edge[0] > EDGE.hi - 0.06 && edge[19] < EDGE.lo + 0.06 && edge.every((t, i) => !i || (edge[i - 1] - t > 0.03 && edge[i - 1] - t < 0.07)));
+  let edgeWalk = 'none'; if (EDGE) { TT.put(-64, -75); edgeWalk = [TT.walk([[-68.7, -75]]).r, +G.hero.pos.y.toFixed(2), TT.walk([[-64, -75]]).r, +G.hero.pos.y.toFixed(2)]; }
   let slo = Infinity, shi = -Infinity; for (let z = -75.5; z <= -70; z += 0.5) for (let x = -65.5; x <= -60.5; x += 0.5) { const h = H(x, z); slo = Math.min(slo, h); shi = Math.max(shi, h); }
   const lamp = D.studyLamp && { x: +(D.studyLamp.x - o.x).toFixed(2), z: +(D.studyLamp.z - o.z).toFixed(2) };
-  return { P4, n, off, grp, stops, lamp, hall: TT.shut('hall'), s28: TT.shut('s28'), wallCols: cols(-69.05, -72.7, 0.4) + cols(-71.4, -72.7, 0.4), wallFlat: +(hi - lo).toFixed(2), fore, strip: [+slo.toFixed(2), +shi.toFixed(2)], doors: TT.doors() };
+  return { P4, n, off, grp, stops, lamp, hall: TT.shut('hall'), s28: TT.shut('s28'), wallCols: cols(-69.05, -72.7, 0.4) + cols(-71.4, -72.7, 0.4), wallFlat: +(hi - lo).toFixed(2), fore, edge: { built: !!EDGE, n: edge?.length ?? 0, ok: edgeOk, walk: edgeWalk }, strip: [+slo.toFixed(2), +shi.toFixed(2)], doors: TT.doors() };
 }, [VALLEY, CEMETERY_PATH]);
 const P4 = r.P4, far = CRATER_ORIG.map(([name, x, z], i) => [name, x, z, P4[i] && P4[i][0] === name ? +Math.hypot(P4[i][1] - x, P4[i][2] - z).toFixed(2) : null]);
 check('1 the kit\'s 14 crater pieces (4 horned statues, 2 gates, the lantern, 4 dead red trees, 2 stone coffins (?desertbits2112=old: tubs), the warning sign) each within 1.5 m of the original\'s spot', P4.length === 14 && far.every((f) => f[3] != null && f[3] <= 1.5), { far });
@@ -77,7 +85,7 @@ check('1 the crew\'s bunkhouse out of the crater: its door \'s28\' on the resear
 //  Here: the wall and the forecourt's pieces gone, the ground between the plaza's 0.3 and the quay's 2.3)
 const HF = !/harbourflat=old\b/.test(process.env.QUERY || '');
 check('1 the harbour: the dormitory wall, its body and rock slab gone, its ground level (under 0.3 m; its east metre is the old bank down to the forecourt, D5\'s)' + (HF ? ' (HARBOURFLAT: the yard\'s planes)' : ''), r.wallCols === 0 && (HF ? r.wallFlat <= 2.05 : r.wallFlat < 0.3), { wallCols: r.wallCols, flat: r.wallFlat });
-check('1 the harbour: the forecourt\'s block, the bridge and its stair to the wall\'s old ground gone; the channel filled, the strip level with the plaza (0.3 m, within 0.1 m)', r.fore === 0 && r.strip[0] > 0.2 && r.strip[1] < (HF ? 1.4 : 0.4), { fore: r.fore, strip: r.strip });
+check('1 the harbour: the forecourt\'s block, the bridge and its stair to the wall\'s old ground gone; the channel filled, the strip level with the plaza (0.3 m, within 0.1 m); nothing stands there but the yard\'s built ramp, walked up and down', r.fore === 0 && r.edge.ok && (!r.edge.built || (r.edge.walk[0] === 'arrived' && Math.abs(r.edge.walk[1] - 1.3) < 0.1 && r.edge.walk[2] === 'arrived' && Math.abs(r.edge.walk[3] - 0.3) < 0.1)) && r.strip[0] > 0.2 && r.strip[1] < (HF ? 1.4 : 0.4), { fore: r.fore, edge: r.edge, strip: r.strip });
 const schoolDoor = r.doors.filter((d) => near(d, 4.1, -0.2, 1.6)).sort((a, b) => Math.hypot(a.x - 4.1, a.z + 0.2) - Math.hypot(b.x - 4.1, b.z + 0.2))[0];
 const s28Door = r.doors.find((d) => near(d, 85.77, -13.9, 1.6));
 console.log('doors', JSON.stringify({ schoolDoor, s28Door }));

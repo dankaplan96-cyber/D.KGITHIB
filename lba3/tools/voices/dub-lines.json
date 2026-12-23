@@ -8690,6 +8690,22 @@
    "key": "bu161_balls",
    "ch": "dig",
    "since": "1812"
+  }, {
+   "key": "t441_run",
+   "ch": "dig",
+   "since": "2212"
+  }, {
+   "key": "t441_run_held",
+   "ch": "dig",
+   "since": "2212"
+  }, {
+   "key": "t441_floors",
+   "ch": "dig",
+   "since": "2212"
+  }, {
+   "key": "t441_floors_open",
+   "ch": "dig",
+   "since": "2212"
   },
   {
    "key": "bu161_altar",

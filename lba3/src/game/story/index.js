@@ -97,6 +97,7 @@ import { P68Story } from './p68.js';   // (#68, ORDER-91, ?principal68=1: Princi
 import { TownCart } from './towncart.js';   // (TOWN-CART, P191: the Project's town cart on Citadel; ?cart191=old turns it off)
 import { Lines } from './vehicles2.js';   // (VEHICLES-2, P191: Hesk's yacht line, Doran's boat; ?vehicles2=old turns both off)
 import { DinoFlyService } from './dinofly206.js';
+import { storyGlider, gliderFree } from '../vehicles2212.js';   // (VEHICLES-2212: one glider in a region at a time; ?vehicles2212=old-twogliders)
 import { DomeService } from './dome209.js';
 import { RideService } from '../ride106.js';   // (ORDER-106: the blue strider ridden on Desert Island; ?ride106=old: none)   // (DINOFLY-206: the Dino-Fly's played flight; ?dinofly206=1 only)
 import { esmerDoors, esmerExit, esmerInteractables, esmerInteract } from './esmer202.js';   // (ESMERBASE-202, the default; ?esmer202=old: the ways into the Esmers' old base under the mesa, its lift and reads)
@@ -603,12 +604,19 @@ export class Story {
   //  so a journey film that hides the parked craft while it flies its twin is left alone; its collider with it)
   citadelGlider() {
     const v = this.game.travel?.vehicles?.citadel_glider; if (!v) return;
-    const show = this.index >= ORDER.indexOf('evacuation');
-    if (show === this._cgShow) return;
+    const show = this.index >= ORDER.indexOf('evacuation') && !storyGlider(this, 'citadel');   // (VEHICLES-2212: one glider here at a time)
+    if (show === this._cgShow || (show && this._cgShow === false && !gliderFree(this.game, v))) return;
     this._cgShow = show; v.visible = show;
     const p = v.getWorldPosition(v.position.clone());
     const c = this.game.physics.near(p.x, p.z).find((k) => k.type === 'box' && Math.abs(k.x - p.x) < 0.01 && Math.abs(k.z - p.z) < 0.01);
     if (c) c.enabled = show;
+  }
+  // (VEHICLES-2212: the Hamalayi's field glider away while the story's own stands on the monks' slope, the network chapter)
+  hamalayiGlider() {
+    const M = this.game.regions?.built('hamalayi'); if (!M?.gliderObj) return;
+    const show = !storyGlider(this, 'hamalayi');
+    if (show === (M.gliderShown ?? true) || (show && !gliderFree(this.game, M.gliderObj))) return;
+    M.gliderShown = M.gliderObj.visible = show; if (M.gliderCol) M.gliderCol.enabled = show;
   }
   update(dt) {
     // (END-RESUME, base.js: once, at the first frame of play after a load — Story.update runs only in play, never in a fade)
@@ -616,7 +624,7 @@ export class Story {
     //  hook with END-RESUME, so only one of them leads on)
     if (this.endCheck && this.f.gen323_open) { this.endCheck = false; delete this.f.gen323_open; if (!this.game.trans) { this.game.startTransition(() => this.nextChapter(), this.nextAreas()); return; } }
     if (this.endCheck) { this.endCheck = false; const c = this.cur; if (c?.endSaved() && !this.game.cine && !this.game.cutscene) { c.resumeEnd(); return; } }
-    this.dome.update(dt); this.citadelGlider(); this.isles.portLook(); this.stepMoves(dt); this.l69.update(dt); this.cur.update(dt); this._dt?.ambient(dt); this.depot?.update(dt); this.life.update(dt); this.interiors.update(dt); this.workshop.update(dt); this.kesh.update(dt); this.dp1.update(dt); this.zlife.update(dt); this.arsenal.update(dt); this.sp613.update(dt); this.t613.update(dt); this.kit2.update(dt); this.kit2b.update(dt); this.sewers.update(dt); this.shops.update(dt); this.ipeople.update(dt); this.citizens.update(dt); this.hlife.update(dt); this.ulife.update(dt); this.depth.update(dt); this.ferry.update(dt); this.fticket.update(dt); this.oneplace.update(dt); this.offwall.update(dt); this.tyl.update(dt); this.qc.update(dt); this.lb.update(dt); this.kc.update(dt); this.w4.update(dt); this.w7.update(dt); this.fr.update(dt); this.w8.update(dt); this.n179.update(dt); this.bu.update(dt); this.t163.update(dt); this.p68.update(dt); this.l165.update(dt); this.l165b.update(dt); this.l165d.update(dt); this.cliffs206.update(dt); this.h613.update(dt); }
+    this.dome.update(dt); this.citadelGlider(); this.hamalayiGlider(); this.isles.portLook(); this.stepMoves(dt); this.l69.update(dt); this.cur.update(dt); this._dt?.ambient(dt); this.depot?.update(dt); this.life.update(dt); this.interiors.update(dt); this.workshop.update(dt); this.kesh.update(dt); this.dp1.update(dt); this.zlife.update(dt); this.arsenal.update(dt); this.sp613.update(dt); this.t613.update(dt); this.kit2.update(dt); this.kit2b.update(dt); this.sewers.update(dt); this.shops.update(dt); this.ipeople.update(dt); this.citizens.update(dt); this.hlife.update(dt); this.ulife.update(dt); this.depth.update(dt); this.ferry.update(dt); this.fticket.update(dt); this.oneplace.update(dt); this.offwall.update(dt); this.tyl.update(dt); this.qc.update(dt); this.lb.update(dt); this.kc.update(dt); this.w4.update(dt); this.w7.update(dt); this.fr.update(dt); this.w8.update(dt); this.n179.update(dt); this.bu.update(dt); this.t163.update(dt); this.p68.update(dt); this.l165.update(dt); this.l165b.update(dt); this.l165d.update(dt); this.cliffs206.update(dt); this.h613.update(dt); }
   onEnterRoom(id) { this.cur.onEnterRoom(id); this.sewers.onEnterRoom(id); this.hostel.onEnterRoom(id); this.oneplace.onEnterRoom(id); this.lb.onEnterRoom(id); this.w4.onEnterRoom(id); this.kc.onEnterRoom(id); this.t613.onEnterRoom(id); this.t163.onEnterRoom(id); this.p68.onEnterRoom(id); this.dp1.onEnterRoom(id); this.l165.onEnterRoom(id); this.l165b.onEnterRoom(id); this.l165d.onEnterRoom(id); }   // (SEWERS-1: arrivals by the other ways)
   onExitRoom(id) { this.cur.onExitRoom(id); this.sewers.onExitRoom(id); this.lb.onExitRoom(id); this.w4.onExitRoom(id); this.l165.onExitRoom(id); this.l165b.onExitRoom(id); this.l165d.onExitRoom(id); }   // (SEWER-LIFT: up the shaft onto the deck)
   applyFlags() {

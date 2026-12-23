@@ -21,6 +21,7 @@ import { jetpackModel } from './jetpack.js';
 import { pocketSetModel, lanceModel, forkModel, lineModel, flaskModel, lensModel, coldFlaskModel } from './tools.js';
 import { clockModel } from './francosworld.js';
 import { paintIcon } from './inventory.js';
+import { ITEMLOOKS, LOOKS2212 } from './itemlooks2212.js';   // (ITEMLOOKS-2212: every carried thing its own model; ?itemlooks=old)
 
 // PROPS-300: the pliers made one tool (on by default; ?props300=old: the old model)
 const PROPS300 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('props300') !== 'old'; } catch { return true; } })();
@@ -486,12 +487,18 @@ if (INVLOOK) Object.assign(LOOKS, {
   },
   t6_medal: () => { const g = LOOKS.medallion(); g.traverse((o) => { if (o.isMesh && o.geometry.type === 'CylinderGeometry') o.material = M('#3ac8b8', { metalness: 0.5, roughness: 0.3 }); }); return g; },   // (its line: "the turquoise medallion")
 });
-const TILT = { fticket: -0.2, lance: 1.0, pocketset: -0.2, fork: 0.5, line: 0.7, heatflask: 0.3, coldflask: 0.3, ticket: -0.2, sword: 0.9, shovel: 0.8, pulse: 0.7, blowgun: 1.0, blowtron: 1.0, laser: 1.2, darts: 0.6, permit: -0.25, pipemap: -0.25, leaflet: -0.2, plan: -0.25, key: 0.5, pliers: 0.4 };
+const TILT = { t163lever: 0.6, l165_spanner: 0.5, fr_spade: 0.7, l165_token: 0.1, fticket: -0.2, lance: 1.0, pocketset: -0.2, fork: 0.5, line: 0.7, heatflask: 0.3, coldflask: 0.3, ticket: -0.2, sword: 0.9, shovel: 0.8, pulse: 0.7, blowgun: 1.0, blowtron: 1.0, laser: 1.2, darts: 0.6, permit: -0.25, pipemap: -0.25, leaflet: -0.2, plan: -0.25, key: 0.5, pliers: 0.4 };
 // an item's look: its own when it has one, otherwise its painted icon's (inventory.js icon kinds)
 const BY_ID = { pstrip: 'strip', tstrip: 'strip', lidkey: 'key', okey: 'key', valvekey: 'key', stamp: 'permit', evacplan: 'plan', plans: 'plan', petition: 'permit', notebook: 'leaflet',
   kashes: 'coin', clovers: 'clover', crystals: 'crystal', kscreen: 'cloth', relay: 'cog', survey: 'pipemap', pcell: 'crystal', darts10: 'darts', t163ticket: 'ticket' };   // (darts10: the gadget shop's ten darts; without it the cog, a tester 5.12)
 const BY_ICON = { map: 'pipemap', stamp: 'permit', part: 'cog', crystal: 'crystal' };
+if (ITEMLOOKS) {
+  Object.assign(LOOKS, LOOKS2212); TILT.laser = 0.3;   // (its own look lies on its side already)
+  // the hop-pack without its unlit flames (they doubled its measure: it stood small and high in its frame), its back to the view
+  LOOKS.jetpack = () => { const g = new THREE.Group(), p = jetpackModel(); for (const f of p.userData.flames) f.removeFromParent(); p.rotation.y = Math.PI; g.add(p); return g; };
+}
 export function lookOf(id, icon) { return LOOKS[id] ? id : BY_ID[id] || BY_ICON[icon] || (LOOKS[icon] ? icon : 'cog'); }
+export const lookIds = () => Object.keys(LOOKS);   // (tests)
 export const hasLook = (k) => !!LOOKS[k];
 
 // ------------------------------------------------------------------ the stage

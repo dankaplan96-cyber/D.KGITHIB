@@ -133,7 +133,7 @@ check('the journal recalls Brosk, Sani and the sound gear (facts, not the answer
 const sa2 = await ev(() => P.talk('dkid', { run: true })); s = await said();
 check('Sani\'s hint grows after the mistake: the grinding one doesn\'t turn, it spits sand (INPUT)', sa2.r === 'talked' && has(s, /It spits sand/), { sa2, s });
 const w2 = await throwGear('gear', 1); s = await said(); ps = await pumpState();
-if (w2.beside) console.log('INFO the jammed gear: ' + w2.beside + ' throw(s) with the marker on it struck the gear beside it');
+check('GEARAIM-2212: no throw with the marker on the jammed gear is answered by the gear beside it', !w2.beside, w2.beside);
 check('the jammed gear knocked loose (INPUT): the train turns, the water sprays at the joint', w2.r === 'hit' && ps.gear1 && ps.state === 'leak' && ps.spray && ps.loose && ps.target && has(s, /Sand bursts out/) && has(s, /sprays out of a pipe joint/), { w2, ps, s });
 check('the objective: stop the leak in the pipe', /Stop the leak in the pipe|Push the spraying pipe joint back in/.test(await obj()), await obj());   // (CLEAR-4: the joint and the action)
 await ev(() => { const J = game.rooms.desert.pump.joint; P.go(J.x - 2.4, J.z + 2.2, { tol: 0.5 }); P.face(J.x, J.z); game.step(0.5); });

@@ -19,6 +19,7 @@ import { workHands } from './workhands.js';
 import { attachKit } from './npckit179.js';
 import { ballGeo, ballMaterial, ballEmissive, ballGlowTexture, swordMeshes } from './equiplook.js';
 import { DISCAIM, isDigDisc } from './discaim2012.js';   // (DISCAIM-2012: a throw at one of the dig's discs is answered by that disc)
+import { GEARAIM, isPumpGear } from './gearaim2212.js';   // (?gearaim2212=old)
 const PADSEARCH613 = typeof location === 'undefined' || !/[?&]padsearch613=old\b/.test(location.search);
 // LASSE-1512 (a tester, 15.12: "I am a little annoyed with the aim-lines for ball throwing and the continues jumping
 // ability"; the owner's choices). AIMLINE: the ball's guide (MagicBall.preview's dots and ring) thinner and fainter; it
@@ -1970,7 +1971,7 @@ export class MagicBall {
     // (DISCAIM-2012: what the game aimed this throw at, read by the dig's discs while it flies — story/dig.js ballHit; a
     //  throw at one of them is bent to that disc alone, for the whole flight: assist below)
     this.aimT = opts.target || null;
-    this.discT = DISCAIM && isDigDisc(opts.target) ? opts.target : null;
+    this.discT = (DISCAIM && isDigDisc(opts.target)) || (GEARAIM && isPumpGear(opts.target)) ? opts.target : null;   // (GEARAIM-2212: nor onto a pump gear beside the one aimed at)
     this.contacts = [];   // (U-3: what this throw has struck so far, in order — {kind: 'wall'|'ground', c: the wall's collider} — for a game that asks: story/offwall.js)
     this.mesh.visible = true;
     this.mesh.scale.setScalar(charged ? 1.3 : 1);

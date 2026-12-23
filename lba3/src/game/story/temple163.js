@@ -29,13 +29,14 @@
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import { TEMPLE163, P163, paintBoard, OLD_SIGNS } from '../temple163.js';
-import { cellWorld } from '../temple161plan.js';
+import { cellWorld, TLEVER } from '../temple161plan.js';
 import { openCloseup } from '../closeup613.js';
 import { glowSprite } from '../interiors.js';
 import '../text/temple163.js';
 import { CLEAR4B } from '../clear4.js';   // (CLEAR-4b, ?clear4b=old: steps 27-28 say where and what; the star on the ticket's frame)
 import '../text/clear4.js';
 import { Side163 } from './temple163b.js';   // (TEMPLE-163 phase 2: the secrets and return visits; ?temple163b=old: none)
+import { TempleHalls } from './templehalls2212.js';
 import * as THREE from 'three';
 
 const ROOMS = ['butemple', 'bu_cata', 'bu_old'];
@@ -54,6 +55,7 @@ const sm = (k) => k * k * (3 - 2 * k);
 export class Temple163 extends ChapterBase {
   get on() { return TEMPLE163; }
   get side() { return (this._side ??= new Side163(this)); }
+  get halls() { return (this._halls ??= new TempleHalls(this)); }   // (TEMPLEHALLS-2212: the lower hall's ball run, the stair's maps)
   get dig() { return this.story.chapters.find((c) => c.key === 'dig'); }
   ix(key) { return this.story.chapters.findIndex((c) => c.key === key); }
   // chapter 4's temple part in hand: the temple open, the carving not yet read
@@ -74,7 +76,7 @@ export class Temple163 extends ChapterBase {
   applyFlags() { this.dropRide(); this.guard = null; this.model = null; this._q = []; this.mainT = 0; this.T?.split.setMain(false); this.apply(); }   // (a load: no beat left over from before it)
   apply() {
     if (!this.on) return;
-    this.side.apply();
+    this.side.apply(); this.halls.apply();
     const f = this.f, past = this.past(), T = this.T, C = this.C, O = this.O, g = this.game;
     if (T && !T._wired) { T._wired = true; this.wire(); }
     if (C && !C._wired) { C._wired = true; this.wireCata(); }
@@ -86,6 +88,7 @@ export class Temple163 extends ChapterBase {
       }
       C0.ticket.visible = !f.t163_ticket;
       T.leverLying.visible = !f.t163_brake ? true : !f.t163_lever && !f.t163_fit && !past;
+      if (T.leverGlow) T.leverGlow.visible = !!f.t163_brake;   // (TEMPLELEVER-2212)
       T.split.setFitted(!!f.t163_fit || past);
       T.ladder.setOpen(!!f.t163_ladder || past);
       T.service.setOpen(!!f.t163_door || past);
@@ -581,6 +584,7 @@ export class Temple163 extends ChapterBase {
     const g = this.game, f = this.f, h = g.hero;
     if (!this.on || !this.able() || g.state !== 'play') return;
     this.side.interactables(consider, dist);
+    if (g.room?.id === 'butemple' && !this.ride && (this.live() || this.past())) this.halls.interactables((p, r, it) => { if (Math.abs(h.pos.y - p.y) < 1.2) consider(dist(p.x, p.z), r, { ...it, x: p.x, z: p.z }); });   // (TEMPLEHALLS-2212)
     const id = g.room?.id;
     if (this.ride) { return; }
     const live = this.live(), past = this.past(), open = live || past;
@@ -631,6 +635,7 @@ export class Temple163 extends ChapterBase {
   interact(it) {
     if (it?.kind === 't163b') return this.side.interact(it);
     if (it?.kind !== 't163') return false;
+    if (this.halls.interact(it)) return true;   // (TEMPLEHALLS-2212: the ball run's lever, the chest)
     const g = this.game, f = this.f, T = this.T, h = g.hero;
     const say = (lines, done) => this.chain(lines, () => { done?.(); g.updateObjective(); g.save(false); });
     switch (it.what) {
@@ -640,7 +645,7 @@ export class Temple163 extends ChapterBase {
         g.audio.play('lever');
         this.cart.at = 'cart0';
         this.cart.plan = [{ route: 'spur', from: this.cart.s, to: 0, stop: 'S0' }]; this.cart.leg = -1; this.cart.at = null; this.nextLeg();
-        T.leverLying.visible = true;
+        T.leverLying.visible = true; if (T.leverGlow) T.leverGlow.visible = true;
         say([['hero', 't163_tw_brake']]);
         return true;
       }
@@ -650,7 +655,7 @@ export class Temple163 extends ChapterBase {
         g.save(false);
         return true;
       case 'box':
-        if (!f.t163_lever) { say([['hero', 't163_tw_box']]); return true; }
+        if (!f.t163_lever) { say([['hero', TLEVER ? (f.t163_brake ? 't163_tw_box_b' : 't163_tw_box_a') : 't163_tw_box']]); return true; }
         f.t163_fit = true; T.split.setFitted(true);
         g.audio.play('clunk'); g.audio.play('tClick');
         h.act?.('use', 0.8, null, 0.4);
@@ -831,6 +836,7 @@ export class Temple163 extends ChapterBase {
     this.stepPulse(dt);
     this.stepMarks(dt);
     this.side.update(dt);
+    this.halls.update(dt);
     // the old room: a few quiet seconds, then he remembers it
     if (this.here('bu_old') && this.O) {
       const f = this.f;
@@ -838,7 +844,7 @@ export class Temple163 extends ChapterBase {
       if (!f.t163_rem && g.state === 'play') { this._remT = (this._remT || 0) + dt; if (this._remT > 3) { f.t163_rem = true; this.chain([['hero', 't163_tw_remember']], () => g.save(false)); } }
     }
   }
-  onEnterRoom(id) { if (id !== 'butemple') this.dropRide(); this._courtT = 0; this.side.onEnterRoom?.(id); if (CLEAR4B && this.live()) this.game.updateObjective(); }   // (CLEAR-4b: the catacombs' sub-line is the room's own)
+  onEnterRoom(id) { if (id !== 'butemple') this.dropRide(); this._courtT = 0; this.side.onEnterRoom?.(id); this.halls.onEnterRoom(id); if (CLEAR4B && this.live()) this.game.updateObjective(); }   // (CLEAR-4b: the catacombs' sub-line is the room's own)
 
   // ================================================================ the objective, the star, the hint (dig.js asks)
   step() {
@@ -854,6 +860,13 @@ export class Temple163 extends ChapterBase {
   }
   objective() {
     const s = this.step(), f = this.f;
+    // (TEMPLELEVER-2212: one step at a time, each with its place)
+    if (TLEVER && s === 'fit') return this.goal('t163_obj_fit') + this.sub(!!f.t163_brake, 't163_sub_brake2', { k: this.key('interact') }) + (f.t163_brake ? this.sub(!!f.t163_lever, 't163_sub_lever2') : '') + (f.t163_lever ? this.sub(false, 't163_sub_box2') : '');
+    // (the owner in the snakes' court, 22.12: "what is he supposed to do?": the way there, then the bell, then the latch)
+    if (TLEVER && s === 'guard') {
+      const ball = this.key('ball'), in1 = this.here('butemple') && this.zone() === 'court';
+      return this.goal('t163_obj_guard') + (!in1 && !f.t163_guardB ? this.sub(false, 't163_sub_court') : this.sub(!!f.t163_guardB, 't163_sub_chime', { ball })) + (f.t163_guardB ? this.sub(false, 't163_sub_latch', { ball }) : '');
+    }
     const b = CLEAR4B ? this.objective4b(s) : null; if (b) return b;
     const sub = s === 'fit' ? this.sub(!!f.t163_brake, 't163_sub_brake') + this.sub(!!f.t163_lever, 't163_sub_lever')
       : s === 'ride' ? this.sub(!!f.t163_plate, 't163_sub_plate')

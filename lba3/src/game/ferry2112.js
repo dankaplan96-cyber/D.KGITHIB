@@ -5,15 +5,16 @@
 // berth, Citadel's pier, Port-Belooga's pier: the journey films fly the parked boat's twin, travelfilm.js stageCraft):
 // Citadel's ferry (island.js buildFerry, the best of the three) made again in one piece, its sizes kept so its colliders
 // and its gangway fit as before, and finished:
-//   - the hull: a raked bow and a raised sheer, a transom stern; antifouling, a white waterline stripe, teal topsides,
-//     a brass sheer band; a dark rubbing strake along it; four fenders a side on their lines; bitts at the bow and the
+//   - the hull: a raked bow and a raised sheer, a transom stern; antifouling, a white waterline stripe, cream topsides,
+//     a red sheer band (VEHICLES-2212; teal and brass before); a dark rubbing strake along it; four fenders a side on their lines; bitts at the bow and the
 //     stern, cleats amidships; a planked deck;
 //   - the cabin: brass-rimmed portholes, a framed door each side and one aft, a life ring each side, its roof
 //     overhanging all round; the wheelhouse on it with framed windows and its own overhanging roof, a mast lamp;
-//   - the funnel teal with a red band and a black cap; the roofs red (the harbour's boats' family); the bow hatch; the foremast with its lamp and yard; rails with
+//   - the funnel red with a cream band and a black cap (teal and red before); her name on boards round the cabin's roof; the roofs red (the harbour's boats' family); the bow hatch; the foremast with its lamp and yard; rails with
 //     posts round the deck (the gangway's gap on the starboard side); the project's emblem on the bow, both sides.
 // Our own model, from primitives (no original asset). One geometry in vertex colours on the game's shared vertex-colour
-// material (kit.js VC, the props' own) and one for the emblems (kit.js emblemMaterial): two draws.
+// material (kit.js VC, the props' own) and one for the emblems (kit.js emblemMaterial): two draws. (VEHICLES-2212: a third for the
+// name boards' faces, nameBoards.)
 // Frame: as buildFerry's group: the hull along x, the bow +x, the waterline at y 0, the deck at 1.73.
 //   ferry2112(parent)       adds the two meshes to parent (its frame as above); returns { body, emblem }
 //   mooredFerry2112(g, off) the same in an island's old ferry group (its frame: the sea at y 0.5), off m along its +z
@@ -21,15 +22,21 @@
 import * as THREE from 'three';
 import { cached, VC, emblemMaterial, bbox } from './kit.js';
 import { smoothstep, lerp } from '../engine/math.js';
+import { V2212, nameSign, signFaces } from './vehicles2212.js';   // (VEHICLES-2212: the public line's paint and her name; ?vehicles2212=old-ferry)
 import { FERRYTICKET, lineEmblemMat } from './ferrylivery.js';   // (FERRYTICKET-2112: the harbour line's own mark on her bow, not the Project's: she is not Vesk's; ?ferryticket=old)
 
 export const FERRY2112 = { L: 12.5, B: 4.4, H0: 1.95, deckY: 1.73 };
 const { L, B: BM, H0, deckY } = FERRY2112;
+// (VEHICLES-2212: cream and red with navy trim, warm lamps: the ticket office's poster of her. The Project's teal and brass with
+//  ?vehicles2212=old-ferry, and with ?ferryticket=old, where she is the Project's)
+export const PUBLIC = V2212.ferry && FERRYTICKET;
 const C = {
   anti: '#7a3c32', boot: '#ece6d6', topside: '#2f7c7a', band: '#c89a48', bandTop: '#e2bd68', inner: '#6a7480', strake: '#3a3632',
   deck: '#b8966c', white: '#f2eee4', plinth: '#2f7c7a', roof: '#c25a44', roofEdge: '#94463a', glass: '#2c4c5e', porthole: '#9ad0dc',
   brass: '#c89a48', frame: '#2a5f60', door: '#3c6e6c', iron: '#2e3238', fender: '#2f3c48', rope: '#c8b08a', lamp: '#bff6ff', black: '#2a2a2a',
   ringRed: '#c8473a', ringWhite: '#f2eee4', hatchTop: '#e3d6b6', red: '#c25a44', redEdge: '#94463a',
+  funnel: '#2f7c7a', funnelBand: '#c25a44', hatch: '#2f7c7a', topRail: '#c89a48', mast: '#c89a48', yard: '#c89a48',
+  ...(PUBLIC ? { topside: '#f1ebdc', boot: '#24406a', band: '#b0302c', plinth: '#24406a', frame: '#24406a', door: '#8a4a34', funnel: '#b0302c', funnelBand: '#f1ebdc', hatch: '#24406a', topRail: '#f1ebdc', mast: '#f1ebdc', yard: '#24406a', lamp: '#fff2d0' } : {}),
 };
 // the hull's half-breadth, depth and sheer along it (u 0 the transom, 1 the stem): island.js hullGeometry's, the bow raked
 const hb = (u) => (u < 0.55 ? (BM / 2) * lerp(0.82, 1, smoothstep(0, 0.45, u)) : (BM / 2) * Math.pow(Math.max(0, Math.cos(((u - 0.55) / 0.45) * Math.PI / 2)), 0.75));
@@ -100,12 +107,20 @@ function hull(out) {
   }
   for (const [S, flip, zc] of [[o, false, czO], [n, true, null]]) {
     // (the transom: level strips between its two sides, each one colour (its zone's): the bands sharp)
+    // (VEHICLES-2212: the inside's strips lay in the outside's plane and came through it, dark streaks on the cream: a plank's
+    //  thickness in now, the rim between them)
+    const ix = flip && PUBLIC ? t : 0;
     for (let j = 0; j < (S.rows - 1) / 2; j++) {
       const a = S.base + j, b = a + 1, c = S.base + S.rows - j - 2, d = c + 1;
       col3.set(zc ? zc[j + 1] : C.inner);
-      const k = P.length / 3; for (const q of [a, b, c, d]) { P.push(P[q * 3], P[q * 3 + 1], P[q * 3 + 2]); col.push(col3.r, col3.g, col3.b); }
+      const k = P.length / 3; for (const q of [a, b, c, d]) { P.push(P[q * 3] + ix, P[q * 3 + 1], P[q * 3 + 2]); col.push(col3.r, col3.g, col3.b); }
       if (flip) I.push(k, k + 2, k + 1, k, k + 3, k + 2); else I.push(k, k + 1, k + 2, k, k + 2, k + 3);
     }
+  }
+  if (PUBLIC) {
+    const k = P.length / 3, w = hb(0), y = sheer(0); col3.set(C.band);
+    for (const [x, z] of [[0, -w], [0, w], [t, w - t], [t, t - w]]) { P.push(x - L / 2, y, z); col.push(col3.r, col3.g, col3.b); }
+    I.push(k, k + 1, k + 2, k, k + 2, k + 3);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(I);
@@ -178,19 +193,19 @@ function buildBody() {
     box(out, ww + 0.5, 0.1, ww + 0.5, wx, y0 + wh + 0.05, 0, C.red, 0, 0.03);   // (red and hipped, as the harbour's boats)
     box(out, ww + 0.54, 0.05, ww + 0.54, wx, y0 + wh + 0.0, 0, C.redEdge, 0, 0.02);
     out.push(part(cached('f2112-hip', () => new THREE.ConeGeometry(1, 1, 4, 1).rotateY(Math.PI / 4)), new THREE.Matrix4().compose(new THREE.Vector3(wx, y0 + wh + 0.1 + 0.25, 0), new THREE.Quaternion(), new THREE.Vector3((ww + 0.5) / Math.SQRT2, 0.5, (ww + 0.5) / Math.SQRT2)), C.red));
-    out.push(part(cached('f2112-pole', () => new THREE.CylinderGeometry(0.04, 0.05, 1.1, 6)), M(wx - 0.6, y0 + wh + 0.65, 0), C.brass));
+    out.push(part(cached('f2112-pole', () => new THREE.CylinderGeometry(0.04, 0.05, 1.1, 6)), M(wx - 0.6, y0 + wh + 0.65, 0), C.mast));
     out.push(part(cached('f2112-lamp', () => new THREE.SphereGeometry(0.12, 10, 7)), M(wx - 0.6, y0 + wh + 1.25, 0), C.lamp));
   }
-  // the funnel: a teal stack, its red band, a black cap; on the cabin's roof aft
+  // the funnel: its stack, its band, a black cap; on the cabin's roof aft
   out.push(part(cached('f2112-funnel', () => new THREE.LatheGeometry([[0.56, 0], [0.56, 0.14], [0.47, 0.19], [0.47, 0.2], [0.48, 0.88], [0.48, 0.9], [0.49, 1.3], [0.49, 1.32], [0.5, 1.8], [0.5, 1.82], [0.57, 1.88], [0.57, 2.02], [0.44, 2.02], [0.42, 1.86]].map(([a, b]) => new THREE.Vector2(a, b)), 18)), M(-3.4, deckY + 2.2, 0),
-    (c, x, y) => { const h = y - deckY - 2.2; c.set(h < 0.195 ? C.iron : h > 1.81 ? C.black : h > 0.89 && h < 1.31 ? C.red : C.topside); }));
+    (c, x, y) => { const h = y - deckY - 2.2; c.set(h < 0.195 ? C.iron : h > 1.81 ? C.black : h > 0.89 && h < 1.31 ? C.funnelBand : C.funnel); }));
   // the bow: the hatch (its pale lid), the foremast with its yard and lamp
-  box(out, 1.4, 0.35, 1.4, 2.6, deckY + 0.27, 0, C.topside, 0, 0.05);
+  box(out, 1.4, 0.35, 1.4, 2.6, deckY + 0.27, 0, C.hatch, 0, 0.05);
   box(out, 1.5, 0.08, 1.5, 2.6, deckY + 0.48, 0, C.hatchTop, 0, 0.03);
-  out.push(part(cached('f2112-mast', () => new THREE.CylinderGeometry(0.06, 0.09, 3.2, 8)), M(4.4, deckY + 1.7, 0), C.brass));
-  bar(out, [4.4, deckY + 2.7, -0.7], [4.4, deckY + 2.7, 0.7], 0.05, C.brass);
+  out.push(part(cached('f2112-mast', () => new THREE.CylinderGeometry(0.06, 0.09, 3.2, 8)), M(4.4, deckY + 1.7, 0), C.mast));
+  bar(out, [4.4, deckY + 2.7, -0.7], [4.4, deckY + 2.7, 0.7], 0.05, C.yard);
   out.push(part(cached('f2112-lamp2', () => new THREE.SphereGeometry(0.14, 10, 7)), M(4.4, deckY + 3.38, 0), C.lamp));
-  // the rails round the deck: posts, a brass top rail, a teal middle one; the gangway's gap starboard (x −0.3 … 1.3)
+  // the rails round the deck: posts, a top rail, a middle one; the gangway's gap starboard (x −0.3 … 1.3)
   for (const sg of [-1, 1]) {
     const runs = sg > 0 ? [[0.04, 0.455], [0.585, 0.94]] : [[0.04, 0.94]];
     for (const [ua, ub] of runs) {
@@ -200,13 +215,24 @@ function buildBody() {
         top.push(new THREE.Vector3(q.x, py + 0.95, pz)); mid.push(new THREE.Vector3(q.x, py + 0.5, pz));
         if (i % 2 === 0 || i === n) out.push(part(cached('f2112-post', () => new THREE.CylinderGeometry(0.03, 0.03, 0.95, 5).translate(0, 0.475, 0)), M(q.x, py, pz), C.frame));
       }
-      out.push(part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(top), n * 2, 0.04, 5), null, C.brass));
+      out.push(part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(top), n * 2, 0.04, 5), null, C.topRail));
       out.push(part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(mid), n * 2, 0.025, 5), null, C.frame));
     }
   }
   // a life ring on the stern rail
   out.push(part(cached('f2112-ring', () => new THREE.TorusGeometry(0.28, 0.08, 8, 20)), M(side(0.04).x - 0.02, deckY + 0.75, 0, 0, Math.PI / 2), (c, x, y, z) => { const a = Math.atan2(y - deckY - 0.75, z); c.set(Math.floor(((a + Math.PI) / (Math.PI * 2)) * 8) % 2 ? C.ringRed : C.ringWhite); }));
+  // (VEHICLES-2212: the name boards' own wood, round the cabin's roof under the wheelhouse's windows)
+  if (PUBLIC) for (const { x, y, z, ry, w, h } of BOARDS) box(out, w, h, 0.07, x, y, z, C.plinth, ry, 0.015);
   return merge(out);
+}
+// VEHICLES-2212: CITADEL FERRY, a board along each side of the cabin's roof and one across each end of it, read from the
+// quay, from the stop astern of her at Desert Island, and as she comes in. Their faces: one quad each, facing out
+const BOARDS = [[-1.6, 1.62, 0, 4.7, 0.58], [-1.6, -1.62, Math.PI, 4.7, 0.58], [1.08, 0, Math.PI / 2, 2.9, 0.52], [-4.28, 0, -Math.PI / 2, 2.9, 0.52]].map(([x, z, ry, w, h]) => ({ x, y: deckY + 2.27 + h / 2, z, ry, w, h }));
+let board = null;
+function nameBoards() {
+  if (board) return board;
+  const S = nameSign([{ w: 4.7, h: 0.58, text: 'CITADEL FERRY' }, { w: 2.9, h: 0.52, text: 'CITADEL FERRY' }], { bg: '#24406a', ink: '#f7f2e4', rule: '#f1ebdc' });
+  return (board = { mat: S.mat, geo: signFaces(BOARDS.map(({ x, y, z, ry, w, h }) => ({ w, h, uv: S.uv[w > 4 ? 0 : 1], m: M(x, y, z, 0, ry).multiply(new THREE.Matrix4().makeTranslation(0, 0, 0.05)) }))) });
 }
 // the emblems on the bow, both sides (one quad each, facing out)
 function buildEmblems() {
@@ -224,6 +250,7 @@ export function ferry2112(parent) {
   body.name = 'ferry2112'; body.castShadow = true; body.receiveShadow = true; body.userData.keep = true; parent.add(body);   // (keep: not folded into an island's merge, so every berth draws the one geometry)
   const emblem = new THREE.Mesh(cached('ferry2112-emblem', buildEmblems), FERRYTICKET ? lineEmblemMat() : emblemMaterial());
   emblem.name = 'ferry2112-emblem'; emblem.castShadow = false; emblem.userData.keep = true; parent.add(emblem);
+  if (PUBLIC) { const { geo, mat } = nameBoards(), b = new THREE.Mesh(geo, mat); b.name = 'ferry2112-board'; b.castShadow = false; b.receiveShadow = true; b.userData.keep = true; parent.add(b); }
   return { body, emblem };
 }
 // a moored ferry in an island's old ferry group (desert.js, principal68.js: the group at the sea − 0.5 m, the old hull's
