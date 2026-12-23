@@ -664,9 +664,6 @@ export class Tools {
     if ((this.lensCool || 0) > 0) return false;
     this.lensCool = LENS_COOL;
     if (aim) h.angle = Math.atan2(aim.x, aim.z);
-    // (HEROACT-2312: it played the pulse tool's push, the lens held out at his waist. It goes to his eye, and shows what it
-    //  shows once it is there)
-    if (HEROACT) { h.act('lensLook', 1.38, () => g.story?.t163?.lensFire?.(), 1.06); return true; }
     h.rig.play('pulse'); h.rig.actionT = 0;
     return g.story?.t163?.lensFire?.() ?? true;
   }

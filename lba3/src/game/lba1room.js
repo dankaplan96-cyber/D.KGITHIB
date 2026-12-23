@@ -10,6 +10,7 @@
 //   buildLba1Room(scene, physics, id, name, cx, cz, opts) → a room (RoomBuilder contract: spawn, exits, …) and
 //     R.cell(x, y, z) → world {x, y, z} of a cell's centre; R.layout (the numbers); R.spots (actors, in world)
 import * as THREE from 'three';
+import { MAZESHUT } from './temple161plan.js';
 import { RoomBuilder } from './interiors.js';
 import { TEX } from './props.js';
 import { cloneTex } from '../engine/textures.js';
@@ -29,7 +30,7 @@ export const WALL512 = (() => { try { return new URLSearchParams(globalThis.loca
 
 export const CELL = 2.1 / 1240 * 512, CH = 2.1 / 1240 * 256;   // 0.867 m, 0.434 m
 const LAYOUTS = {};
-export async function preloadLba1Rooms(names = ['asylum', 'bumaze']) {
+export async function preloadLba1Rooms(names = MAZESHUT ? ['asylum'] : ['asylum', 'bumaze']) {
   await Promise.all(names.map(async (n) => {
     try { const r = await fetch(`assets/lba1/${n}.json`); if (r.ok) LAYOUTS[n] = await r.json(); } catch { /* the room is left out */ }
   }));

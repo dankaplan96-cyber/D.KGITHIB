@@ -29,7 +29,7 @@
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import { TEMPLE163, P163, paintBoard, OLD_SIGNS } from '../temple163.js';
-import { cellWorld, TLEVER } from '../temple161plan.js';
+import { cellWorld, TLEVER, NOLENS } from '../temple161plan.js';
 import { openCloseup } from '../closeup613.js';
 import { glowSprite } from '../interiors.js';
 import '../text/temple163.js';
@@ -103,7 +103,7 @@ export class Temple163 extends ChapterBase {
       if (!this.guard) this.guardPose(free ? 'hold' : 'kneel');
     }
     if (C) C.ladder.setOpen(!!f.t163_short || past);
-    if (O) { O.mount.setTaken(!!g.hero?.arms?.rlens); O.mount.setDemo(!!f.t163_demo); O.shelf.setMoved(!!f.t163_shelf); }
+    if (O) { O.mount.setTaken(!NOLENS && !!g.hero?.arms?.rlens); O.mount.setDemo(!!f.t163_demo); O.shelf.setMoved(!!f.t163_shelf); }
   }
   // the ball's marks: their tests and what they do
   wire() {
@@ -517,7 +517,7 @@ export class Temple163 extends ChapterBase {
     if (this.mainT > 0 && (this.mainT -= dt) <= 0) { T.split.setMain(false); this.game.audio.play('tClick'); }
     const O = this.O;
     if (O) {
-      const shown = (this._lensT > 0 && this.here('bu_old')) || this._demoT > 0;
+      const shown = (this._lensT > 0 && this.here('bu_old')) || this._demoT > 0 || (NOLENS && !!this.f.t163_demo);   // (NOLENS-2312: the stand keeps its light on the crack)
       this._crack = Math.max(0, (this._crack || 0) - dt * 1.6);
       // (CRACKGLOW-2312: eased in and out, and lit all the while the lens shows it, brighter at each kick)
       this._ckOn = GUARDIAN ? (this._ckOn || 0) + ((shown ? 1 : 0) - (this._ckOn || 0)) * Math.min(1, dt * 5) : shown ? 1 : 0;
@@ -637,7 +637,7 @@ export class Temple163 extends ChapterBase {
     }
     if (id === 'bu_old' && this.O) {
       const O = this.O;
-      if (!h.arms?.rlens) consider(dist(O.mount.x, O.mount.z), 1.4, { kind: 't163', what: 'mount', label: f.t163_demo ? 't163_p_take' : 't163_p_turn', x: O.mount.x, z: O.mount.z });
+      if (NOLENS ? !f.t163_demo : !h.arms?.rlens) consider(dist(O.mount.x, O.mount.z), 1.4, { kind: 't163', what: 'mount', label: f.t163_demo ? 't163_p_take' : 't163_p_turn', x: O.mount.x, z: O.mount.z });
       if (!f.t163_shelf) consider(dist(O.shelf.x, O.shelf.z), 1.5, { kind: 't163', what: 'shelf', label: 't163_p_shelf', x: O.shelf.x, z: O.shelf.z });
       consider(dist(O.marksPillar.x, O.marksPillar.z), 1.3, { kind: 't163', what: 'marks', label: 'p_read', x: O.marksPillar.x, z: O.marksPillar.z });
     }
@@ -711,13 +711,12 @@ export class Temple163 extends ChapterBase {
       case 'mount': {
         const O = this.O;
         if (!f.t163_demo) {
-          f.t163_demo = true; const turn = () => { O.mount.setDemo(true); this._demoT = 8; this._crack = 1; g.audio.play('tRing'); };
-          // (HEROACT-2312: his hand turns the ring to the wall, and takes the lens out of it; it did both by itself)
+          f.t163_demo = true; const turn = () => { O.mount.setDemo(true); this._demoT = 8; this._crack = 1; g.audio.play('tRing'); if (NOLENS) { g.updateObjective(); g.save(false); } };
+          // (HEROACT-2312: his hand turns the ring to the wall; it turned by itself)
           if (HEROACT) h.actAt(O.mount.x, O.mount.z - 0.8, 'tapTurn', 0.9, () => { turn(); say([['hero', 't163_tw_demo'], ...(f.t163_rem ? [['hero', 't163_tw_new']] : [])]); }, 0.35); else turn();
           if (!HEROACT) say([['hero', 't163_tw_demo'], ...(f.t163_rem ? [['hero', 't163_tw_new']] : [])]);
           return true;
         }
-        if (HEROACT && !this._lensHand) { this._lensHand = true; h.actAt(O.mount.x, O.mount.z - 0.8, 'reach', 0.8, () => { this.use?.({ what: 'mount' }); this._lensHand = false; }, 0.3); return true; }
         h.arms.rlens = true; O.mount.setTaken(true);
         g.found('rlens', 'it_rlens', () => g.hud.toast('t163_toast_lenshow', { w: g.hud.kref?.('weapons') ?? '', k: g.hud.kref?.('attack') ?? '' }));
         g.hud.stats?.(h); g.updateObjective(); g.save(false);
@@ -876,7 +875,7 @@ export class Temple163 extends ChapterBase {
     if (!f.t163_ride) return 'ride';
     if (!f.t163_door) return 'door';
     if (!f.t163_room) return 'cata';
-    if (!h?.arms?.rlens) return 'lens';
+    if (NOLENS ? !(f.t163_demo || h?.arms?.rlens || f.t163_guard) : !h?.arms?.rlens) return 'lens';   // (NOLENS-2312: turned to the wall, that is all)
     if (!f.t163_guard) return 'guard';
     if (!f.t163_model) return 'model';
     return 'relief';
@@ -916,7 +915,7 @@ export class Temple163 extends ChapterBase {
     const f = this.f, inCata = this.here('bu_cata');
     if (s === 'door') return this.goal('cl4b_obj_door') + this.sub(!!f.t163_read, 'cl4b_sub_ticket') + (f.t163_read ? this.sub(false, 'cl4b_sub_arch') : '');
     if (s === 'cata') return this.goal('cl4b_obj_cata') + (inCata ? this.sub(false, 'cl4b_sub_bell', { ball: this.key('ball') }) : this.sub(false, 'cl4b_sub_in'));
-    if (s === 'lens') return this.goal('cl4b_obj_lens') + this.sub(!!f.t163_demo, 'cl4b_sub_turn');
+    if (s === 'lens') return NOLENS ? this.goal('nl_obj_lens') + this.sub(false, 'nl_sub_turn', { k: this.key('interact') }) : this.goal('cl4b_obj_lens') + this.sub(!!f.t163_demo, 'cl4b_sub_turn');
     return null;
   }
   // the star: the next thing, or the way toward it from where he is
@@ -947,7 +946,7 @@ export class Temple163 extends ChapterBase {
   hint() {
     const s = this.step(), K = { k: this.key('interact'), ball: this.key('ball'), b: this.key('action'), d: this.key('b4') }, m = this.mark();
     if (CLEAR4B && (s === 'door' || s === 'cata')) return { id: 't163:' + s, dir: `cl4b_h_${s}_dir`, place: `cl4b_h_${s}_pl`, sol: [`cl4b_h_${s}_sol`, K], mark: m ? { x: m.x, z: m.z } : null };   // (CLEAR-4b: the keys; the same id, so a level asked is kept)
-    return { id: 't163:' + s, dir: `t163_h_${s}_dir`, place: `t163_h_${s}_pl`, sol: [`t163_h_${s}_sol`, K], mark: m ? { x: m.x, z: m.z } : null };
+    return { id: 't163:' + s, dir: `t163_h_${s}_dir`, place: `t163_h_${s}_pl`, sol: [NOLENS && s === 'lens' ? 'nl_h_lens_sol' : `t163_h_${s}_sol`, K], mark: m ? { x: m.x, z: m.z } : null };
   }
   items() {
     const f = this.f, out = [];

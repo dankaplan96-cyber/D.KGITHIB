@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.js';
 import { glowSprite } from './interiors.js';
-import { TEMPLE163B as T163B, TLEVER } from './temple161plan.js';
+import { TEMPLE163B as T163B, TLEVER, NOLENS } from './temple161plan.js';
 import { route, rails, plate2 } from './temple163.js';
 
 export const TEMPLE163B = T163B;   // (the switch lives in the plan: its wall gap is read there)
@@ -315,6 +315,9 @@ export function cata163b({ B, T, k, R }) {
   const hatch = k.pivot(hx, y0, Z(3) + 0.06, 0);
   { const m = new THREE.Mesh(rbox(0.06, 1.85, 0.76, 0.01), MAT.flat('#7a7670', 0.95)); m.position.set(0, 0.925, 0.38); hatch.add(m);
     for (const y of [0.3, 1.5]) { const h = new THREE.Mesh(rbox(0.04, 0.08, 0.12, 0.005), MAT.iron()); h.position.set(0.04, y, 0.06); hatch.add(h); } }
+  // (NOLENS-2312: Vera's lamp shows under the hatch and down its edge: found by eye, not with the lens)
+  const leak = new THREE.Group(); B.group.add(leak); leak.visible = false;
+  if (NOLENS) for (const [w, hh, dz2, y] of [[0.7, 0.035, 0.38, 0.02], [0.03, 1.8, 0.76, 0.93]]) { const m = new THREE.Mesh(plane(w, hh), MAT.glow('#ffd8a0', '#ffb050', 1.8)); m.rotation.y = Math.PI / 2; m.position.set(hx + 0.045, y0 + y, Z(3) + 0.06 + dz2); leak.add(m); }
   k.add(rbox(0.16, 0.24, 0.9, 0.02), MAT.stone('slate', 1), hx + 0.04, y0 + 1.97, Z(3.5));   // (its lintel: low, a head over him)
   const hcol = B.col(X(31.5), Z(3.5), 0.43, 0.43, y0 + 2.4, { noStand: true });
   // the little room: a lamp of the Project's on the floor, her satchel, a stool, the keepers' niches in the north wall
@@ -331,7 +334,7 @@ export function cata163b({ B, T, k, R }) {
   { const a = new THREE.Mesh(plane(0.5, 0.5), cm); a.position.set(hx + 0.08, y0 + 1.0, Z(3.5)); a.rotation.y = Math.PI / 2; chalk.add(a);
     const b = new THREE.Mesh(plane(0.5, 0.5), cm); b.position.set(X(26.5) + 0.62, y0 + 1.2, dz + 0.03); chalk.add(b); }
   out.door = { x: B.cx + X(26.5), z: B.cz + Z(5.0), y: y0, open: false, set(b) { this.open = !!b; door.rotation.y = b ? -1.7 : 0; dcol.enabled = !b; B.physics.update(dcol); } };
-  out.hatch = { x: B.cx + X(32.6), z: B.cz + Z(3.5), y: y0, mark: { x: B.cx + hx + 0.3, z: B.cz + Z(3.5), y: y0 + 0.9 }, open: false, set(b) { this.open = !!b; hatch.rotation.y = b ? 1.6 : 0; hcol.enabled = !b; B.physics.update(hcol); } };
+  out.hatch = { leak, x: B.cx + X(32.6), z: B.cz + Z(3.5), y: y0, mark: { x: B.cx + hx + 0.3, z: B.cz + Z(3.5), y: y0 + 0.9 }, open: false, set(b) { this.open = !!b; hatch.rotation.y = b ? 1.6 : 0; hcol.enabled = !b; B.physics.update(hcol); } };
   out.vera = { ...W(26.8, 3.0), a: Math.PI * 0.9 };
   out.veraOut = { ...W(25.4, 7.4), a: 0.6 };
   out.knock = { x: B.cx + X(26.5), z: B.cz + Z(5.6), y: y0 + 1.2 };

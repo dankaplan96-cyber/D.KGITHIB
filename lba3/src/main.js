@@ -88,6 +88,7 @@ import { buildWizardTent } from './game/wizards.js';
 import { buildLba1Door } from './game/lba1places.js';
 import { buildSewerHatch, HATCH } from './game/sewers.js';
 import { preloadLba1Rooms } from './game/lba1room.js';
+import { MAZESHUT } from './game/temple161plan.js';   // (NOLENS-2312: the spiked maze closed)
 import { preloadIslands } from './game/zislands.js';
 import { buildSpaceport } from './game/spaceport.js';
 import { buildTownLife } from './game/townlife.js';
@@ -350,7 +351,7 @@ const DOOR_STEP = 1.0;   // m (Game.doorStep)
 // with the walk-in carrying him on, stay as their builders set them (moved, the residents' rounds round him changed)
 // (Game.clearOfDoors)
 const DOOR_CLEAR = 0.45, DOOR_CLEAR_IN = 0.05;   // m
-export const REMOVED_ROOMS = { isle_cxislet: 'zeelich', isle_tralu: 'zeelich', buhalls: 'bumaze', otroffice: 'otrbar' };
+export const REMOVED_ROOMS = { isle_cxislet: 'zeelich', isle_tralu: 'zeelich', buhalls: MAZESHUT ? 'bu_old' : 'bumaze', ...(MAZESHUT ? { bumaze: 'bu_old' } : {}), otroffice: 'otrbar' };
 // music per interior (mood names, see src/engine/music.js MOODS); outdoors it follows the area (see updatePlay)
 // (asylum: the user, 6.11, "the asylum should have a different tune, no?": LBA1's asylum was Twinsen's prison and had its
 //  own tense music; ours plays the project's quiet facility piece — Vesk's guarded store below the hostel — not the town's)

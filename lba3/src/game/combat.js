@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { angleDiff, clamp } from '../engine/math.js';
 import { PAD1412 } from '../engine/input.js';
 import { SPELLS613 } from './spells613.js';
-import { TEMPLE163 } from './temple161plan.js';
+import { TEMPLE163, NOLENS } from './temple161plan.js';
 import { CH19 } from './ch1718.js';   // (CH19: the Cold Flask joins the tools)
 
 // AIM-KEEP: the score margin (3 × rad + distance share) the marked target keeps over a new one (~2.3° of aim);
@@ -105,7 +105,7 @@ export const HEAVY_HOLD = 0.72; // s from the press, holding attack with the swo
 
 // (SPELLS-613: the wind gust joins after the lightning when its switch is on: spells613.js)
 const W613 = SPELLS613 ? ['wind'] : [];
-const L163 = TEMPLE163 ? ['rlens'] : [];
+const L163 = TEMPLE163 && !NOLENS ? ['rlens'] : [];
 const C19 = CH19 ? ['coldflask'] : [];   // (CH19: the Cold Flask, tools.js; ?ch19=old: none)   // (TEMPLE-163: Ilka's Resonance Lens, last of the tools; ?temple163=old: none)
 export const WEAPONS = ['ball', 'sword', 'pulse', 'fists', 'blowgun', 'laser', 'glove', 'lightning', ...W613, 'pocketset', 'lance', 'fork', 'line', 'heatflask', ...L163, ...C19];
 export const WEAPON_INFO = {

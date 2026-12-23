@@ -23,7 +23,7 @@
 import * as THREE from 'three';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.js';
 import { glowSprite } from './interiors.js';
-import { CELL, TEMPLE163, TLEVER } from './temple161plan.js';
+import { CELL, TEMPLE163, TLEVER, MAZESHUT, NOLENS } from './temple161plan.js';
 import { TEMPLE163B, old163b, cata163b } from './temple163b.js';   // (phase 2: the end bells in the last room)
 export { TEMPLE163 };
 
@@ -597,8 +597,8 @@ export function buildOld163(scene, physics, { gridRoom, RoomBuilder, T161_AT, pi
   // (OLDFACE-2312, the local agents, 23.12, row 450: he came down the stair facing it, so a held key took him straight back up)
   R.entries.butemple = T.spot(10.0, 2.6, typeof location !== 'undefined' && /[?&]oldface=old\b/.test(location.search) ? Math.PI : 0);
   // the old halls (the maze) through the east door
-  T.portal(19.95, 7.98, -Math.PI / 2, 1.6, 2.4);
-  T.exit(19.6, 8.0, 0.75, { room: 'bumaze' });
+  // (NOLENS-2312: closed: the wall whole)
+  if (!MAZESHUT) { T.portal(19.95, 7.98, -Math.PI / 2, 1.6, 2.4); T.exit(19.6, 8.0, 0.75, { room: 'bumaze' }); }
   R.entries.bumaze = T.spot(17.4, 8.0, -Math.PI / 2);
   // the visitors' height marks on the pillar: a painted scale, names and years scratched beside it (our own)
   const marksTex = canvasTex(128, 384, (x, w, h) => {
