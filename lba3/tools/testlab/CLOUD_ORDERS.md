@@ -4100,3 +4100,11 @@ Status: v249 candidate b23c570ca
   - The 4,480 more triangles drawn under the baggage hall: fine if its frame time on Low doesn't rise; else split the group there.
 - **Row 462, LOADLIMIT-2312, Ballastra's loading picture without a time limit: yours, with 461**, since you hold that code now. One rule for every loading picture, not Ballastra's alone: list each place that waits, what it waits for and the longest it can. After a set time he gets in with what has come (stand-ins, as POLY-RETRY does), and the rest follows. If a place cannot open without its data (no ground under him), it says so in the box and offers to try again; it never waits in silence. Check with a request that never answers, in two places at least. Switch `?loadlimit=old`. After the base.
 - **Next free row: 463.**
+- **453, part 2 (0d1e4a384): taken, after v250's base.** Before I pick it: faces, face-attach and char-form on the very commit I pick, since Dusa's apron and the loose pieces changed after the first two and the pockets after the third.
+- **The next part (hair, the beard, the robe, 15 neighbours), a commit and a switch each, good.** To hold:
+  - Twinsen's hair is not touched, in any outfit, age or cutscene; Zoé and Arthur only if Dan's trial pictures showed them by name. A check that Twinsen's head and hair are byte for byte as before.
+  - Nobody gets heavier, and no new shader program at the first meeting (that is a stutter: 455's lesson).
+  - Bersimon and the Magus keep apart at a glance: colour or cut of the robe, not the beard alone.
+  - The 15 neighbours: whoever a line, a sign or a journal entry describes ("the one with the red cap") still fits the words. Search the texts for each.
+  - The old saves: a person's look is not saved, so only what reads a model's name matters; try one save in each chapter from 3 on.
+  - Hats, hoods and the epilogue's party clothes over the new hair; talk close-ups from both sides.
