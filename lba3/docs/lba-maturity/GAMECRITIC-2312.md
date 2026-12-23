@@ -37,7 +37,7 @@ Petting the Dino-Fly (A15) is pure LBA. The outline that shows Twinsen through a
 | W1 | In the **first talk of the game** a signpost fills a third of the picture from three of the four angles used (A4, A5). | Zoé is the first person he speaks with outdoors. | Move the signpost 3 m along the lane. **S** | played at reading pace, every time |
 | W2 | The goal reads **"Next: Optional: what did Tim throw in the well?"** (A9). | He goes after an optional thing thinking it is the way on. The owner's rule is that optional tasks stay secret. | Add `pr_obj_tim` to `OPTIONAL_SUBS` in `src/game/journal613.js`. **S** | played, every time |
 | W3 | A counter is shown as a step: "Next: 0/3", "Next: 3/3" (A10). | It reads as a bug. | In `src/game/hud.js` (about line 440) join a bare counter to the goal: "Wake the three dark crystals 2/3". **S** | played |
-| W4 | **"Stuck? The journal (J) has a hint."** appears exactly when he succeeds (A10), and again after the yard. | The game says he failed at the moment he won. | Reset the timer on any progress, and hold it back for 20 s after any toast. `hint613.js`. **S** | played, twice |
+| W4 | **"Stuck? The journal (J) has a hint."** appears exactly when he succeeds (A10), and again after the yard. | The game says he failed at the moment he won. | `src/game/hint613.js` line 272 counts three uses of the same kind of thing as three failed tries, also when each one succeeded. Clear the count whenever a flag or an "n/3" changes. **S** | played, twice |
 | W5 | "Get the lid key from Mira at the water office", while Mira stands beside the well. | A walk to an empty office. | Change `oh_pr_key` to "from Mira, by the well". **S** | played |
 | W6 | Treetops, awnings, a statue's head and roofs fill the front of the picture (A7). | He walks blind for a second or two in the most visited place. | Fade whatever stands between the camera and him within 4 m, not only what covers him. **M** | played, about 9 of 60 pictures |
 | W7 | The goal says how to do it: "Kick the lid open: Aggressive (F3), then W by the lid's weak spot". | The first small puzzle solves itself. | Goal: "The lid is rusted shut". Move the keys to a hint after 30 s. **S** | played |
@@ -51,7 +51,7 @@ Played four times.
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
 | C1 | The strainer tick is the first real fight, about ten minutes in. A script that knows the trick lost 9 to 40 health, and three clovers in one run. | A new player may leave here. | Third failure: the tell gets longer and a line names the trick. Try it with two people who have never played. **S** | played by a script; **needs people** |
-| C2 | Three messages pile up over the picture at once (A10). | Nobody reads three boxes during action. | One at a time. A newer message of the same kind replaces the older one. **S** | played |
+| C2 | Messages pile up when he is quick: three boxes over the picture (A10). | Nobody reads three boxes during action. | One at a time. A newer message of the same kind replaces the older one. **S** | played |
 | C3 | "Find the source of the heat" says nothing about this room. The third crystal hides behind a wall corner. | He circles a dark room. | When he sees the first dark crystal, change the goal to "Wake the dark crystals". A faint glow on the third. **S** | played |
 | C4 | The camera is far, and props are the same grey-brown as the floor. | He misses the chest and the valve. | Camera 20 % nearer; a warm rim light on things that can be used. **M** | seen |
 
@@ -68,3 +68,37 @@ is a changed town, not only a number (A14). "Vesk sent me." "Nobody told me." is
 | P2 | At the depot the valve and Twinsen are behind a fat pipe and a mast while drones shoot (A12). | He is hit by things he can't see. | Move the mast; give the yard a camera from the open side. **S** | played |
 | P3 | At the pipe map Mira speaks from another desk and nobody is in the frame (A11). | He doesn't know who speaks. The cliffs' only clue is in this line. | Cut to Mira for her line. **S** | played |
 | P4 | Rock patches on the grass have straight cut edges. | They look like missing ground. | Blend the edges, or ring them with small stones. **S** | seen |
+
+### Chapter 2, second half: the pump room, Vesk, the office, the flight
+Played with real inputs, talks at reading pace.
+
+**Strengths.** **The pump room is the best small puzzle so far**: the wall shows two pipes, the room has three, and
+Zoé answers through the pipe with knocks. He learns by touching. Vesk is a real opponent: polite, busy, and sure he is
+right. The confrontation at the beam is staged well (B3).
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| P5 | "Next: Behind the brick pier: open the houses' line", and the prompt on the valve says the same. | The game solves its best puzzle for him. | Goal: "One pipe too many. Which one takes the water?" The valve's prompt: "Turn". **S** | played |
+| P6 | The pump room is nearly black, and the room takes less than half the screen (B1). | The clue is a third pipe, and it is dark on dark. | A lamp over the pipes, copper that shines, camera 25 % nearer. **S** | seen |
+| P7 | Vesk's first talk with Twinsen is eight lines in one far shot (B2). | This is the villain's introduction and his face is never seen. | Being mended (room talks). Do this scene first. | played |
+| P8 | In the office Zoé is a small red figure in a dark room (B4). On the way out the guard sees her at the door. | He plays a new person for the first time and can't find her. | Light the floor she can use; stop the guard's turn while the plan is in her hands. **S** | played once |
+| P9 | After the confrontation come the home radio, Doran, a form from Ama, and Doran again. Home is visited three times. | The story has just caught fire, and he is sent on errands. | Let the radio call reach him at the beam, and let Doran wait with the ship ready. Keep Ama's form as a joke he can meet later. **M** | played |
+
+### Zeelich: the upper town, Irsa, Baldino, the mills, the lighthouse
+Played at reading pace: 13 minutes for the script, 7 acting and 5.5 in talk, 64 lines, 500 metres.
+
+**Strengths.** The town has a face of its own: blue tile, domes, finials, roofs with steps (B6). **Irsa's bench is the
+best way the game tells its secret**: he cranks a pump himself and sees that it pushes, while his strip was pushed (B7).
+Vesk keeps the taps running for this quarter, so the people here have a reason to like him. Oku loses the fountain
+when the mills stop, and says so. Talks outdoors are filmed well.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| Z1 | The first sight of a new planet is a wall with a door (B5). The text speaks of a pink sky and islands on cotton wool. | It should be the picture he remembers. | Two shots before the wall: the ship over the clouds, then the town from the pad's rail. **S to M** | seen |
+| Z2 | The sky is pale grey-white, and the ground is the same grey gravel in every street. | The lovely houses stand in fog. | A warmer sky as the text says; paving in the streets, gravel only at the edges. **M** | seen |
+| Z3 | The lift job names each act: hook the chain, ring the bell, back down, the switch, step on, push the cart. | Six orders in a row. He obeys and never solves. | One goal, "Get the water cart up". Kell's lines already hold the clues. Steps only in the journal. **S** | played |
+| Z4 | At the top of the old mill the cog is taken behind the turning sail, and on the climb the deck fills the view (B9, B10). | The best view on the island and the chapter's prize are both hidden. | A fixed camera from the town side for the last landing. **S** | played |
+| Z5 | Three mills, three targets, the same line three times: "The sails slow down... and stop." | The second and third add nothing. | Three different brakes (a still target, one seen only between the sails, one from above), or one mill that stops all. **M** | played |
+| Z6 | The lighthouse dials: the log gives the order (B11), then the same order stands beside the dials (B12), and Zoé says it aloud. | Nothing is left to work out in Zoé's own scene. | Remove the cards beside the dials. Let the log show the signs in the view from the windows. **S** | played |
+| Z7 | The workshop and the lamp room stand in a black field that takes more than half the screen (B8). | Pretty rooms are seen as miniatures. | Room camera nearer; a soft tint outside the walls instead of black. **M**, helps every small room | seen |
+
