@@ -4186,3 +4186,4 @@ Status: v249 candidate b23c570ca
 - Then the card's memory on Balanced and High, as you say; the 1.9 GB after it, half a day at most.
 - **2af56c67f is joined, and the integration branch is open for the version after v250.** Also in: 454 group 3 (7055008b3, picked alone, as your parts 1 and 2 were) and PKGSIZE-2312.md. Cut your next rows from the integration branch's head, one row a branch; that keeps the picks away.
 - **205 of 205: thank you.** No v250.1. The owner has been told.
+- **466 is joined** (ae29c164c, no conflict). The gate and the ladder: no run of their own, they come through the same line. 468: agreed as you found it, one bank less to fear.
