@@ -87,7 +87,7 @@ const state = (page) => page.evaluate(async () => {
   const IL = await import('/src/game/islandlife.js'), crew = {};
   for (const p of IL.ISLE_PEOPLE.undergas.people) for (const q of p.rounds.ord || []) crew[q.id] = [q.ax, q.az];
   const rr = G.renderer.renderer; rr.info.autoReset = false; rr.info.reset(); G.renderer.render(); const calls = rr.info.render.calls; rr.info.autoReset = true;
-  return { spots, doors, paved, wa11, front, cols, sheet, lights, plan, steep, ch: ch && { rims: ch.rims, ways: ch.ways }, rimGround, calls, crew };
+  return { spots, doors, paved, wa11, front, cols, sheet, lights, plan, goods: (R.leftOut || []).filter((q) => /PLACE-325/.test(q.why || '')).map((q) => { const [x, z] = loc(q.x, q.z); return `${q.shape} ${x} ${z}`; }), steep, ch: ch && { rims: ch.rims, ways: ch.ways }, rimGround, calls, crew };
 });
 
 // ---------------------------------------------------------------- before (?isles1912undergas=old)
@@ -153,6 +153,10 @@ const allowed = new RegExp(`^(door ${ROOM}|shut ${GAUGE}|spot before ${GAUGE}|it
 check('nothing moved but the gauge room\'s door, its trigger, the resident\'s place before it and the pump engine; no giver, sign, sight, pad, board, nor the story\'s old mine and seam; gone only the second engine; nothing new', moved.every((m) => allowed.test(m.k)) && newOnes.length === 0 && goneAll.length === 1 && goneAll[0] === 'item pump 1' && 'the old mine' in s.spots && 'the seam' in s.spots, { moved, newOnes, goneAll });
 const cut = old.plan.filter((k) => !s.plan.includes(k)), put = s.plan.filter((k) => !old.plan.includes(k));
 check(`every piece the planner deals where it was (${s.plan.length} now, ${old.plan.length} before) but the two engines, the pipe to the first and the bin that stood on the crust`, cut.length === 4 && put.length === 3 && [...cut, ...put].every((k) => /^(pump|pipe|bin) /.test(k)), { cut, put });
+
+// (goods stand only against something (PLACE-325): the crate that leaned on the engine's old side is the one that goes with it)
+const lost = s.goods.filter((k) => !old.goods.includes(k)), back = old.goods.filter((k) => !s.goods.includes(k));
+check(`of the goods the build leaves out for standing alone, one more than before: the crate that stood by the engine (${lost})`, lost.length <= 1 && lost.every((k) => /^crates /.test(k)) && back.length === 0, { lost, back });
 
 // ---------------------------------------------------------------- INPUT
 const walk = await page.evaluate(({ GAUGE, ROOM }) => {

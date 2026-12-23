@@ -370,7 +370,8 @@ One frame from the arrival: 139 now, 139 with `?isles1912celebration=old`.
 
 21.12.2026, local agent (RTX 4060 desktop), branch `local/isles-1912-undergas` (cut from `origin/ccr-c1c2c4b9-dep6ed`
 at `b701b6d00`). Switch: `?isles1912=old` or `?isles1912undergas=old` give Under Celebration as before
-(`src/game/isles1912/undergas.js` `NEW1912`).
+(`src/game/isles1912/undergas.js` `NEW1912`). Finished 23.12.2026 in the cloud
+(SwiftShader) on `cloud/undergas-2312`, on `4c43d2345`.
 
 ### The original's doors, and how they were read
 
@@ -411,6 +412,9 @@ Both engines are ours only (the owner, 19.12: move the one the fitter tends to f
   yard is dealt as before (with the door on its old wall, `dealt1912` in `zislands.js`) and `settle1912` moves the engine
   and takes the second out afterwards. One bin, which stood on what is now crust, went onto the bank: (38.21, -26.29) ->
   (44.79, -23.9).
+- One crate is gone: it leaned on the engine's old side, and goods stand only against something (PLACE-325), so the build
+  leaves it out now. The two crates by the south-east way are solid now, as they look (their footing no longer
+  counts as steep beside the ramp; he passes them both ways).
 - **The story's old mine and its seam** (`story/arsenal.js`, `story/wave5.js`) look for clear ground when the island is
   built. With the second engine gone they jumped 17 m, onto its spot. `R.cut1912` keeps that ground counted as taken: the
   mine is at (-36.72, -19.35), as before.
