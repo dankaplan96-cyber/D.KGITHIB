@@ -7,6 +7,9 @@
 //   store     the core store's front: the ridge's slope came up through the doorway; the ground is cut to the sill as far
 //             as the front's own body, which stands over the cut
 //   tours     the tours board beside the core store: its line ran out over both ends of the board; the same words, sized to it
+//   dig       the dig's board walls: he walked through them. The two inner walls are solid, up and down; the ramps between
+//             them stay open (DIG_RAMPS), the ball flies over as before. The outer wall stays as it was: the rope's straight
+//             runs come within 0.5 m of it, so solid it would leave no way from the gate pole to the first ramp
 // Local metres (desert.js's frame). No imports: desert1812/crater.js and bu70.js read this.
 const OFF = (() => { try { return (new URLSearchParams(globalThis.location?.search || '').get('desertfix2312') || '').split(','); } catch { return []; } })();
 export const FIX2312 = (part) => !OFF.includes('old') && !OFF.includes('old-' + part);
@@ -31,3 +34,13 @@ export const SIGN_AT = FIX2312('sign') ? { x: 0.35, z: -7.05, ry: 2.6, y: 0.3 } 
 
 // the core store's front (bu70.js BUT: x 35, its body z 56.4 to 58.4, 7.4 wide): the ground's row behind the doorway
 export const storeCut = (x, z) => FIX2312('store') && x > 31.9 && x < 38.1 && z > 56 && z < 57.2;
+
+// the dig's walls (desert.js DIG, its rings r, r - 4, r - 8): solid from the boards (rk - 0.35) out to rk + 0.05, where the
+// sand's step behind them is still walkable back up. An old save on a wall: to the terrace above it
+export const DIG_WALL = FIX2312('dig') ? { from: 1, in: 0.4, out: 0.05 } : null;
+export function digWallSpot(at, D, ox, oz, onRamp) {
+  if (!DIG_WALL) return null;
+  const dx = at.x - ox - D.x, dz = at.z - oz - D.z, r = Math.hypot(dx, dz), a = Math.atan2(dz, dx);
+  for (let k = DIG_WALL.from; k < 3; k++) { const rk = D.r - 4 * k; if (r > rk - 0.85 && r < rk + 0.6 && !onRamp(a, k)) { const q = rk + 0.9; return { x: ox + D.x + dx / r * q, z: oz + D.z + dz / r * q, a: at.a ?? 0 }; } }
+  return null;
+}
