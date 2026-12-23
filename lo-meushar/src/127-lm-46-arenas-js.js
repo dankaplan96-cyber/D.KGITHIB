@@ -110,19 +110,20 @@
     const street=W3.scene.getObjectByName('Battle street 21'); let floor=null;
     if(street){ street.children.forEach((c,i)=>{ if(c.geometry&&c.geometry.type==='PlaneGeometry'&&!floor){ floor=c; return; } c.visible=false; }); }
     const g=new THREE.Group(); g.name='Battle set 46'; S.set=g; S.anim=[];
-    const look=mk(g)||{};
+    const look=mk(g,S)||{};
+    if(floor&&look.ownFloor) floor.visible=false;
     if(floor&&look.floor!=null){ floor.material=floor.material.clone(); floor.material.color.setHex(look.floor); if(look.floorMetal){ floor.material.metalness=look.floorMetal; floor.material.roughness=.35; } }
     W3.scene.children.forEach(o=>{ if(look.sky&&o.material&&o.material.uniforms&&o.material.uniforms.top&&o.material.uniforms.bot){ o.material.uniforms.top.value.setHex(look.sky[0]); o.material.uniforms.bot.value.setHex(look.sky[1]); } });
     if(look.fog&&W3.scene.fog){ W3.scene.fog.color.setHex(look.fog); }
     g.traverse(o=>{ if(o.isMesh){ o.receiveShadow=true; } }); W3.scene.add(g);
   }
-  function clear(){ if(S.set&&S.set.parent) S.set.parent.remove(S.set); if(S.set) S.set.traverse(o=>{ if(o.geometry) try{ o.geometry.dispose(); }catch(e){} }); S.set=null; S.anim=[]; }
+  function clear(){ if(S.set&&S.set.parent) S.set.parent.remove(S.set); if(S.set) S.set.traverse(o=>{ if(o.geometry&&!o.geometry.userData.shared) try{ o.geometry.dispose(); }catch(e){} }); S.set=null; S.anim=[]; }
 
   function install(){
     if(window.__LM46C__) return; if(!(window.LM40&&typeof window.enterCombat3D==='function'&&typeof W3!=='undefined')){ setTimeout(install,80); return; } window.__LM46C__=true; ({Kit:K,G,V,MAT_SHINY:SH}=window.LM40);
     const raw=window.enterCombat3D; window.enterCombat3D=function(){ const r=raw.apply(this,arguments); try{ build(); }catch(e){ console.warn('[LM46 arena]',e); } return r; };
     const rawA=W3.animateCombat3D; W3.animateCombat3D=function(dt){ const r=rawA.apply(this,arguments); try{ if(W3.mode==='combat'&&S.set&&!(G&&G.settings&&G.settings.reduceMotion)){ S.t+=Math.min(.05,dt||.016); S.anim.forEach(f=>f(S.t)); } else if(W3.mode!=='combat'&&S.set) clear(); }catch(e){} return r; };
-    window.LM46ARENA={build,clear,S};
+    window.LM46ARENA={build,clear,S,SETS};
   }
   const later=()=>setTimeout(()=>setTimeout(install,0),0);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',later,{once:true}); else later();

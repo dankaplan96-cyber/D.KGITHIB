@@ -2304,10 +2304,10 @@ function boot(){
   tapBtn($("#btn-load-title"), ()=>{ SFX.click(); G=G||freshState(); openMenu("saves", true); });
   tapBtn($("#btn-settings-title"), ()=>{ SFX.click(); G=G||freshState(); openMenu("set", true); });
   tapBtn($("#btn-credits"), ()=>modal("לא מאושר",
-    `<p><b>סיפור על אורי, אמנות רחוב, ועיר שמנסה למחוק כל דבר שמסתכל בחזרה.</b></p>
-     <p>הרפתקה בעולם פתוח עם קרבות בתורות: אמן רחוב אחד, החבר הכי טוב שלו רון, שני חתולים (פיץ וניקס) — והקול האפור שאומר "אל תתחיל".</p>
-     <p style="color:var(--paper-dim)">כל בוס במשחק מובס הכי טוב כשמבינים אותו.</p>
-     <p style="color:var(--paper-dim);font-size:.85em">פיתוח, עיצוב ומוזיקה: MEA Studio · גרסה 0.50</p>`,
+    `<p><b>אורי מצייר עיניים על קירות. העיר מוחקת אותן. מישהו צריך להפסיק ראשון, וזה לא יהיה אורי.</b></p>
+     <p>הרפתקה עם קרבות בתורות, חבר אחד טוב, שני חתולים עם כובעים, וקול אפור אחד שאומר "אל תתחיל".</p>
+     <p>אפשר לנצח כל בוס בכוח. עדיף להבין אותו.</p>
+     <p style="color:var(--paper-dim);font-size:.9em">סיפור, עיצוב ומוזיקה: MEA Studio<br>גרסה 0.55</p>`,
     [{t:"סגירה", primary:true}]));
   tapBtn($("#hud-menu"), ()=>{SFX.click(); openMenu();});
   tapBtn($("#hud-map"), ()=>{SFX.click(); openMap();});

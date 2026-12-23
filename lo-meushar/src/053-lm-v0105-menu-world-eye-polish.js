@@ -223,19 +223,19 @@
         r.addEventListener('change',()=>commit(key,+r.value,false));
         tile.appendChild(r); grid.appendChild(tile);
       }
-      let g=section('🔊 קול ורטט');
+      let g=section('קול ורטט');
       toggle(g,'music','מוזיקה'); slider(g,'עוצמת מוזיקה','musicVolume',70);
       toggle(g,'sfx','צלילי משחק'); slider(g,'עוצמת צלילים','sfxVolume',70);
       toggle(g,'haptics','רטט בלחיצה',true);
-      g=section('👁️ תצוגה');
+      g=section('תצוגה');
       segment(g,'גודל טקסט','fontScale',[[.9,'קטן'],[1,'רגיל'],[1.15,'גדול'],[1.3,'ענק']],S.fontScale||1);
       toggle(g,'highContrast','ניגודיות גבוהה'); toggle(g,'bigTargets','כפתורים גדולים');
-      g=section('🎬 תנועה');
+      g=section('תנועה');
       toggle(g,'joystick','ג׳ויסטיק תנועה',true); toggle(g,'reduceMotion','הפחתת אנימציות'); toggle(g,'screenShake','רעידות מסך',true);
-      g=section('🎮 משחק');
+      g=section('משחק');
       segment(g,'רמזים','hints',[['off','כבוי'],['gentle','רגיל'],['full','מלא']],S.hints||'gentle');
       toggle(g,'skipMinigames','דילוג על מיני־משחקים'); toggle(g,'combatTutorials','הדרכת קרב'); toggle(g,'timing','תזמון בקרב',true);
-      body.appendChild(div('lm39-about','<b>לא מאושר</b> · MEA Studio · גרסה 0.54'));
+      body.appendChild(div('lm39-about','<b>לא מאושר</b> · MEA Studio · גרסה 0.55'));
     };
 
     MENU_RENDER.quests=function(body){

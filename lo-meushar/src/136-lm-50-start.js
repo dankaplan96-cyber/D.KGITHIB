@@ -8,7 +8,7 @@
   function tip(t){ if(!el){ el=document.createElement('div'); el.id='lm50-tip'; document.body.appendChild(el); } if(t){ if(el.textContent!==t) el.textContent=t; el.classList.add('on'); } else el.classList.remove('on'); }
   function tick(){
     if(typeof G==='undefined'||!G||!G.flags||!G.started||G.flags.lm50_taught){ if(el) tip(''); document.body.classList.remove('lm50-teach-move'); return; }
-    const free=typeof W3!=='undefined'&&W3.mode==='explore'&&typeof canControl==='function'&&canControl()&&!document.body.classList.contains('dialog-open')&&!document.body.classList.contains('lm35-op'); if(!free||!W3.player) return tip('');
+    const free=typeof W3!=='undefined'&&W3.mode==='explore'&&typeof canControl==='function'&&canControl()&&!document.body.classList.contains('dialog-open')&&!document.body.classList.contains('lm35-op')&&!document.querySelector('#canvas-screen:not(.hidden),#ending-screen:not(.hidden),#title-screen:not(.hidden),#map-screen:not(.hidden)'); if(!free||!W3.player) return tip('');
     const p=W3.player.position; if(!from){ from={x:p.x,z:p.z}; step='move'; t0=Date.now(); }
     if(step==='move'){ const joy=document.body.classList.contains('lm43-joy-on'); document.body.classList.toggle('lm50-teach-move',joy); tip(joy?'גררו את העיגול הוורוד כדי ללכת':'הקישו על הרצפה כדי ללכת'); if(Math.hypot(p.x-from.x,p.z-from.z)>2.2){ step='go'; t0=Date.now(); document.body.classList.remove('lm50-teach-move'); } }
     else if(step==='go'){ tip('לכו אל עמוד האור. שם מחכה המשימה'); if(Date.now()-t0>7000){ step='look'; t0=Date.now(); } }
