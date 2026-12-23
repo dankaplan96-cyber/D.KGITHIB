@@ -443,7 +443,8 @@ export class HUD {
     // UI-613: the step is not said twice — not while the opening's step panel names it, not when the headline has its words
     const tutStep = UI613 && !!this.game.story?.cur?.steps?.panelStep?.();
     const showStep = stepText && !(UI613 && (tutStep || saysAlready(b.textContent, stepText)));
-    $('#objective').innerHTML = b ? b.outerHTML + (showStep ? `<span class="s next">${t('obj_next')} ${step.innerHTML.replace(/^[\s◆•·-]+/, '')}</span>` : '') : html;
+    const bare = showStep && /^\d+\s*\/\s*\d+$/.test(stepText);   // (a count alone is no step: it goes with the goal, "Wake the three dark crystals 2/3")
+    $('#objective').innerHTML = b ? (bare ? b.outerHTML.replace(/<\/b>$/, ` <span style="white-space:nowrap">${stepText}</span></b>`) : b.outerHTML) + (showStep && !bare ? `<span class="s next">${t('obj_next')} ${step.innerHTML.replace(/^[\s◆•·-]+/, '')}</span>` : '') : html;
     $('#pause-objective').innerHTML = html;
     $('#holomap .objective').innerHTML = html;
     const goal = goalOf(html) + (stepText && !tutStep ? ' | ' + stepText.replace(/\s*\(\d+\s*\/\s*\d+\)/g, '') : '');   // (UI-613: the opening's steps do not bring the goal panel back: their own panel shows them)
