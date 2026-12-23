@@ -67,6 +67,7 @@ const CODE_BOX = { x: SHAFT_TOP.x, z: SHAFT_TOP.z + 3.6 };
 const BAL_AT_SHAFT = { x: SHAFT_TOP.x - 1.6, z: SHAFT_TOP.z + 4.4, a: Math.atan2(1.6, -0.8) };
 const REGION_OF = { zeelich: 'zeelich', workshop: 'zeelich', upper: 'zeelich', council: 'zeelich', archive: 'zeelich', desert: 'desert', condA: 'desert', condB: 'desert', hamalayi: 'hamalayi', obsv: 'hamalayi' };
 
+const HALLREAD = !/^(old|.*\bold-hall\b.*)$/.test(typeof location === 'undefined' ? '' : (/[?&]stutter2212=([\w,-]+)/.exec(location.search)?.[1] || ''));   // (STUTTER-2212: place() reads an area only for those who stand in it; `old-hall`: as before)
 export class Network extends ChapterBase {
   // CAMPAIGN-8 (wave 6): the friends seen taking their stations over, the knocking turned to four (story/netline.js)
   get thread() { return (this.story._nw ||= new NetThread(this)); }
@@ -210,7 +211,9 @@ export class Network extends ChapterBase {
     // (all five lit: he has taken a ship to Citadel and waits at the shaft's collar in the station's yard, through the
     //  next two chapters too)
     if (id === 'baldino' && this.done() >= 5) return { ...BAL_AT_SHAFT };
-    const Z = this.Z, D = id === 'ilka' || id === 'dallan' ? this.D : null;
+    // (STUTTER-2212: Zeelich only for its own three: Zoé and Arthur in the lamp room, Mira in the valve room, Ilka and Dallan
+    //  at the bore and Pim in the dome waited hidden for it after a load in the chapters past this one)
+    const Z = HALLREAD && !['baldino', 'hesk', 'oku'].includes(id) ? {} : this.Z, D = id === 'ilka' || id === 'dallan' ? this.D : null;
     if (!Z) return undefined;
     switch (id) {
       case 'baldino':
@@ -225,7 +228,7 @@ export class Network extends ChapterBase {
       case 'ilka': return D?.bore ? { x: D.bore.x - 2.6, z: D.bore.z + 2.4, a: 0.6 } : undefined;
       case 'dallan': return D?.bore ? { x: D.bore.x + 2.8, z: D.bore.z + 2.6, a: -0.6 } : undefined;
       // (up to the dome by its door, seen going: he vanished from the monastery's yard in front of Twinsen: story/index.js walkOn)
-      case 'pim': return f.c10_pim && R.obsv ? { x: R.obsv.telescope.x - 1.0, z: R.obsv.telescope.z + 1.1, a: Math.PI * 0.8, via: this.game.regions?.built('hamalayi')?.observatory?.door } : undefined;
+      case 'pim': return f.c10_pim && R.obsv ? { x: R.obsv.telescope.x - 1.0, z: R.obsv.telescope.z + 1.1, a: Math.PI * 0.8, via: (HALLREAD ? this.game.regions?.rooms_.hamalayi : this.game.regions?.built('hamalayi'))?.observatory?.door } : undefined;   // (the door if it is there: asked so, he does not wait for it)
       case 'vesk': case 'doran': return null;
     }
     return undefined;
