@@ -20,6 +20,7 @@
 // points). One of them changed by more than a couple of millimetres, added or taken away, and the whole set is built as
 // without the bake: never a wrong shade. Then bake again: the tool's first lines say how.
 import * as THREE from 'three';
+import { runKey } from '../engine/low613.js';
 import { AO2212 } from './desertao2212data.js';
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || ''); } catch { return new URLSearchParams(); } })();
@@ -99,9 +100,13 @@ function twin(B, m, zone) {
   return T.get(k);
 }
 
+// on Low (the menu's, or Auto's tier at that moment) an area is built without the shade: not one triangle more there. A preset
+// changed in play shows at the area's next build, after the game is started again
+const onLow = () => /^low/.test(runKey(globalThis.game?.settings) || '');
+
 // what became of each baked area: an area that falls back looks only a little flatter, so it has to be asked for
 const STATE = {}, AREAS = Object.keys(AO2212);
-export const shadeState = () => AREAS.map((id) => { const r = STATE[id]; return r ? { id, on: r.on && r.laid === r.baked, why: r.why || (r.on && r.laid !== r.baked ? `${r.laid} of ${r.baked} pieces laid` : ''), baked: r.baked, laid: r.laid } : { id, on: false, why: 'never built', baked: 0, laid: 0 }; });
+export const shadeState = () => AREAS.map((id) => { const r = STATE[id]; return r ? { id, ...(r.low ? { low: true } : {}), on: r.on && r.laid === r.baked, why: r.why || (r.on && r.laid !== r.baked ? `${r.laid} of ${r.baked} pieces laid` : ''), baked: r.baked, laid: r.laid } : { id, on: false, why: 'never built', baked: 0, laid: 0 }; });
 
 export class AoSet {
   constructor(B, id, data = AO2212[id]) { this.B = B; this.id = id; this.data = data; this.items = []; this.blocks = []; this.grounds = []; }
@@ -110,6 +115,11 @@ export class AoSet {
   ground(H, x0, x1, z0, z1) { const h = []; for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) h.push(+H(x, z).toFixed(3)); this.grounds.push({ x0, x1, z0, z1, h }); }
   done() {
     if (!DAO) return { on: false, why: 'old' };
+    if (onLow() && !globalThis.__AO_REC) {
+      for (const it of this.items) this.B.add(it.geo, it.mat, ...it.at);
+      if (!globalThis.__AO_KEEP) AO2212[this.id] = null;
+      return (STATE[this.id] = { on: false, low: true, why: 'built on Low: plain', id: this.id, baked: 0, laid: 0, triangles: 0, before: 0, ms: 0 });
+    }
     const t0 = performance.now();
     const { B, id, data: D, items } = this, r = { on: false, why: '', id, baked: 0, laid: 0, triangles: 0, before: 0 };
     for (const it of items) { const [x, y, z, rx, ry, rz] = it.at; it.m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(1, 1, 1)); it.p = print(it.geo, it.m); }

@@ -71,6 +71,8 @@ flatter, and the console says `aobake: the shade of "harbour" is off (changed: f
 | `3 of 6 pieces laid` | the bake matches, but a mesh the game draws holds other triangles than the pieces put into it: a pass after the build changed it |
 | `never built` | the builder did not run (an old switch), or its set is never closed with `done()` |
 
+**Low is not a fault.** On Low (below) `shadeState()` says `low: true`, `built on Low: plain`, and nothing is written to the console.
+
 An `=old` switch of other work that moves these pieces does it too; that is right, not a fault. A colour, a texture or a
 town house's model does not.
 
@@ -83,7 +85,7 @@ table below are therefore drawn in full only from this fix on.
 ### The watch
 
 - **`tests/aoalive2212.mjs`**, about two minutes: fails, by name and with the reason, when any area's shade is off or any piece is
-  not laid. It also proves itself: with the quay's copings as they were (`?desertseam2112=old-coping`) it must report the harbour.
+  not laid, or when an area on Low is not plain. It also proves itself: with the quay's copings as they were (`?desertseam2112=old-coping`) it must report the harbour.
   **Run it after every merge that touches Desert Island.**
 - **`tests/feedback-guard.mjs`, SHADE:** the same question in every chapter where Desert Island is built.
 - `tests/desertao2212.mjs` asks it too, beside the shade itself.
@@ -112,6 +114,27 @@ each way in turn. Other agents were working at the time, so times are only rough
 - **No second copy is kept:** each area's data is dropped once it is laid, and so are the triangles it replaces.
 - **Draw calls:** a shaded material keeps the place in the draw order of the one it stands for (`ordOf`, one line in
   `engine/drawbatch.js`), so the pieces join the same batches.
+
+### On Low: without it
+
+On Low the areas are built without the shade: the same pieces in their plain materials, not one triangle or draw more than with
+`?desertao2212=old`, and nothing kept beside them in memory. Low is the menu's Low, or Auto when its tier is low at the moment the
+island is built. **A preset changed during play shows after the island's next build, that is, when the game is started again:** from
+Low to Balanced the walls stay plain until then, and from High to Low they stay shaded. The ground's own soft shade stays on Low: it
+is in the colours of points the ground has anyway.
+
+Triangles drawn on Low with the shadow map (draw calls), Low set before the island is built, fresh browsers, noon:
+
+| View | `?desertao2212=old` | Low |
+|---|---|---|
+| Courtyard | 89,833 (36) | 89,833 (36) |
+| The Hacienda's front | 90,733 (44) | 90,733 (44) |
+| Plaza | 449,314 (126) | 449,314 (126) |
+| Quay lane | 174,103 (47) | 174,103 (47) |
+| Street | 354,300 (132) | 354,300 (132) |
+| The bell's deck | 65,680 (19) | 65,680 (19) |
+
+The shadow map's share is the same too, in every view.
 
 ## Tests
 
@@ -146,6 +169,8 @@ the dig (the reason: below). After the piles' last bake, run again: `module-pars
 `desertao2212` 18/18, `desertbits2112` 12/12, `desertblend2212` 12/12.
 
 After the deck's bake was taken out: `module-parse` PASS, `aoalive2212` 5/5, `desertao2212` 17/17, `desertbits2112` 12/12.
+
+With Low built plain: `module-parse` PASS, `aoalive2212` 7/7 (two new: Low), `desertao2212` 17/17, `feedback-guard` in chapter 4 (`ONLY=SHADE`) PASS.
 
 `chapter4`'s stuck walk was looked into after all: he had run out of magic before the crystal mites' nest on the second terrace, which
 opens only to the lightning (SPELLS-UNIQUE-2112). Not this work, and not the ground.
