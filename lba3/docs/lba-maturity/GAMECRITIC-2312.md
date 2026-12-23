@@ -50,10 +50,10 @@ Played four times.
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| C1 | The strainer tick is the first real fight, about ten minutes in. A script that knows the trick lost 9 to 40 health, and three clovers in one run. | A new player may leave here. | Third failure: the tell gets longer and a line names the trick. Try it with two people who have never played. **S** | played by a script; **needs people** |
-| C2 | Messages pile up when he is quick: three boxes over the picture (A10). | Nobody reads three boxes during action. | One at a time. A newer message of the same kind replaces the older one. **S** | played |
-| C3 | "Find the source of the heat" says nothing about this room. The third crystal hides behind a wall corner. | He circles a dark room. | When he sees the first dark crystal, change the goal to "Wake the dark crystals". A faint glow on the third. **S** | played |
-| C4 | The camera is far, and props are the same grey-brown as the floor. | He misses the chest and the valve. | Camera 20 % nearer; a warm rim light on things that can be used. **M** | seen |
+| K1 | The strainer tick is the first real fight, about ten minutes in. A script that knows the trick lost 9 to 40 health, and three clovers in one run. | A new player may leave here. | Third failure: the tell gets longer and a line names the trick. Try it with two people who have never played. **S** | played by a script; **needs people** |
+| K2 | Messages pile up when he is quick: three boxes over the picture (A10). | Nobody reads three boxes during action. | One at a time. A newer message of the same kind replaces the older one. **S** | played |
+| K3 | "Find the source of the heat" says nothing about this room. The third crystal hides behind a wall corner. | He circles a dark room. | When he sees the first dark crystal, change the goal to "Wake the dark crystals". A faint glow on the third. **S** | played |
+| K4 | The camera is far, and props are the same grey-brown as the floor. | He misses the chest and the valve. | Camera 20 % nearer; a warm rim light on things that can be used. **M** | seen |
 
 ### Chapter 2: The Project (three valves)
 Orchard, depot and cliffs played with real inputs.
@@ -134,3 +134,18 @@ right humour. The village and the monastery look good (D1, D2).
 | L3 | Yorna is so large that her head or belly covers whoever else speaks (D4, D5). | Tashi's warning and the goodbye with Pim are lost behind her. | In talks of three or more, stand her at the back; or give the camera search her real width. **S to M** | played at reading pace |
 | L4 | Yorna, station, Pim, icefall, Pim, station, Yorna: six walks for one fuse. | It is the third "first do me a favour" in three chapters (rope, jar, kite). | Let Pim follow him to the icefall, and hand over the fuse there. **S** | played |
 | L5 | The cliff behind the lift is one flat dark sheet. | It is the backdrop of the whole second half. | Ledges with snow, icicles, a little colour change. **M** | seen |
+
+### Chapter 7: The Observatory (the ridge, the dome, the glacier vent)
+Played at reading pace: 7.7 minutes for the script, 3.3 acting and 4 in talk, 53 lines, 280 metres.
+
+**Strengths.** Sefa and Pim ("That's where we keep the goats now." "Goats.") say in four lines what loneliness is, and
+Tashi answers the signal with his belt buckle. Two suns and turning mirrors make a fair puzzle with a beautiful idea.
+**The telescope that jerks three times and points down, not up, is the best turn of the story so far.**
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| V1 | Sendell speaks to him for the first time, in the same far corner shot as the rest of the room (E1). | The great meeting of the middle of the game looks like any other line. | Dim the room, bring the camera to the crystal and his face, let the light move with her words. **M** | played at reading pace |
+| V2 | The dome is a square stone room with no dome and no sky (E1). | The outside promises an observatory. | A round wall or a ring of ribs, an open slit, a star floor. **M** | seen |
+| V3 | "Below, Citadel is not the island Twinsen left", while the picture shows a bare plateau, a sign and a windsock (E3). | The turn to the evacuation is told, not shown. | One wide shot of the ships and the queue on the bridge. **S** | played |
+| V4 | The second glider flight is skipped too, like the first (S1). | Two flights, none seen. | One short film with two endings serves both. **M** | played |
+| V5 | Six lines of radio are spoken over his back at the vent (E2). | Arthur's fear is the emotional point. | Cut to Twinsen's face for "WE'RE not on it!". **S** | played |
