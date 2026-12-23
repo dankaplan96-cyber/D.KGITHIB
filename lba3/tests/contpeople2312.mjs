@@ -80,7 +80,7 @@ check('2 ?contpeople=old: the held key moves him', O.held.state !== 'play' || O.
   const G = await game('', mid, { set: '{"sfx":0,"music":0,"voice":0}', routes: (page) => page.route('**/poly/p68Pember.json', async (r) => { await let_; r.fallback().catch(() => {}); }) });
   const up = await G.press(), ap = await G.seen('applied'), gone = await G.seen('gone'); await sleep(1000); const in_ = await G.now();
   go(); await sleep(5000); const end = await G.now(); await G.browser.close();
-  check('3 a model that never answers, sound off: in after about 8 s, its people once it comes', ap.t - up.t > 7900 && ap.t - up.t < 11000 && gone.t - ap.t < 8000 && in_.state !== 'title' && end.people === N.people[1], { waited: ap.t - up.t, thenGone: gone.t - ap.t, people: [gone.people, end.people] });
+  check('3 a model that never answers, sound off: in after about 8 s, its people once it comes', ap.t - up.t > 7900 && ap.t - up.t < 11000 && gone.t - ap.t < 8000 && !['title', 'loading'].includes(in_.state) && end.people === N.people[1], { waited: ap.t - up.t, thenGone: gone.t - ap.t, people: [gone.people, end.people] });
 }
 {
   optional(/p68Pember/, 'refused on purpose'); expectError(/p68Pember|ERR_FAILED/, 'refused on purpose');
@@ -111,9 +111,10 @@ check('2 ?contpeople=old: the held key moves him', O.held.state !== 'play' || O.
   await Promise.all([page.waitForNavigation({ timeout: 60000 }), page.click('#slotconfirm [data-act="slotyes"]')]);
   const g2 = await G.seen('gone', 180000); await sleep(600); out.slot = [g2.room, (await G.now()).state, await page.evaluate(() => !!game.picKeys)];
   await pause(); await Promise.all([page.waitForNavigation({ timeout: 60000 }), page.click('#pause [data-act="quit"]')]);
-  await page.waitForFunction(() => window.game && game.state === 'title' && !game.preparing && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 180000, polling: 100 });
-  await page.click('[data-act="new"]'); await page.waitForFunction(() => game.state !== 'title', null, { timeout: 60000, polling: 100 });
+  await page.waitForFunction(() => window.game && game.screen === 'title' && !game.preparing && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 180000, polling: 100 });
+  await page.click('[data-act="new"]'); if (await page.evaluate(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');   // (there is a save: it asks)
+  await page.waitForFunction(() => !['title', 'loading'].includes(game.state), null, { timeout: 60000, polling: 100 });
   out.new = [(await G.now()).state, await page.evaluate(() => !!game.picKeys || __rec.length)]; await G.browser.close();
-  check('5 Citadel, a load from the pause menu, the title and a new game', out.cont[0] === 'citadel' && out.slot[0] === 'well' && [out.cont, out.slot].every((r) => r[1] !== 'title' && r[1] !== 'pause' && !r[2]) && !out.asked.length && !out.new[1], out);
+  check('5 Citadel, a load from the pause menu, the title and a new game', out.cont[0] === 'citadel' && out.slot[0] === 'well' && [out.cont, out.slot].every((r) => !['title', 'loading', 'pause'].includes(r[1]) && !r[2]) && !out.asked.length && !out.new[1], out);
 }
 process.exit(done() ? 1 : 0);
