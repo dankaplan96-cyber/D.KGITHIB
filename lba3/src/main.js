@@ -130,6 +130,7 @@ import { FoundObject } from './game/found.js';
 import { stage as itemStage } from './game/itemlook.js';
 import { warmStage } from './engine/stagewarm.js';   // (STUTTER-2212: the item viewer made ready while the game loads)
 import { Story, ORDER, OLD_ORDER, EXP_KEYS, chapterNumber } from './game/story/index.js';
+import { CONTPEOPLE, FRAMES as CONT_FRAMES, lateModels, latePeople, paintSeen, PicKeys } from './game/contpeople2312.js';   // (CONTPEOPLE-2312: Continue on Principal Island: its people under the picture; no key under it)
 import { castReady, readyCast } from './game/story/ballastra.js';   // (EXP-2: the Ballastra cast's models, on demand)
 import { MAGIC_STEPS } from './game/story/magic.js';
 import { CRYSTAL_WORLD, CRYSTAL_TOTAL, crystalsIn } from './game/crystals.js';
@@ -667,7 +668,7 @@ class Game {
     this.regions = new Regions(S, P, (gid, rooms, why) => this.regionBuilt(gid, rooms, why));
     this.regions.afterBuilt = (gid, rooms) => this.regionReady(gid, rooms);
     this.regions.citadelRoot = this.world.root;   // (TEX-1712: what an area's builder puts on Citadel: regions.js finish)
-    this.regions.paint = nextPaint;   // (TITLE-LOAD: an area built in steps paints between them: regions.js buildAsync)
+    this.regions.paint = () => this.paint();   // (TITLE-LOAD: an area built in steps paints between them: regions.js buildAsync)
     this.regions.speed = Math.min(30, Math.max(0.2, L.citadel / CITADEL_REF));
     this.rooms = this.regions.rooms;
     for (const id of areas[0] === '*' ? [...this.regions.groups.values()].map((G) => G.rooms[0]) : areas) {
@@ -1116,6 +1117,8 @@ class Game {
     if (s) out.push(...this.saveAreas(s));
     return out;
   }
+  // (CONTPEOPLE-2312: the paint a load waits for; with the tab in the background, where nothing is painted, at once)
+  paint() { return CONTPEOPLE && this._loadingAreas ? paintSeen(nextPaint) : nextPaint(); }
   // builds the areas not built yet under the loading screen (a load, the benchmark); resolves when done (under the
   // tests' fixed stepping: at once)
   // (`shown`: the caller's own picture, up already, and hidden by the caller)
@@ -1123,7 +1126,7 @@ class Game {
     if (!this.regions.missing(ids).length) return Promise.resolve();
     if (this.testFreeze) { for (const id of ids) this.regions.ensure(id, 'load'); return Promise.resolve(); }
     const card = shown || new ArriveCard(text, true);
-    return this.regions.buildAsync(ids, 'load', async (i, n, gid, est) => { card.step(i, n, est); await nextPaint(); }).finally(() => { if (!shown) card.hide(); });
+    return this.regions.buildAsync(ids, 'load', async (i, n, gid, est) => { card.step(i, n, est); await this.paint(); }).finally(() => { if (!shown) card.hide(); });
   }
   // the areas a save needs as it loads: the room it stands in and the areas of its chapter
   saveAreas(s) { return [...(s?.room ? [s.room] : []), ...(CHAPTER_AREAS[s?.flags?.chapterKey] || [])]; }
@@ -2106,9 +2109,10 @@ class Game {
     this.story.start();
   }
   // STUTTER-2212: once a frame of play is on the canvas (the frames wait while a load's programs are made: gfxHold)
-  whenDrawn(fn) {
-    const t0 = performance.now(); this._draws = 0;
-    const look = () => { if (this._draws > 0 || performance.now() - t0 > 6000) fn(); else requestAnimationFrame(look); };
+  // (CONTPEOPLE-2312: `n` of them, where people are built in the first; time away in another tab doesn't count: a gap is 1 s at most)
+  whenDrawn(fn, n = 1) {
+    let t0 = performance.now(), left = 6000; this._draws = 0;
+    const look = () => { const now = performance.now(); left -= CONTPEOPLE ? Math.min(now - t0, 1000) : now - t0; t0 = now; if (this._draws >= n || left < 0) fn(); else requestAnimationFrame(look); };
     requestAnimationFrame(look);
   }
   // loads the autosave, or a manual slot's key (SAVE-SLOTS: Load Game); either goes through the same migration
@@ -2123,9 +2127,10 @@ class Game {
     // (STUTTER-2212: the picture first, painted, whatever the load then has to do; gone with the first frame of play)
     if (LOADPIC && s && !this.testFreeze && !ready) {
       const build = this.regions.missing(this.saveAreas(s)).length > 0 || cast, pic = new ArriveCard('Loading…', true, true);
+      const late = lateModels(s), keys = CONTPEOPLE ? (this.picKeys = new PicKeys()) : null;   // (CONTPEOPLE-2312)
       this._loadingAreas = true; if (build) this._loadBuilt613 = true;   // (PERF-RESEARCH-613, as below)
-      nextPaint().then(() => Promise.all([this.buildAreas(this.saveAreas(s), 'Loading…', pic), cast ? readyCast() : null])).catch((e) => console.warn('area build failed', e))
-        .then(() => { try { this.startContinue(key, true); } finally { this._loadingAreas = false; this.whenDrawn(() => pic.clear()); } });
+      this.paint().then(() => Promise.all([this.buildAreas(this.saveAreas(s), 'Loading…', pic), cast ? (late ? latePeople(null, readyCast) : readyCast()) : null, late && latePeople(late)])).catch((e) => console.warn('area build failed', e))
+        .then(() => { try { this.startContinue(key, true); } finally { this._loadingAreas = false; this.whenDrawn(() => { pic.clear(); keys?.lift(); }, late ? CONT_FRAMES : 1); } });
       return;
     }
     if (s && !this.testFreeze && !this._loadingAreas && (this.regions.missing(this.saveAreas(s)).length || cast)) {
@@ -2559,6 +2564,7 @@ class Game {
 
   // (P172: the menu's own actions may change the state while it is up: setState knows them by _inAct)
   act(a, btn) {
+    if (this.picKeys?.up) return;   // (CONTPEOPLE-2312: Enter on a button that kept the focus under a load's picture)
     this._inAct = (this._inAct || 0) + 1;
     try { return this._act(a, btn); } finally { this._inAct--; }
   }
@@ -4460,6 +4466,7 @@ class Game {
     if (this.played != null && PLAYED.has(this.state)) this.played += dt;   // (SAVE-SLOTS: play time, shown in the save slots)
     const input = this.input;
     input.update(dt);   // (dt: the pad's map button, a tap or a hold)
+    if (this.picKeys?.frame(input)) this.picKeys = null;   // (CONTPEOPLE-2312: nothing pressed under a load's picture acts)
     this.controlsByDevice();
     this.deviceHints();
 

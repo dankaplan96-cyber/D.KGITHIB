@@ -1,0 +1,53 @@
+# CONTPEOPLE-2312: Continue on Principal Island builds its people under the picture (23.12.2026)
+
+Registry row 461. Found while looking at the chapter 17 freeze (row 442 cured that one: no area is built in play any more).
+
+## 1. What is wrong
+
+About a second after the loading picture has gone, one frame of 0.39 to 0.77 s (RTX 4060 desktop, other programs running). In
+it 43 residents of Principal Island are built at once; 53 to 58 people in all come in view.
+
+Their models are fetched only for that island, and only by its stories, once he is in play: `story/p68.js` fetchCast (11),
+`story/ch17entry.js` fetch (3 of the same), `principal68s3.js` with `principal68s7.js` (14). Other islands' people wear models
+fetched at startup and are built with their area, under the picture. Ballastra's have been waited for there since row EXP-2.
+That is from reading the code; section 4 has the run that has to confirm it.
+
+## 2. What changes
+
+`src/game/contpeople2312.js`, and lines in `src/main.js` (startContinue, whenDrawn, buildAreas' paint, frame, act).
+`?contpeople=old` is the way before.
+
+- A load that puts him in a room of Principal Island fetches the same 22 models under the picture, beside the areas and the
+  Ballastra cast. The picture then stays for three drawn frames instead of one: the stories find the models there, and the
+  people are built in the first of them. No story file changes.
+- **Never for good.** The wait for the models ends after 8 s, whatever they do (on this island the Ballastra cast's too). Then
+  he is let in and the people come later, as before. After that the picture waits at most 6 s for its frames, as in row 442.
+- **The tab in the background.** The browser paints nothing there, so the load stood still until he came back. Now it goes
+  on. The picture waits for his return and its three frames; the time away does not count against the 6 s.
+- **Keys.** While a load's picture is up no key, button, click or stick does anything, on every island. Until the save was
+  applied they worked the title's menu under it, and in the frames after that Twinsen. One held as the picture goes does
+  nothing until it is let go. So the pause menu cannot be opened under it either, and leaving means pausing once it is gone.
+
+## 3. Not changed
+
+- Continue on Ballastra waits for its cast without a limit of its own. One request that never answers can hold the picture
+  there for about three minutes (`engine/fetchretry.js`: 20, 40, 60 and 60 s). A limit would let a slow connection in to an
+  island without its people, and none of them come until the last model is there. That is a choice for a row of its own.
+- Arriving on Principal Island by ship is not a load of a save; whether the same frame falls into the arrival is not measured.
+- `?stutter2212=old-loadpic` (no picture at all) keeps the old way.
+
+## 4. Checks
+
+Without a browser, 23.12:
+
+| | |
+|---|---|
+| The list against what the stories ask for, and who else fetches people | 22 of 22; nobody else (part 0 of the test) |
+| Keys, pad, sticks and mouse held over, the 8 s, the background paint: the real `input.js` with a made-up page | 23 of 23 |
+| `tests/module-parse.mjs` | PASS, 855 files |
+
+`tests/contpeople2312.mjs` in a browser: **not run yet**. Nor are these:
+
+- press to play, before and after, on a quiet computer: at most 0.5 s longer;
+- the frames after the picture on Citadel, Desert Island, Zeelich, the Hamalayi and Ballastra: is the same frame there;
+- the desktop app, a slower machine.
