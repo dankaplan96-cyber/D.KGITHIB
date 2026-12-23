@@ -28,12 +28,12 @@ export async function warmHud(make, mark = ([el]) => el) {
   if (!HUDWARM || typeof document === 'undefined') return null;
   const box = document.createElement('div'), t = performance.now();
   box.id = 'hudwarm'; box.setAttribute('aria-hidden', 'true'); box.inert = true; box.style.cssText = CSS;
-  let painted = false;
+  let painted = false, last = 0;
   try {
     const els = make().filter(Boolean), seen = shown(mark(els), 'hudwarm');
     box.append(...els); document.body.append(box);
-    if (seen) painted = await Promise.race([seen, wait(LAST_MS).then(() => false)]);
+    if (seen) painted = await Promise.race([seen, new Promise((r) => { last = setTimeout(r, LAST_MS, false); })]);
     else { await frame(); await frame(); await wait(BLIND_MS); }
-  } finally { box.remove(); }
+  } finally { clearTimeout(last); box.remove(); }   // (nothing of it is left to go off in play)
   return { ms: Math.round(performance.now() - t), painted };
 }

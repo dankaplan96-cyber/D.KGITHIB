@@ -55,8 +55,10 @@ Over 300 ms: 7 of 9 with, 4 of 9 without. Those frames are far longer than what 
 busy PC: in the profiles the time lies inside functions that do next to nothing (225 ms in `setFromEuler`, 253 ms in `lookAt`, the
 second one without the cure), and in the eight runs with a watcher in a process of its own, the watcher often stood still in the same
 second (up to 1.2 s), the load at 90 to 100 %; not beside every long frame. What speaks against: the side with the cure had more of
-them. Nothing in the cure runs in play, but **that is reasoning, not a measurement**. A quiet window has to show that the cure adds
-no long frame to a fight; until then the row stays open.
+them. An earlier version of this page said that nothing in the cure runs in play, from reasoning. That was wrong: its safety timer
+(20 s, for a window that never paints) was not taken back and went off once, 20 s after the game had loaded, doing nothing. It is
+taken back now. A quiet window counts the cure's calls in play and has to show that it adds no long frame to a fight; until then
+the row stays open.
 
 Not tried: the desktop app, a slower machine.
 
