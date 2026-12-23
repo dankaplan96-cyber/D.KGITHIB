@@ -591,7 +591,8 @@ export function buildOld163(scene, physics, { gridRoom, RoomBuilder, T161_AT, pi
   T.portal(9.98, 0.05, 0, 1.8, 2.6);
   for (let n = 0; n < 4; n++) k.add(rbox(1.6, 0.18, 0.32, 0.02), MAT.stone('slate', 1), X(10), y0 + 0.09 + n * 0.18, Z(0.9) - n * 0.3);
   T.exit(10.0, 0.5, 0.75, { room: 'butemple' });
-  R.entries.butemple = T.spot(10.0, 2.6, Math.PI);
+  // (OLDFACE-2312, the local agents, 23.12, row 450: he came down the stair facing it, so a held key took him straight back up)
+  R.entries.butemple = T.spot(10.0, 2.6, typeof location !== 'undefined' && /[?&]oldface=old\b/.test(location.search) ? Math.PI : 0);
   // the old halls (the maze) through the east door
   T.portal(19.95, 7.98, -Math.PI / 2, 1.6, 2.4);
   T.exit(19.6, 8.0, 0.75, { room: 'bumaze' });
