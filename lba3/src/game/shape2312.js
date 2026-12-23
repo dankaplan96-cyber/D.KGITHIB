@@ -1,5 +1,5 @@
 // CHARROUND-2312, shapes the owner chose from trial pictures (registry row 453; 23.12: "as you recommend"). On by default;
-// `?charround2312=old`, or `=old-hair`, `=old-beard`: the models as loaded. Steps on a model as loaded (characters.js round2312), as
+// `?charround2312=old`, or `=old-hair`, `=old-beard`, `=old-robe`: the models as loaded. Steps on a model as loaded (characters.js round2312), as
 // sleeve2312.js: the same triangles laid anew in the same skinned geometry, vertex colours and material; no bone, material,
 // draw or byte added, no file in assets/poly changed. Twinsen's and Zoé's models are never taken.
 //
@@ -10,9 +10,14 @@
 // The beard (trial 4, A: "one long beard with three tips"), Bersimon's and the Magus's. It was a pipe under the snout, a cone in the
 // pipe and two bent sticks beside it, each a piece of its own, with a gap to the whiskers on the cheeks. One body now: the pipe and
 // the cone are its two parts, wider at the top, where it meets the whiskers; the sticks' ends are the two tips beside the middle one.
-import { S2312, sub, cross, norm, dot, at, key } from './sleeve2312.js';
+//
+// The robe (trial 10, B: "a wider hem that goes with the legs part of the way"), every Esmer's. Its rows below the waist hung on the
+// hips alone, a stiff barrel: at a stride a third of the leg stood outside it, at a run half, and seated both thighs. The rows go
+// half the way with the legs now, each side with its own and the middle between them, and the hem is wider, so a stride has room; the
+// front goes three quarters of the way: over the lap when they sit.
+import { S2312, sub, cross, norm, dot, smooth, at, key, aoKey } from './sleeve2312.js';
 const off = (part) => new RegExp(`(^|,)old(-${part})?(,|$)`).test(S2312.q);
-export const SHAPE2312 = { hair: !off('hair'), beard: !off('beard'), stats: {}, ms: 0 };
+export const SHAPE2312 = { hair: !off('hair'), beard: !off('beard'), robe: !off('robe'), stats: {}, ms: 0 };
 if (typeof window !== 'undefined') window.__shape2312 = SHAPE2312;
 const PAIR = new Set(['twinsen', 'twinsen_fig', 'zoe']);
 
@@ -22,6 +27,7 @@ export function shape2312(P0, name, L, on = SHAPE2312) {
   let P = P0;
   if (on.hair && L.hairStyle === 'tuft') P = hair(P, name, L);
   if (on.beard && BEARDED.has(name)) P = beard(P, name, L);
+  if (on.robe && L.race === 'esmer') P = robe(P, name);
   if (P !== P0) SHAPE2312.ms += performance.now() - t0;
   return P;
 }
@@ -129,4 +135,24 @@ function soft(P, T, cos) {
       q = norm(q); for (let i = 0; i < 3; i++) P.nrm[v * 3 + i] = q[i];
     }
   }
+}
+
+// ---- the Esmers' robe
+const ROBE = { from: 1.0, whole: 0.6, back: 0.5, front: 0.75, wide: 0.14, deep: 0.7 };   // (m: where the rows begin to go with the legs, and do so fully; how much of the way; the hem, wider by, deeper by)
+function robe(P0, name) {
+  const hips = P0.bones.indexOf('hips'), left = P0.bones.indexOf('hipL'), right = P0.bones.indexOf('hipR');
+  if (hips < 0 || left < 0 || right < 0) return P0;
+  const P = { ...P0, pos: Array.from(P0.pos), si: Array.from(P0.si), sw: Array.from(P0.sw), aoMap: P0.aoMap && new Map(P0.aoMap) };
+  let n = 0;
+  for (let v = 0, N = P0.pos.length / 3; v < N; v++) {
+    let h = 0; for (let k = 0; k < 4; k++) if (P0.si[v * 4 + k] === hips) h += P0.sw[v * 4 + k];
+    const [x, y, z] = at(P0, v); if (h < 0.99 || y > ROBE.from) continue;
+    const go = smooth(ROBE.from, ROBE.whole, y) * (ROBE.back + (ROBE.front - ROBE.back) * smooth(0.06, 0.16, z)), l = smooth(-0.1, 0.1, x), u = smooth(0.9, 0.38, y);
+    const i = v * 4; P.si[i] = hips; P.si[i + 1] = left; P.si[i + 2] = right; P.si[i + 3] = 0; P.sw[i] = 1 - go; P.sw[i + 1] = go * l; P.sw[i + 2] = go * (1 - l); P.sw[i + 3] = 0;
+    put(P, v, [x * (1 + ROBE.wide * u), y, z * (1 + ROBE.deep * u)]);
+    const f = P0.aoMap?.get(aoKey(at(P0, v))); if (f !== undefined) P.aoMap.set(aoKey(at(P, v)), f);   // (its baked shading along with it)
+    n++;
+  }
+  SHAPE2312.stats[name] = { ...SHAPE2312.stats[name], robe: n };
+  return P;
 }
