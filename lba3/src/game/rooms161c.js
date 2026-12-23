@@ -25,6 +25,7 @@ import { MAT, M, rbox, plane, cyl, sphere, torus, lathe, canvasTex, table, chair
   hangingLamp, noticeBoard, coatStand, CANV, chalkboard, bench, bookcase, books, deskBell, plate } from './props.js';
 import { RoomBuilder, blueRocks } from './interiors.js';
 import { basket, hanging, goodsShelf, sack, boxStack, sackPile, shelfGoods } from './roomdress.js';
+import { wears, ROOMS2312, doorSill } from './roomkinds2312.js';   // (TEXROUND-2312: each kind of place its own wall and floor)
 import { lampJoists } from './rooms161.js';   // (ROOMS-161 fixes 17.12: the hanging lamps' joists)
 
 export const R161C = {
@@ -42,7 +43,7 @@ const sign = (lines, bg = '#7a3a2a', ink = '#f2e6c8', w = 256, h = 96) => canvas
 });
 // a room's shell (rooms161.js shellOf): the two far walls with their openings, the floor, and the two near rims drawn
 // with gaps for the near doors, a stone sill and two capped posts at each, so the gap reads as a way out
-function shellOf(B, { W, D, H, t = 0.4, floor, body, dado, cap, back = [], left = [], south = [], east = [], rimH = 0.45, slab = MAT.rubble('grey'), beam = MAT.wood('dark'), rail = MAT.wood('dark') }) {
+function shellOf(B, { W, D, H, t = 0.4, floor, body, dado, cap, back = [], left = [], south = [], east = [], rimH = 0.45, slab = MAT.rubble('grey'), beam = MAT.wood('dark'), rail = MAT.wood('dark'), sill = doorSill(B.room.id) }) {
   B.shell({ W, D, H, t, floor, slab, body, low: dado, dado: 0.95, rail, cap, beam, rimH: 0, back, left });
   const k = B.k;
   const runs = (a0, a1, gaps) => { const out = []; let a = a0; for (const [g0, g1] of [...gaps.map((g) => [g.at - g.w / 2, g.at + g.w / 2]).sort((p, q) => p[0] - q[0]), [a1, a1]]) { if (g0 - a > 0.02) out.push([a, g0]); a = g1; } return out; };
@@ -54,7 +55,6 @@ function shellOf(B, { W, D, H, t = 0.4, floor, body, dado, cap, back = [], left 
     k.add(new THREE.BoxGeometry(t, rimH, b - a), slab, W / 2 + t / 2, rimH / 2, (a + b) / 2);
     k.add(rbox(t + 0.1, 0.12, b - a, 0.055), cap, W / 2 + t / 2, rimH + 0.046, (a + b) / 2);
   }
-  const sill = MAT.stone('sand', 1);
   for (const g of south) { k.add(rbox(g.w + 0.1, 0.04, t + 0.1, 0.01), sill, g.at, 0.012, D / 2 + t / 2); for (const s of [-1, 1]) { k.add(rbox(0.32, 0.95, t + 0.06, 0.04), body, g.at + s * (g.w / 2 + 0.16), 0.475, D / 2 + t / 2); k.add(rbox(0.4, 0.1, t + 0.14, 0.04), cap, g.at + s * (g.w / 2 + 0.16), 0.99, D / 2 + t / 2); } }
   for (const g of east) { k.add(rbox(t + 0.1, 0.04, g.w + 0.1, 0.01), sill, W / 2 + t / 2, 0.012, g.at); for (const s of [-1, 1]) { k.add(rbox(t + 0.06, 0.95, 0.32, 0.04), body, W / 2 + t / 2, 0.475, g.at + s * (g.w / 2 + 0.16)); k.add(rbox(t + 0.14, 0.1, 0.4, 0.04), cap, W / 2 + t / 2, 0.996, g.at + s * (g.w / 2 + 0.16)); } }
 }
@@ -333,10 +333,10 @@ export function buildTicket161(scene, physics, K) {
   const P = TICKET161, { W, D, H, LX, BZ, CZ, CX0, CX1 } = P, RX = W / 2, FZ = D / 2;
   const B = new RoomBuilder(scene, physics, 'ticket', K.at.x, K.at.z), R = B.room, k = B.k;
   R.view = 10.5; R.follow = 0.6; R.music = 'office';
-  const stone = K.stone, rough = MAT.rubble('grey'), cap = MAT.stone('grey', 1.4);
+  const stone = wears('ticket', 'wall', () => K.stone), rough = MAT.rubble('grey'), cap = wears('ticket', 'cap', () => MAT.stone('grey', 1.4));
   const RED = () => MAT.paint('#b0302c', 0.45), METAL = () => MAT.paint('#cfcdd6', 0.35), DARK = () => MAT.paint('#7c7a86', 0.4);
   // (ROOMS-161 fixes 17.12, review161 §11: the checker floor softened, a warm grey for its black)
-  shellOf(B, { W, D, H, t: 0.5, floor: MAT.tiles('#e8e4dc', '#8a8690', '#6a6870', true, 8), slab: rough, body: stone, dado: stone, rail: MAT.iron(), cap, beam: null,
+  shellOf(B, { W, D, H, t: 0.5, floor: wears('ticket', 'floor', () => MAT.tiles('#e8e4dc', '#8a8690', '#6a6870', true, 8)), slab: rough, body: stone, dado: stone, rail: MAT.iron(), cap, beam: null,
     back: [{ kind: 'window', at: -2.4, w: 0.9, h: 1.0, y0: 1.6, curtain: '#b0302c' }, { kind: 'window', at: 3.3, w: 0.9, h: 1.0, y0: 1.6, curtain: '#b0302c' }],
     left: [{ kind: 'window', at: 2.6, w: 0.9, h: 1.0, y0: 1.6, curtain: '#b0302c' }],
     east: [{ at: P.DOORZ, w: 1.4 }] });
@@ -426,7 +426,7 @@ export function buildCSchool161(scene, physics, K) {
   const P = CSCHOOL161, { W, D, H, LX, BZ, DOORX } = P, RX = W / 2, FZ = D / 2, t = 0.45;
   const B = new RoomBuilder(scene, physics, 'cschool', K.at.x, K.at.z), R = B.room, k = B.k;
   R.view = 11; R.follow = 0.65; R.music = 'village'; R.surface = 'wood';
-  const body = K.stone, cap = MAT.wood('dark'), teal = MAT.paint('#3f9a94', 0.5);
+  const body = wears('cschool', 'wall', () => K.stone), cap = MAT.wood('dark'), teal = MAT.paint('#3f9a94', 0.5);
   shellOf(B, { W, D, H, t, floor: MAT.planks('honey'), slab: MAT.rubble('grey'), body, dado: MAT.wainscot('honey'), rail: cap, cap, beam: cap,
     back: P.windows.map((x) => ({ kind: 'window', at: x, w: 1.1, h: 1.25, y0: 1.25, frame: teal, sill: cap })),
     south: [{ at: DOORX, w: 1.4 }] });
@@ -501,14 +501,14 @@ export function buildPharmacy161(scene, physics, K) {
   const P = PHARMACY161, { W, D, H, LX, BZ, CX, CZ, CW } = P, RX = W / 2, FZ = D / 2;
   const B = new RoomBuilder(scene, physics, 'pharmacy', K.at.x, K.at.z), R = B.room, k = B.k;
   R.view = 11; R.follow = 0.6; R.music = 'office';
-  const stone = K.stone, rough = MAT.rubble('grey'), cap = MAT.stone('grey', 1.4);
-  shellOf(B, { W, D, H, t: 0.5, floor: MAT.tiles('#b8b6b0', '#aeaca6', '#4a4a50', false, 6), slab: rough, body: stone, dado: stone, rail: MAT.iron(), cap, beam: null,
+  const stone = wears('pharmacy', 'wall', () => K.stone), rough = MAT.rubble('grey'), cap = wears('pharmacy', 'cap', () => MAT.stone('grey', 1.4));
+  shellOf(B, { W, D, H, t: 0.5, floor: wears('pharmacy', 'floor', () => MAT.tiles('#b8b6b0', '#aeaca6', '#4a4a50', false, 6)), slab: rough, body: stone, dado: stone, rail: MAT.iron(), cap, beam: null,
     south: [{ at: P.DOORX, w: 1.4 }] });
   // ---- the door (S22's "to S8"… the street: the south wall, right of the middle)
   R.exits.push({ x: B.cx + P.DOORX, z: B.cz + FZ - 0.45, r: 0.8, to: 'pharmacy-out' });
   R.spawn = { x: B.cx + P.DOORX, z: B.cz + FZ - 1.4, a: Math.PI };
   const blk = MAT.paint('#26262c', 0.6);
-  for (const [x, z] of [[-2.3, -1.6], [0.8, -2.8], [3.0, 0.8], [-0.5, 2.0], [2.0, 3.0], [-3.2, -0.3], [3.5, -2.3], [0.2, -0.1], [-4.0, 3.2], [4.2, -3.6], [-1.5, -3.5], [-2.6, 4.0], [1.6, 1.4]]) k.add(plane(0.42, 0.42), blk, x, 0.012, z, 0, { rx: -Math.PI / 2 });
+  for (const [x, z] of [[-2.3, -1.6], [0.8, -2.8], [3.0, 0.8], [-0.5, 2.0], [2.0, 3.0], [-3.2, -0.3], [3.5, -2.3], [0.2, -0.1], [-4.0, 3.2], [4.2, -3.6], [-1.5, -3.5], [-2.6, 4.0], [1.6, 1.4]]) { const T = 1 / 3, on = (v) => (Math.floor(v / T) + 0.5) * T, s = ROOMS2312 ? T - 0.012 : 0.42; k.add(plane(s, s), blk, ROOMS2312 ? on(x) : x, 0.012, ROOMS2312 ? on(z) : z, 0, { rx: -Math.PI / 2 }); }   // (TEXROUND-2312: each black tile lies on a tile of the floor)
   // ---- the counter across the room (S22's row at plan z 5.8–6.9, x 2.6–9.6), open at both ends: the till in the middle,
   //      the blue bauble tree at its west end and the red one at its east (where S22's magic and life vendors stood)
   k.add(rbox(CW, 0.95, 0.75, 0.36), K.METAL(), CX, 0.475, CZ);
@@ -586,10 +586,10 @@ export function buildBazoo161(scene, physics, K) {
   const P = BAZOO161, { W, D, H, LX, BZ, CX, CZ, CW, VX, VZ0, DOORZ } = P, RX = W / 2, FZ = D / 2;
   const B = new RoomBuilder(scene, physics, 'bazoo', K.at.x, K.at.z), R = B.room, k = B.k;
   R.view = 11.5; R.follow = 0.65; R.music = 'office';
-  const stone = K.stone, rough = MAT.rubble('grey'), cap = MAT.stone('grey', 1.4);
-  shellOf(B, { W, D, H, t: 0.5, floor: MAT.tiles('#a7a5a0', '#9a9893', '#3c3c40', false, 5), slab: rough, body: stone, dado: stone, rail: MAT.iron(), cap, beam: null,
+  const stone = wears('bazoo', 'wall', () => K.stone), rough = MAT.rubble('grey'), cap = wears('bazoo', 'cap', () => MAT.stone('grey', 1.4));
+  shellOf(B, { W, D, H, t: 0.5, floor: wears('bazoo', 'floor', () => MAT.tiles('#a7a5a0', '#9a9893', '#3c3c40', false, 5)), slab: rough, body: stone, dado: stone, rail: MAT.iron(), cap, beam: null,
     left: [K.C72 ? { at: DOORZ, w: 1.4, h: 2.4 + 0.7, y0: 0, kind: 'arch' } : { at: DOORZ, w: 1.4, h: 2.4, y0: 0, kind: 'door' }] });
-  if (K.C72) K.archDoor(B, { LX, z: DOORZ, w: 1.4, hs: 2.4, t: 0.5, body: stone, ring: cap, sill: MAT.stone('sand', 1) });
+  if (K.C72) K.archDoor(B, { LX, z: DOORZ, w: 1.4, hs: 2.4, t: 0.5, body: stone, ring: cap, sill: doorSill('bazoo') });
   // ---- the door (S14's, the west wall's south end, as before): out to the harbour path
   R.exits.push({ x: B.cx + LX + 0.45, z: B.cz + DOORZ, r: 0.75, to: 'bazoo-out' });
   R.spawn = { x: B.cx + LX + 1.4, z: B.cz + DOORZ, a: Math.PI / 2 };

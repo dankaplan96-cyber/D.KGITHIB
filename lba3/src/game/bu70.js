@@ -28,6 +28,7 @@ import './text/bu70.js';
 import { ROOMS161 } from './rooms161.js';   // (ROOMS-161 step 2: the temple's way in from Temple-Park)
 import { PARK_DOOR } from './temple161plan.js';
 import { D1812 } from './desert1812plan.js';   // (DESERT-1812 b: the park's front is desert1812.js's temple now; ?desert1812=old this one)
+import { FIX2312, storeCut } from './desertfix2312.js';
 import { P170, P170_SWEPT } from './park170.js';   // (PARK-170: Odo's swept flags before the park's front)
 
 export const BU70 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('bu70') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?bu70=old)
@@ -54,6 +55,7 @@ export function bu70Ground(x, z, h) {
   if (!BU70) return h;
   const pd = Math.hypot(x - PAD.x, z - PAD.z);
   if (!E202 && pd < PAD.r + 4.5) { const k = smoothstep(PAD.r + 4.5, PAD.r + 0.3, pd); h += (PAD.y - h) * k; }
+  if (storeCut(x, z)) return Math.min(h, BUT.sill);
   const ad = rectD(APRON, x, z);
   if (ad < 2.2) { const k = smoothstep(2.2, 0, ad); if (z < APRON.z1 + 0.2 || h < BUT.sill) h += (BUT.sill - h) * k; }
   return h;
@@ -71,7 +73,9 @@ const boardsTex = () => ctex('bu70-boards', 512, 512, (x, W, Hh) => {
     const y = i * 64; x.fillStyle = bg; x.fillRect(0, y, 256, 64);
     x.fillStyle = 'rgba(245,235,215,0.35)'; for (let k = 0; k < 30; k++) x.fillRect((k * 47) % 256, y + (k * 23) % 64, 5 + (k % 4) * 3, 2);
     x.strokeStyle = 'rgba(250,240,220,0.6)'; x.lineWidth = 3; x.strokeRect(4, y + 4, 248, 56);
-    x.fillStyle = 'rgba(250,240,220,0.92)'; x.font = `bold ${size}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, y + 33);
+    x.fillStyle = 'rgba(250,240,220,0.92)'; x.font = `bold ${size}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    if (FIX2312('tours')) for (let s = size; s > 10 && x.measureText(text).width > 198; s--) x.font = `bold ${s}px sans-serif`;   // (DESERTFIX-2312: clear of the posts and the painted frame)
+    x.fillText(text, 128, y + 33);
   };
   x.clearRect(0, 0, W, Hh);
   row(0, '#8a4a3a', 'TEMPLE OF BÙ · TOURS', 22);

@@ -21,6 +21,7 @@
 import * as THREE from 'three';
 import { tm, pm, ctex, cached, bbox, cyl, rod } from './kit.js';
 import './text/desertpolish3.js';
+import { COVE2212, CAVE_SILL } from './desertcove2212.js';   // (DESERTCOVE-2212)
 import { IHOMES } from './ihomes.js';
 import { ROOMS161 } from './rooms161.js';   // (ROOMS-161 step 2: the park's well opens into the temple's shaft)
 // (DESERT-1812 D0: the park's kiosk, gate and well are desert1812/park.js's; the lighthouse and the jetty
@@ -261,7 +262,11 @@ export function buildPolish3(C) {
     opens.push({ x: x - 1.6, z }); }
 
   // ================================================================ the islet's cave: a low dark mouth, seen from the Hacienda
-  { const { x, z } = ISLET_CAVE, g = H(x - 1.2, z) + 0.05;
+  { const { x, z } = ISLET_CAVE, g = COVE2212 ? CAVE_SILL : H(x - 1.2, z) + 0.05;
+    if (COVE2212) {   // (DESERTCOVE-2212: the sill at the waterline, the dark and the jambs down to the bed; its front solid)
+      B.add(bbox(2.4, 0.9, 3.0, 0.02, 1), C4.black, x + 0.9, g - 0.4, z); for (const s of [-1, 1]) B.add(bbox(0.9, 1.0, 0.7, 0.1, 1), M.grey, x - 0.05, g - 0.5, z + s * 1.45, 0, 0.35 * s, 0);
+      col({ type: 'box', x: x + 0.95, z, hw: 1.2, hd: 1.85, top: g + 2.3, seeThrough: true, noStand: true });
+    }
     B.add(bbox(2.4, 2.0, 3.0, 0.08, 1), C4.black, x + 0.9, g + 0.9, z);
     B.add(bbox(0.9, 0.6, 3.8, 0.1, 1), M.grey, x + 0.1, g + 2.1, z, 0.05, 0, 0.08);
     for (const s of [-1, 1]) B.add(bbox(0.9, 2.2, 0.7, 0.12, 1), M.grey, x - 0.05, g + 0.9, z + s * 1.45, 0.1 * s, 0.35 * s, 0.06); }   // (rough jambs: not a doorway)

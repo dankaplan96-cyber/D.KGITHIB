@@ -11,6 +11,7 @@ import { sculptRigid } from '../engine/sculpt.js';
 import { SWEEP318 } from '../engine/sweep318.js';
 import { settleKit } from './zfight1812.js';   // (ZFIGHT-1812: faces of one Kit's pieces in one plane moved apart; ?zfight1812=old)
 import { SIGNFACE512_OLD } from './signface512.js';
+import { texround } from '../engine/texround2312.js';   // (TEXROUND-2312, ?texround2312=old)
 import { DIALS613, dialFaceTexture, numeralTexture } from './dials613.js';   // (DIALS-613: the lamp room's dial faces; ?dials613=old)
 import { geo613, piece613, mat613, tint613 } from './props613.js';   // (PROPS-613: ORDER-135's fingerpost and hanging shop sign; ?props135=old: the code-built ones)   // (SIGNFACE-512: a street notice board on its posts reads from both sides)
 
@@ -143,7 +144,7 @@ export class Kit {
     settleKit(this.buckets);   // (ZFIGHT-1812)
     const geos = [];
     for (const [mat, list] of this.buckets) {
-      const geo = mergeEntries(list, mat.userData.tile || 0, !!mat.vertexColors);
+      const geo = mergeEntries(list, mat.userData.tile || 0, !!mat.vertexColors, !!mat.userData.roomUV);
       geos.push(geo);
       const mesh = new THREE.Mesh(geo, mat);
       mesh.castShadow = !mat.userData.noShadow; mesh.receiveShadow = true;
@@ -154,7 +155,11 @@ export class Kit {
   }
 }
 
-function mergeEntries(list, tile, withColor) {
+// (roomUV, TEXROUND-2312: a piece takes its texture from its place in the room, not from its own middle: a floor drawn in
+//  several pieces round a stairwell has its rows of tiles meet, and so do a wall's courses where a window or a door cuts
+//  it. A piece turned by anything but a quarter turn keeps its own)
+const square = (m) => { for (const c of [0, 4, 8]) { const e = m.elements, x = Math.abs(e[c]), y = Math.abs(e[c + 1]), z = Math.abs(e[c + 2]); if (Math.max(x, y, z) < 0.9999 * Math.hypot(x, y, z)) return false; } return true; };
+function mergeEntries(list, tile, withColor, roomUV = false) {
   let nv = 0, ni = 0;
   for (const e of list) { const n = e.geo.attributes.position.count; nv += n; ni += e.geo.index ? e.geo.index.count : n; }
   const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
@@ -171,7 +176,7 @@ function mergeEntries(list, tile, withColor) {
     nm.getNormalMatrix(e.m);
     const flip = e.m.determinant() < 0;
     const [sx, sy, sz] = e.s;
-    const rep = g.userData.uvRep || 1;
+    const rep = g.userData.uvRep || 1, inRoom = roomUV && square(e.m);
     for (let i = 0; i < P.count; i++) {
       v.fromBufferAttribute(P, i);
       const lx = v.x * sx, ly = v.y * sy, lz = v.z * sz;
@@ -184,7 +189,7 @@ function mergeEntries(list, tile, withColor) {
       nor[k] = n.x; nor[k + 1] = n.y; nor[k + 2] = n.z;
       let u, w;
       if (tile && !g.userData.keepUV) {
-        if (ay >= ax && ay >= az) { u = lx; w = -lz; } else if (ax >= az) { u = lz; w = ly; } else { u = lx; w = ly; }
+        if (inRoom) { const X = Math.abs(n.x), Y = Math.abs(n.y), Z = Math.abs(n.z); if (Y >= X && Y >= Z) { u = v.x; w = -v.z; } else if (X >= Z) { u = v.z; w = v.y; } else { u = v.x; w = v.y; } } else if (ay >= ax && ay >= az) { u = lx; w = -lz; } else if (ax >= az) { u = lz; w = ly; } else { u = lx; w = ly; }
         if (e.swap) [u, w] = [w, u];
         u = u / tile + e.o[0]; w = w / tile + e.o[1];
       } else if (U) { u = U.getX(i) * rep + e.o[0]; w = U.getY(i) * rep + e.o[1]; } else { u = 0; w = 0; }
@@ -227,6 +232,10 @@ function toTex(c, repeat = true) {
   return t;
 }
 const wrap9 = (W, H, fn) => { for (const ox of [-W, 0, W]) for (const oy of [-H, 0, H]) fn(ox, oy); };
+// (TEXROUND-2312: a wear spot on a tile or a block drew one random factor per colour channel, so a floor was stained pink
+//  and green; one factor for all three now. The draws are still three, so the rest of each pattern is where it was)
+const HUE2312 = texround('rooms');
+const spot = (r, col, a, b) => { const f = col.map(() => (r() < 0.5 ? a : b)); return col.map((v, i) => v * (HUE2312 ? f[0] : f[i])); };
 function rgb(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
 function css([r, g, b], a = 1) { return `rgba(${Math.max(0, Math.min(255, r | 0))},${Math.max(0, Math.min(255, g | 0))},${Math.max(0, Math.min(255, b | 0))},${a})`; }
 // MORTAR512 (a tester, itch 5.12: "the black lines between the stones are too dark and steal the focus"): the rooms'
@@ -330,9 +339,9 @@ export const TEX = {
       g.addColorStop(0, css(col.map((v) => v * 1.08))); g.addColorStop(1, css(col.map((v) => v * 0.9)));
       x.fillStyle = g; x.beginPath(); x.roundRect(x0, y0, s, s, 5); x.fill();
       x.save(); x.beginPath(); x.roundRect(x0, y0, s, s, 5); x.clip();
-      for (let k = 0; k < 5; k++) { const px = x0 + r() * s, py = y0 + r() * s, rr = 8 + r() * 30; const gg = x.createRadialGradient(px, py, 0, px, py, rr); const cc = col.map((v) => v * (r() < 0.5 ? 0.82 : 1.12)); gg.addColorStop(0, css(cc, 0.45)); gg.addColorStop(1, css(cc, 0)); x.fillStyle = gg; x.fillRect(px - rr, py - rr, rr * 2, rr * 2); }
+      for (let k = 0; k < 5; k++) { const px = x0 + r() * s, py = y0 + r() * s, rr = 8 + r() * 30; const gg = x.createRadialGradient(px, py, 0, px, py, rr); const cc = spot(r, col, 0.82, 1.12); gg.addColorStop(0, css(cc, 0.45)); gg.addColorStop(1, css(cc, 0)); x.fillStyle = gg; x.fillRect(px - rr, py - rr, rr * 2, rr * 2); }
       speck(x, S, S, () => r(), 0, [], 0);
-      for (let k = 0; k < 40; k++) { x.fillStyle = css(col.map((v) => v * (r() < 0.5 ? 0.7 : 1.25)), 0.4); x.fillRect(x0 + r() * s, y0 + r() * s, 1.5, 1.5); }
+      for (let k = 0; k < 40; k++) { x.fillStyle = css(spot(r, col, 0.7, 1.25), 0.4); x.fillRect(x0 + r() * s, y0 + r() * s, 1.5, 1.5); }
       x.restore();
       x.strokeStyle = css(col.map((v) => v * 1.25), 0.55); x.lineWidth = 2;
       x.beginPath(); x.moveTo(x0 + 3, y0 + s - 3); x.lineTo(x0 + 3, y0 + 3); x.lineTo(x0 + s - 3, y0 + 3); x.stroke();
@@ -417,7 +426,7 @@ export const TEX = {
           g.addColorStop(0, css(col.map((v) => v * 1.14))); g.addColorStop(0.25, css(col)); g.addColorStop(1, css(col.map((v) => v * 0.8)));
           x.fillStyle = g; x.beginPath(); x.roundRect(xx + ox + 3, y + 3, w - 6, h - 6, 8); x.fill();
           x.save(); x.beginPath(); x.roundRect(xx + ox + 3, y + 3, w - 6, h - 6, 8); x.clip();
-          for (let k = 0; k < 4; k++) { const px = xx + ox + r() * w, py = y + r() * h, rr = 8 + r() * 22; const gg = x.createRadialGradient(px, py, 0, px, py, rr); const cc = col.map((v) => v * (r() < 0.5 ? 0.85 : 1.1)); gg.addColorStop(0, css(cc, 0.5)); gg.addColorStop(1, css(cc, 0)); x.fillStyle = gg; x.fillRect(px - rr, py - rr, rr * 2, rr * 2); }
+          for (let k = 0; k < 4; k++) { const px = xx + ox + r() * w, py = y + r() * h, rr = 8 + r() * 22; const gg = x.createRadialGradient(px, py, 0, px, py, rr); const cc = spot(r, col, 0.85, 1.1); gg.addColorStop(0, css(cc, 0.5)); gg.addColorStop(1, css(cc, 0)); x.fillStyle = gg; x.fillRect(px - rr, py - rr, rr * 2, rr * 2); }
           x.restore();
         });
         xx += w;
@@ -504,8 +513,10 @@ export const TEX = {
 };
 
 // one-off canvases (not tiling)
-export function canvasTex(w, h, draw) {
-  const [c, x] = cnv(w, h);
+// (k, TEXROUND-2312: the same drawing on a canvas k times the size, for a face the screen never shows that large)
+export function canvasTex(w, h, draw, k = 1) {
+  const [c, x] = cnv(Math.round(w * k), Math.round(h * k));
+  if (k !== 1) x.scale(k, k);
   draw(x, w, h);
   const t = toTex(c, false);
   return t;
@@ -2408,7 +2419,8 @@ const SFC = { blue: '#2f6a9a', teal: '#2a8a7a', yellow: '#e8c040', red: '#c8452f
 export const STREET_COLORS = SFC;
 
 // ---- lettering: one atlas of the words the street signs use (cream board, Citadel-blue capitals)
-const LABELS = ['SQUARE', 'HARBOUR', 'SPACEPORT', 'LIGHTHOUSE', 'TOWN', 'PIER', 'TICKETS', 'INFO', 'SNACKS', 'TICKETS · INFO', 'CUSTOMS', 'FERRY', 'SHUTTLE', 'BRIDGE', 'FIELDS'];
+// (TEXROUND-2312: only the words a sign wears; nine more took up most of the texture and hung nowhere)
+const LABELS = texround('signs') ? ['SQUARE', 'HARBOUR', 'SPACEPORT', 'LIGHTHOUSE', 'PIER', 'TICKETS · INFO'] : ['SQUARE', 'HARBOUR', 'SPACEPORT', 'LIGHTHOUSE', 'TOWN', 'PIER', 'TICKETS', 'INFO', 'SNACKS', 'TICKETS · INFO', 'CUSTOMS', 'FERRY', 'SHUTTLE', 'BRIDGE', 'FIELDS'];
 const LCELL = { w: 512, h: 112 };
 const drawLabel = (x, s, y0, W) => {
   x.fillStyle = '#f4efe2'; x.fillRect(0, y0, W, LCELL.h);

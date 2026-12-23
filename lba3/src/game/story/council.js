@@ -34,6 +34,7 @@ import { FLOW613E, FLOW613F, FLOW1612 } from '../hint613.js';   // (FLOW-613 wav
 const TRIM613 = typeof location === 'undefined' || !/[?&]trim613=old\b/.test(location.search);
 const TUNNELS613 = typeof location === 'undefined' || !/[?&]tunnels613=old\b/.test(location.search);   // (DEADENDS-613 C9: only Citadel's tunnels can be visited; ?tunnels613=old: "on every island")
 
+const HALLREAD = !/^(old|.*\bold-hall\b.*)$/.test(typeof location === 'undefined' ? '' : (/[?&]stutter2212=([\w,-]+)/.exec(location.search)?.[1] || '')), NOWHERE = { npcSpots: {} };
 export class Council extends ChapterBase {
   get thread() { return (this.story._cn ||= new CouncilThread(this)); }
   get kell() { return (this._kell ||= new KellThread(this)); }
@@ -71,7 +72,10 @@ export class Council extends ChapterBase {
     if (id === 'councilC' && f.cn_brum === true && !this.isCur()) { const L = this.Z?.lift; return L ? { ...L.spots.kell, anim: 'use' } : undefined; }
     // (LAZY-REGIONS: the area is read only for this chapter's own cast: an NPC whose spot is in an area not built
     //  yet waits for it, Story.refreshCast)
-    const Z = this.Z, C = this.C;
+    // (STUTTER-2212: and only what this person stands in: read for all, the street's three waited hidden for the hall, and the
+    //  hall's people for the street, wherever the other area was not built. `?stutter2212=old-hall`: both read for everyone)
+    const hall = !HALLREAD || !(['nara', 'oku', 'guard'].includes(id) || (id === 'baldino' && !f.c9_heard) || (id === 'dallan' && !f.c9_dallan)), street = !HALLREAD || !hall;
+    const Z = street ? this.Z : NOWHERE, C = hall ? this.C : NOWHERE;
     if (!Z || !C) return undefined;
     const S = Z.npcSpots, pl = Z.platform;
     switch (id) {

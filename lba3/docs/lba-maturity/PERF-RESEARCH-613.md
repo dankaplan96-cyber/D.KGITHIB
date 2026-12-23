@@ -797,3 +797,46 @@ it gains half a draw from a moving walker). Per heading, the difference is +2 wh
 ±1 from the walkers.
 
 Suites: `perf613-zzz` PASS (new, 54 checks), `sleeper-still`, `perf613-lamp`, `module-parse`: see the registry row 297.
+
+## 16. Smoothness again on the updated tree (23.12): where the unevenness is, and the shadow depth material per caster kind (`?perf613depth=old`)
+
+*Cloud numbers: automated runtime only (SwiftShader), Balanced, 640×360; no GPU time among them.* The user asked (23.12)
+to check the updated game again and find how to make it smoother. Tree: integration as of the morning of 23.12.
+
+**The laptop run of 10.12 (UHD 620, build 0.50.0) first.** Its report ends "frame-rate limit: 30 (off while measuring)":
+the game's own setting on that laptop was **30**, so in play it drew 30 a second whatever the runs (which lift the limit)
+showed. Settings → Frame Rate → Unlimited is the user's to set; nothing in the game sets 30 by itself (a 60 Hz screen is
+never paced by EvenPace either, `engine/pace.js` `MIN_HZ`). With the limit off that run had the street at 52 fps with 14 %
+of frames late and the sweep at 51 with 16 %; CPU p50 17 and 16.4 ms, GPU p50 13.4 and 13.8 ms.
+
+**Measured now:**
+- Garbage a frame: street about 780–830 KB, Zeelich's street 680, arena 430, desert 350. In 600 frames of the street: 121
+  minor collections (at most 3.5 ms each) and one major (16.6 ms); in another run on Zeelich's street minor collections
+  reached 15.8 ms and the major 27.7 ms. The largest sources are boxed numbers returned by `terrain.heightAt` and the
+  physics' ground queries, and three's uniform setters.
+- The street's slow frames (CPU profile, 600 frames, median 13.8 ms, p99 34 ms): residents' work-step measurements
+  (`workhands.js`, one-time per resident, STUTTER-2212's), programs first drawn, collections.
+- Programs linked during play: one on each street walk; the others first drawn then had been linked at the load.
+- Uploads through the first camera turn: 0.5 MB of buffers on Citadel's street; not a source of hitches here.
+
+**Changed: `src/engine/depthtwins.js`.** The shadow pass draws plain casters with one shared `MeshDepthMaterial`; three
+works its program's parameters and cache key out again whenever the kind of object it is drawn with changes. Each kind but
+the plain one now has its own copy, given the same fields three writes into the shared one just before each draw.
+
+| place (play, 60 frames) | recomputes a frame, `=old` → now | frozen frame |
+|---|---|---|
+| Citadel's street | 6.3 → 2.0 | 0 differing pixels, 34 shadow draws both ways |
+| Citadel's plateau | 16.0 → 14.0 | 0 differing pixels, 29 |
+| Zeelich's street | 13.2 → 3.1 | 0 differing pixels, 12 |
+| the arena | 0 → 0 | 0 differing pixels, 52 |
+
+The gain is small: the recompute function took 0.26 ms a frame of the cloud's street profile at about six calls, so about
+0.2 ms a frame on that street and 0.4 ms on Zeelich's, and 15 KB a frame less garbage. No frame-time difference was
+measured that stands out of the noise.
+
+**Tried and dropped:** the chamfers' `enabled` getter (`physics.js`), the second largest allocation site of the street
+(49 KB a frame), rewritten without its destructured `for-of`: the same 49 KB (the loads themselves box the numbers), so the
+change was taken out.
+
+`tests/perf613-depth.mjs` (SERVE=1).
+
