@@ -105,7 +105,7 @@ and look at the window, his Talk came instead of the read at 35 of 53, and comes
 Run on this mark (automated runtime, RTX 4060): broskmark2212 9/9, desert-bar 18/18, desert1812d2 24/24, deserthouses2212 38/38, module-parse PASS.
 Two suites are red with and without the change (compared on 62426fbb7):
 - `ownerplay1212`: from the counter's west end no Talk (Twinsen stops at the same spot, 2.64 m from the old mark, 3.33 m from the new; reach 2.6);
-  chapter 4's voices with a stalled pack. Its old side's 1b (pinned inside the counter, `?stall1212=old`) no longer shows with Brosk moved.
+  chapter 4's voices with a stalled pack. Its old side's 1b (pinned inside the counter, `?stall1212=old`) runs with `?deserthouses2212=old`: with Brosk moved it no longer shows.
 - `cast-rounds`: 10 failures, none Brosk's, the same 10 without the change. Without it an 11th: his wares stop 0.33 m from the window's read. It is clear now.
 
 ## The black block inside the houses (22.12, the night look)
@@ -148,3 +148,22 @@ Counted in the installed Chrome (RTX 4060, Balanced, 1248 x 617 at 1.5, `base-07
   (about 1.3 MB each on the card with its mipmaps, 2.7 MB together). The textures on the island's materials are 98 as before. No new shader
   program was counted (147 in both).
 - The model file: `assets/poly/deserthouses2212.json`, 414 KB, fetched with the desert.
+
+## The stall's awning over Brosk's head in his talk (AWNING-HEAD-2212, `?awninghead2212=old`)
+When a talk starts the play camera goes round from Twinsen's back to the two of them in 1.5 s. The stall's canvas fades while
+it stands before a face, but it watched 1.5 m over the speaker's feet and Brosk's head is at 2.0 m: it turned solid over
+his hat and brow on the way. It now uses `awningfade.js`'s `head` (his head joint and his chest). Brosk's stall only: the café's awning,
+the bazaar's canvases and `awningfade.js` are as before.
+
+Seconds with the canvas more than half solid over his head, 15 talks a side, Twinsen walking up by the keys (0.10 s is the fade itself):
+
+| | the front | front-west corner | front-east corner |
+|---|---|---|---|
+| before, the old mark (the counter's middle) | 0.12 to 0.27 | up to 0.17 | 0.18 to 0.38 |
+| before, his mark now (0.9 m east) | 0.10 to 0.43 | 0.10 to 0.25 | up to 0.57 |
+| now, either mark, and 0.45 m | 0.10 | 0.10 | 0.10 |
+
+- The mark stays. In the held shot a stall post covers the middle of his face in about as many talks wherever he stands (front and
+  front-west corner together): 5 of 25 at the old mark, 4 of 27, 4 of 28, 5 of 28, 5 of 30 at 0.3, 0.45, 0.6 and 0.75 m, 4 of 30 at
+  his mark now; none from the front-east corner. That is the camera's choice of shot; left as it is.
+- `tests/broskmark2212.mjs` part 7 checks it, and that the old switch still shows the fault: 11/11. `ownerplay1212` part 1: only the known 1c, the west end, fails.
