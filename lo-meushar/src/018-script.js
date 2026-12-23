@@ -123,7 +123,7 @@ const SCENES = {
         run(){ flag("met_chen"); dlg("d_chen_chat"); }},
       {id:"orot", x:58, y:52, icon:"📐", label:"גפן (אדריכלים)", kind:"talk", cond:()=>hasFlag("beat_malbin"),
         run(){ if(!hasFlag("orot_seen")){ flag("orot_seen"); dlg("d_orot_chat"); } else dlg("d_orot_chat2"); }},
-      {id:"hanan", x:16, y:62, icon:"🪑", label:"בועז (יושב)", kind:"talk", cond:()=>hasFlag("beat_malbin"),
+      {id:"hanan", x:30, y:66, icon:"🪑", label:"בועז (יושב)", kind:"talk", cond:()=>hasFlag("beat_malbin"),
         run(){ if(!hasFlag("hanan_seen")){ flag("hanan_seen"); flag("met_hanan"); dlg("d_hanan_chat"); } else dlg("d_hanan_chat2"); }},
       {id:"piris", x:70, y:64, icon:"🕯️", label:"רוזה (על ספסל)", kind:"talk", cond:()=>hasFlag("beat_malbin"),
         run(){ flag("met_piris"); dlg("d_piris_chat"); }},

@@ -5,6 +5,8 @@
   'use strict';
   const PI=Math.PI, clamp=(v,a,b)=>v<a?a:v>b?b:v, wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a)), V=()=>new THREE.Vector3();
   const film=()=>document.body.classList.contains('lm35-op')||document.body.classList.contains('lm-cinematic-active');
+  // two people cannot stand on one spot, nor on the place where you arrive
+  try{ const at=(s,o)=>{ if(typeof HOT3D!=='undefined'&&HOT3D[s]) for(const k in o) if(HOT3D[s][k]) HOT3D[s][k]=o[k]; }; at('market',{hanan:[2.3,9.2],piris:[4.9,9.6],mirrorspot4:[8.2,-5]}); at('alley',{ariela:[5.6,8],daniel:[2.7,2],liron:[-3,.8]}); }catch(e){}
   /* ---------- the party ---------- */
   const FO={m:{},trail:[],scene:null,cd:0,ids:[]}; let t1,t2;
   function shadow(){ const m=new THREE.Mesh(new THREE.CircleGeometry(.42,20),new THREE.MeshBasicMaterial({color:0x0a0618,transparent:true,opacity:.28,depthWrite:false})); m.rotation.x=-PI/2; m.position.y=.045; m.raycast=()=>{}; return m; }
@@ -47,6 +49,7 @@
   function headOf(g,o){ const h=g.userData.parts&&g.userData.parts.head; if(h) h.getWorldPosition(o); else { g.getWorldPosition(o); o.y+=1.6; } o.y+=.16*(g.scale.y||1); return o; }
   const ray={r:null}; function clear(a,b){ if(!ray.r) ray.r=new THREE.Raycaster(); const L=typeof LM_CAM!=='undefined'&&LM_CAM.meshes; if(!L) return 1; t1.copy(b).sub(a); const len=t1.length(); ray.r.set(a,t1.normalize()); ray.r.far=len+.25; const h=ray.r.intersectObjects(L,false).find(x=>{ let q=x.object; while(q){ if(!q.visible||q.userData.cast50) return false; q=q.parent; } return true; }); return h?clamp((h.distance-.25)/len,0,1):1; }
   let A,B,E,K;
+  const inWorld=g=>{ let q=g; while(q){ if(q===W3.scene) return true; q=q.parent; } return false; };
   // nobody was named: if the nearest thing you could talk to is a person, it is them
   function beside(){ const P=W3.player.position; let b=null, bd=2.9; (W3.interactables||[]).forEach(it=>{ if(!it.group||!it.group.visible) return; const d=Math.hypot(it.x-P.x,it.z-P.z); if(d<bd){ bd=d; b=it; } }); return b?rigIn(b.group):null; }
   // their column of light goes out while you talk
@@ -58,6 +61,8 @@
     else { K.set(A.x,A.y-.5,A.z); E.set(A.x-dx*2.15+nx*.95,A.y+.02,A.z-dz*2.15+nz*.95); t2.copy(A); } }
   function shoot(dt){ const D=Dlg, st=D.steps[D.i]; if(!st) return; let sp=st.ch?DC.sp||'n':st.s||'n'; const key=D.i+'|'+(st.s||'ch');
     if(!DC.on||DC.steps!==D.steps){ DC.on=true; DC.steps=D.steps; DC.side=0; DC.mate=null; DC.sub52=null; for(let k=0;k<D.steps.length&&!DC.mate;k++){ const q=D.steps[k].s; if(q&&q!=='n'&&q!=='eilam') DC.mate=body(q); } if(!DC.mate) DC.mate=beside(); glowOf(DC.mate,false); }
+    if(DC.mate&&!inWorld(DC.mate)){ // the street was rebuilt while they talked: the same person, a new body
+      const old=DC.mate, nu=(old.userData.who&&body(old.userData.who))||beside(); if(nu){ nu.rotation.y=old.rotation.y; if(DC.subG===old) DC.subG=nu; if(DC.oth===old) DC.oth=nu; if(DC.home[0]===old) DC.home[0]=nu; DC.mate=nu; glowOf(nu,false); } }
     if(key!==DC.key){ DC.key=key; if(sp!=='n'&&sp!=='eilam'){ const b=body(sp); if(b) DC.mate=b; else sp=''; }
       let sub=null, wide=false; if(sp==='eilam') sub=W3.player; else if(sp==='n'){ wide=!!DC.mate; if(wide) sub=DC.mate; } else if(sp) sub=DC.mate;
       if(sub){ DC.sp=sp; const oth=sub===W3.player?DC.mate:W3.player; let sides=[DC.side]; if(!DC.side){ headOf(W3.player,A); if(DC.mate) headOf(DC.mate,B); else B.set(A.x+Math.sin(sub.rotation.y),A.y,A.z+Math.cos(sub.rotation.y)); const c=W3.camera.position, q=((c.x-A.x)*(B.z-A.z)-(c.z-A.z)*(B.x-A.x))*(DC.mate?1:-1)>=0?1:-1; sides=[q,-q]; }

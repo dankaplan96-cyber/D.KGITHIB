@@ -20,7 +20,7 @@
     const sync=()=>{ document.body.classList.toggle('lm43-joy-on',S().joystick!==false);
       // only while actually walking around the world: not on the title, the map, menus or mini-games
       const w=document.getElementById('world3d-screen'), visible=el=>el&&!el.classList.contains('hidden')&&getComputedStyle(el).display!=='none';
-      const busy=['title-screen','menu-screen','map-screen','canvas-screen','modal','new-game-setup'].some(id=>visible(document.getElementById(id)));
+      const busy=['title-screen','menu-screen','map-screen','canvas-screen','party-select-screen','ending-screen','settings-screen','modal','new-game-setup'].some(id=>visible(document.getElementById(id)));
       document.body.classList.toggle('lm43-in-world',!!(window.G&&G.started&&typeof W3!=='undefined'&&W3.mode==='explore'&&visible(w)&&!busy)); };
     sync(); setInterval(sync,250);
     const zero=()=>{ if(typeof W3!=='undefined'){ W3.joy=W3.joy||{x:0,z:0}; W3.joy.x=0; W3.joy.z=0; } knob.style.transform=''; j.classList.remove('on'); id=null; };
