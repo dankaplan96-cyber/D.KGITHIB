@@ -90,6 +90,9 @@ export async function launch({ width = 960, height = 540, storageState, locale, 
   // (SERVE=1: every suite that boots through here is answered from this checkout by the browser's request routing,
   //  tests/lib/serve.mjs — no http.server needed; a suite that also routes itself serves the same files)
   if (process.env.SERVE) await serveLocal(context);
+  // (KITWAIT-2312: REFUSE=<a file's name>, e.g. REFUSE=desert1812kit.json: every request for it fails, as on a bad line, and
+  //  the suite plays on without it)
+  if (process.env.REFUSE) { const f = process.env.REFUSE; if (!OPTIONAL.some((o) => o.refused)) OPTIONAL.push({ match: new RegExp(f.replace(/[.]/g, '[.]')), why: 'refused on purpose (REFUSE)', refused: true }); await context.route((u) => u.pathname.endsWith('/' + f), (r) => r.abort('failed')); }
   // (CPU-WALK: WALKCHECK=1 runs the game's own frozen-walk check, src/engine/drawcull.js walkCheck: a mismatch is a console error)
   if (process.env.WALKCHECK) await context.addInitScript(() => { window.__walkcheck = 1; });
   // (CPU-WALK: NOFREEZE=1 runs a suite on the walk and the draw-batch check as they were before CPU-WALK, the A/B)

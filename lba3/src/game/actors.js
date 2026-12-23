@@ -10,6 +10,7 @@ import { HeroCombat, COMBAT } from './combat.js';
 import { WATER_FLOOR, GRAVITY, STUCK282_OLD, STUCK288_OLD, STUCK301_OLD, FALL613 } from '../engine/physics.js';
 import { SoftParticles } from '../engine/softfx.js';
 import { PAD1412 } from '../engine/input.js';
+import { PAD_LINE, PAD_FIXED, PAD_RETURN } from '../engine/padcam2312.js';
 import { offScene } from './offscene.js';
 import { SlashTrail } from './slashtrail.js';
 import { coinGeo, heartGeo, flaskGeo, cloverGeo, crystalModel, bonusMat } from './bonuslook.js';
@@ -31,6 +32,8 @@ const PADSEARCH613 = typeof location === 'undefined' || !/[?&]padsearch613=old\b
 // `?jumprep=old`: as before.
 export const AIMLINE = typeof location === 'undefined' || !/[?&]aimline=old\b/.test(location.search);
 const JUMPREP = typeof location === 'undefined' || !/[?&]jumprep=old\b/.test(location.search);
+const RET_BAND = (8 * Math.PI) / 180, RET_NEW = (10 * Math.PI) / 180, RET_FLICK = 7, RET_FLICK_S = 0.1, RET_REST = 0.12, RET_FADE = (120 * Math.PI) / 180;   // (PADCAM-2312: Hero._retLine)
+const LINE_BACK = 0.5;   // (PADCAM-2312: Hero.inputYaw)
 export const JUMP_REST = 0.2, JUMP_KEEP = 0.12;   // (JUMP_KEEP: a press kept past the rest's end, for a long frame)
 
 export const BEHAVIOURS = ['normal', 'athletic', 'aggressive', 'discreet'];
@@ -226,6 +229,7 @@ export class Hero extends Actor {
     this.combat = new HeroCombat(this);
     this.speed = 0; this.stepAcc = 0;
     this.vel = new THREE.Vector2();
+    this.heldBack = -1;   // (BACKDOOR-2312: Input.moveN of the Back held through the last scene change, -1: none)
     this.fwdSpeed = 0;   // Classic: the speed along the facing (signed; the tank moves only along it)
     // What the body really did this frame, for the animator, the camera and the sounds (CTRL-1): resolved speed
     // (m/s, the ground actually covered: zero against a wall), its forward / sideways parts relative to the facing,
@@ -378,7 +382,10 @@ export class Hero extends Actor {
         // the ball to aim plants the feet: left/right turn the aim (90°/s, as LBA2 turns him while aiming), release
         // throws. The turn starts and stops on the frame of the key (a stick turns in proportion to its tilt); the
         // walk ramps up in a beat and stops short (GAITS). He moves only along his facing, so a turn never drifts.
-        const ax = Math.abs(mv.x), ky = Math.abs(mv.y) > 0.3 ? Math.sign(mv.y) : 0;
+        const ax = Math.abs(mv.x);
+        let ky = Math.abs(mv.y) > 0.3 ? Math.sign(mv.y) : 0;
+        // (BACKDOOR-2312: Back held since before the scene changed: nothing, until it is let go or another direction is pressed)
+        if (this.heldBack >= 0) { if (g.input.moveN !== this.heldBack || g.input.moveY >= 0) this.heldBack = -1; else if (ky < 0) ky = 0; }
         const kx = mv.analog ? Math.sign(mv.x) * clamp((ax - 0.2) / 0.6, 0, 1) : (ax > 0.3 ? Math.sign(mv.x) : 0);
         const planted = cs.anim === 'charge';
         const walking = ky !== 0 && !planted;
@@ -1058,12 +1065,65 @@ export class Hero extends Actor {
   // from the last scene is read as the way he came in, so he walks straight on and the Follow camera stays at his back
   // (it was read against the old view's heading: out of a room's iso view he turned off his way and the view swung
   // round after him; into a room he turned to the street's heading)
+  // PADCAM-2312: and under Free, the pad's default: it starts a new scene behind him, so the stick still held toward
+  // the old view's door turned him off his way by its own angle (at Desert's School straight back in). Only that line is
+  // kept: let go, or turned more than 20°, the stick reads the view again. The view turned by hand steers him as always,
+  // and brings the kept line back to the view on the way (LINE_BACK of what it turns)
   inputYaw(mv, g) {
-    const yaw = g.camRig.yaw;
-    if (g.camRig.mode !== 'follow' || Math.hypot(mv.x, mv.y) <= 0.08) { this.refYaw = null; this.reanchor = false; return yaw; }
-    const a = Math.atan2(mv.x, mv.y);
-    if (this.reanchor) { this.reanchor = false; this.refStick = a; this.refYaw = this.angle - Math.PI + a; }
+    if (!PAD_RETURN) return this._inputYaw(mv, g);
+    // (asked more than once in a frame: one answer, or the thumb would seem to rest in between)
+    const k = this._iyK ??= { f: -1, x: 0, y: 0, v: 0 }, f = g.camRig._fid || 0;
+    if (k.f !== f || k.x !== mv.x || k.y !== mv.y || this.reanchor) { k.v = this._inputYaw(mv, g); k.f = f; k.x = mv.x; k.y = mv.y; }
+    return k.v;
+  }
+  _inputYaw(mv, g) {
+    const rig = g.camRig, yaw = rig.stickYaw, free = PAD_LINE && rig.mode === 'free', back = rig.backN !== this.backN;
+    this.backN = rig.backN;
+    const ret = (rig.retYaw || 0) - (this.retYaw0 ?? (rig.retYaw || 0)), a0 = this.stick0;
+    this.retYaw0 = rig.retYaw || 0; this.stick0 = null;
+    if ((rig.mode !== 'follow' && !free && !(PAD_FIXED && rig.mode === 'lba')) || Math.hypot(mv.x, mv.y) <= 0.08) { this.refYaw = null; this.reanchor = false; return yaw; }
+    const a = (this.stick0 = Math.atan2(mv.x, mv.y));
+    if (free && ret && this.refYaw == null && !this.reanchor) { this.refStick = a0 ?? a; this.refYaw = yaw - ret; this.refHand = rig.handYaw || 0; this.refNew = this.flickT = 0; this.refRet = true; }
+    if (this.reanchor) { this.reanchor = false; this.refStick = a; this.refYaw = this.angle - Math.PI + a; this.refHand = rig.handYaw || 0; }
+    // (PADCAM-2312: R3 swings the view behind him: a direction held goes on the way it went)
+    else if (back && this.refYaw == null) { this.refStick = a; this.refYaw = rig.yaw; this.refHand = rig.handYaw || 0; }
+    if (free) {
+      if (this.refYaw == null) { this.refRet = false; return yaw; }
+      if (ret && !this.refRet) { this.refRet = true; this.refNew = this.flickT = 0; }
+      // (the keys taken up with the line still kept: they read the view at once, as they always do)
+      if (this.refRet && g.input && g.input.lastDevice !== 'pad' && Math.abs(angleDiff(this.refStick, a)) > Math.PI / 9) { this.refYaw = null; this.refRet = false; return yaw; }
+      if (this.refRet) return this._retLine(a, a0 ?? a, rig);
+      if (Math.abs(angleDiff(this.refStick, a)) > Math.PI / 9) { this.refYaw = null; return yaw; }
+      const hand = rig.handYaw || 0, d = hand - this.refHand;
+      this.refHand = hand;
+      if (d && !rig.iso) {
+        this.refYaw += d;
+        const off = angleDiff(this.refYaw, yaw), k = LINE_BACK * Math.abs(d);
+        if (Math.abs(off) <= k) { this.refYaw = null; return yaw; }
+        this.refYaw += Math.sign(off) * k;
+      }
+      return this.refYaw;
+    }
     if (this.refYaw == null || Math.abs(angleDiff(this.refStick, a)) > Math.PI / 9) { this.refYaw = yaw; this.refStick = a; }
+    return this.refYaw;
+  }
+  // PADCAM-2312: the line kept while Free comes round behind him by itself. Held (within RET_BAND, a thumb's tremble) it stays. Rolled
+  // on, it comes back to the view as much as the thumb goes: rolled along with the view he goes straight on, never against his thumb.
+  // Come to rest RET_NEW from where it was held, it comes the rest of the way at RET_FADE. Flicked elsewhere: his way as it is until
+  // the thumb arrives (RET_FLICK_S s at the most), then the view at once
+  _retLine(a, a0, rig) {
+    const dt = rig.freeDt || 1 / 60, yaw = rig.stickYaw, v = Math.abs(angleDiff(a0, a)) / dt, d = angleDiff(this.refStick, a), ex = Math.abs(d) - RET_BAND, hand = rig.handYaw || 0, dh = hand - this.refHand;
+    if (v > RET_FLICK && (this.flickT || 0) < RET_FLICK_S) { this.flickT = (this.flickT || 0) + dt; this.refHand = hand; return (this.refYaw += angleDiff(a0, a)); }
+    if (this.flickT) { this.flickT = 0; if (Math.abs(d) > Math.PI / 9) { this.refYaw = null; this.refRet = false; return yaw; } this.refStick = a; }
+    let pull = 0;
+    if (ex > 0) { this.refStick += Math.sign(d) * ex; this.refNew += ex; pull = ex; }
+    this.stickRest = v < 0.6 ? (this.stickRest || 0) + dt : 0;
+    if (this.refNew > RET_NEW && this.stickRest > RET_REST) pull += RET_FADE * dt;
+    this.refHand = hand;
+    if (dh) { this.refYaw += dh; pull += LINE_BACK * Math.abs(dh); }
+    const off = angleDiff(this.refYaw, yaw);
+    if (pull && Math.abs(off) <= pull) { this.refYaw = null; this.refRet = false; return yaw; }
+    if (pull) this.refYaw += Math.sign(off) * pull;
     return this.refYaw;
   }
   // Sheathed (drawn nowhere) while he talks: a story or NPC conversation (game.say: state 'dialog') or a story

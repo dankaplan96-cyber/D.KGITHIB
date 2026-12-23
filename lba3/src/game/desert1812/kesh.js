@@ -114,11 +114,15 @@ export const WASH = D2 ? { ax: -63.0, az: -20.6, bx: -63.0, bz: -16.4 } : { ax: 
 // Tarra before her house (HOUSES[2]), the boy out of Baldino's, Brosk behind the stall's counter; Hesk by the yacht
 // (D2: Tarra on the plaza a step west of S36's door, facing the plaza; the boy south of Baldino's house on the terrace,
 //  by his pebble game)
+// (DESERTHOUSES-2212, the cloud: Brosk 0.9 m east of the counter's middle, still behind it and facing his customers: at the
+//  middle he stood 0.6 m from where Baldino's window is read (desertpolish4.js 'baldwin'), and from most places there
+//  looking at the window gave his Talk. His wares stop with him (castrounds.js). ?deserthouses2212=old: the middle)
+export const BROSK22 = D2 && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('deserthouses2212') !== 'old'; } catch { return true; } })();
 export const KESH_SPOTS = {
   hesk: { x: -25.5, z: 13.2, a: Math.PI * 0.9 },
   tarra: D2 ? { x: -44.6, z: -21.3, a: Math.PI - 0.4 } : { x: HOUSES[2].x + 1, z: HOUSES[2].z - 4.5, a: 0 },
   kid: D2 ? { x: -47.0, z: 2.6, a: Math.PI - 0.5 } : { x: BALDINO.x + 6.8, z: BALDINO.z + 1.55, a: 0.6 },
-  trader: { x: STALL.x, z: STALL.z - 1.4, a: 0 },
+  trader: { x: STALL.x + (BROSK22 ? 0.9 : 0), z: STALL.z - 1.4, a: 0 },
 };
 // the children's pebble stone (storylife.js KESH_LIFE): 1.6 m west of the boy's mark and 2.85 m north, where his round
 // kneels at it (castrounds.js dkid)

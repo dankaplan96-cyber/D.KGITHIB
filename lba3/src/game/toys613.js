@@ -101,7 +101,7 @@ export class Toys613 {
     const ids = [...(citadel ? ['citadel'] : []), ...Object.keys(rooms || {}).filter((id) => HUBS.has(id))];
     for (const id of ids) {
       if (this.areas[id]) continue;
-      if (!ready613(KEY147)) { if (!this._wait) { this._wait = true; load613(KEY147).then(() => { this._wait = false; this.build(this.game.regions?.rooms_ || {}, true); }); } continue; }
+      if (!ready613(KEY147)) { if (!this._wait) { this._wait = true; load613(KEY147).then((d) => { this._wait = false; if (d) this.build(this.game.regions?.rooms_ || {}, true); }); } continue; }
       try { this.place(id); } catch (e) { console.warn('toys613:', id, e); }
     }
   }

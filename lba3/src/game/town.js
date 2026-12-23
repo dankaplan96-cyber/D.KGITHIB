@@ -3,6 +3,7 @@
 // a shop with a striped awning and a globe sign, and the things people
 // leave around: benches, laundry, barrels, tools, a radio on a sill,
 // potted plants, fenced gardens and lamps.
+import { CIT2212 } from './finishcit2212.js';
 import { CP2 } from './citadelpolish2.js';
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: `?clutter613=old`)
 import * as THREE from 'three';
@@ -603,6 +604,7 @@ function curbs(parent, H, paved = () => 1) {
         if (Math.hypot(x - V.x, z - V.z) < 9.9) continue; // inside the square
         if (streetDist(x, z) < -0.05) continue;          // inside another street
         if (bugFootDist(x, z) < 0) continue;             // inside Bug Street's foot (REVIEW-CITADEL-ART b)
+        if (CIT2212.foot && x < -60 && paved(x, z) < -0.05) continue;   // (FINISHCIT-2212: at the promenade flight's foot this street's kerbs lay askew on the grid's paving; the grid's own edge gets its kerb there, world.js gridKerbs)
         if (paved(x + nx * side * 0.35, z + nz * side * 0.35) < 0) continue;   // (C66: the grid's paving beyond it: it divides nothing)
         pos.push([x, H(x, z), z, ang]);
       }

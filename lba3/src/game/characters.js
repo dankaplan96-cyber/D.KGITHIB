@@ -14,7 +14,10 @@ import { LS } from '../engine/lightspec.js';
 import { C168, classify, shader168, RAMP168, register } from './chars168.js';   // (CHARS-168: ?chars168=new; off, nothing)
 import { CS, shaderCS, eyeTone, formFor } from './charsharp.js';   // (CHAR-SHARP: ?charsharp=1; off, nothing)
 import { H276, neck246, seatMouth247, hood276 } from './heads276.js';   // (CHARS-276: the Francos' neck, Twinsen's mouth, the Wannies' hood; ?neck246=old, ?mouth247=old, ?hood276=old)
-import { H292, hands292All, hands292 } from './hands292.js';   // (HANDS-292: the Rabbibunnies' hands where their arms end, a size for the fuller arm; ?hands292=old, as loaded)
+import { H292, hands292All, hands292, LATER_2312 } from './hands292.js';   // (HANDS-292: the Rabbibunnies' hands where their arms end, a size for the fuller arm; ?hands292=old, as loaded)
+import { S2312, sleeve2312, hollowTone } from './sleeve2312.js';   // (CHARROUND-2312: a sleeve that reaches the wrist reads as an opening, not a plate; ?charround2312=old-sleeve, as loaded)
+import { CAPS2312, caps2312 } from './caps2312.js';   // (CHARROUND-2312: a cap sits over the brows, not over the eyes; ?charround2312=old-caps, as loaded)
+import { fit2312, eyeMark, shaderEyes } from './fit2312.js';   // (CHARROUND-2312: belts, aprons, pockets and glasses lie on what they are worn on; the eyes' light; ?charround2312=old-belts, -aprons, -pockets, -glasses, -eyes, as before)
 import { POPIN } from './popin240.js';
 import { POLY_RETRY, jsonRetry } from './fetchretry.js';   // (POLY-RETRY, row 356: a failed model request asked again; ?polyretry=old, once)   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
 
@@ -1955,6 +1958,7 @@ function polyGeometry(def, P, rec = null, L = null) {
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(P.nrm, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(polyColors(P.col, rec), 3));
   applyAO(geo, P);   // (CHARS-SOFT 3)
+  if (P.hollow) hollowTone(geo.attributes.color.array, P);   // (CHARROUND-2312: the inside of a sleeve, a dark tone of its cloth as worn)
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute((FS?.si || P.si).map((i) => Math.max(0, map[i])), 4));
   geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(FS?.sw || P.sw, 4));
   if (C168.on && L) geo.setAttribute('lbaMat', new THREE.BufferAttribute(classify(L.bakedLook || L, P, L.poly), 1));   // (CHARS-168: skin, cloth, fur; CLOTHES-177: by the baked colours)
@@ -2001,6 +2005,7 @@ vec3 outgoingLight = mix( 0.62, 1.0, lbaSun ) * lbaRamp(diffuseColor.rgb, invers
       //  ?popin240=old: not in the shader at all)
       if (POPIN.on) sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
 if (uFade240 < 1.0) { vec2 q240 = floor(gl_FragCoord.xy); vec2 h240 = floor(q240 * 0.5); float b240 = fract(h240.x * 0.5 + h240.y * h240.y * 0.75) * 0.25 + fract(q240.x * 0.5 + q240.y * q240.y * 0.75); if (b240 >= uFade240) discard; }`);
+      if (!this.c168) shaderEyes(sh);   // (CHARROUND-2312: the eyes' own light, by a mark on their corners; nothing else changes)
       if (this.c168) shader168(sh);   // (CHARS-168 ?chars168=new: a polygon model's materials and High's grain: chars168.js)
       LS.charShader(sh);   // (LIGHTING-SPEC ?light=new: the area's level, the lamps and the second sun on the ramp; off, nothing)
       if (this.c168 && CS.on) shaderCS(sh, this);   // (CHAR-SHARP ?charsharp=1: the contour and the form on a polygon person, last: charsharp.js)
@@ -2256,6 +2261,7 @@ function polyCharacter(L, def, P) {
     geo.setAttribute('color', new THREE.BufferAttribute(polyColors(eyeTone(col, L.poly)), 3));   // (CHAR-SHARP: the eyes' tones; off, as they are; the gaze's iris from the model's own)
     if (!EYENRM_OLD && E2.every((e) => e.nrm?.length === e.pos.length)) geo.setAttribute('normal', new THREE.Float32BufferAttribute([...E2[0].nrm, ...E2[1].nrm], 3));   // (EYE-NRM)
     else geo.computeVertexNormals();
+    eyeMark(geo, L.poly);
     g.add(new THREE.Mesh(geo, polyEyeMat));
     bones[E2[0].bone].add(g);
     if (irisIdx.length && irisIdx.length < pos.length / 3) {
@@ -2272,6 +2278,7 @@ function polyCharacter(L, def, P) {
     geo.setAttribute('color', new THREE.BufferAttribute(polyColors(eyeTone(e.col, L.poly)), 3));   // (CHAR-SHARP: the eyes' tones; off, as they are)
     if (!EYENRM_OLD && e.nrm?.length === e.pos.length) geo.setAttribute('normal', new THREE.Float32BufferAttribute(e.nrm, 3));   // (EYE-NRM)
     else geo.computeVertexNormals();
+    eyeMark(geo, L.poly);
     g.add(new THREE.Mesh(geo, polyEyeMat));
     bones[e.bone].add(g);
     const ii = irisOf(e.col), xs = e.pos.filter((_, i) => i % 3 === 0);
@@ -2470,13 +2477,38 @@ export function addSilhouette(rig, color = SIL2312 ? '#52c4ff' : '#40c8ff') {
 export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'docker1_b', 'docker1_c', 'arch1', 'arch2', 'arch3', 'reed1', 'reed2', 'reed3',   // (ORDER-121: the arch dwellers and the reed people)
   'ztri3', 'ztri4', 'ztri5', 'ztri6', 'ztri7', 'ztri8', 'ztri9', 'ztri10',   // (ORDER-143: the Sups beyond ztri1/ztri2)
   ...Object.keys(V144), ...Object.keys(V137)];   // (ORDER-144: the women and children; ORDER-137: the second round of shapes)
+// (CHARROUND-2312: the steps of the characters' round on a model as loaded: the sleeve's end, the cap off the eyes, belts, aprons, glasses)
+function round2312(j, n) {
+  if (S2312.on) j = sleeve2312(j, n);
+  if (CAPS2312.on) j = caps2312(j, n);
+  return fit2312(j, n, LOOKS[n]);
+}
+// (a model fetched on demand takes them too, and a later Rabbibunny's hands at the family's size)
+function fetched2312(j, n) {
+  if (H292.on && LATER_2312.includes(n) && LOOKS[n]) j = hands292(j, n, design({ ...LOOKS[n] }).bones);
+  return round2312(j, n);
+}
+// DUSA-2312 (CHARROUND-2312; the owner, 23.12, sent back Dusa's picture: "problem"): the on-demand looks worn by someone whose
+// body is built at the game's start (story.npcDefs: everybody, in every chapter, hidden until their place is built). Dusa of
+// Zeelich's old mill (PLACES-164) was given ztri4, but the call that fetches it (SUPS-143: "needs their loadPolys call") was
+// never added: she wore the sculpted stand-in, 85,988 triangles for her model's 3,220, and it was sculpted again at every
+// start (the bake is older than her look). They are fetched with the startup's list: there before anyone sees them.
+// `?charround2312=old-dusa`: as before.
+export const WORN_EARLY = ['ztri4'];
+const DUSA2312 = !/(^|,)old(-dusa)?(,|$)/.test(S2312.q);
+// (these can arrive in play, chapter 17 on: the 1-3 ms a model takes are spent in a frame's spare time, one model at a time)
+const spare2312 = () => new Promise((done) => {
+  if (!S2312.on || typeof requestIdleCallback !== 'function') return done();
+  const go = (d) => (d.didTimeout || d.timeRemaining() > 4 ? done() : requestIdleCallback(go, { timeout: 1500 }));
+  requestIdleCallback(go, { timeout: 1500 });
+});
 export async function loadPolys(names = ONDEMAND_POLYS) {
   // (ONDINE-FACE: ?ondineface=old fetches the models of P349 as they were before row 349, <name>_f0.json)
   // (ISLAND-FACES: the models of P353 not in use, ?islandfaces=old, likewise: <name>_f0.json)
   await Promise.all(names.filter((n) => !POLY[n]).map(async (n) => {
     const url = `assets/poly/${n}${(!ONDINE349 && n in P349) || (n in P353 && !ON353.has(n)) ? '_f0' : ''}.json`;
-    if (POLY_RETRY) { if (POLY[n]) return; const j = await jsonRetry(url, { late: (j) => lateModel(n, j, false) }); if (j && !POLY[n]) { POLY[n] = j; POLY[n].aoMap = aoMapOf(POLY[n]); } return; }
-    try { const r = await fetch(url); if (r.ok) { POLY[n] = await r.json(); POLY[n].aoMap = aoMapOf(POLY[n]); } } catch { /* falls back to the sculpt */ }
+    if (POLY_RETRY) { if (POLY[n]) return; const j = await jsonRetry(url, { late: (j) => lateModel(n, j, false) }); if (j && !POLY[n]) { j.aoMap = aoMapOf(j); await spare2312(); POLY[n] ??= fetched2312(j, n); } return; }
+    try { const r = await fetch(url); if (r.ok) { const j = await r.json(); j.aoMap = aoMapOf(j); await spare2312(); POLY[n] ??= fetched2312(j, n); } } catch { /* falls back to the sculpt */ }
   }));
 }
 // POLY-RETRY (registry row 356; VISUAL-SPREAD.md item 5): a model whose request failed at startup (preloadCharacters) or
@@ -2495,7 +2527,8 @@ function lateModel(n, j, pre) {
     if (H276.hood && ['zmole1_h', 'zmole2_h', 'zmole2_c'].includes(n)) j = hood276(j, n, hex3(HOOD175));
     if (H276.neck && Object.entries(LOOKS).some(([k, L]) => L.face175 && ('poly' in L ? L.poly : k) === n)) j = neck246(j, n);
     if (H292.on && LOOKS[n]) j = hands292(j, n, design({ ...LOOKS[n] }).bones);
-  } else j.aoMap = ao;
+    j = round2312(j, n);
+  } else { j.aoMap = ao; j = fetched2312(j, n); }
   POLY[n] = j;
   LATE_POLYS.push(n);
 }
@@ -2521,6 +2554,7 @@ export async function preloadCharacters() {
   let names = ['twinsen'];
   if (POLY_RETRY) names = (await jsonRetry('assets/poly/index.json')) || names;   // (POLY-RETRY: the list too: without it everyone but him is a stand-in)
   else try { const r = await fetch('assets/poly/index.json'); if (r.ok) names = await r.json(); } catch { /* twinsen only */ }
+  if (DUSA2312) names = [...new Set([...names, ...WORN_EARLY])];
   await Promise.all(names.map(async (n) => {
     const url = `assets/poly/${n}${A104_OLD && n === 'arthur' ? '_a175' : G120_OLD && G120_SET.has(n) ? '_o120' : ACT_OLD && ACT_SET.has(n) ? '_act0' : ''}.json`;
     if (POLY_RETRY) { const j = await jsonRetry(url, { late: (j) => lateModel(n, j, true) }); if (j) POLY[n] = j; return; }
@@ -2540,6 +2574,8 @@ export async function preloadCharacters() {
   if (H276.neck) for (const n of new Set(Object.entries(LOOKS).filter(([, L]) => L.face175).map(([k, L]) => ('poly' in L ? L.poly : k)))) if (POLY[n]) POLY[n] = neck246(POLY[n], n);
   // (HANDS-292: the Rabbibunnies' hands on the current skeleton, design()'s, at a size for their arms; ?hands292=old: as loaded)
   if (H292.on) hands292All(POLY, (n) => design({ ...LOOKS[n] }).bones);
+  // (CHARROUND-2312: after the hands, whose size the openings are drawn to)
+  for (const n of names) if (POLY[n]) POLY[n] = round2312(POLY[n], n);
 }
 // TWINSEN-ZOE-LOOK (the user, 22.11: Twinsen and Zoé "more like the original … keep the current one and we'll compare";
 // then the focus: Twinsen from behind under the Follow camera, "the hair is a bit too pixelated, but I'm not sure"; then

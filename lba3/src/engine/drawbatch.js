@@ -296,7 +296,7 @@ class Area {
         const g = e.o.geometry, nt = Math.floor((g.index ? g.index.count : g.attributes.position.count) / 3);
         const cut = cutIt(nt, g.boundingSphere.radius * e.o.matrixWorld.getMaxScaleOnAxis(), this.cell, this.wide);
         const F = recipe(e.o, true);
-        if (F?.arr) { F.ord = e.F0 && (cut || n.get(keyOf0(e)) > 1) ? e.F0.twin.id : e.o.material.id; e.F = F; }
+        if (F?.arr) { F.ord = e.F0 && (cut || n.get(keyOf0(e)) > 1) ? e.F0.twin.id : e.o.material.userData.ordOf ?? e.o.material.id; e.F = F; }   // (ordOf: DESERTAO-2212, a shaded twin keeps the place of the material it stands for)
       }
       if (OVERLAP.on) yield* this.overlapRuns(found, root, kindKey);
       else {

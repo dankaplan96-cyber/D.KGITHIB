@@ -8766,6 +8766,61 @@
    "key": "w_door_court167",
    "ch": "dig",
    "since": "1812"
+  },
+  {
+   "key": "ip_cache_look",
+   "ch": "council",
+   "since": "2312"
+  },
+  {
+   "key": "ip_cache_spied",
+   "ch": "council",
+   "since": "2312"
+  },
+  {
+   "key": "ip_clapper_look",
+   "ch": "council",
+   "since": "2312"
+  },
+  {
+   "key": "ip_light_dark",
+   "ch": "council",
+   "since": "2312"
+  },
+  {
+   "key": "ip_light_lit",
+   "ch": "council",
+   "since": "2312"
+  },
+  {
+   "key": "ip_scope_1",
+   "ch": "council",
+   "since": "2312"
+  },
+  {
+   "key": "ip_scope_2",
+   "ch": "council",
+   "since": "2312"
+  },
+  {
+   "key": "ip_scope_after",
+   "ch": "council",
+   "since": "2312"
+  },
+  {
+   "key": "pp_hall_dark",
+   "ch": "dig",
+   "since": "2312"
+  },
+  {
+   "key": "pp_hall_lit",
+   "ch": "dig",
+   "since": "2312"
+  },
+  {
+   "key": "pp_s40_door",
+   "ch": "dig",
+   "since": "2312"
   }
  ]
 }

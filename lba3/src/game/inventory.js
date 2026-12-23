@@ -356,7 +356,7 @@ export class Inventory {
     let text = '';
     if (sel) {
       const KG = (a) => (g.input?.lastDevice === 'pad' ? keyHtml(g.input, a) : K(a));   // (ORDER-90: on a pad, the button's glyph, not its letter)
-      const full = t('itd_' + sel.id, { k: KG('ball'), e: KG('interact') }) + (sel.id === 'ball' && g.story.magic ? ' ' + g.story.magic.ballNote() : '');
+      const full = t('itd_' + sel.id + (sel.id === 'protect' && g.flags?.wc_stone ? '20' : ''), { k: KG('ball'), e: KG('interact') }) + (sel.id === 'ball' && g.story.magic ? ' ' + g.story.magic.ballNote() : '');
       const [lead, rest0] = splitLead(full);
       // (TEXT-613: a weapon on the wheel says how to take it in hand once, here, in the keys in use; its own text opens
       //  with what it does. ?text613=old: the cards' old texts, each with its own "Use it here (or pick it on the weapon wheel)")

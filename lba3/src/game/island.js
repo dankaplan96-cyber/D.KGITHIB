@@ -6,12 +6,14 @@
 // Kit rules (docs/ART_KIT.md): bevelled edges, real thickness, painted
 // textures with world-scaled UVs, sculpted geometry for organic shapes,
 // instancing/merging for repeated parts, a collider for every solid thing.
+import { CIT2212 } from './finishcit2212.js';
 import { CP2 } from './citadelpolish2.js';
 import { W167T, pipeCrossing167 } from './world167t.js';   // (WORLD-167t: the main's crossing of the depot's east fence; ?world167=old)
 import { CITPOLISH4 } from './citpolish4.js';   // (CITADEL-POLISH-4: the main's trestle by the depot's east gate stands clear of its open leaf)   // (CITADEL-POLISH-2: the barge's crate on its deck, the mooring bitt clear of the pier's crate)
 import * as THREE from 'three';
 import { mendNormals } from '../engine/degenerate.js';
 import { textures, keyJSON, wallTexture, withWallNormal, stepMat, farMat } from '../engine/textures.js';
+import { texround } from '../engine/texround2312.js';
 import { sculptRigid } from '../engine/sculpt.js';
 import { rng, smoothstep, lerp, fbm, noise2, distToSegment } from '../engine/math.js';
 import { rockGeometry, treeGeometry } from './vegetation.js';
@@ -150,6 +152,9 @@ function polyDist(P, x, z) {
 
 // ================================================================== materials
 const MC = new Map();
+// TEXROUND-2312 (the owner, 23.12; ?texround2312=old-fort): the fort's blocks a plain grey stone, as the original's are; they were
+// blue. The colour over the picture only: the blocks, their bevel and the joints stay.
+const FORT_STONE = texround('fort') ? '#f0e7d9' : '#e6eaf2';
 const TILE = { rubble: 1.7, fortStone: 3.2, stone: 2.2, planks: 2.2, brass: 1.6, teal: 2.2, hazard: 0.9, deck: 2.0, slate: 1.8, concrete: 2.6, pipe: 1.6, wood: 1.3, cliff: 4.5, plasterWall: 2.2, roof: 1.4 };
 // textured material; geometry carries world-scaled UVs (1 unit = 1 tile)
 function tm(name, opts = {}) {
@@ -743,12 +748,15 @@ function buildHarbour(W0, root, r) {
     // and another 99 m along: the lone stone posts in the water by the leg's tip and the quay's south face, A-11)
     // (vo: the wall's face and its coping's outer edge drawn that far out toward the sea (their land sides where they were),
     //  ve: the wall, not its coping, that much longer past its end, WALL-306; its colliders, posts and rails stay on the line)
-    const wallRun = (B2, ax, az, bx, bz, top, gaps, posts, j = 0, vo = 0, ve = 0) => {
+    // (in: FINISHCIT-2212, the L's inner corner: each leg's wall and coping stopped on the corner's line, though their faces
+    //  lean back from it: a slit down to the water between them. 's', the arm's run starts there: its wall 0.3 m further back;
+    //  'e', the leg's ends there: its wall 0.3 m on, its coping on over the corner to the arm's)
+    const wallRun = (B2, ax, az, bx, bz, top, gaps, posts, j = 0, vo = 0, ve = 0, inn = '') => {
       const len = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az);
-      const sh = new THREE.Shape(), wt = top - 0.18 - (j & 1 ? 0.006 : 0), c0 = j & 1 ? 0.62 : 0;
+      const sh = new THREE.Shape(), wt = top - 0.18 - (j & 1 ? 0.006 : 0), c0 = j & 1 ? 0.62 : inn === 's' ? 0.012 : 0, vs = inn === 's' ? 0.3 : 0, ce = inn === 'e' ? 0.61 : 0; if (inn === 'e') ve = 0.3;
       sh.moveTo(-0.2 - vo, -3.6); sh.lineTo(1.0, -3.6); sh.lineTo(1.0, wt); sh.lineTo(0.18 - vo, wt); sh.lineTo(-0.2 - vo, -3.6);
-      B2.add(WALL_LOOK ? boxUV(extrude(sh, len + ve, 1), WALL_TILE) : extrude(sh, len + ve, TILE.rubble), rub, ax, 0, az, 0, ry, 0);
-      copeAdd(0.62 + vo, 0.22, len - c0, 0.03, (geo, dz) => B2.add(geo, cope, (ax + bx) / 2 + Math.cos(ry) * (0.3 - vo / 2) + Math.sin(ry) * (c0 / 2 + dz), top - 0.09, (az + bz) / 2 - Math.sin(ry) * (0.3 - vo / 2) + Math.cos(ry) * (c0 / 2 + dz), 0, ry, 0));   // (bbox is cached: placed by its middle, never translated)
+      { let w = extrude(sh, len + ve + vs, WALL_LOOK ? 1 : TILE.rubble); if (vs) w = w.clone().translate(0, 0, -vs); B2.add(WALL_LOOK ? boxUV(w, WALL_TILE) : w, rub, ax, 0, az, 0, ry, 0); }
+      copeAdd(0.62 + vo, 0.22, len - c0 + ce, 0.03, (geo, dz) => B2.add(geo, cope, (ax + bx) / 2 + Math.cos(ry) * (0.3 - vo / 2) + Math.sin(ry) * ((c0 + ce) / 2 + dz), top - 0.09, (az + bz) / 2 - Math.sin(ry) * (0.3 - vo / 2) + Math.cos(ry) * ((c0 + ce) / 2 + dz), 0, ry, 0));   // (bbox is cached: placed by its middle, never translated)
       // (FEET-66B: the coping's top a floor, 0.1 m out past the face as HARBOUR-BRINK's lip: on the pier the deck's floor
       //  held him 7 cm under it)
       (B2 === BL ? Wl.physics : physics).add({ type: 'box', x: (ax + bx) / 2 + Math.cos(ry) * 0.26, z: (az + bz) / 2 - Math.sin(ry) * 0.26, hw: 0.36, hd: len / 2 + 0.1, rot: ry, top: top + 0.02, seeThrough: true });
@@ -770,7 +778,7 @@ function buildHarbour(W0, root, r) {
     const armPosts = [], legPosts = [];
     wallRun(B, QX, pz - pw / 2, ax1, pz - pw / 2, deck + 0.05, [], armPosts, 2);
     wallRun(B, ax1, pz - pw / 2, ax1, pz + pw / 2, deck + 0.05, [], armPosts, 1);
-    wallRun(B, E.x + pw / 2, pz + pw / 2, QX, pz + pw / 2, deck + 0.05, [[-1, 99]], armPosts);   // (the L's inner faces have no rail, as LBA2's: the barge and the boat lie there)
+    wallRun(B, E.x + pw / 2, pz + pw / 2, QX, pz + pw / 2, deck + 0.05, [[-1, 99]], armPosts, 0, 0, 0, CIT2212.mole ? 's' : '');   // (the L's inner faces have no rail, as LBA2's: the barge and the boat lie there)
     B.add(bbox(QX - ax1 + 0.1, 0.3, pw - 0.1, 0.02, deckT), pave, (QX + 0.5 + ax1) / 2, deck - 0.15, pz);   // (AUDIT-FIX: its west end 0.2 m in from the end wall's face, under the coping: it stood in that face)
     physics.add({ type: 'box', x: (QX + 0.3 + ax1) / 2, z: pz, hw: (QX + 0.3 - ax1) / 2, hd: pw / 2, rot: 0, top: deck, seeThrough: true });
     // the leg (the turned frame pc: its design x runs south, its -z side is west), from the arm's south face to the tip:
@@ -778,8 +786,9 @@ function buildHarbour(W0, root, r) {
     const lx0 = E.x - pw / 2, gwx = QX - plen + 4.6 + 2.0;
     wallRun(BL, lx0, pz - pw / 2, x1, pz - pw / 2, deck + 0.05, [[-1, lx0 - gwx + 0.95]], legPosts, 2);   // (open from the elbow to past the gangway: the opening's resident walks to 0.3 m from the edge there)
     wallRun(BL, x1, pz - pw / 2, x1, pz + pw / 2, deck + 0.05, [[0.45, pw - 0.45]], legPosts, 3);
-    wallRun(BL, x1, pz + pw / 2, lx0, pz + pw / 2, deck + 0.05, [[-1, 99]], legPosts, 1);
-    BL.add(bbox(lx0 - x1 - 0.2, 0.3, pw - 0.1, 0.02, deckT), pave, (lx0 + x1 + 0.2) / 2, deck - 0.15, pz);   // (AUDIT-FIX: its tip 0.2 m in from the tip wall's face)
+    wallRun(BL, x1, pz + pw / 2, lx0, pz + pw / 2, deck + 0.05, [[-1, 99]], legPosts, 1, 0, 0, CIT2212.mole ? 'e' : '');
+    const lm = CIT2212.mole ? 0.09 : 0;   // (FINISHCIT-2212: its paving on to the arm's, 5 cm further, and over the two bevels)
+    BL.add(bbox(lx0 - x1 - 0.2 + lm, 0.3, pw - 0.1, 0.02, deckT), pave, (lx0 + x1 + 0.2 + lm) / 2, deck - 0.15, pz);   // (AUDIT-FIX: its tip 0.2 m in from the tip wall's face)
     Wl.physics.add({ type: 'box', x: (lx0 + x1) / 2, z: pz, hw: (lx0 - x1) / 2, hd: pw / 2, rot: 0, top: deck, seeThrough: true });
     const bollard = bollardGeo();
     instances(pc, bollard, post, legPosts);
@@ -1806,7 +1815,7 @@ function bannerGeo() {
 
 function buildFortress(W, root, g) {
   const F = STATION, S = F.half, H = FW.H;
-  const stoneM = tm('fortStone', { color: '#e6eaf2' });
+  const stoneM = tm('fortStone', { color: FORT_STONE });
   const slateM = tm('slate', { color: '#c8d0e0', rough: 0.7 });
   const ironM = pm('#2a2d33', 0.45, { metalness: 0.6 });
   const slitM = pm('#14161a', 0.9);
@@ -3376,7 +3385,7 @@ function buildWestIslet(W, root) {
 function tunnelMouth(W, root, id, o) {
   const P = W.physics, grp = new THREE.Group(); grp.name = 'old-door-' + id; root.add(grp);
   const B = new Batch(grp);
-  const stoneM = tm('fortStone', { color: '#e6eaf2' }), trimM = tm('stone', { color: '#d8d4cc' });
+  const stoneM = tm('fortStone', { color: FORT_STONE }), trimM = tm('stone', { color: '#d8d4cc' });
   const ironM = pm('#2a2d33', 0.45, { metalness: 0.6 }), slitM = pm('#14161a', 0.9), woodM = tm('wood', { color: '#8a5a32' });
   const f = frame(o.x, o.z, o.ry), nx = Math.sin(o.ry), nz = Math.cos(o.ry);
   // the sill: the ground just before the face (o.y: a sill fixed where the ground first set it)
@@ -3385,9 +3394,21 @@ function tunnelMouth(W, root, id, o) {
   // the vault: its section (a wall height and a half-round top) run back into the slope
   const sec = new THREE.Shape();
   sec.moveTo(-W2, -1.8); sec.lineTo(W2, -1.8); sec.lineTo(W2, wall); sec.absarc(0, wall, W2, 0, Math.PI, false); sec.lineTo(-W2, -1.8);
-  const vg = extrude(sec, o.back, TILE.fortStone, 0.03);   // (along +z from the face: rotate so it runs into the bank)
-  vg.translate(0, 0, -o.back);
-  B.add(vg, stoneM, o.x, y, o.z, 0, o.ry, 0);
+  // (FINISHCIT-2212: the round top's courses: TEX-1712 lays each strip of an extrusion by its own dominant axis, so the
+  //  stones broke from strip to strip. The walls as before (its measure of this stone round here), the half round a mesh of
+  //  its own till the draw batches merge it, laid once: along the vault, and up round its section by the metre)
+  const run = (shape, bevel) => { const g = extrude(shape, o.back, TILE.fortStone, bevel); g.translate(0, 0, -o.back); return g; };   // (along +z from the face: rotate so it runs into the bank)
+  // (by the metre in the world's own frame, as boxUV lays the walls: one lay from the ground over the crown)
+  const lay = (g) => { const q = g.attributes.position, m = g.attributes.normal, uv = g.attributes.uv, t = TILE.fortStone, c = Math.cos(o.ry), sn = Math.sin(o.ry);
+    for (let i = 0; i < q.count; i++) { const px = q.getX(i), py = q.getY(i), along = (Math.abs(c) > 0.7 ? o.z + q.getZ(i) * c : o.x + q.getZ(i) * sn) / t;
+      if (Math.abs(m.getZ(i)) > 0.7) uv.setXY(i, px / t, (y + py) / t); else if (py <= wall) uv.setXY(i, along, (Math.abs(m.getY(i)) > 0.7 ? px : y + py) / t); else uv.setXY(i, along, (y + wall + W2 * Math.atan2(py - wall, Math.abs(px))) / t); }
+    return g; };
+  if (CIT2212.vault) {
+    const low = new THREE.Shape(); low.moveTo(-W2, -1.8); low.lineTo(W2, -1.8); low.lineTo(W2, wall); low.lineTo(-W2, wall); low.lineTo(-W2, -1.8);
+    B.add(lay(run(low, 0)), stoneM, o.x, y, o.z, 0, o.ry, 0);
+    const top = new THREE.Shape(); top.moveTo(W2, wall); top.absarc(0, wall, W2, 0, Math.PI, false); top.lineTo(W2, wall);
+    const V = new Batch(grp); V.add(lay(run(top, 0)), stoneM, o.x, y, o.z, 0, o.ry, 0); for (const k of V.build()) k.userData.tex1712 = false;
+  } else B.add(run(sec, 0.03), stoneM, o.x, y, o.z, 0, o.ry, 0);
   // the face's arch ring and jambs, the door leaves (or the dark of an open grille's passage), a keystone
   const hw = dw / 2, sp = dh - hw;
   const ring = new THREE.Shape();
@@ -3508,7 +3529,7 @@ export function plateauStairGround(x, z, h) {
 function plateauStair(W, root, o) {
   const P = W.physics, T = W.H, S = PLATEAU_STAIR, grp = new THREE.Group(); grp.name = 'old-door-plateau-stair'; root.add(grp);
   const B = new Batch(grp);
-  const stoneM = tm('fortStone', { color: '#e6eaf2' }), trimM = tm('stone', { color: '#d8d4cc' });
+  const stoneM = tm('fortStone', { color: FORT_STONE }), trimM = tm('stone', { color: '#d8d4cc' });
   const f = frame(o.x, o.z, o.ry), nx = Math.sin(o.ry), nz = Math.cos(o.ry);
   const yl = o.y - 0.02;   // (the landing's top: tunnelMouth's sill − 2 cm)
   const run = (S.lx1 - S.lx0) / S.n, hw = S.w / 2, oN = S.lz + hw + 0.15, oS = S.lz - hw - 0.15;

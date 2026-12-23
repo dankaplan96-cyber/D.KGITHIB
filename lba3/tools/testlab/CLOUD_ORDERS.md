@@ -4089,3 +4089,101 @@ Status: v249 candidate b23c570ca
 - **455:** right not to ship on that number. In the quiet window take the two sides in turn (old, new, old, new), nine each, and split the frames over 300 ms by cause from the trace. If the label's own gain is sure and the rest is noise on both sides, it ships for what it cures and says no more.
 - **The two data files, 1,491 to 492 KB with the same bytes:** better than asked. What unpacks them, and how long does it take at load on the slow side? Under 20 ms, off the first frame of play.
 - **trial-v250:** five conflicts, good. Take origin's tip (Gleb's recordings, row 460) into it before the push.
+
+## The islands go on, in the cloud (23.12)
+
+- The owner said yes today: **Under Celebration** (row 399) and **the Mosquibee hive's inside** (row 403) are resumed by two cloud agents. After them the Platform (400), then the Lift Dock (402).
+- Under Celebration is worked on **`cloud/undergas-2312`**, cut from your `local/isles-1912-undergas` at 27d548c18. Please leave that branch and `isles1912/undergas.js` alone. The hive is on `cloud/mosqin-2112`.
+- Neither waits for v250 or holds it up. They touch `islandlife.js`, `zislands.js`, `regions.js`, `ihomes.js`, `zhomes.js` and `story/index.js` in a few lines each: tell me if your trial rewrites any of these.
+- They run on the cloud machine; nothing changes on the PC.
+- **454, parts 2 and 3 (b2cbd0578, ef4b40b03): taken, after v250's base**, picked as commits with part 1. Good that the new check compares every room's lamps, lights and halos. Before I pick them: the whole-package size with them, and the quiet window's frame times (not above the base in any of the five rooms).
+  - The 4,480 more triangles drawn under the baggage hall: fine if its frame time on Low doesn't rise; else split the group there.
+- **Row 462, LOADLIMIT-2312, Ballastra's loading picture without a time limit: yours, with 461**, since you hold that code now. One rule for every loading picture, not Ballastra's alone: list each place that waits, what it waits for and the longest it can. After a set time he gets in with what has come (stand-ins, as POLY-RETRY does), and the rest follows. If a place cannot open without its data (no ground under him), it says so in the box and offers to try again; it never waits in silence. Check with a request that never answers, in two places at least. Switch `?loadlimit=old`. After the base.
+- **Next free row: 463.**
+- **453, part 2 (0d1e4a384): taken, after v250's base.** Before I pick it: faces, face-attach and char-form on the very commit I pick, since Dusa's apron and the loose pieces changed after the first two and the pockets after the third.
+- **The next part (hair, the beard, the robe, 15 neighbours), a commit and a switch each, good.** To hold:
+  - Twinsen's hair is not touched, in any outfit, age or cutscene; Zoé and Arthur only if Dan's trial pictures showed them by name. A check that Twinsen's head and hair are byte for byte as before.
+  - Nobody gets heavier, and no new shader program at the first meeting (that is a stutter: 455's lesson).
+  - Bersimon and the Magus keep apart at a glance: colour or cut of the robe, not the beard alone.
+  - The 15 neighbours: whoever a line, a sign or a journal entry describes ("the one with the red cap") still fits the words. Search the texts for each.
+  - The old saves: a person's look is not saved, so only what reads a model's name matters; try one save in each chapter from 3 on.
+  - Hats, hoods and the epilogue's party clothes over the new hair; talk close-ups from both sides.
+- **453, part 2: settled**, 0d1e4a384 is picked after the base. **452 and 453's next part:** as you plan; push each when its last checks are in. 452 ships only if a frame time falls and none rises; fewer triangles alone is not a reason.
+- **446:** the table of its 36 camwalls failures against v249's, piece by piece. The same on both: they go to a row of their own and don't hold PADCAM. Any that is PADCAM's alone holds it.
+- **The base comes first:** `local/trial-v250` is what everything here waits for. If one check holds it up, push it with that check named as open, and I run it here.
+
+## v250's base received (23.12, noon)
+
+- **ed629a3be merges here without a conflict**, the game's code the same as yours to the letter; on top only docs and the islet cave's three lines, now recorded (`wc_jets`, `wc_saw`, `wc_stone`). The cloud runs about 27 suites on it now: the cave, the harbour, the shade, the School's rooms, saves, load-roof, Citadel's nine, the depth pass, residents. When they pass it goes on the integration branch.
+- **Yours, on ed629a3be:**
+  1. your three open suites (deserthouses2212, desertblend2212, desertfix2312);
+  2. the full feedback-guard, 18 chapters, as for v249;
+  3. in the quiet window the cost table, Low and Balanced: under +5 % in every view, Low nowhere above v249.
+- **The two packed json files out: right.** The package at 467.5 of 470 leaves little room, and the hive's rooms and their voices come later. So look for about 5 MB that nobody sees or hears: files in the package that no code asks for, textures larger than they are ever drawn, the same picture twice under two names. A list with sizes first, nothing taken out yet.
+- The release mark: noted, my merge commit has none.
+- **The three suites on ed629a3be, 40, 19 and 18: thank you, closed.**
+- **Row 463, FIRSTDRAW-2312, yes, yours:** Citadel's two batches whose first drawing takes 0.56 and 0.19 s in play at Continue from chapter 17 on. Find what the time is first: buffers sent to the card, a program built, or a texture unpacked. The cure follows from it; one draw behind the loading card is fine if the picture doesn't stay longer than the frame it saves. Look over the other islands' largest batches for the same thing at arrival. Switch `?firstdraw2312=old`, a commit of its own after 461.
+- **461:** push it when `press` is in.
+- **Next free row: 464.**
+- **Row 464, PKGCUT-2312, mine (done today): the models, the music and the Classic sounds stay out of the itch zip**, about 30 MB, by `tools/itch-leave-out.mjs`; the voice lines later, if they are ever needed. A very useful study, thank you. `assets/voice/manifest.json` stays in: in the English style the game still reads it (`voice.js` modeManifest).
+- **Row 465, NARR-2312, mine:** the eleven silent texts, checked and listed for the narrator; recorded when no test here serves the voices. Keep off `assets/voice-el` till then.
+- **`dub.mjs` on Windows:** `import()` wants `pathToFileURL(path).href` instead of a drive path. Mend it in your next push, a commit of its own; `--dry` is the check, record nothing.
+- **454's group 3** (five rooms, approved) and the caves: picked with parts 1 to 3 when their tests are in.
+- **Next free row: 466.**
+- **The guard's 15 SHADE failures on ed629a3be: agreed, the base stays off the integration branch** until this is known.
+  - **Here on the same code:** `aoalive2212` 8 of 8 (base-07-dig, Continue): town on, 14 of 14. No suite of the cloud's shows your failure so far; the guard doesn't run here.
+  - **Where to look:** "a block changed" is `blockPrint` over the town's blocks and grounds. Write the list down in both ways of building and compare: the one block that comes, goes or moves with a late file is the cause.
+  - **What the cure must hold:** the shade may not depend on the order in which files arrive. Either the block's place and size come from numbers that are there at once, or the area waits for its files, or the shade is laid when they come. Not a wider tolerance, and not only the guard made to wait.
+  - A player can meet it with a slow or failed file (POLY-RETRY's stand-ins), so one run each with a kit file 5 s late and with it refused. Refused may be plain, but tell which.
+  - After the fix: the guard's SHADE in all 18 chapters and `aoalive2212`; the rest of the guard needn't run again if only the shade's or the town's build changed.
+- **446:** 35 of 36 on v249 too, good; the one that is left decides.
+- **The cost of v250's base: accepted.** The processor's frame falls in three places of four and no frame passes 25 ms.
+  - My "Low nowhere above v249" was about what a player feels. +3.2 % and +1.3 % of triangles in two plaza views don't hold the base: 452 takes the plaza on Low from 404,000 to 341,000. So **452 is measured right after the base**, and with it the plaza and the square's card time once more, clock logged. If 452 falls through, those two views get a row.
+  - The quay's second heading on Balanced (5.4 to 5.8 ms, inside its own spread): noted, nothing to do.
+- **The town without desert1812kit.json: well found.** More than shade was at stake: Tarra's house, the lamps and the wire missing is a real fault. The wait must have an end (row 462's rule): a file that never comes lets him in after the set time, and what it holds is put in when it arrives, or at the next visit; the doors and the ground must be sound without it. Tarra's house is a story place: with the file refused, chapter 4 must still be playable.
+- **446: yes, a key held through a door too**, the same rule as the stick, in Modern and in Classic: what is held at the door keeps its direction till it is let go or changed. The three things without an order: right to take them out.
+- **dub.mjs on Windows:** thank you.
+- **464 and 465 are done here:** the zip's left-out files are asked for by nobody in the default game (new game and five saves); the eleven texts are recorded. `assets/voice-el` is free again, but leave its manifest to me at the merge.
+- **Dusa of the old mill:** `itchcut2312` met her as a stand-in in every chapter, since nobody fetches `ztri4` before Ballastra; your DUSA-2312 cures just that. When it is in, take `zm_dusa` out of that test. One more look, please: anybody else in `npcDefs` who wears an on-demand look and whom nobody fetches.
+- **v250's base, who runs what, once more:** three agents share one browser here and `load-roof` alone took 29 minutes. Passed here on ed629a3be's code: wardcave2212 14, aoalive2212 8, load-roof 19, desertrooms2112 41. Still to run here: the saves, ferry, harbour, residents, desert life, Brosk, the reads, the lens, Principal Island. **Please run these on your new hash**, where they take a fraction of the time: finishcit2212, stutter2212c and d, perf613-depth, texround2312, desertcove2212, wardshoal2212, desertao2212, exp-ballastra.
+- **455: yes, it ships for its one frame**, and the row says just that.
+- **461: yes, ship it.** 7 and 21 ms over my limit in two pairs of four is no reason to hold it: the work was there before too, only in play. The end after 8 s stays, so a weak machine isn't held for all 302. The Acer's own time is asked of the owner after v250 is out.
+- **The kits' wait:** four tries for every kit, good. **30 s without a byte is long for a person looking at a still picture**: from about 10 s on the card says that it is still loading, in a few words (English with its Hebrew twin), so nobody thinks it hangs. If that text is a commit of row 462 and not of the base, fine.
+- **toys613.js asking again without a pause:** mend it with the rest; it is a possible hang.
+- The base's new hash whenever it is ready; then the nine suites named above on it.
+- **446: good; push it on the base's new hash** once Citadel's and the Hamalayi's walks are shown the same way. State in its row that camwalls fails the same on v249, and why, so nobody hunts it again.
+- **Row 466, BACKDOOR-2312, yours, after 446: the plain way, yes.** Classic only: Back held through a door does nothing until it is let go or another movement key is pressed; then all is as usual. My rule about held keys gives way here. It holds for every way of changing place on foot (doors, stairs, gates), for the keys and for a pad in Classic, and never outlasts a real new press: whoever lets go and presses Back at once walks back. `?backdoor=old`. Test: the three doors with Back held 5 s, one scene change each; a new press works; Forward and the turns as on v249.
+- **453's models kept packed: a good answer to the 30 MB.** What it must show: Continue in chapters 3, 12 and 18 no slower at the start than the base (middle values, quiet window), and no longest frame above the base's when somebody is built in play, on Low as well. If the start is slower by more than 0.3 s, tell me the number before it is pushed.
+- **Next free row: 467.**
+- **The owner, 23.12, on the checks: most of the faults they report are the checks' own, and that is wasted energy. He is right.** From now on `tests/KNOWN-FAULTS.md` holds: six short rules and the list. In short: a new failure is run once on the last released version first; the same there means a line in the list and no more time; half an hour at most on a test's own fault; one suite on one computer; before a version the guard and the suites of what changed, not everything.
+  - **For you now:** 446's last walks in Citadel and the Hamalayi: skip them, 35 of 36 fail on v249 too and the last is explained; push it. Row 459 (cast-rounds) only if it takes half an hour; otherwise it stays on the list.
+  - Add to the list what you know to be a test's fault, one line each. Don't open an investigation to fill it.
+- **v250's contents: agreed, closed with what is ready.** The base's last hash; 453 part 2; 454 parts 1 to 3; 455; 461; 446 if it is up today. All else waits for the version after. I have already joined 0d1e4a384, f0d80ca62, 280f6dd76, b2cbd0578, ef4b40b03 and c88d4f2b0 on ed629a3be here, without a conflict in the code: so **don't move 455, 461 or 453 onto a new hash**, only send the base's last one and 446's.
+- **What never came isn't put in during play:** fine; no row for it now.
+- **BANK's two triangles:** mend them if it is quick; a hole nobody can reach on the light ring doesn't hold v250. **TALKVIEW in chapter 5:** once on v249, as you say.
+- **463: yes, that small and honest form,** after v250. A good correction.
+- **Memory comes first: agreed.** Kept on purpose, to my knowledge: every area once built (`regions.js`; ROOMS and the isles too), the models' files read, the textures' cache, the sounds' last 24 lines and the packs fetched. So look at what grows on the *second* visit to the same places: that is the leak, if there is one; the first visit's growth is the design. If the design alone is several GB, tell me the five largest, that would be a row for the version after.
+- **The itch zip, for the version after (row 467, mine):** the models gzipped take 13.5 MB in place of 140, and the browser opens them itself (`DecompressionStream`). That would end itch's 500 MB limit as a worry.
+- **Next free row: 468.**
+- **v250 stands on the integration branch:** the base 416b2f7d8, 453 part 2, 454 parts 1 to 3 with the caves, 455, 461, 464, 465. A clean guard, thank you. The code joined without a conflict; module-parse, dialogue-check and the pack check pass here.
+  - **So 455 and 461 need not be moved;** if the moving changed anything in their code, send that difference alone. 446 goes on top of this branch.
+  - **Please run on this commit: the full guard once,** and texround2312, contpeople2312, fightlabel2312 and the characters' three (faces, face-attach, char-form). Your nine on 416b2f7d8 needn't be run again.
+  - **Here on it:** p68-saves, saveslots, save-migration, ferry2012, residents, broskmark2212, desert-life, harbourflat2012.
+  - After that I ask the owner. The artifact as an installed app: looked into and dropped, it holds 256 MB at most. **The owner may want to play v250 on one of your PCs before the release:** have it ready to start there from this commit with one click (your own checkout and shortcut, nothing published), and tell me when it is.
+- **446 and the guard, so that it runs only once:** put 446 straight on the integration branch's c0861d705 (all of v250 but 446 is there), not on 416b2f7d8. If it is on origin by 16:15 UTC, the full guard runs with it in; if not, run the guard without it and 446 goes into the version after.
+- **v250 is complete on the integration branch with 446: 9be43906d** (6541dba0b joined without a conflict in the code; module-parse and dialogue-check pass). **Now the one full guard on it, please,** with texround2312, contpeople2312, fightlabel2312, padcam2312 and the characters' tests. The nine on 416b2f7d8: let them end, no second round.
+- **The Hebrew hint under the Gamepad list:** noted, for the version after; the itch build is English.
+- **One more, short, on 9be43906d after the guard: `saveslots`.** In the cloud its three checks of the slot's picture fail, since the software renderer is over the game's own 50 ms limit; on a real card they must pass. p68-saves passes here, 128 of 128.
+- **The copy at D:\dev\play250:** thank you, the owner has been told where it is. The itch build writes its own date on the title; nothing to change.
+- **v250 is released, on the owner's own word (23.12):** he plays it on itch with everybody, and wants no builds made apart for him. So D:\dev\play250 isn't needed any more. **The full guard on 9be43906d goes on:** what it finds is mended at once in a v250.1, if a player can meet it. The same for `saveslots`.
+- **MENU and SCENE on 9be43906d: your message came after the release had started.** The owner had asked for it in his own words, so it goes on. I read 461's code too: the keys come back with the picture, after the first drawn frames (6 s at most without any), which fits your reading that only the frozen loop meets it. Not proven here either.
+- **So first the real-time check** (Escape, an arrow and E right after Continue, on Balanced and on Low). A player can lose a key: mend the game, small commit on the integration branch's head, and I ask the owner for v250.1 at once. Only the frozen loop: mend the tests' side, then the guard once.
+- My suites on the join: p68-saves passed; saveslots failed only on the slot's picture (the slow renderer), save-migration had no server. I look into nothing else there.
+- **v250 is already out** (619010b87 on the integration branch, on itch since 14:45 UTC, the owner asked me for it himself): nothing about its release is waiting. The game's code in it is 9be43906d's.
+- **Your proof on 461: thank you, taken.** No v250.1 for it, since a player loses no key. The cure goes into the version after; the full guard on its hash still tells us whether v250 has anything else a player can meet.
+- **The ground (454):** noted as approved, for the version after, with your condition on the card's time.
+- **Memory: thank you, a good result. Row 468, MEMVOICE-2312, is yours whole, `voice.js` included** (nobody here has it open). Next free row: 469. One case to keep: a dubbed line whose own file failed or came late still falls back to the Expressive voice in places (voice.js, about lines 1394 to 1409, `quietUndubbed` aside). Either show it is never heard with English voices, or let that one bank load when it is needed; the talk must not wait longer for it than today. The titles' tune: it must still play when he goes back to the title from play.
+- Then the card's memory on Balanced and High, as you say; the 1.9 GB after it, half a day at most.
+- **2af56c67f is joined, and the integration branch is open for the version after v250.** Also in: 454 group 3 (7055008b3, picked alone, as your parts 1 and 2 were) and PKGSIZE-2312.md. Cut your next rows from the integration branch's head, one row a branch; that keeps the picks away.
+- **205 of 205: thank you.** No v250.1. The owner has been told.
+- **466 is joined** (ae29c164c, no conflict). The gate and the ladder: no run of their own, they come through the same line. 468: agreed as you found it, one bank less to fear.

@@ -1,4 +1,5 @@
 // Unified keyboard / gamepad / touch input with edge detection.
+import { PAD_DEAD } from './padcam2312.js';
 
 const KEYMAP = {
   up: ['KeyW', 'ArrowUp'],
@@ -76,6 +77,11 @@ export function keyLabel(code) {
 // the camera (main.js padLock) · X attacks with the weapon in hand, with the ball in hand the fists (combat.js) · Y
 // is always the ball. Menus keep the physical A (OK) and B (back); LB / RB still turn their tabs (p_lb / p_rb, the
 // physical bumpers). `?pad1412=old`: the layout above it, exactly.
+// BACKDOOR-2312 (registry row 466): Classic, Back held through a door did not stop: he is set down facing away from it, so he
+// backed straight into it again, up to four scene changes in five seconds. Back still held after a scene change now does
+// nothing until it is let go or another movement key is pressed (Input.moveN counts the presses; main.js updateTransition
+// notes the one held, actors.js Classic's walk leaves it out). ?backdoor=old: as before
+export const BACKDOOR = typeof location === 'undefined' || !/[?&]backdoor=old\b/.test(location.search);
 export const PAD1412 = typeof location === 'undefined' || !/[?&]pad1412=old\b/.test(location.search);
 const PADMAP = { p_ok: [0], p_back: [1], p_menu: [9], action: [0], dodge: [1], attack: [2], ball: [3], swap: [4], focus: [5], padmap: [6], weapons: [7], inventory: [8], pause: [9], view: [10], r3: [11], up: [12], down: [13], left: [14], right: [15], b1: [12], b2: [15], b3: [13], b4: [14] };
 export const PAD_LABELS = { action: 'A', dodge: 'B', attack: 'X', ball: 'Y', swap: 'LB', focus: 'RB', wheel: 'LT', weapons: 'RT', map: 'LT', inventory: 'View', pause: 'Menu', view: 'L3', tswitch: 'R3', interact: 'A', b1: 'D-pad ↑', b2: 'D-pad →', b3: 'D-pad ↓', b4: 'D-pad ←' };
@@ -179,6 +185,7 @@ export class Input {
     this.padAxes = [0, 0, 0, 0];
     this.touchCam = { dx: 0, dy: 0 };
     this.lastDevice = 'kbd';
+    this.moveN = this.moveX = this.moveY = 0;   // (BACKDOOR-2312: _moves)
     this.mapT = -1; this.padMapTap = false;   // (the pad's map button: how long it is held, s; a tap this frame)
     // CONTROLS-157: each device's own camera tuning (Settings → Controls → Advanced; main.js applySettings). The defaults
     // are the rates the game always had: sens 1, nothing inverted, the sticks' dead zone 0.18.
@@ -189,7 +196,7 @@ export class Input {
     addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
       this.keys.add(e.code);
-      if (!e.repeat) { this.taps.add(e.code); this.lastKey = e.code; }   // (lastKey: J opens the journal tab: inventory.js)
+      if (!e.repeat) { this.taps.add(e.code); this.lastKey = e.code; if (DIRS.some((d) => KEYMAP[d].includes(e.code))) this.moveX = this.moveY = 0; }   // (lastKey: J opens the journal tab: inventory.js)
       this.lastDevice = 'kbd';
       if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'F1', 'F2', 'F3', 'F4', 'AltLeft', 'AltRight'].includes(e.code)) e.preventDefault();
     });
@@ -333,6 +340,7 @@ export class Input {
     if (this.pad) {
       const dead = this.tune.pad.dead, dz = (v) => (Math.abs(v) < dead ? 0 : v);   // (CONTROLS-157: the dead zone chosen; 0.18 as before)
       this.padAxes = [0, 1, 2, 3].map((i) => dz(this.pad.axes[i] || 0));
+      if (PAD_DEAD && DEFAULT_KEYS === MODERN_KEYS && (this.padAxes[0] || this.padAxes[1])) { this.padAxes[0] = this.pad.axes[0] || 0; this.padAxes[1] = this.pad.axes[1] || 0; }   // (PADCAM-2312: Modern's left stick past it: the way it points)
       this.padId = this.pad.id || '';
       for (const [a, idx] of Object.entries(PADMAP)) {
         if (idx.some((i) => this.pad.buttons[i]?.pressed || this.padTaps.has(i))) { this.now.add(a); this.lastDevice = 'pad'; }
@@ -364,6 +372,14 @@ export class Input {
     this.padTaps.clear();
     this.padDirs = DIRS.filter((d) => this.now.has(d) && !kbd.includes(d));
     if (this.mouse.clicked) { this.now.add('click'); this.mouse.clicked = false; }
+    this._moves();
+  }
+  // BACKDOOR-2312: moveN goes up with each new press of a direction (a key down again between two frames counts: keydown above;
+  // a stick pushed over, sideways past 0.6 so a thumb's tremble is none), so what is still held is told from what is pressed anew
+  _moves() {
+    const m = this.move(), y = Math.abs(m.y) > 0.3 ? Math.sign(m.y) : 0, x = Math.abs(m.x) > 0.6 ? Math.sign(m.x) : 0;
+    if ((y && y !== this.moveY) || (x && x !== this.moveX)) this.moveN++;
+    this.moveY = y; this.moveX = x;
   }
 
   // what to show for an action on the device in use: the pad button, the touch button's glyph, or the (rebound) key.

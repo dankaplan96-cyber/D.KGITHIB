@@ -34,8 +34,10 @@ import { dressHomeLife } from './homelife.js';
 import { ROOMS161 } from './rooms161.js';
 import { railing, table, bench, barrel, plate, jar } from './props.js';
 import { TRALUCAVE_AT, rockFace, flags, spikes, eggs, wholeEgg, globePost, candleStand, boulder, rk, fbm, vn2, hash2, blockM, capM, waterM, rustM, caveRock, caveFloor } from './tralucave.js';
+import { CAVES2312, rockFaces, rockCracks } from './rockfloor2312.js';
 import { smoothstep } from '../engine/math.js';
 import { quiet613 } from './doors613.js';
+import { wears, doorSill } from './roomkinds2312.js';   // (TEXROUND-2312)
 
 const BRIX512_IN = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('brix512') !== 'old'; } catch { return true; } })();   // (oneplace.js BRIX512, as interiors.js)
 const outsideView = (kind) => ({ tile: kind });   // (interiors.js outsideView: the house's five views are tiles of windowviews.js's atlas)
@@ -84,13 +86,13 @@ export function buildHouse161(scene, physics) {
   R.follow = 0.8; // (a big house: the camera keeps Twinsen in the middle)
   const doorX = 1.2; // the front door, in the hall's south wall
   // (WORLD-ART-8: LBA2's house (scene 0) has teal patterned wallpaper over the wainscot and a terracotta tile floor)
-  const rail = MAT.wood('dark'), capM = MAT.wood('dark'), bodyM = MAT.paper('#4f6b6b', '#9cc4bc', 'diamond');
+  const rail = MAT.wood('dark'), capM = MAT.wood('dark'), bodyM = wears('house', 'wall', () => MAT.paper('#4f6b6b', '#9cc4bc', 'diamond'));
   const hcx = (HX0 + HX1) / 2, hcz = (HZ0 + HZ1) / 2;
   B.shell({
     W: HX1 - HX0, D: HZ1 - HZ0, H, t: 0.4, ox: hcx, oz: hcz,
     hole: [HOUSE_STAIRS.sx0, HOUSE_STAIRS.sz0 + SH, HOUSE_STAIRS.sx1, HOUSE_STAIRS.sz1 + SH],
     rimGaps: [{ x: 1.2, w: 1.3 }], // (the front door: doorX below)
-    floor: MAT.tiles('#ac866a', '#9a6e52', '#5e4232', false, 4), slab: MAT.rubble('grey'), rimMat: MAT.stone('sand', 1.4),
+    floor: wears('house', 'floor', () => MAT.tiles('#ac866a', '#9a6e52', '#5e4232', false, 4)), slab: MAT.rubble('grey'), rimMat: wears('house', 'rim', () => MAT.stone('sand', 1.4)),
     body: bodyM, low: MAT.wainscot('honey'), dado: 1.05, rail, cap: capM, beam: MAT.wood('dark'),
     posts: MAT.wood('dark'), postsAt: HOUSE161.postsAt,
     back: [
@@ -125,8 +127,9 @@ export function buildHouse161(scene, physics) {
     k.add(rbox(0.22, 0.62, 0.48, 0.04), capM, doorX + sx * 0.75, 0.31, HZ1 + 0.2);   // (FLICKER-142: 1 cm past the rim's cut end: their faces lay in one plane)
     k.add(rbox(0.26, 0.1, 0.54, 0.045), capM, doorX + sx * 0.75, 0.66, HZ1 + 0.2);
   }
-  k.add(rbox(1.3, 0.06, 0.46, 0.02), MAT.stone('sand', 1.0), doorX, 0.02, HZ1 + 0.2);
-  k.add(rbox(1.5, 0.1, 0.5, 0.03), MAT.stone('sand', 1.0), doorX, -0.06, HZ1 + 0.68);
+  const sillM = doorSill('house');
+  k.add(rbox(1.3, 0.06, 0.46, 0.02), sillM, doorX, 0.02, HZ1 + 0.2);
+  k.add(rbox(1.5, 0.1, 0.5, 0.03), sillM, doorX, -0.06, HZ1 + 0.68);
   // (G1-QUEST #17: the way out was hard to find — a faint patch under the rug and a gap in the low wall onto black. Now
   //  the low sun through the open door lies on the hall floor, brightest at the threshold and out over the step, and a
   //  haze of daylight stands in the doorway, so the door reads from the family room across the house)
@@ -215,7 +218,7 @@ export function buildHouse161(scene, physics) {
   k.add(rbox(skW, 0.82, 0.52, 0.02), MAT.wood('honey'), skX, 0.41, skZ);
   for (const dx of [-0.29, 0.29]) k.add(rbox(0.5, 0.62, 0.02, 0.01), MAT.wood('dark'), skX + dx, 0.43, skZ + 0.26);
   for (const dx of [-0.08, 0.08]) k.add(sphere(0.018, 8, 6), MAT.brass(), skX + dx, 0.6, skZ + 0.28);
-  const worktop = MAT.stone('sand', 1.4);
+  const worktop = wears('house', 'stone', () => MAT.stone('sand', 1.4));
   k.add(rbox(skW + 0.04, 0.05, 0.56, 0.012), worktop, skX + 0.29, top - 0.025, skZ, 0, { sx: 0.5 });
   // the basin: four stone walls and a floor, set into the worktop
   const bw = 0.56, bd = 0.42, bh = 0.17, wt = 0.045;
@@ -611,7 +614,7 @@ function buildHouseWings161(B0, S, R, { HX0, HX1, HZ0, HZ1, LX, BZ, doorX }) {
 //   Zoé's mending chair and basket (twelve years on: one of Arthur's tunics, let down again)
 function dressHouse161(B, R) {
   const k = B.k, { HX0, HX1, HZ0, DZ } = HOUSE161, Hh = HOUSE161.hearth, H = 3.0;
-  const stone = MAT.stone('sand', 1.2), stoneG = MAT.stone('grey', 1.2), dark = MAT.wood('dark'), honey = MAT.wood('honey'), iron = MAT.iron();
+  const stone = wears('house', 'stone', () => MAT.stone('sand', 1.2)), stoneG = wears('house', 'stoneG', () => MAT.stone('grey', 1.2)), dark = MAT.wood('dark'), honey = MAT.wood('honey'), iron = MAT.iron();
   // ---- the hearth on the family room's north wall: a stone breast to the ceiling beam, the firebox, the mantel
   { const x = Hh.x, w = Hh.w, z0 = HZ0, ow = 0.95, oh = 0.8, d = 0.42, cw = (w - ow) / 2, du = 0.34, wu = w - 0.3;
     for (const s of [-1, 1]) k.add(rbox(cw, 1.05, d, 0.03), stone, x + s * (ow / 2 + cw / 2), 0.525, z0 + d / 2);   // the cheeks
@@ -770,6 +773,7 @@ const caveFloor161 = () => M('tc161_floor', () => {
       const px = r() * W, py = r() * H, rr = 60 + r() * 110, c = r() < 0.5 ? 'rgba(70,62,58,0.10)' : 'rgba(205,196,184,0.10)';
       wrap(() => { const g = x.createRadialGradient(px, py, 0, px, py, rr); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(px - rr, py - rr, rr * 2, rr * 2); });
     }
+    if (CAVES2312) { rockFaces(x, W, H, r, { a: 0.05 }); rockCracks(x, W, H, r, { n: 7, dark: 'rgba(48,40,36,0.34)', lit: 'rgba(240,230,214,0.22)' }); } else   // (TEXROUND-2312: plain rock, a few long cracks)
     for (let i = 0; i < 26; i++) {   // (slabs: a fine dark seam, the lit lip on its upper side)
       const px = r() * W, py = r() * H, n = 6 + Math.floor(r() * 3), rad = 34 + r() * 46, pts = [];
       for (let j = 0; j < n; j++) { const a = (j / n) * Math.PI * 2 + r() * 0.3, rr = rad * (0.75 + r() * 0.3); pts.push([px + Math.cos(a) * rr, py + Math.sin(a) * rr * 0.85]); }
@@ -783,7 +787,9 @@ const caveFloor161 = () => M('tc161_floor', () => {
     for (let i = 0; i < 3200; i++) { x.fillStyle = r() < 0.55 ? 'rgba(236,228,214,0.16)' : 'rgba(40,34,30,0.2)'; const s = 1 + r() * 2; x.fillRect(r() * W, r() * H, s, s); }
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  const m = new THREE.MeshStandardMaterial({ map: t, color: '#f4f1ec', vertexColors: true, flatShading: true, roughness: 0.93 }); m.userData.tile = 4.5; m.userData.rockSet = true; return m;
+  const m = new THREE.MeshStandardMaterial({ map: t, color: '#f4f1ec', vertexColors: true, flatShading: true, roughness: 0.93 }); m.userData.tile = 4.5; m.userData.rockSet = true;
+  if (CAVES2312) m.userData.roomUV = true;   // (its pieces read the picture from the room's frame: a tone or a crack ran up to the line where two pieces meet and stopped)
+  return m;
 });
 const caveTop161 = () => M('tc161_rocktop', () => {
   let seed = 29; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);

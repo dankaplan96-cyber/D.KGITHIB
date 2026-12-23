@@ -1,0 +1,61 @@
+// TEXROUND-2312 (src/game/roomkinds2312.js, src/engine/texround2312.js; the owner, 23.12: "start with the surfaces that
+// repeat in the rooms"). Short. Two boots, ?texround2312=old (the look before) and the default (NEXT=1: ?texround2312=next,
+// the rooms the owner has not seen yet, too). Each room of ROOMS is
+// built and entered (a page or console error on the way fails the suite: tests/lib/boot.mjs), and measured from its own
+// pieces: the texture with the most upright face area is its wall, the one with the most level face area its floor.
+//   1. the switch: off, no texture of ours is painted; on, they are
+//   2. no two rooms he walks between (PAIRS, both of them on) wear both the same wall and the same floor; before, some did
+//   3. nothing moved: the same triangles in the room's own pieces, and every collider the same, both ways
+//   4. no growth: our textures are at most 512 px, and take less memory in all than the most they may (MB)
+// SERVE=1 answers this checkout.
+import { launch, open, menu, checker } from './lib/boot.mjs';
+const { check, done } = checker();
+const ROOMS = ['house', 'cellar', 'nbrhouse', 'nellhouse', 'tavern', 'tavcellar', 'pharmacy', 'bazoo', 'ticket', 'baggage', 'bagdown', 'cschool', 'school', 'schoolfoyer', 'schoolpractice', 'office', 'sewer', 'well', 'pumproom', 'hc_secret', 'butemple', 'buhall', 'bu_ship'];
+// rooms that open into one another, or stand side by side in one street
+const PAIRS = [['house', 'cellar'], ['house', 'nbrhouse'], ['house', 'nellhouse'], ['nbrhouse', 'nellhouse'], ['tavern', 'tavcellar'], ['tavern', 'pharmacy'], ['tavern', 'bazoo'], ['pharmacy', 'bazoo'], ['ticket', 'baggage'], ['baggage', 'bagdown'], ['tavern', 'baggage'], ['ticket', 'tavern'], ['school', 'schoolfoyer'], ['well', 'pumproom'], ['office', 'pharmacy']];
+const MB = 6;
+
+async function look(query) {
+  const { browser, page } = await launch();
+  await open(page, '?nocine' + query); await menu(page, 'new');
+  const res = await page.evaluate(async (ROOMS) => {
+    const THREE = await import('three'), { AUDIT } = await import('/src/engine/lightlamps.js'), G = game, out = {}, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+    for (const id of ROOMS) {
+      G.regions.ensure(id, 'test'); G.enterRoom(id, null, true); for (let i = 0; i < 4; i++) G.step(0.05);
+      const R = G.rooms[id], wall = {}, floor = {}; let tris = 0; R.group.updateMatrixWorld(true);
+      R.group.traverse((o) => {
+        if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.userData.drawBatch || o.userData.shadowProxy || o.name === 'shadowBatch' || !o.geometry?.attributes?.position) return;
+        for (let p = o; p; p = p.parent) if (p.isBone || p.isSkinnedMesh) return;
+        const g = o.geometry, P = g.attributes.position, ix = g.index, N = ix ? ix.count : P.count, im = [o.material].flat()[0]?.map; tris += N / 3;
+        if (!im?.image) return; const k = im.source.uuid;
+        for (let i = 0; i < N; i += 3) {
+          const v = (j) => (ix ? ix.getX(i + j) : i + j); a.fromBufferAttribute(P, v(0)).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(P, v(1)).applyMatrix4(o.matrixWorld); c.fromBufferAttribute(P, v(2)).applyMatrix4(o.matrixWorld);
+          n.copy(b).sub(a).cross(c.sub(a)); const s = n.length() / 2; if (s < 1e-6) continue; const up = n.y / (2 * s);
+          if (up > 0.9) floor[k] = (floor[k] || 0) + s; else if (Math.abs(up) < 0.2) wall[k] = (wall[k] || 0) + s;
+        }
+      });
+      const top = (m) => Object.entries(m).sort((x, y) => y[1] - x[1])[0]?.[0] || '-', at = R.group.position;
+      const cols = G.physics.colliders.filter((q) => !q.camSkip && Math.abs(q.x - at.x) < 45 && Math.abs(q.z - at.z) < 45).map((q) => ['x', 'z', 'top', 'hw', 'hd', 'r', 'rot'].map((k) => (typeof q[k] === 'number' ? Math.round(q[k] * 1000) : '-')).join()).sort();
+      out[id] = { wall: top(wall), floor: top(floor), tris, cols: cols.join(';'), n: cols.length, in: G.room?.id, lamps: ((A) => A ? [A.sites, A.lights, A.noBulb, A.halos].join() : 'none')(AUDIT.get(id)) };
+    }
+    const K = await import('/src/game/roomkinds2312.js'), sizes = new Map(); G.scene.traverse((o) => { for (const m of [o.material].flat()) { const t = m?.map; if (t?.name?.startsWith('k2312:')) sizes.set(t.name, t.image.width); } });
+    return { on: K.ROOMS2312, ours: ROOMS.filter((id) => K.ours(id)), painted: Object.entries(K.PAINTED), sizes: [...sizes], out };
+  }, ROOMS);
+  await browser.close(); return res;
+}
+
+const O = await look('&texround2312=old'), N = await look(process.env.NEXT ? '&texround2312=next' : '');
+const BOTH = PAIRS.filter((p) => p.every((id) => N.ours.includes(id)));
+const same = (r) => BOTH.filter(([x, y]) => r.out[x].wall === r.out[y].wall && r.out[x].floor === r.out[y].floor).map((p) => p.join(' + '));
+check('every room entered, both ways', ROOMS.every((id) => O.out[id].in === id && N.out[id].in === id), ROOMS.filter((id) => O.out[id].in !== id || N.out[id].in !== id));
+check('the switch: ?texround2312=old paints none of ours, the default does', O.on === false && !O.painted.length && N.on === true && N.painted.length > 0 && O.ours.length === 0 && N.ours.length > 0, { rooms: N.ours, old: O.painted.length, now: N.painted.length });
+check('before: some neighbours wore the same wall and the same floor (the check can fail)', same(O).length > 0, same(O));
+check('no two neighbours wear both the same wall and the same floor', same(N).length === 0, same(N));
+const moved = ROOMS.filter((id) => O.out[id].tris !== N.out[id].tris), cols = ROOMS.filter((id) => O.out[id].cols !== N.out[id].cols);
+const lamps = ROOMS.filter((id) => O.out[id].lamps !== N.out[id].lamps);
+check('no wall taken for a lamp: the same lamps, lights and halos in every room', lamps.length === 0 && ROOMS.some((id) => O.out[id].lamps !== 'none'), lamps.map((id) => [id, O.out[id].lamps, N.out[id].lamps]));
+check('nothing moved: the same triangles in every room\'s pieces', moved.length === 0, moved.map((id) => [id, O.out[id].tris, N.out[id].tris]));
+check('nothing moved: every collider the same', cols.length === 0, cols.map((id) => [id, O.out[id].n, N.out[id].n]));
+const mb = N.sizes.reduce((s, [, w]) => s + w * w * 4 * 4 / 3, 0) / 1048576;
+check(`no growth: our textures at most 512 px, under ${MB} MB in all`, N.sizes.every(([, w]) => w <= 512) && mb < MB, { mb: +mb.toFixed(2), sizes: N.sizes, ms: Object.fromEntries(N.painted) });
+done();

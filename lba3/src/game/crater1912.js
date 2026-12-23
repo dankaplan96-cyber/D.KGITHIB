@@ -17,6 +17,7 @@
 import { smoothstep } from '../engine/math.js';
 import { MAX_SLOPE } from '../engine/physics.js';
 import { C19, CRATER_ZONE, CRATER_SAND, CRATER_FLIGHT, CRATER_FORECOURT, CRATER_LANE, CRATER_TRENCH } from './desert1812/crater.js';
+import { LANE_SLAB, laneRock } from './desertfix2312.js';
 export { C19 as CRATER1912 };
 
 const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); };
@@ -41,7 +42,7 @@ export function craterTrench(x, z) {
 // the cobbles' weight (0..1) where the ground oh is low (the walls beside them stay rock)
 export function craterPave(x, z, oh) {
   if (!C19) return 0;
-  const k = Math.max(1 - smoothstep(-0.2, 0.4, rectSd(CRATER_FLIGHT, x, z)), 1 - smoothstep(-0.3, 0.5, rectSd(CRATER_FORECOURT, x, z)), 1 - smoothstep(-0.3, 0.5, polySd(CRATER_LANE, x, z)));
+  const k = Math.max(1 - smoothstep(-0.2, 0.4, rectSd(CRATER_FLIGHT, x, z)), 1 - smoothstep(-0.3, 0.5, rectSd(CRATER_FORECOURT, x, z)), LANE_SLAB ? 0 : 1 - smoothstep(-0.3, 0.5, polySd(CRATER_LANE, x, z)));   // (DESERTFIX-2312: the lane's paving is a slab)
   return k > 0 ? k * (1 - smoothstep(1.0, 1.4, oh)) : 0;
 }
 // sand (0..1) on ground that is high but sand in the original: the dunes outside the flight, the east plateau, its gully
@@ -61,6 +62,7 @@ export function craterSurf(x, z, oh, td = Infinity) {
   const dirt = craterTrench(x, z), pave = craterPave(x, z, oh);
   let rock = smoothstep(0.55, 0.95, oh) * (1 - craterSand(x, z, oh));
   rock *= (1 - dirt) * (1 - pave) * smoothstep(2.4, 4.0, td);
+  if (laneRock(x, z)) rock = 1 - dirt;
   return { w, rock, dirt, pave };
 }
 // the island's scatter (rocks, shrubs, cacti) kept off the crater: its ring, floor, lanes and ledge path, and the gully

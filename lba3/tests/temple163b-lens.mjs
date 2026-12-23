@@ -37,12 +37,17 @@ const lensAt = (x, z) => ev(({ x, z }) => { const G = game, h = G.hero; h.combat
 
 await boot('base-07.save.json');
 // ---------------------------------------------------------------- 1 the heat line
-let r = await at('base-09.save.json', null, [0, 0], {});
-let P0 = await ev(() => { const M = game.rooms.hamalayi; game.story.t163.side.pipeEnds(); return { a: M.pipeA, hp: { x: M.heatPost.x, z: M.heatPost.z } }; });
-r = await at('base-09.save.json', null, [P0.hp.x + 1.5, P0.hp.z + 3.5], {});
+// (STUTTER-2212: from Citadel into the Hamalayi as the game enters it, in the room 'hamalayi'; before, these two checks put
+//  him there without a room, which play never does, and the lens showed nothing there in play)
+const toLine = () => ev(async () => { const G = game; G.enterRoom('hamalayi', null, true); for (let i = 0; i < 30; i++) G.step(1 / 30); P.settle();
+  const M = G.room, h = G.hero, p = { x: M.heatPost.x + 1.5, z: M.heatPost.z + 3.5 }; h.pos.set(p.x, G.physics.groundAt(p.x, p.z), p.z); for (let i = 0; i < 10; i++) G.step(1 / 30);
+  return { a: M.pipeA, room: M.id }; });
+let r = await at('base-09.save.json', null, [-42, 2], {});
+let P0 = await toLine();
 let seen = await lensAt(P0.a.x, P0.a.z);
 check('1 the Hamalayi before the heat: the lens on the heat line: it stops at the post, the fuse box empty', r.chapter === 'pass' && seen.some((x) => /fuse box/i.test(x)) && await ev(() => !!game.flags.t163_lxPipe0), { ...r, seen });
-r = await at('base-10.save.json', null, [P0.hp.x + 1.5, P0.hp.z + 3.5], {});
+r = await at('base-10.save.json', null, [-42, 2], {});
+P0 = await toLine();
 seen = await lensAt(P0.a.x, P0.a.z);
 check('1 the heat on (chapter 7): warm all the way', seen.some((x) => /Warm all the way/i.test(x)), { ...r, seen });
 // ---------------------------------------------------------------- 2 the seal by the well
