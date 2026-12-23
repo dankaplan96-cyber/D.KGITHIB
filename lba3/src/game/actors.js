@@ -10,6 +10,7 @@ import { HeroCombat, COMBAT } from './combat.js';
 import { WATER_FLOOR, GRAVITY, STUCK282_OLD, STUCK288_OLD, STUCK301_OLD, FALL613 } from '../engine/physics.js';
 import { SoftParticles } from '../engine/softfx.js';
 import { PAD1412 } from '../engine/input.js';
+import { PAD_LINE } from '../engine/padcam2312.js';
 import { offScene } from './offscene.js';
 import { SlashTrail } from './slashtrail.js';
 import { coinGeo, heartGeo, flaskGeo, cloverGeo, crystalModel, bonusMat } from './bonuslook.js';
@@ -31,6 +32,7 @@ const PADSEARCH613 = typeof location === 'undefined' || !/[?&]padsearch613=old\b
 // `?jumprep=old`: as before.
 export const AIMLINE = typeof location === 'undefined' || !/[?&]aimline=old\b/.test(location.search);
 const JUMPREP = typeof location === 'undefined' || !/[?&]jumprep=old\b/.test(location.search);
+const LINE_BACK = 0.5;   // (PADCAM-2312: Hero.inputYaw)
 export const JUMP_REST = 0.2, JUMP_KEEP = 0.12;   // (JUMP_KEEP: a press kept past the rest's end, for a long frame)
 
 export const BEHAVIOURS = ['normal', 'athletic', 'aggressive', 'discreet'];
@@ -1058,11 +1060,28 @@ export class Hero extends Actor {
   // from the last scene is read as the way he came in, so he walks straight on and the Follow camera stays at his back
   // (it was read against the old view's heading: out of a room's iso view he turned off his way and the view swung
   // round after him; into a room he turned to the street's heading)
+  // PADCAM-2312: and under Free, the pad's default: it starts a new scene behind him, so the stick still held toward
+  // the old view's door turned him off his way by its own angle (at Desert's School straight back in). Only that line is
+  // kept: let go, or turned more than 20°, the stick reads the view again. The view turned by hand steers him as always,
+  // and brings the kept line back to the view on the way (LINE_BACK of what it turns)
   inputYaw(mv, g) {
-    const yaw = g.camRig.yaw;
-    if (g.camRig.mode !== 'follow' || Math.hypot(mv.x, mv.y) <= 0.08) { this.refYaw = null; this.reanchor = false; return yaw; }
+    const rig = g.camRig, yaw = rig.yaw, free = PAD_LINE && rig.mode === 'free';
+    if ((rig.mode !== 'follow' && !free) || Math.hypot(mv.x, mv.y) <= 0.08) { this.refYaw = null; this.reanchor = false; return yaw; }
     const a = Math.atan2(mv.x, mv.y);
-    if (this.reanchor) { this.reanchor = false; this.refStick = a; this.refYaw = this.angle - Math.PI + a; }
+    if (this.reanchor) { this.reanchor = false; this.refStick = a; this.refYaw = this.angle - Math.PI + a; this.refHand = rig.handYaw || 0; }
+    if (free) {
+      if (this.refYaw == null) return yaw;
+      if (Math.abs(angleDiff(this.refStick, a)) > Math.PI / 9) { this.refYaw = null; return yaw; }
+      const hand = rig.handYaw || 0, d = hand - this.refHand;
+      this.refHand = hand;
+      if (d && !rig.iso) {
+        this.refYaw += d;
+        const off = angleDiff(this.refYaw, yaw), k = LINE_BACK * Math.abs(d);
+        if (Math.abs(off) <= k) { this.refYaw = null; return yaw; }
+        this.refYaw += Math.sign(off) * k;
+      }
+      return this.refYaw;
+    }
     if (this.refYaw == null || Math.abs(angleDiff(this.refStick, a)) > Math.PI / 9) { this.refYaw = yaw; this.refStick = a; }
     return this.refYaw;
   }

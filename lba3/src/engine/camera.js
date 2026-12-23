@@ -3203,6 +3203,7 @@ export class CameraRig {
     const W = this.why, o0 = this.occDist, A = (this.fr ??= { init: false });
     W.user = Math.abs(d.dx) + Math.abs(d.dy);
     this.yaw -= d.dx;
+    this.handYaw = (this.handYaw || 0) - d.dx;   // (PADCAM-2312: all the player has turned it: Hero.inputYaw)
     this.pitch = clamp(this.pitch + d.dy, 0.08, 1.2);
     if (d.dx !== 0 || d.dy !== 0) this.idleT = 0; else this.idleT += dt;
     // the ground under him: a jump doesn't bob the orbit (falling further than a jump, it follows him down)
