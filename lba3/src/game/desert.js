@@ -130,7 +130,7 @@ import { mooredFerry2112 } from './ferry2112.js';
 export const DESERT = { x: 3400, z: 0 };
 const SIZE = 300, SEGS = 300;   // (the original's island reaches 141 m from our centre; 1 m points, as before, on whole metres: the dig's walls and discs sample as they did)
 const BASE = 5.0;
-// HEDGE-2312 (the owner, 23.12, row 448): the violet crystal hedge round the dig's second terrace thinned to under a third,
+// HEDGE-2312 (the owner, 23.12, row 448): the violet crystal hedge round the dig's second terrace thinned to under half,
 // and the old FERRY TICKETS board off Bashir's house (Ines sells them at the harbour office). `?hedge2312=old`, `?ticketboard=old`
 const HEDGE2312 = typeof location === 'undefined' || !/[?&]hedge2312=old\b/.test(location.search);
 const TICKETBOARD_OLD = typeof location !== 'undefined' && /[?&]ticketboard=old\b/.test(location.search);
@@ -2142,7 +2142,7 @@ export function* buildDesertSteps(scene, physics) {
       }
       // (and their crystal crept along the whole lip of the second terrace: the shored wall to the floor is 1.6 m he could
       //  drop anywhere, so a low hedge of it runs right round, leaning out over the drop)
-      const lipR = DIG.r - 8 + 0.85, lip0 = nA + 0.39, lipN = HEDGE2312 ? 48 : 120;   // (HEDGE-2312: a stone's width between them, still too close to slip through)
+      const lipR = DIG.r - 8 + 0.85, lip0 = nA + 0.39, lipN = HEDGE2312 ? 70 : 120;   // (HEDGE-2312: 0.8 m apart, about 0.4 m clear between two: he sees sand through it and still that he does not fit)
       for (let i = 0; i < lipN; i++) {
         const b = lip0 + (i + 0.5) / lipN * (Math.PI * 2 - 0.78), rr = lipR + (r9() - 0.5) * 0.3, x = DIG.x + Math.cos(b) * rr, z = DIG.z + Math.sin(b) * rr;
         gem(x, z, -Math.cos(b), -Math.sin(b), 0.55 + r9() * 0.5, 0.16 + r9() * 0.07, 0.25 + r9() * 0.35);
