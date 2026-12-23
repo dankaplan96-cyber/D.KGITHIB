@@ -69,6 +69,7 @@ import { hourLook } from './engine/lightlamps.js';   // (PERF-RESEARCH-613 §13:
 import { bankMasonry } from './engine/bank512.js';
 import { TEXARRAY } from './engine/texarray.js';
 import { warmShadowPrograms, warmPassPrograms, syncWarm, warmMaterial } from './engine/warmup.js';
+import { restPrograms, lateKinds } from './engine/firstdraw2312.js';   // (FIRSTDRAW-2312, row 463: ?firstdraw2312=old)
 import { PresetWarm, WARM309 } from './engine/warm309.js';   // (WARM-309: a preset's programs made before it is applied; `?warm309=old` as before)
 import { SKY261 } from './engine/sky261.js';
 import { Input, BACKDOOR, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE, PAD_KNOWN, PAD1412, padRecord } from './engine/input.js';
@@ -976,6 +977,7 @@ class Game {
     // uploaded in title frames, besides the first frame's 19)
     await step('Almost there…', 0.955, 'batchUpload', 600);
     this._uploaded?.delete(this.world.root); this.uploadGeometry(this.world.root);
+    this.loadTimes.restPrograms = restPrograms(this.renderer, this.world.root);   // (FIRSTDRAW-2312: its draw batches' own, made after the programs step)
     { const tex = new Set(); this.scene.traverse((o) => { for (const m of [].concat(o.material || [])) { for (const k in m) if (m[k]?.isTexture && !m[k].isRenderTargetTexture) tex.add(m[k]); if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k]?.value; if (v?.isTexture && !v.isRenderTargetTexture) tex.add(v); } } });
       for (const t of tex) R.initTexture(t); }
     this.uploadSkeletons();
@@ -1139,6 +1141,7 @@ class Game {
   // after an area's build (src/game/regions.js): its containers, travel points, cast, the story's things in it, its
   // lamps; containers searched before the game was loaded give again; the cast is placed again
   regionBuilt(gid, rooms) {
+    lateKinds(gid);   // (FIRSTDRAW-2312)
     if (!this.regionsLive) return;   // (startup: the story's construction reads whatever is built by then)
     const P = this.physics, ids = Object.keys(rooms);
     this.regions.peek(() => {
