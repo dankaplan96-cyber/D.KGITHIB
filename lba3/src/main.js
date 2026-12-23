@@ -25,7 +25,7 @@ import { WATER_FLOOR, NOTCH284, STUCK287_OLD, STUCK288_OLD } from './engine/phys
 // there. `?wall512=old`: as before.
 const WALL512 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('wall512') !== 'old'; } catch { return true; } })();
 import { prefetchTitleMusic, MOODS } from './engine/music.js';
-import { driveMouth, setVoiceMode } from './engine/voice.js';
+import { driveMouth, setVoiceMode, MEMVOICE } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
 import { installDepthTwins } from './engine/depthtwins.js';
 import { Bench } from './engine/bench.js';
@@ -1045,6 +1045,7 @@ class Game {
     // (P156: a title track still decoding gets a moment more — never a wait on a fetch: a slow one plays when it arrives)
     if (this.titleMusic) await Promise.race([this.titleMusic, new Promise((r) => setTimeout(r, TITLE_MUSIC_WAIT))]);
     this.loadTimes.titleMusic = !!this.audio.music?.buffers.get(MOODS.title)?.buf;
+    if (MEMVOICE) this.titleMusic = null;   // (MEMVOICE-2312: this promise held the title's tune, 37 MB unpacked, for the whole game; the music's own cache has it while it is wanted)
     $('#loading').classList.add('hidden');
     // (P156: in a page's frame — itch.io runs the game in one — the keys go to the frame only once it has the focus: the
     //  "Run game" click left it on the page round it, so the first key did nothing, sound included)
