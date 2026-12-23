@@ -20,7 +20,9 @@ import { S2312 } from './sleeve2312.js';
 // CHARROUND-2312 (registry row 453; `?charround2312=old` or `old-kit`: as it was). A Sphero is one body, face and all, with no
 // head of its own to measure: its cap was fitted to a guessed box and hung 13 cm over the crest; its "chest" was the tip of the
 // beak, so the Colonel's medals and Gleb's strap hung in the air before the face. A cap goes on the crest now, the medals and
-// the strap lie on the coat (as many triangles as before). Odo's body has a hat already: no second one (story/bu70.js).
+// the strap lie on the coat (as many triangles as before). The same measure, a round
+// chest's furthest point, held old Tim's bow tie and Miss Bloop's rosette off their chests: they lie where they are pinned. Odo's
+// body has a hat already: no second one (story/bu70.js).
 export const KIT2312 = !/(^|,)old(-kit)?(,|$)/.test(S2312.q);
 
 const PI = Math.PI;
@@ -71,7 +73,7 @@ function measure(rig) {
   const hand = j.armR?.hand ? restPos(j.armR.hand, top) : new THREE.Vector3(-0.3, rig.height * 0.45, 0);
   const one = KIT2312 && !hb0 && !!tb, wide = one ? (tb.max.x - tb.min.x) * 0.33 : 0;   // (one body, no head: a Sphero; its cap goes by its breadth)
   return {
-    one, cast: one ? caster(mesh, [j.torso.name, j.hips?.name]) : null, tp,
+    one, cast: KIT2312 && tb ? caster(mesh, [j.torso.name, j.hips?.name]) : null, tp,
     // the head in its own bone's frame
     top: (one ? tb : hb).max.y - hp.y, w: one ? wide : hb.max.x - hb.min.x, d: one ? wide : hb.max.z - hb.min.z, cx: (hb.max.x + hb.min.x) / 2 - hp.x, cz: (hb.max.z + hb.min.z) / 2 - hp.z,
     front: hb.max.z - hp.z, eye, ez, es: Math.min(0.4, Math.max(0.16, ew * 0.9)),
@@ -91,6 +93,12 @@ const hatAt = (m, sink) => ({ x: m.cx, y: m.top - sink, z: m.cz });
 const lay = (p, n, up = 0, tip = 0, out = 0) => {
   const z = n.clone(), x = new THREE.Vector3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x), q = p.clone().addScaledVector(y, up).addScaledVector(z, out);
   return new THREE.Matrix4().makeBasis(x, y, z).setPosition(q).multiply(new THREE.Matrix4().makeRotationX(tip));
+};
+// the frame of a piece pinned on the chest at (x, y): on the coat there and leaning as it does (or upright at the chest's front)
+const pin = (m, x, y, out) => {
+  const k = m.cast?.(new THREE.Vector3(m.tp.x + x, m.tp.y + y, 3), new THREE.Vector3(0, 0, -1));
+  const F = k ? lay(k.p.sub(m.tp), k.n, 0, 0, out) : M4(x, y, m.chest + out);
+  return (...a) => F.clone().multiply(M4(...a));
 };
 const PIECES = {
   // Zed's straw hat: a low crown and a wide frayed brim, a red band
@@ -158,17 +166,17 @@ const PIECES = {
   ]; } },
   pilotScarf: { bone: 'torso', build: (m) => PIECES.scarf.build(m, '#efe2c4') },
   // Old Tim's bow tie
-  bowTie: { bone: 'torso', build: (m) => { const s = Math.max(0.06, m.chestW * 0.12), y = Math.min(m.neckY, m.chestTop) - s * 0.6, z = m.chest + 0.01; return [
-    part(new THREE.ConeGeometry(s * 0.5, s, 4), '#1a1a22', M4(-s * 0.5, y, z, 0, 0, PI / 2)),
-    part(new THREE.ConeGeometry(s * 0.5, s, 4), '#1a1a22', M4(s * 0.5, y, z, 0, 0, -PI / 2)),
-    part(ball(s * 0.22, 6, 5), '#1a1a22', M4(0, y, z + 0.005)),
+  bowTie: { bone: 'torso', build: (m) => { const s = Math.max(0.06, m.chestW * 0.12), y = Math.min(m.neckY, m.chestTop) - s * 0.6, B = pin(m, 0, y, 0.01); return [
+    part(new THREE.ConeGeometry(s * 0.5, s, 4), '#1a1a22', B(-s * 0.5, 0, 0, 0, 0, PI / 2)),
+    part(new THREE.ConeGeometry(s * 0.5, s, 4), '#1a1a22', B(s * 0.5, 0, 0, 0, 0, -PI / 2)),
+    part(ball(s * 0.22, 6, 5), '#1a1a22', B(0, 0, 0.005)),
   ]; } },
   // Miss Bloop's curator's rosette, pinned on the chest
-  rosette: { bone: 'torso', build: (m) => { const s = Math.max(0.07, m.chestW * 0.13), y = m.neckY * 0.55, z = m.chest + 0.005; return [
-    part(cyl(s * 0.6, s * 0.6, 0.012, 12), '#8a3aa8', M4(-m.chestW * 0.2, y, z, PI / 2)),
-    part(cyl(s * 0.32, s * 0.32, 0.016, 10), '#f2d060', M4(-m.chestW * 0.2, y, z + 0.006, PI / 2)),
-    part(box(s * 0.22, s * 0.9, 0.01), '#8a3aa8', M4(-m.chestW * 0.2 - s * 0.15, y - s * 0.8, z, 0, 0, 0.2)),
-    part(box(s * 0.22, s * 0.9, 0.01), '#8a3aa8', M4(-m.chestW * 0.2 + s * 0.15, y - s * 0.8, z, 0, 0, -0.2)),
+  rosette: { bone: 'torso', build: (m) => { const s = Math.max(0.07, m.chestW * 0.13), B = pin(m, -m.chestW * 0.2, m.neckY * 0.55, 0.005); return [
+    part(cyl(s * 0.6, s * 0.6, 0.012, 12), '#8a3aa8', B(0, 0, 0, PI / 2)),
+    part(cyl(s * 0.32, s * 0.32, 0.016, 10), '#f2d060', B(0, 0, 0.006, PI / 2)),
+    part(box(s * 0.22, s * 0.9, 0.01), '#8a3aa8', B(-s * 0.15, -s * 0.8, 0, 0, 0, 0.2)),
+    part(box(s * 0.22, s * 0.9, 0.01), '#8a3aa8', B(s * 0.15, -s * 0.8, 0, 0, 0, -0.2)),
   ]; } },
   // the Colonel's medals: three small discs on ribbons
   medals: { bone: 'torso', build: (m) => { const s = Math.max(0.05, m.chestW * 0.08), y = m.neckY * 0.5, z = m.chest + 0.005, out = [];
