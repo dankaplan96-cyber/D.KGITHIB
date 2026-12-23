@@ -419,12 +419,12 @@ function slotInfo(n) {
   let s = null; try { s = migrateSave(raw); } catch { s = null; }
   return { n, raw, s, at: Number.isFinite(raw.at) ? raw.at : 0 };
 }
-const REGION_KEY = { desert: 'map_desert', hamalayi: 'map_hamalayi', zeelich: 'isle_zeelich' };
+const REGION_KEY = { desert: 'map_desert', hamalayi: 'map_hamalayi', zeelich: 'isle_zeelich', p68: 'map_p68' };   // (ISLENAME-2312: p68)
 // the name of where a save stands: Citadel outdoors, an outdoor region, an island, or the room he is in
 function placeName(room) {
   if (!room) return t('map_citadel');
   if (REGION_KEY[room]) return t(REGION_KEY[room]);
-  const isle = 'isle_' + room, s = t(isle);
+  const isle = String(room).startsWith('isle_') ? room : 'isle_' + room, s = t(isle);   // (ISLENAME-2312, row 486: it said "Isle_otringal")
   return s !== isle ? s : roomName(room);
 }
 const playedText = (sec) => { const m = Math.max(1, Math.floor(sec / 60)), h = Math.floor(m / 60); return h ? `${h}h ${String(m % 60).padStart(2, '0')}m` : `${m}m`; };
