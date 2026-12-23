@@ -10,7 +10,7 @@ import { HeroCombat, COMBAT } from './combat.js';
 import { WATER_FLOOR, GRAVITY, STUCK282_OLD, STUCK288_OLD, STUCK301_OLD, FALL613 } from '../engine/physics.js';
 import { SoftParticles } from '../engine/softfx.js';
 import { PAD1412 } from '../engine/input.js';
-import { PAD_LINE } from '../engine/padcam2312.js';
+import { PAD_LINE, PAD_FIXED } from '../engine/padcam2312.js';
 import { offScene } from './offscene.js';
 import { SlashTrail } from './slashtrail.js';
 import { coinGeo, heartGeo, flaskGeo, cloverGeo, crystalModel, bonusMat } from './bonuslook.js';
@@ -1067,7 +1067,7 @@ export class Hero extends Actor {
   inputYaw(mv, g) {
     const rig = g.camRig, yaw = rig.stickYaw, free = PAD_LINE && rig.mode === 'free', back = rig.backN !== this.backN;
     this.backN = rig.backN;
-    if ((rig.mode !== 'follow' && !free) || Math.hypot(mv.x, mv.y) <= 0.08) { this.refYaw = null; this.reanchor = false; return yaw; }
+    if ((rig.mode !== 'follow' && !free && !(PAD_FIXED && rig.mode === 'lba')) || Math.hypot(mv.x, mv.y) <= 0.08) { this.refYaw = null; this.reanchor = false; return yaw; }
     const a = Math.atan2(mv.x, mv.y);
     if (this.reanchor) { this.reanchor = false; this.refStick = a; this.refYaw = this.angle - Math.PI + a; this.refHand = rig.handYaw || 0; }
     // (PADCAM-2312: R3 swings the view behind him: a direction held goes on the way it went)

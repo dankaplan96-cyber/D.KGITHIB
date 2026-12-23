@@ -19,11 +19,14 @@
 //  5  Free by Desert's temple, 14 m high (?padcam2312=old-leap): run behind it with the view turned to and fro, the three walks of the
 //     pad round, and turned once round each way at twelve spots 1.2 and 4 m off its walls: no step of the camera over 0.9 m in a
 //     frame, never more than 5 m over where its arm stands, hardly a frame in anything solid; the old switch: steps of 2.5 m
+//  6  Fixed with Modern (?padcam2312=old-fixed): the stick, or the arrows, held through the same doors keeps his way, in and out;
+//     while the view turns by itself (Enter) he goes straight on; let go and pushed again it reads the view; a room's own angle the
+//     same; Classic to the same places as with the old switch; the old switch: out of S40 the held stick turns him over 45 degrees off his way
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
-const PARTS = (process.env.PART || '1,2,3,4,5').split(',');
+const PARTS = (process.env.PART || '1,2,3,4,5,6').split(',');
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07-dig.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 async function session(q = '') {
   const { browser, page } = await launch({ width: 960, height: 540 }); const ev = (f, a) => page.evaluate(f, a);
@@ -164,5 +167,20 @@ if (PARTS.includes('5')) {
   check('5 turned right round beside its walls: the same', turned.length >= 6 && turned.every((r) => r.step <= 0.9 && r.up <= 5), n.spots);
   check('5 no more frames in anything solid than with the old switch, under 1 in 100', sum([...n.walks, ...turned], 'solid') <= Math.max(sum([...old.walks, ...old.spots], 'solid'), 0) && sum([...n.walks, ...turned], 'solid') * 100 < sum([...n.walks, ...turned], 'n'), { now: sum([...n.walks, ...turned], 'solid'), old: sum([...old.walks, ...old.spots], 'solid'), of: sum([...n.walks, ...turned], 'n') });
   check('5 ?padcam2312=old-leap: a step of 2.5 m behind the temple', Math.max(...old.walks.map((r) => r.step)) > 2, old);
+}
+if (PARTS.includes('6')) {
+  const FIX = () => {
+    const G = game, h = G.hero, R = G.camRig, o = { doors: {} };
+    for (const dev of ['pad', 'kbd']) { T.mode('lba', 'modern', dev); for (const id of ['ih_house_s40', 'schoolfoyer', 'ih_hacienda']) { o.doors[`${dev} ${id} in`] = T.in(id); o.doors[`${dev} ${id} out`] = T.out(id); } }
+    T.mode('lba'); T.put('desert'); T.f(1); T.stick(90); T.f(1); { const a0 = h.angle, y0 = R.yaw; R.recenter(); let him = 0; for (let i = 0; i < 180; i++) { G.frame(1 / 60, false); him = Math.max(him, Math.abs(T.ad(a0, h.angle))); } o.turning = { view: Math.round(T.ad(y0, R.yaw)), him: +him.toFixed(1) }; }
+    T.off(); T.f(0.4); T.stick(0); T.f(0.8); o.again = Math.round(Math.abs(T.ad(h.angle, Math.PI + R.yaw))); T.off(); T.f(0.3);
+    T.mode('lba', 'classic', 'kbd'); T.put('ih_house_s40'); { const { x } = T.door('ih_house_s40'), p = []; h.angle = Math.atan2(x.x - h.pos.x, x.z - h.pos.z); T.stick(0); for (let i = 0; i < 6; i++) { T.f(0.5); p.push(+h.pos.x.toFixed(2), +h.pos.z.toFixed(2)); } T.off(); T.f(0.3); P.settle(); o.classic = p; }
+    return o; };
+  const N = await session(), n = await N.ev(FIX); await N.browser.close();
+  const O = await session('&padcam2312=old-fixed'), old = await O.ev(FIX); await O.browser.close();
+  check('6 Fixed with Modern: held through each door, stick and arrows, he keeps his way and is never sent back', Object.values(n.doors).every((r) => r && r.off != null && r.off <= 15 && !r.back && r.moved > 1), n.doors);
+  check('6 the view turning by itself does not turn him; let go and pushed again, the stick reads it', Math.abs(n.turning.view) > 45 && n.turning.him <= 1 && n.again <= 5, { turning: n.turning, again: n.again });
+  check('6 Classic to the same places as with the old switch', JSON.stringify(n.classic) === JSON.stringify(old.classic), { now: n.classic, old: old.classic });
+  check('6 ?padcam2312=old-fixed: out of S40 he is turned over 45 degrees off his way, and the view turning turns him', old.doors['pad ih_house_s40 out'].off > 45 && old.turning.him > 45, { s40: old.doors['pad ih_house_s40 out'], turning: old.turning });
 }
 done();
