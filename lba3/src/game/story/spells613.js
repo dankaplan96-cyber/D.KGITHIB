@@ -129,7 +129,7 @@ export class Spells613 extends ChapterBase {
     if (id === 'ilka' && this.c4Guard() && A.lightning && g.hero.mp < (NESTMAGIC ? g.hero.mpMax : BOLT_MP)) {
       const out = g.hero.mp < BOLT_MP;
       this.refill(); g.audio.play('heal'); g.hud.toast('wz_toast_magic');
-      if ((NESTMAGIC ? out : f.su_bounce) && !f.su_ilkaMp) { f.su_ilkaMp = true; return c([['ilka', 'su_c4_ilka_mp']]); }
+      if ((NESTMAGIC ? out : f.su_bounce) && !f.su_ilkaMp) { f.su_ilkaMp = true; return c([['ilka', 'su_c4_ilka_mp'], ...(NESTMAGIC && !f.su_bounce && !f.c4_bottom ? [['ilka', 'c4_ilka_down']] : [])]); }   // (before he has been down: her word on the way too)
     }
     // chapter 6: Ker'aooc in Lhar (he heals, as at the School); at the winch, the ward
     if (id === 'keraooc' && this.key === 'pass' && this.placeFirst('keraooc', npc) !== undefined) {
