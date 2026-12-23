@@ -65,7 +65,8 @@
 
   /* ---------- acting ---------- */
   const mood=(P,m,k)=>{ if(P.md.get(m)===k) return; P.md.set(m,k); const f=m.userData.ffx; if(f&&f.mood) f.mood(k); };
-  const talk=(P,m,t,base)=>mood(P,m,Math.floor(t*7)%2&&sin(t*2.3)>-.7?'talk':base||'open');
+  // the mouth follows the voice itself; without sound it keeps the old rhythm
+  const talk=(P,m,t,base)=>{ const l=window.LM50VOICE&&LM50VOICE.level?LM50VOICE.level():-1; if(l<0) return mood(P,m,Math.floor(t*7)%2&&sin(t*2.3)>-.7?'talk':base||'open'); mood(P,m,l>.62?'talk':l>.34?'oh':l>.14?'ee':base||'open'); };
   const put=(m,x,y,z,ry)=>{ m.position.set(x,y,z); m.rotation.set(0,ry,0); m.visible=true; };
   const act=(m,w)=>M.write(m,w);
   let A=null; function poses(){ if(A) return A; return A={
@@ -101,7 +102,7 @@
       [.74,(u,t,O,P)=>{ O.cam(L3([.6,1.1,1.6],[.2,1.5,-.9],io(u*.9)),L3([0,2.3,WZ],[0,2.35,WZ],u)); }]],
     [ // Uri
       [0,(u,t,O,P)=>{ const d=1.25*t, z=6.2-d; put(uri(),0,0,z,PI); walk(uri(),d,.85); act(uri(),w0); P.dr=z; O.cam([1.15,.34,z-1.5+u*.5],[-.1,.5,z+.1]); }],
-      [.3,(u,t,O,P)=>{ const d=1.25*t, z=3.6-d; put(uri(),0,0,z,PI); walk(uri(),d,.85); w0[9]-=.05; w0[10]+=.18*sin(t*.9); act(uri(),w0); P.dr=z; mood(P,uri(),'open'); O.cam([lerp(.95,.4,u),1.5,z-lerp(2.7,1.75,io(u))],[0,1.62,z]); }],
+      [.3,(u,t,O,P)=>{ const d=1.25*t, z=3.6-d; put(uri(),0,0,z,PI); walk(uri(),d,.85); w0[9]-=.05; w0[10]+=.18*sin(t*.9); act(uri(),w0); P.dr=z; talk(P,uri(),t,'open'); O.cam([lerp(.95,.4,u),1.5,z-lerp(2.7,1.75,io(u))],[0,1.62,z]); }],
       [.63,(u,t,O,P)=>{ const T=2.1, d=t<T?1.5*(t-t*t/(2*T)*.9):1.5*T*.55, z=-2.6-d, k=io(win(t,T*.75,T+.15)); put(uri(),0,0,Math.max(-4.55,z),PI); walk(uri(),d,.85); const p=poses(); w1.set(p.stop); M.breathe(w1,t,0,1); M.mix(w0,w1,k,w0); act(uri(),w0); P.dr=-4; O.cam(L3([1.5,.75,.6],[1.15,.7,-1.5],io(u)),L3([0,1.8,-5],[0,2.5,WZ],io(u))); }]],
     [ // Ron
       [0,(u,t,O,P)=>{ const p=poses(); put(uri(),.2,0,-4.6,PI); w0.set(p.stop); M.breathe(w0,t,0,1); act(uri(),w0); put(P.ron,-2.45,0,-5.72,.35); w1.set(p.lean); M.breathe(w1,t,.5,1); w1[10]=lerp(-.35,.42,io(win(t,.3,1.1)))+.05*sin(t*1.7); w1[9]+=.05*sin(t*2.6); act(P.ron,w1); talk(P,P.ron,t,'happy'); O.cam(L3([-1.15,1.78,-3.5],[-1.4,1.8,-3.85],u),[-2.42,1.86,-5.6]); }],

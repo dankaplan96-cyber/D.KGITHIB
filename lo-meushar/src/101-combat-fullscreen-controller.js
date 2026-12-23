@@ -165,8 +165,10 @@ var CombatFullscreen=(function(){
   get('boss-extra').querySelectorAll('[style]').forEach(n=>{for(const p of ['width','margin','margin-top','text-align'])if(!n.matches('i'))n.style.removeProperty(p)});
   get('combat-menu').querySelectorAll('[data-core]').forEach(b=>{
    if(b.dataset.svgReady)return;b.dataset.svgReady='true';
-   const label=document.createElement('span');label.textContent={talk:'דיבור',attack:'התקפה',defend:'הגנה',create:'יצירה'}[b.dataset.core]||b.textContent;
-   b.replaceChildren(icon(b.dataset.core),label);
+   const label=document.createElement('span');label.textContent={talk:'דיבור',attack:'התקפה',defend:'מגן',create:'יצירה'}[b.dataset.core]||b.textContent;
+   // one line under every command: what it does, or who it is aimed at
+   const sub=document.createElement('small');sub.className='c56';sub.textContent={talk:'לשכנע',attack:'פגיעה',defend:'חוסם מכה',create:'יכולות'}[b.dataset.core]||'';
+   b.replaceChildren(icon(b.dataset.core),label,sub);window.LM56&&LM56.dress&&LM56.dress();
   });
   get('turn-queue').querySelectorAll('.tq-item').forEach(n=>{const name=n.querySelector('span');if(name)name.classList.add('tq-name');const b=n.querySelector('b');if(b&&n.classList.contains('now')&&b.textContent!=='1')b.textContent='1'});
   more.classList.toggle('hidden',!extraButtons.length&&!get('boss-parts').children.length);

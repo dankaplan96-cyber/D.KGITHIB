@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const LM_VERSION='0.17.0';
-  const LM_VERSION_LABEL='גרסה 0.55';
+  const LM_VERSION_LABEL='גרסה 0.56';
   const GAME_HE='לא מאושר';
   window.LM_GAME_VERSION=LM_VERSION;
   window.LM_GAME_TITLE_HE=GAME_HE;
@@ -210,7 +210,7 @@
         {s:'malbin',t:'לא אישי. אני רק מחזיר את הקיר למצב תקין.'},
         {s:'eilam',t:'המצב התקין שלו היה שהוא היה שלי.'},
         {s:'dan',t:'קרב ראשון. לא מסתבכים: דבר, תקוף, או תגן. אם הוא מהסס — זה הזמן.'},
-        {s:'n',t:'סיד — מוחק הצבע מוחק צבע. דיבור יכול לעצור אותו לרגע. הגנה שומרת עליך. התקפה בזמן נכון שוברת קצב.'},
+        {s:'n',t:'סיד — מוחק הצבע מוחק צבע. דיבור יכול לעצור אותו לרגע. מגן שומר עליך. התקפה בזמן נכון שוברת קצב.'},
         {end:()=>{ if(typeof startBossWithPartySelect==='function') startBossWithPartySelect('malbin',{scene:'alley'}); }}
       ],
       d_bin_first:[

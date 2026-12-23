@@ -52,7 +52,7 @@ function presentBattleOpening(){
     const old=document.getElementById('battle-intro');if(old)old.remove();
     const intro=document.createElement('div');intro.id='battle-intro';intro.setAttribute('role','dialog');intro.setAttribute('aria-modal','true');intro.setAttribute('aria-label','פתיחת הקרב');document.getElementById('combat-stage').inert=true;document.getElementById('combat-hud')?.setAttribute('inert','');
     const b=CB.boss; const place=SCENES[CB.opts.scene||G.scene]?.name||'העיר';
-    intro.innerHTML='<div class="intro-sheet"><div class="intro-kicker">'+esc(place)+' / '+(b?'עימות מרכזי':'מפגש בדרך')+'</div><div class="intro-rule"></div><h1>'+esc(b?.name||'העיר עומדת בדרך')+'</h1><p>'+esc(b?.intro||'אורי עוצר. מולו עוד קולות שמבקשים שיוותר. אפשר לפעול אחרת.')+'</p><div class="intro-tactics"><span><b>התקפה</b> פוגעת ובונה כוח</span><span><b>הגנה</b> נותנת מרווח לנשימה</span><span><b>דיבור</b> מחפש דרך נוספת</span></div><button id="battle-intro-start" class="menu-btn primary">מתחילים</button><small>התורות יתחילו רק כשתהיה מוכן</small></div>';
+    intro.innerHTML='<div class="intro-sheet"><div class="intro-kicker">'+esc(place)+' / '+(b?'עימות מרכזי':'מפגש בדרך')+'</div><div class="intro-rule"></div><h1>'+esc(b?.name||'העיר עומדת בדרך')+'</h1><p>'+esc(b?.intro||'אורי עוצר. מולו עוד קולות שמבקשים שיוותר. אפשר לפעול אחרת.')+'</p><div class="intro-tactics"><span><b>התקפה</b> פוגעת ובונה כוח</span><span><b>מגן</b> חוסם מכה אחת</span><span><b>דיבור</b> מחפש דרך נוספת</span></div><button id="battle-intro-start" class="menu-btn primary">מתחילים</button><small>התורות יתחילו רק כשתהיה מוכן</small></div>';
     document.getElementById('combat-screen').appendChild(intro);
     const epoch=CB.epoch;let started=false;
     document.getElementById('battle-intro-start').addEventListener('click',()=>{
@@ -122,7 +122,7 @@ function resizeBattleViewport(){
      },wait);
    };
  }
- staged('doBasicAtk','התקפה');staged('execAbility','יצירה');staged('doDefend','הגנה');
+ staged('doBasicAtk','התקפה');staged('execAbility','יצירה');staged('doDefend','מגן');
  const originalVictory=victory;
  victory=function(){if(CB._resultShown)return;CB.phase='victory';directorRender();return originalVictory.apply(this,arguments);};
  const originalDefeat=defeat;

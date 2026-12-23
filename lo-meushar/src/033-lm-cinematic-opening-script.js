@@ -19,27 +19,27 @@
     {
       speaker:'ירושלים, לילה',
       title:'העיר עוד לא מסתכלת',
-      text:'הרחוב כמעט ריק. פחים עומדים בשורה, ארונות חשמל מזמזמים בשקט, והקירות נראים כאילו מישהו ביקש מהם לא למשוך תשומת לב.'
+      text:'הרחוב כמעט ריק. פחים בשורה, ארונות חשמל מזמזמים, והקירות נראים כאילו ביקשו מהם לא למשוך תשומת לב.'
     },
     {
       speaker:'אורי',
       title:'שכבה ראשונה',
-      text:'אורי עומד מול קיר אפור עם מדבקה אחת בכיס ומברשת ביד. לא יצירת מופת. לא הצהרה גדולה. רק סימן קטן שאומר: הייתי כאן.'
+      text:'מדבקה אחת בכיס, מברשת ביד. לא יצירת מופת, לא הצהרה גדולה. רק סימן קטן שאומר: הייתי כאן.'
     },
     {
       speaker:'רון',
       title:'לא צריך אישור',
-      text:'רון נשען בצד עם חיוך עייף. “זה כנראה לא מאושר,” הוא אומר, “אבל מצד שני — גם העיר הזאת לא בדיוק מאושרת בעצמה.”'
+      text:'זה כנראה לא מאושר. אבל גם העיר הזאת לא בדיוק מאושרת בעצמה.'
     },
     {
       speaker:'פיץ וניקס',
       title:'הצוות הרשמי',
-      text:'פיץ מפיל משהו שלא היה צריך ליפול. ניקס מסתכלת על כולם כאילו היא כבר קראה את הסוף, אבל לא מתכוונת לעשות ספוילרים.'
+      text:'פיץ מפיל משהו שלא היה צריך ליפול. ניקס מסתכלת על כולם כאילו כבר קראה את הסוף.'
     },
     {
       speaker:'הקו הראשון',
       title:'העיר נפתחת',
-      text:'הקו הראשון יוצא קצת עקום. השני כבר פחות. ואז, לרגע קצר, הקיר האפור מחזיר מבט. מכאן מתחיל הסיפור.'
+      text:'הקו הראשון יוצא קצת עקום. השני כבר פחות. ואז, לרגע קצר, הקיר האפור מחזיר מבט.'
     }
   ];
 
@@ -90,7 +90,7 @@
     const title=qs('lm-cin-title'), speaker=qs('lm-cin-speaker'), text=qs('lm-cin-text'), dots=qs('lm-cin-dots'), next=qs('lm-cin-next'), skip=qs('lm-cin-skip');
     function finish(){
       if(finished) return;
-      finished=true;
+      finished=true; if(window.LM50VOICE) LM50VOICE.stop();
       document.body.classList.remove('lm-cinematic-active');
       document.removeEventListener('keydown', onKey, true);
       root.classList.remove('on');
@@ -102,6 +102,7 @@
       title.textContent=b.title;
       speaker.textContent=b.speaker;
       text.textContent=b.text;
+      if(window.LM50VOICE){ LM50VOICE.N.text=b.text; LM50VOICE.say(i); } // the same voices as in the film
       dots.innerHTML=beats.map((_,idx)=>`<span class="lm-cin-dot${idx===i?' on':''}"></span>`).join('');
       next.textContent = (i===beats.length-1) ? 'להתחיל את הסיפור ←' : 'המשך ←';
     }

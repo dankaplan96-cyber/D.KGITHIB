@@ -370,7 +370,7 @@
       safe(()=>{
         if(window.CB && CB.boss && CB.boss.id==='malbin'){
           const log=E('combat-log');
-          if(log) log.innerHTML = log.innerHTML.replace(/נסו 'דיבור' ו'שחזור' כדי להבין אותו[^<]*/g,'בקרב הראשון יש שלוש פעולות בלבד: דיבור, התקפה והגנה.');
+          if(log) log.innerHTML = log.innerHTML.replace(/נסו 'דיבור' ו'שחזור' כדי להבין אותו[^<]*/g,'בקרב הראשון יש שלוש פעולות בלבד: דיבור, התקפה ומגן.');
         }
       });
       return r;

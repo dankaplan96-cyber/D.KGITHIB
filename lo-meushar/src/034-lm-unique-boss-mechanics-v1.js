@@ -24,7 +24,7 @@
     if(typeof BOSSES==='undefined') return;
     if(BOSSES.malbin){
       BOSSES.malbin.mechanicTitle='מכניקה: רולר הסיד';
-      BOSSES.malbin.mechanicHint='סיד — מוחק הצבע מטעין מחיקה. דיבור גורם לו לעצור ולהסתכל; הגנה שומרת על הצבע; התקפה בזמן שהוא מהסס שוברת את הרולר.';
+      BOSSES.malbin.mechanicHint='סיד — מוחק הצבע מטעין מחיקה. דיבור גורם לו לעצור ולהסתכל; מגן שומר על הצבע; התקפה בזמן שהוא מהסס שוברת את הרולר.';
       BOSSES.malbin.acts=[
         {t:'סיד — מוחק הצבע מרים את הרולר למחיקה!', pow:.65, anx:3},
         {t:'שכבת סיד נמרחת על הזירה.', pow:.8, all:true}
@@ -55,7 +55,7 @@
     if(id==='malbin'){
       CB.uniqueBossMech={id, eraseMeter:0, braced:false, exposed:0, rollerBroken:false, taught:false};
       obj('🪣 סיד — מוחק הצבע: דבר כדי לעצור מחיקה, הגן כשהרולר עולה, תקוף כשהוא מהסס');
-      log("<span class='emo'>🪣 מכניקה: סיד — מוחק הצבע מנסה למחוק צבע. דיבור עוצר אותו לרגע; הגנה שומרת על השכבה; התקפה בזמן היסוס שוברת את הקצב.</span>");
+      log("<span class='emo'>🪣 מכניקה: סיד — מוחק הצבע מנסה למחוק צבע. דיבור עוצר אותו לרגע; מגן שומר על השכבה; התקפה בזמן היסוס שוברת את הקצב.</span>");
     } else if(id==='uniform'){
       CB.uniqueBossMech={id, locked:null, lockTurns:0, openedByTalk:0};
       obj('🏛️ חזות אחידה: פקודות יינעלו זמנית. דיבור פותח נעילות');
@@ -75,7 +75,7 @@
     const host=E('combat-stage') || E('combat-screen'); if(!host) return;
     let html='';
     if(m.id==='malbin'){
-      html=`<b>🪣 רולר הסיד</b><span>מחיקה: ${m.eraseMeter}/3</span><span>${m.braced?'🛡️ מוגן':'דיבור / הגנה / התקפה בתזמון'}</span>`;
+      html=`<b>🪣 רולר הסיד</b><span>מחיקה: ${m.eraseMeter}/3</span><span>${m.braced?'🛡️ מוגן':'דיבור / מגן / התקפה בתזמון'}</span>`;
     } else if(m.id==='uniform'){
       html=`<b>🏛️ נוהל אחיד</b><span>${m.locked?'נעול: '+h(lockName(m.locked)):'אין נעילה כרגע'}</span><span>דיבור פותח נעילות</span>`;
     } else if(m.id==='kibbutz_group'){
@@ -87,7 +87,7 @@
     host.appendChild(div);
   }
 
-  function lockName(k){ return ({attack:'התקפה', defend:'הגנה', creation:'יצירה', item:'פריט', combo:'קומבו'})[k] || k; }
+  function lockName(k){ return ({attack:'התקפה', defend:'מגן', creation:'יצירה', item:'פריט', combo:'קומבו'})[k] || k; }
   function setLock(kind, turns){
     const m=mech(); if(!m || m.id!=='uniform') return;
     m.locked=kind; m.lockTurns=turns||1;
@@ -236,7 +236,7 @@
       const m=mech();
       if(m && m.id==='malbin'){
         m.braced=true;
-        log("<span class='emo'>🛡️ הגנה מכינה שכבת צבע מתחת לסיד. אם סיד — מוחק הצבע ימחק — לא הכול ייעלם.</span>");
+        log("<span class='emo'>🛡️ המגן מכין שכבת צבע מתחת לסיד. אם סיד — מוחק הצבע ימחק — לא הכול ייעלם.</span>");
         renderMechanicStrip();
       }
       if(m && m.id==='kibbutz_group'){
@@ -288,11 +288,11 @@
               }
               if(CB._creativeProg) CB._creativeProg=Math.max(0, CB._creativeProg-1);
               if(typeof addAnx==='function') addAnx(8);
-              log("<span class='anxc'>🪣 מחיקה מלאה: שכבת צבע נמחקת. פיגמנט ‑2 וחרדה עולה. בפעם הבאה — דיבור או הגנה בזמן.</span>");
+              log("<span class='anxc'>🪣 מחיקה מלאה: שכבת צבע נמחקת. פיגמנט ‑2 וחרדה עולה. בפעם הבאה — דיבור או מגן בזמן.</span>");
             }
             obj('🪣 המחיקה עברה. דבר/הגן לפני שהרולר מתמלא שוב');
           } else {
-            obj(`🪣 הרולר נטען למחיקה (${m.eraseMeter}/3) — הגנה או דיבור יעזרו`);
+            obj(`🪣 הרולר נטען למחיקה (${m.eraseMeter}/3) — מגן או דיבור יעזרו`);
           }
           renderMechanicStrip();
         }

@@ -1,0 +1,44 @@
+@layer lm33 {
+/* the one button */
+#combat-screen#combat-screen #commands-panel{position:relative;}
+#combat-screen #lm56-act{position:absolute;inset:0;z-index:5;display:none;border-radius:20px;overflow:hidden;align-items:center;justify-content:center;gap:10px;color:#fff;font-family:'Heebo',system-ui,sans-serif;background:#1d1140;touch-action:manipulation;-webkit-user-select:none;user-select:none;}
+#combat-screen #lm56-act.on{display:flex;}
+body.lm56-act #combat-screen#combat-screen #commands-panel{opacity:1!important;} body.lm56-act #combat-screen#combat-screen #combat-menu,body.lm56-act #combat-screen#combat-screen #combat-more,body.lm56-act #combat-screen#combat-screen #target-prompt{visibility:hidden!important;}
+#combat-screen #lm56-act>i{position:absolute;top:0;bottom:0;width:50%;transform:scaleX(0);display:none;} #combat-screen #lm56-act>i.a{left:0;transform-origin:left;} #combat-screen #lm56-act>i.b{right:0;transform-origin:right;}
+#combat-screen #lm56-act.go>i{display:block;}
+#combat-screen #lm56-act .k{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;flex:none;background:rgba(10,4,28,.55);} #combat-screen #lm56-act .k svg{width:28px;height:28px;display:block;}
+#combat-screen #lm56-act b{position:relative;font-weight:900;font-size:26px;line-height:1;text-shadow:0 2px 6px rgba(10,2,30,.6);}
+#combat-screen #lm56-act small{position:relative;font-weight:700;font-size:14px;line-height:1.2;color:#fff;text-shadow:0 1px 4px rgba(10,2,30,.7);} #combat-screen #lm56-act small:empty{display:none;}
+#combat-screen #lm56-act.go{box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),0 0 24px rgba(110,231,255,.45);} #combat-screen #lm56-act.go.atk{box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),0 0 24px rgba(255,79,163,.5);}
+#combat-screen #lm56-act.go.def{background:#12324f;} #combat-screen #lm56-act.go.def>i{background:#1c8fc4;} #combat-screen #lm56-act.go.atk{background:#4a1440;} #combat-screen #lm56-act.go.atk>i{background:#d83a86;}
+#combat-screen #lm56-act.go.hot{background:#ffd23f;color:#2a1036;box-shadow:inset 0 0 0 3px #fff,0 0 34px #ffd23f;} #combat-screen #lm56-act.go.hot>i{background:#ffd23f;} #combat-screen #lm56-act.go.hot b{font-size:32px;text-shadow:none;} #combat-screen #lm56-act.go.hot .k{background:#2a1036;color:#ffd23f;}
+#combat-screen #lm56-act.past{opacity:.65;}
+#combat-screen #lm56-act.soon{animation:lm56no .22s linear;}
+#combat-screen #lm56-act.out{flex-wrap:nowrap;background:#2a1b4d;} #combat-screen #lm56-act.out.perfect{background:#ffd23f;color:#2a1036;} #combat-screen #lm56-act.out.perfect :is(b,small){color:#2a1036;text-shadow:none;} #combat-screen #lm56-act.out.perfect .k{background:#2a1036;color:#ffd23f;} #combat-screen #lm56-act.out.good{background:#1f7d62;} #combat-screen #lm56-act.out b{font-size:20px;}
+#combat-screen #lm56-act.info{background:#1d1140;} #combat-screen #lm56-act.info b{font-size:17px;font-weight:700;} #combat-screen #lm56-act.info .k{width:38px;height:38px;} #combat-screen #lm56-act.info .k svg{width:22px;height:22px;}
+/* who is being hit */
+#combat-screen#combat-screen .ally-card.hit56{box-shadow:0 0 0 3px #ff5a5f,0 0 18px rgba(255,90,95,.75)!important;border-radius:14px!important;background:rgba(255,90,95,.2)!important;}
+/* commands: one line about what each does */
+#combat-screen#combat-screen #combat-menu .cmd-btn{gap:2px!important;height:70px!important;} #combat-screen#combat-screen #combat-menu .cmd-btn .c56{display:block;font:500 11.5px/1.15 'Heebo',system-ui,sans-serif;color:#d9cff0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:none;}
+#combat-screen#combat-screen #combat-menu .cmd-btn[data-core="attack"] .c56{color:#ffe08a;}
+/* several foes: same order as in front of you, each with its face */
+#combat-screen#combat-screen #enemy-zone[data-multiple="true"] .enemy-card{min-width:0!important;height:64px!important;display:grid!important;grid-template-columns:26px minmax(0,1fr)!important;grid-template-rows:auto 7px auto!important;gap:3px 5px!important;padding:6px 6px!important;text-align:start!important;align-content:center;pointer-events:auto!important;cursor:pointer;margin-top:0!important;transition:opacity .15s,box-shadow .15s,transform .15s;}
+#combat-screen#combat-screen #enemy-zone[data-multiple="true"] .enemy-card.dead{display:none!important;}
+#combat-screen#combat-screen #enemy-zone[data-multiple="true"] .ec-sprite{display:block!important;grid-column:1!important;grid-row:1 / 3!important;width:26px!important;height:28px!important;min-width:0!important;border-radius:8px!important;margin:0!important;align-self:center;overflow:hidden;}
+#combat-screen#combat-screen #enemy-zone[data-multiple="true"] .ec-info{display:contents!important;} #combat-screen#combat-screen #enemy-zone[data-multiple="true"] .ec-top{grid-column:2!important;grid-row:1!important;margin:0!important;justify-content:flex-start!important;} #combat-screen#combat-screen #enemy-zone[data-multiple="true"] .ec-top::before{display:none!important;}
+#combat-screen#combat-screen #enemy-zone[data-multiple="true"] .ename{font-size:11.5px!important;letter-spacing:-.2px;line-height:1.2!important;} #combat-screen#combat-screen #enemy-zone[data-multiple="true"] .meter.hp{grid-column:2!important;grid-row:2!important;margin:0!important;height:7px!important;}
+#combat-screen#combat-screen #enemy-zone[data-multiple="true"] .lm50-info{grid-column:1 / -1!important;grid-row:3!important;margin:0!important;font-size:12px!important;}
+body.lm56-many #combat-screen#combat-screen[data-phase="choice"] #enemy-zone .enemy-card:not(.aim){opacity:.78;}
+#combat-screen#combat-screen #enemy-zone .enemy-card.aim{border-color:#ff4fa3!important;box-shadow:0 0 0 2px #ff4fa3,0 0 20px rgba(255,79,163,.65)!important;opacity:1;}
+#combat-screen#combat-screen #enemy-zone .enemy-card.aim::after{content:'';position:absolute;left:50%;bottom:-11px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#ff4fa3;}
+#lm56-aim{position:absolute;left:0;top:0;display:none;pointer-events:none;z-index:1;transform-origin:center;} #lm56-aim.on{display:block;}
+#lm56-aim i{position:absolute;width:16px;height:16px;border:4px solid #ff4fa3;filter:drop-shadow(0 0 5px rgba(20,2,30,.9));} #lm56-aim i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-top-left-radius:7px;} #lm56-aim i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-top-right-radius:7px;} #lm56-aim i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:7px;} #lm56-aim i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:7px;}
+#lm56-aim svg{position:absolute;left:50%;top:-30px;width:28px;height:28px;margin-left:-14px;animation:lm56bob .8s ease-in-out infinite alternate;} #lm56-aim path{fill:#ff4fa3;stroke:#fff;stroke-width:2;stroke-linejoin:round;}
+#lm56-hint{position:absolute;left:50%;bottom:228px;transform:translateX(-50%);z-index:2;pointer-events:none;display:none;font:700 15px 'Heebo',system-ui,sans-serif;color:#fff;background:rgba(18,8,44,.82);border-radius:14px;padding:8px 14px;white-space:nowrap;} #lm56-hint.on{display:block;}
+#combat-screen #sub-menu .t56{flex:none;width:100%;grid-column:1 / -1;font:700 14px 'Heebo',system-ui,sans-serif;color:#ff9ccb;padding:2px 4px 8px;text-align:center;}
+body.in-combat .lm-bond-flash{top:auto!important;bottom:232px!important;}
+body.m53-on :is(#lm56-aim,#lm56-hint){display:none!important;}
+}
+#lm50-ring .g{position:absolute;left:0;top:0;width:0;height:0;}
+@keyframes lm56bob{from{transform:translateY(-3px)}to{transform:translateY(4px)}}
+@keyframes lm56no{0%,100%{transform:none}30%{transform:translateX(-5px)}70%{transform:translateX(5px)}}

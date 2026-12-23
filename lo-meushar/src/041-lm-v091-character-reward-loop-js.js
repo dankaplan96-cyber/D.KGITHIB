@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const LM_VERSION='0.17.0';
-  const LM_VERSION_LABEL='גרסה 0.55';
+  const LM_VERSION_LABEL='גרסה 0.56';
   const GAME_HE='לא מאושר';
   window.LM_GAME_VERSION=LM_VERSION;
   window.LM_GAME_TITLE_HE=GAME_HE;
@@ -70,7 +70,7 @@
     L.rewards[key]=true;
     const text={
       eye:'העיר לא השתנתה כולה. אבל הפינה הזאת כבר לא שקופה.',
-      basic:'גם פעולה קטנה נספרת. דיבור, התקפה והגנה בונים דרך.',
+      basic:'גם פעולה קטנה נספרת. דיבור, התקפה ומגן בונים דרך.',
       dbt:'הבחירה לא פתרה את הכול. היא רק הורידה יד אחת מההגה.',
       boss:'זה לא היה רק ניצחון. זה היה שיעור קטן על איך להמשיך.',
       quest:'התקדמת בלי לקבל עוד ציוד. לפעמים זה הפרס הנכון.'
@@ -91,7 +91,7 @@
     // הצגה בלוג כדי שהכפתורים ירגישו מכאניים, לא סתם.
     if(kind==='talk') log('<span class="emo">💬 דיבור בונה הבנה. לפעמים זה חזק יותר ממכה.</span>');
     if(kind==='attack') log('<span class="emo">🎨 גם מכה פשוטה יכולה להחזיר לאורי קצת צבע לידיים.</span>');
-    if(kind==='defend') log('<span class="emo">🛡️ הגנה היא לא המתנה. היא בחירה שמורידה רעש ושומרת על הקצב.</span>');
+    if(kind==='defend') log('<span class="emo">🛡️ מגן הוא לא המתנה. הוא בחירה שמורידה רעש ושומרת על הקצב.</span>');
   }
 
   function tryBond(event, ctx){
@@ -120,7 +120,7 @@
         CB.lmBondUsed.pablo_dan=true;
         if(window.G) G.pigment=Math.min(G.pigMax||12,(G.pigment||0)+2);
         log('<span class="emo">🐈 רגע קשר — פיץ + רון: "זה לא נזק, זה עיצוב מחדש." +2 פיגמנט.</span>');
-        bondFlash('🐈 פיץ + רון','כאוס קטן · +2 פיגמנט');
+        bondFlash('פיץ + רון','כאוס קטן · +2 פיגמנט');
         return true;
       }
       // אסף + אורי — בבוס רגשי או שיחה קשה, DBT נהיה מכאני.
@@ -179,7 +179,7 @@
         markBasic('defend',id);
         if(window.CB){
           CB.lmGuarded=CB.lmGuarded||{}; CB.lmGuarded[id]=true;
-          if(CB.boss&&CB.boss.id==='malbin') log('<span class="emo">🛡️ ההגנה שומרת על שכבת הצבע. סיד — מוחק הצבע מאבד קצב.</span>');
+          if(CB.boss&&CB.boss.id==='malbin') log('<span class="emo">🛡️ המגן שומר על שכבת הצבע. סיד — מוחק הצבע מאבד קצב.</span>');
           if(CB.boss&&CB.boss.id==='kibbutz_group'&&CB.uniqueBossMech&&CB.uniqueBossMech.approval!=null){ CB.uniqueBossMech.approval=Math.max(0,CB.uniqueBossMech.approval-8); log('<span class="emo">🛡️ לא עונים מיד לקבוצה. הצורך באישור יורד.</span>'); }
         }
         const r=raw.apply(this,arguments);
@@ -288,7 +288,7 @@
         const boss=window.CB&&CB.boss?CB.boss:null;
         if(boss){
           let lesson='כל בוס מלמד פעולה אחת.';
-          if(boss.id==='malbin') lesson='סיד — מוחק הצבע לימד: הגנה בזמן הנכון שומרת על צבע.';
+          if(boss.id==='malbin') lesson='סיד — מוחק הצבע לימד: מגן בזמן הנכון שומר על צבע.';
           else if(boss.id==='uniform') lesson='פקיד חזות אחידה לימד: דיבור פותח נעילות.';
           else if(boss.id==='kibbutz_group') lesson='הקבוצה לימדה: DBT מוריד צורך באישור.';
           else if(boss.id==='fred') lesson='אפר לימד: עצירה לפני תגובה משנה את הווליום.';
@@ -359,7 +359,7 @@
   safe(()=>{
     if(typeof BOSSES==='undefined') return;
     const lessons={
-      malbin:'לומד: הגנה בזמן נכון שומרת על הצבע. דיבור יוצר חלון. התקפה סוגרת אותו.',
+      malbin:'לומד: מגן בזמן הנכון שומר על הצבע. דיבור יוצר חלון. התקפה סוגרת אותו.',
       uniform:'לומד: דיבור פותח כפתורים שננעלו. לא כל בעיה פותרים בנזק.',
       kibbutz_group:'לומד: DBT ודיבור מורידים צורך באישור. התקפה לבד רק מאריכה את הרעש.',
       fred:'לומד: לעצור לפני תגובה. לא משתיקים את אפר — מורידים לו ווליום.',

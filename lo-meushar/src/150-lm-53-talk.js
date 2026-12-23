@@ -106,7 +106,7 @@
   let last=null, lastFoe=null;
   function open(id){
     if(S||CB.ended||CB.activeAlly!==id) return; const foes=aliveFoes(); if(!foes.length){ showCommands(id); return; }
-    const f=CB.boss&&CB.boss.alive?CB.boss:foes.includes(lastFoe)?lastFoe:foes[0]; if(last){ show(last); last=null; } $('m53')&&$('m53').remove();
+    const f=foes.length>1&&window.LM56&&LM56.foe?LM56.foe():CB.boss&&CB.boss.alive?CB.boss:foes.includes(lastFoe)?lastFoe:foes[0]; if(last){ show(last); last=null; } $('m53')&&$('m53').remove();
     S={id,f,epoch:CB.epoch,phase:'ask',cam:'ask',rate:4.6,no:0}; S.el=mount(); document.body.classList.add('m53-on'); if(typeof hideActionPreview==='function') hideActionPreview(); $('sub-menu')&&$('sub-menu').classList.add('hidden'); if(typeof CombatFullscreen!=='undefined'&&CombatFullscreen.close) try{ CombatFullscreen.close(); }catch(e){}
     if(window.LM_FF7&&LM_FF7.DIR&&!still()) LM_FF7.DIR.shot=shot; SND.open(); hook(S); greet(); requestAnimationFrame(()=>S&&S.el.classList.add('in')); if(!raf) raf=requestAnimationFrame(tick); }
   function greet(){ const f=S.f; S.phase='ask'; S.el.className='m53 ask'+(S.el.classList.contains('in')?' in':''); meter(); panel(); utter('foe',S.st.f); }

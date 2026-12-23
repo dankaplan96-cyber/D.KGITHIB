@@ -80,7 +80,7 @@
   function rest(g){ const u=g.userData; if(u.rest50) return u.rest50; const p=u.parts, R={}; ['torso','head','armL','armR','pelvis','legL','legR'].forEach(k=>R[k]=p[k].position.clone()); R.tl=-p.kneeL.position.y; R.sl=-p.ankleL.position.y; R.k=u.ffx&&u.ffx.cat?.78:1; R.waist=R.pelvis.y+.02; return u.rest50=R; }
   function leg(hip,knee,ankle,R,hx,hy,hz,ax,ay,az,pitch,yaw){
     const a=R.tl, b=R.sl; let dx=ax-hx, dy=ay-hy, dz=az-hz; let D=Math.hypot(dx,dy,dz); const M=(a+b)*.9985; if(D>M){ const s=M/D; dx*=s; dy*=s; dz*=s; D=M; } D=Math.max(D,Math.abs(a-b)+.05);
-    const ck=clamp((D*D-a*a-b*b)/(2*a*b),-1,1), k=Math.acos(ck), q=a+b*ck, s=b*Math.sqrt(1-ck*ck), f=Math.asin(clamp(dx/q,-1,1)), y1=-q*cos(f), z1=-s, th=Math.atan2(dz,dy)-Math.atan2(z1,y1);
+    const ck=clamp((D*D-a*a-b*b)/(2*a*b),-1,1), k=Math.acos(ck), q=a+b*ck, s=b*Math.sqrt(1-ck*ck), f=Math.asin(clamp(dx/q,-1,1)), y1=-q*cos(f), z1=-s; let th=Math.atan2(dz,dy)-Math.atan2(z1,y1); if(th>PI) th-=2*PI; else if(th<-PI) th+=2*PI; // the coat reads this angle: it must not jump a full turn
     hip.position.set(hx,hy,hz); hip.rotation.set(th,0,f); knee.rotation.set(k,0,0); ankle.rotation.set(-(th+k)+pitch,yaw,-f); }
   function write(g,o){
     const p=g.userData.parts, R=rest(g), K=R.k, i=F;
@@ -100,22 +100,24 @@
      moves on, so nothing slides; then it peels off the toes, the heel kicks up, the knee drives through. A walk
      always has a foot down and vaults over it; a run has a moment in the air and lands into a bend.
      ph 0 = the left heel strikes. amt 0 stroll .. 1 full run. */
-  const stride=a=>.21+.27*a, duty=a=>.62-.30*a, wave=(q,c,w)=>{ q=Math.abs(q-c)/w; return q<1?.5+.5*cos(PI*q):0; };
+  /* 0.56 - slower, longer steps. A stroll used to take five and a half steps a second, like a wind-up toy; now the
+     step grows with the speed first and only then quickens: about three a second in a stroll, four and a half flat out. */
+  const pace=v=>Math.pow(c01((v-.9)/6.5),.7), stride=a=>.28+.24*a, duty=a=>.62-.42*a+.11*a*a, wave=(q,c,w)=>{ q=Math.abs(q-c)/w; return q<1?.5+.5*cos(PI*q):0; };
   function run(ph,amt,o,lean){
     const S=stride(amt), d=duty(amt), TAU=PI*2, u0=ph/TAU-Math.floor(ph/TAU);
     const foot=(f,u,side)=>{ u-=Math.floor(u); let z,y=0,pt;
       if(u<d){ const q=u/d; z=S*(1-2*q); pt=q<.18?-.34*(1-q/.18)*(1-.45*amt):q>.52?ei((q-.52)/.48)*(.62+.3*amt):0; }
       else { const q=(u-d)/(1-d), m=-2*S/d*(1-d)*.42, q2=q*q, q3=q2*q; z=(2*q3-3*q2+1)*-S+(q3-2*q2+q)*m+(-2*q3+3*q2)*S+(q3-q2)*m;
         y=(.085+.05*amt)*sin(PI*q)+.34*amt*wave(q,.34,.42); pt=(.62+.3*amt)*(1-io(q/.75))+(.55*amt)*wave(q,.28,.34)-.34*(1-.45*amt)*io((q-.6)/.4); }
-      o[f]=side*(.035*amt); o[f+1]=y; o[f+2]=z-.05*amt; o[f+3]=pt; };
+      o[f]=side*(.012+.03*amt); o[f+1]=y; o[f+2]=z-.02-.07*amt; o[f+3]=pt; };
     foot(F.fL,u0,1); foot(F.fR,u0+.5,-1);
     const a=TAU*(u0-d/2), tw=cos(TAU*u0-.25), arm=cos(TAU*u0-.45), el=cos(TAU*u0-.95), up=cos(2*a); // up: +1 when a foot is right under the hips
-    o[0]=-cos(a)*(.028-.012*amt); o[1]=-.03-.075*amt+up*(.02-.075*amt); o[2]=.02*amt;
+    o[0]=-cos(a)*(.028-.012*amt); o[1]=-.045-.065*amt+up*(.026-.092*amt); o[2]=.02*amt;
     o[3]=.03+.09*amt; o[4]=-tw*(.12+.16*amt); o[5]=cos(a)*(.045+.02*amt);
-    o[6]=.04+(lean==null?.15:lean)*amt+up*.03*amt; o[7]=tw*(.24+.36*amt); o[8]=-cos(a)*(.03+.02*amt);
-    o[9]=-.02-.13*amt-up*.03*amt; o[10]=-tw*(.08+.1*amt); o[11]=0;
-    const A=.36+.5*amt; o[12]=arm*A-.12*amt; o[13]=.25*amt*c01(-arm); o[14]=-.1-.09*amt; o[15]=.22+1.2*amt-el*(.12+.3*amt);
-    o[16]=-arm*A-.12*amt; o[17]=-.25*amt*c01(arm); o[18]=.1+.09*amt; o[19]=.22+1.2*amt+el*(.12+.3*amt); for(let k=20;k<26;k++) o[k]=0; return o; }
+    o[6]=.04+(lean==null?.15:lean)*amt+up*.03*amt; o[7]=tw*(.24+.2*amt); o[8]=-cos(a)*(.03+.02*amt);
+    o[9]=-.02-.13*amt-up*.03*amt; o[10]=-tw*(.09+.06*amt); o[11]=0;
+    const A=.40+.42*amt; o[12]=arm*A+.06*amt; o[13]=.25*amt*c01(-arm); o[14]=-.1-.09*amt; o[15]=.22+1.2*amt-el*(.12+.3*amt);
+    o[16]=-arm*A+.06*amt; o[17]=-.25*amt*c01(arm); o[18]=.1+.09*amt; o[19]=.22+1.2*amt+el*(.12+.3*amt); for(let k=20;k<26;k++) o[k]=0; return o; }
   function breathe(o,t,s,amt){ const b=sin(t*1.9+s), w=sin(t*.8+s*1.7); o[1]+=b*.012*amt; o[6]+=b*.03*amt; o[9]-=b*.025*amt; o[12]+=b*.05*amt; o[16]+=sin(t*1.9+s-.5)*.05*amt; o[0]+=w*.018*amt; o[8]-=w*.025*amt; o[10]+=sin(t*.55+s)*.08*amt; return o; }
 
   /* ---------- state per body ---------- */
@@ -259,7 +261,7 @@
       else { if(s.kind==null) s.kind=hero?0:Math.floor(((Math.abs(V2.x*7.3+V2.z*3.1)+(u.spec50||0))%1)*STAND.length); const base=cat?CATSTAND:STAND[s.kind]; w.set(base); breathe(w,n,s.seed,1); w[9]+=.05*sin(n*.33+s.seed); w[10]=hy+.06*sin(n*.47+s.seed);
         // now and then: a stretch, a look around, a shift of weight
         s.fi=(s.fi==null?3+s.seed:s.fi)-dt; if(s.fi<0){ s.fi=(hero?5:7)+Math.random()*8; s.fk=Math.floor(Math.random()*3); s.fp=null; s.ft=s.fd=1.6; if(Math.random()<.62&&!(s.xL&&(s.xL.own||s.xR.own))){ const Q=cat?CATFID:FID; s.fp=Q[Math.floor(Math.random()*Q.length)]; s.ft=s.fd=s.fp.d; } } if(s.ft>0&&s.v<.2){ s.ft-=dt; const q=1-s.ft/(s.fd||1.6), k=s.fp?io(q/.22)*io((1-q)/.22):sin(PI*c01(q)); if(s.fp){ mix(w,s.fp.p,k,w); if(s.fp.f) s.fp.f(w,n*s.fp.r,k); } else if(s.fk===0) w[10]+=.75*k*(s.seed>3?1:-1); else if(s.fk===1){ w[9]-=.25*k; w[6]-=.14*k; w[F.aL+2]-=.3*k; w[F.aR+2]+=.3*k; } else { w[0]*=1-2*k; w[8]*=1-2*k; w[5]*=1-2*k; } }
-        const m=c01((s.v-.12)/.9); if(m>0){ const sc=(g.scale.x||1)*(cat?.78:1), am=io((s.v/sc-1.5)/3.6); s.ph+=Math.min(30,PI*2*s.v*duty(am)/(2*stride(am)*sc))*dt; run(s.ph,am,tmpA); gait(u,s,am,tmpA,cat); tmpA[8]-=clamp(s.turn*.06,-.3,.3)*(.4+.6*am); tmpA[5]-=clamp(s.turn*.02,-.1,.1)*am; tmpA[10]+=clamp(s.turn*.1,-.5,.5); mix(w,tmpA,m,w); if(hero){ const st2=Math.floor(s.ph/PI); if(st2!==s.stp){ s.stp=st2; if(am>.7) puff(V2.x-sin(g.rotation.y)*.15,V2.z-cos(g.rotation.y)*.15,1,0,.5); } } }
+        const m=c01((s.v-.12)/.9); if(m>0){ const sc=(g.scale.x||1)*(cat?.78:1), am=pace(s.v/sc); s.ph+=Math.min(30,PI*2*s.v*duty(am)/(2*stride(am)*sc))*dt; run(s.ph,am,tmpA); gait(u,s,am,tmpA,cat); tmpA[8]-=clamp(s.turn*.06,-.3,.3)*(.4+.6*am); tmpA[5]-=clamp(s.turn*.02,-.1,.1)*am; tmpA[10]+=clamp(s.turn*.1,-.5,.5); mix(w,tmpA,m,w); if(hero){ const st2=Math.floor(s.ph/PI); if(st2!==s.stp){ s.stp=st2; if(am>.8) puff(V2.x-sin(g.rotation.y)*.3,V2.z-cos(g.rotation.y)*.3,1,0,.32); } } }
         // weight: leaning into the start, digging in to stop, and rocking once before standing still
         { const ac=clamp((s.v-(s.pv==null?s.v:s.pv))/Math.max(dt,.004),-40,40); s.pv=s.v; s.ac=(s.ac||0)+(ac-(s.ac||0))*(1-Math.exp(-dt*14)); const h=Math.min(dt,.033); s.lv=(s.lv||0)+((clamp(s.ac*.017,-.34,.26)-(s.ln||0))*150-(s.lv||0)*13)*h; s.ln=(s.ln||0)+s.lv*h;
           const L0=s.ln; w[3]+=L0*.45; w[6]+=L0*.75; w[9]-=L0*.55; if(L0<-.03){ const b=c01(-L0*3.2); w[1]-=.1*b; w[F.fL+2]+=.2*b; w[F.fR+2]-=.07*b; w[F.aL+2]-=.4*b; w[F.aR+2]+=.4*b; w[F.aL]-=.3*b; w[F.aR]-=.3*b; } } }
@@ -320,7 +322,7 @@
 
   function install(){
     if(window.LM50M) return; if(!(window.__LM_FF7_32__&&window.LM50&&window.LM50B&&typeof CombatMotion23!=='undefined')){ setTimeout(install,60); return; }
-    window.LM50M={FID,CATFID,SIT,CATSTAND,STAND,stride,duty,pose,queue,write,run,breathe,mix,P,ST,HERO,rigOf,st,N,F,GUARD,HURT,KO,CASTUP,CASTIN};
+    window.LM50M={pace,FID,CATFID,SIT,CATSTAND,STAND,stride,duty,pose,queue,write,run,breathe,mix,P,ST,HERO,rigOf,st,N,F,GUARD,HURT,KO,CASTUP,CASTIN};
     queueCombatMotion23=queue; updateCombatMotion23=step;
     const raw=window.enterCombat3D; window.enterCombat3D=function(){ const r=raw.apply(this,arguments); try{ Object.keys(CB3.allyMeshes).forEach(id=>{ const m=CB3.allyMeshes[id], g=rigOf(m); if(g){ arm(id,g); } }); if(combat()) stage(); }catch(e){ err(e); } return r; };
     const pr=window.LM50B.guardResult; window.LM50B.guardResult=function(f,targets){ const r=pr.apply(this,arguments); try{ const ms=targets.filter(t=>t&&t.alive).map(t=>CB3.allyMeshes[t.id]); if(r==='perfect'){ ms.forEach(m=>queue(m,'parry',f._mesh)); setTimeout(()=>{ if(f.alive&&f._mesh) queue(f._mesh,'hit',null,{force:true}); },60); } else if(r==='good') ms.forEach(m=>queue(m,'guard')); }catch(e){ err(e); } return r; };

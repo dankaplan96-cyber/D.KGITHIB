@@ -41,6 +41,7 @@
 #combat-screen #combat-more{bottom:calc(100% + 100px)!important;}
 
 @layer lm33 {
-#combat-screen .lm-locked-command::after{content:"\1F512  דיבור פותח";display:block;font:700 11px/1.2 Heebo,system-ui,sans-serif;color:#ffe066;}
+#combat-screen .lm-locked-command .c56{display:none!important;}
+#combat-screen .lm-locked-command::after{content:"\1F512  דיבור פותח";display:block;white-space:nowrap;font:700 10.5px/1.2 Heebo,system-ui,sans-serif;color:#ffe066;}
 #combat-screen .lm-locked-command{opacity:.8!important;}
 }

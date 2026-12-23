@@ -151,7 +151,7 @@ function battle(foes, opts){
   // חוקי בוסים + מטרת קרב (Battle Objective)
   CB.roundNum=0; CB.judgeCharge=0; CB.control=null; CB.controlBroken=false;
   if(opts.objective){ CB.objective=opts.objective; }
-  else if(CB.boss && CB.boss.id==="malbin"){ CB.objective={type:"defeatAll", description:"מטרה: שרוד, דבר עם סיד — מוחק הצבע, או הבס אותו. בקרב הראשון לומדים רק דיבור / התקפה / הגנה."}; }
+  else if(CB.boss && CB.boss.id==="malbin"){ CB.objective={type:"defeatAll", description:"מטרה: שרוד, דבר עם סיד — מוחק הצבע, או הבס אותו. בקרב הראשון לומדים רק דיבור / התקפה / מגן."}; }
   else if(CB.boss && CB.boss.id==="shadow"){ CB.control=100; CB.objective={type:"reduceControl", target:0, description:"🖤 הורידו את השליטה שלו — עיגון, הבנה, אמת, יצירה"}; }
   else { CB.objective={type:"defeatAll", description:""}; }
   CB.opts=opts; CB.understanding=0; CB.parts={}; CB.questionIdx=0; CB.phase=1;
@@ -180,7 +180,7 @@ function battle(foes, opts){
   $("#sub-menu").classList.add("hidden");
   clog("<span class='hl'>"+ (CB.boss? "⚔️ קרב בוס: "+CB.boss.name : "⚔️ קרב!") +"</span>", true);
   if(CB.boss && CB.boss.intro) clog("<span class='emo'>"+esc(CB.boss.intro)+"</span>");
-  if(CB.boss && CB.boss.tutorial) clog("<span class='emo'>💡 טיפ: לא כל בוס מנצחים בכוח. בקרב הראשון יש שלוש פעולות בלבד: דיבור, התקפה והגנה. דיבור יכול לחשוף משהו, הגנה מפחיתה נזק, והתקפה בונה פיגמנט.</span>");
+  if(CB.boss && CB.boss.tutorial) clog("<span class='emo'>💡 טיפ: לא כל בוס מנצחים בכוח. בקרב הראשון יש שלוש פעולות בלבד: דיבור, התקפה ומגן. דיבור יכול לחשוף משהו, הגנה מפחיתה נזק, והתקפה בונה פיגמנט.</span>");
   renderCombat();
   presentBattleOpening();
 }
@@ -1539,9 +1539,10 @@ function foeTurn(f){
   if(foeCard && !G.settings.reduceMotion){ foeCard.classList.add("is-attacking"); playActionName(foeCard, act?act.t.slice(0,18):f.name); }
   lockInput(true);
   if(plan&&plan.idle){ LM50B.idle(f,plan); return battleLater(()=>nextTurn(), Math.round(1250*battlePace())); }
+  const hitIn=window.LM56?LM56.hitMs():Math.round((G.settings.reduceMotion?600:940)*Math.max(.75,battlePace()));
   if(typeof W3!=='undefined'&&W3.mode==='combat'&&f._mesh){
     const target=targets.find(t=>t&&t.alive),mesh=target&&CB3.allyMeshes[target.id];
-    if(mesh)queueCombatMotion23(f._mesh,'attack',mesh,{enemy:true,contact:Math.max(.6,940*Math.max(.75,battlePace())/1000),style:plan&&(plan.k==='sweep'||plan.k==='fear')?plan.k:act&&act.all?'sweep':act&&act.anx&&!(act.pow>.8)?'fear':'',wide:!!(act&&act.all)});
+    if(mesh)queueCombatMotion23(f._mesh,'attack',mesh,{enemy:true,contact:Math.max(.6,hitIn/1000),style:plan&&(plan.k==='sweep'||plan.k==='fear')?plan.k:act&&act.all?'sweep':act&&act.anx&&!(act.pow>.8)?'fear':'',wide:!!(act&&act.all)});
   }
   const strike=()=>{
     const guard=window.LM50B?LM50B.guardResult(f,targets):'';
@@ -1586,7 +1587,6 @@ function foeTurn(f){
     CB.phase='result';finishTurnBeat();lockInput(true);
     battleLater(()=>nextTurn(), Math.round(1150*battlePace()));
   };
-  const hitIn=Math.round((G.settings.reduceMotion?600:940)*Math.max(.75,battlePace()));
   if(window.LM50B) LM50B.guard(f,targets,hitIn);
   battleLater(strike, hitIn);
 }

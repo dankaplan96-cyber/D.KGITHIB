@@ -13,7 +13,7 @@
    switches and the musicVolume/sfxVolume settings. */
 (function(){
   'use strict';
-  const A={ctx:null};
+  const A={ctx:null}; let duckTo=1;
   let master,comp,musicBus,sfxBus,ambBus,revIn,noiseBuf,brownBuf;
   const S=()=>{ try{ return (window.G&&G.settings)||{}; }catch(e){ return {}; } };
   const musicOn=()=>S().music!==false, sfxOn=()=>S().sfx!==false;
@@ -45,9 +45,9 @@
   }
   function applyVolumes(){
     if(!A.ctx) return; const t=A.ctx.currentTime;
-    musicBus.gain.setTargetAtTime(musicOn()?.85*mVol():0,t,.15);
+    musicBus.gain.setTargetAtTime((musicOn()?.85*mVol():0)*duckTo,t,.15);
     sfxBus.gain.setTargetAtTime(sfxOn()?1.0*sVol():0,t,.05);
-    ambBus.gain.setTargetAtTime(sfxOn()?.9*sVol():0,t,.3);
+    ambBus.gain.setTargetAtTime((sfxOn()?.9*sVol():0)*duckTo,t,.3);
   }
   function resume(){ const c=init(); if(c&&c.state==='suspended') c.resume().catch(()=>{}); return c; }
 
@@ -313,8 +313,8 @@
   let duckUntil=0;
   function duck(sec){
     const c=A.ctx; if(!c) return; const t=c.currentTime; duckUntil=Math.max(duckUntil,t+sec);
-    musicBus.gain.cancelScheduledValues(t); musicBus.gain.setTargetAtTime(musicOn()?.85*mVol()*.3:0,t,.05);
-    musicBus.gain.setTargetAtTime(musicOn()?.85*mVol():0,duckUntil,.4);
+    musicBus.gain.cancelScheduledValues(t); musicBus.gain.setTargetAtTime(musicOn()?.85*mVol()*.3*duckTo:0,t,.05);
+    musicBus.gain.setTargetAtTime(musicOn()?.85*mVol()*duckTo:0,duckUntil,.4);
   }
   // jingle scores: compose(o,t) plus length, bus and how long the music ducks
   const JC={
@@ -480,7 +480,9 @@
       if(typeof W3!=='undefined'&&W3.mode==='explore'&&SEQ.cur&&['alley','market','clock','roof','factory','station','under'].includes(SEQ.cur.name)&&SEQ.cur.name===want&&exploreTheme()!==SEQ.cur.name&&!document.body.classList.contains('lm35-op')) play('town');
       if(typeof W3!=='undefined'&&W3.mode==='combat'&&AMB.nodes.length){ stopAmb(); AMB.id=null; }
     }catch(e){} },60);
-    window.LMAUDIO={play,stop:()=>stopTheme(1),jingle:k=>{ try{ J[k]&&J[k](); }catch(e){} },amb:startAmb,busker,resume,ctx:()=>A.ctx,tap:node=>{ if(init()) comp.connect(node); },sfx:node=>{ if(init()) node.connect(sfxBus); },prep:n=>renderTheme(n),themes:Object.keys(TH),state:()=>({theme:SEQ.cur&&SEQ.cur.name,amb:AMB.id,want})};
+    window.LMAUDIO={play,stop:()=>stopTheme(1),jingle:k=>{ try{ J[k]&&J[k](); }catch(e){} },amb:startAmb,busker,resume,ctx:()=>A.ctx,tap:node=>{ if(init()) comp.connect(node); },
+      // somebody is telling the story: it goes straight to the loudspeaker, and the music steps back while it lasts
+      voice:node=>{ if(init()) node.connect(comp); },duck:(k,sec)=>{ if(!A.ctx) return; const t=A.ctx.currentTime; duckTo=k; [musicBus,ambBus].forEach((b,i)=>{ b.gain.cancelScheduledValues(t); b.gain.setTargetAtTime((i?(sfxOn()?.9*sVol():0):(musicOn()?.85*mVol():0))*k,t,(sec||.6)/3); }); },sfx:node=>{ if(init()) node.connect(sfxBus); },prep:n=>renderTheme(n),themes:Object.keys(TH),state:()=>({theme:SEQ.cur&&SEQ.cur.name,amb:AMB.id,want})};
   }
   const later=()=>setTimeout(install,0);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',later,{once:true}); else later();

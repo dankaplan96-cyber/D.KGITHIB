@@ -93,7 +93,7 @@
   const BEATS=[
     {who:'ירושלים, לילה', text:'הרחוב כמעט ריק. פחים בשורה, ארונות חשמל מזמזמים, והקירות נראים כאילו ביקשו מהם לא למשוך תשומת לב.', dur:7},
     {who:'אורי', text:'מדבקה אחת בכיס, מברשת ביד. לא יצירת מופת, לא הצהרה גדולה. רק סימן קטן שאומר: הייתי כאן.', dur:7},
-    {who:'רון', text:'“זה כנראה לא מאושר,” הוא אומר עם חיוך עייף. “אבל גם העיר הזאת לא בדיוק מאושרת בעצמה.”', dur:6.5},
+    {who:'רון', text:'זה כנראה לא מאושר. אבל גם העיר הזאת לא בדיוק מאושרת בעצמה.', dur:6.5},
     {who:'פיץ וניקס', text:'פיץ מפיל משהו שלא היה צריך ליפול. ניקס מסתכלת על כולם כאילו כבר קראה את הסוף.', dur:6},
     {who:'הקו הראשון', text:'הקו הראשון יוצא קצת עקום. השני כבר פחות. ואז, לרגע קצר, הקיר האפור מחזיר מבט.', dur:11.5}
   ];
@@ -114,23 +114,26 @@
     sub.classList.remove('on');
     clearInterval(OP.typer);
     setTimeout(()=>{ if(!OP) return; sub.querySelector('.who').textContent=b.who; const t=sub.querySelector('.txt'); t.textContent=''; sub.classList.add('on');
-      let n=0; const s=b.text; if(!OP||!t.isConnected) return; OP.typer=setInterval(()=>{ if(!OP) return; n+=2; t.textContent=s.slice(0,n); if(n>=s.length) clearInterval(OP.typer); },28); },OP.shot===0&&OP.t<.1?600:200);
+      // the words come at the pace of the voice, a little ahead of it
+      let n=0; const s=b.text, L=window.LM50VOICE?LM50VOICE.len(i):0, stp=L?Math.max(1,s.length/(L*.72*1000/40)):2.8; if(!OP||!t.isConnected) return; OP.typer=setInterval(()=>{ if(!OP) return; n+=stp; t.textContent=s.slice(0,Math.ceil(n)); if(n>=s.length) clearInterval(OP.typer); },40); },OP.shot===0&&OP.t<.1?600:200);
   }
 
   // the cuts themselves live in 146 (LM52FILM)
 
   function hideNear(){ (W3.interactables||[]).forEach(it=>{ if(it.group&&it.group.visible&&Math.hypot(it.x,it.z+5)<9){ it.group.visible=false; OP.hidden.push(it.group); } }); }
   function startShot(i){
-    OP.shot=i; OP.t=0; setSub(i); if(window.LM50VOICE) LM50VOICE.say(i);
+    OP.shot=i; OP.t=0; setSub(i); OP.say=3; if(window.LM50VOICE) LM50VOICE.stop();
     if(window.LMAUDIO){ if(i===0){ LMAUDIO.play('title'); LMAUDIO.amb('alley'); } if(i===4) LMAUDIO.play('calm'); }
     else { if(i===0) pad([110,165,220],8,.02); if(i===2) pad([147,220],6,.018); if(i===4) pad([131,196,262,330],9,.022); }
   }
   function frame(dt){
     if(!OP||OP.ending) return;
     if(!OP.hold) OP.t+=dt; OP.total+=dt;
+    // the first frames of a shot may be slow on a phone: speak only once the picture runs
+    if(OP.say&&!--OP.say&&!OP.hold&&window.LM50VOICE){ LM50VOICE.N.text=BEATS[OP.shot].text; LM50VOICE.say(OP.shot); }
     const b=BEATS[OP.shot]; const dur=Math.max(b.dur,window.LM50VOICE?LM50VOICE.len(OP.shot)+(OP.shot===4?5.5:1.1):0); const u=clamp(OP.t/dur,0,1);
     LM52FILM.shot(OP.shot,OP.t,dur,dt,OP,OP.P); hideNear(); if(OP.hold) return;
-    if(u>=1){ if(OP.shot<BEATS.length-1){ startShot(OP.shot+1); OP.snap=true; } else finish(); }
+    if(u>=1&&!(window.LM50VOICE&&LM50VOICE.busy()&&OP.t<dur+8)){ if(OP.shot<BEATS.length-1){ startShot(OP.shot+1); OP.snap=true; } else finish(); }
   }
   function applyCam(){
     if(!OP||!OP.eye) return;
@@ -146,7 +149,7 @@
     else finish();
   }
   function finish(){
-    if(!OP||OP.ending) return; OP.ending=true; clearInterval(OP.typer);
+    if(!OP||OP.ending) return; OP.ending=true; clearInterval(OP.typer); if(window.LM50VOICE) LM50VOICE.stop();
     const o=OP.o, f=o.querySelector('.fade'); f.style.transition='opacity 1.4s ease'; f.style.opacity='1'; o.querySelector('.sub').classList.remove('on');
     setTimeout(cleanup,1500);
   }
@@ -166,8 +169,9 @@
   function canAnimate(){
     return !reduced()&&typeof W3!=='undefined'&&W3.scene&&W3.camera&&W3.player&&W3.current==='alley'&&W3.mode==='explore'&&typeof buildChar==='function'&&!!window.LM52FILM&&!!window.LM50M&&typeof THREE!=='undefined';
   }
-  function play(done,fallback){
+  function play(done,fallback,tries){
     if(OP) return;
+    if(!canAnimate()&&!reduced()&&(tries||0)<40) return setTimeout(()=>play(done,fallback,(tries||0)+1),150); // the street may still be loading: wait for it
     if(!canAnimate()){ if(fallback) return fallback(done); return done&&done(); }
     const P=LM52FILM.build(); W3.scene.add(P.g);
     const hidden=[];
