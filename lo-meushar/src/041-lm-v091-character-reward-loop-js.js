@@ -49,6 +49,7 @@
     return G.lm091;
   }
   function miniReward(title,body,reason){
+    if(window.LM57W){ if(title==='שלוש עיניים באזור') LM57W.note('eye',title,'העיר מתחילה להחזיר מבט.'); return; } // 0.57: no second window saying the same thing
     if(document.body.classList.contains('reduce-motion')) return;
     const old=document.querySelector('.lm-mini-reward'); if(old) old.remove();
     const d=document.createElement('div'); d.className='lm-mini-reward';
@@ -111,7 +112,7 @@
       if((event==='attack'||event==='talk') && inPartySafe('latifa') && f && !f.revealed && !CB.lmBondUsed.latifa_eilam){
         CB.lmBondUsed.latifa_eilam=true; f.revealed=true; f.weak=true; f._weakShown=false;
         log('<span class="emo">🐈‍⬛ רגע קשר — ניקס + אורי: "היא ראתה את זה קודם." חולשה נסתרת נחשפה.</span>');
-        bondFlash('🐈‍⬛ ניקס + אורי','חולשה נחשפה בלי להוסיף כפתור חדש');
+        bondFlash('🐈‍⬛ ניקס + אורי','החולשה נחשפה');
         if(typeof renderCombat==='function') renderCombat();
         return true;
       }

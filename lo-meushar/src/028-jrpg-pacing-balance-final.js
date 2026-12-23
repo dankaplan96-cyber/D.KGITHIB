@@ -148,19 +148,20 @@
       lmNormalizePacing(G);
       G.quests[id]="done";
       const qName = (typeof QUESTS!=="undefined" && QUESTS[id] && QUESTS[id].name) ? QUESTS[id].name : id;
-      toast("✅","משימה הושלמה: "+qName,"quest");
+      const N57=window.LM57W; // 0.57: one note says it all, instead of four messages on top of each other
+      if(!N57) toast("✅","משימה הושלמה: "+qName,"quest");
       if(typeof journal==="function") journal("הושלם: "+qName);
       const isMajor = majorSpQuests.has(id) || /^q_(parade|judge|bird|mother|leech|train|luna|shadow)/.test(id||"");
-      rawAddXP.call(this, lmScaleXP(isMajor?34:18, "quest"), "משימה הושלמה");
+      const xp57=lmScaleXP(isMajor?34:18, "quest"); let sp57=false;
+      rawAddXP.call(this, xp57, N57?"":"משימה הושלמה");
       const doneCount = Object.values(G.quests||{}).filter(v=>v==="done").length;
       const shouldGiveSP = isMajor || (doneCount>0 && doneCount%5===0);
       if(shouldGiveSP && !G.pacing.majorQuestDone[id]){
         G.pacing.majorQuestDone[id]=true;
         G.sp=(G.sp||0)+1;
-        toast("🌟","נקודת יכולת התקבלה במיילסטון משמעותי");
-      }else{
-        toast("🧭","התקדמות נרשמה — נקודות יכולת מתקבלות במיילסטונים, לא בכל משימה.");
+        sp57=true; if(!N57) toast("🌟","קיבלתם נקודת יכולת");
       }
+      if(N57) N57.stamp(qName,(xp57?"+"+xp57+" ניסיון":"")+(sp57?(xp57?" · ":"")+"נקודת יכולת חדשה":""));
       if(typeof resetTalkLoop==="function") resetTalkLoop();
       if(typeof autosave==="function") autosave();
       if(typeof refreshHUD==="function") refreshHUD();

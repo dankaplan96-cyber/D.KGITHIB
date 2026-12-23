@@ -14960,19 +14960,20 @@ setTimeout(()=>{
       lmNormalizePacing(G);
       G.quests[id]="done";
       const qName = (typeof QUESTS!=="undefined" && QUESTS[id] && QUESTS[id].name) ? QUESTS[id].name : id;
-      toast("✅","משימה הושלמה: "+qName,"quest");
+      const N57=window.LM57W; // 0.57: one note says it all, instead of four messages on top of each other
+      if(!N57) toast("✅","משימה הושלמה: "+qName,"quest");
       if(typeof journal==="function") journal("הושלם: "+qName);
       const isMajor = majorSpQuests.has(id) || /^q_(parade|judge|bird|mother|leech|train|luna|shadow)/.test(id||"");
-      rawAddXP.call(this, lmScaleXP(isMajor?34:18, "quest"), "משימה הושלמה");
+      const xp57=lmScaleXP(isMajor?34:18, "quest"); let sp57=false;
+      rawAddXP.call(this, xp57, N57?"":"משימה הושלמה");
       const doneCount = Object.values(G.quests||{}).filter(v=>v==="done").length;
       const shouldGiveSP = isMajor || (doneCount>0 && doneCount%5===0);
       if(shouldGiveSP && !G.pacing.majorQuestDone[id]){
         G.pacing.majorQuestDone[id]=true;
         G.sp=(G.sp||0)+1;
-        toast("🌟","נקודת יכולת התקבלה במיילסטון משמעותי");
-      }else{
-        toast("🧭","התקדמות נרשמה — נקודות יכולת מתקבלות במיילסטונים, לא בכל משימה.");
+        sp57=true; if(!N57) toast("🌟","קיבלתם נקודת יכולת");
       }
+      if(N57) N57.stamp(qName,(xp57?"+"+xp57+" ניסיון":"")+(sp57?(xp57?" · ":"")+"נקודת יכולת חדשה":""));
       if(typeof resetTalkLoop==="function") resetTalkLoop();
       if(typeof autosave==="function") autosave();
       if(typeof refreshHUD==="function") refreshHUD();
@@ -16205,7 +16206,7 @@ body.in-combat .lm-whatnow-fab:not(:where(#combat-screen,#combat-screen *)),body
     const key='summary_'+title;
     if(G.experience&&G.experience[key]) return;
     G.experience=G.experience||{}; G.experience[key]=true;
-    if(window.LM57W){ LM57W.stamp(title); logCity('✅',/ השתנה$/.test(title)?'הצבע חזר: '+title.replace(/ השתנה$/,''):'סיימנו: '+title); return; } // 0.57: a note on the way, not a window
+    if(window.LM57W){ if(/ השתנה$/.test(title)) LM57W.stamp(title); logCity('✅',/ השתנה$/.test(title)?'הצבע חזר: '+title.replace(/ השתנה$/,''):'סיימנו: '+title); return; } // 0.57: a note on the way, not a window
     const html=`<div class="lm-area-summary-card"><b>${htmlEsc(title)}</b><div class="lm-mini-grid">${lines.map(x=>`<div class="lm-pill-card">${htmlEsc(x)}</div>`).join('')}</div></div>`;
     const inCombat=document.body.classList.contains('in-combat') || (E('combat-screen')&&!E('combat-screen').classList.contains('hidden'));
     const inDialog=E('dialog-layer') && !E('dialog-layer').classList.contains('hidden');
@@ -18066,6 +18067,7 @@ body.reduce-motion .lm-mini-reward:not(:where(#combat-screen,#combat-screen *)),
     return G.lm091;
   }
   function miniReward(title,body,reason){
+    if(window.LM57W){ if(title==='שלוש עיניים באזור') LM57W.note('eye',title,'העיר מתחילה להחזיר מבט.'); return; } // 0.57: no second window saying the same thing
     if(document.body.classList.contains('reduce-motion')) return;
     const old=document.querySelector('.lm-mini-reward'); if(old) old.remove();
     const d=document.createElement('div'); d.className='lm-mini-reward';
@@ -18128,7 +18130,7 @@ body.reduce-motion .lm-mini-reward:not(:where(#combat-screen,#combat-screen *)),
       if((event==='attack'||event==='talk') && inPartySafe('latifa') && f && !f.revealed && !CB.lmBondUsed.latifa_eilam){
         CB.lmBondUsed.latifa_eilam=true; f.revealed=true; f.weak=true; f._weakShown=false;
         log('<span class="emo">🐈‍⬛ רגע קשר — ניקס + אורי: "היא ראתה את זה קודם." חולשה נסתרת נחשפה.</span>');
-        bondFlash('🐈‍⬛ ניקס + אורי','חולשה נחשפה בלי להוסיף כפתור חדש');
+        bondFlash('🐈‍⬛ ניקס + אורי','החולשה נחשפה');
         if(typeof renderCombat==='function') renderCombat();
         return true;
       }
@@ -36208,7 +36210,7 @@ body.reduce-motion #battle-intro.o57 *{animation:none!important}`;
 
   /* an errand is done: said on the way, without stopping anyone */
   let Q=[], up=false; const busy=()=>W3.mode==='combat'||document.body.classList.contains('in-combat')||($('dialog-layer')&&!$('dialog-layer').classList.contains('hidden'))||!$('modal').classList.contains('hidden')||!$('menu-screen').classList.contains('hidden')||(window.LM53&&document.body.classList.contains('m53-on'));
-  function stamp(t){ if(Q.includes(t)) return; Q.push(t); if(!up) pop(); } function note(k,t,l){ Q=Q.filter(q=>typeof q==='string'); Q.push({k,t:bare(t),l:bare(l)}); if(!up) pop(); } function pop(){ if(!Q.length){ up=false; return; } up=true; if(busy()){ setTimeout(pop,600); return; } const q=Q.shift(), o=typeof q==='object'?q:null, t=o?o.t:q, m=!o&&t.match(/^(.*) השתנה$/), d=document.createElement('div'); d.className='done57'; d.setAttribute('role','status'); d.innerHTML=o?I(o.k==='eye'?'eye':o.k==='mirror'?'mirror':'talk')+'<div><b>'+E(o.t)+'</b>'+(o.l?'<small class="l">'+E(o.l)+'</small>':'')+'</div>':(m?I('palette'):I('check'))+'<div><small>'+(m?'הצבע חזר לגמרי':'הושלם')+'</small><b>'+E(bare(m?m[1]:t))+'</b></div>'; $('app').appendChild(d); setTimeout(()=>d.classList.add('off'),2600); setTimeout(()=>{ d.remove(); pop(); },2950); }
+  function stamp(t,l){ if(Q.some(q=>q.s===t)) return; Q.push({s:t,l:l||''}); if(!up) pop(); } function note(k,t,l){ Q=Q.filter(q=>q.s); Q.push({k,t:bare(t),l:bare(l)}); if(!up) pop(); } function pop(){ if(!Q.length){ up=false; return; } up=true; if(busy()){ setTimeout(pop,600); return; } const q=Q.shift(), o=q.s?null:q, t=o?o.t:q.s, m=!o&&t.match(/^(.*) השתנה$/), d=document.createElement('div'); d.className='done57'; d.setAttribute('role','status'); d.innerHTML=o?I(o.k==='eye'?'eye':o.k==='mirror'?'mirror':'talk')+'<div><b>'+E(o.t)+'</b>'+(o.l?'<small class="l">'+E(o.l)+'</small>':'')+'</div>':(m?I('palette'):I('check'))+'<div><small>'+(m?'הצבע חזר לגמרי':'הושלם')+'</small><b>'+E(bare(m?m[1]:t))+'</b>'+(q.l?'<small class="l">'+E(q.l)+'</small>':'')+'</div>'; $('app').appendChild(d); document.body.style.setProperty('--n57',d.offsetHeight+'px'); setTimeout(()=>d.classList.add('off'),2600); setTimeout(()=>{ d.remove(); pop(); },2950); }
 
   /* every other small window */
   const SAY={ 'טעינת שמירה':['לטעון את השמירה?','<p>מה שלא נשמר עד עכשיו יימחק.</p>',{'טעינה':'לטעון','ביטול':'לא עכשיו'}], 'מחיקת שמירה':['למחוק את השמירה?','<p>אין דרך להחזיר אותה.</p>',{'מחיקה':'למחוק','ביטול':'להשאיר'}], 'אין עדיין שמירה':['עוד אין שמירה','<p>מתחילים משחק חדש, והוא נשמר לבד לאורך הדרך.</p>',{}], 'טעינה נכשלה':['השמירה לא נפתחה','<p>היא כנראה נפגמה. אפשר להתחיל משחק חדש.</p>',{}], 'השמירה נטענה חלקית':['השמירה נטענה חלקית','<p>חלק מהדברים לא נקראו. אם משהו מתנהג מוזר, עדיף להתחיל מחדש.</p>',{}] };
@@ -36283,6 +36285,7 @@ ${PS} #ps-start{all:unset!important;box-sizing:border-box!important;cursor:point
 #app#app #toasts .toast{display:flex!important;align-items:center!important;gap:10px!important;font:600 15px/1.3 'Heebo',system-ui,sans-serif!important;text-align:right!important}#app#app #toasts .toast:not(:nth-last-child(-n+2)){display:none!important}#app#app #toasts .toast>span:first-child{flex:none!important;font-size:18px!important;line-height:0!important}#app#app #toasts .toast.achv{background:#ffd23f!important;color:#2a1140!important;border-color:#fff!important}
 #app#app #save-indicator{top:auto!important;right:auto!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important;translate:-50% 0;display:flex;align-items:center!important;gap:7px!important;font:600 14px/1 'Heebo',system-ui,sans-serif!important;background:rgba(18,8,44,.8)!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:7px 12px!important}#app#app #save-indicator .sp{animation:none!important;transform:none!important;font-size:15px!important;line-height:0!important;filter:none!important}#app#app #save-indicator .combat-icon{display:none!important}
 body:has(#party-select-screen:not(.hidden)) #lm50-tip#lm50-tip{display:none!important}
+body:has(.done57) #app#app#app #toasts#toasts#toasts#toasts{top:calc(env(safe-area-inset-top,0px) + 200px + var(--n57,70px))!important}
 body:has(#lm50-tip.on) #app#app #toasts#toasts{top:calc(env(safe-area-inset-top,0px) + 190px)!important}
 .m51-em .i57{width:32px!important;height:32px!important;vertical-align:0!important}.m51-em{width:46px!important;height:46px!important;flex-basis:46px!important}.m51-em .i57w{margin:0!important}
 }
