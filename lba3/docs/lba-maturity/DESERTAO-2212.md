@@ -14,9 +14,9 @@
 | Area | Pieces | Triangles as built | Shaded |
 |---|---|---|---|
 | Hacienda | the courtyard's walls, the window and gateway frames and sills, the fountain, the cobbles and kerb; the two houses' walls, parapets and roofs | 7,310 | 9,877 |
-| Harbour | the quay ring's floors, copings, two ramps and faces, the channel's quay, the west arm's body | 238 | 935 |
+| Harbour | the quay ring's floors, copings, two ramps and faces, the channel's quay, the west arm's body | 238 | 974 |
 | Town | the lanes' paving and kerbs, the ten walls between two levels | 2,540 | 1,883 |
-| Together | | 10,088 | 12,695 (1.26 times) |
+| Together | | 10,088 | 12,734 (1.26 times) |
 
 The harbour is over 1.5 times its own count: its walls were two triangles each, which cannot hold a line of shade at the
 foot. The town has fewer than before, because its paving's flat cells are joined.
@@ -124,6 +124,16 @@ lane by S35. Also noon and night with no shadow map (`?low613=old`).
   goes from very dark to near black (2.7 % with no shadow map). It stays soft and the corner still reads. Left as approved.
 
 **Not checked:** frame rate; Medium and Balanced; the desktop app; chapters after 4; the GTX 1050 laptop.
+
+## On the v249 candidate and the final houses
+
+23.12, ce7e3483e and ff6028f4f merged. The print did its work: the harbour came up unshaded ("changed: floors"), because
+DESERTSEAM-2112 laid the quay's copings 1 cm lower and ran the floor to the edge behind the ferry's board. Only the harbour was baked
+again (935 to 974 triangles). The town's and the Hacienda's pieces, solids and ground came out of the export exactly as before, and
+their data is byte for byte the same.
+
+The houses' inner boxes (cast their shadow, never drawn) are not in the bake: it is given the lanes' and walls' own triangles, the
+solids of the physics beside them and the ground's heights, never a house's model. The houses' own shade is their model's.
 
 ## Pictures (`captures/desertao-2212/`, before over after)
 
