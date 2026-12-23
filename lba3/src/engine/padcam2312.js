@@ -7,6 +7,10 @@
 //          meanwhile keeps his line, one pushed meanwhile reads the view it ends on (actors.js Hero.inputYaw)
 //   l3     L3 and Q (Camera distance) go through the distances in Free and Follow too (only Fixed read them): near, medium, far;
 //          kept through doors and not in the settings, as Fixed's two are (camera.js toggleView)
+//   dead   Modern's left stick keeps its own direction: its dead zone was each axis's own, so a push within about 10 degrees of
+//          straight on or sideways was turned onto it (8 gave 0, 82 gave 90). Now both axes under it: nothing; else both as they
+//          are. The size is the setting's as before, and no stick that rests in it now starts to walk. Classic (turn and walk:
+//          a push a little off straight must not turn him) and the right stick (a sideways turn must not tilt) keep each axis's own
 const Q = (() => { try { return (new URLSearchParams(globalThis.location?.search || '').get('padcam2312') || '').split(','); } catch { return []; } })();
 export const padcam = (part) => !Q.includes('old') && !Q.includes('old-' + part);
-export const PAD_LINE = padcam('line'), PAD_R3 = padcam('r3'), PAD_L3 = padcam('l3');
+export const PAD_LINE = padcam('line'), PAD_R3 = padcam('r3'), PAD_L3 = padcam('l3'), PAD_DEAD = padcam('dead');

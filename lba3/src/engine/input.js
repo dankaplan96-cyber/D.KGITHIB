@@ -1,4 +1,5 @@
 // Unified keyboard / gamepad / touch input with edge detection.
+import { PAD_DEAD } from './padcam2312.js';
 
 const KEYMAP = {
   up: ['KeyW', 'ArrowUp'],
@@ -333,6 +334,7 @@ export class Input {
     if (this.pad) {
       const dead = this.tune.pad.dead, dz = (v) => (Math.abs(v) < dead ? 0 : v);   // (CONTROLS-157: the dead zone chosen; 0.18 as before)
       this.padAxes = [0, 1, 2, 3].map((i) => dz(this.pad.axes[i] || 0));
+      if (PAD_DEAD && DEFAULT_KEYS === MODERN_KEYS && (this.padAxes[0] || this.padAxes[1])) { this.padAxes[0] = this.pad.axes[0] || 0; this.padAxes[1] = this.pad.axes[1] || 0; }   // (PADCAM-2312: Modern's left stick past it: the way it points)
       this.padId = this.pad.id || '';
       for (const [a, idx] of Object.entries(PADMAP)) {
         if (idx.some((i) => this.pad.buttons[i]?.pressed || this.padTaps.has(i))) { this.now.add(a); this.lastDevice = 'pad'; }

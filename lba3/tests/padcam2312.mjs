@@ -13,11 +13,14 @@
 //  3  L3 and Q (?padcam2312=old-l3) go through three distances: Free 9.5 → 13 → 7 → 9.5 m, Follow from Settings' own (Far) to
 //     near, medium and far again, without a jolt or a frame in anything solid; kept through a door in and out, nothing in a room,
 //     nothing written to the settings, a new choice in Settings taken from there; Fixed its two as before; the old switch: nothing
+//  4  the left stick's dead zone (?padcam2312=old-dead), Modern: 3, 5, 10, 45, 80, 85° at full tilt take him 3 … 85° off the
+//     view, all round; a stick resting anywhere inside the zone, its corners too, moves nothing; full tilt is full speed and the
+//     speeds between as before; the right stick and Classic as with the old switch; the old switch: 5 and 10 give 0, 80 and 85 give 90
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
-const PARTS = (process.env.PART || '1,2,3').split(',');
+const PARTS = (process.env.PART || '1,2,3,4').split(',');
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07-dig.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 async function session(q = '') {
   const { browser, page } = await launch({ width: 960, height: 540 }); const ev = (f, a) => page.evaluate(f, a);
@@ -120,5 +123,23 @@ if (PARTS.includes('3')) {
   check('3 kept through a door in and out, nothing in the room', ['free door', 'follow door'].every((k) => { const { p, still } = n[k]; return Math.abs(p[1] - p[0]) > 3 && p[2] === p[1] && Math.abs(p[3] - p[0]) <= 0.1 && still === 0; }), { free: n['free door'], follow: n['follow door'] });
   check("3 Settings' Camera Distance is taken, L3 goes on from it, and the setting stays as chosen", n.setting === 'medium' && n.chosen < 10 && n.after > n.chosen + 1.5, { chosen: n.chosen, after: n.after, setting: n.setting });
   check('3 Fixed the same as with the old switch; there Free and Follow stay where they are', JSON.stringify(n['lba kbd']) === JSON.stringify(old['lba kbd']) && ['free pad', 'free kbd', 'follow pad', 'follow kbd'].every((k) => new Set(old[k].arms).size === 1), { fixed: n['lba kbd'], old });
+}
+if (PARTS.includes('4')) {
+  const DEAD = () => {
+    const G = game, h = G.hero, R = G.camRig, o = { way: {}, speed: {}, rest: {} }; T.mode('free'); T.put('desert'); h.setBehaviour('athletic');
+    const home = h.pos.clone(), back = () => { T.off(); PAD.axes[2] = PAD.axes[3] = 0; h.pos.copy(home); h.vel.set(0, 0); R.snap(); T.f(0.2); };
+    for (const s of [3, 5, 10, 45, 80, 85, 100, 170, 175, -5, -85]) { back(); T.stick(s); T.f(0.7); o.way[s] = Math.round(T.ad(h.angle, Math.PI + R.yaw)); }
+    for (const m of [0.25, 0.35, 0.5, 1]) { back(); T.stick(0, m); T.f(0.7); o.speed[m] = +h.vel.length().toFixed(2); }
+    back(); T.stick(45); T.f(0.7); o.speed.diagonal = +h.vel.length().toFixed(2);
+    for (const [x, y] of [[0.17, 0], [0, -0.17], [0.17, 0.17], [-0.17, 0.12], [0.1, -0.1]]) { back(); PAD.axes[0] = x; PAD.axes[1] = y; const p = h.pos.clone(), a = h.angle; T.f(1); o.rest[[x, y]] = +(p.distanceTo(h.pos) + Math.abs(a - h.angle)).toFixed(3); }
+    back(); { const p = R.pitch, y = R.yaw; PAD.axes[2] = 1; PAD.axes[3] = 0.12; T.f(0.5); o.right = [+T.ad(y, R.yaw).toFixed(1), +(R.pitch - p).toFixed(3)]; }
+    back(); T.mode('follow', 'classic'); back(); { const a = h.angle; T.stick(8); T.f(1); o.classic = +T.ad(a, h.angle).toFixed(2); } T.off(); return o; };
+  const N = await session(), n = await N.ev(DEAD); await N.browser.close();
+  const O = await session('&padcam2312=old-dead'), old = await O.ev(DEAD); await O.browser.close();
+  check('4 the stick goes the way it points, all round', Object.entries(n.way).every(([s, w]) => Math.abs(w - s) <= 1), n.way);
+  check('4 a stick at rest inside the zone moves nothing, its corners too', Object.values(n.rest).every((d) => d === 0), n.rest);
+  check('4 full tilt is full speed, the speeds between as before', n.speed[1] >= 4.8 && [0.25, 0.35, 0.5, 1, 'diagonal'].every((m) => Math.abs(n.speed[m] - old.speed[m]) < 0.02), { now: n.speed, old: old.speed });
+  check('4 the right stick and Classic as with the old switch', JSON.stringify([n.right, n.classic]) === JSON.stringify([old.right, old.classic]) && n.right[1] === 0 && n.classic === 0, { now: [n.right, n.classic], old: [old.right, old.classic] });
+  check('4 ?padcam2312=old-dead: 5 and 10 give 0, 80 and 85 give 90', old.way[5] === 0 && old.way[10] === 0 && old.way[80] === 90 && old.way[85] === 90, old.way);
 }
 done();
