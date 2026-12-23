@@ -13,6 +13,7 @@ import { CITPOLISH4 } from './citpolish4.js';   // (CITADEL-POLISH-4: the main's
 import * as THREE from 'three';
 import { mendNormals } from '../engine/degenerate.js';
 import { textures, keyJSON, wallTexture, withWallNormal, stepMat, farMat } from '../engine/textures.js';
+import { texround } from '../engine/texround2312.js';
 import { sculptRigid } from '../engine/sculpt.js';
 import { rng, smoothstep, lerp, fbm, noise2, distToSegment } from '../engine/math.js';
 import { rockGeometry, treeGeometry } from './vegetation.js';
@@ -151,6 +152,9 @@ function polyDist(P, x, z) {
 
 // ================================================================== materials
 const MC = new Map();
+// TEXROUND-2312 (the owner, 23.12; ?texround2312=old-fort): the fort's blocks a plain grey stone, as the original's are; they were
+// blue. The colour over the picture only: the blocks, their bevel and the joints stay.
+const FORT_STONE = texround('fort') ? '#f0e7d9' : '#e6eaf2';
 const TILE = { rubble: 1.7, fortStone: 3.2, stone: 2.2, planks: 2.2, brass: 1.6, teal: 2.2, hazard: 0.9, deck: 2.0, slate: 1.8, concrete: 2.6, pipe: 1.6, wood: 1.3, cliff: 4.5, plasterWall: 2.2, roof: 1.4 };
 // textured material; geometry carries world-scaled UVs (1 unit = 1 tile)
 function tm(name, opts = {}) {
@@ -1811,7 +1815,7 @@ function bannerGeo() {
 
 function buildFortress(W, root, g) {
   const F = STATION, S = F.half, H = FW.H;
-  const stoneM = tm('fortStone', { color: '#e6eaf2' });
+  const stoneM = tm('fortStone', { color: FORT_STONE });
   const slateM = tm('slate', { color: '#c8d0e0', rough: 0.7 });
   const ironM = pm('#2a2d33', 0.45, { metalness: 0.6 });
   const slitM = pm('#14161a', 0.9);
@@ -3381,7 +3385,7 @@ function buildWestIslet(W, root) {
 function tunnelMouth(W, root, id, o) {
   const P = W.physics, grp = new THREE.Group(); grp.name = 'old-door-' + id; root.add(grp);
   const B = new Batch(grp);
-  const stoneM = tm('fortStone', { color: '#e6eaf2' }), trimM = tm('stone', { color: '#d8d4cc' });
+  const stoneM = tm('fortStone', { color: FORT_STONE }), trimM = tm('stone', { color: '#d8d4cc' });
   const ironM = pm('#2a2d33', 0.45, { metalness: 0.6 }), slitM = pm('#14161a', 0.9), woodM = tm('wood', { color: '#8a5a32' });
   const f = frame(o.x, o.z, o.ry), nx = Math.sin(o.ry), nz = Math.cos(o.ry);
   // the sill: the ground just before the face (o.y: a sill fixed where the ground first set it)
@@ -3525,7 +3529,7 @@ export function plateauStairGround(x, z, h) {
 function plateauStair(W, root, o) {
   const P = W.physics, T = W.H, S = PLATEAU_STAIR, grp = new THREE.Group(); grp.name = 'old-door-plateau-stair'; root.add(grp);
   const B = new Batch(grp);
-  const stoneM = tm('fortStone', { color: '#e6eaf2' }), trimM = tm('stone', { color: '#d8d4cc' });
+  const stoneM = tm('fortStone', { color: FORT_STONE }), trimM = tm('stone', { color: '#d8d4cc' });
   const f = frame(o.x, o.z, o.ry), nx = Math.sin(o.ry), nz = Math.cos(o.ry);
   const yl = o.y - 0.02;   // (the landing's top: tunnelMouth's sill − 2 cm)
   const run = (S.lx1 - S.lx0) / S.n, hw = S.w / 2, oN = S.lz + hw + 0.15, oS = S.lz - hw - 0.15;
