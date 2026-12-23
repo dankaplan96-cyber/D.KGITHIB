@@ -39,6 +39,7 @@ import { R157, KEY157, KIT157_URL } from './rocks157.js';   // (ROCKS-157: ORDER
 import { DH2212, KEY2212, DH2212_KIT, DH2212_URL } from './deserthouses2212.js';   // (DESERTHOUSES-2212)
 import { D1812, KEY1812, DESERT1812_KIT, DESERT1812_URL, KEY1812K, DESERT1812K_KIT, DESERT1812K_URL } from './desert1812plan.js';   // (DESERT-1812 b: the temple's way in from Temple-Park, fetched with the desert)
 
+import { POLY_RETRY, jsonNow } from './fetchretry.js';   // (KITWAIT-2312)
 import { BLEND_ON, KEYBLEND2212, BLEND_KIT, BLEND_URL } from './desertblend2212.js';   // (DESERTBLEND-2212: Desert Island's rocks and palms; ?desertblend2212=old: not fetched)
 
 // MAGIC-2 (MAGIC-613 proposal 2, toys613.js): ORDER-147's toys for the magic ball, fetched with the four busy hubs.
@@ -92,12 +93,15 @@ const bump = (o, k) => { o[k] = (o[k] || 0) + 1; };
 
 export const on613 = (n) => !!KITS[n]?.on;
 export const ready613 = (n) => !!(KITS[n]?.on && DATA[n]);
-export function load613(n) {
+// (KITWAIT-2312: a kit given up is asked for again by the next area that draws from it (`area`), and by anyone else a minute
+//  later at the soonest: a person's hand asks every frame of a work pose)
+export function load613(n, area = false) {
   const K = KITS[n];
   if (!K?.on) return Promise.resolve(null);
+  if (!K.p && !area && performance.now() < K.rest) return Promise.resolve(null);
   if (!K.p) {
     STATS613.loads.push({ n, at: Math.round(performance.now()) });
-    K.p = K.load(K.url).then((d) => { DATA[n] = d || null; if (d) for (const f of WAIT[n]?.splice(0) || []) f(); return d; }).catch((e) => { console.warn('props613: kit', n, 'did not load', e); K.p = null; return null; });
+    K.p = K.load(K.url).then((d) => { DATA[n] = d || DATA[n] || null; if (!d && POLY_RETRY) { K.p = null; K.rest = performance.now() + 60000; console.warn('props613: kit', n, 'did not load'); } if (d) for (const f of WAIT[n]?.splice(0) || []) f(); return d; }).catch((e) => { console.warn('props613: kit', n, 'did not load', e); K.p = null; return null; });
   }
   return K.p;
 }
@@ -120,7 +124,21 @@ export function kitsFor613(gid) {
   if (gid === 'p68') return [135, KEY141];   // (VEHICLES-2212: Doran's old boat at the quay)
   return [135];   // (an interior's shop sign, a room's fingerpost: the kit is Citadel's, already here)
 }
-export const kits613For = (gid) => Promise.all(kitsFor613(gid).map(load613));
+export const kits613For = (gid) => Promise.all(kitsFor613(gid).map((n) => load613(n, true)));
+// KITWAIT-2312: the area's kits that are not here yet, read at once, the page standing still: only under the tests' fixed
+// stepping, which builds an area on the spot (regions.js buildGroup) and cannot wait for a promise. In play every way in
+// waits for them behind its card (buildAsync)
+export function kitsNow613(gid) {
+  for (const n of kitsFor613(gid)) {
+    const K = KITS[n];
+    if (!K?.on || DATA[n]) continue;
+    const d = jsonNow(K.url);
+    if (!d) { console.warn('props613: kit', n, 'did not load (asked for at once)'); continue; }
+    STATS613.loads.push({ n, at: Math.round(performance.now()), now: true });
+    K.p = K.load(d); DATA[n] = d;
+    for (const f of WAIT[n]?.splice(0) || []) f();
+  }
+}
 
 // ---------------------------------------------------------------- the geometry
 const ONE = new Map(), _c = new THREE.Color();

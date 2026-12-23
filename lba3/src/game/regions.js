@@ -79,7 +79,7 @@ import { buildBallastra, buildBallastraSteps } from './ballastra/harbor.js';   /
 import { buildArches, buildArchesSteps } from './ballastra/arches.js';   // (EXPANSION W-2: the Arch District, Ballastra)
 import { buildGardens, buildGardensSteps } from './ballastra/gardens.js';
 import { notch613 } from './notch613.js';   // (NOTCH-613: the slots judged to hold him, closed when the area is built)
-import { kits613For } from './props613.js';   // (PROPS-613: the Blender kits an area's builders draw from, fetched before it is built)
+import { kits613For, kitsNow613 } from './props613.js';   // (PROPS-613: the Blender kits an area's builders draw from, fetched before it is built)
 import { buildP68, P68_AT, P68_ROOMS } from './principal68.js';   // (#68, ORDER-89, ?principal68=1: Principal Island's blockout; registered always, so a save on it loads)   // (EXPANSION W-3: the Water Gardens, Ballastra)
 
 // Reference build times (ms, the development container, SwiftShader, quiet machine): only the loading card's pace,
@@ -305,6 +305,10 @@ export class Regions {
     const G = this.groups.get(gid);
     if (!G || G.state !== 'unloaded') return false;
     G.state = 'loading'; G.c0 = this.P.colliders.length;
+    // KITWAIT-2312: Desert Island never without its files. In play the card waits for them (buildAsync). Under the tests'
+    // fixed stepping it is built on the spot, before they were asked for, and stood without Tarra's house, the street lamps,
+    // the breakwater, which no code draws in their place, and the town without its soft shade (aobake.js: "a block changed")
+    if (gid === 'desert' && globalThis.game?.testFreeze) kitsNow613(gid);
     const t0 = performance.now(), S = this.S, n0 = S.children.length, m = this.mode;
     this.mode = 'peek';   // (a builder never builds another area)
     let rooms;
