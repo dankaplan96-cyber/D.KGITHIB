@@ -66,6 +66,8 @@ import { quiet613 } from '../doors613.js';
 import { geo613, mat613 } from '../props613.js';   // (VEHICLES-141: the cargo barge, the working skiffs, the herb rafts; ?vehicles141=old: the code-built ones)
 import { KEY141 } from '../vehicles141.js';
 import { BPOLISH } from './bpolish.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+import { CRITIC } from '../critic2412.js';
+import { roomOcc } from '../roomocc.js';
 import { STALL_SPREAD } from '../awningfade.js';   // (STALL-SPREAD, row 355: the customs hatch's shelf)
 
 export { BALLASTRA };
@@ -641,6 +643,9 @@ export function* buildBallastraSteps(scene, physics) {
     // points of the walkable harbour, for the tests (tests walk them by input)
     sample: [W(-22, 14.6), W(-10, 14), W(8, 14), W(8, 6), W(16, -4), W(16.5, -22), W(3.5, -3), W(0, 8.9), W(-9.5, 5.5), W(-9.75, -16), W(-14, -31.5), W(-28, -2), W(-28, -23)],
   };
+  // (CRITIC-2412 B4: the talk that ends the lift's puzzle was framed from beside crane B's head, its green weight filling a
+  //  quarter of the picture. No collider reaches up there: the camera keeps its own spot out of what each crane swings)
+  if (CRITIC) for (const C of [CRA, CRB]) roomOcc(R, physics.terrain).add({ kind: 'rev', camOnly: true, x: ox + C.x, z: oz + C.z, y0: QY + C.h - 0.8, base: QY + C.h - 0.8, profile: [[4.4, 3.2]], name: 'crane head' });
   // (DOORS-613 D1: the hut's own door, in its south wall (the hatch faces west); the shed's is the story's, ballastra.js)
   { const q = W(HUT.x, HUT.z + HUT.s / 2 + 0.3); quiet613(R, 'bl_hut', q.x, q.z, QY); }
   // what he walks on: the stone of the quay, the walls and the pad, the boards everywhere else
