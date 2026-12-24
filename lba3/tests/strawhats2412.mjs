@@ -1,4 +1,4 @@
-// STRAWHATS-2412 (a trial, waiting for the owner; src/game/caps2312.js, twins2312.js): the farmer's straw hat (Odo's), the field archivist's
+// STRAWHATS-2412 (approved by the owner, 24.12; src/game/caps2312.js, twins2312.js): the farmer's straw hat (Odo's), the field archivist's
 // and the desert child's sit on the head as Kira's does (tests/kirahat2412.mjs), and the two shapes that borrow one (farmerA_d, archivist_c)
 // get it whole, with nothing cut away that shows. In node, no browser, a second.
 //   T1  nothing under the brim, the ribbon clear of the crown       T2  no head and no hair through the crown, no hole in the head under the brim

@@ -36,7 +36,7 @@ const FLAT = { up: 0.084, top: 0.014, full: 45, none: 125, round: 2.9, gap: 0.01
 //   tail   the ponytail is tied under the brim (its root stood up through the crown and the ribbon): so far below it, and this much more
 //          per metre out from the knot it swings on
 const STRAW = { straw: true, base: 2.051, brim: 1.99, wide: 0.94, tilt: 0.26, back: 0.03, clear: 0.004, tail: [0.012, 0.35] };
-// STRAWHATS-2412 (a TRIAL, waiting for the owner; `?strawhats=old`: as loaded): the same bowl on the farmer's hat (Odo wears it), the
+// STRAWHATS-2412 (the owner's yes of 24.12, Odo's by name; `?strawhats=old`: as loaded): the same bowl on the farmer's hat (Odo wears it), the
 // field archivist's and the desert child's (its head is 0.347 m lower): each on its own seat
 const STRAWHATS = typeof location === 'undefined' || !/[?&]strawhats=old\b/.test(location.search);
 const KIRAHAT = typeof location === 'undefined' || !/[?&]kirahat=old\b/.test(location.search);

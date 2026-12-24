@@ -136,6 +136,8 @@ import { LOADLIMIT, MOST_MS, untilQuiet, watchStart, sayFrom } from './game/load
 import { CONTPEOPLE, FRAMES as CONT_FRAMES, lateModels, latePeople, paintSeen, PicKeys } from './game/contpeople2312.js';   // (CONTPEOPLE-2312: Continue on Principal Island: its people under the picture; no key under it)
 import { castReady, readyCast } from './game/story/ballastra.js';   // (EXP-2: the Ballastra cast's models, on demand)
 import { MAGIC_STEPS } from './game/story/magic.js';
+import { QUICK, covers } from './game/contquick2412.js';   // (CONTQUICK-2412: nothing moved or drawn behind a load's picture; ?contquick2412=old)
+import { LateLine } from './game/latepeople2412.js';   // (CONTQUICK-2412: people whose models come late, a few a frame)
 import { CRYSTAL_WORLD, CRYSTAL_TOTAL, crystalsIn } from './game/crystals.js';
 import { t, setLang, getLang, hintLine, spoken } from './game/i18n.js';
 import { metaFor } from './game/text/voicemeta.js';   // (FACE-1: a line's intention, as its voice has it)
@@ -1089,6 +1091,7 @@ class Game {
     this.hero.arms = freshArms();
     // (LAZY-REGIONS: an NPC whose spot is in an area not built yet waits hidden for it: addActors)
     this.npcs = this.story.npcDefs().map((d) => { const n = d.ambient ? new Resident(this, d) : new NPC(this, d); if (d.pending) n.setPresent(false); return n; });
+    this.late = new LateLine(this);
     this.enemies = this.story.enemyDefs().map((d) => createEnemy(this, d));
     this.story.decorate();
     // reward on top of the Whispering Cliffs (optional ball + jumping puzzle); kashes come from the givers
@@ -1138,8 +1141,8 @@ class Game {
   buildAreas(ids, text = 'Loading…', shown = null) {
     if (!this.regions.missing(ids).length) return Promise.resolve();
     if (this.testFreeze) { for (const id of ids) this.regions.ensure(id, 'load'); return Promise.resolve(); }
-    const card = shown || new ArriveCard(text, true);
-    return this.regions.buildAsync(ids, 'load', async (i, n, gid, est) => { card.step(i, n, est); await this.paint(); }).finally(() => { if (!shown) card.hide(); });
+    const card = shown || new ArriveCard(text, true); if (!shown && QUICK.title) this.coverPic = card;   // (CONTQUICK-2412: the benchmark's too)
+    return this.regions.buildAsync(ids, 'load', async (i, n, gid, est) => { card.step(i, n, est); await this.paint(); }).finally(() => { if (!shown) { this.coverPic = null; card.hide(); } });
   }
   // the areas a save needs as it loads: the room it stands in and the areas of its chapter
   saveAreas(s) { return [...(s?.room ? [s.room] : []), ...(CHAPTER_AREAS[s?.flags?.chapterKey] || [])]; }
@@ -1153,7 +1156,7 @@ class Game {
       Object.assign(this.regionContainers ||= {}, buildRegionContainers(rooms, P));
       Object.assign(this.regionDress139 ||= {}, buildRegionDress139(rooms, P));
       for (const id of ids) travelRegion(this, id);
-      this.addActors();
+      this.addActors(true);   // (CONTQUICK-2412: an area's own build: everyone at once)
       Object.assign(this.regionNature142 ||= {}, buildRegionNature142(rooms, P, this.npcs));   // (NATURE-142, beside DRESS-139's but after the area's cast: its rocks keep off their walks)
       this.toys613?.build(rooms);   // (MAGIC-2: a hub's toys, last)
       this.story.decorate();
@@ -1184,14 +1187,17 @@ class Game {
   // (STUTTER-2212: always read without building: regionBuilt did, but a call from the story (life165.js, on the first room
   //  after a load; ballastra.js, balances.js) read `rooms.zeelich` and the like for the others' places and built up to ten
   //  areas on the spot. Someone whose area is not built waits hidden and is placed with its build, as at startup)
-  addActors() {
-    if (CASTPEEK) this.regions.peek(() => this.addActorsNow()); else this.addActorsNow();
+  addActors(all = false) {
+    if (CASTPEEK) this.regions.peek(() => this.addActorsNow(all)); else this.addActorsNow(all);
   }
-  addActorsNow() {
-    this._acWarm = true;   // (ARM-COST: their body profiles, ahead of their first poses)
-    for (const d of this.story.npcDefs()) {
-      const n = this.npcs.find((x) => x.def.id === d.id);
-      if (!n) { const m = d.ambient ? new Resident(this, d) : new NPC(this, d); if (d.pending) m.setPresent(false); this.npcs.push(m); continue; }
+  addPerson(d) { const m = d.ambient ? new Resident(this, d) : new NPC(this, d); if (d.pending) m.setPresent(false); this.npcs.push(m); this._acWarm = true; return m; }   // (_acWarm, ARM-COST: their body profiles, ahead of their first poses)
+  addActorsNow(all = false) {
+    this._acWarm = true;
+    // (CONTQUICK-2412: in play many at once wait in a line, latepeople2412.js)
+    const defs = this.story.npcDefs(), is = new Map([...this.npcs].reverse().map((x) => [x.def.id, x])), wait = this.late.hold(defs.filter((d) => !is.has(d.id)), all);
+    for (const d of defs) {
+      const n = is.get(d.id);
+      if (!n) { if (!wait.has(d.id)) this.addPerson(d); continue; }
       if (n.def.pending && !d.pending) { n.def = d; n.placeAt({ x: d.x, z: d.z, a: d.angle ?? 0, anim: d.anim ?? null }); n.setPresent(true); }
     }
     for (const d of this.story.enemyDefs()) {
@@ -2160,8 +2166,9 @@ class Game {
       const build = this.regions.missing(this.saveAreas(s)).length > 0 || cast, pic = new ArriveCard('Loading…', true, true);
       const late = lateModels(s), keys = CONTPEOPLE ? (this.picKeys = new PicKeys()) : null;   // (CONTPEOPLE-2312)
       this._loadingAreas = true; if (build) this._loadBuilt613 = true;   // (PERF-RESEARCH-613, as below)
+      this.loadPic = QUICK.title ? pic : null;   // (CONTQUICK-2412: until the save is applied, _loadingAreas; the first frames of play are drawn under it as before)
       this.paint().then(() => Promise.all([this.buildAreas(this.saveAreas(s), 'Loading…', pic), cast ? (late ? latePeople(null, readyCast) : LOADLIMIT ? latePeople(null, readyCast, MOST_MS) : readyCast()) : null, late && latePeople(late)])).catch((e) => console.warn('area build failed', e))
-        .then(() => (this.placeLacks(s) ? this.stayInMenu(s, pic) : true)).then((go) => { if (!go) { this._loadingAreas = this._loadBuilt613 = false; pic.clear(); keys?.lift(); return; } try { this.startContinue(key, true); } finally { this._loadingAreas = false; this.whenDrawn(() => { pic.clear(); keys?.lift(); }, late ? CONT_FRAMES : 1); } });
+        .then(() => (this.placeLacks(s) ? this.stayInMenu(s, pic) : true)).then((go) => { if (!go) { this._loadingAreas = this._loadBuilt613 = false; this.loadPic = null; pic.clear(); keys?.lift(); return; } try { this.startContinue(key, true); } finally { this._loadingAreas = false; this.whenDrawn(() => { pic.clear(); keys?.lift(); }, late ? CONT_FRAMES : 1); } });
       return;
     }
     if (s && !this.testFreeze && !this._loadingAreas && (this.regions.missing(this.saveAreas(s)).length || cast)) {
@@ -4432,7 +4439,7 @@ class Game {
     // "as played" runs keep it: PERF-BATTERY-2)
     if (this.state === 'play' && !this.trans && (!this.benching || this.benchAuto) && !this.background) this.renderer.adapt(real * 1000);
     // AUTO-QUALITY: the governor (play) and the first start's calibration (title), with the frame's own CPU work
-    this.autoQ?.frame(real, this._workMs);
+    if (!this._unseen) this.autoQ?.frame(real, this._workMs);   // (CONTQUICK-2412: a frame with nothing in it measures nothing)
     // (PERF-167 A: the programs of the profile Auto applies next, a little each idle play frame: autoapply.js prepare)
     if (this.autoQ && this.state === 'play' && !this.trans && !this.gfxHold && !this.preparing && !this.background && !this.benching && !this.cutscene) this.autoQ.prepare(this.spareMs(2));
     // (WARM-309: a preset picked by hand, its programs a few a frame until it is applied: warm309.js)
@@ -4514,6 +4521,7 @@ class Game {
     const input = this.input;
     input.update(dt);   // (dt: the pad's map button, a tap or a hold)
     if (this.picKeys?.frame(input)) this.picKeys = null;   // (CONTPEOPLE-2312: nothing pressed under a load's picture acts)
+    if ((this._unseen = covers((this.coverPic || (this._loadingAreas && this.loadPic))?.el))) { QUICK.left++; return; }   // (CONTQUICK-2412: the picture hides everything: the world behind waits)
     this.controlsByDevice();
     this.deviceHints();
 
@@ -4611,6 +4619,7 @@ class Game {
     // (TITLE-LOAD: the title's own fog end, a visible option: off unless TITLE_VIEW.far is set)
     if (TITLE_VIEW.far > 0 && (this.state === 'title' || this.state === 'loading') && !this.room) this.scene.fog.far = Math.min(this.scene.fog.far, TITLE_VIEW.far);
     // (RENDER-INV: detail levels and the lamps' lights serve the picture only: once per displayed frame, not per catch-up step)
+    if (!this._inner) this.late.step();   // (CONTQUICK-2412: people whose models came late, a few a frame)
     if (this._inner) { /* (the drawn step does it) */ } else if (!this.room) this.world.updateLod?.(this.state === 'title' || this.state === 'loading' ? this.titleLodFocus() : focus);
     else if (this.room.outdoor) updateKitLod(this.hero.pos);
     this.world._hero = this.hero; this.world._cam = this.camera;
