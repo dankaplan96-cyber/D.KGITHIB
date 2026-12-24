@@ -19,7 +19,9 @@ export function pose(g, who, { x, z, a, y, anim } = {}) {
   const R = who.rig.root, was = { p: R.position.clone(), a: R.rotation.y, clip: who.rig.anim, vis: R.visible, sh: who.shadow?.visible };
   R.position.set(x ?? who.pos.x, y ?? g.physics.groundAt(x ?? who.pos.x, z ?? who.pos.z, who.pos.y + 0.6), z ?? who.pos.z); if (a != null) R.rotation.y = a;
   if (who.shadow) who.shadow.visible = false;
+  who.rig.blinkT = 3;   // (nobody's eyes shut in a picture)
   if (anim) { who.rig.play(anim); who.rig.update?.(0.45, 0); }
+  for (const e of who.rig.j?.eyes || []) if (e.scale.y < 0.3) e.scale.y = 1;
   R.visible = true; R.updateMatrixWorld(true);
   return () => { R.position.copy(was.p); R.rotation.y = was.a; R.visible = was.vis; if (who.shadow) who.shadow.visible = was.sh; if (anim) { who.rig.play(was.clip || 'idle'); who.rig.update?.(0.45, 0); } R.updateMatrixWorld(true); };
 }
@@ -60,8 +62,8 @@ export function pleaShots(g, T) {
     },
     // against him: Vesk alone, close, a guard at his shoulder
     accuse: () => {
-      const u = all(pose(g, v, { ...D, y }), hide(h.rig.root, h.shadow), G1?.rig ? pose(g, G1, { x: D.x - fw * 0.85 - side * 0.55, z: D.z - side * 0.85 + fw * 0.55, a: D.a, y }) : null);
-      return { ...from(g, V(D.x, y + 1.62, D.z), { az: D.a - 0.35, dist: 1.9, up: -0.1, fov: 36 }), undo: u };
+      const u = all(pose(g, v, { ...D, y }), hide(h.rig.root, h.shadow), G1?.rig ? pose(g, G1, { x: D.x - fw * 1.5 - side * 0.95, z: D.z - side * 1.5 + fw * 0.95, a: D.a, y }) : null);
+      return { ...from(g, V(D.x, y + 1.66, D.z), { az: D.a - 0.35, dist: 2.5, up: -0.05, fov: 36 }), undo: u };
     },
     // at work: behind the water counter, his hands on it
     repair: () => {

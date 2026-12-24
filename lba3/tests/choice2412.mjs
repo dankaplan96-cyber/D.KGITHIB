@@ -48,7 +48,7 @@ if (PART === 'awning') {
 }
 if (PART === 'plea') {
   await load('staged-c18-heard', { ep_vcell: true });
-  await ev(() => { window.T18 = game.story.chapters.find((c) => c.key === 'home').c17.c18; if (game.state === 'shop') document.querySelector('#shop .leave')?.click(); P.settle(); if (game.room?.id !== 'p68_embassy') into('p68_embassy'); if (game.state === 'shop') document.querySelector('#shop .leave')?.click(); P.settle(); });
+  await ev(() => { window.T18 = game.story.chapters.find((c) => c.key === 'home').c17.c18; T18._asked = true; if (game.state === 'shop') document.querySelector('#shop .leave')?.click(); P.settle(); if (game.room?.id !== 'p68_embassy') into('p68_embassy'); if (game.state === 'shop') document.querySelector('#shop .leave')?.click(); P.settle(); });
   await one('plea', 'T18.pleaMenu()', 3, false);
 }
 if (PART === 'gant') {

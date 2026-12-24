@@ -17,7 +17,10 @@ function take(g, shot) {
   const cam = g.camRig?.cam, R = g.renderer; let S = null;
   if (!cam || !R?.renderer?.domElement) return null;
   const pos = cam.position.clone(), quat = new Quaternion().copy(cam.quaternion), fov = cam.fov, near = cam.near;
+  // (no sword drawn in a picture of an answer; and past a room's open side a dim wall's colour, not black)
+  const sw0 = g.hero.swordMesh, swV = sw0?.visible, bg = g.scene?.background, dark = bg?.isColor && bg.r + bg.g + bg.b < 0.02 ? bg.getHex() : null;
   try {
+    if (sw0) sw0.visible = false; if (dark != null) bg.set('#3a3446');
     S = shot(); if (!S) return null;
     if (S.getContext) return S;   // (drawn, not taken)
     cam.position.copy(S.pos); cam.lookAt(S.look ?? new Vector3()); cam.fov = S.fov ?? 38; cam.near = g.camRig.near0 ?? near; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
@@ -28,6 +31,7 @@ function take(g, shot) {
     return c;
   } catch (e) { console.error('choice picture failed', e); return null; } finally {
     try { S?.undo?.(); } catch (e) { console.error('choice picture undo failed', e); }
+    if (sw0) sw0.visible = swV; if (dark != null) bg.setHex(dark);
     cam.position.copy(pos); cam.quaternion.copy(quat); cam.fov = fov; cam.near = near; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   }
 }
