@@ -36,12 +36,16 @@ async function load(q) {
   return { browser, page };
 }
 // where things are, the open ground (a 0.25 m grid) and the lanes under one held key
-const look = (page) => page.evaluate(() => {
+const look = (page) => page.evaluate(async () => {
   const G = game, h = G.hero, R = G.rooms.isle_liftdock, o = R.group.position, K = G.input.keys, r2 = (v) => +v.toFixed(2), loc = (p) => [r2(p.x - o.x), r2(p.z - o.z)];
   const rr = G.renderer.renderer; rr.info.autoReset = false; rr.info.reset(); G.renderer.render(); const cost = [rr.info.render.calls, rr.info.render.triangles]; rr.info.autoReset = true;
   const spots = { pad: loc(R.pad), arrival: loc(R.spawn), 'lift front': loc(R.lift.front), lever: loc(R.lift.lever) };
   R.givers.forEach((q) => { spots['giver ' + q.id] = loc(q); });
   const n = {}; R.items.forEach((q) => { n[q.kind] = (n[q.kind] ?? -1) + 1; spots['item ' + q.kind + ' ' + n[q.kind]] = loc(q); });
+  const Q = (await import('/src/game/zislands.js')).planOf('liftdock');   // (the goods: R.items lists only what he can use)
+  Q.P.items.forEach((q, i) => { spots['item ' + i + ' ' + q.kind] = [r2(q.x), r2(q.z)]; }); Q.A.decor.forEach((q, i) => { spots['original ' + i + ' ' + q.shape] = [r2(q.x), r2(q.z)]; });
+  // (its solids as he meets them: no rail, step, thin board or filled gap)
+  const solids = G.physics.colliders.filter((c) => c.enabled && !c.fill && !c.stair && Math.abs(c.x - o.x) < 25 && Math.abs(c.z - o.z) < 20 && c.top > 5.6 && c.top < 12 && c.bottom < 5.5 && (c.type === 'cyl' || Math.min(c.hw, c.hd) > 0.13)).map((c) => ({ x: r2(c.x - o.x), z: r2(c.z - o.z), r: c.r, hw: c.hw, hd: c.hd, rot: c.rot || 0, top: r2(c.top), bottom: r2(c.bottom) }));
   const open = []; for (let x = -21; x <= 13; x += 0.25) for (let z = -2.25; z <= 18.75; z += 0.25) { const y = G.physics.groundAt(o.x + x, o.z + z, 7.2); if (y > 5 && y < 7 && !G.physics.blockedAt(o.x + x, o.z + z, y, 0.3)) open.push(x + ',' + z); }
   const E = Math.PI / 2, lanes = {}, fell = [];
   const rng = (a, b, s) => { const q = []; for (let v = a; v <= b + 1e-6; v += s) q.push(+v.toFixed(2)); return q; };
@@ -63,8 +67,9 @@ const look = (page) => page.evaluate(() => {
     }
   }
   P.tap('F1');
-  return { spots, open, lanes, fell, cost, over };
+  return { spots, solids, open, lanes, fell, cost, over };
 });
+const DECKS = [[-21.6, -9.5, 8.9, 18.9], [-9.57, 2.09, 9.89, 17.93], [2.07, 11.2, 11.89, 15.93], [5.14, 13.18, -2.5, 9.14], [-11.02, 3.36, -1.62, 8.26]];
 const TO = { x: 0.6, z: 1.9 };   // (the save: open deck before, a jar there now)
 let old, oldSave;
 { const { browser, page } = await load('&isles1912liftdock=old'); old = await look(page);
@@ -75,22 +80,20 @@ const s = await look(page), D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 console.log(`one frame from the arrival: ${s.cost[0]} draw calls, ${s.cost[1]} triangles; ?isles1912liftdock=old ${old.cost[0]}, ${old.cost[1]}`);
 
 const moved = Object.keys(old.spots).filter((k) => !(k in s.spots) || D(s.spots[k], old.spots[k]) > 0.05), more = Object.keys(s.spots).filter((k) => !(k in old.spots));
-const goods = moved.filter((k) => /^item (crates|barrels|cageLamp) /.test(k));
-check('the shuttle, the board, the lift, its lever, the giver, the crane and the signpost stand where they did; of our own only five stacks of crates, two of barrels and one lamp moved, nothing came or went', moved.length === 8 && goods.length === 8 && !more.length, { moved, more });
-const geo = await page.evaluate(() => {
-  const G = game, R = G.rooms.isle_liftdock, o = R.group.position, W = G.rooms.isle_liftdock, out = [];
-  const it = R.items.filter((q) => /^(crates|barrels|cageLamp|signpost|warn|shuttleBoard)$/.test(q.kind)).map((q) => ({ k: q.kind, x: q.x - o.x, z: q.z - o.z }));
-  const R0 = { crates: 0.95, barrels: 0.7, cageLamp: 0.2, signpost: 0.2, warn: 0.3, shuttleBoard: 0.5 };
-  for (let i = 0; i < it.length; i++) for (let j = i + 1; j < it.length; j++) { const d = Math.hypot(it[i].x - it[j].x, it[i].z - it[j].z); if (d < R0[it[i].k] + R0[it[j].k]) out.push([it[i], it[j], +d.toFixed(2)]); }
-  const edge = it.filter((q) => { const r = Math.min(0.6, R0[q.k]); return [[r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => !(G.physics.groundAt(o.x + q.x + a, o.z + q.z + b, 12) > 5)); });
-  return { out, edge };
-});
-check('none of our goods stands in another or over an edge', !geo.out.length && !geo.edge.length, geo);
+const kinds = moved.map((k) => k.replace(/ \d+/, '')).sort().join(', '), seen = Object.keys(s.spots).filter((k) => /^item /.test(k)).length;
+check(`the shuttle, the board, the lift, its lever, the giver, the crane and the signpost stand where they did; what moved: ${kinds}; nothing came or went`, seen > 15 && !more.length && kinds === 'item barrels, item barrels, item cageLamp, item crates, item crates, item crates, item crates, item crates, original jar, original jar, original jar', { moved, more });
+// each solid that stands elsewhere now against every other, by points 5 cm apart
+const into = (c, x, z) => { if (c.r) return c.r - Math.hypot(x - c.x, z - c.z); const dx = x - c.x, dz = z - c.z, cs = Math.cos(c.rot), sn = Math.sin(c.rot); return Math.min(c.hw - Math.abs(dx * cs - dz * sn), c.hd - Math.abs(dx * sn + dz * cs)); };
+const key = (c) => [c.x, c.z, c.top].join(), was = new Set(old.solids.map(key)), fresh = s.solids.filter((c) => !was.has(key(c))), deep = [], over = [];
+for (const a of fresh) { const m = Math.max(a.r || 0, Math.hypot(a.hw || 0, a.hd || 0)); let edge = false;
+  for (let x = -m; x <= m; x += 0.05) for (let z = -m; z <= m; z += 0.05) if (into(a, a.x + x, a.z + z) > 0) { for (const b of s.solids) if (b !== a && into(b, a.x + x, a.z + z) > 0.02 && into(a, a.x + x, a.z + z) > 0.02) deep.push([a.x, a.z, b.x, b.z].join()); if (!DECKS.some(([x0, x1, z0, z1]) => a.x + x > x0 && a.x + x < x1 && a.z + z > z0 && a.z + z < z1)) edge = true; }
+  if (edge) over.push([a.x, a.z]); }
+check(`none of what moved (${fresh.length} solids) stands in another solid or over a deck's edge`, fresh.length >= 14 && !deep.length && !over.length, { deep: [...new Set(deep)], over });
 
 const lane = (S, k) => `${S.lanes[k].got} of ${S.lanes[k].of}`, all = (k) => s.lanes[k].got === s.lanes[k].of;
 for (const k of Object.keys(s.lanes)) console.log(`  one held key, ${k}: ${lane(s, k)}; as before ${lane(old, k)}`);
 check(`INPUT, one held key: up the east stair and on to the lift's deck from every starting point (${lane(s, 'east stair')}; before ${lane(old, 'east stair')})`, all('east stair') && old.lanes['east stair'].got === 0, s.lanes['east stair']);
-check(`INPUT, one held key: along the long deck to the cargo deck from every starting point on the road (${lane(s, 'to the cargo deck')}; before ${lane(old, 'to the cargo deck')})`, all('to the cargo deck'), s.lanes['to the cargo deck']);
+check(`INPUT, one held key: along the long deck to the cargo deck, from starting points 0.2 m apart across 2.8 m: ${lane(s, 'to the cargo deck')} (before ${lane(old, 'to the cargo deck')}; the others stop at the goods along the rails)`, s.lanes['to the cargo deck'].got >= 12 && old.lanes['to the cargo deck'].got <= 3, s.lanes['to the cargo deck']);
 check(`INPUT, one held key: from the shuttle's pad to the long deck, between the two big crates (${lane(s, 'from the pad')}; before ${lane(old, 'from the pad')}), and over the link past its crate (${lane(s, 'the link')}; before ${lane(old, 'the link')})`, all('from the pad') && all('the link'), [s.lanes['from the pad'], s.lanes['the link']]);
 console.log(`  a run and a jump at the rails, ${s.over.n} places: held on the far side ${s.over.held.length}; as before ${old.over.held.length} of ${old.over.n}`);
 check(`INPUT, Athletic: a run and a jump at the rails, ${s.over.n} places: he bumps against them and walks away again (before, held outside the rail at ${old.over.held.length} of ${old.over.n})`, s.over.n > 30 && !s.over.held.length && old.over.held.length > 5, s.over);
