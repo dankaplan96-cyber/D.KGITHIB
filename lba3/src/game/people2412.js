@@ -25,12 +25,15 @@
 // CAPS (the later chapters: the canal people, the dockers). Their caps, hats and hair are shells of seventeen columns round the head whose
 // last was never joined to the first: a slot down the front, a wedge of bald head through a cap and a bare stripe through the hair. The
 // two columns beside it meet in the middle now. And where the head came through the hair behind, the hair goes over it.
+// TOPS (`old-sleevetop`). A sleeve's round top stood out behind the shoulder like a box, up to 6 cm. It is drawn in to the back, less toward the
+// outside, fading out over a hand's breadth down the arm. It goes with the upper arm whole and lies near the joint, so no gap opens as
+// the arm turns. A plain sleeve only: armour and pads stay.
 //
 // IRIS. The grey veil on the iris in the sun: a line in the eyes' light, fit2312.js shaderEyes.
 import { hair2312 } from './shape2312.js';
 import { sub, cross, norm, smooth, at, key, keyAt, aoKey, corners } from './sleeve2312.js';
 const Q = typeof location === 'undefined' ? '' : (/[?&]people4=([^&#]*)/.exec(location.search || '') || [])[1] || '', off = (p) => new RegExp(`(^|,)old(-${p})?(,|$)`).test(Q);
-export const PEOPLE4 = { nape: !off('nape'), fringe: !off('fringe'), spikes: !off('spikes'), plaits: !off('plaits'), glasses: !off('glasses'), straps: !off('straps'), collar: !off('collar'), caps: !off('caps'), iris: !off('iris'), stats: {}, ms: 0 };
+export const PEOPLE4 = { nape: !off('nape'), fringe: !off('fringe'), spikes: !off('spikes'), plaits: !off('plaits'), glasses: !off('glasses'), straps: !off('straps'), collar: !off('collar'), caps: !off('caps'), tops: !off('sleevetop'), iris: !off('iris'), stats: {}, ms: 0 };
 if (typeof window !== 'undefined') window.__people4 = PEOPLE4;
 const PAIR = new Set(['twinsen', 'twinsen_fig', 'zoe']);
 
@@ -44,6 +47,7 @@ export function people2412(P0, name, L, on = PEOPLE4) {
   if (on.glasses && L.glasses) glasses(M);
   if (on.straps && L.vest) straps(M);
   if (on.collar && L.tunicTrim && !L.collar) collar(M);   // (over the straps)
+  if (on.tops && name !== 'arthur' && /quetch|bunny|child|undefined/.test(String(L.race))) tops(M);   // (against the straps and the collar too)
   if (on.caps && L.race === 'canal') caps(M);
   PEOPLE4.ms += performance.now() - t0;
   return M.P;
@@ -266,6 +270,51 @@ function collar(M) {
   for (const { t, g } of F) g.forEach((q, i) => put(M, t + i, q.p, f)); round(M, T); PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], collar: T.length };
   // (the neck's foot, a hand under the shirt, came out through a slim one's back: up to just under the collar's edge, along its lean)
   for (let v = 0, n = P.pos.length / 3; v < n; v++) if (P.si[v * 4] === nb) { const [x, y, w] = at(P, v), up = y1 - 0.012 - y; if (up > 0) put(M, v, [x, y + up, w + up * lean]); }
+}
+
+// ---- the sleeves' tops
+// (a plain sleeve: 176 triangles in one colour on the upper arm; armour and pads stay. Many looks wear the same sleeve on the same back: worked out
+// once, the corners' new depths and their light by their number in the sleeve. In plain numbers: this runs once for each look, at the start)
+const TOPS = new Map();
+function tops(M) {
+  const P = M.P, p = P.pos, si = P.si, sw = P.sw, col = P.col, n = si.length, l = P.bones.indexOf('shL'), r = P.bones.indexOf('shR'), tb = P.bones.indexOf('torso'), SL = [], SR = [], K = []; let moved = 0;
+  // (one way through the model: the two sleeves, and what may be the back: some of it goes with the torso, and it is not all before the middle)
+  for (let c = 0, i = 2; c < n; c += 12, i += 9) { const b = si[c]; if (b === l) SL.push(c / 4); else if (b === r) SR.push(c / 4); if ((b === tb || si[c + 1] === tb || si[c + 2] === tb || si[c + 3] === tb) && (p[i] <= 0.03 || p[i + 3] <= 0.03 || p[i + 6] <= 0.03)) K.push(c / 4); }
+  for (const S of [SL, SR]) {
+    if (S.length !== 176) continue; let top = -Infinity, sum = 0, h = 0; const sh = S === SL ? l : r, c0 = S[0] * 3; let plain = true;
+    for (let j = 0; j < 176 && plain; j++) { const t = S[j]; if (col[t * 3] !== col[c0] || col[t * 3 + 1] !== col[c0 + 1] || col[t * 3 + 2] !== col[c0 + 2]) plain = false; for (let v = t; v < t + 3; v++) { const y = p[v * 3 + 1]; h = (h * 31 + p[v * 3] * 7 + y * 3 + p[v * 3 + 2]) % 65521; sum += p[v * 3]; if (y > top && si[v * 4] === sh && sw[v * 4] > 0.99) top = y; } }
+    if (!plain) continue; const s = Math.sign(sum);
+    // (the back beside it: what goes with the torso by a third or more)
+    const T = []; for (const v of K) { const i = v * 3, c = v * 4;
+      if ((p[i + 1] < top - 0.25 && p[i + 4] < top - 0.25 && p[i + 7] < top - 0.25) || (p[i] * s < 0.05 && p[i + 3] * s < 0.05 && p[i + 6] * s < 0.05)) continue;
+      let w = 0; for (let k = c; k < c + 12; k++) if (si[k] === tb) w += sw[k]; if (w >= 0.9) { T.push(v); for (let k = i; k < i + 9; k++) h = (h * 31 + p[k]) % 65521; } }
+    const k = h * s + T.length; let R = TOPS.get(k); if (R === undefined) TOPS.set(k, (R = topOf(P, S, sh, s, top, solid(P, T)))); if (!R) continue;
+    const Q = open(M), nrm = Q.nrm; for (let j = 0; j < R.at.length; j++) { const v = S[R.at[j] / 3 | 0] + R.at[j] % 3; put(M, v, [p[v * 3], p[v * 3 + 1], R.z[j]]); }
+    for (let j = 0; j < R.lit.length; j++) { const i = S[R.lit[j]] * 3; for (let e = 0; e < 9; e++) nrm[i + e] = R.n[j * 9 + e]; } moved += R.at.length;
+  }
+  if (moved) PEOPLE4.stats[M.name] = { ...PEOPLE4.stats[M.name], tops: moved };
+}
+// one sleeve S against the back B: which corners go where (at: the corner's number in the sleeve; z), and the light of the triangles they belong to (lit, n)
+function topOf(P, S, sh, s, top, B) {
+  const p = P.pos, back = (x, y) => -far(B, x * s, y, 0, 0, 0, -1), to = new Map(), q = new Float64Array(176 * 9), at = [], z = [], lit = [];   // (back: its depth there; past the body Infinity)
+  for (let j = 0; j < 176; j++) { const t = S[j] * 3; let on = false; for (let e = 0; e < 9; e++) q[j * 9 + e] = p[t + e];
+    for (let e = 0; e < 3; e++) {
+      const v = S[j] + e, x = p[t + e * 3] * s, y = p[t + e * 3 + 1], z0 = p[t + e * 3 + 2]; if (z0 >= -0.004 || y <= top - 0.17 || P.si[v * 4] !== sh || P.sw[v * 4] <= 0.99) continue;
+      const k = keyAt(P, v); let d = to.get(k);
+      if (d === undefined) {
+        // (beyond the shoulder's edge: as at the edge, rounded off outward)
+        let X = x, b = back(X, y), i = 0; while (b === Infinity && i++ < 40) b = back((X -= 0.005), y); if (b === Infinity) b = back((X = Math.min(x, 0.17)), y - 0.03);
+        const m = b === Infinity ? z0 : Math.min(-0.012, b) * (1 - 0.35 * smooth(0, 0.07, x - X)) - 0.007; to.set(k, (d = z0 < m ? Math.fround(z0 + Math.min(0.065, (m - z0) * smooth(top - 0.17, top - 0.05, y))) : null));
+      }
+      if (d !== null) { at.push(j * 3 + e); z.push(d); q[j * 9 + e * 3 + 2] = d; on = true; }
+    }
+    if (on) lit.push(j); }
+  if (!at.length) return null;
+  // (lit as one round surface: at each place the mean of its faces)
+  const N = new Map(), kq = (i) => (Math.round(q[i] * 1e4) + 65536) * 68719476736 + (Math.round(q[i + 1] * 1e4) + 65536) * 262144 + Math.round(q[i + 2] * 1e4) + 65536, n = new Float64Array(lit.length * 9);
+  for (let i = 0; i < 1584; i += 9) { const ax = q[i + 3] - q[i], ay = q[i + 4] - q[i + 1], az = q[i + 5] - q[i + 2], bx = q[i + 6] - q[i], by = q[i + 7] - q[i + 1], bz = q[i + 8] - q[i + 2], x = ay * bz - az * by, y = az * bx - ax * bz, w = ax * by - ay * bx; for (let e = i; e < i + 9; e += 3) { const k = kq(e), g = N.get(k); if (g) { g[0] += x; g[1] += y; g[2] += w; } else N.set(k, [x, y, w]); } }
+  lit.forEach((j, i) => { for (let e = 0; e < 3; e++) { const g = N.get(kq(j * 9 + e * 3)), len = Math.hypot(g[0], g[1], g[2]) || 1; for (let c = 0; c < 3; c++) n[i * 9 + e * 3 + c] = g[c] / len; } });
+  return { at, z, lit, n };
 }
 
 // ---- the caps, hats and hair of the canal people: [triangles of a shell, how sharp an edge stays one]

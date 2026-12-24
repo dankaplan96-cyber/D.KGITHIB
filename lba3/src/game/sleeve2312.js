@@ -75,12 +75,13 @@ export function sleeve2312(P0, name, opt = S2312) {
 function step(P0, name, opt) {
   if (!P0?.si || !P0.bones || name === 'twinsen' || name === 'twinsen_fig' || name === 'zoe') return P0;
   let P = null;
-  const st = {};
+  const st = {}, hands = { L: [], R: [] };
+  // (both hands in one way through the corners: at the start this is every model)
+  { const { si, sw, bones, pos } = P0, l = bones.indexOf('handL'), r = bones.indexOf('handR'), { L, R } = hands; for (let v = 0, i = 0, n = pos.length / 3; v < n; v++, i += 4) { const b = si[i]; if ((b === l || b === r) && sw[i] > 0.999) (b === l ? L : R).push(v); } }
   for (const s of ['L', 'R']) {
     const eb = P0.bones.indexOf('el' + s), hb = P0.bones.indexOf('hand' + s);
     if (eb < 0 || hb < 0) continue;
-    const hand = [];
-    for (let v = 0, n = P0.pos.length / 3; v < n; v++) if (P0.si[v * 4] === hb && P0.sw[v * 4] > 0.999) hand.push(v);
+    const hand = hands[s];
     if (!hand.length) continue;
     const L = lids(P0, eb);
     // the opening: a lid looking down the arm, a second one looking up just above it, the hand coming out through it

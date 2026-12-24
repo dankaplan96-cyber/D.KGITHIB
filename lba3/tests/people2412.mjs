@@ -10,6 +10,7 @@
 //   P8  Twinsen and Zoé are not taken, nor Arthur; ?people4=old and its parts
 //   P9  what it takes at the start
 //   P10 caps: the canal people's caps, hats and hair closed in front, no head through them there or behind; nobody else taken
+//   P13 sleeves' tops: no box behind the shoulder, and with the arm turned every way no more of anybody's inside to be seen; pads and armour not taken
 //   P12 iris: the white of an eye no lighter than 0.9 in full sun, its colour kept; what stands darker as it was; Arthur's, Twinsen's and Zoé's as they were
 // (the brows have the hair's colour: left out by their height; no ray goes exactly down a seam)
 //   node tests/people2412.mjs
@@ -21,7 +22,7 @@ mod.registerHooks({ resolve: (s, c, next) => (s === 'three' ? { url: V3 + 'build
 let bad = 0; const check = (n, ok, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${info ? '  [' + info + ']' : ''}`); }, mm = (x) => (x * 1000).toFixed(1) + ' mm';
 globalThis.location = { search: '', hostname: 'localhost', href: 'http://localhost/' }; const warn = console.warn; console.warn = () => {};
 globalThis.fetch = async (u) => { const p = new URL(String(u).replace(/^.*?assets/, 'assets').split('?')[0], R); return existsSync(p) ? { ok: true, status: 200, json: async () => JSON.parse(readFileSync(p, 'utf8')) } : { ok: false, status: 404 }; };
-const { people2412, PEOPLE4 } = await import('../src/game/people2412.js'), { LOOKS } = await import('../src/game/characters.js'), G = '../src/game/';
+const { people2412, PEOPLE4 } = await import('../src/game/people2412.js'), CH = await import('../src/game/characters.js'), { LOOKS } = CH, G = '../src/game/';
 const { shape2312 } = await import(G + 'shape2312.js'), { sleeve2312 } = await import(G + 'sleeve2312.js'), { caps2312 } = await import(G + 'caps2312.js'), { fit2312 } = await import(G + 'fit2312.js'), { wear2312, eyes2312 } = await import(G + 'twins2312.js'), { childEyes } = await import(G + 'childeyes2412.js'), { aoKey } = await import(G + 'sleeve2312.js');
 console.warn = warn;
 const sub = (a, b) => a.map((x, i) => x - b[i]), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.hypot(...a), unit = (a) => a.map((x) => x / (len(a) || 1));
@@ -33,7 +34,7 @@ const POLY = {}; function made(n) {
   const L = LOOKS[n]; return childEyes(wear2312(fit2312(caps2312(sleeve2312(shape2312(eyes2312(j, n), n, L), n), n), n, L), n, POLY), n);
 }
 for (const n of ['farmerA', 'archivist_b']) POLY[n] = made(n);
-const PARTS = ['nape', 'fringe', 'spikes', 'plaits', 'glasses', 'straps', 'collar', 'caps'], ON = Object.fromEntries(PARTS.map((p) => [p, true])), run = (P, n, p) => people2412(P, n, LOOKS[n], p ? { [p]: true } : ON);
+const PARTS = ['nape', 'fringe', 'spikes', 'plaits', 'glasses', 'straps', 'collar', 'caps', 'tops'], ON = Object.fromEntries(PARTS.map((p) => [p, true])), run = (P, n, p) => people2412(P, n, LOOKS[n], p ? { [p]: true } : ON);
 const was = new Map(), now = new Map(), took = Object.fromEntries(PARTS.map((p) => [p, []]));
 for (const n of Object.keys(LOOKS)) { const P = made(n); if (!P) continue; was.set(n, P); }
 const tri = (P, ok) => { const T = []; for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (ok(v)) T.push({ v, c: ink(P, v), t: [at(P, v), at(P, v + 1), at(P, v + 2)] }); return T; };
@@ -46,7 +47,7 @@ for (const [n, P0] of was) {
   const kept = [P0.pos.slice(), P0.nrm.slice()], keys = new Set(P0.aoMap.keys()), P = run(P0, n); now.set(n, P); if (P === P0) continue;
   if (kept[0].some((x, i) => x !== P0.pos[i]) || kept[1].some((x, i) => x !== P0.nrm[i])) odd.push(n + ': the arrays it was given');
   for (const k in P0) if (k !== 'pos' && k !== 'nrm' && P[k] !== P0[k]) odd.push(n + '.' + k); if (P.pos.length !== P0.pos.length || P.nrm.length !== P0.nrm.length) odd.push(n + ' length');
-  const L = LOOKS[n], mine = new Set([L.hair, L.tunicTrim, L.vest, L.skin, L.fur, L.cap, L.sou].filter(Boolean).map(num)); mine.add(0x2a2a30);
+  const L = LOOKS[n], mine = new Set([L.hair, L.tunicTrim, L.vest, L.skin, L.fur, L.cap, L.sou, L.tunic].filter(Boolean).map(num)); mine.add(0x2a2a30);
   for (let v = 0; v < P.pos.length / 3; v++) { const a = at(P0, v), b = at(P, v), d = len(sub(a, b)); if (!d) continue; most = Math.max(most, d); if (!Number.isFinite(d) || !mine.has(ink(P, v))) odd.push(`${n} ${ink(P, v).toString(16)}`); if (keys.has(aoKey(a)) && !P.aoMap.has(aoKey(b))) lost.push(n); }
   for (let v = 0; v < P.nrm.length; v += 3) if ((P.nrm[v] !== P0.nrm[v] || P.nrm[v + 1] !== P0.nrm[v + 1]) && Math.abs(Math.hypot(P.nrm[v], P.nrm[v + 1], P.nrm[v + 2]) - 1) > 0.02) { odd.push(n + ' a normal'); break; }
 }
@@ -107,8 +108,8 @@ check('P7  a collar all round the neck, nothing over it', Co.length > 45 && !poo
 // P8
 const lead = [...was.keys()].filter((n) => /^(twinsen|zoe|arthur)/i.test(n)), T0 = was.get('lharMan'), W0 = was.get('worker'), U0 = was.get('lulu'), M0 = was.get('mira'), K0 = was.get('desertkid');
 check('P8  Twinsen, Zoé and Arthur as they were', lead.length > 2 && lead.every((n) => now.get(n) === was.get(n)), lead.join(' '));
-const sw = async (q) => { globalThis.location = { search: '?people4=' + q }; const m = await import('../src/game/people2412.js?' + q); return PARTS.map((p) => +m.PEOPLE4[p]).join('') + (m.people2412(T0, 'lharMan', LOOKS.lharMan) === T0 ? '=' : '') + (m.people2412(W0, 'worker', LOOKS.worker) === W0 ? '=' : ''); }, got = [await sw('old'), await sw('old-nape'), await sw('old-fringe,old-spikes'), await sw('old-collar'), await sw('old-caps'), await sw('')].join(' ');
-check('P8b ?people4=old, and a part', got === '00000000== 01111111 10011111 11111101 11111110 11111111' && [U0, M0, K0].every(Boolean), got);
+const sw = async (q) => { globalThis.location = { search: '?people4=' + q }; const m = await import('../src/game/people2412.js?' + q); return PARTS.map((p) => +m.PEOPLE4[p]).join('') + (m.people2412(T0, 'lharMan', LOOKS.lharMan) === T0 ? '=' : '') + (m.people2412(W0, 'worker', LOOKS.worker) === W0 ? '=' : ''); }, got = [await sw('old'), await sw('old-nape'), await sw('old-fringe,old-spikes'), await sw('old-collar'), await sw('old-caps'), await sw('old-sleevetop'), await sw('')].join(' ');
+check('P8b ?people4=old, and a part', got === '000000000== 011111111 100111111 111111011 111111101 111111110 111111111' && [U0, M0, K0].every(Boolean), got);
 
 // P10: the head looked at all round, from a little below, level and from above, at every height from the edge of its hair (in front: of its cap) to near the top: skin met first
 function bare(P, n) {
@@ -119,6 +120,28 @@ function bare(P, n) {
 }
 const Cp = took.caps.map((n) => [n, bare(was.get(n), n), bare(now.get(n), n)]);
 check('P10 no head through the canal people\'s caps and hair', Cp.length === 9 && Cp.every(([n, o, q]) => LOOKS[n].race === 'canal' && o.a + o.b > 0 && q.all > 1000 && !q.a && !q.b), Cp.map(([n, o, q]) => `${n} front ${o.a} -> ${q.a}, behind ${o.b} -> ${q.b}`).join('; '));
+
+// P13: behind the shoulder, how far a sleeve stands over the back within a hand's breadth of its top, the mean of the places where it stood out by more than a centimetre
+const box = (P) => { const B = tri(P, () => true), tb = P.bones.indexOf('torso'), l = []; for (const s of [1, -1]) { const sh = P.bones.indexOf(s > 0 ? 'shL' : 'shR'), own = (v) => P.si[v * 4] === sh && P.sw[v * 4] > 0.99, S = B.filter((q) => own(q.v) && own(q.v + 1) && own(q.v + 2)), T = B.filter((q) => { let w = 0; for (let k = q.v * 4; k < q.v * 4 + 12; k++) if (P.si[k] === tb) w += P.sw[k]; return w >= 0.9; }), side = Math.sign(S[0].t[0][0]); let top = -9; for (const q of S) for (const p of q.t) top = Math.max(top, p[1]);
+  for (let x = 0.08; x < 0.32; x += 0.01) for (const y of [0.015, 0.03, 0.045]) { const o = [x * side, top - y, -1], a = hit(S, o, [0, 0, 1]), b = hit(T, o, [0, 0, 1]); l.push(a && b ? b.l - a.l : null); } } return l; };
+const bare1 = (n) => run(was.get(n), n, 'tops'), mean = (l) => l.reduce((s, x) => s + x, 0) / l.length, Tb = took.tops.map((n) => { const a = box(was.get(n)), b = box(bare1(n)), I = a.map((_, i) => i).filter((i) => a[i] > 0.01 && b[i] !== null); return [n, I.length ? mean(I.map((i) => a[i])) : 0, I.length ? mean(I.map((i) => b[i])) : 0]; }), Tm = Tb.filter((t) => t[1]);
+check('P13 no box behind the shoulder, armour as it was', took.tops.length === 55 && !['vesk', 'vguard'].some((n) => took.tops.includes(n)) && Tm.length > 40 && Tm.every(([, a, b]) => b < a * 0.75), `${took.tops.length} looks; ${mm(mean(Tm.map((t) => t[1])))} -> ${mm(mean(Tm.map((t) => t[2])))}; ` + ['gilbert', 'tarra', 'lharElder', 'worker', 'pippa'].map((n) => { const t = Tb.find((q) => q[0] === n); return `${n} ${mm(t[1])} -> ${mm(t[2])}`; }).join(', ') + '; the least: ' + Tm.sort((x, y) => y[2] / y[1] - x[2] / x[1]).slice(0, 3).map(([n, a, b]) => `${n} ${mm(a)} -> ${mm(b)}`).join(', '));
+// (the arms turned about the shoulder, the bones' weights as the game mixes them; every place round the shoulder where the inside of a surface lies foremost)
+const ARMS = { fore: [-0.5, 0, 0.1], back: [0.45, 0, 0.1], behind: [0.75, 0.9, 0.15], behind2: [0.95, -0.9, 0.3], hip: [0.35, 0.8, 0.75], thing: [-1.2, 0, 0.15], high: [-2.9, 0, 0.2], side: [0, 0, 1.4] };
+const Ps = ['gilbert', 'tarra', 'pippa', 'lharElder', 'worker', 'lulu'], Jt = {}; console.warn = () => {}; await CH.loadPolys(Ps); for (const n of Ps) { const r = CH.createCharacter(n); r.root.traverse((m) => { if (m.isSkinnedMesh && !Jt[n]) Jt[n] = [r.j.armL.sh, r.j.armR.sh].map((b) => { const e = m.skeleton.boneInverses[m.skeleton.bones.indexOf(b)].clone().invert().elements; return [e[12], e[13], e[14]]; }); }); } console.warn = warn;
+function inside(P, [ax, ay, az], joints) {
+  const n = 60, R = 0.2, W = P.pos.length / 3; let seen = 0; for (const s of [1, -1]) {
+    const sh = P.bones.indexOf(s > 0 ? 'shL' : 'shR'), arm = new Set([sh, P.bones.indexOf(s > 0 ? 'elL' : 'elR'), P.bones.indexOf(s > 0 ? 'handL' : 'handR')]);
+    const J = joints[s > 0 ? 0 : 1], side = Math.sign(J[0]), [cx, sx, cy, sy, cz, sz] = [Math.cos(ax), Math.sin(ax), Math.cos(ay * side), Math.sin(ay * side), Math.cos(az * side), Math.sin(az * side)], A = [], near = [];
+    const turn = (p) => { let [x, y, z] = p.map((c, i) => c - J[i]); [x, z] = [x * cy + z * sy, z * cy - x * sy]; [x, y] = [x * cz - y * sz, x * sz + y * cz]; [y, z] = [y * cx - z * sx, y * sx + z * cx]; return [x + J[0], y + J[1], z + J[2]]; };
+    for (let v = 0; v < W; v++) { let w = 0; for (let k = v * 4; k < v * 4 + 4; k++) if (arm.has(P.si[k])) w += P.sw[k]; const p = at(P, v); A.push(w ? turn(p).map((c, i) => c * w + p[i] * (1 - w)) : p); }
+    const c = [J[0], J[1] - 0.03, J[2]]; for (let v = 0; v < W; v += 3) if ([0, 1, 2].some((i) => len(sub(A[v + i], c)) < 0.42)) near.push([A[v], A[v + 1], A[v + 2]].map((p) => sub(p, c)));
+    for (let k = 0; k < 8; k++) for (const up of [0.05, 0.6]) { const a = (k * Math.PI) / 4, d = [Math.sin(a) * Math.cos(up), Math.sin(up), Math.cos(a) * Math.cos(up)], X = [Math.cos(a), 0, -Math.sin(a)], Y = cross(d, X), Z = new Float32Array(n * n).fill(-9), F = new Uint8Array(n * n);
+      for (const t of near) { const q = t.map((p) => [((dt(p, X) / R + 1) * n) / 2, ((dt(p, Y) / R + 1) * n) / 2, dt(p, d)]), D = (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[2][0] - q[0][0]) * (q[1][1] - q[0][1]); if (Math.abs(D) < 1e-6) continue; const lo = (i) => Math.max(0, Math.ceil(Math.min(q[0][i], q[1][i], q[2][i]) - 0.5)), hi = (i) => Math.min(n - 1, Math.floor(Math.max(q[0][i], q[1][i], q[2][i]) - 0.5));
+        for (let y = lo(1), y1 = hi(1); y <= y1; y++) for (let x = lo(0), x9 = hi(0); x <= x9; x++) { const px = x + 0.5, py = y + 0.5, u = ((q[1][0] - px) * (q[2][1] - py) - (q[2][0] - px) * (q[1][1] - py)) / D, w = ((q[2][0] - px) * (q[0][1] - py) - (q[0][0] - px) * (q[2][1] - py)) / D; if (u < 0 || w < 0 || u + w > 1) continue; const z = u * q[0][2] + w * q[1][2] + (1 - u - w) * q[2][2]; if (z > Z[y * n + x]) { Z[y * n + x] = z; F[y * n + x] = D > 0 ? 1 : 2; } } }
+      for (const f of F) if (f === 2) seen++; } } return seen; }
+const Ar = Ps.flatMap((n) => Object.entries(ARMS).map(([k, a]) => [n + ' ' + k, inside(was.get(n), a, Jt[n]), inside(bare1(n), a, Jt[n])])), wo = Ar.reduce((s, r) => (r[2] - r[1] > s[2] - s[1] ? r : s));
+check('P13b no gap as the arm turns', Ar.every(([, a, b]) => b - a < 0.0005 * 32 * 3600 + 0.02 * a) && Ar.reduce((s, r) => s + r[2] - r[1], 0) <= 0, `${Ar.length} times an arm turned: ${Ar.reduce((s, r) => s + r[1], 0)} -> ${Ar.reduce((s, r) => s + r[2], 0)} places in all, the worst ${wo[0]} ${wo[1]} -> ${wo[2]} of ${32 * 3600}`);
 
 // P12: the line itself, read out of the shader and worked out here
 const FIT = await import(G + 'fit2312.js'), RAMP = 'vec3 lbaRamp(vec3 base, vec3 n) {', lit = (on) => { const kept = PEOPLE4.iris; PEOPLE4.iris = on; const sh = { vertexShader: '', fragmentShader: RAMP }; FIT.shaderEyes(sh); PEOPLE4.iris = kept; return sh.fragmentShader; };
