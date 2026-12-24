@@ -114,31 +114,34 @@ await ev(() => { navigator.getGamepads = () => []; game.input.lastDevice = 'kbd'
 const pill = await ev(() => { game.step(3); const w = document.querySelector('#weapon'), a = w.getBoundingClientRect(), b = document.querySelector('#quickbar').getBoundingClientRect(); return { cap: w.querySelector('.cap').textContent, name: w.querySelector('.name').textContent, op: getComputedStyle(w).opacity, apart: a.left - b.right }; });
 check('bottom right: what he holds and its key, all the time, clear of the row', pill.cap === 'R' && pill.op === '1' && pill.apart > 20, pill);
 await ev(() => { P.tap('KeyR', 0.05); }); await snap(page, 'switch');
-const late = await ev(() => { const G = game, C = G.hero.combat, b = document.querySelector('.qslot[data-q="wind"]'); G.hero.mp = G.hero.maxMp; G.step(3); const n0 = G.weapons.stats.fired; G.hero.hurtT = 9; P.tap('Digit6', 0); b.classList.remove('no'); G.step(1.2); G.hero.hurtT = 0; G.step(0.1); return { n: G.weapons.stats.fired - n0, no: b.classList.contains('no'), quick: C.quick }; });
+const late = await ev(() => { const G = game, C = G.hero.combat, b = document.querySelector('.qslot[data-q="wind"]'); G.hero.mp = G.hero.mpMax; G.step(3); const n0 = G.weapons.stats.fired; const marks = [], mk = G.quick.mark; G.quick.mark = function (i, c) { marks.push(i + c); return mk.call(this, i, c); }; G.hero.hurtT = 9; P.tap('Digit6', 0); G.step(1.2); G.hero.hurtT = 0; G.step(0.1); G.quick.mark = mk; return { n: G.weapons.stats.fired - n0, no: marks.at(-1) === '1no', marks, quick: C.quick }; });
 check('a press while he cannot, too long ago: not cast late, the place says so', late.n === 0 && late.no && !late.quick, late);
 if (SHOTS) for (const [w, key] of [['wind', 'Digit6'], ['lightning', 'Digit5']]) {
-  const e = await ev(async ({ w, key }) => { const G = game, h = G.hero; h.arms.sword = true; h.mp = h.maxMp; G.step(3); h.combat.equip('sword'); G.step(1);
+  const e = await ev(async ({ w, key }) => { const G = game, h = G.hero; h.arms.sword = true; h.mp = h.mpMax;
+    // (open ground towards the camera, side on to it)
+    const c = G.camera.position, L = Math.hypot(c.x - h.pos.x, c.z - h.pos.z), dx = (c.x - h.pos.x) / L, dz = (c.z - h.pos.z) / L, free = (x, z) => { for (let k = 0; k <= 4; k++) if (G.physics.blockedAt(x + dz * k, z - dx * k, h.pos.y, 0.9)) return false; return true; };
+    seek: for (let a = 2; a < 9; a++) for (let b = -6; b <= 6; b++) { const x = h.pos.x + dx * a + dz * b, z = h.pos.z + dz * a - dx * b; if (free(x, z)) { h.pos.set(x, G.physics.groundAt(x, z, h.pos.y + 1), z); break seek; } }
+    h.angle = Math.atan2(dz, -dx); G.step(3); h.combat.equip('sword'); h.combat.lastAim = { x: dz, z: -dx }; h.angle = Math.atan2(dz, -dx); G.step(1);
     if (w === 'lightning') { const { createEnemy } = await import('./src/game/enemies.js'); const m = createEnemy(G, { id: 'mite_sw', kind: 'mite', x: h.pos.x + Math.sin(h.angle) * 3, z: h.pos.z + Math.cos(h.angle) * 3, hp: 60 }); G.enemies.push(m); G.step(0.2); }
     P.tap(key, 0.14); G.hud.toastEl?.replaceChildren?.(); return { w: h.combat.weapon, fired: G.weapons.stats.fired }; }, { w, key });
   check('cast with the sword in hand, still in it after: ' + w, e.w === 'sword', e); await snap(page, 'sword-' + w);
 }
-const cleanPlay = await ev(() => { const G = game; G.settings.hud = 'lba'; G.applySettings(); G.step(1.5); const n0 = G.weapons.stats.fired; P.tap('Digit5', 0.2); const r = { bar: getComputedStyle(document.querySelector('#quickbar')).display, n: G.weapons.stats.fired - n0 }; G.settings.hud = 'modern'; G.settings.lang = 'he'; G.applySettings(); G.step(3); return r; });
+const cleanPlay = await ev(() => { const G = game; G.settings.hud = 'lba'; G.hero.mp = G.hero.mpMax; G.applySettings(); G.step(3); const n0 = G.weapons.stats.fired; P.tap('Digit5', 0.2); const r = { bar: getComputedStyle(document.querySelector('#quickbar')).display, n: G.weapons.stats.fired - n0 }; G.settings.hud = 'modern'; G.settings.lang = 'he'; G.applySettings(); G.step(3); return r; });
 check('Clean: no row on screen, 5 still casts', cleanPlay.bar === 'none' && cleanPlay.n === 1, cleanPlay);
 await snap(page, 'hebrew');
-// the settings' own buttons, clicked as he clicks them (the small map's row lies under the page's "more")
-await ev(() => { game.pause(); game.showScreen('settings'); }); await page.click('#settings [data-tab="display"]', { timeout: 60000 }).catch(() => {});
+// the settings' own buttons, clicked as he clicks them (both rows lie under the page's "more")
+await ev(() => { game.pause(); game.showScreen('settings'); }); await page.click('#settings .set-fold', { timeout: 60000 });
 const row = (k) => page.locator(`#settings [data-setting="${k}"]`), pick = async (k, v) => { await row(k).locator(`[data-v="${v}"]`).click({ timeout: 60000 }); return look(); };
 const order = await ev(() => [...document.querySelectorAll('#settings [data-setting="hud"] [data-v]')].map((b) => b.dataset.v + ':' + b.textContent));
 await row('hud').scrollIntoViewIfNeeded(); if (SHOTS) await page.screenshot({ path: `${SHOTS}/settings.jpg`, type: 'jpeg', quality: 88, timeout: 180000 });
 const s1 = await pick('hud', 'lba'), hint1 = await row('hud').locator('xpath=..').locator('.set-hint').textContent(), s2 = await pick('hud', 'modern');
-if (!await row('minimap').isVisible()) { for (const b of await page.locator('#settings .set-fold').all()) if (await b.isVisible() && !await row('minimap').isVisible()) await b.click({ timeout: 60000 }); }
 const s3 = await pick('minimap', 'camera'), s4 = await pick('minimap', 'off');
 check('the settings clicked: "On screen" first, Clean hides, back shows, the small map on and off, kept', order[0].startsWith('modern:') && order[1].startsWith('lba:') && s1.hud === 'lba' && !s1.cls && s2.hud === 'modern' && s2.cls && s3.mm === 'camera' && s4.mm === 'off' && await ev((k) => JSON.parse(localStorage.getItem(k)).minimap === 'off', KEY), { order, s1, hint1, s2, s3, s4 });
 // a key he gave to something else is that thing's alone: no key on the place, the old way told, a click still casts
 const reb = await ev(async () => {
-  const I = await import('./src/engine/input.js'), Q = await import('./src/game/quickbar2412.js'), G = game; I.applyBindings({ map: 'Digit6' }); G.hideScreens?.(); G.setState('play'); G.hud.toasts?.splice?.(0); G.hero.mp = G.hero.maxMp; G.step(2);
+  const I = await import('./src/engine/input.js'), Q = await import('./src/game/quickbar2412.js'), G = game; I.applyBindings({ map: 'Digit6' }); G.hideScreens?.(); G.setState('play'); G.hud.toasts?.splice?.(0); G.hero.mp = G.hero.mpMax; G.step(2);
   const s = document.querySelector('.qslot[data-q="wind"]'), n0 = G.weapons.stats.fired, r = { key: s.querySelector('.qk').textContent, five: document.querySelector('.qslot[data-q="lightning"] .qk').textContent, how: Q.quickToast(G.hud, 'sp_how_wind')[0], card: Q.quickCard('wind', () => '', false) };
-  P.tap('Digit6', 0.3); r.map = !!G.holo?.open || G.state !== 'play'; r.fired = G.weapons.stats.fired - n0; I.applyBindings({}); return r; });
+  P.tap('Digit6', 0.3); r.fired = G.weapons.stats.fired - n0; I.applyBindings({}); return r; });
 check('a key given to the map: not the wind\'s any more, its place without a key, the old way told', reb.key === '' && reb.five === '5' && reb.how === 'sp_how_wind' && reb.card === '' && reb.fired === 0, reb);
 check('no page errors', !errs?.length, errs);
 await browser.close();
