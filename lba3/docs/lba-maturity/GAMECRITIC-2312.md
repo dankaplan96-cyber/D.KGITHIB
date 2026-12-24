@@ -43,6 +43,8 @@ Petting the Dino-Fly (A15) is pure LBA. The outline that shows Twinsen through a
 | W7 | The goal says how to do it: "Kick the lid open: Aggressive (F3), then W by the lid's weak spot". | The first small puzzle solves itself. | Goal: "The lid is rusted shut". Move the keys to a hint after 30 s. **S** | played |
 | W8 | The house and the water office are very wide. One floor tile runs through the whole place, and furniture stands in islands (A11). | He is small and reading is hard. A home that size does not feel like a home. | Bring the room camera 25 % nearer. Give each part its own floor: kitchen stone, wood by the fire, office carpet. **M** | seen |
 
+**Keep when merging (chapter 1):** the knocking pipe at breakfast; petting the Dino-Fly; the neighbours round the well.
+
 ### Under the well (first cave, first boss)
 Played four times.
 
@@ -84,6 +86,9 @@ right. The confrontation at the beam is staged well (B3).
 | P8 | In the office Zoé is a small red figure in a dark room (B4). On the way out the guard sees her at the door. | He plays a new person for the first time and can't find her. | Light the floor she can use; stop the guard's turn while the plan is in her hands. **S** | played once |
 | P9 | After the confrontation come the home radio, Doran, a form from Ama, and Doran again. Home is visited three times. | The story has just caught fire, and he is sent on errands. | Let the radio call reach him at the beam, and let Doran wait with the ship ready. Keep Ama's form as a joke he can meet later. **M** | played |
 
+**Keep when merging (chapter 2):** the Whispering Cliffs; the pump room with one pipe too many; the meeting with Vesk at the beam.
+**Errands to cut:** the second and third visits home, and Ama's form (P9).
+
 ### Zeelich: the upper town, Irsa, Baldino, the mills, the lighthouse
 Played at reading pace: 16 minutes for the script, 7.6 acting and 7.9 in talk, 90 lines, 580 metres.
 
@@ -105,6 +110,8 @@ when the mills stop, and says so. Talks outdoors are filmed well.
 | Z9 | The console scene starts with a gate lamp in the lens (B13), and three lines are spoken from behind the barrier (B14). | It is the turn of the story: the shaft is sealed. | A fixed camera over the console, from the street side. **S** | played at reading pace |
 | Z10 | From the shield to the desert there are 26 lines with one short walk between them. Then two days of travel pass in one sentence. | It is the longest stretch without a decision so far. | Cut the console talk by half (Arthur's radio line is the strong one) and show the ferry at sea for five seconds. **S** | played |
 
+**Keep when merging (chapter 3):** Irsa's bench; the three mills stopping and the fountain with them; the gate closing on the shaft.
+**Errands to cut:** two of the three mills (Z5); the orders at the lift (Z3).
 
 ### Chapter 4: The Dig (Kesh, the research post, the School of Magic, the dig)
 Played at reading pace, up to two of the three seals (my script did not hit the third; the temple is being rebuilt
@@ -141,6 +148,8 @@ changes sides because Twinsen quotes his own words back to him, which is good wr
 | S4 | In the landing talk the glider's wing hides Hesk and Twinsen (C5). | First picture of a new land. | Turn the glider a quarter, or stand Hesk at its nose. **S** | played |
 | S5 | The light from the open hatch is a thick white cone that looks solid (C6). | It reads as an object. | Half the opacity, soft edges. **S** | seen |
 
+**Keep when merging:** Dallan hearing his own words; the shovel for a jar; the two plumes in the desert (once they can be seen).
+
 ### Chapter 6: The Pass (the gorge, Lhar, the rope lift)
 Played at reading pace: 9 minutes for the script, 4 acting, 4 in talk, 1 in scenes, 46 lines, 435 metres.
 
@@ -157,6 +166,9 @@ right humour. The village and the monastery look good (D1, D2).
 | L4 | Yorna, station, Pim, icefall, Pim, station, Yorna: six walks for one fuse. | It is the third "first do me a favour" in three chapters (rope, jar, kite). | Let Pim follow him to the icefall, and hand over the fuse there. **S** | played |
 | L5 | The cliff behind the lift is one flat dark sheet. | It is the backdrop of the whole second half. | Ledges with snow, icicles, a little colour change. **M** | seen |
 
+**Keep when merging:** the winch in the quiet; the dead tree that becomes a bridge; Tashi's goodbye.
+**Errands to cut:** the kite and the fuse as two jobs (L4).
+
 ### Chapter 7: The Observatory (the ridge, the dome, the glacier vent)
 Played at reading pace: 7.7 minutes for the script, 3.3 acting and 4 in talk, 53 lines, 280 metres.
 
@@ -171,6 +183,8 @@ Tashi answers the signal with his belt buckle. Two suns and turning mirrors make
 | V3 | "Below, Citadel is not the island Twinsen left", while the picture shows a bare plateau, a sign and a windsock (E3). | The turn to the evacuation is told, not shown. | One wide shot of the ships and the queue on the bridge. **S** | played |
 | V4 | The second glider flight is skipped too, like the first (S1). | Two flights, none seen. | One short film with two endings serves both. **M** | played |
 | V5 | Six lines of radio are spoken over his back at the vent (E2). | Arthur's fear is the emotional point. | Cut to Twinsen's face for "WE'RE not on it!". **S** | played |
+
+**Keep when merging:** the telescope that points down; Sendell; "That's where we keep the goats now."
 
 ### Chapter 8: The Evacuation (Citadel again, Tim and Lulu, Zoé, the cart)
 Played at reading pace: 17 minutes for the script, 10.7 acting and 5.9 in talk, 72 lines, 1800 metres of walking.
@@ -188,6 +202,9 @@ down, then.") (F1). Zoé comparing the timetable with the driver's route is a re
 | E5 | "Full depth in three days", and from here on every side quest is still open. | The clock means nothing. | Say "when the third pillar is out", or something else the player causes. **S**, words only | read |
 | E6 | Again a pipe, a cock and "wait for the rest" (as in chapters 2, 4 and 6). | The same act for the fourth time, in the same room as chapter 2. | Keep it, since he knows the room, but let Zoé knock the time from above. **S** | played |
 
+**Keep when merging:** the bread on the cart; Zoé and the timetable; the shuttered town with a queue on the bridge.
+**Errands to cut:** Mira's and Pippa's separate walks (E2).
+
 ### Chapter 9: The Council (the petition, the archive, the vote, the stop)
 Played at reading pace: 14 minutes for the script, 5.4 acting and 8.1 in talk, 84 lines, 600 metres.
 
@@ -203,6 +220,9 @@ because of chapter 3, so an old kindness pays. The forms and stamps are good com
 | N4 | The archive is a large bare floor with six shelves and some crates (H3). | "The archive of the Project" should be a maze of paper; it is also easier to hide in. | Two more rows of shelves, a ladder, paper towers, half the floor. **M** | seen |
 | N5 | The three mills again: brake them in chapter 3, loosen them in chapter 9, with the same three throws. | Six throws at the same targets. | Skip it for those who freed them in chapter 3 (the game does this), and let Oku loosen two while he does one. **S** | played |
 | N6 | After the climax he gets a lesson at Baldino's bench: clip on, watch, clip off, ten lines. | The tension is gone in a minute. | Two lines at the bench, and learn the rest on Kell's box. **S** | played |
+
+**Keep when merging:** the vote; the stop that dries Mill Lane; Kell opening the back way.
+**Errands to cut:** the mills again (N5); the bench lesson (N6).
 
 ### Chapter 10: The Throttle (the valve room, the shelter, the register, the B-7)
 Played at reading pace: 8.5 minutes for the script, 3.3 acting and 4.9 in talk, 61 lines, 350 metres. Pictures J1 to J4.
