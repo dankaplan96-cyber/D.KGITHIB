@@ -24,6 +24,7 @@ import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';
 import { MAT, M, TEX, CANV, rbox, plane, cyl, sphere, lathe, torus, canvasTex, rug, pottedPlant, bookcase, jar, counter, railing, table, chair, crate, luggageTrolley } from './props.js';
 import { RoomBuilder } from './interiors.js';
+import { wears } from './roomkinds2312.js';   // (TEXROUND-2312)
 import { W1812, stillWater, stillDisc, stillRect } from './oldwater.js';   // (WATER-1812: the lobby's basin and pool; ?water1812=old)
 
 export const R161I = {
@@ -899,8 +900,8 @@ export function buildTerminal161(scene, physics, K) {
   const { W, D, H, LX, BZ, DOORX, GATEX, GATEZ, BRDZ, PX0, PX1, PZ1, PH, CX, CZ, KX, KZ } = P, RX = W / 2;
   K161.tSign = PC.signTex;
   R.view = 13; R.follow = 0.6; R.music = 'island';
-  const stone = M('tm_stone', () => { const t = TEX.stone('sand'), m = new THREE.MeshStandardMaterial({ map: t, color: '#f2e8d8', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.25 }); m.userData.tile = 2; return m; });
-  const cap = MAT.stone('sand', 1.2), floor = MAT.tiles('#d8d2c4', '#c8c0b0', '#5a7a9a', false, 5), ORANGE = PC.ORANGE, BLUE = PC.BLUE;
+  const stone = wears('terminal', 'wall', () => M('tm_stone', () => { const t = TEX.stone('sand'), m = new THREE.MeshStandardMaterial({ map: t, color: '#f2e8d8', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.25 }); m.userData.tile = 2; return m; }));
+  const cap = wears('terminal', 'cap', () => MAT.stone('sand', 1.2)), sill = wears('terminal', 'cap', () => MAT.stone('sand', 1.0)), floor = MAT.tiles('#d8d2c4', '#c8c0b0', '#5a7a9a', false, 5), ORANGE = PC.ORANGE, BLUE = PC.BLUE;
   B.shell({ floor, slab: MAT.rubble('grey'), body: stone, low: MAT.plaster('#f4efe2'), rail: BLUE(), cap, H, t: 0.5, dado: 1.1, rimH: 0.45, rimMat: cap, W, D,
     rimGaps: [{ x: DOORX, w: 1.5 }],
     back: [{ at: GATEX, w: 1.6, h: 2.5, y0: 0, kind: 'door', frame: BLUE() }] });
@@ -912,8 +913,8 @@ export function buildTerminal161(scene, physics, K) {
   for (const z of [BZ + 1.4, BRDZ - 2.6, BRDZ + 3.8]) { k.add(rbox(0.14, H - 0.4, 0.3, 0.05), cap, LX + 0.07, (H - 0.4) / 2, z); k.add(rbox(0.22, 0.24, 0.42, 0.04), cap, LX + 0.1, 0.12, z); }
   // the door from the footbridge (the near wall's, cut away) with daylight, as terminal.js
   for (const sx of [-1, 1]) { k.add(rbox(0.24, 0.66, 0.58, 0.04), BLUE(), DOORX + sx * 0.85, 0.33, D / 2 + 0.25); k.add(rbox(0.28, 0.1, 0.64, 0.045), cap, DOORX + sx * 0.86, 0.7, D / 2 + 0.25); }
-  k.add(rbox(1.5, 0.06, 0.56, 0.02), MAT.stone('sand', 1.0), DOORX, 0.02, D / 2 + 0.25);
-  k.add(rbox(1.7, 0.1, 0.5, 0.03), MAT.stone('sand', 1.0), DOORX, -0.06, D / 2 + 0.78);
+  k.add(rbox(1.5, 0.06, 0.56, 0.02), sill, DOORX, 0.02, D / 2 + 0.25);
+  k.add(rbox(1.7, 0.1, 0.5, 0.03), sill, DOORX, -0.06, D / 2 + 0.78);
   const day = M('tm_dayTex', () => canvasTex(64, 128, (x, w, h) => {
     const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,240,214,0)'); g.addColorStop(0.5, 'rgba(255,240,214,0.4)'); g.addColorStop(1, 'rgba(255,244,222,1)');
     x.fillStyle = g; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'destination-in';
@@ -934,7 +935,7 @@ export function buildTerminal161(scene, physics, K) {
     k.add(rbox(2 * GX + 0.3, 0.42, 0.16, 0.03), BLUE(), DOORX, GH - 0.02, gz);
     const exitM = MAT.map(exitTex, 0.6, { emissive: '#ffffff', emissiveMap: exitTex, emissiveIntensity: 0.6 });
     k.add(plane(1.5, 0.36), exitM, DOORX, GH - 0.02, gz + 0.085); k.add(plane(1.5, 0.36), exitM, DOORX, GH - 0.02, gz - 0.085, Math.PI);
-    k.add(rbox(2.0, 0.1, 1.8, 0.03), MAT.stone('sand', 1.0), DOORX, -0.14, D / 2 + 1.93);
+    k.add(rbox(2.0, 0.1, 1.8, 0.03), sill, DOORX, -0.14, D / 2 + 1.93);
     for (const sx of [-1, 1]) { for (const dz of [0.4, 1.2, 2.0]) k.add(cyl(0.03, 0.03, 0.95, 6), BLUE(), DOORX + sx * 0.95, -0.09 + 0.475, D / 2 + 0.75 + dz); k.add(rbox(0.06, 0.05, 1.8, 0.01), MAT.steel(), DOORX + sx * 0.95, 0.84, D / 2 + 1.95); }
     B.light('#fff0d8', 2.2, 6, DOORX, GH - 0.4, D / 2 - 0.6); }
   R.exits.push({ x: B.cx + DOORX, z: B.cz + D / 2 - 0.15, r: 0.8, to: 'terminal-out' });
