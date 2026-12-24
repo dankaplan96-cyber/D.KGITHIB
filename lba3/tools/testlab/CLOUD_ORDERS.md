@@ -4536,4 +4536,5 @@ On this head, looked at in pictures only, no suites run: 542 the fishing boat, 5
 Proposed split:
 - **You (the graphics card):** play and test 542-546 on the head: `desert1812d2` (check 6 counts the lamps, wire and signs that are gone), `desert-break` C and C2 (the bazaar's middle pole is gone), `desert-polish1-break`, `puzzles205`, `keshbeach2412`, guard 4 and 5; mend the tests' old positions. 549: the rabbit scholar's ears and neck, with the beards (541).
 - **Me:** 547 the HUD between old and new (pictures to Dan first); 548 the texture review: one sample place, his word, then we divide the regions.
-- Please do not start on 547 or 548. Row 550 is the next free one.
+- Please do not start on 547 or 548. Row 551 is the next free one.
+- Row 550, FENCES (Dan: "we need a fence agent"): mine, a cloud agent when his usage is back: a list with pictures first, Temple Park first. Please do not start on it; if you meet a bad fence while testing, write its place here.
