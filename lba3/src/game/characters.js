@@ -18,7 +18,7 @@ import { H292, hands292All, hands292, LATER_2312 } from './hands292.js';   // (H
 import { S2312, sleeve2312, hollowTone } from './sleeve2312.js';   // (CHARROUND-2312: a sleeve that reaches the wrist reads as an opening, not a plate; ?charround2312=old-sleeve, as loaded)
 import { CAPS2312, caps2312 } from './caps2312.js';   // (CHARROUND-2312: a cap sits over the brows, not over the eyes; ?charround2312=old-caps, as loaded)
 import { fit2312, eyeMark, shaderEyes } from './fit2312.js';   // (CHARROUND-2312: belts, aprons, pockets and glasses lie on what they are worn on; the eyes' light; ?charround2312=old-belts, -aprons, -pockets, -glasses, -eyes, as before)
-import { HATS, eyes2312, wear2312, TWIN_POLYS } from './twins2312.js';   // (CHARROUND-2312: the look-alikes' new shapes; ?charround2312=old-twins)
+import { HATS, eyes2312, wear2312, hatless, hatOn, TWIN_POLYS } from './twins2312.js';   // (CHARROUND-2312: the look-alikes' new shapes; ?charround2312=old-twins)
 import { CLOTH2312 } from './cloth2312.js';
 import { shape2312 } from './shape2312.js';   // (CHARROUND-2312: the shapes the owner chose: short hair for the tufts, one beard for the wizards, a robe that goes with the legs; ?charround2312=old-hair, -beard, -robe, as loaded)
 import { POPIN } from './popin240.js';
@@ -1752,7 +1752,7 @@ export function createCharacter(lookName, overrides = {}) {
   //  not the new ones; so do the look-alikes' shapes, twins2312.js: Dunya's was baked in a gold that reads as brass; every other look as before,
   //  but for the people cloth2312.js names)
   const baked = recolor && ((CLOTHES177.on && C177[lookName]) || TWIN_POLYS.includes(lookName)), cloth2312 = !!recolor && !baked && CLOTH2312.worn.has(overrides);
-  if (poly) { const r = polyCharacter({ ...L, poly: polyName, recolor, ...(baked || cloth2312 ? { bakedLook: LOOKS[lookName], cloth2312 } : {}) }, def, poly); r.faceKind = polyName.split('_')[0]; return r; }   // (FACE-ACT: the face's own versions of the expressions, rig.js FACES_BY)
+  if (poly) { const r = polyCharacter({ ...L, poly: polyName, recolor, ...(baked || cloth2312 ? { bakedLook: LOOKS[lookName], cloth2312 } : {}) }, def, poly); r.faceKind = polyName.split('_')[0]; if (BARE2312.has(polyName)) r.standIn = polyName; return r; }   // (FACE-ACT: the face's own versions of the expressions, rig.js FACES_BY)
   const { mesh, bones } = buildSculpted(def);
   const root = new THREE.Group();
   root.add(mesh);
@@ -1962,7 +1962,9 @@ function applyAO(geo, P) {
 // found once, instead of a table by the places' text that every dress of the model searched again. The bodies built from it are the
 // same to the byte (tests/pack2312.mjs); it pays for the fifteen look-alikes' models at the start.
 const PACK2312 = !/(^|,)old(-pack)?(,|$)/.test(S2312.q);
+const BARE2312 = new Map();   // (a look-alike's shape made while the model its hat is taken from had not come: as it stood then; lateModel puts the hat on)
 function pack2312(P, n) {
+  if (hatless(n, POLY)) { BARE2312.set(n, { ...P }); return P; }
   if (!PACK2312 || !P?.si || P.packed || HATS[n]) return P;   // (a hat's model is read once more by whoever takes the hat over)
   const F = faceSkin(P); if (F) { F.si = Uint8Array.from(F.si); F.sw = new Float32Array(F.sw); }   // (worked out from the file's own weights)
   P.pos = new Float64Array(P.pos); P.nrm = new Float32Array(P.nrm); P.col = new Uint8Array(P.col); P.si = new Uint8Array(P.si); P.sw = new Float32Array(P.sw);
@@ -2563,8 +2565,10 @@ const LEFT = new Set(), leave = (names) => { for (const n of names) if (!POLY[n]
 // and named in LATE_POLYS: the game builds every person wearing the stand-in for it again, in the model (Game
 // rebodyLate). Twinsen's own model is not rebuilt on him (his equipment): his file has three more tries at startup.
 export const LATE_POLYS = [];
+let STEPPED = false;   // (the start has given its models their steps)
 function lateModel(n, j, pre) {
   if (POLY[n]) return;
+  if (pre && LOADLIMIT && !STEPPED) { POLY[n] = j; return; }   // (LOADLIMIT-2312: here while the start still waits for another: it takes its steps with them, once)
   const ao = aoMapOf(j);
   if (pre) {
     if (n !== 'twinsen' && (LOOK.size || ZOE_HAIR !== 'old')) j = lookModel(n, j, POLY.twinsen);
@@ -2576,6 +2580,11 @@ function lateModel(n, j, pre) {
   } else { j.aoMap = ao; j = fetched2312(j, n); }
   POLY[n] = j;
   LATE_POLYS.push(n);
+  // (CHARROUND-2312: whoever stands without the hat that is taken from this model is built again with it)
+  for (const [m, P] of BARE2312) if (!hatless(m, POLY)) {
+    BARE2312.delete(m); POLY[m] = pack2312(hatOn(P, m, POLY), m); LATE_POLYS.push(m);
+    for (const k of Object.keys(polyGeo)) if (k.startsWith(m) && !/^\w/.test(k.slice(m.length))) delete polyGeo[k];
+  }
 }
 // TUNIC-SLEEVE (P123, the user 24.11: Twinsen's tunic "looks like a sleeve inside the tunic"). The default model's sleeve
 // is the tunic's side to its end, the hand straight out of it (tools/blender/twinsen_poly.py TUNIC_SLEEVE). For the
@@ -2613,6 +2622,7 @@ export async function preloadCharacters() {
     if (LOADLIMIT) { let d = null; await untilQuiet(jsonRetry(`assets/poly/twinsen-sleeve${sv}.json`).then((j) => { d = j; })); if (d) POLY.twinsen = applyPolyDelta(POLY.twinsen, d); }   // (row 462)
     else try { const r = await fetch(`assets/poly/twinsen-sleeve${sv}.json`); if (r.ok) POLY.twinsen = applyPolyDelta(POLY.twinsen, await r.json()); } catch { /* the default sleeve */ }
   }
+  STEPPED = true;
   const tw = POLY.twinsen;
   const ao = Object.fromEntries(names.map((n) => [n, aoMapOf(POLY[n])]));   // (CHARS-SOFT 3: from the files as loaded, before the looks' model steps)
   if (LOOK.size || ZOE_HAIR !== 'old') for (const n of names) if (POLY[n]) POLY[n] = lookModel(n, POLY[n], tw);

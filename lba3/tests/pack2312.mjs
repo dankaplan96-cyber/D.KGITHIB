@@ -44,7 +44,7 @@ const run = (q) => { const p = spawnSync(process.execPath, [fileURLToPath(import
 const A = run('?charround2312=old-pack'), B = run(''), was = A.out, now = B.out, k = Object.keys(was), off = k.filter((n) => was[n] !== now[n]);
 check('K1  the same bodies to the byte', k.length > 250 && Object.keys(now).length === k.length && !off.length, `${k.length} bodies${off.length ? '; not: ' + off.slice(0, 8).join(', ') : ''}`);
 const src = readFileSync(new URL('src/game/characters.js', ROOT), 'utf8');
-check('K2  every way a model comes in packs it', (src.match(/pack2312\(/g) || []).length === 4 && /HATS\[n\]\) return P/.test(src), 'the start, a later fetch, a late one');
+check('K2  every way a model comes in packs it', (src.match(/pack2312\(/g) || []).length === 5 && /HATS\[n\]\) return P/.test(src), 'the start, a later fetch, a late one, one whose hat came late');
 console.log('      K3  the longest single bodies, ms: as before', JSON.stringify(A.took), 'packed', JSON.stringify(B.took));
 console.log(`pack2312: ${bad ? bad + ' FAIL' : 'PASS'}`);
 process.exit(bad ? 1 : 0);

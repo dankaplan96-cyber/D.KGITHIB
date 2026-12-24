@@ -97,8 +97,11 @@ export function wear2312(P0, name, POLY = {}, on = TWINS2312.on) {
     if (to) for (let k = 0; k < 9; k++) P.col[i + k] = to[k % 3];
   }
   const Q = keep.length < P0.pos.length / 9 ? only(P, keep) : P;
-  return W.hat && POLY[W.hat] ? hat2312(Q, name, { name: W.hat, P: POLY[W.hat] }) : Q;   // (that body is in the start's list before the shapes)
+  return W.hat && POLY[W.hat] ? hat2312(Q, name, { name: W.hat, P: POLY[W.hat] }) : Q;   // (that body is in the start's list before the shapes; late: hatOn)
 }
+// the hat is the last of the steps: a shape made while that body had not come (a slow line, LOADLIMIT-2312) is given it when it does (characters.js lateModel)
+export const hatless = (name, POLY) => !!(TWINS2312.on && WEAR[name]?.hat && !POLY[WEAR[name].hat]);
+export const hatOn = (P, name, POLY) => hat2312(P, name, { name: WEAR[name].hat, P: POLY[WEAR[name].hat] });
 // Gleb: today's body has its eyes as parts of their own (ORDER-145: they blink, and his spectacles hang on them); in the shape they
 // are in the head, the same triangles at the same places: taken out of it, as in his body
 const EYES = { sphero2_c: ['2787a7', '101820'] };
