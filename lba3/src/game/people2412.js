@@ -321,7 +321,8 @@ function topOf(P, S, sh, s, top, B) {
 }
 
 // ---- a slit of skin above the ear, where an edge of the head comes 1 to 3 mm through the hair: the hair out over it. Only in a triangle whose
-// three corners all stand clear of the head and that the head comes through no further: its hairline, where the hair goes into the head, stays
+// three corners all stand clear of the head and that the head comes through no further (by the ear and behind it to 12 mm: on the right it is
+// 7.5): its hairline, where the hair goes into the head, stays
 // (the brows and the shell, the last 108 on the head; only its upper part and the head's there; one head and one shell for all of them: worked out once, by the corners' numbers)
 const SLITS = new Map();
 function slits(M) {
@@ -335,9 +336,9 @@ function slits(M) {
     const skull = solid(P, H), way = (q) => norm([q[0], 0, q[2] - z]), over = (q) => { const d = way(q); return far(skull, q[0], q[1], q[2], d[0], d[1], d[2]); }, clearOf = new Map();
     const T = hair.filter((t) => {
       const q = [t, t + 1, t + 2].map((v) => at(P, v)); if (q.some((a) => a[1] < high || Math.abs(a[0]) < 0.05) || !q.every((a) => { const k = key(a); if (!clearOf.has(k)) clearOf.set(k, over(a) < -0.003); return clearOf.get(k); })) return false;
-      let most = -1; for (let g = 3; g < 13; g++) { const w = GRID[g]; most = Math.max(most, over([0, 1, 2].map((i) => q[0][i] * w[0] + q[1][i] * w[1] + q[2][i] * w[2]))); } return most > -5e-4 && most < 0.003;
+      let most = -1; for (let g = 3; g < 13; g++) { const w = GRID[g]; most = Math.max(most, over([0, 1, 2].map((i) => q[0][i] * w[0] + q[1][i] * w[1] + q[2][i] * w[2]))); } return most > -5e-4 && most < ((q[0][2] + q[1][2] + q[2][2]) / 3 - z < 0.02 ? 0.012 : 0.003);
     });
-    R = []; if (T.length) off2(M, T, skull, 0.0015, way, hair, (v, q) => R.push([hair.indexOf(v - (v % 3)) * 3 + (v % 3), q[0], q[1], q[2] - z])); SLITS.set(h, R);
+    R = []; if (T.length) off2(M, T, skull, 0.003, way, hair, (v, q) => R.push([hair.indexOf(v - (v % 3)) * 3 + (v % 3), q[0], q[1], q[2] - z])); SLITS.set(h, R);
   }
   for (const [c, x, y, d] of R) put(M, hair[(c / 3) | 0] + (c % 3), [x, y, d + z]);
   if (R.length) PEOPLE4.stats[M.name] = { ...PEOPLE4.stats[M.name], slits: R.length };
