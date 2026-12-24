@@ -5,6 +5,7 @@ import { dlHook } from './depthlook.js';
 import { farTex } from './textures.js';
 import { BUSY1812, B18 } from '../game/busy1812.js';
 import { texround } from './texround2312.js';
+import { GARBAGE2412, boxOnce } from './garbage2412.js';
 
 // SHADE-COST: the terrain shader's switches. The game runs with the defaults; the others exist for the benchmark's GPU
 // lines (benchgpu.js: each prices one of them on the laptop) and the probes' pixel A/B. A change compiles another program
@@ -424,6 +425,7 @@ export class Terrain {
     // the grid is centred on cx, cz (its corner at x0, z0)
     this.cx = cx; this.cz = cz; this.x0 = cx - size / 2; this.z0 = cz - size / 2;
     this.step = size / segs;
+    boxOnce(this, ['x0', 'z0', 'step', 'half']);
     const n = segs + 1;
     this.heights = new Float32Array(n * n);
     for (let j = 0; j < n; j++) {
@@ -444,7 +446,7 @@ export class Terrain {
 
   // Outdoor regions far from Citadel (Desert Island, …) bring their own heightfield as a patch: inside its
   // square the patch answers every height query (gameplay and physics), outside it this terrain does.
-  addPatch(t, cx, cz) { (this.patches ||= []).push({ t, cx, cz }); }
+  addPatch(t, cx, cz) { (this.patches ||= []).push(boxOnce({ t, cx, cz }, ['cx', 'cz'])); }
 
   heightAt(x, z) {
     if (this.patches) for (let k = 0, L = this.patches; k < L.length; k++) { const p = L[k];   // (PERF-CPU: no iterator: called thousands of times a frame)

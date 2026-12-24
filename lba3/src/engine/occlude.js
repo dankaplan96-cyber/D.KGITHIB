@@ -25,10 +25,12 @@
 // _clearance, BUG-WALL): the search and the hidden test pass through it, so the view never rises over a pipe.
 // reg.search(hero, yaw, pitch, dist, opts) → the pitch LBA2 would use; reg.blocked(a, b) → is the segment a→b
 // through scenery or terrain (volumes Twinsen stands under are left out: no camera height can show him there).
+import { boxOnce } from './garbage2412.js';
 export const EYE = 0.65;        // LBA2: 512 units above the feet (Twinsen ≈ 1400 units tall)
 export const LIFT = 0.25;       // LBA2: 200 units above the top of what is in the way
 const STEP = 0.25, START = 1.0;
 const CELL = 12;
+const VOL_N = ['x', 'z', 'hw', 'hd', 'rot', 'y0', 'y1', 'slope', 'base', 'cos', 'sin', 'R', 'top'];   // (GARBAGE-2412: a volume's numbers)
 const cellKey = (i, j) => (i + 32768) * 65536 + (j + 32768);   // (unique for |i|, |j| < 32768 cells: ±393 km)
 
 export class Occluders {
@@ -41,6 +43,7 @@ export class Occluders {
     if (v.kind === 'rev') v.R = v.profile[v.profile.length - 1][0];
     const R = v.kind === 'rev' ? v.R : Math.hypot(v.hw, v.hd);
     v.top = v.kind === 'rev' ? v.base + Math.max(...v.profile.map((p) => p[1])) : v.y1;
+    boxOnce(v, VOL_N);
     for (let i = Math.floor((v.x - R) / CELL); i <= Math.floor((v.x + R) / CELL); i++) {
       for (let j = Math.floor((v.z - R) / CELL); j <= Math.floor((v.z + R) / CELL); j++) {
         const k = cellKey(i, j);

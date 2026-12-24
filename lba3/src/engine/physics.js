@@ -1,3 +1,4 @@
+import { GARBAGE2412, boxOnce } from './garbage2412.js';
 // Lightweight character physics in the spirit of the LBA2 engine:
 // the ground is a heightfield, everything else is a set of simple
 // "bricks" (cylinders and oriented boxes) that either block you or,
@@ -85,6 +86,7 @@ export const FACE_SLIDE_V = 12;
 export const FACE_CLIFF = 10;
 const LIP = 0.15;                 // the most a bank's lip may stand over a bridge's end plank to be covered (bridgeTreads)
 
+const SOLID_N = ['x', 'z', 'hw', 'hd', 'r', 'ri', 'rot', 'top', 'bottom', 'cos', 'sin', 'bound', 'camR', 'pushX'];   // (GARBAGE-2412: a solid's numbers)
 const NONE = Object.freeze([]);   // (PERF-CPU: near()'s answer for an empty cell)
 const _pushOut = { x: 0, z: 0 };   // (GC-STREET: _push's answer)
 
@@ -115,6 +117,7 @@ export class Physics {
       c.sin = Math.sin(c.rot || 0);
       c.bound = Math.hypot(c.hw, c.hd);
     } else c.bound = c.r;
+    boxOnce(c, SOLID_N);
     this.colliders.push(c);
     this._insert(c);
     if (this._fresh && !c.fill && !c.tread) this._fresh.push(c);   // (NOTCHES-275: added in play, chamfered at the next frame)
