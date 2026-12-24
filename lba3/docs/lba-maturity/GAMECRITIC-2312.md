@@ -223,3 +223,27 @@ second half. Zoé finds the crate Vesk logged as returned. The part that can say
 **Keep when merging:** Oren's first words; the crate turned to the wall; Gilbert's hand on the lever.
 **Repeat of an earlier one:** pipes and wheels (chapters 2, 4, 5, 8).
 **Close-ups:** Bersimon holds up well. Gilbert's and Twinsen's hands are mittens without fingers (J1, J4).
+
+### Chapter 11: Ballastra (Float Harbor, the lift, the Water Gardens, the pump room, Dunn's door)
+Played from a test save by the game's own scripted player, with my camera and at reading pace: about 20 minutes,
+11 acting and 10 reading, 1557 words (it takes the wrong tries on purpose). Pictures L1 to L4.
+
+**Strengths.** A new country with rules of its own: everything is weighed, floated or shared. **The boat lift is a real
+puzzle**: high weight, low deck, one wrong try that shuts the walkway, and "The weight in the middle, and the load on it.
+Of course." **Sharing the water is the best thinking in the second half**: nobody is the villain, the kiln man didn't know,
+and the answer is a balance. Dunn's door ("It always needed a kick. Even new.") is lovely. **Oren's "Three hundred and
+four. They are still safe" is the most chilling line in the game.** Glazed tile, red roofs, stilts and green water (L1) make Float Harbor the best-looking place after Citadel.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| B1 | The Water Gardens are a wide plain of the same paving, with two small lawns and one house (L2). | A place with this name should be the greenest in the game. It looks like a car park by the sea. | Half the paving becomes beds, reeds and channels that fill when he shares the water. He should *see* it turn green. **M to L** | played, seen |
+| B2 | The same grey paving runs through the harbour, the gardens and the upper terrace. | Three districts can't be told apart. | Float Harbor: planks. Gardens: earth and tile. Arches: the stone. **M** | seen |
+| B3 | Five long steps in a row are "turn, read what the water does now". Each change of a gate brings a line in brackets like "(The water: gardens steady, kiln steady, sea a trickle...)". | He reads the puzzle and doesn't see it. | Let the three channels show it: high, low, dry. Speak only at the first change and at the answer. **M** | played |
+| B4 | At the lift, the wooden posts and a large green block stand in front of the speakers (L3). | The best puzzle of the island ends behind a crate. | Start the talk's picture from the sea side. **S** | played at reading pace |
+| B5 | The harbour's crane man is called Tull. So are Zeelich's corporal and a miner. | He will think it is the same person. | The source already calls him Hobb: use that. **S** | seen, read |
+| B6 | The story's huge news (304 people asleep) comes in the middle of a job at a wheel, and the next goal is silt on a door. | The new purpose of the game passes without a pause. | Two seconds of silence, the water falling outside, and one look at the row of dark windows. **S to M** | played |
+| B7 | The pump room is chain, wheel, pawl, wheel again: four acts with one thing each. | It is a list, not a puzzle. | Cut the pawl; the chain alone says "someone chose not to open it". **S** | played |
+
+**Keep when merging:** the boat lift; sharing the water; Oren and the three hundred and four; Dunn's door.
+**Repeat of an earlier one:** gates and wheels again, but with a new thought (sharing). Of all the water jobs, this is the one to keep.
+**Close-ups:** Tessa and Ferro read well by silhouette; Twinsen's raised hands are stumps (L2).
