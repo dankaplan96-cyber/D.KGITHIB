@@ -1261,15 +1261,18 @@ export class HUD {
     // the open links
     const fs = Math.max(10, Math.round(S / 20));
     ctx.font = `600 ${fs}px Rubik, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    let shipN = 0;
+    let shipN = 0; const flights = new Set();
     for (const r of T?.routes || []) {
       if (!r.gate(g.story)) continue;
       const A = T.points[r.a], Bp = T.points[r.b];
       if (r.mode === 'ship') {   // off the planet
         const here = planetOf(A.region) === planet ? A : Bp, p = at(here.region); if (!p) continue;
         ctx.strokeStyle = MODE_COLOR.ship; ctx.setLineDash([4, 4]); ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(S - 14, 16); ctx.stroke(); ctx.setLineDash([]);
-        const other = planetOf((here === A ? Bp : A).region), ly = 30 + (shipN++) * (fs + 3);   // (EXP-2: one line a destination planet, under each other)
+        const other = planetOf((here === A ? Bp : A).region);
+        if (G) { flights.add(other); ctx.globalAlpha = p[2] < 0 ? 0.35 : 1; }   // (PLANETS-2412: each planet is named once, over the globe, not across it)
+        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(S - 14, G ? 22 + 2 * fs : 16); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+        if (G) continue;
+        const ly = 30 + (shipN++) * (fs + 3);   // (EXP-2: one line a destination planet, under each other)
         ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(t('map_to_' + other), S - 8, ly); ctx.textAlign = 'center';
         continue;
       }
@@ -1280,6 +1283,7 @@ export class HUD {
       ctx.strokeStyle = MODE_COLOR[r.mode]; ctx.lineWidth = 2; ctx.setLineDash(r.mode === 'glider' ? [5, 3] : []);
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo((a[0] + b[0]) / 2 + (b[1] - a[1]) * 0.2, (a[1] + b[1]) / 2 - (b[0] - a[0]) * 0.2, b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
     }
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; [...flights].forEach((o, i) => ctx.fillText(t('map_to_' + o), S - 8, 13 + i * (fs + 3))); ctx.textAlign = 'center';
     // the places
     for (const id of PLANETS[planet]) {
       const p = at(id); if (!p || !g.regions.has(id) && id !== 'citadel') continue;
