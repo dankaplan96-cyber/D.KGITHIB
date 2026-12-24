@@ -77,6 +77,18 @@ const COMBAT_ENTER = 1.2; // s of sustained threat before the combat music start
 const COMBAT_EXIT = 3.5; //  s of calm before it hands back
 const RESUME_WINDOW = 150; // s: coming back to a track within this resumes it
 const CACHE = 3; // decoded buffers kept (a decoded 3 min stereo track is ~69 MB at 48 kHz)
+// MUSICKEEP-2412 (docs/lba-maturity/MUSICKEEP-2412.md; `?musickeep=old`: as before). Each piece decoded costs the page's own thread
+// 13-22 ms when it is ready (the samples are copied there), and 4 s into every piece the list's next one and the fight's were decoded:
+// with the piece itself that is all the cache holds, so crossing from the town to the open island and back decoded five pieces anew,
+// 239 MB, every time. Now:
+//   - a list's next piece is only fetched ahead (its file, 1-2.5 MB) and decoded AHEAD s before it is due (_soon);
+//   - so the third place keeps the piece of the place he came from, as long as going back would resume it (RESUME_WINDOW), and what
+//     nobody can come back to goes (_tidy, once a second), so that less is held than before;
+//   - room is made before a piece is decoded, not after.
+// The fight's music, and what follows a place's single track (the facility's stealth piece, a story's cue), are decoded ahead as before.
+export const KEEP = typeof location === 'undefined' || !/[?&]musickeep=old\b/.test(location.search);
+const AHEAD = 15; // s: the longest decode measured took 0.75 s, on a busy PC; the file is there by then
+const LISTED = (n) => Object.values(PLAYLISTS).some((l) => l.includes(n));
 const BAR_WAIT = 3.2; // s: the longest a change of place waits for the old track's next bar line
 
 // P156 (the user, the itch.io pilot, 28.11: "the title screen's music starts late"): the title's track is asked for first,
@@ -143,6 +155,9 @@ export class Music {
     this.calmT = 0;
     this.voices = []; // {name, src, gain, filter, start, offset, info, spec}
     this.buffers = new Map(); // name → {buf, promise, used}
+    this.bytes = new Map();   // name → a promise of its file, fetched ahead (MUSICKEEP-2412: two at most)
+    this.due = new Set();     // what this place holds decoded for later (the fight's music, the next piece near its time)
+    this.dueAt = new Map();   // name → when a place that held it was left (audio clock)
     this.resume = new Map(); // name → {offset, at}
     this.manifest = null;
     this.url = (typeof window !== 'undefined' && window.LBA_MUSIC_URL) || 'assets/music/';
@@ -165,6 +180,7 @@ export class Music {
     // (LBA3-SOUND: not while the game is held — the pause menu, the holomap, the inventory: the fight waits there and
     //  goes on after; the watchdog dropped the combat music 2.5 s into a pause and it came back a second after it)
     setInterval(() => {
+      if (KEEP) this._tidy();
       if (this.held) return;
       if (this.combat && this.ctx && this.ctx.currentTime - (this._lastCombatCall || 0) > 2.5) { this.combat = false; this.threatT = 0; this._update('combatOut'); }
     }, 1000);
@@ -314,9 +330,11 @@ export class Music {
   // where a playlist piece ends: the end of its body (looping renders), or its last note (pieces with an ending)
   _endPos(info) { return info.loop ? info.bodyEnd ?? info.loopEnd : info.duration; }
   // a playlist piece reached its end: outdoors a silence, indoors the next piece
-  _pieceDone(v) {
+  _pieceDone(v, now = false) {
     if (!v.list || v.stopping) return;
     const L = this._list(v.list);
+    // (MUSICKEEP-2412: indoors the next piece follows at once; is it not here yet, a looping piece goes round on until it is: no silence)
+    if (KEEP && !now && v.info.loop && !this._gapsHere(v.spec) && !this.buffers.get(L.tracks[(L.idx + 1) % L.tracks.length])?.buf) { v.passEndT = this.ctx.currentTime + FADE.end + 1; this._schedulePass(v); return; }
     clearTimeout(v.passT); v.passT = null; v.passEndT = 0;
     v.done = true; // (never revived: the piece is over)
     this.resume.delete(v.name);
@@ -328,7 +346,7 @@ export class Music {
       this._log(`end ${v.name}: silence ${(L.gapUntil - this.ctx.currentTime).toFixed(0)}s`);
       this._scheduleGap(L);
       const nx = L.tracks[(L.idx + 1) % L.tracks.length];
-      if (nx && !this.buffers.has(nx)) setTimeout(() => this.load(nx), 8000); // decode during the silence
+      if (!KEEP && nx && !this.buffers.has(nx)) setTimeout(() => this.load(nx), 8000); // decode during the silence (MUSICKEEP-2412: _soon)
     } else {
       this._next(L, 'top');
       this._log(`end ${v.name}: next ${L.tracks[L.idx]}`);
@@ -369,20 +387,21 @@ export class Music {
     return w > BAR_WAIT ? 0 : w;
   }
   // tests: end the current playlist piece now (as if it had reached its last bar)
-  finishPiece() { const v = this._current(); if (v?.list) this._pieceDone(v); return !!v?.list; }
+  finishPiece() { const v = this._current(); if (v?.list) this._pieceDone(v, true); return !!v?.list; }
 
   // ---------------------------------------------------------------- loading
-  load(name) {
+  // own: asked for by this player; anybody else's piece (the opening's, the ending's) is kept until it has played (MUSICKEEP-2412)
+  load(name, own = false) {
     let e = this.buffers.get(name);
-    if (e) { e.used = performance.now(); return e.promise; }
+    if (e) { e.used = performance.now(); if (!own) e.asked = true; return e.promise; }
     const info = this.manifest?.tracks?.[name];
     if (!info || !this.ctx) return Promise.resolve(null);
-    e = { buf: null, used: performance.now() };
-    const early = takeEarly(name);   // (P156: the title's bytes, fetched as the page started)
+    e = { buf: null, used: performance.now(), asked: !own };
+    const early = takeEarly(name) || this._takeBytes(name);   // (P156: the title's bytes, fetched as the page started)
     e.promise = (early || Promise.resolve(null)).then((ab) => ab || fetch(this.url + info.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }))
-      .then((ab) => new Promise((res, rej) => this.ctx.decodeAudioData(ab, res, rej)))
+      .then((ab) => { if (KEEP) this._evict(); return new Promise((res, rej) => this.ctx.decodeAudioData(ab, res, rej)); })
       .then((buf) => { e.buf = buf; this._evict(); this._log(`loaded ${name}`); return buf; })
-      .catch((err) => { console.warn('music load failed', name, err); this.buffers.delete(name); return null; });
+      .catch((err) => { console.warn('music load failed', name, err); this.buffers.delete(name); this.failed = { name, t: performance.now() }; return null; });
     this.buffers.set(name, e);
     return e.promise;
   }
@@ -394,7 +413,7 @@ export class Music {
     if (have) return have.promise;
     const early = takeEarly(name);
     if (!early || !ctx) { if (early) EARLY.bytes.set(name, early); return Promise.resolve(null); }
-    const e = { buf: null, used: performance.now() };
+    const e = { buf: null, used: performance.now(), asked: true };
     e.promise = early.then((ab) => (ab ? new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)) : null))
       .then((buf) => { if (!buf) { this.buffers.delete(name); return null; } e.buf = buf; this.preloadMs = Math.round(performance.now() - (EARLY.t0 || 0)); this._log(`preloaded ${name}`); return buf; })
       .catch((err) => { console.warn('music preload failed', name, err); this.buffers.delete(name); return null; });
@@ -404,12 +423,52 @@ export class Music {
   _evict() {
     const playing = new Set(this.voices.map((v) => v.name));
     const want = this.target()?.track;
-    const loaded = [...this.buffers.entries()].filter(([k, b]) => b.buf && !playing.has(k) && k !== want);
+    const loaded = [...this.buffers.entries()].filter(([k, b]) => b.buf && !playing.has(k) && k !== want && !(KEEP && this.due.has(k)));
     const extra = this.buffers.size - CACHE;
     if (extra <= 0) return;
-    loaded.sort((x, y) => x[1].used - y[1].used).slice(0, extra).forEach(([k]) => this.buffers.delete(k));
+    const over = (k) => (KEEP && this._over(k) ? 0 : 1);   // (MUSICKEEP-2412: what nobody can come back to goes first)
+    loaded.sort((x, y) => over(x[0]) - over(y[0]) || x[1].used - y[1].used).slice(0, extra).forEach(([k]) => this.buffers.delete(k));
+  }
+  // MUSICKEEP-2412: nobody comes back to it: a piece played to its end, or one whose place was left longer ago than a piece is resumed
+  _over(name) { return !(this.ctx?.currentTime - Math.max(this.resume.get(name)?.at ?? -1e9, this.dueAt.get(name) ?? -1e9) < RESUME_WINDOW); }
+  // once a second: that is let go of (what plays, what is wanted and what this place holds for later stays), and the piece that is
+  // due next is decoded
+  _tidy() {
+    if (!this.ctx || !this.manifest) return;
+    const nx = this._soon();
+    if (nx) { this.due.add(nx); this.load(nx, true); }
+    const keep = new Set([...this.voices.map((v) => v.name), this.target()?.track, ...this.due]);
+    for (const [k, b] of this.buffers) if (b.buf && !b.asked && !keep.has(k) && this._over(k)) { this.buffers.delete(k); this._log(`let go ${k}`); }
+    this._evict();
+  }
+  // the piece of this place's list that will be wanted within AHEAD s and is not here yet: at the end of the one that plays (indoors)
+  // or of the silence (outdoors), or when a fight or a story's cue has covered a piece for longer than it is resumed
+  _soon() {
+    const s = this.base, L = s?.list && this.lists.get(s.list); if (!L?.tracks.length) return null;
+    const t = this.ctx.currentTime, now = L.tracks[L.idx], nx = L.tracks[(L.idx + 1) % L.tracks.length], v = this.voices.find((x) => x.list === L.key && !x.stopping);
+    const due = L.gapUntil ? L.gapUntil - t <= AHEAD
+      : !L.started ? false
+        : v ? !this._gapsHere(s) && v.passEndT && v.passEndT - t - (v.info.loop ? FADE.end : 0.2) <= AHEAD
+          : !this.voices.some((x) => x.name === now && !x.fast) && t - (this.resume.get(now)?.at ?? -1e9) >= RESUME_WINDOW - AHEAD;
+    return due && this.has(nx) && !this.buffers.has(nx) && !(this.failed?.name === nx && performance.now() - this.failed.t < 15000) ? nx : null;   // (one that failed: asked for again after 15 s)
+  }
+  _takeBytes(name) { const b = this.bytes.get(name); if (b) this.bytes.delete(name); return b || null; }
+  _fetchBytes(name) {
+    if (this.bytes.has(name) || this.buffers.has(name)) return;
+    this.bytes.set(name, fetch(this.url + this.manifest.tracks[name].file).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null));   // (null: load() asks again)
+    while (this.bytes.size > 2) this.bytes.delete(this.bytes.keys().next().value);
   }
   _prefetch(name, list) {
+    if (KEEP) {
+      const L = list && this.lists.get(list), nx = L && L.tracks[(L.idx + 1) % L.tracks.length];
+      const cand = (L ? [nx, 'combat'] : (NEXT[name] || [])).filter((n) => n && n !== name && this.has(n)), dec = cand.filter((n) => n === 'combat' || !LISTED(n));
+      const due = new Set(dec), t = this.ctx.currentTime;
+      for (const n of this.due) if (n !== name && !due.has(n)) this.dueAt.set(n, t);   // (a door's quick back and forth: the fight's music stays a while)
+      this.due = due;
+      clearTimeout(this._preT);
+      this._preT = setTimeout(async () => { for (const n of cand) if (!dec.includes(n)) this._fetchBytes(n); for (const n of dec) { if (this.due !== due) return; await this.load(n, true); } }, 4000);
+      return;
+    }
     // a playlist piece: the next piece of its list and the combat music (the cache keeps 3: no more, or they evict each other)
     const L = list && this.lists.get(list);
     const cand = L ? [L.tracks[(L.idx + 1) % L.tracks.length], 'combat'] : (NEXT[name] || []);
@@ -441,7 +500,7 @@ export class Music {
       if (cur) this._stop(cur, fade);
       return;
     }
-    if (cur && cur.name === want.track) { this._shape(cur, want, Math.min(fade, FADE.room)); this._bindPass(cur, want); return; } // same track: keep playing
+    if (cur && cur.name === want.track) { const other = (cur.list || null) !== (want.list || null); this._shape(cur, want, Math.min(fade, FADE.room)); this._bindPass(cur, want); if (KEEP && other) this._prefetch(cur.name, want.list); return; } // same track: keep playing
     // the wanted track is still fading out (quick back-and-forth through a door): bring it back instead of restarting
     // (not a playlist piece that has reached its end)
     const back = this.voices.find((v) => v.stopping && !v.fast && !v.done && v.name === want.track);
@@ -451,12 +510,13 @@ export class Music {
       if (cur) this._stop(cur, fade);
       this._shape(back, want, Math.min(fade, FADE.room));
       this._bindPass(back, want);
+      if (KEEP) this._prefetch(back.name, want.list);   // (what is held for later is this place's again)
       this._log(`revive ${back.name}`);
       return;
     }
     // a piece that ended indoors: the next one starts when the old one has faded out over its last bars
     if (kind === 'end' && cur) { this._stop(cur, FADE.end); }
-    this.load(want.track).then((buf) => {
+    this.load(want.track, true).then((buf) => {
       if (!buf || token !== this._token) return; // superseded while loading
       const go = () => {
         if (token !== this._token) return;
@@ -525,7 +585,7 @@ export class Music {
       try { gain.disconnect(); } catch { /* already */ }
       if (!info.loop && !v.stopping && this.cueSpec?.track === s.track) { this.cueSpec = null; this._update('cue'); }
     };
-    this.voices.push(v);
+    this.voices.push(v); { const b = this.buffers.get(s.track); if (b) b.asked = false; }
     this.maxVoices = Math.max(this.maxVoices || 0, this.voices.filter((x) => !x.fast).length); // (tests: never more than two audible)
     if (s.list) {
       // a playlist piece: played to its end once (from here), then _pieceDone
