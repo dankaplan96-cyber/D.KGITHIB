@@ -58,15 +58,26 @@ way before makes from the same canvases.
 | Sent into the arrays, fourteen arrivals on Low | 281.8 MB before, 0.2 now; while the game loads 69.6 and 2.6. The plain textures are the same, 53.3 and 94.3 |
 | The most the card holds in textures at once | Low 334.3 MB before, 332.3 now, and no higher at any of the fourteen; High 382.8 and 382.1. At the end the same, 324.4 on Low |
 | The page's process after the journey, Low, six journeys each way, the last two with the final code | 1975 to 2014 MB before, 1862 to 1884 now |
-| The graphics process and the card, as Windows counts them, the same journeys | **Higher now.** Low, the card: 1648 to 1718 MB, before 1569 to 1673; the graphics process: 3135 to 3210, before 3034 to 3149. High, two journeys each way: 1959 and 1959, before 1860 and 1876; 3454 and 3461, before 3343 and 3383. The game's own textures are not more (the row above), so it is room the driver keeps. At the start of the game it does use it again: with 160 MB of textures more the card's figure is 1133 to 1142 now and 1128 to 1135 before (four starts each way), though without them it is 1149 to 1184 and 970 to 1120. After a journey this was not tried |
+| The graphics process and the card, as Windows counts them, the same journeys | higher after the journey, but it is room the driver holds and uses again (the table below). Low, the card: 1648 to 1718 MB, before 1569 to 1673; the graphics process: 3135 to 3210, before 3034 to 3149. High, two journeys each way: 1959 and 1959, before 1860 and 1876; 3454 and 3461, before 3343 and 3383 |
 | Arrivals, Low, nothing else running, three journeys each way in turn, fourteen first arrivals each | the black of all fourteen together 12.10 to 12.18 s before, 11.85 to 11.90 now. The longest frame in view is the same (the middle of the differences 0 ms), and so is the longest behind the black (1 ms better), but for the women's bath: 31 to 35 ms before, 51 to 59 now |
 | The software renderer (SwiftShader), Low | parts 1 (Citadel, the office, the terminal), 3, 5 and 6 pass |
 | The benchmark's "anisotropic filtering off", on and off again (part 4) | the filtering is changed on the card itself, the arrays' pictures untouched |
 | Other suites | `context-lost`, `ctx-loss`, `perf613-na`, `mergedrop2312` (parts 0 to 4), `module-parse` and the three desert tests of section 6 pass. `arrival-steps` failed once in the tavern, with other runs going on beside it (shaders and batches over 40 ms a slice, no texture layers among them), and passed when run again |
 
+The same fourteen places on Low, two journeys each way, and then more textures put on the card. The room the driver
+holds takes them in: with 80 and 160 MB more the figures are the lower ones now, with 320 the card's is at most 12 MB higher.
+**Right after a journey, with nothing added, the card's figure does read higher:** by 160 and 193 MB in these two pairs, by 85 in
+the mean of the six above. A card that is full, and another maker's driver, were not tried.
+
+| MB, Low | after the journey | 80 more | 160 more | 320 more |
+|---|---|---|---|---|
+| the card, before | 1523, 1572 | 1688, 1736 | 1768, 1816 | 1827, 1827 |
+| the card, now | 1716, 1732 | 1675, 1679 | 1755, 1759 | 1839, 1835 |
+| the graphics process, before | 3004, 3067 | 3251, 3314 | 3332, 3394 | 3469, 3502 |
+| the graphics process, now | 3187, 3225 | 3222, 3241 | 3281, 3305 | 3446, 3461 |
+
 On this card the times gain next to nothing, 2 % of the black: it takes the 282 MB easily. What a weak card gains is not
-measured. In memory the page's process is about 120 MB smaller and the graphics process some 80 MB larger, so the computer as a
-whole gains little on this card.
+measured. In memory the page's process is about 120 MB smaller.
 
 Not measured: a PC with 8 GB, the owner's Acer, graphics built into the processor.
 
