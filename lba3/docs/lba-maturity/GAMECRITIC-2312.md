@@ -5,7 +5,8 @@ the cave, the second half of chapter 2, chapter 3 up to the lighthouse, and chap
 or withdrawn in place. The other camera findings of those chapters stand. The console scene in chapter 3 (Z9) and chapters 8 to 14 were not checked again; they have few such scenes.*
 
 How to read this. **Played** = done with real inputs by a scripted player. **Seen** = judged from a picture.
-**Read** = from the source only. Picture numbers (A5, B3...) are in `critic-2312/`. Sizes: S = an hour, M = a day,
+**Read** = from the source only. Picture numbers (A5, B3...) are in `critic-2312/`.
+Findings have codes too (O1, W6...). The two are separate: a code in a table's first column, or in sections 1, 3 and 4, is a finding; a code after "Pictures", or in "What the player sees", is a picture. Sizes: S = an hour, M = a day,
 L = more. The cloud draws in software, so nothing here is about speed.
 
 ## 1. One page
