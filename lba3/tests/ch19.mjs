@@ -38,7 +38,7 @@ page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 const helpers = () => ev(async () => {
   const G = window.game; G.testFreeze = true;
   const I18N = await import('/src/game/i18n.js');
-  const key = (s) => Object.keys(I18N.STR.en).find((k) => /^(c19|c18|c17_|ep_)/.test(k) && I18N.t(k) === s) || s;
+  const key = (s) => Object.keys(I18N.STR.en).find((k) => /^(c19|c18|c17_|ep_|it23_)/.test(k) && I18N.t(k) === s) || s;
   window.T = {
     said: [], toasts: [],
     hook() {
