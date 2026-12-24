@@ -114,7 +114,7 @@ export class Title2412 {
   // in Settings: what the change needs is made on the title, as before, not in the first seconds of play
   town(dt) {
     const G = this.G, now = performance.now(), A = G.autoQ, c = A?.cal; this.from ??= now;
-    if (c && !c.done && A.on() && !A.test && G.state === 'title' && now - this.from < 12000) return true;
+    if (c && !c.done && A.on() && !A.test && (G.screen === 'title' || G.state === 'title') && now - this.from < 12000) return true;
     if ((this.sigT -= dt) <= 0) { this.sigT = 0.25; let s = ''; try { s = JSON.stringify(G.settings) + (G.renderer._size || ''); } catch { /* */ } if (this.sig && s !== this.sig) this.keepTill = now + 2500; this.sig = s; }
     return now < this.keepTill;
   }

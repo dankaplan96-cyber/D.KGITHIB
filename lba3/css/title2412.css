@@ -12,11 +12,17 @@
 #g24 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #g24 .g24-col { position: absolute; top: var(--g24-top); bottom: calc(44px * var(--g24-u)); right: var(--g24-right); width: var(--g24-wide); display: flex; flex-direction: column; text-align: right; }
 #g24 .g24-step { margin: calc(52px * var(--g24-u)) 0 0; padding-right: calc(98px * var(--g24-u)); font-size: calc(20px * var(--g24-u)); line-height: calc(28px * var(--g24-u)); color: var(--dim24); max-width: none; min-height: calc(28px * var(--g24-u)); }
+#g24.one .g24-step { padding-right: calc(66px * var(--g24-u)); }   /* (one digit) */
+#g24.wait .g24-step { padding-right: 0 !important; }
 #g24.he .g24-step { direction: rtl; text-align: right; }
 #g24 .g24-mea { margin-top: auto; font-size: calc(14px * var(--g24-u)); letter-spacing: 0.34em; margin-right: -0.34em; color: var(--dim24); opacity: 0.85; }
 .t2412 #loading > #boot-retry, .t2412 #loading > #boot-fail { z-index: 3; }
 .t2412 #loading > #boot-retry { max-width: var(--g24-wide); }
+:root.t2412:not(.g24-tall) #loading > #boot-fail { left: auto !important; right: var(--g24-right); transform: none !important; box-sizing: border-box; max-width: var(--g24-wide) !important; }   /* (in the column, under the name, not over the globe) */
 #g24.halt .g24-step { visibility: hidden; }
+/* from the title into a load: the lines come in soon over the solid globe, where it stands (the picture of before waited 0.4 s, not to flash over the town) */
+.t2412 #loading.arrive.whole { animation: pictureIn 0.25s 0.12s ease-out both; } .t2412 #loading.arrive.whole.up, .t2412 #loading.arrive.whole.leave { animation: none; }
+.t2412 #loading.arrive.whole:not(.up):not(.leave) .g24-step { animation: pictureIn 0.2s 0.34s ease-out both; }   /* (once the menu under it has gone) */
 /* from the loading screen to the title: the lines clear off the solid globe under them */
 #g24.out { position: fixed; z-index: 12; pointer-events: none; animation: g24out 0.8s ease-in-out both; }
 #g24.out .g24-col > :not(.g24-n) { visibility: hidden; }
@@ -30,7 +36,7 @@
 .g24-name g { fill: var(--ink24); } .g24-name circle { fill: var(--hot24); }
 
 /* ---- the title */
-.t2412 #title { background: linear-gradient(to left, rgba(3, 6, 13, 0.55) 0%, rgba(3, 6, 13, 0.3) 30%, rgba(3, 6, 13, 0.13) 45%, transparent 60%); align-items: stretch; justify-content: flex-start; gap: 0; text-align: right; box-sizing: border-box;
+.t2412 #title { background: none; align-items: stretch; justify-content: flex-start; gap: 0; text-align: right; box-sizing: border-box;
   padding: var(--g24-top) var(--g24-right) calc(26px * var(--g24-u)) calc(100% - var(--g24-right) - var(--g24-wide)); }
 .t2412 #title > .logo { display: none; }
 .t2412 #title .menu { margin-top: calc(30px * var(--g24-u)); gap: 0; min-width: 0; align-items: flex-end; }
