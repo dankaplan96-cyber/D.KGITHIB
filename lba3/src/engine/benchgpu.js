@@ -13,7 +13,7 @@
 //   particles (soft particles, blob shadows, points) · transparent (other blended surfaces) · scenery (the rest)
 import * as THREE from 'three';
 import { warmPassPrograms } from './warmup.js';
-import { arrayTextures } from './texarray.js';
+import { arrayTextures, setArrayAniso } from './texarray.js';
 import { textures } from './textures.js';
 import { LOD_DETAIL, CULL_INST, setCullInstFar, updateKitLod } from '../game/kit.js';
 import { setViewInst } from './viewinst.js';
@@ -111,9 +111,9 @@ export const GPU_VARIANTS = [
   plainFor('GPU: flat scenery material', ['scenery']),
   // texture filtering: every world texture (the materials' maps and uniforms, the draw batches' texture arrays) without
   // anisotropic filtering (trilinear only): what the anisotropy costs (each texture is sent to the GPU again on apply
-  // and undo: in the variant's warm-up)
-  { id: 'GPU: anisotropic filtering off', apply(G) { this._t = new Map(); for (const t of worldTextures(G)) if (t.anisotropy > 1) { this._t.set(t, t.anisotropy); t.anisotropy = 1; t.needsUpdate = true; } },
-    undo() { for (const [t, a] of this._t || []) { t.anisotropy = a; t.needsUpdate = true; } this._t = null; } },
+  // and undo: in the variant's warm-up; the texture arrays' filtering is changed on the card itself, TEXGROW-2312)
+  { id: 'GPU: anisotropic filtering off', apply(G) { this._t = new Map(); for (const t of worldTextures(G)) if (t.anisotropy > 1) { this._t.set(t, t.anisotropy); if (setArrayAniso(t, 1)) continue; t.anisotropy = 1; t.needsUpdate = true; } },
+    undo() { for (const [t, a] of this._t || []) { if (setArrayAniso(t, a)) continue; t.anisotropy = a; t.needsUpdate = true; } this._t = null; } },
   // far-view levers, priced before any is chosen (kit.js LOD_DETAIL, from the hero): the trees' detailed sculpt (3–9k
   // triangles; the coarse one 0.4–1.3k) to 22 m instead of Medium's 34, the grass and flowers to 30 m instead of 46
   { id: 'GPU: trees detailed to 22 m', apply() { this._n = LOD_DETAIL.near; LOD_DETAIL.near = 22; }, undo() { LOD_DETAIL.near = this._n; } },
