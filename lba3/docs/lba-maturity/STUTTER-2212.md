@@ -73,7 +73,37 @@ the same PC, 1366x768; two runs a side for the middle of chapter 17, one for the
 | Chapter 19 | 12.40 s | 0.37 s, under the loading picture |
 | Balances (Ballastra) | 12.18 s | 0.52 s, under the loading picture |
 
-What is left on the island is its residents, whose models are only asked for after the load (row 461, CONTPEOPLE-2312); on Citadel in chapter 17 nobody is in that frame: two of Citadel's merged batches are drawn for the first time there (0.56 and 0.19 of the 0.79 s).
+What is left on the island is its residents, whose models are only asked for after the load (row 461, CONTPEOPLE-2312); on Citadel in chapter 17 nobody is in that frame, and four later runs did not have it (their longest frame of play was 66 to 91 ms): seen once, most likely the busy computer standing still.
+
+**Continue in every chapter** (23.12, 19:44 to 19:58, on aab0f7f5c; RTX 4060, 1366x768, one browser, a busy PC, one run each). Continue in real
+time, then about ten seconds of play with three short walks. In none of the 22 saves was an area built on the spot; no errors.
+
+| Chapter | Save | The picture goes after | Longest frame under it |
+| --- | --- | --- | --- |
+| 1 | the well | 0.21 s | 0.15 s |
+| 2 | Citadel | 0.18 s | 0.12 s |
+| 3 | Zeelich | 0.66 s | 0.54 s |
+| 4 | Desert Island | 0.63 s | 0.54 s |
+| 5 | Desert Island | 0.65 s | 0.52 s |
+| 6 | the Hamalayi | 0.35 s | 0.25 s |
+| 7 | the Hamalayi | 0.48 s | 0.37 s |
+| 8 | Citadel | 0.45 s | 0.33 s |
+| 9 | Zeelich | 0.51 s | 0.40 s |
+| 10 | Citadel | 0.51 s | 0.37 s |
+| 11 | Ballastra | 3.3 s | 0.26 s |
+| 12 | Ballastra | 2.8 s | 0.33 s |
+| 13 | the Cradle Hall | 4.2 s | 0.33 s |
+| 14 | the workshop; Citadel | 10.9 s; 7.7 s | 0.79 s; 0.30 s |
+| 15 | the shaft | 4.7 s | 1.33 s |
+| 16 | the core | 3.1 s | 0.28 s |
+| 17 | Citadel, Ballastra's people not fetched; Principal Island | 0.29 s; 8.8 s | 0.19 s; not over 0.41 s |
+| 18 | Principal Island; the same, Ballastra's people not fetched | 4.8 s; 2.8 s | 0.72 s; 0.48 s |
+| 19 | the Water Office; Citadel | 1.6 s; 5.6 s | 0.22 s; 0.26 s |
+
+The long pictures from chapter 11 on are loads that also fetch Ballastra's 28 people; that this is their cause is taken from the code,
+not measured apart. In play many of these saves had one frame of 0.2 to 0.6 s, mostly at the first step. Three were run again with a
+profile: chapter 6 had none over 34 ms, chapter 1 one of 76, chapter 16 three of about 0.2 s, two of them only waiting. So most of it looks
+like the busy PC; not settled without a quiet one.
 
 Most in any one frame: the hands 21 to 34 ms before, 2 to 12 now (bazaar); the aim 9 to 13 before, 1 to 2 now (fight).
 One frame of 0.46 to 0.57 s while the save is prepared, behind the title, is there on both sides.
@@ -124,3 +154,18 @@ card, but the card stands still for as long as a step lasts. Build steps in the 
   `regions.js` finish: what the game and the story add to the built island 41 % (`regionBuilt`; sculpted stones, `rockGeometry`, are 22 % of the whole), the step itself 22 %,
   `retile` 20 %, the reading of the Blender kits 8 to 9 %.
 - From the way in to play: 5.2 to 7.5 s (36 slowed).
+
+## The Acer's report of 22.12, and what memory rules out (read 23.12)
+
+The owner's benchmark there (build 0.51.0, Chrome 159, plugged in, 1536x864 at 1.25, 16:37):
+
+- Chrome drew on the GTX 1050, not on the built-in Intel card.
+- On Balanced seven of the eight routes held 60 fps, the arrival 58.4. No frame was over 33.4 ms in them. The longest of the
+  whole report, 244 ms, came in the last run (Medium, 55.4 fps); there the screen itself came every 17.6 ms.
+- The processor worked 9.1 ms (median) and 13.7 (95th percentile) of the 16.7 a frame has in the street, 10.1 and 13 in the
+  sweep. The card needed 9.5 and 10.3. So the processor has little to spare.
+- The report's speed check of the processor read 4.1 to 4.5 ms in all runs but two: 10.8 in the first (the street, which held
+  60 fps all the same) and 6.0 in the last. That is a short slowdown each time, not one that lasts; what made it is not known.
+
+The card's memory is not it: at 1920x1080 on the RTX 4060 Chrome's use of the card came to 1.5 GB on High after ten places, of
+the 4 GB the GTX 1050 has. No more is concluded here before the owner's recording of a stutter.

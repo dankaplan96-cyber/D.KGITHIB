@@ -28,6 +28,7 @@ import * as THREE from 'three';
 import { FERRYQUAY2112 } from './desertown2112.js';
 import { D5, ARM, ARM_RY } from './desert1812/harbour.js';
 import { TILE } from './kit.js';
+import { QUAY2312, paveTile, courseQuad } from './quay2312.js';   // (TEXROUND-2312: long edge stones, larger paving)
 import { DSM2112 } from './desertseam2112.js';
 import { AoSet, HARBOUR, standing, footLines } from './aobake.js';   // (DESERTAO-2212: the baked shade; ?harbourao2212=old none)
 
@@ -91,16 +92,17 @@ export function fqGround(x, z, h) {
 // quads with UVs in world metres (tops: x, z; sides: along, y), one repeat each `tile` m
 function geo(quads) {
   const P = [], N = [], U = [];
-  for (const { v, n, tile } of quads) {
-    const uv = (p) => (Math.abs(n[1]) > 0.5 ? [p[0] / tile, -p[2] / tile] : Math.abs(n[0]) > 0.5 ? [-n[0] * p[2] / tile, p[1] / tile] : [n[2] * p[0] / tile, p[1] / tile]);
+  for (const { v, n, tile, one } of quads) {
+    const uv = one ? courseQuad(v, one) : (p) => (Math.abs(n[1]) > 0.5 ? [p[0] / tile, -p[2] / tile] : Math.abs(n[0]) > 0.5 ? [-n[0] * p[2] / tile, p[1] / tile] : [n[2] * p[0] / tile, p[1] / tile]);
     for (const i of [0, 1, 2, 0, 2, 3]) { P.push(...v[i]); N.push(...n); U.push(...uv(v[i])); }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   return g;
 }
+const edge = (q) => (QUAY2312 ? { ...q, one: CW } : { ...q, tile: 1.2 });   // (a coping: one course across it)
 // a top over [x0, x1] × [z0, z1]: level at y0, or sloped from y0 at z0 to y1 at z1
-const top = (x0, x1, z0, z1, y0, y1 = y0, tile = TILE.stone) => {
+const top = (x0, x1, z0, z1, y0, y1 = y0, tile = paveTile()) => {
   const n = new THREE.Vector3(0, z1 - z0, -(y1 - y0)).normalize();
   return { v: [[x0, y0, z0], [x0, y1, z1], [x1, y1, z1], [x1, y0, z0]], n: [n.x, n.y, n.z], tile };
 };
@@ -130,7 +132,7 @@ export function ferryQuay2112({ B, col, solids, stone, coping, H, W, physics, ar
   //  square-laid floor in bands out of line. The ring's floor runs on over the arm's end to the water's coping line
   //  (zN), and that coping runs on across the arm to its west face: one laid quay; the arm's own top starts under
   //  the coping (desertd5.js). Their west edges follow the arm's face, its stone face up to them
-  { const aw = (z) => ARM.x(z) - ARM.w / 2 / Math.cos(ARM_RY), a0 = aw(armEnd), a1 = aw(zN - CW), a2 = aw(zN), up = { n: [0, 1, 0], tile: TILE.stone };
+  { const aw = (z) => ARM.x(z) - ARM.w / 2 / Math.cos(ARM_RY), a0 = aw(armEnd), a1 = aw(zN - CW), a2 = aw(zN), up = { n: [0, 1, 0], tile: paveTile() };
     floor.push({ ...up, v: [[a0, TOP, armEnd], [a1, TOP, zN - CW], [AF, TOP, zN - CW], [AF, TOP, armEnd]] });
     cop.push({ ...up, v: [[a1, COP, zN - CW], [a2, ACOP, zN], [AF, ACOP, zN], [AF, COP, zN - CW]] });
     wall.push({ n: [-1, 0, 0], tile: TILE.stone, v: [[a0, TOP - 0.3, armEnd], [a2, TOP - 0.3, zN], [a2, ACOP, zN], [a0, COP, armEnd]] }); }
@@ -158,7 +160,7 @@ export function ferryQuay2112({ B, col, solids, stone, coping, H, W, physics, ar
   // (the FERRY board stands on the level sand west of the head (FERRYQUAY-2112f); its stone plinth (DESERTWALK) went with
   //  the sand ramp it stood on)
   if (A) shadedQuay(A, { floor, cop, wall, arm, stone, coping, H, W, physics });
-  else { B.add(geo(floor), floorMat); B.add(geo(cop.map((q) => ({ ...q, tile: 1.2 }))), coping); B.add(geo(wall), stone); }
+  else { B.add(geo(floor), floorMat); B.add(geo(cop.map(edge)), coping); B.add(geo(wall), stone); }
   for (const Q of FQ2112) {
     const q = { type: 'box', x: (Q.x0 + Q.x1) / 2, z: (Q.z0 + Q.z1) / 2, hw: (Q.x1 - Q.x0) / 2, hd: (Q.z1 - Q.z0) / 2, rot: 0, top: Q.top, seeThrough: true };
     col(q); solids.push({ ...q, piece: 'ferryquay', tread: true });
@@ -185,7 +187,7 @@ function shadedQuay(A, { floor, cop, wall, arm, stone, coping, H, W, physics }) 
   A.ground(H, -88, -40, -78, -14);
   A.add(geo(floor.filter((q) => !slope(q))), floorMat, 0, 0, 0, 0, 0, 0, { key: 'floors', shade: true, cuts });
   A.add(geo(floor.filter(slope)), floorMat, 0, 0, 0, 0, 0, 0, { key: 'ramps', shade: true, cuts: { x: [ramp.x0 + 0.5, FQ_EDGE.x0 + 0.5], z: [zO - 0.5] } });
-  A.add(geo(cop.map((q) => ({ ...q, tile: 1.2 }))), coping, 0, 0, 0, 0, 0, 0, { key: 'copings', shade: true, cuts });
+  A.add(geo(cop.map(edge)), coping, 0, 0, 0, 0, 0, 0, { key: 'copings', shade: true, cuts });
   A.add(geo(wall.filter(wet)), stone, 0, 0, 0, 0, 0, 0, { key: 'faces to the water', shade: true, cuts: { x: [AF + 0.6, xE - 0.6, xC + 0.6], z: [zN + 0.6, zS - 0.6] } });
   A.add(geo(wall.filter((q) => !wet(q))), stone, 0, 0, 0, 0, 0, 0, { key: 'faces to the land', shade: true, cuts: { x: [ramp.x0 - 0.5, FQ_EDGE.x0, FQ_EDGE.x1, FQ_EDGE.x1 + 0.6, xO - 0.6, xT + 0.6], y: [0.3, 0.45, 0.8, 1.3, 1.45, 1.85, 2.0], z: [ramp.z0 + 0.5, zO - 0.5, zSO + 0.5] } });
   A.add(arm[0], stone, arm[1], arm[2], arm[3], 0, arm[4], 0, { key: 'arm', shade: true, cuts: { y: [1.3, 1.45, 1.8], z: [zO + 0.5, zN, zN + 0.6] } });
