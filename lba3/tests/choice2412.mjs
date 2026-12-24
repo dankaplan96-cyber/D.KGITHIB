@@ -43,7 +43,7 @@ const one = async (name, openIt, want, plain) => {
 };
 if (PART === 'awning') {
   await load('staged-c17-mid', { c17_wl_done: true, c17_st_heard: true });
-  await ev(() => { const rs = game.story.chapters.find((c) => c.key === 'home').c17.rs; window.RS = rs; const s = rs.stall().site; cit(s.x + 1, s.z - 3.2); });
+  await ev(() => { const rs = game.story.chapters.find((c) => c.key === 'home').c17.rs; window.RS = rs; const s = rs.stall().site; if (game.room?.id !== 'p68') into('p68'); game.hero.pos.set(s.x + 1, game.physics.groundAt(s.x + 1, s.z - 3.2, s.y + 1), s.z - 3.2); game.step(0.3); P.settle(); });
   await one('awning', 'RS.choose()', 2, false);
 }
 if (PART === 'plea') {
