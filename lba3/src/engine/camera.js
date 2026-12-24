@@ -2812,10 +2812,10 @@ export class CameraRig {
       for (const o of oi) {
         for (const [dy, rr] of [[0, 0.27], [-0.45, 0.33], [-0.85, 0.36]]) {
           const [ox, oy, od] = this._ndc(p, look, o.x, o.y + dy * o.s, o.z);
-          if (od > 0.05 && od < fd && Math.hypot((ox - fx) * A, oy - fy) < fr * 1.4 + (rr * o.s) / (od * tv)) { hid = true; break; }   // (and a margin round the face)
+          if (od > 0.05 && od < fd && Math.hypot((ox - fx) * A, oy - fy) < fr * 1.4 + (rr * o.s * (o.w || 1)) / (od * tv)) { hid = true; break; }   // (and a margin round the face; w: how much wider than a man, main.js faceOf)
         }
         if (hid) break;
-        const [ox, oy, od] = this._ndc(p, look, o.x, o.y, o.z), orr = (0.27 * o.s) / (Math.max(od, 0.05) * tv), ow = orr / A;
+        const [ox, oy, od] = this._ndc(p, look, o.x, o.y, o.z), orr = (0.27 * o.s * (o.w || 1)) / (Math.max(od, 0.05) * tv), ow = orr / A;
         if (od < 0.5 || Math.abs(ox) - ow > 1 || oy + orr < -0.45) { out += CAMSCENE613W2 && !real && o === hfi ? CH_TALK_K_PART : 0.35; continue; }   // (out of the frame: a clean single; CAMSCENE-613 w2: never Twinsen's in a talk's two-shot — rule J, ch18 at the market: a shot of Zoé from his shoulder with his head out of it —; a story's own single of the speaker (speechShot, `real`: Vesk on the pier) as before)
         inF.push(o);
         if (TALK266 && od < fd && orr > FV_FG_HEAD) out += (FV_K_BIG * (orr - FV_FG_HEAD)) / 0.1;   // (VISUAL-266: a big head in front of the speaker's)
