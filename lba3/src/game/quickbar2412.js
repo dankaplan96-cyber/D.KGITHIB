@@ -104,6 +104,19 @@ body.big-text .qslot .qn { font-size: 15px; } body.big-text .qslot .qk kbd { fon
   body.hud2412 #weapon .alt { display: none; }
 }`;
 
+// how each is used, wherever the game tells it: the old lines ("R until it is in your hand", "use it from the inventory")
+// name the place's own key now. hud.js toast() asks here; inventory.js quickCard()
+const HOW = { p190_how_lightning: 'lightning', sp_c4_toast_mites: 'lightning', sp_how_wind: 'wind', sp_l_toast_ridge: 'wind', p190_how_protect: 'protect', p190_how_conch: 'conch', p190_how_lantern: 'lantern', p190_how_penguin: 'penguin' };
+export function quickToast(hud, key, vars) {
+  const id = HUD2412 && HOW[key]; if (!id) return [key, vars];
+  if (hud.game.input?.lastDevice === 'touch') return ['q24_touch', { n: t('it_' + id) }];
+  return ['q24_' + key, { q: hud.kref('q' + (QUICK.indexOf(id) + 1)) }];
+}
+export function quickCard(id, KG, touch) {
+  const i = HUD2412 ? QUICK.indexOf(id) : -1;
+  return i < 0 ? '' : touch ? t('q24_card_touch') : t('q24_card', { q: KG('q' + (i + 1)) });
+}
+
 export class QuickBar {
   constructor(game) {
     this.game = game; this.shut = false; this.pend = null; this.had = null;

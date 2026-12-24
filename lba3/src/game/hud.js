@@ -18,7 +18,7 @@ import './text/wswitch.js';   // (WEAPON-SWITCH: the pill's key hint)
 import './text/modes.js';   // (BEHAVIOUR-MODES: the mode caption)
 import { narrOf } from '../engine/voice.js';   // (NAMETAG-1812: a sign the Dino-Fly reads in Twinsen's box shows no name)
 import { FLOW613A } from './hint613.js';   // (FLOW-613 wave 1b: the arrow and the panel's timed return off)
-import { HUD2412 } from './quickbar2412.js';
+import { HUD2412, quickToast } from './quickbar2412.js';
 import { HUD310 } from './hud310.js';   // (HUD-310: the goal panel over dark rooms: css/style.css body.hud310)
 import { UI613, UI613B, saysAlready } from './ui613.js';   // (UI-613: nothing said twice, nothing overlapping: ui613.js)
 
@@ -571,6 +571,7 @@ export class HUD {
   }
 
   toast(key, vars, ms = 2300) {
+    [key, vars] = quickToast(this, key, vars);   // (HUD-2412: how a spell or an item is used: its own key)
     // {e} in any message is the talk / use key in use (UI-PASS); CONTROLS-157: a key given as kref(a) is drawn as the
     // pad's button on a pad, and named again if the device in use changes while the toast is up
     const tw = { key, vars: { e: new KeyRef(this, 'interact'), ...vars } };

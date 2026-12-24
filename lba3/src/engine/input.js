@@ -96,10 +96,11 @@ if (PAD1412) {
 // the d-pad. A control's name in the two button styles (generic face positions: bottom / right / left / top); the
 // sticks' and the d-pad's names are the same in both. The glyphs drawn for them: src/game/padglyph.js.
 export const PAD_CTRL = { action: 'a', interact: 'a', dodge: 'b', attack: 'x', ball: 'y', swap: 'lb', focus: 'rb', wheel: 'lt', map: 'lt', weapons: 'rt', inventory: 'view', pause: 'menu', view: 'l3', tswitch: 'r3', recenter: 'r3', recenterPad: 'r3', b1: 'du', b2: 'dr', b3: 'dd', b4: 'dl', cycle: 'dpad', up: 'lsu', down: 'lsd', left: 'lsl', right: 'lsr', camL: 'rsl', camR: 'rsr', move: 'ls', cam: 'rs', m_ok: 'a', m_back: 'b' };
+for (let i = 1; i < 7; i++) PAD_CTRL['q' + i] = 'q' + i;
 if (PAD1412) Object.assign(PAD_CTRL, { interact: 'b', dodge: 'rb', focus: 'r3' });
-const PAD_NAMES = {
-  xbox: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', view: 'View', menu: 'Menu', l3: 'L3', r3: 'R3' },
-  ps: { a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', view: 'Create', menu: 'Options', l3: 'L3', r3: 'R3' },
+const PAD_NAMES = {   // (q1 … q6: HUD-2412's places, the wheel's button held and one more)
+  xbox: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', view: 'View', menu: 'Menu', l3: 'L3', r3: 'R3', q1: 'RT + ↑', q2: 'RT + →', q3: 'RT + ↓', q4: 'RT + ←', q5: 'RT + X', q6: 'RT + Y' },
+  ps: { a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', view: 'Create', menu: 'Options', l3: 'L3', r3: 'R3', q1: 'R2 + ↑', q2: 'R2 + →', q3: 'R2 + ↓', q4: 'R2 + ←', q5: 'R2 + □', q6: 'R2 + △' },
 };
 const PAD_SHARED = { du: 'D-pad ↑', dr: 'D-pad →', dd: 'D-pad ↓', dl: 'D-pad ←', dpad: 'D-pad', ls: 'L stick', rs: 'R stick', lsu: 'L ↑', lsd: 'L ↓', lsl: 'L ←', lsr: 'L →', rsl: 'R ←', rsr: 'R →' };
 // a control's name in a button style ('xbox' letters, 'ps' shapes)
