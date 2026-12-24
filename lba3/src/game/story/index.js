@@ -3,6 +3,7 @@
 // all chapters are created once at start; chapters decide who is where.
 import { wizardDoors, wizardExit } from '../wizards.js';
 import { recast512 } from '../peoples512.js';
+import { keepDress } from '../wrongbody2412.js';
 import { lba1Doors, lba1Exit } from '../lba1places.js';
 import { sewerDoors, sewerExit } from '../sewers.js';
 import { tavernDoors, tavernExit } from '../tavern.js';
@@ -262,6 +263,7 @@ export class Story {
     // DRESS-1 (characters.js): people who share a model each get their own dress; the one the model is named after (or
     // else the first) keeps the model's. Worked out from the whole cast every time, so a person's dress never depends on
     // which areas are built yet or on the save
+    keepDress(list);   // (WRONGBODY-2412)
     const owner = new Set(list.filter((d) => d.char && d.id === d.char).map((d) => d.char)), n = {};
     for (const d of list) {
       if (!d.char || d.dress != null) continue;
