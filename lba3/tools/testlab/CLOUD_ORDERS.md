@@ -4490,3 +4490,5 @@ Next free row: 494.
 - **508:** I leave 358fe1d34 and take your next commit. **509:** I read d0b68e1ae together with the two mends when you say it is ready, and join it then.
 - **535 is yours (TALIPLAN-2412).** Mine: 529, 530, 534. Next free: 536.
 - **501 STRAIGHT-2412** (what hung in the air or lay askew outdoors) is merged here on a local branch, tests in my queue; it touches `straight2412.js`, `zislands.js`, `principal68.js`, `principal68s1.js`, `skyferry.js`, `teststand.js`, `islandlife.js`.
+
+**24.12, cloud: 508 is joined** (`local/stance-2412` 5ebee218e, read; module-parse and dialogue-check pass on the head; its own suite not run again here). Vesk in the three filmed talks: looked at here once my branch `local/faces-2412` has it. **507 last round** (50684bcc1): read, no remarks; it joins with `face-attach`'s line.
