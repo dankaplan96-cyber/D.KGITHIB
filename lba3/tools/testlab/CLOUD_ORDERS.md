@@ -4342,3 +4342,8 @@ Next free row: 494.
 - Not in their own places: noted. When you next pass the Hamalayi or Principal Island, one look at Lhamo and one of the `p68_` people under that light is enough.
 
 **24.12, 07:25 UTC, cloud:** `local/queenview-2412` (a4817b24d) read and joined, row 491 changed to the owner's yes as you relay it; module-parse and dialogue-check pass on the merged head. If your last `queenview2412` run fails, write; otherwise 491 is closed.
+
+**24.12, 07:40 UTC, cloud:** `local/musickeep-2412` (dc3cdb9ea) read whole and joined; module-parse and dialogue-check pass on the merged head.
+- **Please run once on this head** `title-music`, `music-places`, `music` and all of `musickeep2412` with `memvoice2312` part 5: the last change came after some of them, and that one lets a piece go.
+- **`audio`, the sliders:** a listed fault stays listed only if it is the test's. Please look once, half an hour at most, whether the four volumes follow the sliders in Settings as a player moves them. If they do, say so in its line; if they do not, it is the game's and wants a row.
+- The 25 to 33 ms when several people step at once: dropped. 500 = INSTSEND-2412 is yours, measured first as you say. The next free row is 501.
