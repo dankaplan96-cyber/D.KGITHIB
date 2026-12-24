@@ -1,6 +1,6 @@
 # The Awakening, played from A to Z by a critic (23.12.2026)
 
-*Still to be added: the School, the temple tour, the sweep of rooms and islands, and the new/known marks.*
+*Still to be added: the School, the temple tour, the sweep of rooms and islands.*
 
 *Correction of 24.12: my first runs used a switch that also turns off the journey films and the close camera scenes. I played
 the cave, the second half of chapter 2, chapter 3 up to the lighthouse, and chapters 5, 6, 7, 15 and 16 again with them on. S1, V1, V4, Z1, L2, X2 and D1 were wrong or too hard, and are corrected
@@ -48,6 +48,8 @@ and the longest dull stretch.
 
 ## 2. By chapter and place
 
+*In the last column: **new** = I found no such row in FEEDBACK-REGISTRY.md; **known** = it is there, with the row's number.*
+
 ### Title, Quick Setup, opening film
 Played and seen. The film lasts 122 seconds.
 
@@ -56,11 +58,11 @@ image. The film goes from sea to harbour to drill to kitchen without a cut that 
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| O1 | Quick Setup has **Classic** (tank turning) already chosen (A2). | Most itch players have never used tank controls. "He walks badly" is decided in the first minute. | Preselect Modern; keep Classic one click away, named "as in LBA2". Setup screen and its defaults. **S** | seen, every time |
-| O2 | The title has two credits that disagree: English voices "made with ElevenLabs", then "generated with Piper". Both are tiny and pale over a busy town (A1). | It is the first text he meets. It looks unfinished, and one of the two is wrong. | One true line, moved to a Credits button; a darker band behind the menu. **S** | seen |
-| O3 | A mast stands in front of SUNBRIDGE on the banner, and a lamp in front of sleeping Doran (A3). | This shot introduces the Project's name. | Move the camera 1.5 m to the side. `opening` film. **S** | seen |
-| O4 | Close-ups of Arthur and Zoé are against a bare beige wall. | The rest of the kitchen is rich, so the empty wall stands out. | Turn the camera to the dresser, or hang two pictures. **S** | seen |
-| O5 | "Twelve years after Twinsen's last adventure" is a very small line. | It is the one fact a new player needs. | Twice the size, one second longer. **S** | seen |
+| O1 | Quick Setup has **Classic** (tank turning) already chosen (A2). | Most itch players have never used tank controls. "He walks badly" is decided in the first minute. | Preselect Modern; keep Classic one click away, named "as in LBA2". Setup screen and its defaults. **S** | seen, every time · known in part (95) |
+| O2 | The title has two credits that disagree: English voices "made with ElevenLabs", then "generated with Piper". Both are tiny and pale over a busy town (A1). | It is the first text he meets. It looks unfinished, and one of the two is wrong. | One true line, moved to a Credits button; a darker band behind the menu. **S** | seen · new, mended since |
+| O3 | A mast stands in front of SUNBRIDGE on the banner, and a lamp in front of sleeping Doran (A3). | This shot introduces the Project's name. | Move the camera 1.5 m to the side. `opening` film. **S** | seen · new |
+| O4 | Close-ups of Arthur and Zoé are against a bare beige wall. | The rest of the kitchen is rich, so the empty wall stands out. | Turn the camera to the dresser, or hang two pictures. **S** | seen · new |
+| O5 | "Twelve years after Twinsen's last adventure" is a very small line. | It is the one fact a new player needs. | Twice the size, one second longer. **S** | seen · new |
 
 ### Chapter 1: The Well (house, town, harbour, well)
 Played from a new game, with 60 pictures. The script knows the way and needs about 6 minutes to reach the well; a
@@ -74,14 +76,14 @@ Petting the Dino-Fly (A15) is pure LBA. The outline that shows Twinsen through a
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| W1 | In the **first talk of the game** a signpost fills a third of the picture from three of the four angles used (A4, A5). | Zoé is the first person he speaks with outdoors. | Move the signpost 3 m along the lane. **S** | played at reading pace, every time |
-| W2 | The goal reads **"Next: Optional: what did Tim throw in the well?"** (A9). | He goes after an optional thing thinking it is the way on. The owner's rule is that optional tasks stay secret. | Add `pr_obj_tim` to `OPTIONAL_SUBS` in `src/game/journal613.js`. **S** | played, every time |
-| W3 | A counter is shown as a step: "Next: 0/3", "Next: 3/3" (A10). | It reads as a bug. | In `src/game/hud.js` (about line 440) join a bare counter to the goal: "Wake the three dark crystals 2/3". **S** | played |
-| W4 | **"Stuck? The journal (J) has a hint."** appears exactly when he succeeds (A10), and again after the yard. | The game says he failed at the moment he won. | `src/game/hint613.js` line 272 counts three uses of the same kind of thing as three failed tries, also when each one succeeded. Clear the count whenever a flag or an "n/3" changes. **S** | played, twice |
-| W5 | "Get the lid key from Mira at the water office", while Mira stands beside the well. | A walk to an empty office. | Change `oh_pr_key` to "from Mira, by the well". **S** | played |
-| W6 | Treetops, awnings, a statue's head and roofs fill the front of the picture (A7). | He walks blind for a second or two in the most visited place. | Fade whatever stands between the camera and him within 4 m, not only what covers him. **M** | played, about 9 of 60 pictures |
-| W7 | The goal says how to do it: "Kick the lid open: Aggressive (F3), then W by the lid's weak spot". | The first small puzzle solves itself. | Goal: "The lid is rusted shut". Move the keys to a hint after 30 s. **S** | played |
-| W8 | The house and the water office are very wide. One floor tile runs through the whole place, and furniture stands in islands (A11). | He is small and reading is hard. A home that size does not feel like a home. | Bring the room camera 25 % nearer. Give each part its own floor: kitchen stone, wood by the fire, office carpet. **M** | seen |
+| W1 | In the **first talk of the game** a signpost fills a third of the picture from three of the four angles used (A4, A5). | Zoé is the first person he speaks with outdoors. | Move the signpost 3 m along the lane. **S** | played at reading pace, every time · known kind (328, 336), being mended |
+| W2 | The goal reads **"Next: Optional: what did Tim throw in the well?"** (A9). | He goes after an optional thing thinking it is the way on. The owner's rule is that optional tasks stay secret. | Add `pr_obj_tim` to `OPTIONAL_SUBS` in `src/game/journal613.js`. **S** | played, every time · new, mended since |
+| W3 | A counter is shown as a step: "Next: 0/3", "Next: 3/3" (A10). | It reads as a bug. | In `src/game/hud.js` (about line 440) join a bare counter to the goal: "Wake the three dark crystals 2/3". **S** | played · new, mended since |
+| W4 | **"Stuck? The journal (J) has a hint."** appears exactly when he succeeds (A10), and again after the yard. | The game says he failed at the moment he won. | `src/game/hint613.js` line 272 counts three uses of the same kind of thing as three failed tries, also when each one succeeded. Clear the count whenever a flag or an "n/3" changes. **S** | played, twice · new, mended since |
+| W5 | "Get the lid key from Mira at the water office", while Mira stands beside the well. | A walk to an empty office. | Change `oh_pr_key` to "from Mira, by the well". **S** | played · new, mended since |
+| W6 | Treetops, awnings, a statue's head and roofs fill the front of the picture (A7). | He walks blind for a second or two in the most visited place. | Fade whatever stands between the camera and him within 4 m, not only what covers him. **M** | played, about 9 of 60 pictures · known, still not good (335) |
+| W7 | The goal says how to do it: "Kick the lid open: Aggressive (F3), then W by the lid's weak spot". | The first small puzzle solves itself. | Goal: "The lid is rusted shut". Move the keys to a hint after 30 s. **S** | played · known question (385) |
+| W8 | The house and the water office are very wide. One floor tile runs through the whole place, and furniture stands in islands (A11). | He is small and reading is hard. A home that size does not feel like a home. | Bring the room camera 25 % nearer. Give each part its own floor: kitchen stone, wood by the fire, office carpet. **M** | seen · new |
 
 **Keep when merging (chapter 1):** the knocking pipe at breakfast; petting the Dino-Fly; the neighbours round the well.
 
@@ -92,10 +94,10 @@ Played four times.
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| K1 | The strainer tick is the first real fight, about ten minutes in. A script that knows the trick lost 9 to 40 health, and three clovers in one run. | A new player may leave here. | Third failure: the tell gets longer and a line names the trick. Try it with two people who have never played. **S** | played by a script; **needs people** |
-| K2 | Messages pile up when he is quick: three boxes over the picture (A10). | Nobody reads three boxes during action. | One at a time. A newer message of the same kind replaces the older one. **S** | played |
-| K3 | "Find the source of the heat" says nothing about this room. The third crystal hides behind a wall corner. | He circles a dark room. | When he sees the first dark crystal, change the goal to "Wake the dark crystals". A faint glow on the third. **S** | played |
-| K4 | The camera is far, and props are the same grey-brown as the floor. | He misses the chest and the valve. | Camera 20 % nearer; a warm rim light on things that can be used. **M** | seen |
+| K1 | The strainer tick is the first real fight, about ten minutes in. A script that knows the trick lost 9 to 40 health, and three clovers in one run. | A new player may leave here. | Third failure: the tell gets longer and a line names the trick. Try it with two people who have never played. **S** | played by a script; **needs people** · known, still hard (87, 97) |
+| K2 | Messages pile up when he is quick: three boxes over the picture (A10). | Nobody reads three boxes during action. | One at a time. A newer message of the same kind replaces the older one. **S** | played · new |
+| K3 | "Find the source of the heat" says nothing about this room. The third crystal hides behind a wall corner. | He circles a dark room. | When he sees the first dark crystal, change the goal to "Wake the dark crystals". A faint glow on the third. **S** | played · new |
+| K4 | The camera is far, and props are the same grey-brown as the floor. | He misses the chest and the valve. | Camera 20 % nearer; a warm rim light on things that can be used. **M** | seen · new |
 
 ### Chapter 2: The Project (three valves)
 Orchard, depot and cliffs played with real inputs.
@@ -106,10 +108,10 @@ is a changed town, not only a number (A14). "Vesk sent me." "Nobody told me." is
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| P1 | "Next:" names the depot first. It is the hardest of the three (health 10 to 5 in one visit). | New players do lists in order. | List the orchard first, then the cliffs, then the depot. **S** | played |
-| P2 | At the depot the valve and Twinsen are behind a fat pipe and a mast while drones shoot (A12). | He is hit by things he can't see. | Move the mast; give the yard a camera from the open side. **S** | played |
-| P3 | At the pipe map Mira speaks from another desk and nobody is in the frame (A11). | He doesn't know who speaks. The cliffs' only clue is in this line. | Cut to Mira for her line. **S** | played |
-| P4 | Rock patches on the grass have straight cut edges. | They look like missing ground. | Blend the edges, or ring them with small stones. **S** | seen |
+| P1 | "Next:" names the depot first. It is the hardest of the three (health 10 to 5 in one visit). | New players do lists in order. | List the orchard first, then the cliffs, then the depot. **S** | played · new |
+| P2 | At the depot the valve and Twinsen are behind a fat pipe and a mast while drones shoot (A12). | He is hit by things he can't see. | Move the mast; give the yard a camera from the open side. **S** | played · new |
+| P3 | At the pipe map Mira speaks from another desk and nobody is in the frame (A11). | He doesn't know who speaks. The cliffs' only clue is in this line. | Cut to Mira for her line. **S** | played · new |
+| P4 | Rock patches on the grass have straight cut edges. | They look like missing ground. | Blend the edges, or ring them with small stones. **S** | seen · new |
 
 ### Chapter 2, second half: the pump room, Vesk, the office, the flight
 Played with real inputs, talks at reading pace.
@@ -120,11 +122,11 @@ right. The confrontation at the beam is staged well (B3).
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| P5 | "Next: Behind the brick pier: open the houses' line", and the prompt on the valve says the same. | The game solves its best puzzle for him. | Goal: "One pipe too many. Which one takes the water?" The valve's prompt: "Turn". **S** | played |
-| P6 | The pump room is nearly black, and the room takes less than half the screen (B1). | The clue is a third pipe, and it is dark on dark. | A lamp over the pipes, copper that shines, camera 25 % nearer. **S** | seen |
-| P7 | Vesk's first talk with Twinsen is eight lines in one far shot (B2). | This is the villain's introduction and his face is never seen. | Being mended (room talks). Do this scene first. | played |
-| P8 | In the office Zoé is a small red figure in a dark room (B4). On the way out the guard sees her at the door. | He plays a new person for the first time and can't find her. | Light the floor she can use; stop the guard's turn while the plan is in her hands. **S** | played once |
-| P9 | After the confrontation come the home radio, Doran, a form from Ama, and Doran again. Home is visited three times. | The story has just caught fire, and he is sent on errands. | Let the radio call reach him at the beam, and let Doran wait with the ship ready. Keep Ama's form as a joke he can meet later. **M** | played |
+| P5 | "Next: Behind the brick pier: open the houses' line", and the prompt on the valve says the same. | The game solves its best puzzle for him. | Goal: "One pipe too many. Which one takes the water?" The valve's prompt: "Turn". **S** | played · known question (385) |
+| P6 | The pump room is nearly black, and the room takes less than half the screen (B1). | The clue is a third pipe, and it is dark on dark. | A lamp over the pipes, copper that shines, camera 25 % nearer. **S** | seen · known; partly the owner's wish (28) |
+| P7 | Vesk's first talk with Twinsen is eight lines in one far shot (B2). | This is the villain's introduction and his face is never seen. | Being mended (room talks). Do this scene first. | played · known kind (336), being mended |
+| P8 | In the office Zoé is a small red figure in a dark room (B4). On the way out the guard sees her at the door. | He plays a new person for the first time and can't find her. | Light the floor she can use; stop the guard's turn while the plan is in her hands. **S** | played once · new |
+| P9 | After the confrontation come the home radio, Doran, a form from Ama, and Doran again. Home is visited three times. | The story has just caught fire, and he is sent on errands. | Let the radio call reach him at the beam, and let Doran wait with the ship ready. Keep Ama's form as a joke he can meet later. **M** | played · new |
 
 **Keep when merging (chapter 2):** the Whispering Cliffs; the pump room with one pipe too many; the meeting with Vesk at the beam.
 **Errands to cut:** the second and third visits home, and Ama's form (P9).
@@ -139,16 +141,16 @@ when the mills stop, and says so. Talks outdoors are filmed well.
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| Z1 | *Corrected: the arrival has a film,* and it is good: the ship before a violet planet, then over the clouds, then down on the pad. After it the first picture he plays in is a wall with a door (B5), and the narrator speaks of a pink sky and islands. | The lovely view stops where the play begins. | Start the talk facing the clouds, not the gate. **S** | seen with films on |
-| Z2 | The sky is pale grey-white, and the ground is the same grey gravel in every street. | The lovely houses stand in fog. | A warmer sky as the text says; paving in the streets, gravel only at the edges. **M** | seen |
-| Z3 | The lift job names each act: hook the chain, ring the bell, back down, the switch, step on, push the cart. | Six orders in a row. He obeys and never solves. | One goal, "Get the water cart up". Kell's lines already hold the clues. Steps only in the journal. **S** | played |
-| Z4 | At the top of the old mill the cog is taken behind the turning sail, and on the climb the deck fills the view (B9, B10). | The best view on the island and the chapter's prize are both hidden. | A fixed camera from the town side for the last landing. **S** | played |
-| Z5 | Three mills, three targets, the same line three times: "The sails slow down... and stop." | The second and third add nothing. | Three different brakes (a still target, one seen only between the sails, one from above), or one mill that stops all. **M** | played |
-| Z6 | The lighthouse dials: the log gives the order (B11), then the same order stands beside the dials (B12), and Zoé says it aloud. | Nothing is left to work out in Zoé's own scene. | Remove the cards beside the dials. Let the log show the signs in the view from the windows. **S** | played |
-| Z7 | The workshop and the lamp room stand in a black field that takes more than half the screen (B8). | Pretty rooms are seen as miniatures. | Room camera nearer; a soft tint outside the walls instead of black. **M**, helps every small room | seen |
-| Z8 | The goal says "Stop Vesk on the platform". Then he talks, and Vesk leaves through the floor. | After a chapter of work for this meeting, the player does nothing in it. | Give him one act: a last throw that jams the hatch and wins a prize (Vesk drops the survey sheet), whether or not Vesk gets away. **M** | played |
-| Z9 | The console scene starts with a gate lamp in the lens (B13), and three lines are spoken from behind the barrier (B14). | It is the turn of the story: the shaft is sealed. | A fixed camera over the console, from the street side. **S** | played at reading pace |
-| Z10 | From the shield to the desert there are 26 lines with one short walk between them. Then two days of travel pass in one sentence. | It is the longest stretch without a decision so far. | Cut the console talk by half (Arthur's radio line is the strong one) and show the ferry at sea for five seconds. **S** | played |
+| Z1 | *Corrected: the arrival has a film,* and it is good: the ship before a violet planet, then over the clouds, then down on the pad. After it the first picture he plays in is a wall with a door (B5), and the narrator speaks of a pink sky and islands. | The lovely view stops where the play begins. | Start the talk facing the clouds, not the gate. **S** | seen with films on · new |
+| Z2 | The sky is pale grey-white, and the ground is the same grey gravel in every street. | The lovely houses stand in fog. | A warmer sky as the text says; paving in the streets, gravel only at the edges. **M** | seen · new |
+| Z3 | The lift job names each act: hook the chain, ring the bell, back down, the switch, step on, push the cart. | Six orders in a row. He obeys and never solves. | One goal, "Get the water cart up". Kell's lines already hold the clues. Steps only in the journal. **S** | played · known question (246, 299) |
+| Z4 | At the top of the old mill the cog is taken behind the turning sail, and on the climb the deck fills the view (B9, B10). | The best view on the island and the chapter's prize are both hidden. | A fixed camera from the town side for the last landing. **S** | played · new |
+| Z5 | Three mills, three targets, the same line three times: "The sails slow down... and stop." | The second and third add nothing. | Three different brakes (a still target, one seen only between the sails, one from above), or one mill that stops all. **M** | played · new |
+| Z6 | The lighthouse dials: the log gives the order (B11), then the same order stands beside the dials (B12), and Zoé says it aloud. | Nothing is left to work out in Zoé's own scene. | Remove the cards beside the dials. Let the log show the signs in the view from the windows. **S** | played · known question (151, 327) |
+| Z7 | The workshop and the lamp room stand in a black field that takes more than half the screen (B8). | Pretty rooms are seen as miniatures. | Room camera nearer; a soft tint outside the walls instead of black. **M**, helps every small room | seen · new |
+| Z8 | The goal says "Stop Vesk on the platform". Then he talks, and Vesk leaves through the floor. | After a chapter of work for this meeting, the player does nothing in it. | Give him one act: a last throw that jams the hatch and wins a prize (Vesk drops the survey sheet), whether or not Vesk gets away. **M** | played · new |
+| Z9 | The console scene starts with a gate lamp in the lens (B13), and three lines are spoken from behind the barrier (B14). | It is the turn of the story: the shaft is sealed. | A fixed camera over the console, from the street side. **S** | played at reading pace · new |
+| Z10 | From the shield to the desert there are 26 lines with one short walk between them. Then two days of travel pass in one sentence. | It is the longest stretch without a decision so far. | Cut the console talk by half (Arthur's radio line is the strong one) and show the ferry at sea for five seconds. **S** | played · new |
 
 **Keep when merging (chapter 3):** Irsa's bench; the three mills stopping and the fountain with them; the gate closing on the shaft.
 **Errands to cut:** two of the three mills (Z5); the orders at the lift (Z3).
@@ -164,13 +166,13 @@ asleep on the rope, a real use for Discreet. Kesh is warm, and Tarra, Hesk and I
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| G1 | He stands at the dig's gate with the code in his hand, and is sent to the School for a pearl, by ferry to Citadel for the spell, and back by ferry. | The story stops at its most exciting door. | Let Hougo teach the lightning himself, or let Bersimon be in his study that day. Keep the tent for later visits. **M** | played |
-| G2 | Health went from 11 to 2 between the post and the gate, and the goal then sends him travelling. | A new player arrives at the mites almost dead. | A place to rest at Ilka's camp (tea, a cot) after the notebook. **S** | played by a script; needs people |
-| G3 | (I2) A cactus stands in front of Twinsen in the pictures of the drill test. | It hides the best scene. | Move it 3 m. **S** | played |
-| G4 | The way to the post, the School and the camp goes over the same bare sand and grey rock, and the rock has cut edges. | Four walks look alike. | One landmark per road: flags, a wreck, a well. **M** | seen |
-| G5 | (I3) The School's entrance hall is a very large dim floor with nothing in it. | The first sight of a school of magic is a car park. | Pupils, one working wonder in the middle, or half the size. **M** | seen |
-| G6 | At the bottom of the dig, close to the pillars, he slides to the lower edge of the picture and black pillar tops cover the floor (I4). | He has to find the front of five discs while he can hardly see himself. | Raise the camera inside the ring, or fade a pillar that is nearer than he is. **S** | played |
-| G7 | "My mast rope snapped: fetch one", after "my pump is stuck: mend it". Two favours before the story moves. | The same shape twice in ten minutes; the pump is the good one. | Hesk sails at once, because Tarra asked. Doran's rope becomes a side job with a prize. **S** | played |
+| G1 | He stands at the dig's gate with the code in his hand, and is sent to the School for a pearl, by ferry to Citadel for the spell, and back by ferry. | The story stops at its most exciting door. | Let Hougo teach the lightning himself, or let Bersimon be in his study that day. Keep the tent for later visits. **M** | played · known; the owner chose this detour (214) |
+| G2 | Health went from 11 to 2 between the post and the gate, and the goal then sends him travelling. | A new player arrives at the mites almost dead. | A place to rest at Ilka's camp (tea, a cot) after the notebook. **S** | played by a script; needs people · new |
+| G3 | (I2) A cactus stands in front of Twinsen in the pictures of the drill test. | It hides the best scene. | Move it 3 m. **S** | played · new |
+| G4 | The way to the post, the School and the camp goes over the same bare sand and grey rock, and the rock has cut edges. | Four walks look alike. | One landmark per road: flags, a wreck, a well. **M** | seen · known, still not good (331, 338) |
+| G5 | (I3) The School's entrance hall is a very large dim floor with nothing in it. | The first sight of a school of magic is a car park. | Pupils, one working wonder in the middle, or half the size. **M** | seen · known, still not good (418) |
+| G6 | At the bottom of the dig, close to the pillars, he slides to the lower edge of the picture and black pillar tops cover the floor (I4). | He has to find the front of five discs while he can hardly see himself. | Raise the camera inside the ring, or fade a pillar that is nearer than he is. **S** | played · new |
+| G7 | "My mast rope snapped: fetch one", after "my pump is stuck: mend it". Two favours before the story moves. | The same shape twice in ten minutes; the pump is the good one. | Hesk sails at once, because Tarra asked. Doran's rope becomes a side job with a prize. **S** | played · new |
 
 **Keep when merging:** the pump that starts to run and wets the oasis; the notebook taken in the storm; Dallan's test stand.
 
@@ -182,11 +184,11 @@ changes sides because Twinsen quotes his own words back to him, which is good wr
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| S1 | *Corrected: there is a film.* The glider leaves the desert and comes in over the pines, about five seconds in all, with the pilot unseen. | A pretty picture, but short for the bravest thing he has done so far. | One more shot, of the two of them in the glider with the dunes below. **M**, not urgent | seen with films on |
-| S2 | The vent opens and two plumes rise "far to the south", but the picture shows Twinsen, a bush and a cliff (C3). | The reward for the whole chapter is told, not seen. | Turn the camera to the plumes for three seconds. **S** | played |
-| S3 | A bush covers half of Twinsen in all of Dallan's talk (C4). | The best talk of the chapter. | Move the bush 2 m. **S** | played at reading pace |
-| S4 | In the landing talk the glider's wing hides Hesk and Twinsen (C5). | First picture of a new land. | Turn the glider a quarter, or stand Hesk at its nose. **S** | played |
-| S5 | The light from the open hatch is a thick white cone that looks solid (C6). | It reads as an object. | Half the opacity, soft edges. **S** | seen |
+| S1 | *Corrected: there is a film.* The glider leaves the desert and comes in over the pines, about five seconds in all, with the pilot unseen. | A pretty picture, but short for the bravest thing he has done so far. | One more shot, of the two of them in the glider with the dunes below. **M**, not urgent | seen with films on · new |
+| S2 | The vent opens and two plumes rise "far to the south", but the picture shows Twinsen, a bush and a cliff (C3). | The reward for the whole chapter is told, not seen. | Turn the camera to the plumes for three seconds. **S** | played · new |
+| S3 | A bush covers half of Twinsen in all of Dallan's talk (C4). | The best talk of the chapter. | Move the bush 2 m. **S** | played at reading pace · new |
+| S4 | In the landing talk the glider's wing hides Hesk and Twinsen (C5). | First picture of a new land. | Turn the glider a quarter, or stand Hesk at its nose. **S** | played · new |
+| S5 | The light from the open hatch is a thick white cone that looks solid (C6). | It reads as an object. | Half the opacity, soft edges. **S** | seen · new |
 
 **Keep when merging:** Dallan hearing his own words; the shovel for a jar; the two plumes in the desert (once they can be seen).
 
@@ -200,11 +202,11 @@ right humour. The village and the monastery look good (D1, D2).
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| L1 | The goal says "watch the gauge by the winch, crank only on green" before Tashi and Dawa have said a word about the kicks. | The rule is given away, and then the talk explains it again. | Goal: "Winch Tashi and Dawa up". The gauge and the talk are enough. **S** | played |
+| L1 | The goal says "watch the gauge by the winch, crank only on green" before Tashi and Dawa have said a word about the kicks. | The rule is given away, and then the talk explains it again. | Goal: "Winch Tashi and Dawa up". The gauge and the talk are enough. **S** | played · known question (385) |
 | L2 | *Withdrawn in the main: with the camera scenes on, the winch pictures are good,* and the platform is seen all the way up. The wizard is still in front in the first one. | | Send him to the right of the crates after the ward. **S** | seen with films on |
-| L3 | Yorna is so large that her head or belly covers whoever else speaks (D4, D5). | Tashi's warning and the goodbye with Pim are lost behind her. | In talks of three or more, stand her at the back; or give the camera search her real width. **S to M** | played at reading pace |
-| L4 | Yorna, station, Pim, icefall, Pim, station, Yorna: six walks for one fuse. | It is the third "first do me a favour" in three chapters (rope, jar, kite). | Let Pim follow him to the icefall, and hand over the fuse there. **S** | played |
-| L5 | The cliff behind the lift is one flat dark sheet. | It is the backdrop of the whole second half. | Ledges with snow, icicles, a little colour change. **M** | seen |
+| L3 | Yorna is so large that her head or belly covers whoever else speaks (D4, D5). | Tashi's warning and the goodbye with Pim are lost behind her. | In talks of three or more, stand her at the back; or give the camera search her real width. **S to M** | played at reading pace · new |
+| L4 | Yorna, station, Pim, icefall, Pim, station, Yorna: six walks for one fuse. | It is the third "first do me a favour" in three chapters (rope, jar, kite). | Let Pim follow him to the icefall, and hand over the fuse there. **S** | played · new |
+| L5 | The cliff behind the lift is one flat dark sheet. | It is the backdrop of the whole second half. | Ledges with snow, icicles, a little colour change. **M** | seen · new |
 
 **Keep when merging:** the winch in the quiet; the dead tree that becomes a bridge; Tashi's goodbye.
 **Errands to cut:** the kite and the fuse as two jobs (L4).
@@ -218,11 +220,11 @@ Tashi answers the signal with his belt buckle. Two suns and turning mirrors make
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| V1 | *Corrected:* the camera does come nearer for Sendell's first words, but it is one picture of Twinsen's back and a lamp-sized crystal for eight lines (E1 shows it without the camera scene). | The later meeting (chapter 15) shows how good this can be: his face in profile, her light filling the room. | Use the same picture here: from the side, his face lit by her. **S** | seen with films on |
-| V2 | The dome is a square stone room with no dome and no sky (E1). | The outside promises an observatory. | A round wall or a ring of ribs, an open slit, a star floor. **M** | seen |
-| V3 | "Below, Citadel is not the island Twinsen left", while the picture shows a bare plateau, a sign and a windsock (E3). | The turn to the evacuation is told, not shown. | One wide shot of the ships and the queue on the bridge. **S** | played |
+| V1 | *Corrected:* the camera does come nearer for Sendell's first words, but it is one picture of Twinsen's back and a lamp-sized crystal for eight lines (E1 shows it without the camera scene). | The later meeting (chapter 15) shows how good this can be: his face in profile, her light filling the room. | Use the same picture here: from the side, his face lit by her. **S** | seen with films on · new |
+| V2 | The dome is a square stone room with no dome and no sky (E1). | The outside promises an observatory. | A round wall or a ring of ribs, an open slit, a star floor. **M** | seen · new |
+| V3 | "Below, Citadel is not the island Twinsen left", while the picture shows a bare plateau, a sign and a windsock (E3). | The turn to the evacuation is told, not shown. | One wide shot of the ships and the queue on the bridge. **S** | played · new |
 | V4 | *Withdrawn: the second flight has its film too* (the monastery, then Citadel from the sea). | | | seen with films on |
-| V5 | Six lines of radio are spoken over his back at the vent (E2). | Arthur's fear is the emotional point. | Cut to Twinsen's face for "WE'RE not on it!". **S** | played |
+| V5 | Six lines of radio are spoken over his back at the vent (E2). | Arthur's fear is the emotional point. | Cut to Twinsen's face for "WE'RE not on it!". **S** | played · new |
 
 **Keep when merging:** the telescope that points down; Sendell; "That's where we keep the goats now."
 
@@ -235,12 +237,12 @@ down, then.") (F1). Zoé comparing the timetable with the driver's route is a re
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| E1 | The three "hill farmers" stand on paved town streets and by the spaceport (F2, F3). Grull says "Grull doesn't leave the farm" next to a street lamp. | Zoé's own chapter loses its sense. The three talks take less than a minute. | Stand them at three places on the hill with a fence, goats, a door. `FARMS` in `src/game/story/evacuation.js` line 33, `castrounds.js` lines 150-154. **S to M** | played, read |
-| E2 | Five jobs arrive in one list, and most of them are "walk to a person, hear two lines". | 1800 metres is the longest walk of any chapter so far. | Let Mira and Pippa come to the square and wait by Gilbert. Two walks fewer. **S** | played |
-| E3 | "Everyone's at the lighthouse", and the picture shows Grull, a barrow and one hat (F4). | The result of Zoé's work can't be seen. | Six to eight people with bundles and goats, already modelled for the town. **S** | seen |
-| E4 | The pump-room roof fills half the picture while the group speaks at the landing (F5). | It hides Zoé and the gate. | Let the talk camera avoid the roof, or start from the lane's side. **S** | played at reading pace |
-| E5 | "Full depth in three days", and from here on every side quest is still open. | The clock means nothing. | Say "when the third pillar is out", or something else the player causes. **S**, words only | read |
-| E6 | Again a pipe, a cock and "wait for the rest" (as in chapters 2, 4 and 6). | The same act for the fourth time, in the same room as chapter 2. | Keep it, since he knows the room, but let Zoé knock the time from above. **S** | played |
+| E1 | The three "hill farmers" stand on paved town streets and by the spaceport (F2, F3). Grull says "Grull doesn't leave the farm" next to a street lamp. | Zoé's own chapter loses its sense. The three talks take less than a minute. | Stand them at three places on the hill with a fence, goats, a door. `FARMS` in `src/game/story/evacuation.js` line 33, `castrounds.js` lines 150-154. **S to M** | played, read · known, still not good (150) |
+| E2 | Five jobs arrive in one list, and most of them are "walk to a person, hear two lines". | 1800 metres is the longest walk of any chapter so far. | Let Mira and Pippa come to the square and wait by Gilbert. Two walks fewer. **S** | played · new |
+| E3 | "Everyone's at the lighthouse", and the picture shows Grull, a barrow and one hat (F4). | The result of Zoé's work can't be seen. | Six to eight people with bundles and goats, already modelled for the town. **S** | seen · new |
+| E4 | The pump-room roof fills half the picture while the group speaks at the landing (F5). | It hides Zoé and the gate. | Let the talk camera avoid the roof, or start from the lane's side. **S** | played at reading pace · new |
+| E5 | "Full depth in three days", and from here on every side quest is still open. | The clock means nothing. | Say "when the third pillar is out", or something else the player causes. **S**, words only | read · new |
+| E6 | Again a pipe, a cock and "wait for the rest" (as in chapters 2, 4 and 6). | The same act for the fourth time, in the same room as chapter 2. | Keep it, since he knows the room, but let Zoé knock the time from above. **S** | played · new |
 
 **Keep when merging:** the bread on the cart; Zoé and the timetable; the shuttered town with a queue on the bridge.
 **Errands to cut:** Mira's and Pippa's separate walks (E2).
@@ -254,12 +256,12 @@ because of chapter 3, so an old kindness pays. The forms and stamps are good com
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| N1 | 84 lines, with more time in talk than in play. The two council scenes and the stop hold 40 of them. | Interest drops in the chapter that matters most. | Cut a third. Let him lay the papers on the table himself, one act per proof, so that each councillor turns when he does it. **M** | played |
-| N2 | At the console a potted plant covers Twinsen and Baldino for seven lines, while the lane loses its water and Vesk speaks (H1). | The price of his act is hidden twice: he can't see the talkers or the lane. | Move the plant. Cut to Kell's lift stopping for "Not a drop". **S** | played at reading pace |
-| N3 | Both hearings are filmed from the far corner. The council is the size of a thumbnail (H2). | Three councillors with three minds can't be told apart. | Being mended (room talks). This scene should come second, after Vesk's introduction. | played |
-| N4 | The archive is a large bare floor with six shelves and some crates (H3). | "The archive of the Project" should be a maze of paper; it is also easier to hide in. | Two more rows of shelves, a ladder, paper towers, half the floor. **M** | seen |
-| N5 | The three mills again: brake them in chapter 3, loosen them in chapter 9, with the same three throws. | Six throws at the same targets. | Skip it for those who freed them in chapter 3 (the game does this), and let Oku loosen two while he does one. **S** | played |
-| N6 | After the climax he gets a lesson at Baldino's bench: clip on, watch, clip off, ten lines. | The tension is gone in a minute. | Two lines at the bench, and learn the rest on Kell's box. **S** | played |
+| N1 | 84 lines, with more time in talk than in play. The two council scenes and the stop hold 40 of them. | Interest drops in the chapter that matters most. | Cut a third. Let him lay the papers on the table himself, one act per proof, so that each councillor turns when he does it. **M** | played · new |
+| N2 | At the console a potted plant covers Twinsen and Baldino for seven lines, while the lane loses its water and Vesk speaks (H1). | The price of his act is hidden twice: he can't see the talkers or the lane. | Move the plant. Cut to Kell's lift stopping for "Not a drop". **S** | played at reading pace · new |
+| N3 | Both hearings are filmed from the far corner. The council is the size of a thumbnail (H2). | Three councillors with three minds can't be told apart. | Being mended (room talks). This scene should come second, after Vesk's introduction. | played · known kind (336), being mended |
+| N4 | The archive is a large bare floor with six shelves and some crates (H3). | "The archive of the Project" should be a maze of paper; it is also easier to hide in. | Two more rows of shelves, a ladder, paper towers, half the floor. **M** | seen · new |
+| N5 | The three mills again: brake them in chapter 3, loosen them in chapter 9, with the same three throws. | Six throws at the same targets. | Skip it for those who freed them in chapter 3 (the game does this), and let Oku loosen two while he does one. **S** | played · new |
+| N6 | After the climax he gets a lesson at Baldino's bench: clip on, watch, clip off, ten lines. | The tension is gone in a minute. | Two lines at the bench, and learn the rest on Kell's box. **S** | played · new |
 
 **Keep when merging:** the vote; the stop that dries Mill Lane; Kell opening the back way.
 **Errands to cut:** the mills again (N5); the bench lesson (N6).
@@ -273,12 +275,12 @@ second half. Zoé finds the crate Vesk logged as returned. The part that can say
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| T1 | From "Hold the B-7's lever" to the freighter there are sixteen lines in four voices, three of them over the radio, all beside one door. | The strong moment (a hand on the lever) is talked over. | Stop after Vesk's "You'll see what a frightened town does with sixty-one levers." Let Baldino call at the spaceport. **S** | played |
-| T2 | At the lever, seven people stand in a two-metre knot, with heads cut off at the lower edge (J2). | He can't see the lever or who is speaking. | Children and Bersimon two steps back; shoot from the lever's side. **S** | played at reading pace |
-| T3 | Bersimon stands beside a smoking shelter with forty people in it and explains the gust in three long lines. | The fire waits politely. | One line, then he does it himself; the rest after the fire. **S** | played |
-| T4 | The gust: puff, puff, done. The spell's lesson is two targets that can't be missed. | A new power needs one moment of thought. | The wrong side of the fan blows smoke back in. **S** | played |
-| T5 | The valve room again, "bleed a kick" three times at three wheels. | The three valves of chapter 2 with a rhythm. It works because the rhythm is new. | Keep it, but two are enough. **S** | played |
-| T6 | The office is so dark and far away that Zoé is a red speck beside the crates (J3). | Hauling the crate round is the discovery of the chapter. | A lamp over the crates and a nearer picture. **S** (rooms are being mended) | played |
+| T1 | From "Hold the B-7's lever" to the freighter there are sixteen lines in four voices, three of them over the radio, all beside one door. | The strong moment (a hand on the lever) is talked over. | Stop after Vesk's "You'll see what a frightened town does with sixty-one levers." Let Baldino call at the spaceport. **S** | played · new |
+| T2 | At the lever, seven people stand in a two-metre knot, with heads cut off at the lower edge (J2). | He can't see the lever or who is speaking. | Children and Bersimon two steps back; shoot from the lever's side. **S** | played at reading pace · new |
+| T3 | Bersimon stands beside a smoking shelter with forty people in it and explains the gust in three long lines. | The fire waits politely. | One line, then he does it himself; the rest after the fire. **S** | played · new |
+| T4 | The gust: puff, puff, done. The spell's lesson is two targets that can't be missed. | A new power needs one moment of thought. | The wrong side of the fan blows smoke back in. **S** | played · new |
+| T5 | The valve room again, "bleed a kick" three times at three wheels. | The three valves of chapter 2 with a rhythm. It works because the rhythm is new. | Keep it, but two are enough. **S** | played · new |
+| T6 | The office is so dark and far away that Zoé is a red speck beside the crates (J3). | Hauling the crate round is the discovery of the chapter. | A lamp over the crates and a nearer picture. **S** (rooms are being mended) | played · new |
 
 **Keep when merging:** Oren's first words; the crate turned to the wall; Gilbert's hand on the lever.
 **Repeat of an earlier one:** pipes and wheels (chapters 2, 4, 5, 8).
@@ -296,13 +298,13 @@ four. They are still safe" is the most chilling line in the game.** Glazed tile,
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| B1 | The Water Gardens are a wide plain of the same paving, with two small lawns and one house (L2). | A place with this name should be the greenest in the game. It looks like a car park by the sea. | Half the paving becomes beds, reeds and channels that fill when he shares the water. He should *see* it turn green. **M to L** | played, seen |
-| B2 | The same grey paving runs through the harbour, the gardens and the upper terrace. | Three districts can't be told apart. | Float Harbor: planks. Gardens: earth and tile. Arches: the stone. **M** | seen |
-| B3 | Five long steps in a row are "turn, read what the water does now". Each change of a gate brings a line in brackets like "(The water: gardens steady, kiln steady, sea a trickle...)". | He reads the puzzle and doesn't see it. | Let the three channels show it: high, low, dry. Speak only at the first change and at the answer. **M** | played |
-| B4 | At the lift, the wooden posts and a large green block stand in front of the speakers (L3). | The best puzzle of the island ends behind a crate. | Start the talk's picture from the sea side. **S** | played at reading pace |
-| B5 | The harbour's crane man is called Tull. So are Zeelich's corporal and a miner. | He will think it is the same person. | One new name for him (not Hobb: there is a Hob already). `src/game/text/ballastra.js` line 16. **S** | seen, read |
-| B6 | The story's huge news (304 people asleep) comes in the middle of a job at a wheel, and the next goal is silt on a door. | The new purpose of the game passes without a pause. | Two seconds of silence, the water falling outside, and one look at the row of dark windows. **S to M** | played |
-| B7 | The pump room is chain, wheel, pawl, wheel again: four acts with one thing each. | It is a list, not a puzzle. | Cut the pawl; the chain alone says "someone chose not to open it". **S** | played |
+| B1 | The Water Gardens are a wide plain of the same paving, with two small lawns and one house (L2). | A place with this name should be the greenest in the game. It looks like a car park by the sea. | Half the paving becomes beds, reeds and channels that fill when he shares the water. He should *see* it turn green. **M to L** | played, seen · known in part (40) |
+| B2 | The same grey paving runs through the harbour, the gardens and the upper terrace. | Three districts can't be told apart. | Float Harbor: planks. Gardens: earth and tile. Arches: the stone. **M** | seen · new |
+| B3 | Five long steps in a row are "turn, read what the water does now". Each change of a gate brings a line in brackets like "(The water: gardens steady, kiln steady, sea a trickle...)". | He reads the puzzle and doesn't see it. | Let the three channels show it: high, low, dry. Speak only at the first change and at the answer. **M** | played · new |
+| B4 | At the lift, the wooden posts and a large green block stand in front of the speakers (L3). | The best puzzle of the island ends behind a crate. | Start the talk's picture from the sea side. **S** | played at reading pace · new |
+| B5 | The harbour's crane man is called Tull. So are Zeelich's corporal and a miner. | He will think it is the same person. | One new name for him (not Hobb: there is a Hob already). `src/game/text/ballastra.js` line 16. **S** | seen, read · new |
+| B6 | The story's huge news (304 people asleep) comes in the middle of a job at a wheel, and the next goal is silt on a door. | The new purpose of the game passes without a pause. | Two seconds of silence, the water falling outside, and one look at the row of dark windows. **S to M** | played · new |
+| B7 | The pump room is chain, wheel, pawl, wheel again: four acts with one thing each. | It is a list, not a puzzle. | Cut the pawl; the chain alone says "someone chose not to open it". **S** | played · new |
 
 **Keep when merging:** the boat lift; sharing the water; Oren and the three hundred and four; Dunn's door.
 **Repeat of an earlier one:** gates and wheels again, but with a new thought (sharing). Of all the water jobs, this is the one to keep.
@@ -320,12 +322,12 @@ the water should be, is a fair little puzzle with a funny wrong answer.
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| H1 | Jory opens his eyes, and the picture is still the whole hall from the far corner; he is a few pixels (M1). | The one face the player has worked for can't be seen. | A close picture of the lid, then of the two of them. If only one room gets a camera, this one. **S to M** | played |
-| H2 | The hall has eleven cradles. The number said is 304. | The size of the loss isn't felt. | A dark arch behind, with rows of small green lamps going back. **S** | seen |
-| H3 | At the lever, percentages and names count up in the goal line ("Warm J-17: 32%"). | A progress bar on the tenderest moment. | The lamp's glow and Jory's colour show it. The goal: "Keep the lever warm". **S** | played |
-| H4 | Between the figures and the Cradle Hall come five minutes at the rig: ask three, set three, open, drain, set again, open twice. | "Again. Once is luck" is a good line, but the second opening shows nothing new. | Keep the wrong answer, and drop the second run. **S** | played |
-| H5 | Fennick's House and the Speaking Steps scene together are 45 lines in which he reads a book and a card. | A long sitting before the good part. | Baldino's radio call and Tessa's reply tell the same news: keep one. **S** | played |
-| H6 | The House of Balances is a bare floor with a counter, one shelf and three crates (M3). | "They sold every coil on this island": where are they? | Stacks of coils with SUNBRIDGE labels to the ceiling; they make the point without a line. **S to M** | seen |
+| H1 | Jory opens his eyes, and the picture is still the whole hall from the far corner; he is a few pixels (M1). | The one face the player has worked for can't be seen. | A close picture of the lid, then of the two of them. If only one room gets a camera, this one. **S to M** | played · known kind (336) |
+| H2 | The hall has eleven cradles. The number said is 304. | The size of the loss isn't felt. | A dark arch behind, with rows of small green lamps going back. **S** | seen · new |
+| H3 | At the lever, percentages and names count up in the goal line ("Warm J-17: 32%"). | A progress bar on the tenderest moment. | The lamp's glow and Jory's colour show it. The goal: "Keep the lever warm". **S** | played · new |
+| H4 | Between the figures and the Cradle Hall come five minutes at the rig: ask three, set three, open, drain, set again, open twice. | "Again. Once is luck" is a good line, but the second opening shows nothing new. | Keep the wrong answer, and drop the second run. **S** | played · new |
+| H5 | Fennick's House and the Speaking Steps scene together are 45 lines in which he reads a book and a card. | A long sitting before the good part. | Baldino's radio call and Tessa's reply tell the same news: keep one. **S** | played · new |
+| H6 | The House of Balances is a bare floor with a counter, one shelf and three crates (M3). | "They sold every coil on this island": where are they? | Stacks of coils with SUNBRIDGE labels to the ceiling; they make the point without a line. **S to M** | seen · new |
 
 **Keep when merging:** the lever that slips from his hand; the bell; the hands; "You got old".
 **The epilogue remembers it** ("Nobody's taught us the new coins"), which is exactly right.
@@ -340,12 +342,12 @@ mirror! I'm still holding it!"). **Pim's line and Arthur's count of four are the
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| Y1 | Five times: arrive, hear why, set the relay, the friend takes the handle. Three of the five are puzzles already done: the mill climb (ch3), the valve wheels (ch2, ch10), Zoé's dials (ch3), and the last asks for "the same way". | **The longest repeat in the game, right before the climax.** Interest drops here most. | Play two stations (desert with its fight, dome with Pim). The other three friends do theirs by themselves, heard by radio while he flies. **M**, mostly cutting | played |
-| Y2 | The chapter opens with Baldino's ten lines: stations, a pulse tool, the isolator, Tessa's boxes, the Dino-Fly's harness, Hesk's glider, and then a hop-pack. | Seven things in ninety seconds; he will remember two. | The pulse tool where the drones are; the hop-pack where it is needed. **S to M** | played (test save) |
-| Y3 | The goal line lists eight items, with notes in brackets, and never changes order. | On the screen it is cut at the edge ("Next: (on the way: Baldino's isol..."). | "Relays: 3 of 5. Next: the desert." The rest in the journal. **S** | seen (O1) |
-| Y4 | The ridge at Hamalayi, the pier at Citadel and the desert are walked again, with nothing new on the way. | About 1400 metres of known road. | Hesk lands beside the station. **S** | played |
-| Y5 | While five voices hold on, the picture stays on the derrick from far (O2). | The emotional peak is a list of radio lines. | One second of each friend at the handle, as each speaks: the rooms and poses exist. **M**, and worth it | played |
-| Y6 | In the fight at the post the walls and roofs come between him and the camera, and the sentry hangs over his head (O3). | He is hit by what he can't see. | Fight in the open side of the yard. **S to M** | played |
+| Y1 | Five times: arrive, hear why, set the relay, the friend takes the handle. Three of the five are puzzles already done: the mill climb (ch3), the valve wheels (ch2, ch10), Zoé's dials (ch3), and the last asks for "the same way". | **The longest repeat in the game, right before the climax.** Interest drops here most. | Play two stations (desert with its fight, dome with Pim). The other three friends do theirs by themselves, heard by radio while he flies. **M**, mostly cutting | played · new |
+| Y2 | The chapter opens with Baldino's ten lines: stations, a pulse tool, the isolator, Tessa's boxes, the Dino-Fly's harness, Hesk's glider, and then a hop-pack. | Seven things in ninety seconds; he will remember two. | The pulse tool where the drones are; the hop-pack where it is needed. **S to M** | played (test save) · new |
+| Y3 | The goal line lists eight items, with notes in brackets, and never changes order. | On the screen it is cut at the edge ("Next: (on the way: Baldino's isol..."). | "Relays: 3 of 5. Next: the desert." The rest in the journal. **S** | seen (O1) · new |
+| Y4 | The ridge at Hamalayi, the pier at Citadel and the desert are walked again, with nothing new on the way. | About 1400 metres of known road. | Hesk lands beside the station. **S** | played · new |
+| Y5 | While five voices hold on, the picture stays on the derrick from far (O2). | The emotional peak is a list of radio lines. | One second of each friend at the handle, as each speaks: the rooms and poses exist. **M**, and worth it | played · new |
+| Y6 | In the fight at the post the walls and roofs come between him and the camera, and the sentry hangs over his head (O3). | He is hit by what he can't see. | Fight in the open side of the yard. **S to M** | played · new |
 
 **Keep when merging:** Arthur's "and now there's four"; Dallan and the guard; Pim at the mirror; "It feels like all five of them at once."
 **Repeats of earlier ones:** the mill (ch3, ch9), the valves (ch2, ch10), the dials (ch3; and again in the Core).
@@ -364,13 +366,13 @@ began. It is the right ending, and it lands.
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| X1 | (Checked again with every film and camera scene on: true.) The whole last meeting with Vesk is filmed from above the dome. He and Twinsen are twenty pixels tall for 24 lines, the coil bursting included (N1, N2). | The face-to-face the story has built since chapter 2 has no faces. | Four close pictures: Vesk at the console, the coil, the drag from the sparks, the guards. This is worth more than any other camera job left. **M** | played at reading pace |
+| X1 | (Checked again with every film and camera scene on: true.) The whole last meeting with Vesk is filmed from above the dome. He and Twinsen are twenty pixels tall for 24 lines, the coil bursting included (N1, N2). | The face-to-face the story has built since chapter 2 has no faces. | Four close pictures: Vesk at the console, the coil, the drag from the sparks, the guards. This is worth more than any other camera job left. **M** | played at reading pace · known kind (336) |
 | X2 | *Withdrawn: this is one of the best pictures in the game.* The camera comes down beside him, his face in profile, her light filling the chamber. (N3 shows the room before the camera moves.) | **Use it as the model for the Core (X1), Jory (H1) and the hearing (A1).** | | seen with films on |
-| X3 | After a fall at the stepping stones he stands behind a big lit crystal, seen only as a blue ghost, with the ledges up hidden too (N4). | He is lost in a pit in the dark, and the way out can't be seen. | Fade that crystal, or move the ledges to the camera's side. One lamp at the first ledge. **S** | seen; the fall was my script's |
-| X4 | "Set a relay where it sees both doors" hangs under every goal in three halls. | One more errand through the best halls, and its use is not felt: the fight's radio needs it only in words. | One relay, in the machinery hall, where the puzzle is good. **S** | played |
-| X5 | In the fight three of the five radio jobs stop the action for a box with a wheel or dials. | The guardian waits while he turns dials. | Let the fight go on at half speed, or make the dials' answer one knock at the right beat. **M**; needs people | played |
-| X6 | "A child of this world", "She keeps what she cares for where she thinks it is safe": Sendell tells it in eight lines. | He has just *felt* it at the shutter and the arch. | Cut her part to four lines; the arch has said the rest. **S** | played |
-| X7 | "Knock twice" and "Lift in the rest after her two" use one rule in five places, and it is learned well. | Not a fault: **keep it**. | | played |
+| X3 | After a fall at the stepping stones he stands behind a big lit crystal, seen only as a blue ghost, with the ledges up hidden too (N4). | He is lost in a pit in the dark, and the way out can't be seen. | Fade that crystal, or move the ledges to the camera's side. One lamp at the first ledge. **S** | seen; the fall was my script's · known, still not good (263) |
+| X4 | "Set a relay where it sees both doors" hangs under every goal in three halls. | One more errand through the best halls, and its use is not felt: the fight's radio needs it only in words. | One relay, in the machinery hall, where the puzzle is good. **S** | played · the owner's choice (CONTENT-15H H-1) |
+| X5 | In the fight three of the five radio jobs stop the action for a box with a wheel or dials. | The guardian waits while he turns dials. | Let the fight go on at half speed, or make the dials' answer one knock at the right beat. **M**; needs people | played · the owner's choice (CONTENT-15H H-2) |
+| X6 | "A child of this world", "She keeps what she cares for where she thinks it is safe": Sendell tells it in eight lines. | He has just *felt* it at the shutter and the arch. | Cut her part to four lines; the arch has said the rest. **S** | played · new |
+| X7 | "Knock twice" and "Lift in the rest after her two" use one rule in five places, and it is learned well. | Not a fault: **keep it**. | | played · new |
 
 **Keep when merging:** knocking to her; the friends' voices; the choice about Vesk; two knocks in the kitchen; "Gilbert wants his refund".
 
@@ -385,11 +387,11 @@ jars"). "STATION READY" in Arthur's chalk that nobody has wiped off is a perfect
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| D1 | **At the dinner Twinsen holds a drawn sword** (P2), and lifts it when the lamp flickers. | The warmest picture of the game becomes a joke. | Empty his hands when the film starts (whatever weapon was chosen). **S** | seen; the save had the sword in hand |
-| D2 | Zoé says "Sit. Eat.", and nobody sits: three people stand round four empty chairs through the whole film. | The promise of the first chapter is this dinner. | Seat the three. The game has people who sit. **S to M** | seen |
-| D3 | "Welcome home", the last kind word, has a black hole behind Zoé where the room has no walls (P3). | It is her only close picture. | Turn the camera to the dresser side. **S** | seen |
-| D4 | The six lines before the film are spoken from the front door, across a whole house, with Zoé out of the picture (P1). Then the film starts the dinner again. | Two endings, and the first is the weak one. | Move the best two lines ("I am back for dinner. Just not that one.") into the film and drop the rest. **S** | played |
-| D5 | The visits in free play are lines only. | The world has changed, but its look hasn't. | Two things to see: goats back on the hill, children at the well with a full bucket. **S to M** | read, partly seen |
+| D1 | **At the dinner Twinsen holds a drawn sword** (P2), and lifts it when the lamp flickers. | The warmest picture of the game becomes a joke. | Empty his hands when the film starts (whatever weapon was chosen). **S** | seen; the save had the sword in hand · new |
+| D2 | Zoé says "Sit. Eat.", and nobody sits: three people stand round four empty chairs through the whole film. | The promise of the first chapter is this dinner. | Seat the three. The game has people who sit. **S to M** | seen · new |
+| D3 | "Welcome home", the last kind word, has a black hole behind Zoé where the room has no walls (P3). | It is her only close picture. | Turn the camera to the dresser side. **S** | seen · new |
+| D4 | The six lines before the film are spoken from the front door, across a whole house, with Zoé out of the picture (P1). Then the film starts the dinner again. | Two endings, and the first is the weak one. | Move the best two lines ("I am back for dinner. Just not that one.") into the film and drop the rest. **S** | played · new |
+| D5 | The visits in free play are lines only. | The world has changed, but its look hasn't. | Two things to see: goats back on the hill, children at the well with a full bucket. **S to M** | read, partly seen · new |
 
 **Keep when merging:** the refund; "Two of the three were right. I hate that."; the chalk; the flare.
 *(An earlier version of this page said that there is no dinner scene. That was wrong: I had skipped the film.)*
@@ -406,12 +408,12 @@ list. "We live under the list." Vesk copying FunFrock's first half is a good dis
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| C1 | After the great ending the next chapter is a cold room, a book and a stall. No danger, no enemy, no chase in the whole chapter. | The tension of sixteen chapters is gone, and nothing new takes its place. | One threat with a clock he can see: the shield flickers whenever the row draws heat, so each repair makes the lights at sea dim. Or one short chase after a thief of the key. **M** | read, seen |
-| C2 | Three breaks in a pipe, a junction with two wheels, then a cabinet with three taps and three gauges. | About the tenth and eleventh time for these. | Keep the missing length and the warm window panes. Make the cabinet open with the two halves alone; the taps add nothing after "Never both to one man". **S** | seen |
-| C3 | At the cabinet he works behind its back, as a blue ghost (Q2), or from almost straight above. | The find of the chapter happens on the hidden side. | Turn the cabinet to the open side. **S** | seen |
-| C4 | Three of the outdoor talks hide someone: Isolt behind Twinsen with the well's post in front (Q3), Grumm's hood over Ondine and Twinsen (Q4). | Good lines, no faces. | Stand Isolt on the lane's side of the well; Grumm one step back. **S** | seen |
-| C5 | The hall has five members round a curved table, always from the far corner. The game has a close shot (it is in the test's own pictures), but it did not come up at reading pace. | Same as N3. | Same mending as N3. | seen |
-| C6 | "The joint council sits until the room is warm": four errands start and end in this one hall, up to seven visits. | Back and forth to the same picture. | Let Mira walk out to the three families' doors, and hear the last one there. **S to M** | seen |
+| C1 | After the great ending the next chapter is a cold room, a book and a stall. No danger, no enemy, no chase in the whole chapter. | The tension of sixteen chapters is gone, and nothing new takes its place. | One threat with a clock he can see: the shield flickers whenever the row draws heat, so each repair makes the lights at sea dim. Or one short chase after a thief of the key. **M** | read, seen · new |
+| C2 | Three breaks in a pipe, a junction with two wheels, then a cabinet with three taps and three gauges. | About the tenth and eleventh time for these. | Keep the missing length and the warm window panes. Make the cabinet open with the two halves alone; the taps add nothing after "Never both to one man". **S** | seen · new |
+| C3 | At the cabinet he works behind its back, as a blue ghost (Q2), or from almost straight above. | The find of the chapter happens on the hidden side. | Turn the cabinet to the open side. **S** | seen · new |
+| C4 | Three of the outdoor talks hide someone: Isolt behind Twinsen with the well's post in front (Q3), Grumm's hood over Ondine and Twinsen (Q4). | Good lines, no faces. | Stand Isolt on the lane's side of the well; Grumm one step back. **S** | seen · new |
+| C5 | The hall has five members round a curved table, always from the far corner. The game has a close shot (it is in the test's own pictures), but it did not come up at reading pace. | Same as N3. | Same mending as N3. | seen · known kind (336), being mended |
+| C6 | "The joint council sits until the room is warm": four errands start and end in this one hall, up to seven visits. | Back and forth to the same picture. | Let Mira walk out to the three families' doors, and hear the last one there. **S to M** | seen · new |
 
 **Keep when merging:** Tull's order; "We live under the list"; the striped awning; FunFrock's last line in the survey.
 **Repeats:** pipes, taps and gauges (C2); three witnesses again, as in chapters 8 and 9.
@@ -428,11 +430,11 @@ What he did in the core and in Ballastra changes who speaks. At the market the t
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| A1 | The judgement of the villain is one picture, from the far corner, for the whole hearing (R1, R2). | About twenty-five lines, nobody's face. This scene lives only on faces. | First in the queue of rooms to get a talk camera, together with the Core (X1) and Jory (H1). **M** | seen at reading pace |
-| A2 | "Bring us someone who can speak": all three stand in the same room, three steps away. | The player's part is to press Talk three times. | Let him lay the thing on the table and choose the *page*: the survey's last line beside Vesk's. He finds the missing line himself. The close-up screens the game has can do this. **M**, the best single change to these two chapters | seen, read |
-| A3 | "The island has lit its lanterns", and it is broad day (R3, R4). | The celebration has no mood. | Evening light for this scene; the ending film has a violet evening already. **S** | seen |
-| A4 | The celebration is five people beside stalls with one line each. | It is the last scene of the big story. | One thing to do: taste the pickle, throw the ball at a tin, dance. LBA had such moments. **S to M** | seen |
-| A5 | "The End. Thanks for playing" comes after chapter 16 and again after chapter 18, and then chapter 19 begins. | Three endings; he doesn't know whether the game is over. | After 16: "End of Part One". The End only once, at the last chapter there is. **S**, words only | seen |
+| A1 | The judgement of the villain is one picture, from the far corner, for the whole hearing (R1, R2). | About twenty-five lines, nobody's face. This scene lives only on faces. | First in the queue of rooms to get a talk camera, together with the Core (X1) and Jory (H1). **M** | seen at reading pace · known kind (336) |
+| A2 | "Bring us someone who can speak": all three stand in the same room, three steps away. | The player's part is to press Talk three times. | Let him lay the thing on the table and choose the *page*: the survey's last line beside Vesk's. He finds the missing line himself. The close-up screens the game has can do this. **M**, the best single change to these two chapters | seen, read · new |
+| A3 | "The island has lit its lanterns", and it is broad day (R3, R4). | The celebration has no mood. | Evening light for this scene; the ending film has a violet evening already. **S** | seen · new |
+| A4 | The celebration is five people beside stalls with one line each. | It is the last scene of the big story. | One thing to do: taste the pickle, throw the ball at a tin, dance. LBA had such moments. **S to M** | seen · new |
+| A5 | "The End. Thanks for playing" comes after chapter 16 and again after chapter 18, and then chapter 19 begins. | Three endings; he doesn't know whether the game is over. | After 16: "End of Part One". The End only once, at the last chapter there is. **S**, words only | seen · new |
 
 **Keep when merging:** the missing line; the last word; Vesk's nine o'clock readings; the pickle. Chapters 17 and 18 are one chapter: "The Hearing".
 
@@ -447,10 +449,10 @@ with the same chip. Vesk under watch is funny and useful (T2).
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| R1 | The Furnace is a smooth red dome with small vents, in the room where three valves were turned in chapter 2 and three kicks bled in chapter 10. | The chapter's boss looks like a toy, and its room is a known one. | Slag plates, cracks that glow, smoke; the room's lamps go out and the Furnace is the light. **M** | seen |
-| R2 | The stamp is the clue that opens the next story, and it is spoken about for eleven lines from across the office (T4). The two stamps are never shown. | He is told the clue. He should see it. | A close-up of the ring that he turns, and finds the second stamp and the same chip himself. **S to M**, the screens exist | seen |
-| R3 | The sparks: 3, then 1, then 2, 2 and 3, always spray and throw. | By the third place it is routine. | One spark that has to be led to water, or one that hides in the stall man's oven. **S** | seen |
-| R4 | The chapter ends with "Next: Kesh (chapter 20)", and there is no chapter 20. | A goal nobody can reach stays on the screen. | "To be continued", and the goal goes back to free play. **S** | seen |
+| R1 | The Furnace is a smooth red dome with small vents, in the room where three valves were turned in chapter 2 and three kicks bled in chapter 10. | The chapter's boss looks like a toy, and its room is a known one. | Slag plates, cracks that glow, smoke; the room's lamps go out and the Furnace is the light. **M** | seen · new |
+| R2 | The stamp is the clue that opens the next story, and it is spoken about for eleven lines from across the office (T4). The two stamps are never shown. | He is told the clue. He should see it. | A close-up of the ring that he turns, and finds the second stamp and the same chip himself. **S to M**, the screens exist | seen · new |
+| R3 | The sparks: 3, then 1, then 2, 2 and 3, always spray and throw. | By the third place it is routine. | One spark that has to be led to water, or one that hides in the stall man's oven. **S** | seen · new |
+| R4 | The chapter ends with "Next: Kesh (chapter 20)", and there is no chapter 20. | A goal nobody can reach stays on the screen. | "To be continued", and the goal goes back to free play. **S** | seen · new |
 
 **Keep when merging:** the boat; the flask that turns heat to glass; the two stamps. **Use this chapter as the pattern:** one odd thing, one tool, three uses, one fight, one clue.
 
@@ -463,10 +465,10 @@ fair: look down the grates first, or be laughed at by a full stand. "Do not touc
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| M1 | "Come back when you can shoot a dart." Then the test is to look down and open a door; no dart is needed. | He waits for a tool, brings it, and never uses it. | Let the right door open by a dart at its latch between the bars: the look tells which, the dart does it. **S to M** | seen, read |
-| M2 | After a wrong door he walks out to the Queen's hall and back in. | A penalty of walking only. | The bars stay down while the crowd laughs, ten seconds. **S** | seen |
-| M3 | The prize is a second blowing weapon (or its price), when he has one already. | A strong place for a weak prize. | If weapons are being merged, make the prize a story one: the hive's honey for the shelters in chapter 10. **S** | read |
-| M4 | Four pots on the high pads are all there is to find in forty pads. | A climb this good asks for a reason. | One person up there with a worry, not another hall. **S** | read |
+| M1 | "Come back when you can shoot a dart." Then the test is to look down and open a door; no dart is needed. | He waits for a tool, brings it, and never uses it. | Let the right door open by a dart at its latch between the bars: the look tells which, the dart does it. **S to M** | seen, read · new |
+| M2 | After a wrong door he walks out to the Queen's hall and back in. | A penalty of walking only. | The bars stay down while the crowd laughs, ten seconds. **S** | seen · new |
+| M3 | The prize is a second blowing weapon (or its price), when he has one already. | A strong place for a weak prize. | If weapons are being merged, make the prize a story one: the hive's honey for the shelters in chapter 10. **S** | read · new |
+| M4 | Four pots on the high pads are all there is to find in forty pads. | A climb this good asks for a reason. | One person up there with a worry, not another hall. **S** | read · new |
 
 **Keep:** all of the look, and use the way it fills the screen as the model for other rooms (U6).
 
