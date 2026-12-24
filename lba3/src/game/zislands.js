@@ -73,6 +73,7 @@ import * as PLATFORM from './isles1912/platform.js';
 import * as LIFTDOCK from './isles1912/liftdock.js';
 import { MOSQ812 } from './isles1912/mosquibee.js';   // (MOSQ-812, moved there)
 import { warmFade } from '../engine/warmup.js';
+import { LOADLIMIT, layout } from './fetchretry.js';   // (LOADLIMIT-2312, row 462: ?loadlimit=old)
 import { paving1912 } from './isles1912/otringal-paving.js';   // (ISLES-1912 I1a: Otringal's town paving)
 // (#17: a batch that keeps nothing: esmerBuilding asked where a house's door would be, nothing drawn)
 const NO_BATCH = { add() { return this; }, addM() { return this; } };
@@ -106,6 +107,7 @@ const LAYOUTS = {};
 export async function preloadIslands(names = ISLES) {
   await Promise.all(names.map(async (n) => {
     if (OURS.has(n)) { LAYOUTS[n] = placeLayout(n); return; }
+    if (LOADLIMIT) { await layout(`assets/lba2/islands/${n}.json`, (j) => { LAYOUTS[n] = j; }); return; }   // (row 462)
     try { const r = await fetch(`assets/lba2/islands/${n}.json`); if (r.ok) LAYOUTS[n] = await r.json(); } catch { /* the island is left out */ }
   }));
 }

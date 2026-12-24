@@ -23,8 +23,8 @@ at (-38, 4), the save became that place, and the next start with nothing refused
 - The stored save is neither loaded nor written meanwhile. The file is asked for on behind the menu.
 - A file that is not there (404) is not asked for again.
 
-The rest of the start and of the loading pictures is as it was in this version: the models, Twinsen's own, the kits, the
-geometry bake, the graphics programs. Section 5 is about those.
+The rest of the start and of the loading pictures is as it was in v250.1: the models, Twinsen's own, the kits, the geometry
+bake, the graphics programs. Section 5 is about those.
 
 ## 3. The texts
 
@@ -60,9 +60,50 @@ diff is beside this page, `LOADLIMIT-2312-guard.diff`: the waiting, and one line
 
 Not run: the desktop app with files refused, on a slow line or with the graphics lost; a real driver reset.
 
-## 5. The full version (`local/loadlimit-2312`, for a version of its own)
+## 5. The full version (`local/loadlimit-2312`, 7dad39864, for a version of its own)
 
 The same limit for everything a loading picture waits for. The transfers are read piece by piece, so it counts from the last
-piece that came: with nothing at all for 8 s (a kit 30 s) he gets in with what is there, and the rest follows, a person's model
-as POLY-RETRY's late ones do. The start waits without that limit for the list of the models and for Twinsen's own alone, says
-the seconds from ten on, and offers Retry after 25 s of nothing. Its results come here when it has run.
+piece that came. With nothing at all for 8 s (a kit 30 s) he gets in with what is there, and the rest follows: a person whose
+model comes late is built again in it, as POLY-RETRY's are. The start waits without that limit for the list of the models and
+for Twinsen's own alone; it says the seconds from ten on and offers Retry after 25 s of nothing.
+
+### What a player sees when a file never comes
+
+| Never answered | Result (Chrome) |
+|---|---|
+| A kit, the geometry bake and Zoé's model, at the start | the menu after 54.7 s (13.0 s with everything there); Zoé is built again when her model comes |
+| An isle's layout | the menu after 26 s; Continue there: section 2, the sentence at 25.2 s, the menu at 29.5 s, the save untouched |
+| Twinsen's own model | the seconds from 11 s, the box with Retry at 28 s; the game starts by itself when it comes |
+| The models of two people of the cast, on Continue late in the story | in play after 12 s, the two built in when they come |
+| A desert kit, on the journey | on Desert Island after 36.8 s; with `?loadlimit=old` still under the picture when the test stopped at 25 s |
+| The game's own code | "The game couldn't start. Retry, or reload the page." under the title, with the button |
+
+### Time to the menu
+
+The PC quiet, the middle value; beside it the same code without the full version (9a4ed2dc2):
+
+| | Without | With |
+|---|---|---|
+| Chrome, 5 starts each | 12.76 s | 12.77 s |
+| The desktop app, 4 each | 11.96 s | 12.04 s (single starts 0.5 s apart) |
+| Chrome, one isle refused, 3 each | 12.61 s | 12.66 s |
+
+A new game, the journey to Otringal, the asylum and Continue there end in the same state with the same texts, in Chrome and in
+the app. On a line of 6 MB/s the menu comes after 38.0 s (v250 39.1 s), on one of 1.5 MB/s after 93.8 s, and Continue works.
+
+### What ran on which hash
+
+| Hash | Run, all passed unless said |
+|---|---|
+| dd6eff9c0 | `loadlimit2312` parts 2, 4, 6, 7, 9 |
+| aa11addfb | `loadlimit2312` part 3; Otringal refused once, twice and always; the slot; the journey to a refused isle |
+| 0ab353f4a | `loadlimit2312` parts 0, 1, 5, 8; the rules alone in Node (29 of 29); `contwait2312`, `islename2312`, `ctxsave2312`, `context-lost`, `ctx-loss`, `kitwait2312`, `kit2312`, `caps2312`, `fit2312`, `boot-fail`, `poly-retry`; the slow lines; `feedback-guard` 204 of 205; `worn2312` D2, not D1 |
+| 7dad39864 | `contpeople2312` (9 checks); the times above |
+
+After aa11addfb the game's code changed in two places, the place of the page's own Retry and the way an answer without a
+readable body is read (not used by Chrome), so the earlier ones were not run again.
+
+The two that did not pass fail without this version too: the guard's baker (chapter 17 TALKVIEW, now row 493), and `worn2312`
+D1, whose list of the start's waits does not have `contpeople2312.js`.
+
+Not run: a file that never comes, or a slow line, in the desktop app; a line that only drips, tried in Node alone.

@@ -22,8 +22,13 @@ const live = async (ms) => { await ev(() => { game.testFreeze = false; }); await
 // encoded asynchronously; this waits for it to finish, or for the session's pictures to be turned off)
 const pauseLive = async () => {
   await ev(() => { game.thumbMs = null; game.thumbDone = null; game.testFreeze = false; });
-  await page.keyboard.press('Escape');
-  await page.waitForFunction(() => game.state === 'pause', null, { timeout: 60000 });
+  // (a press in the first frame after a load's picture is dropped by design, src/game/contpeople2312.js PicKeys, and right after
+  //  a load this one falls there: pressed again until the menu comes, as a player does)
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('Escape');
+    if (await page.waitForFunction(() => game.state === 'pause', null, { timeout: 10000 }).then(() => true, () => false)) break;
+    if (i === 5) throw new Error('Esc pressed six times in a minute: the pause menu did not come');
+  }
   await page.waitForFunction(() => game.thumbDone != null || game.thumbOff, null, { timeout: 120000 }).catch(() => {});
   await ev(() => { game.testFreeze = true; });
 };

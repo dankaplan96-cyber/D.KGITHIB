@@ -59,6 +59,7 @@ import { cut203 } from './clutter203.js';   // (CLUTTER-203's second pass, the u
 import { SWEEP318, FACE } from '../engine/sweep318.js';
 import { CLUTTER613 } from './clutter613.js';
 import { geo613, mat613, K138 } from './props613.js';
+import { sized } from '../engine/shapestore2312.js';   // (SHAPESTORE-2312: let go once their area is built; ?shapestore=old)
 import { POLY_RETRY, jsonRetry } from './fetchretry.js';   // (POLY-RETRY: the isles' file asked for again)   // (PROPS-613: ORDER-132's street bench; ?props132=old: the code-built one. PROPS-138B: ORDER-138's palisade planks; ?props138b=old)
 
 export const ZEELICH = { x: 2400, z: 0 };
@@ -403,7 +404,7 @@ const GC = new Map();
 const cached = (key, fn) => { if (!GC.has(key)) GC.set(key, fn()); return GC.get(key); };
 function scaleUV(geo, s) { const uv = geo.attributes.uv; if (!uv) return geo; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / s, uv.getY(i) / s); uv.needsUpdate = true; return geo; }
 function bbox(w, h, d, r = 0.03, tile = 1) {
-  return cached(`bb${w.toFixed(3)},${h.toFixed(3)},${d.toFixed(3)},${r},${tile}`, () => {
+  return sized(GC, `bb${w.toFixed(3)},${h.toFixed(3)},${d.toFixed(3)},${r},${tile}`, () => {
     r = Math.min(r, w / 2.2, h / 2.2, d / 2.2);
     const sw = w - 2 * r, sh = h - 2 * r, rc = Math.min(r * 0.6, sw / 2.2, sh / 2.2);
     const s = new THREE.Shape();

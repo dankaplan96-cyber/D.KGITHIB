@@ -22,7 +22,8 @@ import { HATS, eyes2312, wear2312, TWIN_POLYS } from './twins2312.js';   // (CHA
 import { CLOTH2312 } from './cloth2312.js';
 import { shape2312 } from './shape2312.js';   // (CHARROUND-2312: the shapes the owner chose: short hair for the tufts, one beard for the wizards, a robe that goes with the legs; ?charround2312=old-hair, -beard, -robe, as loaded)
 import { POPIN } from './popin240.js';
-import { POLY_RETRY, jsonRetry } from './fetchretry.js';   // (POLY-RETRY, row 356: a failed model request asked again; ?polyretry=old, once)   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
+import { LOADLIMIT, untilQuiet } from './loadlimit2312.js';   // (LOADLIMIT-2312, row 462: ?loadlimit=old)
+import { POLY_RETRY, jsonRetry, jsonNeeded } from './fetchretry.js';   // (POLY-RETRY, row 356: a failed model request asked again; ?polyretry=old, once)   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -2540,12 +2541,21 @@ const spare2312 = () => new Promise((done) => {
 export async function loadPolys(names = ONDEMAND_POLYS) {
   // (ONDINE-FACE: ?ondineface=old fetches the models of P349 as they were before row 349, <name>_f0.json)
   // (ISLAND-FACES: the models of P353 not in use, ?islandfaces=old, likewise: <name>_f0.json)
-  await Promise.all(names.filter((n) => !POLY[n]).map(async (n) => {
+  const all = Promise.all(names.filter((n) => !POLY[n]).map(async (n) => {
     const url = `assets/poly/${n}${(!ONDINE349 && n in P349) || (n in P353 && !ON353.has(n)) ? '_f0' : ''}.json`;
-    if (POLY_RETRY) { if (POLY[n]) return; const j = await jsonRetry(url, { late: (j) => lateModel(n, j, false) }); if (j && !POLY[n]) { j.aoMap = aoMapOf(j); await spare2312(); POLY[n] ??= fetched2312(j, n); } return; }
+    if (POLY_RETRY) {
+      if (POLY[n]) return;
+      const j = await jsonRetry(url, { late: (j) => lateModel(n, j, false) });
+      if (j && !LEFT.has(n) && !POLY[n]) { j.aoMap = aoMapOf(j); await spare2312(); }
+      if (j && LEFT.has(n)) lateModel(n, j, false); else if (j) POLY[n] ??= fetched2312(j, n);   // (row 462: the wait went on without it)
+      return;
+    }
     try { const r = await fetch(url); if (r.ok) { const j = await r.json(); j.aoMap = aoMapOf(j); await spare2312(); POLY[n] ??= fetched2312(j, n); } } catch { /* falls back to the sculpt */ }
   }));
+  if (LOADLIMIT) { await untilQuiet(all); leave(names); } else await all;
 }
+// (LOADLIMIT-2312, row 462: the models a wait went on without; each still on its way, for POLY-RETRY's late steps below)
+const LEFT = new Set(), leave = (names) => { for (const n of names) if (!POLY[n]) LEFT.add(n); };
 // POLY-RETRY (registry row 356; VISUAL-SPREAD.md item 5): a model whose request failed at startup (preloadCharacters) or
 // on demand (loadPolys) is asked for again (fetchretry.js: three more tries within 5 s, which the callers wait for, so
 // the people are built in their models; then in the background). One that comes after its people were built in the
@@ -2587,17 +2597,21 @@ function applyPolyDelta(base, d) {
 }
 export async function preloadCharacters() {
   let names = ['twinsen'];
-  if (POLY_RETRY) names = (await jsonRetry('assets/poly/index.json')) || names;   // (POLY-RETRY: the list too: without it everyone but him is a stand-in)
+  if (LOADLIMIT) names = (await jsonNeeded('assets/poly/index.json', true)) || names;   // (row 462: asked for until it comes)
+  else if (POLY_RETRY) names = (await jsonRetry('assets/poly/index.json')) || names;   // (POLY-RETRY: the list too: without it everyone but him is a stand-in)
   else try { const r = await fetch('assets/poly/index.json'); if (r.ok) names = await r.json(); } catch { /* twinsen only */ }
   names = [...new Set([...names, ...(DUSA2312 ? WORN_EARLY : TWIN_POLYS)])];
-  await Promise.all(names.map(async (n) => {
+  const all = names.map(async (n) => {
     const url = `assets/poly/${n}${A104_OLD && n === 'arthur' ? '_a175' : G120_OLD && G120_SET.has(n) ? '_o120' : ACT_OLD && ACT_SET.has(n) ? '_act0' : ''}.json`;
-    if (POLY_RETRY) { const j = await jsonRetry(url, { late: (j) => lateModel(n, j, true) }); if (j) POLY[n] = j; return; }
+    if (LOADLIMIT && n === 'twinsen') { const j = await jsonNeeded(url, true); if (j) POLY[n] = j; return; }   // (row 462: he is not built again later)
+    if (POLY_RETRY) { const j = await jsonRetry(url, { late: (j) => lateModel(n, j, true) }); if (j) { if (LEFT.has(n)) lateModel(n, j, true); else POLY[n] = j; } return; }
     try { const r = await fetch(url); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
-  }));
+  });
+  if (LOADLIMIT) { await untilQuiet(Promise.all(all)); await all[names.indexOf('twinsen')]; leave(names); } else await Promise.all(all);
   const sv = sleeveVariant();
   if (sv && POLY.twinsen) {
-    try { const r = await fetch(`assets/poly/twinsen-sleeve${sv}.json`); if (r.ok) POLY.twinsen = applyPolyDelta(POLY.twinsen, await r.json()); } catch { /* the default sleeve */ }
+    if (LOADLIMIT) { let d = null; await untilQuiet(jsonRetry(`assets/poly/twinsen-sleeve${sv}.json`).then((j) => { d = j; })); if (d) POLY.twinsen = applyPolyDelta(POLY.twinsen, d); }   // (row 462)
+    else try { const r = await fetch(`assets/poly/twinsen-sleeve${sv}.json`); if (r.ok) POLY.twinsen = applyPolyDelta(POLY.twinsen, await r.json()); } catch { /* the default sleeve */ }
   }
   const tw = POLY.twinsen;
   const ao = Object.fromEntries(names.map((n) => [n, aoMapOf(POLY[n])]));   // (CHARS-SOFT 3: from the files as loaded, before the looks' model steps)
