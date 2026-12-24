@@ -25,7 +25,7 @@ export function shape2312(P0, name, L, on = SHAPE2312) {
   if (!L || !P0?.si || PAIR.has(name)) return P0;
   const t0 = performance.now();
   let P = P0;
-  if (on.hair && L.hairStyle === 'tuft') P = hair(P, name, L);
+  if (on.hair && L.hairStyle === 'tuft') P = hair2312(P, name, L);
   if (on.beard && BEARDED.has(name)) P = beard(P, name, L);
   if (on.robe && L.race === 'esmer') P = robe(P, name);
   if (P !== P0) SHAPE2312.ms += performance.now() - t0;
@@ -49,7 +49,7 @@ const faceN = (P, t) => cross(sub(at(P, t + 1), at(P, t)), sub(at(P, t + 2), at(
 
 // ---- the hair
 const LOCK = { wide: 1.5, thick: 0.55, bend: 0.022 }, SCALP = 0.09;
-function hair(P0, name, L) {
+export function hair2312(P0, name, L) {
   const color = num(L.hair), T = [];
   let covered = false;   // (a hat or a helmet: something else over the crown's middle)
   for (let v = 0, n = P0.pos.length / 3; v < n; v += 3) {

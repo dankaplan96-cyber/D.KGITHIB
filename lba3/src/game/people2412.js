@@ -6,9 +6,17 @@
 // NAPE. The hair of a man bald on top (the docker, Teo, Ludo, the clerk with the turquoise hat) was a strip a hand wide, level all round
 // the back of the head, and Marlo's under his helmet the same: from behind a blindfold. Four of its ten columns lay inside the head. The
 // hair goes down to the nape now, highest by the temples, in all its columns, and lies close to the head along its edges.
+//
+// FRINGE. The cap of hair ended 2 cm before the forehead and 3 cm over it: under a short fringe one looked into it. Its front edge lies on
+// the forehead now, the two middle locks on it, and the top of the scalp stays under the cap.
+// SPIKES. shape2312.js laid the four spikes of the grown-ups' tufts down as short hair, and looked for them at a grown-up's height: the
+// boys of the desert kept theirs. The same step, 35 cm lower.
+// PLAITS. Lulu's and Tali's two plaits were a spindle with the point above, coming out of the ribbon, and a ball in the middle. Full
+// high up now, then narrower to a tip, the two alike.
+import { hair2312 } from './shape2312.js';
 import { sub, cross, norm, smooth, at, key, aoKey } from './sleeve2312.js';
 const Q = typeof location === 'undefined' ? '' : (/[?&]people4=([^&#]*)/.exec(location.search || '') || [])[1] || '', off = (p) => new RegExp(`(^|,)old(-${p})?(,|$)`).test(Q);
-export const PEOPLE4 = { nape: !off('nape'), stats: {}, ms: 0 };
+export const PEOPLE4 = { nape: !off('nape'), fringe: !off('fringe'), spikes: !off('spikes'), plaits: !off('plaits'), stats: {}, ms: 0 };
 if (typeof window !== 'undefined') window.__people4 = PEOPLE4;
 const PAIR = new Set(['twinsen', 'twinsen_fig', 'zoe']);
 
@@ -17,6 +25,8 @@ export function people2412(P0, name, L, on = PEOPLE4) {
   if (!L || !P0?.si || PAIR.has(name)) return P0;
   const t0 = performance.now(), M = { P0, P: P0, name, L };
   if (on.nape && NAPE[name]) nape(M);
+  if (L.hairStyle === 'tuft' && !L.hat && !L.hardhat && !L.tuftSwept) { if (on.spikes) spikes(M); if (on.fringe) fringe(M); }
+  if (on.plaits && L.hairStyle === 'pigtails') plaits(M);
   PEOPLE4.ms += performance.now() - t0;
   return M.P;
 }
@@ -98,4 +108,52 @@ function nape(M) {
   for (const { t, g } of F) g.forEach((q, i) => { if (!q.stay) put(M, t + i, q.p, (q.ao ??= ao(q.p))); });
   const moved = [...kept.values()].filter((q) => q.p !== q.was); if (moved.length) for (const t of hair) for (let v = t; v < t + 3; v++) { const g = kept.get(key(at(P, v))); if (g && g.p !== g.was) put(M, v, g.p); }
   round(M, F.map((f) => f.t)); PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], nape: F.length };
+}
+
+// ---- the hair in front
+// (a child's head is the grown-ups' 34.8 cm lower)
+const LOWER = 0.34783, lowered = (P) => (P.eyes?.[0]?.pivot[1] < 1.75 ? LOWER : 0);
+function spikes(M) {
+  const { P, name, L } = M, dy = lowered(P); if (!dy) return;
+  const up = (a) => a.map((q, i) => (i % 3 === 1 ? q + dy : q)), H = { ...P, pos: up(P.pos), aoMap: null, eyes: P.eyes.map((e) => ({ ...e, pivot: up(e.pivot) })) }, R = hair2312(H, name, L); if (R === H) return;
+  let n = 0; for (let v = 0, N = P.pos.length / 3; v < N; v++) { const p = at(R, v), q = at(H, v); if (p[0] !== q[0] || p[1] !== q[1] || p[2] !== q[2]) { put(M, v, [p[0], p[1] - dy, p[2]]); n++; } }
+  const T = open(M).nrm; for (let i = 0; i < T.length; i++) T[i] = R.nrm[i];
+  PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], spikes: n };
+}
+function fringe(M) {
+  const { P, name, L } = M, dy = lowered(P), S = pieces(P, inked(P, num(L.hair))), cap = S.find((t) => t.length === 108), locks = S.filter((t) => t.length === 40 && span(P, t, 1)[0] > 1.95 - dy); if (!cap || !locks.length) return;
+  // (the cap's front edge stood 2 cm before the forehead and 3 cm over it, and its underside was what one saw between the locks: down onto the forehead)
+  const E = [[0, 2.014, 0.128], [0.062, 2.014, 0.12], [0.113, 2.012, 0.084]], F = [];
+  for (const t of cap) { let near = false; for (let v = t; v < t + 3; v++) { const [x, y, z] = at(P, v); if (z < 0.03) continue; near = true; const e = E[Math.min(2, Math.round(Math.abs(x) / 0.06))]; if (y + dy > 2.05) put(M, v, [Math.sign(x) * e[0], e[1] - dy, e[2]]); else if (z > 0.06) put(M, v, [x, y, 0.05]); } if (near) F.push(t); }
+  // (and the two locks in the middle lie on it)
+  for (const t of locks) { const [a, b] = span(M.P, t, 0); if (Math.abs(a + b) / 2 > 0.1) continue; for (const c of t) for (let v = c; v < c + 3; v++) { const [x, y, z] = at(P, v), k = smooth(0.05, 0.17, z); put(M, v, [x, y - 0.05 * k, z - 0.02 * k]); } F.push(...t); }
+  // (the top of the scalp down under the lower cap)
+  const skin = num(L.skin), hb = P.bones.indexOf('head');
+  for (let v = 0, n = P.pos.length / 3; v < n; v++) if (P.pos[v * 3 + 1] + dy > 2.021 && ink(P, v) === skin && P.si[v * 4] === hb) { const [x, y, z] = at(P, v); put(M, v, [x, 2.02 - dy + (y + dy - 2.02) * 0.35, z]); }
+  flat(M, F); PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], fringe: F.length };
+}
+const flat = (M, T) => { const P = open(M); for (const t of T) { const n = norm(cross(sub(at(P, t + 1), at(P, t)), sub(at(P, t + 2), at(P, t)))); for (let v = t; v < t + 3; v++) for (let i = 0; i < 3; i++) P.nrm[v * 3 + i] = n[i]; } };
+
+// ---- the girls' plaits: [height, out, back, half its width] of the four places down one: at the ribbon, where it is fullest, near the end, the tip
+const PLAIT = [[1.588, 0.161, -0.179, 0.04], [1.38, 0.207, -0.202, 0.057], [1.03, 0.211, -0.206, 0.025], [0.945, 0.206, -0.203, 0.004]];
+function plaits(M) {
+  const { P, name, L } = M; let n = 0;
+  for (const T of pieces(P, inked(P, num(L.hair)))) {
+    if (T.length !== 72) continue;
+    const s = Math.sign(span(P, T, 0)[0] + span(P, T, 0)[1]);
+    // (the upper piece: ten squares and its two lids; the lower: eight, and its two)
+    for (const [from, to, low] of [[0, 40, 0], [40, 72, 1]]) {
+      const own = T.slice(from, to), [y0, y1] = span(P, own, 1), was = [0, 1].map((end) => { const l = []; for (const t of own) for (let v = t; v < t + 3; v++) if ((P.pos[v * 3 + 1] > (y0 + y1) / 2) === !end) l.push(at(P, v)); const b = [0, 1, 2].map((i) => l.map((q) => q[i])); return b.map((q) => (Math.min(...q) + Math.max(...q)) / 2); });
+      own.forEach((t) => { for (let v = t; v < t + 3; v++) {
+        const p = at(P, v), end = p[1] > (y0 + y1) / 2 ? 0 : 1, c = was[end], d = [p[0] - c[0], 0, p[2] - c[2]], r = Math.hypot(d[0], d[2]), ring = PLAIT[low + end], a = r > 0.008 ? [d[0] / r, 0, d[2] / r] : null;
+        // (the lower one begins a little inside the upper; its last lid is the tip)
+        const h = ring[0] + (low && !end ? 0.004 : 0), w = ring[3] * (low && !end ? 1.02 : 1);
+        let q = a ? [s * ring[1] + a[0] * w, h, ring[2] + a[2] * w] : [s * ring[1], h, ring[2]], m = a ? norm([a[0], end || low ? (low && end ? -0.12 : 0) : 0.2, a[2]]) : [0, end ? -1 : 1, 0];
+        if (!a && low && end) q = [s * PLAIT[3][1], PLAIT[3][0], PLAIT[3][2]];
+        put(M, v, q); const N = open(M).nrm; for (let i = 0; i < 3; i++) N[v * 3 + i] = m[i];
+      } });
+    }
+    n++;
+  }
+  if (n) PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], plaits: n };
 }
