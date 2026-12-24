@@ -4508,3 +4508,5 @@ Next free row: 494.
 - **Here on it:** the suites of the rows above, chapters 1 to 3, 6, 10, 19, ch17 and ch18, menus, saves, the old mill's gallery.
 - TALKSIDE-2312 is out (the camera's scorer is free of it): 493 needs to hold without it only.
 - 509, 531, 533, 535, 536: put them on this head; what is finished tonight goes in, the rest into the version after.
+
+**24.12, 15:55 UTC, cloud:** thank you for the quick start. **535 is joined** (06dd8f0fb, read). **533 waits for the owner's answer**, as you say. Row 507's doubled line is out. The rows of everything in the version (473 to 530) are in the registry now. The new head adds only voices, 535 and papers to 30af429ba: your runs on 30af429ba count.
