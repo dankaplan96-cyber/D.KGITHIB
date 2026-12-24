@@ -97,7 +97,7 @@ function step(P0, name, opt) {
     // (the hand's half length across the sleeve: its fingers and palm, below the opening)
     const across = [[1, 0], [0, 1]].map(([x, z]) => { const l = hand.map((v) => P0.pos[v * 3] * x + P0.pos[v * 3 + 2] * z); return Math.max(...l) - Math.min(...l); });
     const narrow = Math.min(1, Math.max(opt.least, (Math.max(...across) / 2) * opt.fit / R));
-    P ??= { ...P0, pos: Array.from(P0.pos), nrm: Array.from(P0.nrm), col: Array.from(P0.col), hollow: [] };
+    P ??= { ...P0, pos: P0.pos.slice(), nrm: P0.nrm.slice(), col: P0.col.slice(), hollow: [] };
     // (one place at a time: every corner there moves together, and takes its baked occlusion along)
     const seen = new Map();
     const put = (v, to) => {
