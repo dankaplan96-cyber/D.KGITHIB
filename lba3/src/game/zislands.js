@@ -20,6 +20,7 @@ import { skyTinted } from '../engine/lightsky.js';
 import * as THREE from 'three';
 import { Terrain, ROCK_EDGE } from '../engine/terrain.js';
 import { graniteTex, quietRock } from './quietrock.js';
+import { ground2312 } from '../engine/texround2312.js';   // (TEXROUND-2312: the rock's edge wanders, a fine grain)
 import { BUSY1812, B18 } from './busy1812.js';   // (BUSY-1812: Otringal's larger setts)
 import { ST1512, tones1512 } from './stone1512.js';   // (STONE-1512: the new ground on the isles, each in its tones; ?stone1512=old)
 import { relief1512, physicsClear } from './ground1512.js';
@@ -73,6 +74,7 @@ import * as PLATFORM from './isles1912/platform.js';
 import * as LIFTDOCK from './isles1912/liftdock.js';
 import { MOSQ812 } from './isles1912/mosquibee.js';   // (MOSQ-812, moved there)
 import { warmFade } from '../engine/warmup.js';
+import { LOADLIMIT, layout } from './fetchretry.js';   // (LOADLIMIT-2312, row 462: ?loadlimit=old)
 import { paving1912 } from './isles1912/otringal-paving.js';   // (ISLES-1912 I1a: Otringal's town paving)
 // (#17: a batch that keeps nothing: esmerBuilding asked where a house's door would be, nothing drawn)
 const NO_BATCH = { add() { return this; }, addM() { return this; } };
@@ -106,6 +108,7 @@ const LAYOUTS = {};
 export async function preloadIslands(names = ISLES) {
   await Promise.all(names.map(async (n) => {
     if (OURS.has(n)) { LAYOUTS[n] = placeLayout(n); return; }
+    if (LOADLIMIT) { await layout(`assets/lba2/islands/${n}.json`, (j) => { LAYOUTS[n] = j; }); return; }   // (row 462)
     try { const r = await fetch(`assets/lba2/islands/${n}.json`); if (r.ok) LAYOUTS[n] = await r.json(); } catch { /* the island is left out */ }
   }));
 }
@@ -1496,7 +1499,7 @@ function buildIsland0(scene, physics, name, L, at) {
   //  points and a few of the low land's edge drawn as rock, no shore puffs; drawn only. Off under ?celeb166=old and with
   //  EDGES-168 off)
   const U166 = name === 'celebration' && visY168 ? underside({ A, L, H, CY, base: visY168 }) : null;
-  const terrain = new Terrain({ visY: U166 ? U166.visY : visY168, size, segs, squares: BATCH.on ? 25 : 0, heightFn, colorFn, splatFn, tintKeep: PATCH ? (x, z, h, slope) => earthPatch(x, z, h, slope, true) > 0 || earthSq(x, z, slope) > 0 : null, textures: { ...TX, ...(S.turfRock || PAL?.granite ? { rock: graniteTex() } : { rock: TX.cliff, ...(name === 'knartas' ? {} : quietRock(TX.cliff, name)) }), cobble: S.pave === 'cobble' ? TX.cobble : TX.concrete, ...(BUSY1812 && name === 'otringal' ? { paveS: B18.paveOtringal } : {}) }, ground1512: ST1512 ? tones1512('isle_' + name) : null });   // (ZEELICH-2: Otringal's pale granite; #17b Knartas's rock too; QUIET-ROCK: on every other isle the granite on the flat, in the cliff tile's colour; ?knartaspal=old keeps Knartas's old ground whole; STONE-1512: tones1512, the Old Watch's lilac rock warm grey)
+  const terrain = new Terrain({ visY: U166 ? U166.visY : visY168, size, segs, squares: BATCH.on ? 25 : 0, heightFn, colorFn, splatFn, tintKeep: PATCH ? (x, z, h, slope) => earthPatch(x, z, h, slope, true) > 0 || earthSq(x, z, slope) > 0 : null, textures: { ...TX, ...(S.turfRock || PAL?.granite ? { rock: graniteTex() } : { rock: TX.cliff, ...(name === 'knartas' ? {} : quietRock(TX.cliff, name)) }), cobble: S.pave === 'cobble' ? TX.cobble : TX.concrete, ...(BUSY1812 && name === 'otringal' ? { paveS: B18.paveOtringal } : {}) }, ground1512: ST1512 ? tones1512('isle_' + name) : null, t2312: ground2312('isle_' + name) });   // (ZEELICH-2: Otringal's pale granite; #17b Knartas's rock too; QUIET-ROCK: on every other isle the granite on the flat, in the cliff tile's colour; ?knartaspal=old keeps Knartas's old ground whole; STONE-1512: tones1512, the Old Watch's lilac rock warm grey)
   group.add(terrain.mesh);
   // (P136, the path-ends scan, tests/lib/pathends.js: which paving a point of this ground is, island-local x, z — the
   //  island's designed square (paveAt), its landing pad, a WA-11 bare patch, or ground under a deck island's decks, far

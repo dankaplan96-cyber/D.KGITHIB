@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { mendNormals } from '../engine/degenerate.js';
 import { settleRockRanges } from './rocksettle.js';
 import { textures, keyJSON, withWallNormal } from '../engine/textures.js';
+import { sized } from '../engine/shapestore2312.js';   // (SHAPESTORE-2312: let go once their area is built; ?shapestore=old)
 export const MC = new Map();
 export const TILE = { cliff: 4.5, stone: 1.8, plaster: 2.2, planks: 2.2, brass: 1.6, teal: 2.2, hazard: 0.9, deck: 2.0, cobble: 3.2, grass: 4.0, dirt: 3.0, rubble: 1.7, tiles: 1.0, concrete: 2.6, metal: 2.6, roof: 1.6 };
 export function tm(name, opts = {}) {
@@ -48,7 +49,7 @@ export function scaleUV(geo, s) { const uv = geo.attributes.uv; if (!uv) return 
 // (tag: a cache of its own — ISLES-1912: the new pieces' sizes, a fraction of a mm off an older piece's, must not be
 //  the geometry that older piece's size, rounded to the mm, finds in the cache, nor take it)
 export function bbox(w, h, d, r = 0.03, tile = 1, tag = '') {
-  return cached(`bb${tag}${w.toFixed(3)},${h.toFixed(3)},${d.toFixed(3)},${r},${tile}`, () => {
+  return sized(GC, `bb${tag}${w.toFixed(3)},${h.toFixed(3)},${d.toFixed(3)},${r},${tile}`, () => {
     r = Math.min(r, w / 2.2, h / 2.2, d / 2.2);
     const sw = w - 2 * r, sh = h - 2 * r, rc = Math.min(r * 0.6, sw / 2.2, sh / 2.2);
     const s = new THREE.Shape();

@@ -201,7 +201,7 @@ function thenWorld(game, id) {
   for (const a of [g.hero, ...g.npcs, ...(g.enemies || [])]) { hide(a?.rig?.root); hide(a?.shadow); hide(a?.icon); }
   game.scene.traverse((o) => { if (o.userData?.rig) hide(o); });   // (the street's walkers and the rooms' people have rigs of their own)
   hide(g.hero?.swordMesh); hide(g.ball?.mesh);
-  for (const d of game.rooms?.zeelich?.dogs || []) hide(d.root || d.group);
+  for (const d of game.regions.built('zeelich')?.dogs || []) hide(d.root || d.group);   // (YEARSLATE-2312, row 471: `rooms.zeelich` built the whole island at the harbour's picture)
   return () => { for (let i = undo.length - 1; i >= 0; i--) undo[i](); };
 }
 

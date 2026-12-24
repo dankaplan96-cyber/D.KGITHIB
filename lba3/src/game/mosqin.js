@@ -14,6 +14,10 @@
 //             Queen's box. The puzzle: story/mosqin.js
 // The cut-away: the scaffold's pads, stilts and flights between the camera and Twinsen, above his feet, are not drawn
 // within a cone round his sight line (a shader on this room's own materials), so he is seen on every level.
+// QUEENVIEW-2412 (row 491, `?queenview=old`): what lies on the pads goes with them, the mats, the carpet and the red cloth: they
+// hung in the air where the pad or the posts under them were cut. The arena's gate in the Queen's hall stood before one on the
+// well's floor under it: for him, and only for him, a hole of his own size in its arch and bars, so that shut it still reads as
+// shut; it opens as he goes down and is closed from the gate's own level up.
 // `?mosqin=old`: no door into them; the rooms stay registered (regions.js) so a save made inside one still loads, and
 // every way out of them leads back to the keepers' hall.
 //
@@ -29,6 +33,7 @@ import { MQ_CELL as C, MQ_LAYER as L, MQ_PLAN } from './mosqinplan.js';
 import './text/mosqin.js';
 
 export const MOSQIN = typeof location === 'undefined' || !/[?&]mosqin=old\b/.test(location.search);
+export const QUEENVIEW = typeof location === 'undefined' || !/[?&]queenview=old\b/.test(location.search);
 export const MQ_ROOMS = ['mq_nest', 'mq_queen', 'mq_arena'];
 export const MQ_AT = { mq_nest: { x: 11600, z: -2000 }, mq_queen: { x: 11700, z: -2000 }, mq_arena: { x: 11800, z: -2000 } };
 export const MQ = {};
@@ -72,25 +77,29 @@ function cutter(R) {
     const h = g.hero.pos; U.uMqH.value.set(h.x, h.y, h.z, 1); U.uMqC.value.copy(g.camera.position);
   });
   R.mqCut = U;   // (tests: the same rule, mqCut(R, p))
-  return (m) => {
-    const c = m.clone(); c.userData = { ...m.userData, noBatch: true };
+  // (how, per material: x lift, how far over its pad it lies, so that both are judged at the pad's height; y gate, the height
+  //  of a gate's sill: his size only, and from under it; 0 none)
+  return (m, { lift = 0, gate = 0 } = {}) => {
+    const c = m.clone(), how = new THREE.Vector2(lift, gate); c.userData = { ...m.userData, noBatch: true, mqHow: how };
     c.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, U);
+      Object.assign(s.uniforms, U, { uMqM: { value: how } });
       s.vertexShader = 'varying vec3 vMqW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvMqW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-      s.fragmentShader = 'uniform vec4 uMqH; uniform vec3 uMqC; varying vec3 vMqW;\n' + s.fragmentShader.replace('void main() {',
-        'void main() {\n if (uMqH.w > 0.5) { vec3 a = uMqH.xyz + vec3(0.0, 1.0, 0.0); vec3 d = uMqC - a; float t = dot(vMqW - a, d) / dot(d, d); if (t > 0.02 && vMqW.y > uMqH.y + 0.35 && length(vMqW - (a + d * t)) < 1.4 + 1.6 * t) discard; }');
+      s.fragmentShader = 'uniform vec4 uMqH; uniform vec3 uMqC; uniform vec2 uMqM; varying vec3 vMqW;\n' + s.fragmentShader.replace('void main() {',
+        'void main() {\n if (uMqH.w > 0.5) { vec3 a = uMqH.xyz + vec3(0.0, 1.0, 0.0); vec3 d = uMqC - a, w = vMqW - vec3(0.0, uMqM.x, 0.0); float t = dot(w - a, d) / dot(d, d); float r = uMqM.y > 0.0 ? (1.15 - 1.05 * t) * clamp((uMqM.y - 0.45 - uMqH.y) / 1.2, 0.0, 1.0) : 1.4 + 1.6 * t; if (t > 0.02 && w.y > uMqH.y + 0.35 && length(w - (a + d * t)) < r) discard; }');
     };
-    c.customProgramCacheKey = () => 'mqcut1';
+    c.customProgramCacheKey = () => 'mqcut2';
     return c;
   };
 }
-// the same rule on the CPU (tests): is world point p cut away now?
-export function mqCut(R, p) {
+// the same rule on the CPU (tests): is world point p, of material m, cut away now?
+export function mqCut(R, p, m = null) {
   const U = R?.mqCut; if (!U || U.uMqH.value.w < 0.5) return false;
+  const { x: lift, y: gate } = m?.userData?.mqHow ?? { x: 0, y: 0 }, y = p.y - lift;
   const h = U.uMqH.value, c = U.uMqC.value, a = { x: h.x, y: h.y + 1, z: h.z }, d = { x: c.x - a.x, y: c.y - a.y, z: c.z - a.z };
-  const t = ((p.x - a.x) * d.x + (p.y - a.y) * d.y + (p.z - a.z) * d.z) / (d.x * d.x + d.y * d.y + d.z * d.z);
-  if (!(t > 0.02 && p.y > h.y + 0.35)) return false;
-  return Math.hypot(p.x - a.x - d.x * t, p.y - a.y - d.y * t, p.z - a.z - d.z * t) < 1.4 + 1.6 * t;
+  const t = ((p.x - a.x) * d.x + (y - a.y) * d.y + (p.z - a.z) * d.z) / (d.x * d.x + d.y * d.y + d.z * d.z);
+  if (!(t > 0.02 && y > h.y + 0.35)) return false;
+  const r = gate > 0 ? (1.15 - 1.05 * t) * Math.min(1, Math.max(0, (gate - 0.45 - h.y) / 1.2)) : 1.4 + 1.6 * t;
+  return Math.hypot(p.x - a.x - d.x * t, y - a.y - d.y * t, p.z - a.z - d.z * t) < r;
 }
 
 // the rooms' own light: the sun's direction from the camera's side, so the faces he sees are lit; the lamps over it
@@ -256,16 +265,18 @@ function hiveWalls(B, G, M, { H, doors = [], near = [], seed = 1 }) {
     k.at(n ? c : -W / 2 - t / 2, d.y0, n ? -D / 2 - t / 2 : c, n ? 0 : Math.PI / 2, () => A.arch(k, M, d.w * C - 0.1, d.h, { t: t + 0.24, royal: d.royal, dark: d.dark !== false }));
   }
 }
-function mats(R) {
+// (gateY: the sill's height of the arena's gate, the Queen's hall)
+function mats(R, gateY = 0) {
   const cut = cutter(R), v = (c, r = 0.6, o = {}) => cut(std({ color: c, roughness: r, ...o }));
+  const lie = (m, lift = 0) => (QUEENVIEW ? cut(m, { lift }) : m), gate = (m) => (QUEENVIEW && gateY ? cut(m, { gate: gateY }) : m);
   return {
     wicker: cut(std({ map: wickerTex(), roughness: 0.95, color: '#ffdca4' }, 1.3)), plank: cut(std({ map: MAT.planks('honey').map, roughness: 0.8, color: '#dcae72' }, 2)), wood: cut(std({ map: MAT.wood('dark').map, roughness: 0.7, color: '#b98a5c' }, 1)),
     rim: cut(std({ map: MAT.wood('honey').map, roughness: 0.7, color: '#b07a44' }, 1)), stilt: cut(std({ map: MAT.wood('dark').map, roughness: 0.85, color: '#a07c58' }, 1)), rail: v('#c89a5a'), rope: v('#c8b088', 0.95), redRope: v('#a8282c', 0.8),
-    wall: std({ map: combTex(), roughness: 0.8, color: '#6a4a2c' }, 2.6), wallCap: std({ color: '#7a5226', roughness: 0.55 }), arch: v('#c88c30', 0.5), arch2: v('#7a4a1c', 0.55), archU: std({ color: '#c88c30', roughness: 0.5 }), arch2U: std({ color: '#7a4a1c', roughness: 0.55 }), amberU: std({ color: '#ffbc00', roughness: 0.25, emissive: '#d89000', emissiveIntensity: 0.8 }),
+    wall: std({ map: combTex(), roughness: 0.8, color: '#6a4a2c' }, 2.6), wallCap: std({ color: '#7a5226', roughness: 0.55 }), arch: v('#c88c30', 0.5), arch2: v('#7a4a1c', 0.55), archU: gate(std({ color: '#c88c30', roughness: 0.5 })), arch2U: gate(std({ color: '#7a4a1c', roughness: 0.55 })), amberU: gate(std({ color: '#ffbc00', roughness: 0.25, emissive: '#d89000', emissiveIntensity: 0.8 })), ironU: gate(MAT.iron()),
     dark: MAT.flat('#0b0806', 0.95), pod: v('#a8c05a', 0.42, { emissive: '#4a5a14', emissiveIntensity: 0.45 }), podCap: v('#e0b040', 0.4), comb: cut(std({ map: combTex(), roughness: 0.6, color: '#f0c080' }, 1.1)),
     amber: v('#ffbc00', 0.25, { emissive: '#d89000', emissiveIntensity: 0.8 }), wax: v('#e8b850', 0.42), alc: std({ map: combTex(), roughness: 0.6, color: '#d09a58' }, 1.4), gold: cut(std({ map: MAT.brass().map, color: '#e8b850', roughness: 0.34, metalness: 0.6 }, 0.5)), gold2: cut(std({ map: MAT.brass().map, color: '#e8b850', roughness: 0.34, metalness: 0.6, side: THREE.DoubleSide }, 0.5)),
-    carpet: MAT.cloth('#9a1e22', '#c8402a'), red: MAT.cloth('#8a1a1e', '#b8302a'), cloth2: MAT.cloth('#c89a4a', '#e0b86a'), curtain: MAT.cloth('#5a1a3a', '#7a2a4a'),
-    mat: std({ map: A.matTex(), roughness: 0.95, alphaTest: 0.5 }), wing: MAT.glass('#cfeee8', 0.5), iron: MAT.iron(),
+    carpet: lie(MAT.cloth('#9a1e22', '#c8402a'), 0.03), red: lie(MAT.cloth('#8a1a1e', '#b8302a')), cloth2: lie(MAT.cloth('#c89a4a', '#e0b86a'), 0.03), curtain: MAT.cloth('#5a1a3a', '#7a2a4a'),
+    mat: lie(std({ map: A.matTex(), roughness: 0.95, alphaTest: 0.5 }), 0.016), wing: MAT.glass('#cfeee8', 0.5), iron: MAT.iron(),
   };
 }
 // the well's floor at 0 under the whole plan: its solid, its cells, and a line of bright cells from its far corners
@@ -388,7 +399,7 @@ function nest(scene, physics) {
 function queen(scene, physics) {
   const id = 'mq_queen', G = grid(id), at = MQ_AT[id], B = new RoomBuilder(scene, physics, id, at.x, at.z), R = B.room, k = B.k;
   R.view = 14; R.follow = 0.8; R.music = 'cave'; R.surface = 'wood'; R.indoor = LIGHT;
-  const M = mats(R), Q = reg0(id, B, G), gi = (x) => x - G.P.x0, gj = (z) => z - G.P.z0;
+  const M = mats(R, 10 * L), Q = reg0(id, B, G), gi = (x) => x - G.P.x0, gj = (z) => z - G.P.z0;
   wellFloor(B, G, M, [17, 30], [[2, 4], [38, 30], [6, 34]]);
   pads(B, G, M);
   const F = flights(B, G, M, G.P.flights);
@@ -424,8 +435,8 @@ function queen(scene, physics) {
   // the arena's gate in the east (the corridor's end): bars that lift when the Queen opens it
   {
     const x = G.X(gi(42)) + C * 0.35, z = G.Z(gj(33.5)), y = 10 * L, g = new THREE.Group(); g.position.set(x, y, z); B.group.add(g);
-    for (let q = 0; q < 7; q++) { const m = new THREE.Mesh(cyl(0.04, 0.04, 2.5, 6), M.iron); m.position.set(0, 1.25, -1.5 + q * 0.5); g.add(m); }
-    const cross = new THREE.Mesh(rbox(0.08, 0.1, 3.4, 0.02), M.iron); cross.position.set(0, 2.3, 0); g.add(cross);
+    for (let q = 0; q < 7; q++) { const m = new THREE.Mesh(cyl(0.04, 0.04, 2.5, 6), M.ironU); m.position.set(0, 1.25, -1.5 + q * 0.5); g.add(m); }
+    const cross = new THREE.Mesh(rbox(0.08, 0.1, 3.4, 0.02), M.ironU); cross.position.set(0, 2.3, 0); g.add(cross);
     k.at(x, y, z, Math.PI / 2, () => A.arch(k, { ...M, arch: M.archU, arch2: M.arch2U, amber: M.amberU }, 3.4, 2.7, { dark: false }));
     const col = B.col(x, z, 0.12, 1.8, y + 2.6, { noStand: true, bottom: y - 0.5 });
     Q.gate = { g, col, x: B.cx + x, z: B.cz + z, y, open: false };

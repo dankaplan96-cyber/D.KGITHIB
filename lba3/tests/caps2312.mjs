@@ -1,9 +1,11 @@
 // CHARROUND-2312, the caps (src/game/caps2312.js; the owner, 23.12, sent back Rhun's picture: "problem"). On the models themselves, no browser, half a minute: every person's file in assets/poly.
 //   C1  nothing added: triangles, corners, colours, bones, weights, eyes and mouths as in the file, the file's own arrays untouched
+//       (KIRAHAT-2412, STRAWHATS-2412: the straw hats are halved, their crown on their brim: lighter, all their corners in step, nothing else of the person gone)
 //   C2  the eyes of every capped shape are clear, all of them, from the front, both talk shots, the street and above
 //   C3  so are their brows from the front and in a talk
 //   C4  nobody else's eyes are covered by what they wear on the head (the visors and heavy lids that are meant to be are named)
 //   C5  no scalp and no hair through a cap, from any side, from below its edge's height up
+//       (a straw hat's brim is tipped: what lies under its own plane, brow and hair, is not through it)
 //   C6  behind, the cap's edge is not higher than it was: no gap
 //   C7  Ferdi's leather cap (npckit179.js) is off his eyes
 //   node tests/caps2312.mjs
@@ -85,9 +87,15 @@ for (const f of readdirSync(DIR).filter((f) => f.endsWith('.json') && f !== 'ind
     for (const w of ['front', 'talk', 'street']) { const [p, by] = hidden(eyes, T, skin, w); if (p > (w === 'street' ? STREET : EDGE)) F.C4.push(`${n} ${w} ${p} % by #${by}`); }
     continue;
   }
+  const T0 = headTris(J, y - 0.08);
+  if (o.straw) {
+    const N = P.pos.length / 9, body = (Q) => { let n = 0; for (let v = 0; v < Q.pos.length / 3; v += 3) if (Q.pos[v * 3 + 1] < y - 0.08 || !o.cap.includes(hex(Q, v))) n++; return n; };
+    if (!(P.tris < J.tris && J.tris - P.tris === J.pos.length / 9 - N) || !['pos', 'nrm', 'col'].every((k) => P[k].length === N * 9) || !['si', 'sw'].every((k) => P[k].length === N * 12) || ![...P.pos, ...P.nrm].every(Number.isFinite) || ['bones', 'eyes', 'mouths'].some((k) => P[k] !== J[k])) F.C1.push(`${n} not in step (${J.tris} → ${P.tris}, ${N})`);
+    if (body(P) !== body(J)) F.C1.push(`${n} lost more than its hat: ${body(J)} → ${body(P)}`);
+  } else {
   for (const k of ['pos', 'nrm']) if (P[k].length !== J[k].length || !P[k].every(Number.isFinite)) F.C1.push(`${n} ${k}`);
   for (const k of ['col', 'si', 'sw', 'bones', 'eyes', 'mouths', 'tris']) if (P[k] !== J[k]) F.C1.push(`${n} ${k}`);
-  const T0 = headTris(J, y - 0.08);
+  }
   for (const w of Object.keys(VIEWS)) {
     const [p] = hidden(eyes, T, o.skin, w), [p0] = hidden(eyes, T0, o.skin, w);
     (base[n] ??= []).push(`${w} ${p0}→${p}`);
@@ -109,6 +117,7 @@ for (const f of readdirSync(DIR).filter((f) => f.endsWith('.json') && f !== 'ind
     rays++;
     if (near.isCap || !caps.length || Math.min(...caps) - near.k > 0.025) continue;
     const p = [0, 1, 2].map((k) => from[k] + back[k] * near.k);
+    if (o.straw && p[1] < o.brim + (p[2] + o.back) * Math.tan(o.tilt)) continue;
     if (o.turn && p[2] < 0.06 && Math.abs(p[0]) > 0.02) continue;   // (a Rabbibunny's ears come up through the cap)
     through++; where.push(`${p.map((x) => x.toFixed(3)).join('/')} #${near.c}`);
   }

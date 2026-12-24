@@ -99,8 +99,8 @@ for (const cfg of CFG) {
       const M = S.modern.dom, MP = S.modern_prompt;
       check(T(OLDB ? 'old (ui613b): the Modern HUD on touch shows the minimap and Settings its row' : 'the Modern HUD on touch: no minimap; Settings\' Minimap row not shown'), M.mini === OLDB && S.settings.dom.mmRow === OLDB, { mini: M.mini, row: S.settings.dom.mmRow });
       if (!OLDB) {
-        const bh = S.modern.boxes.find((b) => b.id === '#behaviour'), st = S.modern.boxes.find((b) => b.id === '#stick');
-        check(T('the Modern HUD on touch: the behaviour row right of the stick'), !!bh && !!st && bh.x >= st.x + st.w + 8, { row: bh, stick: st });
+        const bh = S.modern.boxes.find((b) => b.id === '#behaviour'), st = S.modern.boxes.find((b) => b.id === '#stick'), qb = S.modern.boxes.find((b) => b.id === '#quickbar');
+        check(T('the HUD on touch: no behaviour row (HUD-2412: a caption for a moment); the six places right of the stick'), !bh && !!st && !!qb && qb.x >= st.x + st.w + 8, { row: bh, places: qb, stick: st });
         check(T('the Modern HUD on touch, beside somebody, a behaviour just switched: the prompt and the caption up, no two boxes meet'), !!MP.dom.prompt && MP.dom.modecap && overlaps(MP, 1).length === 0, { prompt: MP.dom.prompt, cap: MP.dom.modecap, ov: overlaps(MP, 1) });
       }
       // ask 3: Settings' choices 40 px high; the page scrolls, its last row reachable; the line and the buttons on the screen

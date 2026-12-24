@@ -31,6 +31,7 @@ import { addBundle } from './story/shelters.js';
 import { SIGNS613 } from './signs613.js';
 import { geo613, mat613 } from './props613.js';   // (VEHICLES-141: the list cart; ?vehicles141=old: the code-built one)
 import { KEY141 } from './vehicles141.js';
+import { texround } from '../engine/texround2312.js';
 
 // the gate's posts (centres) across the lane's throat: the railing's end at x −47.7, the copper pipe at −43.5
 const GATE = { x0: -47.5, x1: -44.0, z: 60.55 };
@@ -59,6 +60,7 @@ export const LANE = { GATE, GRATE, LANDING, BOARD, STOP, PATHS, SEATS, BED };   
 // one texture for the signs and the board's sheets (a quad on its part: atlas(u0, v0, u1, v1), in the canvas's pixels)
 const ATLAS_W = 1024, ATLAS_H = 512;
 let ATLAS = null;
+const FLUSH = texround('signs');   // (TEXROUND-2312: the schedule's names flush right, clear of the stops and of the edge)
 const atlasTex = () => (ATLAS ??= canvasTex(ATLAS_W, ATLAS_H, (x) => {
   const plate = (x0, y0, w, h, bg, ink, lines, sizes) => {
     x.fillStyle = bg; x.fillRect(x0, y0, w, h); x.strokeStyle = ink; x.lineWidth = 5; x.strokeRect(x0 + 6, y0 + 6, w - 12, h - 12);
@@ -78,7 +80,7 @@ const atlasTex = () => (ATLAS ??= canvasTex(ATLAS_W, ATLAS_H, (x) => {
   x.font = 'bold 32px sans-serif'; x.fillText('SCHEDULE · EVERY ROUND', 24, 236);
   const stops = [['1 BRIDGE', 'boarding'], ['2 PLAZA', '6 names'], ['3 FIELDS', '4 names'], ['4 LANE GATE', 'BRAM · HEDDA · FENN'], ['5 LIGHTHOUSE PATH', '3 names']];
   x.font = '24px sans-serif';
-  stops.forEach(([a, b], i) => { const y = 284 + i * 44; x.fillStyle = i === 3 ? '#8a2a1a' : '#1a1a1a'; x.fillText(a, 28, y); x.fillText(b, 270, y); });
+  stops.forEach(([a, b], i) => { const y = 284 + i * 44; x.fillStyle = i === 3 ? '#8a2a1a' : '#1a1a1a'; x.fillText(a, 28, y); if (FLUSH) { x.textAlign = 'right'; x.fillText(b, 488, y); x.textAlign = 'left'; } else x.fillText(b, 270, y); });
   // (5) the route sheet: 512..1024 × 192..512 (a drawn route that goes round the lane)
   x.fillStyle = '#e4ecef'; x.fillRect(512, 192, 512, 320); x.fillStyle = '#1a1a1a'; x.font = 'bold 32px sans-serif'; x.fillText('ROUTE · DRIVER', 536, 236);
   const P = [[600, 300], [700, 300], [800, 360], [900, 470]];

@@ -152,6 +152,11 @@ export const CRATER_ZONE = { x0: -22.5, x1: 15.5, z0: -36.0, z1: 2.5 };
 // sand, not rock, though high: the dunes outside the cobbled flight (z < −33.6, x > −9.6), the east plateau (x > 11.5,
 // under 4.7 m, z < −7.5) and the gully down from it to the floor's north-east corner (box, under 3 m)
 export const CRATER_SAND = { flightOut: { z: -33.6, x: -9.6 }, plateau: { x: 11.5, h: 4.7, z: -7.5 }, gully: { x0: 6.5, x1: 22, z0: -13.5, z1: -3, h: 3.0 } };
+// TEXROUND-2312: the gully's floor as a line with its height, from the crater's floor up to the plateau (the lowest walk on
+// the original's heights): sand lies within `w` of it and up to `h` over it, `lean`
+// less for each metre aside (so a bump in the bank does not notch it), however steep the bank; the box above let single
+// steep triangles in it turn to rock, like torn paper
+export const CRATER_GULLY = { pts: [[5.6, -12.6, 0.3], [7, -11, 0.46], [8.4, -9.2, 0.71], [9.25, -8, 1.15], [10, -7, 1.15], [11, -6, 1.15], [12, -5.5, 1.15], [13, -5.5, 1.15], [14, -6.4, 1.15], [14.4, -7.5, 1.16], [15.3, -8.6, 1.5], [15.8, -9.6, 1.93], [15.7, -10.6, 2.25], [15.8, -12, 2.46]], w: 1.4, soft: 0.35, h: 1.4, lean: 0.7, softH: 0.25 };
 // the cobbles (paved where the ground is under 1.3 m): the flight from the horned statues up to the south gate (four
 // stone kerbs across it, as the original's step lines; the ground is level, 0.3 m, as the original's), the forecourt
 // inside the gate, and the lane from the inner gate to the mask's door

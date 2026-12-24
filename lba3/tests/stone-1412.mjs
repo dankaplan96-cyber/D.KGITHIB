@@ -48,7 +48,7 @@ async function run(old) {
     r.cols = PH.colliders.map((c, i) => v0[i] === v1[i] ? [c.type, +(c.x || 0).toFixed(3), +(c.z || 0).toFixed(3), +(c.top ?? 0).toFixed(3), +(c.hw || c.r || 0).toFixed(3), +(c.hd || 0).toFixed(3)] : null);
     r.sig = +r.sig.toFixed(3);
     // the ground's shader: Citadel's terrain material's program key (the soft band and the detail: '-g1412')
-    let tk = null; W.terrain?.mesh?.traverse?.((o) => { if (!tk && o.material?.customProgramCacheKey) tk = o.material.customProgramCacheKey(); });
+    let tk = null; W.terrain?.mesh?.traverse?.((o) => { if (!tk && o.material?.customProgramCacheKey) tk = o.material.customProgramCacheKey().replace(/-t2312e?(?=-|$)/, ''); });   // (TEXROUND-2312's ground adds its own end to the key: not this test's)
     r.terrainKey = tk;
     // the ground under probe points: the promenade's flight (its middle line), the lawns' steps, the lighthouse's steps, a path
     const pts = [];

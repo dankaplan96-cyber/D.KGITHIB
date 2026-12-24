@@ -27,6 +27,7 @@
 import * as THREE from 'three';
 import { MW } from './drawcull.js';
 import { runFor, UNIT } from './drawbatch.js';
+import { dropOnUpload } from './mergedrop2312.js';   // (MERGEDROP-2312, row 470: ?mergedrop=old)
 // (FIX-PASS 3: the unit runFor is running has passed UNIT.ms — never outside a staged build: UNIT.t0 is Infinity there)
 const long = () => performance.now() - UNIT.t0 > UNIT.ms;
 
@@ -206,6 +207,7 @@ class Area {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setIndex(new THREE.BufferAttribute(idx, 1));
     geo.computeBoundingSphere(); geo.computeBoundingBox();
+    dropOnUpload(geo);   // (MERGEDROP-2312: all of it, once it is on the card: nothing reads a shadow batch)
     const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: cell.side, shadowSide: cell.shadowSide, colorWrite: false, depthWrite: false }));
     mesh.castShadow = true; mesh.receiveShadow = false; mesh.visible = false; mesh.name = 'shadowBatch';
     mesh.userData.shadowProxy = true; mesh.matrixAutoUpdate = false;

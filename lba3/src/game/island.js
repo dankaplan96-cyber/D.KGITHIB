@@ -51,6 +51,7 @@ import { parapet169 } from './build169.js';   // (BUILD-169: the passage's north
 import { ST1512 } from './stone1512.js';   // (STONE-1512: the promenade flight's sides in the walls' stone; ?stone1512=old)
 import { BUSY1812, B18, copeStones, COPE18 } from './busy1812.js';   // (BUSY-1812: the copings calm and straight; ?busy1812=old)
 import { FINISH2112 } from './finish2112.js';   // (FINISH-2112: the promenade flight's open side, a cheek wall; ?finish2112=old)
+import { sized } from '../engine/shapestore2312.js';   // (SHAPESTORE-2312: let go once their area is built; ?shapestore=old)
 
 // ================================================================== layout
 // Everything that the vegetation scatter must keep clear of (world.js asks
@@ -240,7 +241,7 @@ function scaleUV(geo, s) {
 }
 // box with rounded/bevelled edges and world-scaled UVs (tile metres per texture)
 function bbox(w, h, d, r = 0.03, tile = 1) {
-  return cached(`bb${w.toFixed(3)},${h.toFixed(3)},${d.toFixed(3)},${r},${tile}`, () => {
+  return sized(GC, `bb${w.toFixed(3)},${h.toFixed(3)},${d.toFixed(3)},${r},${tile}`, () => {
     r = Math.min(r, w / 2.2, h / 2.2, d / 2.2);
     const sw = w - 2 * r, sh = h - 2 * r;
     const s = new THREE.Shape();

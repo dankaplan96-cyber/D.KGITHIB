@@ -23,6 +23,7 @@ import { ZEELICH_SEATS } from './zeelich.js';
 import { ZED_RINGS, ZED_DOOR, CRAB_POT, FELIX_FISH, FELIX_SELL, ZED_COLORS, FELIX_COLORS } from './npcs179world.js';
 import { stopCut203 } from './clutter203.js';   // (CLUTTER-203's second pass: two stops at the well left out)
 import { DENSE512 } from './dense512.js';
+import { WRONGBODY } from './wrongbody2412.js';
 import { HEAD613B } from './head613.js';
 import { CITPOLISH4 } from './citpolish4.js';   // (CITADEL-POLISH-4: the warm stops turned round their posts, off the doorways)   // (HEAD-613 part 2: the shop's and the quay house's heat posts moved out, town.js HEAT613B)
 import { SIGNREAD612, UME612 } from './sweep612.js';
@@ -318,7 +319,7 @@ export function zeelichRoster(game) {
 // Local coordinates as desert.js / keshlife.js lay them out (the island is at x 3400): the oasis (-40, -15, r 7.5), the cool
 // room (-70, -6) whose door faces south, Lumi's loom in the shade of the striped sail (-58, -0.6), the ferry board (-21.6, 15.2)
 export const DESERT_ROSTER_IDS = ['safi', 'tamu', 'bashir'];
-const DESERT_BODY = { safi: 'lulu', tamu: 'tim', bashir: 'archivist_b' };   // (CAST-VARIANTS-3: Bashir the field archivist)
+export const DESERT_BODY = { safi: 'lulu', tamu: 'tim', bashir: 'archivist_b' };   // (CAST-VARIANTS-3: Bashir the field archivist)
 export function desertRoster(game) {
   const R = game.regions?.built('desert');
   if (!R) return null;
@@ -376,5 +377,5 @@ export function ambientDefs(game) {
   if (d) for (const r of d) add(r); else pend(DESERT_ROSTER_IDS, DESERT_BODY);
   return out;
 }
-const ZEELICH_BODY = { ilo: 'keeper', aven: 'clerk', kira: 'lharWoman' };
+export const ZEELICH_BODY = { ilo: 'keeper', aven: WRONGBODY ? 'clerk_b' : 'clerk', kira: WRONGBODY ? 'kira' : 'lharWoman' };   // (WRONGBODY-2412: the bodies of the roster above; tests/wrongbody2412.mjs keeps the two lists together)
 export { WalkNav };
