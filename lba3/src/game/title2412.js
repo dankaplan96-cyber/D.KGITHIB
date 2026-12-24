@@ -17,10 +17,10 @@ const COL = { // dark side, lit side, rim, lines, glow round the ball (as shown,
 };
 const VERT = 'varying vec3 n; varying vec3 v; varying vec3 o; void main(){ o = position; n = normalize(normalMatrix*normal); vec4 p = modelViewMatrix*vec4(position,1.); v = normalize(-p.xyz); gl_Position = projectionMatrix*p; }';
 const STILL = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-const MOST_PX = 2048 * 1152;   // (the picture's own buffer, four samples a pixel: no larger than this)
+const WARM_MS = 3000, MOST_PX = 2048 * 1152;   // (the picture's own buffer, four samples a pixel: no larger than this)
 
 export class Title2412 {
-  constructor(game) { this.G = game; this.B = window.__globe2412; this.time = 0; this.open = false; this.keepTill = 0; this.sig = ''; this.sigT = 0; if (this.B) this.page(); }
+  constructor(game) { this.G = game; this.B = window.__globe2412; this.time = 0; this.towns = 0; this.open = false; this.keepTill = 0; this.sig = ''; this.sigT = 0; if (this.B) this.page(); }
 
   // ---- the page: the name, the menu's look (css/title2412.css), the Credits page
   page() {
@@ -105,16 +105,17 @@ export class Title2412 {
     const G = this.G; if (!this.ready) { if (this.B && G.screen === 'title' && !this.making && !G.preparing) this.prepare(); return false; } if (G.preparing) return false;
     if (G.screen === 'title') this.open = true; if (!this.open) return false;
     this.words();
-    if (this.town(dt)) return false;
+    if (this.town(dt)) { this.towns++; return false; }
     G.menuNav(); G.late?.step(); G.audio?.setStorm?.(0, 0, 0);
     if (render && (G.state === 'title' || G.state === 'loading')) { const t0 = performance.now(); this.draw(dt); G._draws++; G._renderMs = performance.now() - t0; }
     return true;
   }
-  // is the town behind still wanted? While this computer is measured on it (a first start), and for a moment after a change
+  // is the town behind still wanted? For the title's first three seconds, while this computer is measured on it (a first start), and for a moment after a change
   // in Settings: what the change needs is made on the title, as before, not in the first seconds of play
   town(dt) {
-    const G = this.G, now = performance.now(), A = G.autoQ, c = A?.cal; this.from ??= now;
-    if (c && !c.done && A.on() && !A.test && (G.screen === 'title' || G.state === 'title') && now - this.from < 12000) return true;
+    const G = this.G, now = performance.now(), A = G.autoQ, c = A?.cal; this.since ??= now;
+    if (now - this.since < WARM_MS) return true;   // (its first seconds, as before: what play uses is run and warm when Continue is pressed)
+    if (c && !c.done && A.on() && !A.test && (G.screen === 'title' || G.state === 'title') && now - this.since < 12000) return true;
     if ((this.sigT -= dt) <= 0) { this.sigT = 0.25; let s = ''; try { s = JSON.stringify(G.settings) + (G.renderer._size || ''); } catch { /* */ } if (this.sig && s !== this.sig) this.keepTill = now + 2500; this.sig = s; }
     return now < this.keepTill;
   }

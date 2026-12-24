@@ -20,7 +20,8 @@ if (ONLY.includes('A')) {
   const { browser, page } = await launch({ width: 1280, height: 720 }); await open(page, '?nocine', { freeze: false }); await page.waitForTimeout(1200);
   const a = await page.evaluate(() => { const T = game.title2412, B = window.__globe2412, info = game.renderer.renderer.info.render; return { at: B.now, words: document.querySelector('#title').innerText + ' ' + document.querySelector('#loading').innerText, ready: T.ready, town: T.town(0), calls: info.calls, tris: T.tris, logo: getComputedStyle(document.querySelector('#title .logo')).display, name: document.querySelectorAll('#title .g24-name path').length, fan: document.querySelector('.g24-fan').textContent }; });
   check('A: no save: Citadel alone is told of, no later place by name', a.at.at === 'citadel' && a.at.seen.length === 1 && !LATER.test(a.words), a.at);
-  check('A: the globe is up and the town behind it is not drawn', a.ready && !a.town && a.calls < 40, [a.town, a.calls, a.tris]);
+  const w = await page.waitForFunction(() => !game.title2412.town(0), null, { timeout: 16000, polling: 100 }).then(() => page.waitForTimeout(300)).then(() => page.evaluate(() => ({ town: game.title2412.town(0), calls: game.renderer.renderer.info.render.calls, towns: game.title2412.towns, ms: Math.round(performance.now() - game.title2412.since) })), () => null);
+  check('A: the globe is up; the town behind it is drawn for the first seconds, then no more', a.ready && w && !w.town && w.calls < 40 && w.towns > 20 && w.ms > 3000, [w, a.tris]);
   check('A: the name in its own lettering, the fan-project line', a.logo === 'none' && a.name > 10 && /unofficial/.test(a.fan), [a.name, a.fan]);
   const r = await rows(page, '#title');
   check('A: New Game first, no Continue or Load Game; each line 44 px or more, all in view', r.map((b) => b.act).join() === 'new,settings,controls,credits' && r[0].sel && r.every((b) => b.h >= 44 && b.in), r);
