@@ -16,6 +16,7 @@
 //              {…, hatch:true}); R.ventHatch, R.ventSwitch the same for the condensers' vent hatch ({…, ventHatch:true});
 //              R.condensers [{setSteam(0..1)}]; exit 'cond-a'
 import * as THREE from 'three';
+import { CRITIC } from './critic2412.js';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, M, rbox, plane, cyl, sphere, torus, pipe, canvasTex } from './props.js';
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the valve hall's crates, drums and bench against its walls)
@@ -207,7 +208,10 @@ function buildHangar(scene, physics) {
   const gy = 4.2;
   k.add(rbox(1.2, 0.12, D - 2, 0.02), MAT.tread('#5a5a5a'), W / 2 - 1.0, gy, 0);
   for (const z of [-5, -1.5, 2, 5]) k.add(rbox(0.14, gy, 0.14, 0.02), MAT.iron(), W / 2 - 1.5, gy / 2, z);
-  const lightShaft = (x, z) => { const s = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.4, H, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#fff2d0', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); s.position.set(x, H / 2, z); B.group.add(s); return s; };
+  // (CRITIC-2412 S5: two sides of one even white read as a solid cone standing in the hall: half as strong, and it thins out
+  //  toward the floor, by the corners' own alpha)
+  const shaftGeo = () => { const q = new THREE.CylinderGeometry(1.6, 2.4, H, 24, CRITIC ? 4 : 1, true); if (CRITIC) { const p = q.attributes.position, c = new Float32Array(p.count * 4); for (let i = 0; i < p.count; i++) { const u = p.getY(i) / H + 0.5; c.set([1, 1, 1, 0.55 * u * u], i * 4); } q.setAttribute('color', new THREE.BufferAttribute(c, 4)); } return q; };
+  const lightShaft = (x, z) => { const s = new THREE.Mesh(shaftGeo(), new THREE.MeshBasicMaterial({ vertexColors: CRITIC, color: '#fff2d0', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); s.position.set(x, H / 2, z); B.group.add(s); return s; };
   const switchAt = (z) => {
     const m = k.mesh(cyl(0.32, 0.32, 0.14, 18), MAT.paint('#c8302a', 0.4), W / 2 - 0.6, gy + 0.9, z, 0, { rz: Math.PI / 2 });
     k.add(rbox(0.1, 0.9, 0.1, 0.01), MAT.iron(), W / 2 - 0.6, gy + 0.45, z);

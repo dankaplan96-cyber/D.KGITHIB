@@ -8,7 +8,9 @@
 // a burst of geysers, and the plumes rise from the condensers instead of the oasis. Zoé, by Ilka's radio,
 // has found the second vent: in the Hamalayi ice. The ferry has gone, recalled without Dallan; Hesk launches
 // FunFrock's cargo glider from the hangar roof. → chapter 6 (The Pass).
+import * as THREE from 'three';
 import { ChapterBase } from './base.js';
+import { CRITIC } from '../critic2412.js';
 import { t as t5 } from '../i18n.js';
 import '../text/ch5.js';
 import '../text/stuck190.js';
@@ -434,7 +436,29 @@ export class Steam extends ChapterBase {
     this.story.refreshCast({ walk: true });
     if (silent) return;
     g.audio.play('horn');
-    this.chain([['narrator', 'c5_vent_1'], ['hero', 'c5_tw_vent']], () => { g.updateObjective(); g.save(false); });
+    const done = () => { g.updateObjective(); g.save(false); };
+    if (CRITIC) { this.chain([['narrator', 'c5_vent_1']], () => { const say = () => this.chain([['hero', 'c5_tw_vent']], done); if (!this.plumeShot(say)) say(); }); return; }
+    this.chain([['narrator', 'c5_vent_1'], ['hero', 'c5_tw_vent']], done);
+  }
+  // (CRITIC-2412 S2: the chapter's reward was told and not seen: he stood by a bush at the post while two plumes rose "far to
+  //  the south". One still picture of them over the buried hall, 4 s, E after 0.9 s; then his line)
+  plumeShot(after) {
+    const g = this.game, h = g.hero, q = this.D?.ruins?.door;
+    if (!q || g.room?.id !== 'desert' || g.state !== 'play') return false;
+    const y = g.physics.groundAt(q.x, q.z), shot = { pos: new THREE.Vector3(q.x + 15, y + 6.5, q.z + 23), look: new THREE.Vector3(q.x, y + 6, q.z - 3) };
+    let tt = 0;
+    g.setState('cutscene'); g.camRig.override = shot; g.camRig.snap();
+    g.cutscene = (dt) => {
+      tt += dt; h.rig.play('idle'); h.rig.update(dt, 0); h.sync();
+      const I = g.input;
+      if (tt >= 4.0 || (tt >= 0.9 && (I.pressed('interact') || I.pressed('action') || I.pressed('click')))) {
+        g.cutscene = null; g.cutLive = null;
+        if (g.camRig.override === shot) { g.camRig.override = null; g.camRig.snap(); }
+        g.setState('play'); after();
+      }
+    };
+    g.cutLive = g.cutscene;
+    return true;
   }
   onEnterRoom(id) {
     const f = this.f;
