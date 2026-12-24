@@ -34,6 +34,7 @@ export const P68S7 = typeof location === 'undefined' || !/[?&]p68s7=old\b/.test(
 export const S7_ON = P68S7 && P68S6;   // (stage 6's switch already asks for every stage before it)
 export const S7B_ON = S7_ON && P68S7B;   // (stage 7b, principal68s7b.js; `?p68s7b=old`: stage 7 as merged)
 const LAWN7B = S7B_ON && (typeof location === 'undefined' || !/[?&]p68s7blawn=old\b/.test(location.search));   // (`&p68s7blawn=old`: stage 7b without its lawns and their four residents, to weigh them)
+const BAKERWAY = typeof location === 'undefined' || !/[?&]bakerway=old\b/.test(location.search);   // (BAKERWAY-2412: the roster's p68_baker)
 // the kits' pieces of every stage merged in cells of this many metres (principal68s2.js placer build), not one mesh per kit
 // material for the whole island: a view draws the cells in front of it only (`&p68s7cell=N` to compare; 0: as stage 6)
 export const S7_KITCELL = !S7_ON ? 0 : typeof location === 'undefined' ? 64 : +(/[?&]p68s7cell=(\d+)/.exec(location.search)?.[1] ?? 64);
@@ -398,7 +399,9 @@ export function dressS7({ gy, col, clear, offPath, stops = [], ox = 0, oz = 0 })
     const seat = (k, id, dur, o = {}) => { const s = S[k], q = S[k + '_seat']; return s && q ? { id, x: s[0], z: s[1], a: q.a, act: 'stand', seat: q, dur, ...o } : null; };
     const out = [
       // the market: three keepers behind their stalls, a woman with a basket, a child, an old man on the bench
-      { id: 'p68_baker', char: 'farmerB_c', speed: 0.95, color: '#f0d8a0', rounds: all(at('mk_bread_keep', 'bk_stall', 'browse', [26, 40]), at('mk_bread_buy2', 'bk_front', 'stand', [5, 8], { gest: ['nod'] }), L('bk_stock', 6.2, 49.6, 6.6, 47.8, 'put', [5, 8])) },
+      // (BAKERWAY-2412, row 493: the baker steps out past his stall's end and looks back over it. He went on round to its
+      //  front, close by the corner posts at that end: in a talk begun there a post stood across his face)
+      { id: 'p68_baker', char: 'farmerB_c', speed: 0.95, color: '#f0d8a0', rounds: all(at('mk_bread_keep', 'bk_stall', 'browse', [26, 40]), ...(BAKERWAY ? [L('bk_stock', 6.15, 46.8, 6.6, 47.8, 'put', [5, 8]), L('bk_end', 4.2, 44.9, 2.6, 48.2, 'stand', [5, 8], { gest: ['nod'] }), L('bk_stock2', 6.15, 46.8, 6.6, 47.8, 'put', [3, 5])] : [at('mk_bread_buy2', 'bk_front', 'stand', [5, 8], { gest: ['nod'] }), L('bk_stock', 6.2, 49.6, 6.6, 47.8, 'put', [5, 8])])) },
       { id: 'p68_grocer', char: 'farmerC_b', speed: 0.95, color: '#c8e8a0', rounds: all(at('mk_greens_keep', 'gr_stall', 'browse', [28, 40]), L('gr_stock', 6.4, 52.4, 6.9, 51.0, 'put', [6, 9]), at('mk_greens_buy', 'gr_front', 'stand', [4, 7], { gest: ['shrug'] })) },
       { id: 'p68_potter', char: 'sphero1', speed: 0.9, color: '#a8d0f0', rounds: all(at('mk_pots_keep', 'pt_stall', 'browse', [30, 44]), L('pt_barrel', -17.6, 43.4, -18.0, 44.4, 'put', [5, 8]), at('mk_pots_buy2', 'pt_front', 'stand', [4, 6], { gest: ['nod'] })) },
       { id: 'p68_shopper', char: 'weaver', speed: 0.95, color: '#f0b8c8', start: 1, rounds: all(at('mk_bread_buy', 'sh_bread', 'stand', [6, 9], { carry: 'basket', gest: ['nod'] }), at('mk_greens_buy2', 'sh_greens', 'browse', [6, 9]), at('mk_pots_buy', 'sh_pots', 'browse', [5, 8]), L('sh_fish', -17, 69.2, -17, 66.3, 'stand', [6, 9], { gest: ['shrug'] }), DOOR('sh_home', D.rowW, [12, 18], { carry: null })) },
