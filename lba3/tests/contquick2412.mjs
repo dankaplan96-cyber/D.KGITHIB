@@ -20,11 +20,11 @@ async function game(q, sv, routes = null) {
   await open(page, '?nocine' + q, { freeze: false });
   // each frame: how much of the picture shows, whether the world was drawn, whether anybody of the title's world was moved
   await page.evaluate(() => {
-    const g = game, L = document.querySelector('#loading'), R = (window.__r = { f: [], long: 0 }), rd = g.renderer.render, ad = g.advance, ap = g.applySave; let drawn = 0, moved = 0, last = 0;
+    const g = game, L = document.querySelector('#loading'), R = (window.__r = { f: [], long: 0 }), rd = g.renderer.render, ad = g.advance, ap = g.applySave; let drawn = 0, moved = 0, last = 0; g._draws ||= 0;
     g.renderer.render = function (...a) { drawn++; return rd.apply(this, a); };
     for (const n of g.npcs) { const u = n.update; n.update = function (...a) { moved++; return u.apply(this, a); }; }
     g.applySave = function (...a) { R.applied = performance.now(); return ap.apply(this, a); };
-    g.advance = function (...a) { drawn = moved = 0; const o = L.classList.contains('hidden') ? 0 : +getComputedStyle(L).opacity, leaving = L.classList.contains('leave'); const r = ad.apply(this, a), t = performance.now(); R.f.push([t, o, leaving, drawn, moved, g.state, !!R.applied]); if (R.applied && (leaving || !o) && last) R.long = Math.max(R.long, t - last); last = t; const i = g.renderer.renderer.info; R.gl = [i.programs.length, i.memory.textures, i.memory.geometries]; if (R.applied && leaving && !R.glAt) R.glAt = R.gl; return r; };
+    g.advance = function (...a) { drawn = moved = 0; const d0 = g._draws, o = L.classList.contains('hidden') ? 0 : +getComputedStyle(L).opacity, leaving = L.classList.contains('leave'); const r = ad.apply(this, a), t = performance.now(); if (!drawn && g._draws > d0) drawn = 1;   /* (TITLE-2412: the title's own picture, the globe, without the town) */ R.f.push([t, o, leaving, drawn, moved, g.state, !!R.applied]); if (R.applied && (leaving || !o) && last) R.long = Math.max(R.long, t - last); last = t; const i = g.renderer.renderer.info; R.gl = [i.programs.length, i.memory.textures, i.memory.geometries]; if (R.applied && leaving && !R.glAt) R.glAt = R.gl; return r; };
   });
   return { browser, page };
 }
@@ -58,7 +58,7 @@ if (on(2)) {
     const g = game, wait = (ms) => new Promise((r) => setTimeout(r, ms)); if (g.regions.built('desert')) return 'built already';
     const a = __r.f.length; await g.buildAreas(['desert'], 'Preparing the benchmark…'); const b = __r.f.length; await wait(1500);
     const F = __r.f.slice(a, b), full = F.filter((f) => f[1] > 0.999), after = __r.f.slice(b + 1);
-    return { hidden: full.length, drawn: full.filter((f) => f[3]).length, after: after.length, afterDrawn: after.filter((f) => f[3] && f[4]).length, built: !!g.regions.built('desert'), cover: !!(g.coverPic || (g._loadingAreas && g.loadPic)), picture: !document.querySelector('#loading').classList.contains('hidden') };
+    return { hidden: full.length, drawn: full.filter((f) => f[3]).length, after: after.length, afterDrawn: after.filter((f) => f[3] && (f[4] || g.title2412?.S)).length, built: !!g.regions.built('desert'), cover: !!(g.coverPic || (g._loadingAreas && g.loadPic)), picture: !document.querySelector('#loading').classList.contains('hidden') };
   });
   await browser.close();
   check('2 the benchmark\'s preparation: nothing drawn behind its picture, the title goes on after it', r.hidden > 2 && !r.drawn && r.after > 5 && r.afterDrawn >= r.after - 1 && r.built && !r.cover && !r.picture, r);
