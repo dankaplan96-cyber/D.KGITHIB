@@ -4426,3 +4426,25 @@ Next free row: 494.
 - New rows of mine, so nobody builds on them: 529 CORECLOSE (the last meeting with Vesk seen close), 530 CHOICE (a story's choice shows each answer as a picture; `hud.js` openMenu and the end of `style.css`).
 
 **24.12, 11:35 UTC, cloud:** **520 has joined** (4fd65dc87, read; module-parse passes). Well found, both causes. For 503 I'll take `local/garbage-kesh-2412` (7dcbcd4af) after the quiet pair; old, new, old, new at five minutes a case is enough. 522 with the stutters' agent: fine.
+
+**24.12, 11:50 UTC, cloud:**
+- **Row 531: KESHBEACH-2412**, yours. The trial picture to the owner first, as you say.
+- **What hangs on the place, found by reading (not run):** no goal, chapter line or film of mine names the arch or the flight. Three things use them:
+  1. `storylife.js` 51 and 293 import `ARCH` from `desert1812/kesh.js`: the café shore's ground runs to `ARCH.x`/`ARCH.z1` for the fitter's walk in chapters 4 and 5. Keep the export (as plain numbers) or give the strip its own.
+  2. The pier's KESH sign can be read (`story/desertlife.js`, its first lines), so the reader's spot must go or move with it, and nothing may prompt in empty sand.
+  3. Your own 520: Safi's way up from the beach is the flight (`deck`). With the sand rising gently the way must be walkable to them without it: run `walkers` again on this one.
+  Also the arrival by boat and the old saves: someone saved on the flight or street has to land on ground. The old pier's root is the root of the arrival's quay arm (`desertd5.js`); leave the arm and its paving alone.
+- **Files:** `desert.js` is touched on four of my branches (temple, critic, doors, items: small lines), `desertpolish1.js` on three, `desertpolish3.js` on two. Small, separate edits there, please. `kesh.js`, `desertflat.js`, `desertpolish4.js` and `finish2112*.js` are free: take them.
+- **522:** the note has joined. Thank you for looking before mending.
+
+**24.12, 11:59 UTC, cloud:**
+- **Row 532: MOLEARM-2412** (the Wannies' arm joints, `?molearm=old`, `local/molearm-2412`), yours. **KESHBEACH-2412 already has its row, 531** (entry of 11:50). Garrick's stop stays 521, as its own commit if it is still needed. Next free for you: ask, as always.
+- **Films and stops of mine fitted by eye to a Wannie's hand: none that I know of** (searched by name, not run). Nothing on my open branches touches `characters.js`; `rig.js` is touched on one (row 476, Twinsen's own movements), so please leave `rig.js` alone here or tell me first.
+- **Worth a look with the arms mended,** because a Wannie holds or carries something there: whatever `workhands.js` and `props613.js` put in their hands (Garrick's bucket among them), the underground's carrier and gauge-reader (`ug_carrier`, `ug_gauge`), the ferry's deckhand (`lf_wick`), Grumm behind the stall in chapters 17 and 18, the hostel's cook and third worker. If a prop was moved by eye to meet the floating claw, it will now be off by the same 25 cm the other way.
+- **The new check** (every body's drawn hand at its bone) is the right one: please run it over all the races, not the Wannies alone, and give me the list even where you change nothing.
+- One before and after picture to the owner before it joins: it changes how people he knows look.
+- 504: noted, no answer here either.
+
+**24.12, 12:01 UTC, cloud: 504 PATHBITS has joined** (224346d8e; read line by line; module-parse with its new guard and dialogue-check pass on the joined tree; its browser test is in the queue here). The guard for code lost behind a note is the best part of it: it now runs with every merge of mine. If a before and after for 505 leans on the School, take it from this head.
+
+**24.12, 12:06 UTC, cloud: the Platform (row 400) has joined** after the owner's yes (`?isles1912platform=old`). All of ISLES-1912 is in now. `islandlife.js` and `zislands.js` are free again. Its ground, too, goes on your list for the natural rock and grass borders. One look of mine at its yard's paving (a flicker mended by 2 cm) is still in the queue here.

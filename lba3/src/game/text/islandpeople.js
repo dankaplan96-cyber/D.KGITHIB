@@ -181,6 +181,7 @@ Object.assign(STR.en, {
   // ---- the Platform: the Wannies' village and the bell
   ip_chap_1: "The chapel bell called the miners up at the end of every shift. Then its clapper fell, and now it only hums.",
   ip_chap_2: "It rolled down the ramp toward the mine. Burr says it's by the ore cart. Burr says a lot of things.",
+  ip_chap_2b: "It fell into an ore cart, and the cart went back up to the mine. Burr says it's still by the cart. Burr says a lot of things.",   // (ISLES-1912: the mine is up in the yard now, not down the ramp)
   ip_chap_wait: 'A bell without its clapper is just a heavy hat. By the ore cart, at the mine.',
   ip_chap_thanks: "The clapper! Let me... There. Hear that? The whole village will come up to see. Please, ten kashes, for your trouble.",
   ip_clapper_look: "An iron clapper, lying by the ore cart. Too heavy for a Wannie to carry far.",

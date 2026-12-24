@@ -12,7 +12,7 @@
 //            step (one long tread per step, a rounded light nosing, a dark body), each step fitted to the step it draws
 //            (the square's two ring steps, curved, have no kit piece: kept)
 // Ground relief (ORDER-154's kit): world.js ground1412 places lips of turf where a path's earth meets the grass (now and
-// then a clump of tufts on the grass behind), cart ruts on the depot's cart road and pebble scatters on the paths,
+// then a clump of tufts on the grass behind) and pebble scatters on the paths (PATHBITS-2412: its cart ruts are gone),
 // instanced in world.js's small pools (one draw per kind near Twinsen, none on Low).
 // Nothing here or there adds a collider or moves one: every step keeps its own collider, the kits' pieces are drawn only.
 // On by default; `?stone1412=old` gives the build before it exactly (the kits are not fetched).
@@ -24,6 +24,10 @@ export const ST1412 = typeof location === 'undefined' || !/[?&]stone1412=old\b/.
 // with an earth face and root twigs, laid in straight runs round the grass, is not laid; the tufts and pebbles stay.
 // ?edgelip=old: the lips as before
 export const EDGELIP = typeof location === 'undefined' || !/[?&]edgelip=old\b/.test(location.search);
+// PATHBITS-2412 (registry row 504): the tufts and the pebbles stood after a comment on EDGELIP-1612's own line and were not
+// drawn from 16.12 to 24.12. Drawn again; the cart ruts (a flat green and brown strip on today's earth) are gone from here
+// and from the kit. ?pathbits=old: neither tufts nor pebbles, as in v250
+export const PATHBITS = typeof location === 'undefined' || !/[?&]pathbits=old\b/.test(location.search);
 export const KEY153 = '153', KEY154 = '154';
 export const KIT153_URL = 'assets/poly/kit153.json', KIT154_URL = 'assets/poly/kit154.json';
 
