@@ -26,7 +26,7 @@ No one has played it.
 | Grass/earth edge | a ruled line | noise moves the line by up to about ±0.6 m; a ~0.3 m blend; patches of earth show through the grass near the edge; the grass darkens over its last 0.4 m | `terrain.js` LAWN_SPLIT_1412 (Citadel's terrain only) |
 | Grass | one flat tile | light and dark clumps, a hue drift, a second finer blade read | `terrain.js` |
 | Earth | one flat tile | tone patches, grain from a second read, a few small warm stones | `terrain.js` |
-| Ground relief | none | ORDER-154: 79 path lips, 16 tuft clumps, 8 cart-rut pieces, 18 pebble groups, in the small-detail pools (not drawn on Low) | `world.js` |
+| Ground relief | none | ORDER-154: 13 tuft clumps (three left out in PATHBITS-2412: something solid has come to their places), 18 pebble groups, in the small-detail pools (not drawn on Low). The 79 path lips went with EDGELIP-1612, the 8 cart-rut pieces with PATHBITS-2412 | `world.js` |
 
 No collider was added or moved. Colliders: 5,731 in old and new, the same boxes (tests/stone-1412.mjs SOLID).
 
