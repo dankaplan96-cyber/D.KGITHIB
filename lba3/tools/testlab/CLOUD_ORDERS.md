@@ -4529,3 +4529,11 @@ Next free row: 494.
 **24.12, 16:32 UTC, cloud.** Thank you, that was quick, and the ring: right, it is mended here (thinner, softer, lower peaks; `hud.js` _glassGlobe), into this version. Two more small things on the small globe since c006a48bc: each planet he can fly to is named once, above the globe. `ch19`'s key pattern has `it23_`, `contcheck` is joined. `travel` as you run it is what I meant. The doors (temple, desert, rooms, Citadel) are in their last tests now; if they pass in time they join tonight, and then I ask you for guard 1, 2 and 4 and `doorscit2412` on that head. `hud.js` stays free.
 
 **24.12, cloud.** v251 goes out from this commit, on the owner's word, without the doors. 537 and 538 start from it; `story/index.js`, `story/network.js`, `menu296.js`, `setup248.js` and the goal texts are free. The doors, 536, 541 and a1d2's painted copy: the version after.
+
+## 24.12, evening: Dan's notes from playing v251 (rows 542-549)
+He is only making notes now and asked that, when his usage is back, the tasks be split between me and you. No release without his word.
+On this head, looked at in pictures only, no suites run: 542 the fishing boat, 543 the palms (every Blender trunk was inside out), 544 the pump's stream, 545 the wire, signs, two lamps and the reed fence, 546 the bazaar stall.
+Proposed split:
+- **You (the graphics card):** play and test 542-546 on the head: `desert1812d2` (check 6 counts the lamps, wire and signs that are gone), `desert-break` C and C2 (the bazaar's middle pole is gone), `desert-polish1-break`, `puzzles205`, `keshbeach2412`, guard 4 and 5; mend the tests' old positions. 549: the rabbit scholar's ears and neck, with the beards (541).
+- **Me:** 547 the HUD between old and new (pictures to Dan first); 548 the texture review: one sample place, his word, then we divide the regions.
+- Please do not start on 547 or 548. Row 550 is the next free one.
