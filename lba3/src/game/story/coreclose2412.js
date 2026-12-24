@@ -9,10 +9,10 @@
 // Off with ?nocine and in the tests' fixed stepping, as every beat. ?coreclose=old: as before.
 import * as THREE from 'three';
 import { revealBeat, solidAt, twoShot } from './revealcam.js';
+import { CORECLOSE } from '../corelook2412.js';
 
-export const CORECLOSE = typeof location === 'undefined' || !/[?&]coreclose=old\b/.test(location.search);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const CUT = 0.05, VOID = new THREE.Color('#1a1030');
+const CUT = 0.05;
 
 export class CoreClose {
   constructor(ch) { this.ch = ch; this.game = ch.game; this.beat = null; }
@@ -20,11 +20,7 @@ export class CoreClose {
   //  toward the shell where it can)
   open(secs = 0.9) {
     if (!CORECLOSE || this.game.room?.id !== 'c3core') return null;
-    if (!this.beat?.active) {
-      const b = (this.beat = revealBeat(this.game, { room: 'c3core', in: secs })), sc = this.game.scene;
-      // (past the cut rim there is nothing: from down here a dark violet, the cave's, and not black; back with the view)
-      if (b && sc) { const was = sc.background, end = b.end; sc.background = VOID; b.end = function () { if (b.on && sc.background === VOID) sc.background = was; end.call(b); }; }
-    }
+    if (!this.beat?.active) this.beat = revealBeat(this.game, { room: 'c3core', in: secs });
     return this.beat;
   }
   close(secs = 1.1) { this.beat?.release(secs); this.beat = null; }
@@ -76,7 +72,7 @@ export class CoreClose {
     return this.face(a, !this.game.flags.c3_turned && Math.hypot(a.pos.x - s.x, a.pos.z - s.z) < 0.6 ? { dist: 2.3, up: 0.3, off: 0.62 } : {});
   }
   // a line's picture: whose face; nothing for a voice on the radio or the narrator (the picture before it stays)
-  who(id) { return id === 'hero' ? this.game.hero : id === 'vesk' ? this.ch.npc('vesk') : null; }
+  who(id) { return id === 'hero' ? this.game.hero : id === 'vesk' || id === 'dp_guard' ? this.ch.npc(id) : null; }
   line(id, o) { const a = this.who(id), b = a && this.open(); if (b) b.show(this.shot(a, o), b.fn ? CUT : 0.9); }
 
   // the chain's onLine: faces up to line `until` (then the arena's view)
@@ -106,13 +102,13 @@ export class CoreClose {
       help: () => {
         const { H, fx, fz } = S(), x = H.x + fx * 0.55 + fz * 0.75, z = H.z + fz * 0.55 - fx * 0.75, undo = stand(x, z, Math.atan2(v.pos.x - x, v.pos.z - z), 'tinker');
         const a = v.angle - 0.35;
-        return { pos: V(H.x + Math.sin(a) * 3.4, H.y + 0.45, H.z + Math.cos(a) * 3.4), look: V((H.x + x) / 2, H.y + 0.05, (H.z + z) / 2), fov: 34, undo };
+        return { pos: V(H.x + Math.sin(a) * 4.1, H.y + 0.7, H.z + Math.cos(a) * 4.1), look: V((H.x + x) / 2, H.y + 0.32, (H.z + z) / 2), fov: 35, undo };
       },
       leave: () => {
         const { H } = S(), k = 0.62, x = H.x + (E.x - H.x) * k, z = H.z + (E.z - H.z) * k, undo = stand(x, z, Math.atan2(E.x - H.x, E.z - H.z), 'walk');
         // (from his other side of Vesk, in line with the arch: him near, the back going)
         const dx = H.x - E.x, dz = H.z - E.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l;
-        return { pos: V(H.x + ux * 2.9 + uz * 0.9, H.y + 0.35, H.z + uz * 2.9 - ux * 0.9), look: V(H.x - ux * 1.2, H.y + 0.1, H.z - uz * 1.2), fov: 36, undo };
+        return { pos: V(H.x + ux * 2.0 + uz * 0.8, H.y + 0.75, H.z + uz * 2.0 - ux * 0.8), look: V(H.x - ux * 1.6, H.y + 0.15, H.z - uz * 1.6), fov: 46, undo };
       },
     };
   }

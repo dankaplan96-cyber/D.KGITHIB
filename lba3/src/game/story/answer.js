@@ -348,7 +348,7 @@ export class ShellThread {
   // the council's guard comes in by the arch and takes Vesk: the cut log and the list
   guards() {
     const g = this.game, f = this.f, C = this.R('c3core'), n = this.npc('dp_guard');
-    const talk = () => this.ch.chain([['dp_guard', 'co_guard_1'], ['vesk', 'co_vesk_guard'], ['dp_guard', 'co_guard_2']], () => { this.busy = false; this.ch.finish(); }, (i) => { if (!i && n) this.ch.close.two(n, this.npc('vesk')); });
+    const talk = () => this.ch.chain([['dp_guard', 'co_guard_1'], ['vesk', 'co_vesk_guard'], ['dp_guard', 'co_guard_2']], () => { this.busy = false; this.ch.finish(); }, (i, id) => { const v = this.npc('vesk'); if (!i) this.ch.close.two(n, v); else if (v?.present && n?.present) this.ch.close.line(id); });
     this.story.refreshCast();
     if (!n?.present || !C.spawn) { talk(); return; }
     const sp = C.guardSpot;

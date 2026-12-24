@@ -1759,7 +1759,7 @@ class Game {
       R.resetCut?.();   // (CUT-RESTORE: a room's cut-away, a porch's fade, start from where he lands: lba1room.js, zeelich.js)
       R.lights.forEach((l) => { l.intensity = l.userData.base; });
       this.world.root.visible = false;
-      if (R.outdoor) { this.env.setInterior(false); this.env.setRegion(R.env); } else { this.env.setRegion(null); this.env.setInterior(true, R.indoor); }   // (ROOM-LIGHT: a room lit by its own lamps dims the daylight fill, R.indoor)
+      if (R.outdoor) { this.env.setInterior(false); this.env.setRegion(R.env); } else { this.env.setRegion(null); this.env.setInterior(true, R.indoor); if (R.void) this.env.scene.background = R.void; }   // (ROOM-LIGHT: a room lit by its own lamps dims the daylight fill, R.indoor)
       this.renderer.setGrade?.(R.grade, R.gradeTint);   // (WA-13 follow-up: an area's own palette)
       // (a story exit may name only the room, { room }: then the room's own spawn — never a position without x/z)
       if (spawn?.still && this.trans) this.trans.still = true;   // (BUNKDOOR-2212: no walk on from this landing)

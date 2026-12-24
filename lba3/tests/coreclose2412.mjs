@@ -13,7 +13,7 @@ const { browser, page } = await launch({ width: 1280, height: 720 });
 const errs = []; page.on('pageerror', (e) => errs.push(String(e.message || e)));
 const ev = (f, a) => page.evaluate(f, a);
 const save = JSON.parse(readFileSync(new URL('./fixtures/campaign/base-15.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((k) => k.name === 'lba3_save_v1').value;
-const Q = OLD ? '?coreclose=old' : '';
+const Q = OLD ? '?coreclose=old&choice2412=old' : '';
 await open(page, Q); await ev((v) => { const s = JSON.parse(v); delete s.flags.c3_fight; s.flags.co_v = 1; localStorage.setItem('lba3_save_v1', JSON.stringify(s)); }, save); await open(page, Q); await ev(() => { window.game && (game.revealForce = true); }); await menu(page, 'continue');
 await ev(() => {
   const G = game; G.testFreeze = true; G.revealForce = true;
@@ -50,9 +50,9 @@ await pic('c0-burst');
 await line('c1-fall', 'vesk', null); await line('c2-vesk', 'vesk'); await line('c3-twinsen', 'hero');
 const menuUp = await ev(() => { W.step(0.3); const h = game.hero; return { state: game.state, cards: document.querySelectorAll('#shop.choice .item .shot canvas').length, leave: !!document.querySelector('#shop .leave'), at: [h.pos.x, h.pos.z].map((v) => +v.toFixed(2)) }; }); await pic('c4-choice');
 check('A the choice: two pictures side by side, no Cancel (CHOICE-2412)', menuUp.state === 'shop' && (OLD || menuUp.cards === 2) && !menuUp.leave, JSON.stringify(menuUp));
-const right = await ev(() => { P.tap('KeyD', 0.1); W.step(0.3); return [...document.querySelectorAll('#shop .item')].map((b) => b.classList.contains('sel')).join(); }); await pic('c5-choice2');
+const right = await ev(() => { P.tap('ArrowRight', 0.1); W.step(0.3); return [...document.querySelectorAll('#shop .item')].map((b) => b.classList.contains('sel')).join(); }); await pic('c5-choice2');
 check('A right goes to the second picture, left back to the first', OLD || right === 'false,true', right);
-await ev(() => { P.tap('KeyA', 0.1); W.step(0.2); });
+await ev(() => { P.tap('ArrowLeft', 0.1); W.step(0.2); });
 if (SHOTS) for (const i of [0, 1]) { const u = await ev((i) => document.querySelectorAll('#shop.choice canvas')[i]?.toDataURL('image/jpeg', 0.9), i); if (u) writeFileSync(`${SHOTS}/z-card${i}.jpg`, Buffer.from(u.split(',')[1], 'base64')); }
 await ev((h) => { const b = [...document.querySelectorAll('#shop button, #shop .item')]; const x = b.find((e) => (h ? /pull|help/i : /leave/i).test(e.textContent)); (x || b[h ? 0 : 1]).click(); W.until(() => game.state === 'dialog' && !game.trans, 6); }, HELP);
 if (HELP) { await line('d1-pulled', 'vesk', null); }
