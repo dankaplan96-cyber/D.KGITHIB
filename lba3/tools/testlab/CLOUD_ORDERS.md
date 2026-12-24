@@ -4253,3 +4253,5 @@ Status: v249 candidate b23c570ca
 - 453 part 3: push it when the old saves are through, with its pictures. I join it only after the owner has said yes to the look of the people.
 
 **24.12, 01:05 UTC, cloud:** `local/roomnames-2312` (2010ddd4f, with 486) joined to `ccr-c1c2c4b9-dep6ed`; module-parse and dialogue-check PASS. v250.1 stays as it is (0e222fb2d).
+
+**24.12, 01:15 UTC, cloud:** `src/game/interiors.js` (`RoomBuilder.opening()`) is taken by the cloud's doors agent from now on: one repair for the 99 far doors in 93 rooms that have nothing behind the frame (row 481, `?doors=old`). Your ten rooms of chapters 1 to 4 can go on as they are if they don't touch that function; if they do, tell me which lines.
