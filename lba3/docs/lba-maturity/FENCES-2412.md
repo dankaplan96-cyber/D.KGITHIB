@@ -38,3 +38,9 @@ Mended already, a fault of STRAIGHT-2412's own: the hill railing's bars on Princ
 corner (c87ecd9e).
 
 Open for a later look: posts floating or sunk, runs up a rock in steps, runs that guard nothing or that he walks through.
+
+**Checks (24.12).** Pass: fences2412 (new), isles1912 i1a, knartas and platform, desert1812d6, desertfix2312, p68-s7b, citadel-polish1
+and 2, zeelich-doors, places164 desert and isles, edges613, straight2412. Fail the same without the fences: desertfix2012 2,
+park170 2, citadel-structures 1, zeelich-life 1, worldfit 2. stuck-sweep over the areas touched: one wedge of ours (Otringal, the
+rail's end by the first table, 0.81 m) filled in notch613.js; the rest are there without the fences too. The posts of two
+lengths that meet are one post (they stood in each other).

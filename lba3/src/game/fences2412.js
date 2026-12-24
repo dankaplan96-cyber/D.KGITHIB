@@ -18,7 +18,7 @@ const LAID = { platform: [[22, 21.48, -40.02, 21.05, -40.59, 4.48, 4.93], [22, 2
 // person walks through stays. How far a corner's two ends are carried to meet: 0.6 m, Knartas's quay 1.0
 const GAP = { otringal: { 116: 1.55, 117: 1.55 } }, CORNER = { knartas: { 1: 1.0 } };
 export function joinFences(name, decor) {
-  if (!FENCES) return 0;
+  if (!FENCES) return null;
   const near = (o, q) => o.shape === 'fence' && o.body === q[0] && Math.hypot(o.x - q[1], o.z - q[2]) < 0.15;
   for (const o of decor) {
     if (OUT[name]?.some((q) => near(o, q))) { o.shape = 'skip'; o.solid = false; continue; }
@@ -42,4 +42,9 @@ export function joinFences(name, decor) {
   }
   for (const { o, al, e } of F) { const c = (e[0] + e[1]) / 2, l = e[1] - e[0]; if (al) { o.x = c; o.sx = l; } else { o.z = c; o.sz = l; } }
   return n;
+}
+// a post of these stands there already (else it is noted)
+export function sharedWood(posts, x, y, z) {
+  if (posts.some((p) => Math.hypot(p[0] - x, p[2] - z) < 0.08 && Math.abs(p[1] - y) < 0.3)) return true;
+  posts.push([x, y, z]); return false;
 }

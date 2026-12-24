@@ -6,6 +6,7 @@
 //   plug [x, z, y]   a round fill his own size where he stood held: what is left round it are open angles he slides along
 //   slot [x, z, y]   physics.closeSlot between the round solid and the other one there: the slot filled along its length
 // Each is on only while the two solids it stands between are. `?notch613=old`: all as it was.
+import { FENCES } from './fences2412.js';
 export const NOTCH613 = typeof location === 'undefined' || !/[?&]notch613=old\b/.test(location.search);
 
 const R0 = 0.4;   // (his radius: actors.js Hero)
@@ -38,7 +39,8 @@ const FIX = {
   // Otringal: a thin post and the chamfer beside it (37°)
   // Citadel (built before the areas: regions.js constructor): a lamp post and a barrel 0.61 m apart (58°)
   citadel: [['slot', -46.81, 12.66, 2.3]],
-  isle_otringal: [['plug', 1918.43, 1846.0, 4.41]],
+  // (FENCES-2412: and 0.81 m between the garden rail's end and the first table)
+  isle_otringal: [['plug', 1918.43, 1846.0, 4.41], ...(FENCES ? [['plug', 1891.26, 1832.85, 6.54]] : [])],
 };
 
 // the areas whose fixes stand by set dressing or nature props, which the game puts after the build (main.js regionBuilt:
