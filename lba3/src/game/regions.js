@@ -80,6 +80,7 @@ import { buildBallastra, buildBallastraSteps } from './ballastra/harbor.js';   /
 import { buildArches, buildArchesSteps } from './ballastra/arches.js';   // (EXPANSION W-2: the Arch District, Ballastra)
 import { buildGardens, buildGardensSteps } from './ballastra/gardens.js';
 import { notch613 } from './notch613.js';   // (NOTCH-613: the slots judged to hold him, closed when the area is built)
+import { LOADLIMIT, needed } from './loadlimit2312.js';   // (row 462: ?loadlimit=old)
 import { kits613For, kitsNow613 } from './props613.js';   // (PROPS-613: the Blender kits an area's builders draw from, fetched before it is built)
 import { endOfBuild } from '../engine/shapestore2312.js';   // (SHAPESTORE-2312: let go once their area is built; ?shapestore=old)
 import { buildP68, P68_AT, P68_ROOMS } from './principal68.js';   // (#68, ORDER-89, ?principal68=1: Principal Island's blockout; registered always, so a save on it loads)   // (EXPANSION W-3: the Water Gardens, Ballastra)
@@ -170,8 +171,8 @@ function groupDefs() {
   }
   add('esmerbase', ['esmerbase', 'esmerdorm', 'esmerlobby', 'esmerhangar'], buildEsmerBase);   // (ESMERBASE-202: its own lazy group, built when its door is used)
   for (const [id, fn] of Object.entries(WIZARD_ROOMS)) add(id, [id], (S, P) => ({ [id]: fn(S, P) }));
-  if (hasLba1Room('asylum')) add('asylum', ['asylum'], buildLba1Asylum);
-  if (hasLba1Room('bumaze')) add('bumaze', ['bumaze'], buildLba1Temple);   // (DECLUTTER: the dark halls are merged into the maze)
+  if (LOADLIMIT || hasLba1Room('asylum')) add('asylum', ['asylum'], buildLba1Asylum);
+  if (LOADLIMIT || hasLba1Room('bumaze')) add('bumaze', ['bumaze'], buildLba1Temple);   // (DECLUTTER: the dark halls are merged into the maze)
   { const st = one('hamalayi', buildHamalayiSteps); add('hamalayi', ['hamalayi'], whole(st), st); }
   add('obsv', ['obsv'], buildObsRoom);
   add('upper', ['upper', 'council', 'archive'], buildUpper3);
@@ -213,9 +214,14 @@ function groupDefs() {
   add('kc_pump', ['kc_pump'], buildKcPump);   // (KEYS-CLOVER K2: Otringal's fountain pump house)
   add('kc_goats', ['kc_goats'], buildKcGoats);   // (KEYS-CLOVER K3: Grandma's old house in Lhar)
   add('kc_mill', ['kc_mill'], buildKcMill);   // (KEYS-CLOVER K4: Baldino's old mill room on Zeelich)
-  for (const n of ISLES) if (hasIsland(n)) add('isle_' + n, ['isle_' + n], (S, P) => ({ ['isle_' + n]: buildIsle(S, P, n) }));
+  for (const n of ISLES) if (LOADLIMIT || hasIsland(n)) add('isle_' + n, ['isle_' + n], (S, P) => ({ ['isle_' + n]: buildIsle(S, P, n) }));
   return G;
 }
+
+// LOADLIMIT-2312 (row 462): the areas drawn from a layout file. They are known from the start, the file here or not (before,
+// one that did not come was no area of this game: a save in it stood on Citadel, and the next autosave kept him there); an
+// area whose file is not here is not built, and one who goes there waits for the file (buildAsync)
+const layoutOf = (gid) => (gid.startsWith('isle_') ? { url: `assets/lba2/islands/${gid.slice(5)}.json`, here: () => hasIsland(gid.slice(5)) } : gid === 'asylum' || gid === 'bumaze' ? { url: `assets/lba1/${gid}.json`, here: () => hasLba1Room(gid) } : null);
 
 export class Regions {
   // onBuilt(groupId, rooms, why): after a group is built (the game hooks the story, travel, actors… there); then the
@@ -255,6 +261,11 @@ export class Regions {
     for (const id of ids) { const g = this.of.get(id); if (g && !(id in this.rooms_) && this.groups.get(g).state === 'unloaded' && !out.includes(g)) out.push(g); }
     return out;
   }
+  // (LOADLIMIT-2312: a room of this game that cannot be entered now: its area's layout is not here, or its build failed)
+  lacks(id) {
+    const g = LOADLIMIT && !(id in this.rooms_) && this.of.get(id), G = g && this.groups.get(g);
+    return !!G && (G.state === 'failed' || (G.state === 'unloaded' && layoutOf(g)?.here() === false));
+  }
   estimate(gid) { return Math.round((this.groups.get(gid)?.ref ?? 200) * this.speed); }
 
   peek(fn) { const m = this.mode; this.mode = this.mode === 'probe' ? 'probe' : 'peek'; try { return fn(); } finally { this.mode = m; } }
@@ -277,6 +288,8 @@ export class Regions {
     for (let i = 0; i < list.length; i++) {
       if (this.groups.get(list[i]).state !== 'unloaded') continue;   // (built meanwhile)
       await step?.(i, list.length, list[i], this.estimate(list[i]));
+      // (LOADLIMIT-2312: its layout asked for until it comes, as long as a card may stay; the start itself has waited already)
+      if (this.lacks(this.groups.get(list[i]).rooms[0])) { const L = layoutOf(list[i]); if (!L || why === 'startup' || !(await needed(L.url, L.here))) throw new Error(`no layout yet: ${list[i]}`); }
       await kits613For(list[i]);   // (PROPS-613: its kits here before its builders ask for them; a build on the spot that cannot wait draws the old pieces)
       const G = this.groups.get(list[i]);
       if (G.state !== 'unloaded') continue;
@@ -308,7 +321,7 @@ export class Regions {
   finishSteps(gid) { const G = this.groups.get(gid); while (G.it) this.stepOnce(gid); }
   buildGroup(gid, why) {
     const G = this.groups.get(gid);
-    if (!G || G.state !== 'unloaded') return false;
+    if (!G || G.state !== 'unloaded' || this.lacks(G.rooms[0])) return false;
     G.state = 'loading'; G.c0 = this.P.colliders.length;
     // KITWAIT-2312: Desert Island never without its files. In play the card waits for them (buildAsync). Under the tests'
     // fixed stepping it is built on the spot, before they were asked for, and stood without Tarra's house, the street lamps,
