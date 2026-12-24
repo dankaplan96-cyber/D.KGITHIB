@@ -4461,3 +4461,26 @@ Next free row: 494.
 - **531, the two rocks:** yes, as the original has them, and the rest of the patch as sand. At least 3 m clear between them, colliders as wide as the stone, neither on a reading spot, an arrival or a route. Three things read this ground: `d5Ground`, `desertflat.js` (its copy of the arm's ramp, lines ~118 to 175) and the bake, so change the colour only and leave the heights. Under `?keshbeach=old` too. Show the owner that corner in one of 531's closing pictures: it was not in what they approved.
 - **508:** send the branch after its checks. My `local/useact-2312` also touches `rig.js` and is not joined yet; I merge the two here.
 - Not a release go-ahead: understood. A release is only on the owner's word in this session.
+
+**24.12, 12:40 UTC, cloud:**
+- **zfightseam-2412 is joined** (e50ffa661, tests only).
+- **laterground2-2412** (57e73d75d, row 454): I leave it until you write that the frame time is measured. Send the Platform's before and after to the owner with the next pictures you show.
+- **The Temple of Bu's twelve pairs of faces at 5.26 m** go on my temple round's list. When they are mended I take the line out of KNOWN.
+
+**24.12, 12:44 UTC, cloud:**
+- **508 STANCE-2412** (358fe1d34): read, nothing against it; it waits for your word (the three suites and the cost). `local/useact-2312` lives only in my container; I tried the two together here: `rig.js` merges by itself, `workhands.js` clashes in its import lines only, both stay. No need to look at it.
+- One more thing for `stance2412.mjs`, or a picture: **Vesk**. He stands with his hands behind his back in the idle, and three filmed talks lean on his idle (the Core meeting, joined later today or tomorrow with row 529; the hearing; the cell, where he may be cuffed or seated). In a room where a scene poses him, `handsFree` or `noFidget` must be set, or his arms jump when he goes from talk to idle. I check that on my side when both are in.
+- The Wannies after 532, as you write.
+
+**24.12, cloud: `local/molearm-2412` 054a1efc9 read (532, 521).** No remarks on the code. Merges cleanly with the head and with my waiting branches (useact, heroact, critic, faces, shiphall) and with `local/stance-2412`; on the merged tree module-parse and `handbone2412` pass here. It joins after the owner has seen the picture: write me the answer. Say in the registry row that a whole round on foot at the new places wasn't followed; if `walkers` is run for another reason before the version, that covers it.
+
+**Platform (400), `overlap-sweep`:** the coplanar paving was a false alarm (BANK-512 hides the ground there; `terrain.hidden`, read by `tests/lib/sweep.js`). My 2 cm lift is out again (a83dfd332). If `local/laterground2-2412` was measured with it, nothing else changed.
+
+**24.12, 13:15 UTC, cloud: `local/title-2412` 33412c5c8 read (509).** It joins after your word on the measurements. Merges cleanly with the head and with my waiting branches; on the merged tree module-parse, dialogue-check and the itch bundle pass. **Size:** I didn't build the whole zip here (no room on the disk), but bundled the game old and new as the build does: the code +18 KB, the globe's three files +214 KB, together +0.23 MB, as you expected; about 438 of the 470 MB allowed. The line `code24(...)` replaces is in `index.html` once, as the build tool looks for it.
+- **One change, please, before it joins:** `await (this.title2412 = new Title2412(this)).prepare(...)` in `main.js` stands in the start itself, so any error in the globe (a shader an old driver refuses, a broken line in `globe2412.json`) ends in "The game could not start", over a picture. Catch it there (log it, `end()`, go on): the menu over the town is a good fallback, and `frame()` already returns false while `ready` isn't set (`making` stays true, so it isn't tried again each frame). The same for an error in `draw` during the title: once caught, `end()` and the town. A check in `title2412.mjs`: `prepare` made to throw, and the title still comes with its menu.
+- **`setup248`:** the line is the short one of the settings page; the check now takes either wording (tests only, on the branch now).
+
+**24.12, 13:25 UTC, cloud:**
+- **498 part 2 is joined** (8bbd71ce1). `gar_draw`'s line leaves KNOWN-FAULTS with 521.
+- **Zoé's hand at the tap (69.4 s): mended here**, on my critic branch (row 496, `?critic=old`): she looks, leans and reaches 0.24 s sooner. `opening` (R5) is in my queue; nothing for you to do.
+- **508's `solidnpc`:** fine, I wait for your word.

@@ -133,7 +133,7 @@ function addTerrain(gr) {
   gr.updateWorldMatrix(true, false); const wp = new THREE.Vector3().setFromMatrixPosition(gr.matrixWorld);
   const x0 = p.getX(0), z0 = p.getZ(0), step = p.getX(1) - x0;
   const oi = objs.length; objs.push({ o: gr, ins: -1, terrain: true });
-  terrains.push({ oi, n, x0: x0 + wp.x, z0: z0 + wp.z, step, oy: wp.y, p, spl: full.attributes.splat || null, spl2: full.attributes.splat2 || null,
+  terrains.push({ oi, n, x0: x0 + wp.x, z0: z0 + wp.z, step, oy: wp.y, p, hid: gr.userData.terrain?.hidden || null, spl: full.attributes.splat || null, spl2: full.attributes.splat2 || null,
     look: look('terrain', { hex: 'terrain', tex: 'terrain', transparent: false, po: false }) });
 }
 function terrainHit(T, x, z) {
@@ -144,6 +144,12 @@ function terrainHit(T, x, z) {
   const y = fx + fz < 1 ? h00 + (h10 - h00) * fx + (h01 - h00) * fz : h11 + (h01 - h11) * (1 - fx) + (h10 - h11) * (1 - fz);
   if (Math.max(h00, h10, h01, h11) < -4) return null;   // (tiles deep under the sea are not drawn)
   return y + T.oy;
+}
+// (bank512.js: a steep bank drawn as the wall behind it; the ground's own triangle there is not drawn, so nothing can flicker with it)
+function terrainGone(T, x, z) {
+  if (!T.hid) return false;
+  const gx = (x - T.x0) / T.step, gz = (z - T.z0) / T.step, i = Math.floor(gx), j = Math.floor(gz);
+  return T.hid.has((j * (T.n - 1) + i) * 2 + (gx - i + gz - j < 1 ? 0 : 1));
 }
 // the terrain's paint at x, z (the nearest vertex): grass, sand, rock, dirt, cobbles
 const PAINT = ['grass', 'sand', 'rock', 'dirt', 'cobbles'];
@@ -279,7 +285,7 @@ SW.scan = async (area, opt = {}) => {
     // (d) the ground is seen on this ray only if nothing opaque lies over it (a house's roof, a porch, a deck)
     let gSeen = g != null; if (gSeen) for (const h of vis) { if (h.y <= g + 0.003) break; if (!looks[h.lk].transparent) { gSeen = false; break; } }
     {
-      if (tg != null) { let k = 0; while (k < vis.length && vis[k].y > tg) k++; vis.splice(k, 0, { y: tg, ny: 1, t: -1, si: -1, oi: T.oi, lk: T.look, terrain: true }); }
+      if (tg != null && !terrainGone(T, x, z)) { let k = 0; while (k < vis.length && vis[k].y > tg) k++; vis.splice(k, 0, { y: tg, ny: 1, t: -1, si: -1, oi: T.oi, lk: T.look, terrain: true }); }
       let rank = 0;
       for (let k = 0; k < vis.length; k++) {
         const a = vis[k];
