@@ -18,6 +18,7 @@
 // the death's damage. SHOTS=dir writes the pictures (the play camera; before/after pairs where something visible changes:
 // the before frame is the same frame with this quest's pieces hidden). SERVE=1 answers this checkout's files by request
 // routing. Automated runtime only (SwiftShader, headless Chromium): no listening, no hardware figure.
+// (ITEMS-2312: driven with ?items=old, the tools it uses as they were; the new ones: tests/items2312.mjs)
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -69,7 +70,7 @@ const view = (x, z, fx, fz) => ev(([x, z, fx, fz]) => { P.go(O.x + x, O.z + z, {
 const st = JSON.parse(fs.readFileSync(FIX, 'utf8'));
 const raw = st.origins.flatMap((o) => o.localStorage).find((e) => e.name === 'lba3_save_v1')?.value;
 await page.addInitScript((s) => { if (!localStorage.getItem('lba3_save_v1')) localStorage.setItem('lba3_save_v1', s); }, raw);
-await open(page, '?nocine'); await menu(page, 'continue'); await ev(() => { for (let i = 0; i < 40; i++) game.step(0.05); P.settle(); });
+await open(page, '?nocine&items=old'); await menu(page, 'continue'); await ev(() => { for (let i = 0; i < 40; i++) game.step(0.05); P.settle(); });
 await helpers(); await said();
 const a0 = await ev(() => ({ v: JSON.parse(localStorage.getItem('lba3_save_v1')).v, state: game.state, chapter: game.flags.chapterKey, fr: Object.keys(fr()), cast: ['fr_mott', 'fr_gubb', 'fr_pella', 'fr_tuffo'].every((id) => !!P.npc(id)), here: ['fr_mott'].map(at)[0] }));
 check('A: the campaign\'s chapter-4 save from before H-15 loads through Continue: format 6, chapter 4, in play, no fr_ state made up; the four diggers are in the cast (on Knartas, not on Citadel)', a0.v === 6 && a0.state === 'play' && a0.chapter === 'dig' && a0.fr.length === 0 && a0.cast && (!a0.here || a0.here.scene === 'isle_knartas'), a0);

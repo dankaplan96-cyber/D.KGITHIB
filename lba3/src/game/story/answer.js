@@ -294,20 +294,21 @@ export class ShellThread {
   // him (VESK: pulled clear, he owns the cut log before he goes to the lock; left, he says only what he heard). Either way
   // he says how the bar goes up (after her two), and the guard still names the log and the list (guards)
   veskChooses() {
-    const g = this.game, f = this.f, C = this.R('c3core'), v = this.npc('vesk'), helped = !!f.c3_veskHelped;
+    const g = this.game, f = this.f, C = this.R('c3core'), v = this.npc('vesk'), helped = !!f.c3_veskHelped, near = this.ch.close;   // (CORECLOSE-2412)
     const done = () => {
       C.lock.turn(true); g.audio.play('lever', C.lock); f.co_vesk = true;
       if (v) { v.shWalk = false; v.controlled = false; }
       this.story.refreshCast();
-      this.ch.chain([['vesk', 'co_vesk_key'], ...(helped ? [['hero', 'co_tw_key']] : [])], () => { this.busy = false; g.updateObjective(); g.save(false); });
+      this.ch.chain([['vesk', 'co_vesk_key'], ...(helped ? [['hero', 'co_tw_key']] : [])], () => { near.close(); this.busy = false; g.updateObjective(); g.save(false); }, near.faces());
     };
     const say = helped ? [['vesk', 'co_vesk_up_helped'], ['vesk', 'co_vesk_why']] : [['vesk', 'co_vesk_up_left']];
     if (!v?.present) { this.ch.chain(say, done); return; }
     this.ch.fx?.release?.(); v.rig.ko = null; v.rig.play('idle');
     this.ch.chain(say, () => {
       const s = this.veskKey();
+      near.walk(v, s);
       this.walkNpc(v, [s], () => { v.angle = s.a; v.rig.play('tinker'); this.after(0.6, done); }, 0.9);
-    });
+    }, near.faces());
   }
   liftLock() {
     const g = this.game, f = this.f, C = this.R('c3core'), L = C.lock;
@@ -347,7 +348,7 @@ export class ShellThread {
   // the council's guard comes in by the arch and takes Vesk: the cut log and the list
   guards() {
     const g = this.game, f = this.f, C = this.R('c3core'), n = this.npc('dp_guard');
-    const talk = () => this.ch.chain([['dp_guard', 'co_guard_1'], ['vesk', 'co_vesk_guard'], ['dp_guard', 'co_guard_2']], () => { this.busy = false; this.ch.finish(); });
+    const talk = () => this.ch.chain([['dp_guard', 'co_guard_1'], ['vesk', 'co_vesk_guard'], ['dp_guard', 'co_guard_2']], () => { this.busy = false; this.ch.finish(); }, (i, id) => { const v = this.npc('vesk'); if (!i) this.ch.close.two(n, v); else if (v?.present && n?.present) this.ch.close.line(id); });
     this.story.refreshCast();
     if (!n?.present || !C.spawn) { talk(); return; }
     const sp = C.guardSpot;

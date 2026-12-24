@@ -30,6 +30,8 @@ import { Kit, MAT, rbox, plane, cyl, torus, sphere, canvasTex } from './props.js
 import { mergeStatic } from '../engine/merge.js';
 import { touch } from './story/reach.js';
 import { PUMPFILL613C } from './px613c.js';
+import { CRITIC } from './critic2412.js';
+import { occOf } from '../engine/occlude.js';
 
 export const PUMPROOM_AT = { x: 9700, z: 600 };
 // PUMPROOM-277: the room lit by its lamps (below, by the caged lamp over the bypass); `?pump277=old` the light as it was
@@ -84,6 +86,9 @@ export function buildPumpKiosk(game) {
   add(plane(1.5, 0.36), MAT.map(signTex(['TOWN WATER · PUMP ROOM'], { size: 34, h: 120 })), w / 2 + (DOORSCIT2412 ? 0.155 : 0.065), 2.0, 0, Math.PI / 2);
   mergeStatic(grp, { recolor: true, retex: true });
   PH.add({ type: 'box', x, z, hw: w / 2, hd: d / 2, rot: 0, top: gy + h + 0.16 });
+  // (CRITIC-2412 E4: a talk at the landing was framed from half a metre over the slates, and they filled half the picture:
+  //  the camera's own volume over the roof, two metres of it)
+  if (CRITIC) occOf(W).add({ kind: 'box', camOnly: true, x, z, hw: w / 2 + 0.7, hd: d / 2 + 0.7, y0: gy + h - 0.1, y1: gy + h + 2.1, name: 'pump house roof' });
   // the copper riser by the door: up out of the ground and into the wall (it rattles: kept apart, one draw)
   const px = x + w / 2 + 0.1, pz = z + d / 2 - 0.25;
   const riser = new THREE.Group(); riser.position.set(px, gy, pz); riser.userData.keep = true; W.root.add(riser);

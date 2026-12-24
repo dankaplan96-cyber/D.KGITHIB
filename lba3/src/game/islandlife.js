@@ -40,6 +40,7 @@ import { PLACES164 } from './places164.js';   // (PLACES-164 §13: Knartas' boat
 import { isle1912 } from './isles1912/common.js';
 import { NEW1912 as LD1912 } from './isles1912/liftdock.js';   // (ISLES-1912 the Lift Dock: the goods out of the ways)
 import { NEW1912 as UG1912, ANCHORS as UG_A } from './isles1912/undergas.js';   // (ISLES-1912 Under Celebration: the pump engine moved, the second one cut)
+import { STRAIGHT } from './straight2412.js';   // (?straight2412=old)
 import { NEW1912 as PF1912, ANCHORS as PF_A } from './isles1912/platform.js';   // (ISLES-1912 the Platform: the mine and the lift moved)
 // ISLESTOPS-2112: two residents' stops on the planner's ground again after the islands as the original's (ISLES-1912): the
 // porter's knock at the hotel's moved door stood 1 m off it, Quill's "boats" stop over the clouds where Knartas' basin
@@ -459,7 +460,7 @@ export function dressIsle(game, name) {
     // stays moored there on every later visit. No price, no discount changes; nothing to do with it.
     // (the moored skiffs' water: the harbour's -0.12, the hull 0.28 under; world = the island's origin + local, as the light)
     if (PLACES164) {
-      const gp = R.group.position, wy = -0.12 - 0.28 - gp.y, OUT = [-40.6, -27.5], IN = [-27.0, -27.4];   // (off the quay arms' ends, on the basin's water; the berth between the moored four)
+      const gp = R.group.position, wy = -0.12 - 0.28 - gp.y, OUT = [STRAIGHT ? -43.4 : -40.6, -27.5], IN = [-27.0, -27.4];   // (off the quay arms' ends, on the basin's water; the berth between the moored four)
       const b = eSkiff(grp, 0, wy, 0, PI / 2, '#2f7f86'); b.name = 'p164-knartas-skiff';
       const B = T.boat = { g: b, run: -1, at(u) { const x = OUT[0] + (IN[0] - OUT[0]) * u, z = OUT[1] + (IN[1] - OUT[1]) * u; b.position.x = o.x + x - gp.x; b.position.z = o.z + z - gp.z; B.u = u; },
         set(lit) { if (B.run >= 0) return; B.at(lit ? 1 : 0); },

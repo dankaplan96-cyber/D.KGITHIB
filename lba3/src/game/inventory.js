@@ -2,6 +2,7 @@
 // own small 3D model (itemlook.js), the selected one turning, and larger beside its name and description; the
 // painted icons below stay as the fallback where WebGL is unavailable (and paint the paper items' faces). The journal
 // lists what happened so far, chapter by chapter. One panel, two tabs (INVENTORY-CALM, below), the game paused behind it.
+import { forkHears, itemText } from './items2312.js';   // (ITEMS-2312: the joined tools)
 import { quickCard } from './quickbar2412.js';
 import { keyHtml } from './padglyph.js';   // (ORDER-90)
 import { t, keyHints, hintLine } from './i18n.js';
@@ -250,7 +251,7 @@ export class Inventory {
     if (a.conch) add('conch', 'conch');
     if (a.lantern) add('lantern', 'lantern', a.lanternOn ? t('it_on') : null);
     if (a.jetpack) add('jetpack', 'jetpack', a.jetpackOn ? t('it_worn') : null);
-    if (a.pocketset) add('pocketset', 'pocketset');   // (EQUIP-2a: E puts it in his hand)
+    if (a.pocketset && !forkHears(a)) add('pocketset', 'pocketset');   // (EQUIP-2a: E puts it in his hand)
     if (a.lance) add('lance', 'lance', a.water);
     if (a.fork) add('fork', 'fork');   // (EQUIP-2b: E puts each in his hand)
     if (a.line) add('line', 'line');
@@ -357,7 +358,7 @@ export class Inventory {
     let text = '';
     if (sel) {
       const KG = (a) => (g.input?.lastDevice === 'pad' ? keyHtml(g.input, a) : K(a));   // (ORDER-90: on a pad, the button's glyph, not its letter)
-      const full = t('itd_' + sel.id + (sel.id === 'protect' && g.flags?.wc_stone ? '20' : ''), { k: KG('ball'), e: KG('interact') }) + (sel.id === 'ball' && g.story.magic ? ' ' + g.story.magic.ballNote() : '');
+      const full = t('itd_' + itemText(sel.id, g.hero.arms) + (sel.id === 'protect' && g.flags?.wc_stone ? '20' : ''), { k: KG('ball'), e: KG('interact') }) + (sel.id === 'ball' && g.story.magic ? ' ' + g.story.magic.ballNote() : '');
       const [lead, rest0] = splitLead(full);
       // (TEXT-613: a weapon on the wheel says how to take it in hand once, here, in the keys in use; its own text opens
       //  with what it does. ?text613=old: the cards' old texts, each with its own "Use it here (or pick it on the weapon wheel)")
@@ -366,7 +367,7 @@ export class Inventory {
       const amount = sel.n == null ? '' : ` <span>${sel.id === 'ball' ? t('it_level', { n: sel.n }) : typeof sel.n === 'number' ? '× ' + sel.n : esc(sel.n)}</span>`;
       const acts = `<button type="button" class="inv-more" aria-expanded="${this.more}">${keyHints(t(this.more ? 'inv_less' : 'inv_more') + kb(this.keyOf('more')))}</button>`
         + (this.zone === 'grid' && USE.has(sel.id) && !(this.from === 'pause' && g.cine) ? `<button type="button" class="inv-use">${keyHints(t('inv_use_btn') + kb(this.keyOf('use')))}</button>` : '');
-      text = `<div class="inv-text"><h3 class="inv-name">${t('it_' + sel.id)}${amount}</h3><p class="inv-desc${this.more ? ' open' : ''}"><span class="lead">${lead}</span>${rest ? `<span class="rest"> ${rest}</span>` : ''}</p></div><div class="inv-acts">${acts}</div>`;
+      text = `<div class="inv-text"><h3 class="inv-name">${t('it_' + itemText(sel.id, g.hero.arms))}${amount}</h3><p class="inv-desc${this.more ? ' open' : ''}"><span class="lead">${lead}</span>${rest ? `<span class="rest"> ${rest}</span>` : ''}</p></div><div class="inv-acts">${acts}</div>`;
     }
     return `<div class="inv-show"><div class="inv-big lba-frame"><canvas width="320" height="320"></canvas></div><div class="inv-gridbox"><div class="inv-grid"></div><div class="inv-pager"></div></div></div>
       <div class="inv-info">${text}</div>`;
@@ -380,7 +381,7 @@ export class Inventory {
       const i = p * page + k, it = items[i];
       if (!it) { html += '<span class="inv-free" aria-hidden="true"></span>'; continue; }
       const on = this.zone === 'grid' && i === this.sel;
-      html += `<button type="button" class="inv-item${on ? ' sel' + (stage.live ? ' spinning' : '') : ''}" data-i="${i}" aria-label="${esc(t('it_' + it.id))}"${on ? ' aria-current="true"' : ''}><img src="${this.pic(it)}" alt="">${on ? '<canvas class="spin" width="128" height="128"></canvas>' : ''}${count(it)}</button>`;
+      html += `<button type="button" class="inv-item${on ? ' sel' + (stage.live ? ' spinning' : '') : ''}" data-i="${i}" aria-label="${esc(t('it_' + itemText(it.id, this.game.hero.arms)))}"${on ? ' aria-current="true"' : ''}><img src="${this.pic(it)}" alt="">${on ? '<canvas class="spin" width="128" height="128"></canvas>' : ''}${count(it)}</button>`;
     }
     this.el.querySelector('.inv-grid').innerHTML = html;
     this.pager(this.el.querySelector('.inv-gridbox .inv-pager'), p, pages, 'grid');

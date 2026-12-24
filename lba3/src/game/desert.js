@@ -86,7 +86,7 @@ import { DOCK, PIER_KEEP, NET_ARRIVE, D5, LANDING, FERRY_MOOR, ROPE_D5, PORT_SIG
 import { buildD5, d5Ground, d5Clear, d5SaneSpot } from './desertd5.js';   // (DESERT-1812 D5: the harbour and the breakwater on the original's spots; ?desert1812=old: none)
 import { buildDesertCam2112 } from './desertcam2112.js';   // (DESERTCAM-2112: the follow camera's local hints, camera only; ?desertcam2112=old: none)
 import { dt2Ground, dt2VisY, dt2Splat, dt2Color, dt2Clear, dt2SaneSpot } from './deserttown2.js';   // (DESERTTOWN2-2112: LBA2's lanes, lawns and apron round the harbour and in the town's south half; ?deserttown2=old)
-import { ROPE_STOP, ropeSpot, FIX2312, ridgeRock, LANE_SLAB, laneVisY, laneGround, DIG_WALL, digWallOut, digWallSpot } from './desertfix2312.js';   // (DESERTFIX-2312; ?desertfix2312=old)
+import { ROPE_STOP, ROPE_KEEP, ropeSpot, FIX2312, ridgeRock, LANE_SLAB, laneVisY, laneGround, DIG_WALL, digWallOut, digWallSpot } from './desertfix2312.js';   // (DESERTFIX-2312; ?desertfix2312=old)
 import { buildTown2, dt2H } from './deserttown2build.js';
 import { rimGround, rimSplat, rimColor, rimClear, rimSaneSpot } from './desertrim2112.js';   // (DESERTRIM-2112: the north-west plain's rock ring and earth; ?desertrim2112=old)
 import { bitsGround, bitsSaneSpot } from './desertbits2112.js';   // (DESERTBITS-2112: the bell deck, the lamp, the School's coffins; ?desertbits2112=old)
@@ -1863,7 +1863,7 @@ export function* buildDesertSteps(scene, physics) {
     // scaffold posts and a hoist on the rim, tarps, buckets, ladders down the terrace walls
     const rimY = BASE;
     // (DESERTFIX-2312 part 11: a second stop over a rope's own, so no jump clears it before the code; nothing to the ball, the camera or the look; gone with the gate)
-    const over = [], stopOver = (c) => { if (ROPE_STOP && DIGGATE2112) over.push(col({ type: 'box', x: c.x - ox, z: c.z - oz, hw: c.hw, hd: c.hd, rot: c.rot || 0, bottom: c.top, top: rimY + ROPE_STOP, block: true, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true })); return c; };
+    const over = [], stopOver = (c, own = !ROPE_KEEP) => { const o2 = ROPE_STOP && DIGGATE2112 ? col({ type: 'box', x: c.x - ox, z: c.z - oz, hw: c.hw, hd: c.hd, rot: c.rot || 0, bottom: c.top, top: rimY + ROPE_STOP, block: true, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true }) : null; if (o2 && own) over.push(o2); return c; };   // (ROPEKEEP-2312, the owner, 23.12: "one can still jump over the rope", with the code in and the barrier up: the rope's stops stay, only the barrier's own goes with it; ?desertfix2312=old-ropekeep)
     for (let i = 0; i < 10; i++) {
       const a = i / 10 * Math.PI * 2 + 0.2, x = DIG.x + Math.cos(a) * (DIG.r + 1.5), z = DIG.z + Math.sin(a) * (DIG.r + 1.5);
       if (Math.abs(((a - 3.6 + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 0.35) continue; // (the gate side)
@@ -1913,7 +1913,7 @@ export function* buildDesertSteps(scene, physics) {
     updaters.push((dt) => { if (kpFlash > 0) { kpFlash -= dt; if (kpFlash <= 0) kpLampM.emissive.set(digGate.open ? '#30ff60' : '#000000'); } });
     digGate.lamp = (ok) => { kpLampM.emissive.set(ok ? '#30ff60' : '#ff2a1a'); kpFlash = ok ? 0 : 1.2; if (ok) digGate.open = true; };
     R.digKeypad = { ...W(kpX - 0.4, kpZ), y: kpY };
-    const gc = stopOver(col({ type: 'box', x: gx, z: gz, hw: 0.2, hd: 2.1, top: H(gx, gz) + 1.6, noStand: true, seeThrough: true }));
+    const gc = stopOver(col({ type: 'box', x: gx, z: gz, hw: 0.2, hd: 2.1, top: H(gx, gz) + 1.6, noStand: true, seeThrough: true }), true);
     digGate.push(pole, gc); digGate.over = over;
     // (DIGGATE-2112: the rope stopped 0.63 rad short of the gate on its north side and its last post was missing, and
     //  the pole spans only 4.2 m of the 11 m gap: he walked in around either end of the barrier before the code. Now a

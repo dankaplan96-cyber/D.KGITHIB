@@ -11,6 +11,7 @@
 // switched by the settings object (applySettings) and the panel redrawn; the stock lists are read from the stock
 // functions with their gates opened (owned blowgun, laser, pocket set) plus the gated or island goods listed by hand.
 // Pictures (env SHOTS, default /dev/shm/shop-ui-shots; TAG names them): the pharmacy in English and Hebrew at 1366×768.
+// (ITEMS-2312: driven with ?items=old, the tools it uses as they were; the new ones: tests/items2312.mjs)
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +22,7 @@ const iso = (s) => console.log('ISO  ' + s);
 const SHOTS = process.env.SHOTS || '/dev/shm/shop-ui-shots'; fs.mkdirSync(SHOTS, { recursive: true });
 const TAG = process.env.TAG ? '-' + process.env.TAG : '';
 
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?nocine&items=old'); await menu(page, 'new');
 await ev(() => {
   const G = game, f = G.flags; P.settle();
   Object.assign(f, { prologueDone: false, intro: true, chapterKey: 'well' }); f.chapter = G.story.chapters.findIndex((c) => c.key === 'well'); G.hero.hasBall = true; G.story.applyFlags(); G.step(0.2);

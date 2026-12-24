@@ -16,6 +16,7 @@ import '../text/ch6.js';
 import { PassThread } from './passline.js';
 import { HP1 } from '../hamapolish1.js';   // (HAMA-POLISH-1: the trips' headlines name their riders; `?hamapolish1=old`)
 import { FLOW613C, FLOW1512 } from '../hint613.js';   // (FLOW-613 wave 3; wave 7, FLOW-1512: the winch's trips and the upper brake)
+import { MITETOAST } from '../mitetoast2412.js';
 
 const FIRST = ['lhar1', 'lhar2'], SECOND = ['yorna', 'pim', 'lhar3'];
 
@@ -133,8 +134,8 @@ export class Pass extends ChapterBase {
         return true;
       case 'c6winch':
         if (!f.c6_rope && f.c6_sword) { this.chain([['hero', 'c6_rope_frozen']]); return true; }
-        if (!f.c6_trip1) { this.trip(FIRST, 'c6_trip1', () => { f.c6_trip1 = true; this.story.refreshCast({ walk: true }); this.chain([['hero', 'c6_mites']], () => { g.updateObjective(); g.save(false); }); }); return true; }
-        if (this.mitesLeft() > 0) { this.chain([['hero', 'c6_trip_wait']]); return true; }
+        if (!f.c6_trip1) { this.trip(FIRST, 'c6_trip1', () => { f.c6_trip1 = true; this.story.refreshCast({ walk: true }); const go = () => { g.updateObjective(); g.save(false); }; if (MITETOAST) { g.hud.toast('c6_mites', null, 3600); go(); } else this.chain([['hero', 'c6_mites']], go); }); return true; }
+        if (this.mitesLeft() > 0) { if (MITETOAST) g.hud.toast('c6_trip_wait', null, 2600); else this.chain([['hero', 'c6_trip_wait']]); return true; }
         this.trip(SECOND, 'c6_trip2', () => { f.c6_trip2 = true; this.story.refreshCast({ walk: true }); this.chain([['yorna', 'c6_yorna_top']], () => { g.updateObjective(); g.save(false); }); });
         return true;
     }

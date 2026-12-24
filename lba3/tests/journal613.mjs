@@ -6,7 +6,7 @@
 // 0. static: every chapter key and every place has its words in English and Hebrew; every section the story and the
 //    side stories make carries `where`
 // 1. chapter 3 (base-05, the tester's case: The Well behind us, every line ✓): The Well is struck through and its page
-//    says Done; the current chapter (3. Zeelich, its two lines ✓) is not; every section has a place
+//    says Done; the current chapter (1. Zeelich, its two lines ✓) is not; every section has a place
 // 2. a base-campaign save at chapter 10 (base-13-cit) with many side stories started, and the same game turned to the
 //    expanded campaign's chapter 12: every section has a place; the current chapter first (the old count by position
 //    put "Principal Island" first there); the list's entries as tall as under =old and as many to a page (the tags wrap
@@ -112,7 +112,7 @@ const shots = [];
   await openJournal(page, '1. The Well');
   const r = await read(page);
   const well = r.entries.find((e) => e.t === '1. The Well'), cur = r.entries[0];
-  check('chapter 3: the current chapter (3. Zeelich, its lines all ✓) leads the list and is not struck through', r.titles[0] === '3. Zeelich' && r.cur === 0 && !cur.fin, { first: r.titles[0], cur: r.cur, entry: cur });
+  check('chapter 3: the current chapter (1. Zeelich, its lines all ✓) leads the list and is not struck through', r.titles[0] === '1. Zeelich' && r.cur === 0 && !cur.fin, { first: r.titles[0], cur: r.cur, entry: cur });
   check('chapter 3: The Well (behind us, every line ✓) is struck through, its page says Done', !!well?.fin && r.strike === 'line-through' && r.h3fin && /Done/.test(r.at), { well, strike: r.strike, at: r.at });
   check('chapter 3: every section has a place, a tag in the list, and its page the planet and place', r.where.every(Boolean) && r.entries.every((e) => e.tag) && r.at.startsWith('Twinsun · Citadel Island'), { where: r.where, tags: r.entries.map((e) => e.tag), at: r.at });
   check('chapter 3: the finished entry, the tag and the place line are readable on the panel (at least 4.5:1)', Object.values(r.contrast).filter((v) => v != null).every((v) => v >= 4.5), r.contrast);
@@ -154,7 +154,7 @@ for (const exp of [false, true]) for (const [view, lang] of [['desk', 'en'], ['p
       const hn = H(a), ho = H(b), diff = Object.keys(ho).filter((t) => hn[t] !== ho[t]).map((t) => `${t}: ${hn[t]} vs ${ho[t]}`);
       check(`${tag.replace(/-old$/, '')}: ${k}: every entry as tall as under =old (the tag wraps nothing), as many pages (${a.spages} / ${b.spages})`, !diff.length && a.spages === b.spages && Object.keys(hn).length === Object.keys(ho).length, { diff, pages: [a.spages, b.spages] });
     }
-    if (!exp && view === 'desk' && lang === 'en') check('ch10 (base campaign): under =old the current chapter was not first (the position count, fixed under the switch)', r.titles[0] !== '10. Baldino\'s Network' && n.r.titles[0] === '10. Baldino\'s Network', { old: r.titles.slice(0, 5), now: n.r.titles.slice(0, 5) });
+    if (!exp && view === 'desk' && lang === 'en') check('ch10 (base campaign): under =old the current chapter was not first (the position count, fixed under the switch)', r.titles[0] !== '4. Baldino\'s Network' && n.r.titles[0] === '4. Baldino\'s Network', { old: r.titles.slice(0, 5), now: n.r.titles.slice(0, 5) });
   }
   // the pictures: the late chapter in English (a past chapter selected), in Hebrew, and =old
   if (view === 'desk' && (exp || old) && !(exp && old && lang === 'he')) {

@@ -33,6 +33,7 @@ import { t } from '../i18n.js';
 import '../text/opening.js';
 import { SHIFT, pierW, pierAng } from '../island.js';
 import { createMiteRig } from '../enemies.js';
+import { CRITIC } from '../critic2412.js';
 import { sunDiscs, banner, heatPost, postCrystal, crate, dispose as disposeProps } from './opening188.js';
 
 // LBA3-RUN: two cuts of the film. `notebook` (the default by the user's pick, 23.11) and `classic` (the film as it was, 88 s:
@@ -856,14 +857,16 @@ export function playOpening(story, cut = openingCut()) {
   pivot(tw, -1.95, 46.35, 0.75);
   pivot(tw, 0.35, 54.9, 0.8);
   at(52.25, () => tw.rig.doGesture('shrug'));   // (OPEN-FILM: his answer to her dry line, as it ends and in the shot over his shoulder; at 53.0 it was half cut off by the cut to the wide)
+  // (CRITIC-2412: turning it off, the handle moves at 69.4 and her hand came 0.2 s after it: she reaches that much sooner)
+  const OFF_T = CRITIC ? 68.76 : 69.0;
   // her hand on the tap's handle: the palm on the cross, the fingers over it toward the wall, turning with it (R5:
   // CHAR-2's hand reaches 12 cm past the wrist, and the old offsets for `reach` left the fingers through the stem
   // or beside the cross; the arm is now solved for the palm, so the hand meets the handle whatever the rig does)
-  bend(zo, 40.95, 44.75, { torso: [0.2] }); bend(zo, 58.05, 60.1, { torso: [0.2] }); bend(zo, 69.0, 70.05, { torso: [0.2] });
+  bend(zo, 40.95, 44.75, { torso: [0.2] }); bend(zo, 58.05, 60.1, { torso: [0.2] }); bend(zo, OFF_T, 70.05, { torso: [0.2] });
   grip(zo, 'R', 40.95, 44.85, onTap(44.4), { ein: 0.45, eout: 0.45 });
   grip(zo, 'R', 58.2, 60.15, onTap(null), { ein: 0.35, eout: 0.4 });   // (from once the reach has the arm up: from the arm at her side the solve swung it wide)
   grip(zo, 'R', 59.75, WET_END, inStream, { ein: 0.45, eout: C188 ? 0.3 : 0.1 });
-  grip(zo, 'R', 69.0, 70.35, onTap(69.85), { ein: 0.4, eout: 0.55 });
+  grip(zo, 'R', OFF_T, 70.35, onTap(69.85), { ein: 0.4, eout: 0.55 });
 
   // ---------------------------------------------------------------- NO-AIR: hands on things
   // (the user, 10.11.2026: "the people at the harbour, Arthur and Twinsen — the actions they do in the air". Every hand
@@ -1019,8 +1022,8 @@ export function playOpening(story, cut = openingCut()) {
   at(66.65, () => play(tw, 'setDown'));
   bend(tw, 66.75, 67.45, { torso: [0.5], kneeL: [0.2], kneeR: [0.2], hipL: [-0.1], hipR: [-0.1], hips: -0.045, shR: [0.06], elR: [0.4] });   // (down to the table top; NO-AIR: lower, so his hand gets all the way down to where the tool lies)
   at(67.15, () => { rest(TB.screwdriver, R.group, { x: sdRest.x, y: sdRest.y, z: sdRest.z, ry: sdRest.ry }); sfx('put'); });
-  at(68.85, () => look(zo, tapAt()));
-  at(69.0, () => play(zo, 'reach'));
+  at(OFF_T - 0.15, () => look(zo, tapAt()));
+  at(OFF_T, () => play(zo, 'reach'));
   at(69.45, () => sfx('tapSqueak'));
   at(69.85, () => stopLoop('trickle'));
   at(69.8, () => look(zo, head(tw)));
@@ -1571,7 +1574,7 @@ export function playOpening(story, cut = openingCut()) {
   atN(28.35, () => { sfx('horn'); sfx('steam'); });
   // the quay: the banner (its words from the strings table), two heat posts glowing by its poles, the crates and the pair
   const qy = (x, z) => g.physics.groundAt(x, z);
-  const BAN = { x: -118.35, z: 41.75, ry: 2.0 };   // (on the quay where the pier's arm leaves it, turned to the town: clear of the bell's post and the flagpoles in its shot)
+  const BAN = CRITIC ? { x: -118.68, z: 41.02, ry: 2.0 } : { x: -118.35, z: 41.75, ry: 2.0 };   // (on the quay where the pier's arm leaves it, turned to the town: clear of the bell's post and the flagpoles in its shot)
   const ban = banner(t('op_banner'), t('op_banner_sub')); ban.group.position.set(BAN.x, qy(BAN.x, BAN.z), BAN.z); ban.group.rotation.y = BAN.ry; quay.add(ban.group);
   const glow = postCrystal();
   for (const s of [-1, 1]) {
@@ -1613,7 +1616,8 @@ export function playOpening(story, cut = openingCut()) {
   OS(13.0, 19.6, P(PV(-79.7, 3.3, -1.75), PV(-85.1, 2.25, -3.05), 44), P(PV(-79.9, 3.2, -1.85), PV(-85.1, 2.4, -3.1), 44));
   OS(23.8, 28.62, P(PV(-80.9, 3.85, 0.3), PV(-83.8, 2.8, -3.9), 44), P(PV(-81.1, 3.8, 0.1), PV(-83.8, 2.75, -4.0), 44));
   // (the shot: from the quay's end over the banner to the pier, the ship coming in to her berth; NOSHIP-1612: the empty berth)
-  SL(26.0, 29.5, () => { const k = sm((ct() - 26.0) / 3.5); return P(lerpV(V(-114.0, 3.9, 40.6), V(-114.45, 3.85, 40.95), k), lerpV(V(-127.5, 3.2, 47.5), V(-127.5, 3.1, 47.6), k), 50 - 2 * k); }, null);
+  // (CRITIC-2412 O3: the quay's flagpole stood across the banner's words. From south of the pole, the banner a step along its own line)
+  SL(26.0, 29.5, () => { const k = sm((ct() - 26.0) / 3.5); if (CRITIC) return P(lerpV(V(-114.95, 3.85, 38.2), V(-115.2, 3.8, 38.6), k), lerpV(V(-124.5, 3.3, 46.6), V(-124.5, 3.2, 46.7), k), 52 - 2 * k); return P(lerpV(V(-114.0, 3.9, 40.6), V(-114.45, 3.85, 40.95), k), lerpV(V(-127.5, 3.2, 47.5), V(-127.5, 3.1, 47.6), k), 50 - 2 * k); }, null);
 
   // ----- 4. the drill: the derrick in FunFrock's old fortress, the station working; the camera goes up and over it and looks
   // down the bore as the hum goes down; a match cut to the vein under the island, glowing in time with it
@@ -1784,7 +1788,7 @@ export function playOpening(story, cut = openingCut()) {
   //  them so each one reads as new); then where and when over his face, twelve years on)
   // (P127: the four lines are Arthur's narration now, subtitles with his name (above); "FunFrock is dead…", the user's
   //  pick 23.11 under the second line, stays a caption in the notebook's look, just over his line while he reads it)
-  const caps = C188 ? [{ t: 15.7 + (CK.F0 || 0), d: 5.4, text: t('op_cap_place'), sub: t('op_cap_time') }] : NBCUT ? [
+  const caps = C188 ? [{ t: 15.7 + (CK.F0 || 0), d: CRITIC ? 6.4 : 5.4, text: t('op_cap_place'), sub: t('op_cap_time'), cls: CRITIC ? 'place' : '' }] : NBCUT ? [
     { t: 4.0, d: 3.8, text: t('op_cap_lore_sub'), cls: 'recap recap-over' },
     { t: 13.65, d: 3.2, text: t('op_cap_place'), sub: t('op_cap_time') },
   ] : [{ t: 1.6, d: 5.0, text: t('op_cap_place'), sub: t('op_cap_time') }, { t: 7.0, d: 6.8, text: t('op_cap_lore'), sub: t('op_cap_lore_sub') }];

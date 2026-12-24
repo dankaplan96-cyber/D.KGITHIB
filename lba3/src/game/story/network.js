@@ -33,7 +33,9 @@ import { openCloseup, CLOSEUP_W3 } from '../closeup613.js';   // (CLOSEUP-613 wa
 import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
 import { gaugeCanvas } from '../closeup613w3.js';
 import { dialFaceCanvas } from '../dials613.js';
+import { NETTWO, BY_RADIO } from '../nettwo2412.js';   // (NETTWO-2412: two stations his, three by radio; ?nettwo=old: five)
 import { PLACES164 } from '../places164.js';   // (PLACES-164 §5: Arthur's slip of Zoé's marks; the signal by the dials)
+import { CRITIC } from '../critic2412.js';
 // GUARDWALK-2212 (row 430): Dallan's guard at the bore walks all the way back to his cabin, also when the clone and the sentry
 // fall first and the station is done meanwhile (he was gone from one frame to the next). ?guardwalk2212=old: as before
 const GUARDWALK = typeof location === 'undefined' || !/[?&]guardwalk2212=old\b/.test(location.search);
@@ -81,6 +83,10 @@ export class Network extends ChapterBase {
   get M() { return this.R.hamalayi; }
   room() { return this.game.room?.id; }
   region() { return REGION_OF[this.room()] || 'citadel'; }
+  // (NETTWO-2412: the bore and the dome are his; the other three light their own: netline.js calls. A save that heard the
+  //  plan before this keeps its five)
+  get two() { return NETTWO && !!this.f.nw_two; }
+  mine(s) { return !(this.two && BY_RADIO.includes(s)); }
   done() { return STATIONS.filter((s) => this.f['c10_' + s]).length; }
   boreDrones() { return this.game.enemies.filter((e) => /^ndrone/.test(e.def?.id || '')); }
   // the bore fight, wave 2: Vesk's guards out of the cabins (the clone and the Grobo guard) and the sentry at the gate
@@ -248,10 +254,13 @@ export class Network extends ChapterBase {
   // (the chapter saves as it opens: STUCK-218), talking to Baldino plays it again, so the relays are never out of reach
   plan(first) {
     const g = this.game, f = this.f;
+    // (NETTWO-2412: his isolator comes over on Baldino's own ship: no Mill Lane on the way)
+    if (NETTWO && !f.c10_started) { f.nw_two = true; f.nw_irsa = 'past'; this.thread.push(); }
+    const two = this.two;
     // (TEXT-613: Twinsen's question, "How do I reach all five?", just before its answer, "The way is already here. Listen.":
     //  the pulse tool and the side errands first. ?text613=old: his summary right after the plan, as before)
-    const ask = [['hero', 'c10_tw_b1']];
-    this.chain([...(first ? [['narrator', this.story.inCampaign('throttle') ? 'c10_narr_exp' : 'c10_narr']] : []), ['baldino', 'c10_bal_1'], ['baldino', 'c10_bal_2'], ['baldino', 'c10_bal_3'], ...(f.w_pair ? [['baldino', 'c10_bal_pair']] : []), ...(TEXT613 ? [] : ask), ['baldino', 'c10_bal_pulse1'], ['baldino', 'c10_bal_pulse2'], ...(this.thread.on ? [['baldino', 'nw_bal_iso'], ['baldino', 'nw_bal_iso2']] : []), ...(this.b8.has() ? [['baldino', 'nwb_bal']] : []), ...(this.story.df?.openLines() || []), ...(TEXT613 ? ask : []), ['baldino', 'c10_bal_4'], ['heskradio', 'c10_hesk_1']], () => {
+    const ask = [['hero', two ? 'nt_tw_two' : 'c10_tw_b1']];
+    this.chain([...(first ? [['narrator', this.story.inCampaign('throttle') ? 'c10_narr_exp' : 'c10_narr']] : []), ['baldino', 'c10_bal_1'], ['baldino', 'c10_bal_2'], ['baldino', 'c10_bal_3'], ...(two ? [['baldino', 'nt_bal_split']] : []), ...(f.w_pair ? [['baldino', 'c10_bal_pair']] : []), ...(TEXT613 ? [] : ask), ['baldino', 'c10_bal_pulse1'], ['baldino', 'c10_bal_pulse2'], ...(this.thread.on && !two ? [['baldino', 'nw_bal_iso'], ['baldino', 'nw_bal_iso2']] : []), ...(this.b8.has() && !two ? [['baldino', 'nwb_bal']] : []), ...(this.story.df?.openLines() || []), ...(TEXT613 ? ask : []), ['baldino', 'c10_bal_4'], ['heskradio', 'c10_hesk_1']], () => {
       if (f.c10_started) return;
       f.c10_started = true; f.c10_pulse = true;
       g.hero.hasPulse = true;
@@ -328,7 +337,7 @@ export class Network extends ChapterBase {
     const of = { citadel: ['valves', 'light'], desert: ['bore'], hamalayi: ['dome'] };
     const items = ['citadel', 'desert', 'hamalayi'].map((r) => ({
       key: 'fly_' + r, id: r, disabled: r === here,
-      note: r === here ? 'fly_here' : of[r].every((s) => f['c10_' + s]) ? 'fly_done' : '',
+      note: r === here ? 'fly_here' : this.two && r === 'citadel' ? '' : of[r].every((s) => f['c10_' + s]) ? 'fly_done' : '',
     }));
     g.openMenu('fly_title', items, (it) => this.fly(it.id));
   }
@@ -499,7 +508,7 @@ export class Network extends ChapterBase {
     return out;
   }
   lightRelay(s) { this.relays?.[s]?.userData.setOn?.(true); if (this.relays?.[s]) this.relays[s].visible = true; this.b8.dress(); }
-  stationDone(s) {
+  stationDone(s, radio = false) {
     const g = this.game, f = this.f;
     if (f['c10_' + s]) return;
     f['c10_' + s] = true;
@@ -508,7 +517,7 @@ export class Network extends ChapterBase {
     const n = this.done();
     this.story.refreshCast({ walk: true });
     // (EXP-3, CAMPAIGN-CLARITY §7.1: Tessa's B-8 on this relay, and whose hand set its band; the friends are in place now)
-    const b8 = this.b8.stationLine(s);
+    const b8 = radio ? null : this.b8.stationLine(s);
     const go = () => {
       g.hud.toast('c10_toast_station', { n });
       if (n >= 5) this.chain([['balradio', 'c10_all_1']], () => { this.story.refreshCast({ walk: true }); this.showProps(); g.updateObjective(); g.save(false); });
@@ -565,6 +574,8 @@ export class Network extends ChapterBase {
     const c = (lines, done) => { this.chain(lines, done); return true; };
     const ok = () => { this.story.refreshCast({ walk: true }); g.updateObjective(); g.save(false); };
     const ln = (k) => this.thread.line(k);
+    // (NETTWO-2412: he goes to one of the three before their call: the same news face to face)
+    if (f.c10_started && this.thread.inPerson(id)) return true;
     switch (id) {
       case 'hesk':
         if (!f.c10_started) return false;
@@ -685,7 +696,7 @@ export class Network extends ChapterBase {
     this.syncHatch();
     const g = this.game, f = this.f;
     if (!this.isCur()) return;
-    if (this.landSay && g.state === 'play' && !g.trans && !g.cine) { this.landSay = false; this.chain([['hesk', 'c10_hesk_land']], () => { g.updateObjective(); g.save(false); }); }
+    if (this.landSay && g.state === 'play' && !g.trans && !g.cine) { this.landSay = false; this.chain([['hesk', 'c10_hesk_land']], () => { g.updateObjective(); g.save(false); this.thread.landed(); }); }
     this.thread.update(dt);
     this.hoist.update(dt);
     // (STUCK-190: Mira's valve room, the campaign's one combination puzzle: a second word, then a third that nearly says it)
@@ -778,7 +789,7 @@ export class Network extends ChapterBase {
     { const tm = this.thread.markers(); if (tm) return tm; }
     if (this.done() >= 5) return f.c10_done ? [] : this.stars(CODE_BOX);
     const Z = RG?.built('zeelich'), D = RG?.built('desert'), M = RG?.built('hamalayi'), office = g.world?.houses?.find((h) => h.id === 'water')?.door;
-    return this.stars(!f.c10_mill && Z?.millTop, !f.c10_valves && office, !f.c10_light && LIGHTHOUSE_DOOR, !f.c10_bore && D?.bore, !f.c10_dome && M?.observatory?.door);
+    return this.stars(this.mine('mill') && !f.c10_mill && Z?.millTop, this.mine('valves') && !f.c10_valves && office, this.mine('light') && !f.c10_light && LIGHTHOUSE_DOOR, !f.c10_bore && D?.bore, !f.c10_dome && M?.observatory?.door);
   }
   objective() {
     const f = this.f;
@@ -786,6 +797,11 @@ export class Network extends ChapterBase {
     { const to = this.thread.objective(); if (to) return to + (this.story.df?.objSub(this) || ''); }   // (DINOFLY-206: the harness's optional line; nothing without the switch)
     const n = this.done();
     if (n >= 5) return this.goal('c10_obj_platform');
+    // (NETTWO-2412: his two, in any order; the count of five is the toasts')
+    if (this.two) {
+      const a = (ok, key) => `<span class="s any ${ok ? 'ok' : ''}">◆ ${t(key)}</span>`;
+      return this.goal('nt_obj') + a(!!f.c10_bore, 'c10_sub_bore') + a(!!f.c10_dome, 'c10_sub_dome') + ((this.region() === 'zeelich' ? this.sub(false, 'c10_sub_fly') : '') + (this.story.df?.objSub(this) || '')).replace(/class="s /g, 'class="s any ');
+    }
     // (OBJ-HEAD-613 O6: the headline names the nearest station still without a relay, and its row leads the list, so the
     //  panel's "Next:" is that station too; the rest in their old order)
     // FLOW-613 (the owner's design, QUEST-GUIDANCE.he.md example 3): the five stations are done in any order, so neither
@@ -794,7 +810,7 @@ export class Network extends ChapterBase {
     // one is. ?flow613=old: OBJ-HEAD-613's nearest station in the headline
     if (FLOW613) {
       const a = (ok, key) => `<span class="s any ${ok ? 'ok' : ''}">◆ ${t(key)}</span>`;
-      return this.goal('c10_obj_stations', { n }) + a(!!f.c10_mill, 'c10_sub_mill') + a(!!f.c10_valves, 'c10_sub_valves') + this.thread.subIrsa() + this.b8.sub() + a(!!f.c10_light, this.thread.line('c10_sub_light')) + a(!!f.c10_bore, 'c10_sub_bore') + a(!!f.c10_dome, 'c10_sub_dome') + ((n === 0 && this.region() === 'zeelich' ? this.sub(false, 'c10_sub_fly') : '') + (this.story.df?.objSub(this) || '')).replace(/class="s /g, 'class="s any '); // FLOW-613: the trailing travel/optional rows are never the HUD's 'Next'
+      return this.goal('c10_obj_stations', { n }) + a(!!f.c10_mill, 'c10_sub_mill') + a(!!f.c10_valves, 'c10_sub_valves') + (this.thread.subIrsa() + this.b8.sub()).replace(/class="s /g, CRITIC ? 'class="s any ' : 'class="s ') + a(!!f.c10_light, this.thread.line('c10_sub_light')) + a(!!f.c10_bore, 'c10_sub_bore') + a(!!f.c10_dome, 'c10_sub_dome') + ((n === 0 && this.region() === 'zeelich' ? this.sub(false, 'c10_sub_fly') : '') + (this.story.df?.objSub(this) || '')).replace(/class="s /g, 'class="s any '); // FLOW-613: the trailing travel/optional rows are never the HUD's 'Next'
     }
     const near = this.oh ? this.nearest() : null;
     if (near) {
@@ -813,7 +829,7 @@ export class Network extends ChapterBase {
     if (!this.isCur() || !f.c10_started || this.thread.objective() || this.done() >= 5) return null;
     if (FLOW613F) return this.stationHint();
     const rows = { mill: 'c10_sub_mill', valves: 'c10_sub_valves', light: this.thread.line('c10_sub_light'), bore: 'c10_sub_bore', dome: 'c10_sub_dome' };
-    const open = Object.keys(rows).filter((k) => !f['c10_' + k]);
+    const open = Object.keys(rows).filter((k) => this.mine(k) && !f['c10_' + k]);
     return { id: 'c10:' + open.join(','), dir: 'h613_c10_dir', places: [...open.map((k) => rows[k]), 'c10_sub_fly'], sol: null, mark: null };
   }
   // FLOW-613 wave 6 (the owner, 11.12): each open station its own Hint: what it needs, where (and, once he is on its
@@ -828,9 +844,9 @@ export class Network extends ChapterBase {
     const of = (r) => Object.keys(REGION_OF).filter((k) => REGION_OF[k] === r);
     const told = !PX612 || (f.c10_zoeAsk && !f.px612_ask);   // (PX-612 #2: a save told the old order keeps it)
     const rows = [], row = (key, st, task, o) => rows.push({ key, id: 'c10:' + key + ':' + st, task, dir: `h613_c10_${key}_${st}_dir`, place: `h613_c10_${key}_${st}_pl`, sol: [`h613_c10_${key}_${st}_sol`, { ...K, ...(o.v || {}) }], mark: o.mark ?? null, rooms: o.rooms, at: o.at ?? null });
-    if (!f.c10_mill) row('mill', f.c10_okuAsk ? 'up' : 'ask', 'c10_sub_mill', { rooms: of('zeelich'), mark: room === 'zeelich' ? at(Z?.millTop) : null });
-    if (!f.c10_valves) row('valves', f.c10_miraAsk ? 'set' : 'ask', 'c10_sub_valves', { rooms: ['office', 'valves'], at: at(office), mark: !room ? at(office) : null });
-    if (!f.c10_light) row('light', f.c10_zoeAsk ? 'set' : 'ask', this.thread.line('c10_sub_light'), { rooms: ['lighttop'], at: LIGHTHOUSE_DOOR, mark: !room ? LIGHTHOUSE_DOOR : null, v: { code: t(told ? 'h613_c10_code_old' : 'h613_c10_code') } });
+    if (this.mine('mill') && !f.c10_mill) row('mill', f.c10_okuAsk ? 'up' : 'ask', 'c10_sub_mill', { rooms: of('zeelich'), mark: room === 'zeelich' ? at(Z?.millTop) : null });
+    if (this.mine('valves') && !f.c10_valves) row('valves', f.c10_miraAsk ? 'set' : 'ask', 'c10_sub_valves', { rooms: ['office', 'valves'], at: at(office), mark: !room ? at(office) : null });
+    if (this.mine('light') && !f.c10_light) row('light', f.c10_zoeAsk ? 'set' : 'ask', this.thread.line('c10_sub_light'), { rooms: ['lighttop'], at: LIGHTHOUSE_DOOR, mark: !room ? LIGHTHOUSE_DOOR : null, v: { code: t(told ? 'h613_c10_code_old' : 'h613_c10_code') } });
     if (!f.c10_bore) row('bore', !f.c10_ilka ? 'ask' : !f.c10_boreRelay ? 'set' : 'hold', 'c10_sub_bore', { rooms: of('desert'), mark: room === 'desert' ? at(D?.bore) : null });
     if (!f.c10_dome) row('dome', !f.c10_pim ? 'ask' : !f.c10_keeper ? 'keeper' : !f.c10_domeRelay ? 'set' : 'turn', 'c10_sub_dome', { rooms: of('hamalayi'), mark: room === 'hamalayi' ? at(M?.observatory?.door) : null });
     return H.pickRow('c10', rows, this.nearest());
@@ -838,7 +854,7 @@ export class Network extends ChapterBase {
   // OBJ-HEAD-613 O6: the nearest station still without a relay: one on this island first (of Citadel's two, the nearer
   // to him); else by the way there (from Zeelich the ship lands on Citadel; from anywhere else Hesk's glider)
   nearest() {
-    const f = this.f, g = this.game, here = this.region(), open = (k) => !f['c10_' + k];
+    const f = this.f, g = this.game, here = this.region(), open = (k) => this.mine(k) && !f['c10_' + k];
     const cit = () => {
       if (open('valves') && open('light') && !g.room) { const h = g.hero.pos, o = g.world?.houses?.find((x) => x.id === 'water')?.door; return o && Math.hypot(h.x - o.x, h.z - o.z) > Math.hypot(h.x - LIGHTHOUSE_DOOR.x, h.z - LIGHTHOUSE_DOOR.z) ? 'light' : 'valves'; }
       return open('valves') ? 'valves' : open('light') ? 'light' : null;
@@ -848,8 +864,9 @@ export class Network extends ChapterBase {
     return null;
   }
   items() {
-    if (!this.reached() || !this.f.c10_started) return [];
-    const left = 5 - this.done();
+    const f = this.f;
+    if (!this.reached() || !f.c10_started) return [];
+    const left = this.two ? !f.c10_bore + !f.c10_dome : 5 - this.done();
     return [...(left > 0 && this.isCur() ? [{ id: 'relay', icon: 'part', n: left }] : []), ...this.thread.items()];
   }
   journal() {
@@ -857,10 +874,10 @@ export class Network extends ChapterBase {
     return [
       { key: 'c10_j_plan', done: !!f.c10_started },
       { key: 'c10_j_fly', done: !!f.c10_started },
-      ...this.thread.journal().filter((l) => l.key !== 'nw_j_held'),
+      ...this.thread.journal().filter((l) => !/_j_held$/.test(l.key)),
       ...this.b8.journal(),
       { key: this.thread.line('c10_j_all'), done: !!f.c10_done },
-      ...this.thread.journal().filter((l) => l.key === 'nw_j_held'),
+      ...this.thread.journal().filter((l) => /_j_held$/.test(l.key)),
     ].filter((l) => l.done);   // (G1-NARR: what has happened, in the past tense; the step ahead is the objective)
   }
 }

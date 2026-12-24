@@ -24,8 +24,9 @@ import { DOORS2312, SHAFTS2312, hatch2312, mouth2312 } from './doors2312.js';
 import * as THREE from 'three';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.js';
 import { glowSprite } from './interiors.js';
-import { CELL, TEMPLE163, TLEVER } from './temple161plan.js';
+import { CELL, TEMPLE163, TLEVER, MAZESHUT, NOLENS } from './temple161plan.js';
 import { TEMPLE163B, old163b, cata163b } from './temple163b.js';   // (phase 2: the end bells in the last room)
+const GUARDTALL = typeof location === 'undefined' || !/[?&]guardian=old\b/.test(location.search);   // (story/guardian2312.js GUARDIAN)
 export { TEMPLE163 };
 
 // ---------------------------------------------------------------- the places, in butemple's cells (i east, j south)
@@ -414,7 +415,10 @@ export function down163({ B, T, k, R, pieces }) {
       const broken = new THREE.Group(); g.add(broken); broken.visible = false;
       for (let q = 0; q < 6; q++) { const b2 = new THREE.Mesh(rbox(0.5, 0.35, 0.45, 0.06), m); b2.position.set(-0.6 - (q % 2) * 0.4, 0.18 + (q > 3 ? 0.3 : 0), -0.5 + q * 0.2); b2.rotation.y = q; b2.castShadow = true; broken.add(b2); }
       const col = B.col(X(c[0]) + 0.35, Z(c[1]), 0.25, 0.75, yC + 3.6, { noStand: true });   // (the core that stays: the charge stops at its face)
-      return { g, whole, broken, cracks, col, ...world(c), y: yC, isBroken: false, setBroken(b) { this.isBroken = !!b; whole.scale.x = b ? 0.55 : 1; whole.position.x = b ? 0.35 : 0.15; broken.visible = !!b; cracks.visible = !b; } };
+      return { g, whole, broken, cracks, col, ...world(c), y: yC, isBroken: false,
+        // (GUARDIAN-2312: cracked by a first charge: it leans, its cap askew, the cracks wide)
+        setHalf(b) { if (this.isBroken) return; whole.rotation.z = b ? 0.05 : 0; cap.rotation.set(0, b ? 0.16 : 0, b ? -0.09 : 0); cap.position.y = b ? 3.66 : 3.7; cracks.children.forEach((c2) => c2.scale.set(b ? 2.2 : 1, b ? 1.35 : 1, 1)); },
+        setBroken(b) { if (b) { whole.rotation.z = 0; } this.isBroken = !!b; whole.scale.x = b ? 0.55 : 1; whole.position.x = b ? 0.35 : 0.15; broken.visible = !!b; cracks.visible = !b; } };
     };
     const A = buttress(P.A, 0), Bt = buttress(P.B, 1);
     // the tour's chime on top of the second buttress, on an iron post over its cap (a guide rang it to gather the group;
@@ -437,7 +441,7 @@ export function down163({ B, T, k, R, pieces }) {
     k.at(ax, ay, az, 0, () => { for (const s of [-1, 1]) { k.add(rbox(0.55, PH, 0.75, 0.05), MAT.stone('sand', 1), s * 1.55, PH / 2, 0); k.add(rbox(0.75, 0.22, 0.9, 0.03), MAT.stone('grey', 1), s * 1.55, PH - 0.11, 0); } });
     const lintel = k.pivot(ax, ay + PH - 0.25, az, 0);
     for (const s of [-1, 1]) { const m = new THREE.Mesh(rbox(1.75, 0.5, 0.8, 0.05), MAT.stone('sand', 1)); m.position.set(s * 0.86, 0, 0); m.rotation.z = s * 0.12; m.castShadow = true; lintel.add(m); }
-    const plug = T.plug(41.5, 44.6, 1.3, 0.7, ay);
+    const plug = T.plug(41.5, 44.6, 1.3, 0.7, ay, GUARDTALL);   // (GUARDIAN-2312: too high to jump over)
     out.archway = { lintel, plug, ...W(41.5, 45.8), y: ay, open: false, setOpen(b) { this.open = !!b; plug.set(!b); lintel.position.y = ay + (b ? PH + 0.2 : PH - 0.25); lintel.children.forEach((m, n) => { m.rotation.z = (n ? 1 : -1) * (b ? 0.02 : 0.12); }); } };
     out.archway.setOpen(false);
     out.dust.push({ ...W(41.5, 44.9), y: ay + PH + 0.4 }, { ...world(P.post), y: yC + 5.5 });
@@ -597,8 +601,8 @@ export function buildOld163(scene, physics, { gridRoom, RoomBuilder, T161_AT, pi
   // (OLDFACE-2312, the local agents, 23.12, row 450: he came down the stair facing it, so a held key took him straight back up)
   R.entries.butemple = T.spot(10.0, 2.6, typeof location !== 'undefined' && /[?&]oldface=old\b/.test(location.search) ? Math.PI : 0);
   // the old halls (the maze) through the east door
-  T.portal(19.95, 7.98, -Math.PI / 2, 1.6, 2.4);
-  T.exit(19.6, 8.0, 0.75, { room: 'bumaze' });
+  // (NOLENS-2312: closed: the wall whole)
+  if (!MAZESHUT) { T.portal(19.95, 7.98, -Math.PI / 2, 1.6, 2.4); T.exit(19.6, 8.0, 0.75, { room: 'bumaze' }); }
   R.entries.bumaze = T.spot(17.4, 8.0, -Math.PI / 2);
   // the visitors' height marks on the pillar: a painted scale, names and years scratched beside it (our own)
   const marksTex = canvasTex(128, 384, (x, w, h) => {
@@ -626,8 +630,20 @@ export function buildOld163(scene, physics, { gridRoom, RoomBuilder, T161_AT, pi
   // away by the camera, so the crack and the lens's mark hung in the air). Ilka's mount turned toward it to show it
   const CK = [6.5, 1];
   const crack = k.pivot(X(CK[0]), y0, Z(CK[1]) + 0.03, 0);
-  for (let n = 0; n < 8; n++) { const m = new THREE.Mesh(rbox(0.05, 0.5, 0.02, 0.005), MAT.flat('#15110e')); m.position.set(-0.8 + n * 0.22, 0.4 + n * 0.28, 0); m.rotation.z = n % 2 ? 0.6 : -0.5; crack.add(m); }
+  // (CRACKGLOW-2312, the owner, 23.12, a photo of a blue rectangle on this wall: what the lens shows was a flat sheet of
+  //  light, 2.2 × 2.8 m. Now the crack itself: one broken line with its branches, the light in it and a soft halo round it.
+  //  ?crackglow=old)
+  const CG = typeof location === 'undefined' || !/[?&]crackglow=old\b/.test(location.search);
+  const crackPic = (light) => canvasTex(256, 320, (x, w, h) => {
+    const main = [[34, 300], [62, 262], [54, 232], [92, 196], [86, 168], [128, 134], [120, 104], [164, 74], [176, 40], [214, 14]], arms = [[[62, 262], [100, 256], [118, 270]], [[92, 196], [56, 180], [40, 150]], [[128, 134], [170, 140], [196, 124], [228, 130]], [[120, 104], [90, 84], [84, 56]], [[164, 74], [200, 82]]];
+    const line = (P, r, c) => { x.strokeStyle = c; x.lineWidth = r; x.beginPath(); P.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); x.stroke(); };
+    x.clearRect(0, 0, w, h); x.lineCap = x.lineJoin = 'round';
+    if (light) { x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'lighter'; for (const [r, a] of [[44, 0.05], [30, 0.07], [18, 0.12], [9, 0.25]]) { line(main, r, `rgba(70,190,255,${a})`); for (const P of arms) line(P, r * 0.6, `rgba(70,190,255,${a})`); } line(main, 3.5, '#d8f6ff'); for (const P of arms) line(P, 1.8, '#9fe0ff'); x.globalCompositeOperation = 'source-over'; } else { line(main.map(([a, b]) => [a + 2, b + 2]), 9, 'rgba(230,214,180,0.35)'); line(main, 8, '#100c0a'); for (const P of arms) line(P, 3.5, '#15110e'); }
+  });
+  if (CG) { const m = new THREE.Mesh(plane(2.24, 2.8), new THREE.MeshStandardMaterial({ map: crackPic(false), transparent: true, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.position.set(0, 1.45, 0.012); crack.add(m); }
+  else for (let n = 0; n < 8; n++) { const m = new THREE.Mesh(rbox(0.05, 0.5, 0.02, 0.005), MAT.flat('#15110e')); m.position.set(-0.8 + n * 0.22, 0.4 + n * 0.28, 0); m.rotation.z = n % 2 ? 0.6 : -0.5; crack.add(m); }
   const pulse = new THREE.Mesh(plane(2.2, 2.8), MAT.glow('#9fe8ff', '#40c8ff', 1.4)); pulse.position.set(0, 1.4, 0.01); pulse.material = pulse.material.clone(); pulse.material.transparent = true; pulse.material.opacity = 0; pulse.material.depthWrite = false; crack.add(pulse);
+  if (CG) { pulse.geometry = plane(2.24, 2.8); pulse.material = new THREE.MeshBasicMaterial({ map: crackPic(true), color: '#bfe8ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }); pulse.position.set(0, 1.45, 0.03); }
   out.crack = { g: crack, pulse, ...W(CK[0], CK[1] + 0.6), y: y0 + 1.4 };
   out.marks.push({ id: 'crack', ...W(CK[0], CK[1] + 0.4), y: y0 + 1.4, room: 'bu_old' });
   // Ilka's research mount in the middle: a brass tripod, a ring holding the lens; at rest turned a little off the cracked

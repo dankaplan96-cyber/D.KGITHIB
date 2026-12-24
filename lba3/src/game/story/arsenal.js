@@ -35,6 +35,7 @@ import { rockGeometry } from '../vegetation.js';
 // the coal chute's purse and the test step's tin (CLOVER-BALANCE option A, the user, 25.11: kashes in place of a clover leaf)
 export const A_KASHES = { chute: 22, jetTin: 20 };
 import '../text/arsenal.js';
+import { ITEMS } from '../items2312.js';
 import '../text/puzzles182.js';   // (P182: the hints at the cellar's boards, the tins, the line's tip)
 import '../text/stuck190.js';     // (STUCK-190: how to use what he gains here)
 
@@ -96,12 +97,18 @@ export class Arsenal extends ChapterBase {
       k.add(rbox(0.96, 0.18, 0.52, 0.02), wood, 0, 0.8, 0);
       k.add(rbox(0.9, 0.02, 0.46, 0.01), MAT.cloth('#2a5a8a', '#e8c86a'), 0, 0.9, 0);
       // the goods under the glass: a pistol, darts, a penguin, cells
+      if (ITEMS) {   // (ITEMS-2312: the Esmer line's reel where the pistol lay)
+        k.add(cyl(0.06, 0.06, 0.05, 14), MAT.flat('#e2cc96', 0.9), -0.25, 0.94, 0.05);
+        for (const dy of [-0.03, 0.03]) k.add(cyl(0.085, 0.085, 0.012, 16), MAT.flat('#9a7ab8', 0.55), -0.25, 0.945 + dy, 0.05);
+        k.add(sphere(0.022, 8, 6), MAT.flat('#ff8a3a', 0.6), -0.12, 0.935, 0.1);
+      } else {
       k.add(rbox(0.22, 0.05, 0.08, 0.02), MAT.flat('#e8b84a', 0.35, { metalness: 0.6 }), -0.25, 0.94, 0.05, 0.3);
       k.add(sphere(0.03, 8, 6), MAT.glow('#8fe8ff', '#2a9aff', 1.4), -0.13, 0.94, 0.09);
+      }
       for (let i = 0; i < 3; i++) k.add(cyl(0.006, 0.006, 0.18, 4), MAT.flat('#d8c8a0'), 0.05 + i * 0.03, 0.92, -0.05, 0, { rz: Math.PI / 2 });
       k.add(sphere(0.06, 10, 8), MAT.flat('#22262e', 0.4), 0.28, 0.97, 0.05, 0, { sy: 1.3 });
       k.add(sphere(0.045, 10, 8), MAT.flat('#f2f0e8', 0.5), 0.28, 0.96, 0.09, 0, { sy: 1.2 });
-      for (let i = 0; i < 2; i++) k.add(rbox(0.04, 0.07, 0.04, 0.01), MAT.glow('#bff4ff', '#2a9aff', 1.0), -0.02 - i * 0.06, 0.95, -0.12);
+      if (!ITEMS) for (let i = 0; i < 2; i++) k.add(rbox(0.04, 0.07, 0.04, 0.01), MAT.glow('#bff4ff', '#2a9aff', 1.0), -0.02 - i * 0.06, 0.95, -0.12);
       k.add(rbox(0.94, 0.12, 0.5, 0.01), MAT.glass('#e8f6ff', 0.25), 0, 0.97, 0);
       k.add(cyl(0.07, 0.06, 0.14, 10), MAT.glass('#c8e8d8', 0.55), 0.38, 0.97, -0.15);   // the jar
       k.flush();
@@ -321,7 +328,8 @@ export class Arsenal extends ChapterBase {
       it('penguin', PRICE.penguin, A.penguins >= M.penguins);
       if (!A.lantern) it('lantern', PRICE.lantern);
     } else if (where === 'zeelich') {
-      if (!A.laser) it('laser', PRICE.laser); else it('cell', PRICE.cell, A.charge > M.charge - 5);
+      if (ITEMS) { /* (ITEMS-2312: no pistol, no cells) */ }
+      else if (!A.laser) it('laser', PRICE.laser); else it('cell', PRICE.cell, A.charge > M.charge - 5);
       if (A.blowgun) it('darts', PRICE.darts, A.darts >= M.darts);
       it('penguin', PRICE.penguin, A.penguins >= M.penguins);
       if (A.blowgun && !A.blowtron && this.at('pass')) it('blowtron', PRICE.blowtron);
@@ -408,7 +416,7 @@ export class Arsenal extends ChapterBase {
         const tron = A.blowgun && !A.blowtron && this.at('pass') && !f.a_tronSaid;
         const open = () => g.openShop('zeelich');
         if (!there) return hero(['a_case_away'], open);
-        const lines = [['nara', f.a_naraMet ? 'a_nara_2' : 'a_nara_1']];
+        const lines = [['nara', f.a_naraMet ? 'a_nara_2' : ITEMS ? 'it23_nara_1' : 'a_nara_1']];
         if (tron) lines.push(['nara', 'a_nara_tron']);
         const tip = A.line && !f.e2b_tip;   // (EQUIP-2b: once he has the line, where to try it)
         if (tip) lines.push(['nara', 'e2b_nara_tip']);

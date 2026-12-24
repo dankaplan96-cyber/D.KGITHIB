@@ -197,7 +197,7 @@ export class Ch17Evidence {
     this._blow = 0;
     f.c17_ev_taps = 0;
     g.audio.play('steam', P?.gaugeAt[1]); g.audio.play('clang', P?.gaugeAt[1]);
-    if (P) { const q = P.gaugeAt[1]; g.particles?.burst(q.x - 0.25, q.y + 0.5, q.z, '#f2f2f2', 10, 1.1); }
+    if (P) { const q = P.gaugeAt[1]; g.particles?.burst(q.x + 0.25 * P.out, q.y + 0.5, q.z, '#f2f2f2', 10, 1.1); }
     this.apply(); g.save(false);
     if (!f.c17_ev_blew) { f.c17_ev_blew = true; this.say([['hero', 'c17_ev_blow']], () => g.save(false)); }
   }

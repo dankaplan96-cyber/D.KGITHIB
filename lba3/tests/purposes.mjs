@@ -11,6 +11,7 @@
 // ISO (logged): chapters are entered by their flags; tools a chapter gives (the fork, the conch, the lance, the
 // pocket set, the blowgun) are given as that chapter would; the hero is put in a region (enterRoom) and walks from
 // there by input; the arena's other foes are stood down for the dog check.
+// (ITEMS-2312: driven with ?items=old, the tools it uses as they were; the new ones: tests/items2312.mjs)
 import { launch, open, menu, checker, quitAndKeep } from './lib/boot.mjs';
 import os from 'node:os';
 import path from 'node:path';
@@ -52,7 +53,7 @@ const helpers = () => ev(() => {
   };
 });
 
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?nocine&items=old'); await menu(page, 'new');
 await helpers(); await said();
 
 // ================================================================ Citadel, chapter 1: Tibbo still unpacking
@@ -159,7 +160,7 @@ check("the old corral's trough (WALK, E): Bram's lance fills there", w1.water > 
 const before = await ev(() => { const G = game, f = G.flags; return { pp: Object.fromEntries(Object.entries(f).filter(([k]) => /^pp_(lamp|call|survey|marlAsk|oniAsk)$/.test(k))), sh: [f.sh_gift, f.sh_pcell], ward: !!G.hero.arms.protect }; });
 const keep = path.join(os.tmpdir(), 'purposes-save-' + process.pid + '.json');
 await quitAndKeep(page, context, keep);
-await open(page, '?nocine'); await menu(page, 'continue'); await helpers(); await said();
+await open(page, '?nocine&items=old'); await menu(page, 'continue'); await helpers(); await said();
 const after = await ev(() => { const G = game, f = G.flags; G.regions.ensure('desert'); G.story.applyFlags(); const L = G.rooms.desert.studyLamp;
   return { pp: Object.fromEntries(Object.entries(f).filter(([k]) => /^pp_(lamp|call|survey|marlAsk|oniAsk)$/.test(k))), sh: [f.sh_gift, f.sh_pcell], ward: !!G.hero.arms.protect, glow: +L.mesh.material.emissiveIntensity.toFixed(2), inv: G.inventory.items().map((i) => i.id) }; });
 check('Save & quit → Continue: the lamp, the long call, the sketch, Tibbo\'s gift and cell, the ward all kept; the crystal still glows', JSON.stringify(before.pp) === JSON.stringify(after.pp) && after.pp.pp_lamp && after.pp.pp_call && after.sh.every(Boolean) && after.ward && after.glow > 1 && after.inv.includes('survey'), { before, after });
@@ -167,7 +168,7 @@ check('Save & quit → Continue: the lamp, the long call, the sketch, Tibbo\'s g
 // ================================================================ a save standing in a cut place
 for (const [room, region] of [['isle_tralu', 'zeelich'], ['buhalls', 'bumaze']]) {
   await ev(([room]) => { const k = 'lba3_save_v1', s = JSON.parse(localStorage.getItem(k)); s.room = room; s.hero.x = room === 'isle_tralu' ? 1900 + 8 * 330 + 3 : 7403; s.hero.z = room === 'isle_tralu' ? 1801 : 2; localStorage.setItem(k, JSON.stringify(s)); }, [room]);
-  await open(page, '?nocine'); await menu(page, 'continue'); await helpers();
+  await open(page, '?nocine&items=old'); await menu(page, 'continue'); await helpers();
   const r = await ev(() => { const G = game, h = G.hero, R = G.room; P.settle(); return { room: R?.id, state: G.state, d: R?.spawn ? +Math.hypot(h.pos.x - R.spawn.x, h.pos.z - R.spawn.z).toFixed(2) : null, y: +h.pos.y.toFixed(2), ground: h.onGround }; });
   check(`a save standing in a cut place (${room}) loads at ${region}'s spawn, in play, on the ground`, r.room === region && r.state === 'play' && r.d !== null && r.d < 3 && r.ground, r);
 }

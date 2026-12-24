@@ -370,7 +370,7 @@ export function buildPolish1(C) {
     occBox('bazaar awnings', Z.x0 - 0.05, Z.x1 + 0.05, Z.z0, Z.z1 + 0.45, g + 2.0, g + 2.7, near(Z.x0 - 0.05, Z.x1 + 0.05, Z.z1 - 0.6, Z.z1 + 0.45));
     for (let i = 0; i <= n; i++) solid({ type: 'cyl', x: Z.x0 + i * sw, z: Z.z1 - 0.1, r: 0.09, top: g + 2.4, seeThrough: true, noStand: true });
     spots.push([(Z.x0 + Z.x1) / 2, g + 1.75, Z.z0 + 0.26, 0, 1.4, 3]);
-    reads.push({ id: 'bazaar', ...W(Z.x0 + sw * 0.5, Z.z1 + 0.6), r: 1.2 });
+    reads.push({ id: 'bazaar', ...W(Z.x0 + sw * 0.5, Z.z1 + 0.6), r: 1.2, look: { ...W(Z.x0 + sw * 0.75, Z.z1 - 0.7), y: g } });   // (READVIEW-2312: what the line is about, its goods)
     R.dp1Bazaar = { trader: W(Z.x0 + sw * 1.5, Z.z0 + 0.9) };
   }
   // the old arch over the street where the harbour ends and Kesh begins: KESH on its west face (read on the way up

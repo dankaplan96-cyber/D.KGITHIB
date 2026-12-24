@@ -16,7 +16,9 @@ import { SlashTrail } from './slashtrail.js';
 import { coinGeo, heartGeo, flaskGeo, cloverGeo, crystalModel, bonusMat } from './bonuslook.js';
 import { gemGeo, crystalShell, crystalCore } from './crystallook.js';
 import { GEMS1812, gemsIdle, gemsSpawned, gemsTake } from './gems1812.js';   // (GEMS-1812: the pickups' idle and pickup moment)
-import { workHands } from './workhands.js';
+import { workHands, heroHands } from './workhands.js';
+import { STR } from './i18n.js';
+import { USEACT, useOf, familyOf } from '../engine/useact.js';   // (USEACT-2312)
 import { attachKit } from './npckit179.js';
 import { ballGeo, ballMaterial, ballEmissive, ballGlowTexture, swordMeshes } from './equiplook.js';
 import { DISCAIM, isDigDisc } from './discaim2012.js';   // (DISCAIM-2012: a throw at one of the dig's discs is answered by that disc)
@@ -806,6 +808,11 @@ export class Hero extends Actor {
     if (lost && lost !== cb) lost.cancel?.();
     this.actAnim = anim; this.actT = dur; this.actCb = cb; this.actFireT = at; this.actNext = next;
     this.rig.play(anim); this.rig.actionT = 0;
+    if (USEACT) {   // (USEACT-2312: the movement that goes with the word he pressed: useact.js; his hands on the thing: workhands.js)
+      const V = this.game.verbAt, fresh = V && this.game.time - V.t < 4;
+      this.rig._use = anim === 'use' ? useOf(this.useFam || (fresh ? familyOf(STR.en[V.label] ?? V.label) : 'work'), dur, at) : null;
+      if (this.rig._use) heroHands(this.game, this);
+    }
     this.vel.set(0, 0);
   }
   // turn toward a point, then act (valves, levers, doors, pick-ups)
@@ -1129,7 +1136,7 @@ export class Hero extends Actor {
   // Sheathed (drawn nowhere) while he talks: a story or NPC conversation (game.say: state 'dialog') or a story
   // reveal camera beat before its hand-back. Only the drawn mesh is hidden; the equipped weapon and the wheel are
   // untouched, and the first play frame after the talk draws it again (SMALL-FIXES, FINDINGS row 17).
-  get sheathed() { const g = this.game, r = g.reveal; return g.state === 'dialog' || !!(r && r.on && !r.rel); }
+  get sheathed() { const g = this.game, r = g.reveal; return g.state === 'dialog' || (!!this.putAway && g.state !== 'play') || !!(r && r.on && !r.rel); }   // (putAway: the last dinner and its films, epilogue.js)
   syncSword() { if (this.hasSword || this.swordMesh) this.showSword(this.combat.weapon === 'sword'); }
   // the sword in the hand (only while it is the equipped weapon)
   showSword(on) {

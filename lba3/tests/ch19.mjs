@@ -16,7 +16,7 @@
 //  10. the Furnace: the tell (a glowing vent, the floor wedge), a jet that hits him standing in it (2 life), the vent
 //      sprayed while firing boils off; a vent sprayed at rest, broken by the ball: two sparks out between; lost on
 //      purpose → Game Over → Retry: back at the ladder, the fight again; then beaten: c19_furnace, the ring.
-//  11. the ring to Mira: the stamp, the ledger, "Next: Kesh"; again-lines; the journal section; reload after: no repeat.
+//  11. the ring to Mira: the stamp, the ledger, "To be continued"; again-lines; the journal section; reload after: no repeat.
 //  12. a prison verdict save at c19_flask: Mira's letter (optional), once.
 //  13. old saves: mid-chapter-18 (c18_done, no card) and c17_done: nothing of chapter 19.
 // Pictures (1280 x 720): captures/ch19/. SERVE=1 answers this checkout's files by request routing.
@@ -54,13 +54,13 @@ const helpers = () => ev(async () => {
     stars: () => G.story.markers().filter((m) => m.kind === 'star').map((m) => [Math.round(m.x * 10) / 10, Math.round(m.z * 10) / 10]),
     f: () => Object.fromEntries(Object.entries(G.flags).filter(([k]) => /^c19/.test(k)).sort()),
     sparks: () => T.c19().sparks.filter((s) => s.alive).map((s) => ({ id: s.id, x: +s.pos.x.toFixed(1), z: +s.pos.z.toFixed(1), glass: s.glassT > 0, present: s.present })),
-    arms: () => ({ has: !!G.hero.arms.coldflask, cold: G.hero.arms.cold, w: G.hero.combat?.weapon }),
+    arms: () => ({ has: !!G.hero.arms.coldflask, cold: G.hero.arms.water, w: G.hero.combat?.weapon }),
     hint: () => { const h = G.story.h613?.sync?.(); return h ? { id: h.id, mark: !!h.mark } : null; },
     journal: () => { const J = G.story.journal(); const s = J.find((x) => /Boat That Comes Back/.test(x.title)); return s ? s.lines.map((l) => l.key) : []; },
     run(s) { for (let i = 0; i < s * 10; i++) G.step(0.1); },
     t: () => G.time,
-    // R until the Cold Flask is in hand (the swap key's cycle, combat.js CYCLE)
-    equip() { for (let i = 0; i < 24 && G.hero.combat?.weapon !== 'coldflask'; i++) P.tap('KeyR', 0.12); return G.hero.combat?.weapon; },
+    // R until the Cold Lance is in hand (ITEMS-2312) (the swap key's cycle, combat.js CYCLE)
+    equip() { for (let i = 0; i < 24 && G.hero.combat?.weapon !== 'lance'; i++) P.tap('KeyR', 0.12); return G.hero.combat?.weapon; },
     near: () => { const h = G.hero.pos; return T.c19().sparks.filter((s) => s.alive && s.present).sort((a, b) => a.pos.distanceTo(h) - b.pos.distanceTo(h))[0] || null; },
     // break every spark about: walk in, face it, spray (K) if hot, throw the ball (F) once it is glass. Refill (E) if dry.
     breakAll(maxT = 90, fill = null) {
@@ -69,9 +69,9 @@ const helpers = () => ev(async () => {
       while (G.time - t0 < maxT && !h.dead) {
         if (G.state !== 'play') { if (++blocked > 40) { if (T.log) T.log.push(['stuck', G.state, G.dialog?.open ?? null]); break; } P.settle(); G.step(0.05); continue; }
         const s = T.near(); if (!s) { if (T.c19().sparks.some((x) => x.alive)) { G.step(0.2); continue; } break; }
-        if (G.hero.arms.cold <= 0 && fill) { const fr = T.fill(fill); if (T.log) T.log.push(['fill', fr, h.hp, G.room?.id ?? '-', +h.pos.x.toFixed(1), +h.pos.z.toFixed(1), T.c19().spot, T.c19().sparks.length]); T.equip(); continue; }
+        if (G.hero.arms.water <= 0 && fill) { const fr = T.fill(fill); if (T.log) T.log.push(['fill', fr, h.hp, G.room?.id ?? '-', +h.pos.x.toFixed(1), +h.pos.z.toFixed(1), T.c19().spot, T.c19().sparks.length]); T.equip(); continue; }
         const d = Math.hypot(s.pos.x - h.pos.x, s.pos.z - h.pos.z);
-        if (T.log && T.log.length < 60) T.log.push([+(G.time - t0).toFixed(1), s.id, s.state, +s.pos.x.toFixed(1), +s.pos.y.toFixed(1), +s.pos.z.toFixed(1), +h.pos.x.toFixed(1), +h.pos.z.toFixed(1), +s.glassT.toFixed(1), h.arms.cold, G.hero.combat?.weapon, h.hp, G.room?.id ?? '-', T.c19().spot]);
+        if (T.log && T.log.length < 60) T.log.push([+(G.time - t0).toFixed(1), s.id, s.state, +s.pos.x.toFixed(1), +s.pos.y.toFixed(1), +s.pos.z.toFixed(1), +h.pos.x.toFixed(1), +h.pos.z.toFixed(1), +s.glassT.toFixed(1), h.arms.water, G.hero.combat?.weapon, h.hp, G.room?.id ?? '-', T.c19().spot]);
         if (d > 2.4) { P.go(s.pos.x, s.pos.z, { tol: 1.8, maxT: 2, fight: false }); continue; }
         P.face(s.pos.x, s.pos.z, 0.6);
         if (s.glassT > 0.4) { for (let w = 0; w < 60 && G.ball.state !== 'idle'; w++) G.step(1 / 30); P.tap('KeyF', 0.05); balls++; G.step(0.7); }
@@ -79,7 +79,7 @@ const helpers = () => ev(async () => {
       }
       return { sprays, balls, t: +(G.time - t0).toFixed(1), left: T.c19().sparks.filter((x) => x.alive).length, hp: h.hp };
     },
-    fill(at) { const r = P.use(at.x, at.z, { kind: 'c19_fill', near: 1.0 }); return { r: r.r, cold: G.hero.arms.cold }; },
+    fill(at) { const r = P.use(at.x, at.z, { kind: 'c19_fill', near: 1.0 }); return { r: r.r, cold: G.hero.arms.water }; },
     talk(id) { const n0 = T.said.length, t0 = G.time; const r = P.talk(id); P.settle(); return { r: r.r, said: T.said.slice(n0), t: +(G.time - t0).toFixed(1), state: G.state }; },
     out() { const r = G.room; if (!r) return 'citadel'; const e = r.exits.find((x) => !x.room) || r.exits[0]; P.through(e.x, e.z); P.settle(); return G.room?.id ?? 'citadel'; },
   };
@@ -112,7 +112,7 @@ const stage = (flags, room, at = null, cold = null) => ev(async ({ B, room, at, 
   const G = game; P.settle();
   for (const k of Object.keys(G.flags)) if (/^(c17_|c18|c19|p68_)/.test(k) || k === 'ep_vcell') delete G.flags[k];
   Object.assign(G.flags, B); G.hero.hasBall = true;
-  if (cold != null) { G.hero.arms.coldflask = true; G.hero.arms.cold = cold; } else { G.hero.arms.coldflask = false; G.hero.arms.cold = 0; }
+  if (cold != null) { G.hero.arms.coldflask = G.hero.arms.lance = true; G.hero.arms.water = cold; } else { G.hero.arms.coldflask = G.hero.arms.lance = false; G.hero.arms.water = 0; }
   for (const r of ['office', 'valves', 'house']) G.regions.ensure(r, 'ch19');
   for (let i = 0; i < 600 && !(G.regions.built('office') && G.regions.built('valves')); i++) await new Promise((r) => setTimeout(r, 200));
   if (room) { G.enterRoom(room, null, true, true); }
@@ -152,7 +152,7 @@ let SAVE_ON = null;
 if (run(2) || run(3) || run(4)) {
   is('a post-18 save (free play after the card) loads in the house', await reopen(HOUSE), (v) => v.state === 'play' && v.room === 'house');
   const e1 = await ev(() => { const n0 = T.said.length; T.run(1.5); const card = document.querySelector('#chapter h2')?.textContent || '', small = document.querySelector('#chapter small')?.textContent || ''; P.settle(); return { card, small, said: T.said.slice(n0), f: T.f(), obj: T.obj(), stars: T.stars(), arthur: T.pos('arthur'), hint: T.hint() }; });
-  is('the card "Chapter 19: The Boat That Comes Back", the scene (Arthur, Zoé, Twinsen), c19_on', e1, (v) => v.card === 'The Boat That Comes Back' && /19/.test(v.small) && ['c19_narr', 'c19_ar_1', 'c19_zoe_1', 'c19_tw_1', 'c19_zoe_2', 'c19_ar_2'].every((k) => v.said.includes(k)) && v.f.c19_on);
+  is('the card "Chapter 7: The Boat That Comes Back", the scene (Arthur, Zoé, Twinsen), c19_on', e1, (v) => v.card === 'The Boat That Comes Back' && /Chapter 7/.test(v.small) && ['c19_narr', 'c19_ar_1', 'c19_zoe_1', 'c19_tw_1', 'c19_zoe_2', 'c19_ar_2'].every((k) => v.said.includes(k)) && v.f.c19_on);
   is('the step: meet Arthur on the quay by the ferry; the Hint for it', e1, (v) => /Arthur on the quay/.test(v.obj) && v.hint?.id === 'c19:boat');
   SAVE_ON = await ev(() => localStorage.getItem('lba3_save_v1'));
   // 3. the boat
@@ -198,7 +198,7 @@ if (run(5) || run(6) || run(7) || run(8)) {
   if (ONLY && !run(2) && !run(4)) await reopen(await stage({ ...CARD, c19_on: true, c19_boat: true, c19_trail: true }, null, { x: -66, z: 14 }));
   const o1 = await ev(() => { const t0 = T.t(); T.toasts.length = 0; P.enter('office'); P.settle(); for (let i = 0; i < 10; i++) game.step(0.05); const r = T.talk('zoe'); T.run(4); P.settle(); return { ...r, t: +(T.t() - t0).toFixed(1), arms: T.arms(), f: T.f(), toasts: T.toasts.slice(), room: game.room?.id, mira: T.pos('mira'), arthur: T.pos('arthur') }; });
   route('the heat post to Zoé in the water office, and the scene', o1.t);
-  is('the water office: the needles, the sample flask, the pump head; the Cold Flask (6 sprays); the toast with its keys; c19_flask', o1, (v) => v.room === 'office' && ['c19_zoe_o1', 'c19_mi_o1', 'c19_mi_o2', 'c19_zoe_o3', 'c19_mi_o3'].every((k) => v.said.includes(k)) && v.arms.has && v.arms.cold === 6 && v.f.c19_flask && v.toasts.includes('c19_toast_how'));
+  is('the water office: the needles, the sample flask, the pump head; the Cold Lance (ITEMS-2312: 8 sprays); the toast with its keys; c19_flask', o1, (v) => v.room === 'office' && ['c19_zoe_o1', 'c19_mi_o1', 'c19_mi_o2', 'it23_zoe_o3', 'c19_mi_o3'].every((k) => v.said.includes(k)) && v.arms.has && v.arms.cold === 8 && v.f.c19_flask && v.toasts.includes('it23_toast_how'));
   SAVE_FLASK = await ev(() => localStorage.getItem('lba3_save_v1'));
   const y1 = await ev(() => {
     const t0 = T.t(); T.out(); T.run(1);
@@ -208,13 +208,13 @@ if (run(5) || run(6) || run(7) || run(8)) {
     // a ball at it hot: blocked
     P.face(s.pos.x, s.pos.z, 0.6); for (let k = 0; k < 60 && game.ball.state !== 'idle'; k++) game.step(1 / 30);
     const before = s.glassT; P.tap('KeyF', 0.05); game.step(0.8); const hot = { alive: s.alive, glass: s.glassT > 0 };
-    P.face(s.pos.x, s.pos.z, 0.6); const c0 = h.arms.cold; P.tap('KeyK', 0.05); game.step(0.2); const glass = { glass: s.glassT > 0, cold: h.arms.cold, c0 };
+    P.face(s.pos.x, s.pos.z, 0.6); const c0 = h.arms.water; P.tap('KeyK', 0.05); game.step(0.2); const glass = { glass: s.glassT > 0, cold: h.arms.water, c0 };
     const b = T.breakAll(40);
     const n0 = T.said.length; T.run(2); P.settle();
     return { sp0, w, hot, glass, b, said: T.said.slice(n0), f: T.f(), t: +(T.t() - t0).toFixed(1), obj: T.obj(), stars: T.stars().length };
   });
   route('out of the office and the yard\'s spark', y1.t);
-  is('the yard: one spark; R puts the Cold Flask in hand; a ball at it hot is blocked; a spray (K) turns it to glass (one spray used); a ball breaks it', y1, (v) => v.sp0.length === 1 && v.w === 'coldflask' && v.hot.alive && !v.hot.glass && v.glass.glass && v.glass.cold === v.glass.c0 - 1 && v.b.left === 0);
+  is('the yard: one spark; R puts the Cold Lance in hand; a ball at it hot is blocked; a spray (K) turns it to glass (one spray used); a ball breaks it', y1, (v) => v.sp0.length === 1 && v.w === 'lance' && v.hot.alive && !v.hot.glass && v.glass.glass && v.glass.cold === v.glass.c0 - 1 && v.b.left === 0);
   is('the yard done: Arthur\'s vase, c19_yard; the step lists the square, the well and the quay; three stars', y1, (v) => v.said.includes('c19_ar_y1') && v.f.c19_yard && /square/.test(v.obj) && /well/.test(v.obj) && /quay/.test(v.obj) && v.stars === 3);
   // 7. the well first
   const w1 = await ev(() => {
@@ -225,25 +225,25 @@ if (run(5) || run(6) || run(7) || run(8)) {
     const toastSteam = T.toasts.includes('c19_toast_steam');
     const n0 = T.said.length; const u0 = P.use(g0.x, g0.z, { kind: 'c19_winch', near: 1.6 }); const winchHot = T.said.slice(n0);
     // spray the grate
-    P.go(g0.x + 2.2, g0.z, { tol: 0.5, fight: false, maxT: 6 }); T.equip(); let tries = 0; const triesLog = []; for (let k = 0; k < 4 && !C._ventCool; k++) { tries++; P.settle(); P.face(g0.x, g0.z, 0.6); P.tap('KeyK', 0.05); const TT = game.gadgets?.tools, hh = game.hero; triesLog.push({ cold: hh.arms.cold, src: hh.combat?.lastAim?.src ?? null, aim: hh.combat?.lastAim ? +Math.atan2(hh.combat.lastAim.x, hh.combat.lastAim.z).toFixed(2) : null, ang: +hh.angle.toFixed(2), story: TT?.lastSpray?.story ?? null, n: TT?.lastSpray?.n ?? null }); game.step(0.5); }
+    P.go(g0.x + 2.2, g0.z, { tol: 0.5, fight: false, maxT: 6 }); T.equip(); let tries = 0; const triesLog = []; for (let k = 0; k < 4 && !C._ventCool; k++) { tries++; P.settle(); P.face(g0.x, g0.z, 0.6); P.tap('KeyK', 0.05); const TT = game.gadgets?.tools, hh = game.hero; triesLog.push({ cold: hh.arms.water, src: hh.combat?.lastAim?.src ?? null, aim: hh.combat?.lastAim ? +Math.atan2(hh.combat.lastAim.x, hh.combat.lastAim.z).toFixed(2) : null, ang: +hh.angle.toFixed(2), story: TT?.lastSpray?.story ?? null, n: TT?.lastSpray?.n ?? null }); game.step(0.5); }
     const cool = C._ventCool;
     const u1 = P.use(g0.x, g0.z, { kind: 'c19_winch', near: 1.4 }); T.run(1.5);
     const sp = T.sparks().length;
     const b = T.breakAll(60);
     const n1 = T.said.length; T.run(2); P.settle();
-    const cold0 = game.hero.arms.cold; const fill = T.fill(game.world.well);
+    const cold0 = game.hero.arms.water; const fill = T.fill(game.world.well);
     return { go: r.r, tries, triesLog, dHot, toastSteam, winchHot, cool, sp, b, said: T.said.slice(n1), f: T.f(), cold0, fill, t: +(T.t() - t0).toFixed(1) };
   });
   route('the yard to the well, and the well', w1.t);
   is('the well: the grate\'s steam pushes him back while hot (the toast); the winch refused hot; sprayed, it cools; the winch: two sparks from the bucket; broken; Arthur: the well water is cold; c19_wl', w1, (v) => v.dHot > 1.2 && v.toastSteam && v.winchHot.includes('c19_tw_steam') && v.cool && v.sp === 2 && v.b.left === 0 && v.said.includes('c19_ar_w2') && v.f.c19_wl);
-  is('the flask refilled at the well (E): six sprays again', w1, (v) => v.cold0 < 6 && v.fill.cold === 6);
+  is('the flask refilled at the well (E): eight sprays again', w1, (v) => v.cold0 < 8 && v.fill.cold === 8);
 }
 // 8. a save mid-chapter: after the well
 if (run(8)) {
   const mid = await ev(() => localStorage.getItem('lba3_save_v1'));
   const m1 = await reopen(mid);
   const m2 = await ev(() => ({ f: T.f(), arms: T.arms(), obj: T.obj(), arthur: T.pos('arthur'), aw: T.c19().watch(T.c19().nextSpot()), next: T.c19().nextSpot(), stars: T.stars().length, j: T.journal() }));
-  is('mid-chapter save (after the well) reloaded: the flags, the flask and its sprays, the step (the well done), Arthur at the next place, two stars', { m1, m2 }, (v) => v.m1.state === 'play' && v.m2.f.c19_wl && !v.m2.f.c19_qy && v.m2.arms.has && v.m2.arms.cold === 6 && v.m2.stars === 2 && v.m2.arthur && v.m2.aw && Math.hypot(v.m2.arthur.x - v.m2.aw.x, v.m2.arthur.z - v.m2.aw.z) < 2 && v.m2.j.includes('c19_j_wl'));
+  is('mid-chapter save (after the well) reloaded: the flags, the flask and its sprays, the step (the well done), Arthur at the next place, two stars', { m1, m2 }, (v) => v.m1.state === 'play' && v.m2.f.c19_wl && !v.m2.f.c19_qy && v.m2.arms.has && v.m2.arms.cold === 8 && v.m2.stars === 2 && v.m2.arthur && v.m2.aw && Math.hypot(v.m2.arthur.x - v.m2.aw.x, v.m2.arthur.z - v.m2.aw.z) < 2 && v.m2.j.includes('c19_j_wl'));
 }
 if (run(7) || run(8) || run('Q')) {
   if (ONLY && ONLY.has('Q')) await reopen(await stage({ ...CARD, c19_on: true, c19_boat: true, c19_trail: true, c19_flask: true, c19_yard: true, c19_wl: true }, null, { x: -101, z: 41 }, 6));
@@ -260,8 +260,8 @@ if (run(7) || run(8) || run('Q')) {
     const C = T.c19(), t0 = T.t(); const p = C.squarePost();
     P.go(p.x + 2.4, p.z + 1.2, { tol: 0.6, fight: false }); T.run(0.5);
     const n0 = T.said.length; P.use(p.x, p.z, { kind: 'c19_pipe', near: 1.3 }); const look = T.said.slice(n0);
-    if (game.hero.arms.cold < 2) T.fill(game.world.well);
-    P.go(p.x + 0.5, p.z - 2.3, { tol: 0.5, fight: false, maxT: 8 }); T.equip(); let tries = 0; const triesLog = []; for (let k = 0; k < 4 && !C._pipeCool; k++) { tries++; P.settle(); P.face(p.x, p.z, 0.6); P.tap('KeyK', 0.05); const TT = game.gadgets?.tools, hh = game.hero; triesLog.push({ cold: hh.arms.cold, src: hh.combat?.lastAim?.src ?? null, aim: hh.combat?.lastAim ? +Math.atan2(hh.combat.lastAim.x, hh.combat.lastAim.z).toFixed(2) : null, ang: +hh.angle.toFixed(2), story: TT?.lastSpray?.story ?? null, n: TT?.lastSpray?.n ?? null }); game.step(0.5); } const cool = C._pipeCool; const at = { tries, triesLog, want: +Math.atan2(p.x - game.hero.pos.x, p.z - game.hero.pos.z).toFixed(2), st: game.hero.behaviour, act: game.hero.acting ?? null, x: +game.hero.pos.x.toFixed(1), z: +game.hero.pos.z.toFixed(1), spot: C.spot, w: game.hero.combat?.weapon, cold: game.hero.arms.cold, last: game.gadgets?.tools?.lastSpray }; T.run(1.5);
+    if (game.hero.arms.water < 2) T.fill(game.world.well);
+    P.go(p.x + 0.5, p.z - 2.3, { tol: 0.5, fight: false, maxT: 8 }); T.equip(); let tries = 0; const triesLog = []; for (let k = 0; k < 4 && !C._pipeCool; k++) { tries++; P.settle(); P.face(p.x, p.z, 0.6); P.tap('KeyK', 0.05); const TT = game.gadgets?.tools, hh = game.hero; triesLog.push({ cold: hh.arms.water, src: hh.combat?.lastAim?.src ?? null, aim: hh.combat?.lastAim ? +Math.atan2(hh.combat.lastAim.x, hh.combat.lastAim.z).toFixed(2) : null, ang: +hh.angle.toFixed(2), story: TT?.lastSpray?.story ?? null, n: TT?.lastSpray?.n ?? null }); game.step(0.5); } const cool = C._pipeCool; const at = { tries, triesLog, want: +Math.atan2(p.x - game.hero.pos.x, p.z - game.hero.pos.z).toFixed(2), st: game.hero.behaviour, act: game.hero.acting ?? null, x: +game.hero.pos.x.toFixed(1), z: +game.hero.pos.z.toFixed(1), spot: C.spot, w: game.hero.combat?.weapon, cold: game.hero.arms.water, last: game.gadgets?.tools?.lastSpray }; T.run(1.5);
     const sp = T.sparks().length; T.log = []; const b = T.breakAll(60, game.world.well); b.log = T.log; T.log = null;
     const n1 = T.said.length; T.run(2); P.settle();
     return { look, cool, at, sp, b, said: T.said.slice(n1), f: T.f(), t: +(T.t() - t0).toFixed(1), obj: T.obj(), toasts: T.toasts.slice(-4) };
@@ -275,7 +275,7 @@ const VAL = { ...CARD, c19_on: true, c19_boat: true, c19_trail: true, c19_flask:
 if (run(9) || run(10)) {
   if (ONLY && !run(7)) await reopen(await stage(VAL, 'office', null, 6));
   const d1 = await ev(() => { if (game.room?.id !== 'office') { P.enter('office'); P.settle(); for (let i = 0; i < 10; i++) game.step(0.05); } const r = T.talk('zoe'); T.run(1); return { ...r, f: T.f(), hatch: !!game.rooms.office.valveHatch?.open, arms: T.arms(), arthur: T.pos('arthur'), obj: T.obj() }; });
-  is('down: Zoé\'s call (Arthur holds the ladder), the hatch open, a full flask; c19_down', d1, (v) => ['c19_zoe_d1', 'c19_zoe_d2', 'c19_ar_d2', 'c19_tw_d1', 'c19_zoe_d3'].every((k) => v.said.includes(k)) && v.f.c19_down && v.hatch && v.arms.cold === 6 && /valve room/.test(v.obj));
+  is('down: Zoé\'s call (Arthur holds the ladder), the hatch open, a full flask; c19_down', d1, (v) => ['c19_zoe_d1', 'c19_zoe_d2', 'c19_ar_d2', 'c19_tw_d1', 'c19_zoe_d3'].every((k) => v.said.includes(k)) && v.f.c19_down && v.hatch && v.arms.cold === 8 && /valve room/.test(v.obj));
   const v0 = await ev(() => { const H = game.rooms.office.valveHatch; const u = P.use(H.x, H.z, { kind: 'c19_hatch', near: 1.0 }); for (let i = 0; i < 40 && (game.trans || game.room?.id !== 'valves'); i++) game.step(0.1); T.run(0.5); const sv = JSON.parse(localStorage.getItem('lba3_save_v1')); P.settle(); return { u: u.r, room: game.room?.id, saveRoom: sv.room ?? sv.hero?.room ?? null, F: !!T.c19().F, said: T.said.slice(-3) }; });
   is('down the hatch (E): the valve room; saved on the way in; the column there, his line', v0, (v) => v.room === 'valves' && v.F && v.said.includes('c19_tw_v1'));
   const v1 = await ev(() => {
@@ -288,7 +288,7 @@ if (run(9) || run(10)) {
     if (v) { const x = v.pos.x + Math.sin(F.aim) * 2.0, z = v.pos.z + Math.cos(F.aim) * 2.0; h.pos.x = x; h.pos.z = z; h.prevPos?.copy?.(h.pos); }
     const before = { phase: F.phase };
     // spray the vent while it tells or fires: boiled off
-    T.equip(); let tries = 0; if (v) { const c0 = h.arms.cold; for (let k = 0; k < 4 && h.arms.cold === c0 && (F.phase === 'tell' || F.phase === 'fire'); k++) { tries++; P.face(v.pos.x, v.pos.z, 0.2); P.tap('KeyK', 0.05); } }
+    T.equip(); let tries = 0; if (v) { const c0 = h.arms.water; for (let k = 0; k < 4 && h.arms.water === c0 && (F.phase === 'tell' || F.phase === 'fire'); k++) { tries++; P.face(v.pos.x, v.pos.z, 0.2); P.tap('KeyK', 0.05); } }
     const boiled = v ? !(v.glassT > 0) : null;
     for (let i = 0; i < 30 && F.phase !== 'rest'; i++) game.step(0.05);
     return { risen, tell, tries, hp0, hp1: h.hp, boiled, toasts: T.toasts.slice(-5), before };
@@ -306,7 +306,7 @@ if (run(9) || run(10)) {
         if (!v) { game.step(0.1); continue; }
         const sx = v.pos.x + Math.sin(v.angle) * 2.2, sz = v.pos.z + Math.cos(v.angle) * 2.2;
         if (Math.hypot(h.pos.x - sx, h.pos.z - sz) > 1.0) { P.go(sx, sz, { tol: 0.6, maxT: 2, fight: false }); continue; }
-        if (h.arms.cold <= 0) { T.fill({ x: 5004.2, z: -3.25 }); T.equip(); continue; }
+        if (h.arms.water <= 0) { T.fill({ x: 5004.2, z: -3.25 }); T.equip(); continue; }
         P.face(v.pos.x, v.pos.z, 0.4);
         if (v.glassT > 0.5) { for (let w = 0; w < 60 && game.ball.state !== 'idle'; w++) game.step(1 / 30); P.tap('KeyF', 0.05); game.step(0.6); if (v.broken) return v.id; }
         else { P.tap('KeyK', 0.05); game.step(0.3); }
@@ -322,7 +322,7 @@ if (run(9) || run(10)) {
   is('lost: the usual Game Over', g1, (v) => v.state === 'gameover');
   const r1 = await retry();
   const r2 = await ev(() => { T.run(0.5); P.settle(); const C = T.c19(); return { f: T.f(), F: !!C.F, left: C.F?.left, arms: T.arms(), said: T.said.slice(-2), hp: game.hero.hp }; });
-  is('Retry: back in the valve room at the ladder, the fight again from the start (three vents), full life, a full flask', { r1, r2 }, (v) => v.r1.room === 'valves' && v.r2.F && v.r2.left === 3 && !v.r2.f.c19_furnace && v.r2.arms.cold === 6 && v.r2.hp === 10);
+  is('Retry: back in the valve room at the ladder, the fight again from the start (three vents), full life, a full flask', { r1, r2 }, (v) => v.r1.room === 'valves' && v.r2.F && v.r2.left === 3 && !v.r2.f.c19_furnace && v.r2.arms.cold === 8 && v.r2.hp === 10);
   const fight = () => ev(() => {
     // as a player fights it: out of the glowing line when a vent tells; the ball at a glass vent from where he stands;
     // a resting vent sprayed from close by; sparks near him first; the flask refilled at valve IV's cock
@@ -343,13 +343,13 @@ if (run(9) || run(10)) {
         }
       }
       const s = T.near();
-      if (s && dist(s) < 3.0) { P.face(s.pos.x, s.pos.z, 0.2); if (s.glassT > 0.4) { for (let w = 0; w < 60 && game.ball.state !== 'idle'; w++) game.step(1 / 30); P.tap('KeyF', 0.05); game.step(0.4); } else if (h.arms.cold > 0) { P.tap('KeyK', 0.05); game.step(0.25); } else { T.fill({ x: 5004.2, z: -3.25 }); T.equip(); } continue; }
+      if (s && dist(s) < 3.0) { P.face(s.pos.x, s.pos.z, 0.2); if (s.glassT > 0.4) { for (let w = 0; w < 60 && game.ball.state !== 'idle'; w++) game.step(1 / 30); P.tap('KeyF', 0.05); game.step(0.4); } else if (h.arms.water > 0) { P.tap('KeyK', 0.05); game.step(0.25); } else { T.fill({ x: 5004.2, z: -3.25 }); T.equip(); } continue; }
       const gv = F.vents.filter((x) => !x.broken && x.glassT > 0.6).sort((a, b) => dist(a) - dist(b))[0];
       if (gv) {
         if (dist(gv) > 5.5) { P.go(gv.pos.x, gv.pos.z, { tol: 4.5, maxT: 0.8, fight: false }); continue; }
         P.face(gv.pos.x, gv.pos.z, 0.2); for (let w = 0; w < 60 && game.ball.state !== 'idle'; w++) game.step(1 / 30); P.tap('KeyF', 0.05); game.step(0.5); n++; continue;
       }
-      if (h.arms.cold <= 0) { T.fill({ x: 5004.2, z: -3.25 }); T.equip(); continue; }
+      if (h.arms.water <= 0) { T.fill({ x: 5004.2, z: -3.25 }); T.equip(); continue; }
       const up = F.vents[F.turn], rv = F.vents.filter((x) => !x.broken && x.state === 'rest' && x !== c).sort((a, b) => (a === up) - (b === up) || dist(a) - dist(b))[0];   // (not the one to tell next, if there is a choice)
       if (!rv) { game.step(0.1); continue; }
       if (dist(rv) > 2.4) { P.go(rv.pos.x + Math.sin(rv.angle) * 1.9, rv.pos.z + Math.cos(rv.angle) * 1.9, { tol: 0.5, maxT: 0.8, fight: false }); continue; }
@@ -379,13 +379,13 @@ if (run(11)) {
   const e1 = await ev(() => { const t0 = T.t(); const up = P.exitTo('valves-out'); P.settle(); const room = game.room?.id; const a = T.talk('arthur'); const r = T.talk('mira'); return { up: up.r, room, a, r, t: +(T.t() - t0).toFixed(1), f: T.f(), items: game.story.items().map((i) => i.id), obj: T.obj(), toasts: T.toasts.slice(-3), j: T.journal() }; });
   route('up the ladder to Mira, and the stamp', e1.t);
   is('up the ladder into the strongroom (beside the hatch); Arthur counted; Mira: Kesh\'s furnace mark; Arthur: the same chip, a copy; Zoé: the ledger, the next ferry', e1, (v) => v.room === 'office' && v.a.said.includes('c19_ar_up') && ['c19_mi_e2', 'c19_ar_e1', 'c19_tw_e2', 'c19_ar_e2', 'c19_zoe_e1', 'c19_zoe_e2', 'c19_zoe_e3'].every((k) => v.r.said.includes(k)));
-  is('the end: c19_done, the Shipping Ledger and the ring carried, "Next: Kesh" (the step and the toast), the journal\'s last line', e1, (v) => v.f.c19_done && v.items.includes('c19ledger') && v.items.includes('c19ring') && /Next: Kesh/.test(v.obj) && v.j.includes('c19_j_next'));
+  is('the end: c19_done, the Shipping Ledger and the ring carried, "To be continued" (the step and the toast), the journal\'s last line', e1, (v) => v.f.c19_done && v.items.includes('c19ledger') && v.items.includes('c19ring') && /To be continued/.test(v.obj) && v.j.includes('c19_j_next'));
   const e2 = await ev(() => { const a = T.talk('arthur'), z = T.talk('zoe'); return { a: a.said, z: z.said, ar: a.r, zr: z.r, hatch: !!game.rooms.office.valveHatch?.open }; });
   is('after: Arthur and Zoé have a line each about Kesh; the hatch shut again', e2, (v) => v.a.includes('c19_ar_after') && v.z.includes('c19_zoe_after') && !v.hatch);
   const done1 = await ev(() => localStorage.getItem('lba3_save_v1'));
   const e3 = await reopen(done1);
   const e4 = await ev(() => { T.run(3); P.settle(); return { f: T.f(), said: T.said.filter((k) => /^c19_(narr|mi_e)/.test(k)), obj: T.obj() }; });
-  is('a save after the end reloads to free play: nothing again, "Next: Kesh" kept', { e3, e4 }, (v) => v.e3.state === 'play' && v.e4.f.c19_done && !v.e4.said.length && /Next: Kesh/.test(v.e4.obj));
+  is('a save after the end reloads to free play: nothing again, "To be continued" kept', { e3, e4 }, (v) => v.e3.state === 'play' && v.e4.f.c19_done && !v.e4.said.length && /To be continued/.test(v.e4.obj));
 }
 
 // ---------------------------------------------------------------- 12. a prison verdict: the letter
@@ -401,7 +401,7 @@ if (run(13)) {
   const MID18 = { ...BASE, ...TRIAL, c18_plea: 'repair', c18_verdict: 'repair', c18_done: true, c18_fest: true };
   await reopen(await stage(MID18, 'house'));
   const o1 = await ev(() => { T.run(4); P.settle(); return { f: T.f(), said: T.said.filter((k) => /^c19/.test(k)), obj: T.obj() }; });
-  is('an old save before chapter 18\'s card (in the house): nothing of chapter 19', o1, (v) => !Object.keys(v.f).length && !v.said.length && !/Chapter 19/.test(v.obj));
+  is('an old save before chapter 18\'s card (in the house): nothing of chapter 19', o1, (v) => !Object.keys(v.f).length && !v.said.length && !/[Ww]arm water at the harbour/.test(v.obj));
   await reopen(await stage({ ...BASE }, 'house'));
   const o2 = await ev(() => { T.run(4); P.settle(); return { f: T.f(), said: T.said.filter((k) => /^c19/.test(k)) }; });
   is('an old save at chapter 17\'s end: nothing of chapter 19', o2, (v) => !Object.keys(v.f).length && !v.said.length);

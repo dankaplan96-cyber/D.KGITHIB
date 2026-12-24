@@ -6,6 +6,7 @@
 // purchases; journeys between islands use the room switch the ferry/shuttle/glider use (their flights: their own
 // tests); the effects are measured in the developer arena (?arena's yard, never saved), with enemies placed there.
 // SwiftShader draw calls where the new models stand are printed (renderer.info; no GPU claim).
+// (ITEMS-2312: driven with ?items=old, the tools it uses as they were; the new ones: tests/items2312.mjs)
 import { launch, open, menu, checker, quitAndKeep } from './lib/boot.mjs';
 import os from 'node:os';
 import path from 'node:path';
@@ -66,7 +67,7 @@ const helpers = () => ev(() => {
   };
 });
 
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?nocine&items=old'); await menu(page, 'new');
 await helpers(); await said();
 iso('chapter 1 finished by flags (as tests/chapter1.mjs): chapter 2 begins on Citadel; 120 kashes given for the purchases');
 await ev(() => { const G = game; P.settle(); Object.assign(G.flags, { prologueDone: true, intro: true, opening: true }); G.hero.hasBall = true; G.story.nextChapter(); P.settle(); G.hero.coins = 120; G.step(0.5); });
@@ -176,7 +177,7 @@ check('the glove (K) breaks the boards: 22 kashes behind them, no clover (CLOVER
 const before = await ev(() => ({ A: game.hero.arms, flags: Object.fromEntries(Object.entries(game.flags).filter(([k]) => k.startsWith('a_'))), weapon: game.hero.weapon }));
 const keep = path.join(os.tmpdir(), 'arsenal-save-' + process.pid + '.json');
 await quitAndKeep(page, context, keep);
-await open(page, '?nocine'); await menu(page, 'continue'); await helpers();
+await open(page, '?nocine&items=old'); await menu(page, 'continue'); await helpers();
 const after = await ev(() => ({ A: game.hero.arms, flags: Object.fromEntries(Object.entries(game.flags).filter(([k]) => k.startsWith('a_'))), weapon: game.hero.weapon, v: JSON.parse(localStorage.getItem('lba3_save_v1')).v, room: game.room?.id }));
 check('Save & quit → Continue: every weapon, gadget, count and errand flag kept (save format 6 (5 since CH-11/12, 6 since the expansion))', JSON.stringify(before.A) === JSON.stringify(after.A) && JSON.stringify(before.flags) === JSON.stringify(after.flags) && before.weapon === after.weapon && after.v === 6, { before, after });
 

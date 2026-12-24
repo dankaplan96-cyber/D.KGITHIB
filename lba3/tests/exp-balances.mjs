@@ -3,6 +3,8 @@
 // and Continue at each handoff; then Tessa's B-8 at the network's valve-room station, the Cradle Hall before the end
 // card, and a legacy base-campaign (exp_base) save that must reach its original ending with none of it.
 // Team-only content (docs/lba-maturity/EXP-3.md). Automated runtime only: the bot knows every answer.
+// NETTWO-2412 (row 528): this suite plays the chapter's five stations (?nettwo=old, and every save from before it); the two-station way is
+// tests/nettwo2412.mjs's.
 import { launch, open, menu, checker } from './lib/boot.mjs';
 const { browser, page } = await launch({ width: 960, height: 540 });
 const { check, done } = checker({ info: 'always' });
@@ -23,7 +25,7 @@ const helpers = () => ev(() => {
   const G = game;
   window.__said = []; const say0 = G.say.bind(G);
   G.say = (name, text, cb, sp, col) => { window.__said.push((name ? name + ': ' : '') + (Array.isArray(text) ? text.join(' ') : text)); return say0(name, text, cb, sp, col); };
-  window.__cards = []; const H = G.hud, cc = H.chapterCard.bind(H); H.chapterCard = (a, b) => { window.__cards.push((a ? a + ' · ' : '') + b); return cc(a, b); };
+  window.__cards = []; const H = G.hud, cc = H.chapterCard.bind(H); H.chapterCard = (a, b, c = '', d) => { window.__cards.push((a ? a + ' · ' : '') + b + (c ? ' · ' + c : '')); return cc(a, b, c, d); };
   const CH = (k) => G.story.chapters.find((c) => c.key === k);
   const run = (n = 30) => { for (let i = 0; i < n; i++) { G.step(0.1); if (G.state === 'dialog') P.settle(); } P.settle(); };
   window.T = {
@@ -35,7 +37,7 @@ const helpers = () => ev(() => {
     flags: (p) => Object.fromEntries(Object.entries(G.flags).filter(([k]) => k.startsWith(p))),
   };
 });
-const reload = async () => { await open(page, '?nocine'); await helpers(); await page.click('#btn-continue', { timeout: 180000 }); await ev(() => { game.step(0.05); P.settle(); for (let i = 0; i < 10; i++) game.step(0.1); P.settle(); }); };
+const reload = async () => { await open(page, '?nocine&nettwo=old'); await helpers(); await page.click('#btn-continue', { timeout: 180000 }); await ev(() => { game.step(0.05); P.settle(); for (let i = 0; i < 10; i++) game.step(0.1); P.settle(); }); };
 const saveQuit = async () => {
   await ev(() => { P.tap('Escape'); game.step(0.1); });
   await page.click('#pause [data-act="quit"]', { timeout: 60000 }).catch(async () => { await ev(() => game.act('quit')); });
@@ -47,7 +49,7 @@ const castIn = async (id = 'tessa') => { await page.waitForFunction((i) => game.
 const settleTo = (key) => ev((k) => { const G = game; for (let i = 0; i < 900 && G.flags.chapterKey !== k; i++) { G.step(0.1); if (G.state === 'dialog') P.settle(); } T.run(30); return T.view(); }, key);
 
 // ---------------------------------------------------------------- chapter 11 finished up to the Speaking Steps
-await open(page, '?nocine');
+await open(page, '?nocine&nettwo=old');
 await menu(page, 'new');
 await helpers();
 await ev((F) => {
@@ -69,7 +71,7 @@ const a0 = await timed(() => {
 });
 console.log('11 → 12:', JSON.stringify(a0).slice(0, 1500));
 check("chapter 11's end points at the House: Baldino wants the regulators found, Tessa names the House of Balances and Fennick; no walk back to the freighter", a0.te.some((l) => /without regulators they only shout/.test(l)) && a0.te.some((l) => /Fennick runs its counter/.test(l)), a0.te);
-check('chapter 12 "The House of Balances" follows at once, numbered 12; Tessa sends him over the causeway', a0.key === 'balances' && a0.n === 12 && a0.cards.some((c) => /Chapter 12 · The House of Balances/.test(c)) && a0.said.some((l) => /causeway/.test(l)) && a0.bh.bh_go, { key: a0.key, cards: a0.cards, bh: a0.bh });
+check('chapter 12 "The House of Balances" follows at once, numbered 12; Tessa sends him over the causeway', a0.key === 'balances' && a0.n === 12 && a0.cards.some((c) => /^The House of Balances/.test(c)) && a0.said.some((l) => /causeway/.test(l)) && a0.bh.bh_go, { key: a0.key, cards: a0.cards, bh: a0.bh });
 
 // handoff 1: Save & quit, Continue
 await saveQuit(); await castIn('tessa');
@@ -142,7 +144,7 @@ const r2 = await timed(() => {
 console.log('run 2 → 13:', JSON.stringify(r2).slice(0, 2200));
 check('a wrong band shows itself and the rig resets (C set high: the row under)', r2.wrong.some((l) => /doorsteps under/.test(l)) && r2.wrong.some((l) => /Draining/.test(l)), r2.wrong);
 check('the right bands hold twice ("It repeats"); Tessa will build five', r2.bh.bh_test && r2.said.some((l) => /It repeats/.test(l)) && r2.said.some((l) => /I'll start now/.test(l)), r2.said.slice(-14));
-check('chapter 13 "The Cradles" follows on Ballastra, numbered 13; Wenna face to face: her brother is one of the 304', r2.key === 'survey' && r2.n === 13 && r2.cards.some((c) => /Chapter 13 · The Cradles/.test(c)) && r2.said.some((l) => /One of them is my brother/.test(l)) && r2.wk.wk_started, { key: r2.key, cards: r2.cards, wk: r2.wk });
+check('chapter 13 "The Cradles" follows on Ballastra, numbered 13; Wenna face to face: her brother is one of the 304', r2.key === 'survey' && r2.n === 13 && r2.cards.some((c) => /^The Cradles/.test(c)) && r2.said.some((l) => /One of them is my brother/.test(l)) && r2.wk.wk_started, { key: r2.key, cards: r2.cards, wk: r2.wk });
 check('in the pause before the hall\'s place, Wenna turns toward the gate to the Arches, and lets go of it after', r2.face?.id === 'bl_wenna' && r2.face.at && r2.face.turned && !r2.face.after && r2.face.off1 != null && r2.face.off1 < Math.max(0.35, r2.face.off0 * 0.5), r2.face);
 
 // handoff 2
@@ -206,9 +208,9 @@ const c3 = await timed(() => {
 console.log('the waking → 14:', JSON.stringify(c3).slice(0, 2000));
 check('the row came up to the hall; hand to hand at the lever, J-17 warms and Jory wakes ("You got old." "You got lazy.")', c3.row.every(Boolean) && c3.hands >= 3 && c3.wk.wk_awake && c3.said.some((l) => /You got old/.test(l)), { row: c3.row, hands: c3.hands, said: c3.said });
 check('who decides, said by the people: the family asks, the keepers shut the ring, Oren warms; Nan Odra keeps her mother asleep, her choice', c3.said.some((l) => /The family asks/.test(l)) && c3.said.some((l) => /mine to say/.test(l)), c3.said);
-check('Tessa brings five B-8s; the freighter home: chapter 14 "Baldino\'s Network" begins', c3.wk.wk_done && c3.key === 'network' && c3.n === 14 && c3.cards.some((c) => /Chapter 14 · Baldino's Network/.test(c)), { key: c3.key, cards: c3.cards });
+check('Tessa brings five B-8s; the freighter home: chapter 14 "Baldino\'s Network" begins', c3.wk.wk_done && c3.key === 'network' && c3.n === 14 && c3.cards.some((c) => /Chapter 5 · The Awakening · Baldino's Network/.test(c)), { key: c3.key, cards: c3.cards });
 const j = await ev(() => game.story.journal().map((c) => [c.title, c.lines.length]));
-check('the journal has chapters 12 and 13 with their lines', j.some(([t, n]) => /^12\. The House of Balances/.test(t) && n >= 6) && j.some(([t, n]) => /^13\. The Cradles/.test(t) && n >= 6), j.filter(([t]) => /^1[1-4]\./.test(t)));
+check('the journal has chapters 12 and 13 with their lines', j.some(([t, n]) => /^4\. The House of Balances/.test(t) && n >= 6) && j.some(([t, n]) => /^4\. The Cradles/.test(t) && n >= 6), j.filter(([t]) => /^1[1-4]\./.test(t)));
 
 // handoff 3
 await saveQuit();
@@ -282,7 +284,7 @@ check('after the dinner and before the end card: the Cradle Hall four days on (w
 check("the end card names Ballastra too (its lower row home, a sleeper wakes when the family asks), with Kesh and Lhar and Vesk's line", /Ballastra the lower row is home/.test(ep.card) && /Kesh has its oasis/.test(ep.card) && /Vesk waits/.test(ep.card) && !/[{]/.test(ep.card), ep.card);
 
 // ---------------------------------------------------------------- a legacy base-campaign save: the original ending
-await open(page, '?nocine');
+await open(page, '?nocine&nettwo=old');
 await menu(page, 'new');
 await helpers();
 const L = await ev((F) => {

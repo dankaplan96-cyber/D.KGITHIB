@@ -31,6 +31,7 @@
 import * as THREE from 'three';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex, cargoCrate, barrel, chest } from './props.js';
+import { drawShip, SHIP_AT, SHIP_SOLID, OLDSHIP_KIT, OLDSHIP } from './oldship2312.js';   // (OLDSHIP-2312)
 import { wears } from './roomkinds2312.js';   // (TEXROUND-2312)
 import { planGrid, reach, CELL, LAYER, T161_AT, T161_GRID, TDOORS, TPIT, T161_SPOT } from './temple161plan.js';
 import { friezeTex, reliefTex } from './temple.js';
@@ -41,6 +42,8 @@ import { TEMPLE163, down163, buildCata163, buildOld163 } from './temple163.js'; 
 import { THALLS, down2212, up2212, tint2212 } from './templehalls2212.js';   // (TEMPLEHALLS-2212, ?templehalls=old: a purpose to each part of the lower hall)
 import { TEMPLE163B, down163b, up163b } from './temple163b.js';   // (TEMPLE-163 phase 2, ?temple163b=old: phase 1 only)
 import { LIFE165E_ON } from './life165.js';   // (LIFE-165 phase B, story/life165e.js: the spanner taken from the ship hall, box 31 on the board)
+
+import { TLIGHT, LIGHT_F, lightIn, lampMap, lampTexture, Rovers } from './templelight2312.js';   // (TEMPLELIGHT-2312, ?templelight=old: the lamps' light worked out once, none switching on and off round him)
 
 const WALL_UP = 2.7, YBOT = -1.5, KNEE = 0.45;
 // CUTDANCE-1912 (the owner in chapter 4, in the temple: "the walls go down and up and dance"): the cut below followed
@@ -154,9 +157,11 @@ function cutaway(m, U, NI, NJ, mode = 0) {
     if (prev !== THREE.Material.prototype.onBeforeCompile) prev.call(m, sh, r);
     Object.assign(sh.uniforms, U);
     sh.vertexShader = V[0] + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + V[1]);
-    sh.fragmentShader = FS(NI, NJ, mode) + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + cutDiscard(mode));
+    const lit = TLIGHT && m.lights !== false && m.isMeshStandardMaterial;   // (its functions after the cutaway's: they read its uT161O)
+    sh.fragmentShader = FS(NI, NJ, mode) + (lit ? LIGHT_F(NI, NJ, CELL) : '') + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + cutDiscard(mode));
+    if (lit) sh.fragmentShader = lightIn(sh.fragmentShader);
   };
-  m.customProgramCacheKey = () => `t161cut${mode}${ck}|${NI}x${NJ}|` + (prevKey !== THREE.Material.prototype.customProgramCacheKey ? prevKey.call(m) : '');
+  m.customProgramCacheKey = () => `t161cut${mode}${ck}${TLIGHT ? 'tl' : ''}|${NI}x${NJ}|` + (prevKey !== THREE.Material.prototype.customProgramCacheKey ? prevKey.call(m) : '');
   m.userData.t161Mode = mode;   // (tests/cutdance1912.mjs: a ray's hit on this material is cut as the shader cuts it)
   // (its shadow: the sun's shadow pass draws the same cut, or the walls taken away still shade the floor in front)
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
@@ -412,6 +417,7 @@ function gridRoom(B, room, o = {}) {
   const ST = new Uint8Array(NI * NJ * 4), stex = new THREE.DataTexture(ST, NI, NJ, THREE.RGBAFormat);
   stex.magFilter = stex.minFilter = THREE.NearestFilter; stex.needsUpdate = true;
   if (CUTDANCE) U.uT161S = { value: stex };
+  if (TLIGHT) U.uT161L = { value: lampTexture(NI, NJ) };
   // (out of the draw batches: a batch draws its pieces with a folded twin of their material, without the cut)
   const cutM = (m, mode = 0) => { const c = m.clone(); delete c.userData.vcKey; delete c.userData.twin; delete c.userData.batchSafe; c.userData.noBatch = true; cutaway(c, U, NI, NJ, mode); return c; };
   // (the Kit's meshes of the cut materials take their cut shadow when it flushes: before the shadow batches are made)
@@ -837,12 +843,22 @@ function gridRoom(B, room, o = {}) {
       });
     },
     // rubble across a way (shut until the story opens it): a group to hide, a brick to switch off
-    plug(i, j, hw, hd, y) {
+    plug(i, j, hw, hd, y, tall = false) {
       const g = new THREE.Group(); B.group.add(g); const yy = y ?? Y(i, j); g.position.set(X(i), yy, Z(j));
-      const rough = MAT.rubble('slate');
-      for (let n = 0; n < 7; n++) { const m = new THREE.Mesh(rbox(0.5 + (n % 3) * 0.14, 0.35 + (n % 2) * 0.22, 0.5, 0.08), rough); m.position.set(((n % 3) - 1) * hw * 0.6, 0.2 + Math.floor(n / 3) * 0.3, ((n % 2) - 0.5) * hd); m.rotation.y = n * 0.7; m.castShadow = m.receiveShadow = true; g.add(m); }
-      for (let n = 0; n < 3; n++) { const m = new THREE.Mesh(rbox(hw * 2, 0.06, 0.3, 0.01), MAT.planks('honey')); m.position.set(0, 0.62, (n - 1) * hd * 0.6); m.rotation.y = 0.08 * (n - 1); g.add(m); }
-      const c = B.col(X(i), Z(j), hw, hd, yy + 1.0, { noStand: true });
+      if (tall) {
+        // (GUARDIAN-2312: the arch's own blocks, fallen across the whole way and piled over a man's head: he jumped the low
+        //  heap, and was past the guardian without a fight. As wide and as high as it is solid, and light enough to be seen)
+        const put = (m, w, h, d, x, y, z, ry, rz = 0) => { const o = new THREE.Mesh(rbox(w, h, d, 0.06), MAT.stone(m, 1)); o.position.set(x * hw, y, z * hd); o.rotation.set(0, ry, rz); o.castShadow = o.receiveShadow = true; g.add(o); };
+        put('sand', 1.1, 0.78, 1.0, -0.6, 0.38, -0.1, 0.08); put('grey', 0.74, 0.7, 0.9, 0.12, 0.34, 0.2, -0.16); put('sand', 0.98, 0.84, 1.0, 0.7, 0.41, -0.05, 0.12);
+        put('grey', 0.86, 0.62, 0.86, -0.7, 1.06, 0, -0.14, 0.05); put('sand', 1.04, 0.7, 0.9, 0.06, 1.06, 0.05, 0.1, -0.06); put('sand', 0.72, 0.6, 0.84, 0.76, 1.1, 0, -0.08, 0.04);
+        put('sand', 1.2, 0.56, 0.8, -0.42, 1.68, 0, 0.1, 0.09); put('grey', 0.94, 0.6, 0.8, 0.52, 1.7, 0, -0.12, -0.07); put('sand', 0.8, 0.5, 0.7, 0.02, 2.12, 0, 0.3, 0.06);
+        put('sand', 0.46, 0.36, 0.42, -0.3, 0.17, 1.2, 0.6); put('grey', 0.36, 0.28, 0.36, 0.42, 0.13, 1.35, 1.1);
+      } else {
+        const rough = MAT.rubble('slate');
+        for (let n = 0; n < 7; n++) { const m = new THREE.Mesh(rbox(0.5 + (n % 3) * 0.14, 0.35 + (n % 2) * 0.22, 0.5, 0.08), rough); m.position.set(((n % 3) - 1) * hw * 0.6, 0.2 + Math.floor(n / 3) * 0.3, ((n % 2) - 0.5) * hd); m.rotation.y = n * 0.7; m.castShadow = m.receiveShadow = true; g.add(m); }
+        for (let n = 0; n < 3; n++) { const m = new THREE.Mesh(rbox(hw * 2, 0.06, 0.3, 0.01), MAT.planks('honey')); m.position.set(0, 0.62, (n - 1) * hd * 0.6); m.rotation.y = 0.08 * (n - 1); g.add(m); }
+      }
+      const c = B.col(X(i), Z(j), hw, hd, yy + (tall ? 2.7 : 1.0), { noStand: true });
       return { g, c, set(shut) { g.visible = !!shut; c.enabled = !!shut; } };
     },
     // the steel doors: two iron leaves across a way, shut until the story opens them
@@ -1005,6 +1021,13 @@ function gridRoom(B, room, o = {}) {
   const LN = o.lights ?? 6, lights = [];
   for (let n = 0; n < LN; n++) lights.push(B.light('#ffb070', o.li ?? 6, o.ld ?? 13, 0, -60, 0));
   let tl = 0;
+  // (TEMPLELIGHT-2312: templelight2312.js)
+  const rove = TLIGHT ? new Rovers(lights, lamps, o.li ?? 6) : null; let lit = -1;
+  const lightUp = () => {
+    if (lit === lamps.length) return; lit = lamps.length;
+    const m = lampMap({ NI, NJ, CELL, LAYER, H, lit: (i, j) => isF(i, j) && !tall[j * NI + i], X, Z, lamps, li: o.li ?? 6, ld: o.ld ?? 13 });
+    U.uT161L.value.image.data.set(m.D); U.uT161L.value.needsUpdate = true;
+  };
   R.updaters.push((dt) => {
     const Gm = globalThis.game; if (!Gm?.hero || Gm.room !== R) return;
     const h = Gm.hero.pos, cam = Gm.camera;
@@ -1015,6 +1038,7 @@ function gridRoom(B, room, o = {}) {
       const ci = (h.x - B.cx) / CELL + NI / 2, cj = (h.z - B.cz) / CELL + NJ / 2, cu = U.uT161.value;
       if (Math.abs(ci + cj - 1 - cu.x) > 0.75) cu.x = Math.floor(ci) + Math.floor(cj);
     }
+    if (rove) { lightUp(); rove.step(h.x - B.cx, h.y, h.z - B.cz, dt || 0.016, Gm.time ?? 0); return; }
     if ((tl -= dt || 0.016) > 0) return;
     tl = 0.5;
     const lx = h.x - B.cx, lz = h.z - B.cz, ly = h.y;
@@ -1023,6 +1047,7 @@ function gridRoom(B, room, o = {}) {
   });
   // an old save in a wall, in the dark, or cut off from the door: the nearest cell he can walk to from the spawn, free
   T.finish = () => {
+    if (TLIGHT) lightUp();
     const s = R.spawn, si = Math.floor((s.x - B.cx) / CELL + NI / 2), sj = Math.floor((s.z - B.cz) / CELL + NJ / 2), main = reach(G, si, sj);
     // (TEMPLE-163: the floors reached by the cart line and the court's stair count as his too: an old save there stays)
     for (const [a, b] of R.seeds163 || []) { const m2 = reach(G, Math.floor(a), Math.floor(b)); for (let n = 0; n < m2.length; n++) if (m2[n]) main[n] = 1; }
@@ -1329,7 +1354,17 @@ function buildShipHall(scene, physics) {
   T.box(25.6, 39.5, 0.12, 1.0, 2.4); T.reserve(25.5, 39.5, 1);
   T.read('bu161_water', 24.0, 40.8, 1.0);
   // the Esmers' old transport on its pad (in: bu_craft): our own hull, a hatch on its east, a ramp down
-  {
+  if (OLDSHIP && OLDSHIP_KIT.data()) {
+    // (OLDSHIP-2312: a real model; he goes in at the ramp's foot)
+    const { i, j } = SHIP_AT, y = Y(13.5, 18.5);
+    T.at(i, j, 0, drawShip, y);
+    for (const [x, z, w, d, h] of SHIP_SOLID) B.col(X(i) + x, Z(j) + z, w, d, y + h, { noStand: true });
+    T.reserve(i, j, 5);
+    T.exit(i + (SHIP_AT.foot + 0.3) / CELL, j, 0.7, { room: 'bu_craft' });
+    R.entries.bu_craft = TDOORS ? T.spot(22.45, 21.0, Math.PI / 2) : T.spot(18.5, 15.0, Math.PI / 2);
+    const s = glowSprite('#ffd890', 1.5, 0.5); s.position.set(X(i) + SHIP_AT.lamp[0] + 0.12, y + SHIP_AT.lamp[1], Z(j)); B.group.add(s);
+    T.lamp(16.5, 15.5, '#ffdca8');
+  } else {
     const i = 13.0, j = 18.5, y = Y(13.5, 18.5), hull = MAT.plates('#7a8a92', 1), dark = MAT.plates('#3a4248', 1);
     T.at(i, j, 0, (kk) => {
       kk.add(sphere(3.2, 20, 12), hull, 0, 1.6, 0, 0, { sx: 1.1, sy: 0.55, sz: 1.35 });

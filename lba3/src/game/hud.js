@@ -13,7 +13,8 @@ import { regionOf, planetOf, PLANETS } from './travel.js';
 import { mapBuilder, regionPlaces, roomName, palOf } from './mapdraw.js';
 import { stage, lookOf, TURN } from './itemlook.js';
 import { splitLead } from './inventory.js';   // (ANSWERS-269: openShow's line, the inventory's first sentence)
-import { TOOL_IDS } from './tools.js';
+import { TOOL_IDS, LANCE } from './tools.js';
+import { ITEMS, coldLance, forkHears } from './items2312.js';   // (ITEMS-2312: the joined tools)
 import './text/wswitch.js';   // (WEAPON-SWITCH: the pill's key hint)
 import './text/modes.js';   // (BEHAVIOUR-MODES: the mode caption)
 import { narrOf } from '../engine/voice.js';   // (NAMETAG-1812: a sign the Dino-Fly reads in Twinsen's box shows no name)
@@ -268,7 +269,7 @@ export class HUD {
     // ammunition: darts, the pistol's crystal charge (or its magic cost), the spell's magic cost
     const a = h.arms || {};
     // (EQUIP-2b: the heat flask's carried heat, the seconds it has left; '—' cold)
-    const ammo = w === 'blowgun' ? `${a.darts}` : w === 'laser' ? (a.charge > 0 ? `◆${a.charge}` : '✦2') : w === 'lightning' ? '✦3' : w === 'wind' ? '✦2' : w === 'lance' ? `${a.water}/8` : w === 'heatflask' ? (a.heat > 0 ? `${Math.ceil(a.heat)}s` : '—') : w === 'coldflask' ? `${a.cold}/6` : '';
+    const ammo = w === 'blowgun' ? `${a.darts}` : w === 'laser' ? (a.charge > 0 ? `◆${a.charge}` : '✦2') : w === 'lightning' ? '✦3' : w === 'wind' ? '✦2' : w === 'lance' ? `${a.water}/${LANCE.tank}` : w === 'heatflask' ? (a.heat > 0 ? `${Math.ceil(a.heat)}s` : '—') : w === 'coldflask' ? `${a.cold}/6` : '';
     let ae = el.querySelector('.ammo');
     if (!ae) { ae = document.createElement('span'); ae.className = 'ammo'; ae.style.cssText = 'font-weight:800;color:#ffe35a;font-size:13px;min-width:1ch'; el.querySelector('.name').after(ae); }
     if (this._ammo !== ammo) { this._ammo = ammo; ae.textContent = ammo; ae.style.display = ammo ? '' : 'none'; }
@@ -304,7 +305,7 @@ export class HUD {
     this.weaponShowT = Math.max(0, (this.weaponShowT || 0) - 1 / 60);
     const engaged = c.busy || g.targeting?.lock || g.combat > 0.3;
     // POCKET-SET: the set held out reads out on the pill: its dial (nearness of a hidden hum), lit on each pip
-    const reads = this.pocketMeter(el, w === 'pocketset' ? g.gadgets?.tools : null);
+    const reads = this.pocketMeter(el, w === 'pocketset' || (w === 'fork' && forkHears(a)) ? g.gadgets?.tools : null);
     el.classList.toggle('show', this.weaponShowT > 0 || !!engaged || held > 0 || reads);
     if (this.flashT > 0) { this.flashT -= 1 / 60; if (this.flashT <= 0) el.classList.remove('flash'); }
   }
@@ -389,7 +390,7 @@ export class HUD {
   }
   // a weapon's icon (markup: EQUIP-1's drawn ball and sword, equiplook.js; the others their glyph)
   wpIcon(h, w) { return w === 'ball' ? ballIcon(h.magicLevel) : w === 'sword' ? SWORD_ICON : SPELLSUNIQUE && w === 'lightning' ? LIGHTNING_ICON : SPELLSUNIQUE && w === 'wind' ? WIND_ICON : WEAPON_INFO[w]?.icon || ''; }
-  wpName(h, w) { return t(w === 'blowgun' && h.arms?.blowtron ? 'wp_blowtron' : 'wp_' + w); }
+  wpName(h, w) { return t(w === 'blowgun' && h.arms?.blowtron ? 'wp_blowtron' : w === 'lance' && coldLance(h.arms) ? 'wp_coldlance' : 'wp_' + w); }
   weaponFlash() { const el = $('#weapon'); el?.classList.add('flash'); this.flashT = 0.25; this.weaponShowT = 1.5; }
   // the selector ring: open while held; returns the chosen weapon when it closes
   weaponSelect(open, h, input) {
@@ -401,14 +402,16 @@ export class HUD {
     // way: the line between the blowgun and the sword (ru), the fork between the sword and the laser (rd), the flask
     // between the glove and the fists (ld). The ball keeps the top to itself.
     const DIRS = { up: 'ball', right: 'sword', down: 'pulse', left: 'fists', ur: 'blowgun', dr: 'laser', dl: 'glove', ul: 'lightning', ds: 'pocketset', dt: 'lance', ru: 'line', rd: 'fork', ld: 'heatflask', lu: 'wind' };
+    // (ITEMS-2312: the pistol's big slot holds Arthur's set, then the fork it joins; the small slots they had, and the heat flask's, are gone)
+    if (ITEMS) { DIRS.dr = h.combat.has('fork') ? 'fork' : 'pocketset'; delete DIRS.ds; delete DIRS.rd; delete DIRS.ld; }
     const ANG = { up: 0, ur: 2, ru: 3, right: 4, rd: 5, dr: 6, ds: 7, down: 8, dt: 9, dl: 10, ld: 11, left: 12, lu: 13, ul: 14 };   // (sixteenths of a turn, clockwise from up)
     const SMALL = new Set(['ds', 'dt', 'ru', 'rd', 'ld', 'lu']);   // (lu: SPELLS-613's wind gust, beside the lightning)
     if (open) {
       if (!this.wselOpen) {
         this.wselOpen = true; this.wselPick = h.combat.weapon; el.classList.remove('hidden');
-        if (!el.querySelector('.slot[data-dir="ld"]')) {
+        if (!el.querySelector('.slot[data-dir="dt"]')) {
           // a wider ring (the four axis slots are re-placed on it too): eight round slots, the small ones further out
-          for (const d of ['ur', 'dr', 'dl', 'ul', 'ds', 'dt', 'ru', 'rd', 'ld', ...(SPELLS613 ? ['lu'] : [])]) if (!el.querySelector(`.slot[data-dir="${d}"]`)) { const s = document.createElement('div'); s.className = 'slot'; s.dataset.dir = d; el.insertBefore(s, el.querySelector('.mid')); }
+          for (const d of ['ur', 'dr', 'dl', 'ul', 'ds', 'dt', 'ru', 'rd', 'ld', ...(SPELLS613 ? ['lu'] : [])]) if (DIRS[d] && !el.querySelector(`.slot[data-dir="${d}"]`)) { const s = document.createElement('div'); s.className = 'slot'; s.dataset.dir = d; el.insertBefore(s, el.querySelector('.mid')); }
           Object.assign(el.style, { width: '330px', height: '330px', margin: '-165px 0 0 -165px' });
           for (const s of el.querySelectorAll('.slot')) {
             const k = ANG[s.dataset.dir] * Math.PI / 8, sm = SMALL.has(s.dataset.dir), sz = sm ? 46 : 66, r = sm ? 148 : 108, c = 165 - sz / 2;
@@ -449,7 +452,8 @@ export class HUD {
     // UI-613: the step is not said twice — not while the opening's step panel names it, not when the headline has its words
     const tutStep = UI613 && !!this.game.story?.cur?.steps?.panelStep?.();
     const showStep = stepText && !(UI613 && (tutStep || saysAlready(b.textContent, stepText)));
-    $('#objective').innerHTML = b ? b.outerHTML + (showStep ? `<span class="s next">${t('obj_next')} ${step.innerHTML.replace(/^[\s◆•·-]+/, '')}</span>` : '') : html;
+    const bare = showStep && /^\d+\s*\/\s*\d+$/.test(stepText);   // (a count alone is no step: it goes with the goal, "Wake the three dark crystals 2/3")
+    $('#objective').innerHTML = b ? (bare ? b.outerHTML.replace(/<\/b>$/, ` <span style="white-space:nowrap">${stepText}</span></b>`) : b.outerHTML) + (showStep && !bare ? `<span class="s next">${t('obj_next')} ${step.innerHTML.replace(/^[\s◆•·-]+/, '')}</span>` : '') : html;
     $('#pause-objective').innerHTML = html;
     $('#holomap .objective').innerHTML = html;
     const goal = goalOf(html) + (stepText && !tutStep ? ' | ' + stepText.replace(/\s*\(\d+\s*\/\s*\d+\)/g, '') : '');   // (UI-613: the opening's steps do not bring the goal panel back: their own panel shows them)
@@ -555,13 +559,16 @@ export class HUD {
   }
 
   // big chapter title that fades in and out over the game
-  chapterCard(small, title) {
+  // (BIGCH-2412: `sub`, the first part's name under a big chapter's; `part`, a part's own small card)
+  chapterCard(small, title, sub = '', part = false) {
     const el = document.querySelector('#chapter');
     el.querySelector('small').textContent = small;
     el.querySelector('h2').textContent = title;
+    const p = el.querySelector('p'); if (p) p.textContent = sub;
+    el.classList.toggle('part', part); this.cardPart = part;
     el.classList.add('show');
     clearTimeout(this._chT);
-    this._chT = setTimeout(() => el.classList.remove('show'), 3800);
+    this._chT = setTimeout(() => el.classList.remove('show'), part ? 2800 : 3800);
   }
   // (the story times the card in game time when a first line waits for it: Story.holdForCard)
   chapterCardHold() { clearTimeout(this._chT); }
@@ -781,14 +788,21 @@ export class HUD {
   openMenu(titleKey, items, onPick, onClose, opts = {}) {
     const el = $('#shop');
     el.classList.remove('goods', 'show');
+    const np = opts.pics?.filter(Boolean).length || 0; el.classList.toggle('three', np === 3); el.classList.toggle('four', np > 3);
+    el.classList.toggle('choice', !!opts.pics);   // (CHOICE-2412: a story's choice, each answer a picture: choice2412.js)
     this.shopForced = !!opts.forced;
-    const close = () => { el.classList.add('hidden'); this.shopOpen = false; onClose(); };
+    const shut = () => { el.classList.add('hidden'); el.classList.remove('choice', 'three', 'four'); this.shopOpen = false; };
+    const close = () => { shut(); onClose(); };
     const render = () => {
       el.innerHTML = `<h2>${t(titleKey)}</h2>` +
         items.map((it, i) => `<button class="item" data-i="${i}" ${it.disabled ? 'disabled' : ''}><span>${t(it.key)}</span><b>${it.note ? t(it.note) : ''}</b></button>`).join('') +
-        (this.shopForced ? '' : `<button class="leave">${t('menu_cancel')}</button>`);
-      el.querySelectorAll('.item').forEach((b) => b.addEventListener('click', () => { const it = items[+b.dataset.i]; if (it.disabled) return; el.classList.add('hidden'); this.shopOpen = false; onPick(it); }));
+        (this.shopForced || opts.pics?.some((p) => !p) ? '' : `<button class="leave">${t('menu_cancel')}</button>`);   // (an answer without a picture, "not now", stands in Cancel's place)
+      el.querySelectorAll('.item').forEach((b) => b.addEventListener('click', () => { const it = items[+b.dataset.i]; if (it.disabled) return; shut(); onPick(it); }));
       el.querySelector('.leave')?.addEventListener('click', close);
+      if (opts.pics) el.querySelectorAll('.item').forEach((b, i) => {
+        if (opts.pics[i]) { const f = document.createElement('div'); f.className = 'shot'; f.append(opts.pics[i]); b.prepend(f); } else b.classList.add('plain');
+        b.addEventListener('mousemove', (e) => { if ((e.movementX || e.movementY) && this.shopSel !== i) { this.shopSel = i; this._shopFocus(); } });
+      });
       this._shopFocus();
     };
     this.shopRender = render;
@@ -806,8 +820,9 @@ export class HUD {
   shopNav(input) {
     const btns = [...document.querySelectorAll('#shop button')];
     const move = (d) => { this.shopSel = (this.shopSel + d + btns.length) % btns.length; if ($('#shop').classList.contains('goods')) this.shopRender(); else this._shopFocus(); this.game.audio.play('blip'); };
-    if (input.menu('down')) move(1);
-    if (input.menu('up')) move(-1);
+    const row = $('#shop').classList.contains('choice');   // (CHOICE-2412: the answers stand side by side)
+    if (input.menu('down') || (row && input.menu('right'))) move(1);
+    if (input.menu('up') || (row && input.menu('left'))) move(-1);
     if (input.menu('ok')) btns[this.shopSel]?.click();
     // Back: Esc (pause), the ball key as before, and B on a pad (as the menus' Back: main.js menuNav)
     else if ((input.menu('back') || input.pressed('ball')) && !this.shopForced) this.shopClose();

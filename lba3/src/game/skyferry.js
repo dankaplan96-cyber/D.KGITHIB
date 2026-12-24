@@ -32,6 +32,7 @@ import { Kit, MAT, rbox, cyl, plane, canvasTex, lathe, torus } from './props.js'
 import { roomOcc } from './roomocc.js';
 import { touch } from './story/reach.js';
 import { warmFade } from '../engine/warmup.js';
+import { STRAIGHT } from './straight2412.js';   // (?straight2412=old)
 
 const Y0 = 6.0;
 export const LF = {
@@ -179,6 +180,21 @@ export function buildSkyFerry(game, Z) {
   stat.add(rbox(w + 0.04, 0.16, 0.05, 0.02), backTrimM, cx, Y0 + H.h - 0.12, H.z1 + 0.01);
   for (const s of [-1, 1]) shell.add(rbox(0.1, D.h + 0.08, 0.26, 0.02), trimM, D.x + s * (D.hw + 0.03), Y0 + D.h / 2, H.z0 + t / 2);
   shell.add(rbox(dr - dl + 0.26, 0.12, 0.26, 0.02), trimM, D.x, Y0 + D.h + 0.06, H.z0 + t / 2);
+  // (STRAIGHT-2412: outside it was four blank walls with the ferry's cable going into the plaster: a dado and a corner
+  //  post all round, a closed pair of shutters on the back and the east side, a brass-lipped eye where the cable goes in)
+  if (STRAIGHT) {
+    const kits = [[shell, trimM, H.z0, zs], [stat, backTrimM, zs, H.z1]], O = 0.02, shut = MAT.planks('honey');
+    for (const [k, m, za, zb] of kits) for (const x of [H.x0 - O, H.x1 + O]) k.add(rbox(0.05, 0.42, zb - za, 0.01), m, x, Y0 + 0.21, (za + zb) / 2);
+    stat.add(rbox(w, 0.42, 0.05, 0.01), backTrimM, cx, Y0 + 0.21, H.z1 + O);
+    for (const x of [H.x0, H.x1]) stat.add(rbox(0.18, H.h - 0.02, 0.18, 0.02), backTrimM, x, Y0 + H.h / 2, H.z1);
+    const shutters = (x, z, ry) => { const c = Math.cos(ry), s = Math.sin(ry), at = (u, v) => [x + c * u + s * v, z - s * u + c * v];
+      const put = (g, m, u, y, v) => { const [px, pz] = at(u, v); stat.add(g, m, px, Y0 + y, pz, ry); };
+      put(rbox(1.16, 1.06, 0.06, 0.01), backTrimM, 0, 1.55, 0.02); for (const u of [-0.255, 0.255]) { put(rbox(0.49, 0.9, 0.05, 0.01), shut, u, 1.55, 0.06); for (const y of [1.25, 1.85]) put(rbox(0.44, 0.05, 0.03, 0.005), iron, u, y, 0.095); }
+      put(rbox(1.3, 0.09, 0.2, 0.02), backTrimM, 0, 0.99, 0.07); };
+    shutters(cx, H.z1, 0); shutters(H.x1, (zs + H.z1) / 2, Math.PI / 2);
+    stat.add(rbox(0.06, 0.44, 0.44, 0.02), iron, H.x0 - 0.01, Y0 + 0.85, LF.drum.z); stat.add(torus(0.1, 0.04, 8, 18), brass, H.x0 - 0.05, Y0 + 0.85, LF.drum.z, Math.PI / 2);
+    shell.add(rbox(0.05, 0.26, 0.26, 0.02), iron, H.x0 - 0.01, Y0 + 2.2, LF.wheel.z); shell.add(torus(0.06, 0.028, 8, 16), brass, H.x0 - 0.04, Y0 + 2.2, LF.wheel.z, Math.PI / 2);   // (the lifting cable's, up to the pier's post)
+  }
   shell.flush();
   // the camera: as any house from outside; inside, it keeps its arm and the shell fades (story/ferry.js shellFade)
   roomOcc(Z, P.terrain).add({ kind: 'box', x: OX + cx, z: OZ + cz, hw: w / 2, hd: d / 2, y0: Y0 - 0.1, y1: Y0 + H.h + 0.2, walkUnder: { x0: OX + H.x0, x1: OX + H.x1, z0: OZ + H.z0 - 0.2, z1: OZ + H.z1 }, name: 'winch house' });

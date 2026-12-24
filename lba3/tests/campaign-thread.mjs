@@ -63,6 +63,8 @@
 //      turned in the rest, Irsa, Vesk's key; a Save & quit; the bar slammed back in the gap and lifted after her two; three
 //      knocks (not ours) and two (the signal), the shield, the guard, the epilogue
 // ONLY=A|B|C|D|E|F|G|H|I|J|K|L|M|N|O|P runs one part. SHOTS=<dir> writes a picture of each beat (deviceScaleFactor 1).
+// NETTWO-2412 (row 528): this suite plays the chapter's five stations (?nettwo=old, and every save from before it); the two-station way is
+// tests/nettwo2412.mjs's.
 import { launch, open, menu, quitAndKeep, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -78,9 +80,9 @@ const TMP = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'campaig
 const save = (name) => { const j = JSON.parse(fs.readFileSync(path.join(FIX, name + '.save.json'), 'utf8')); for (const o of j.origins || []) o.origin = ORIGIN; return j; };
 let page, context, browser;
 const ev = (f, a) => page.evaluate(f, a);
-const start = async (name) => { ({ browser, context, page } = await launch({ storageState: save(name) })); await open(page, '?nocine'); await menu(page, 'continue'); await ev(() => { P.settle(); }); };
+const start = async (name) => { ({ browser, context, page } = await launch({ storageState: save(name) })); await open(page, '?nocine&nettwo=old'); await menu(page, 'continue'); await ev(() => { P.settle(); }); };
 // Esc → Save & quit → the title → Continue (the same page: the save is the one the game just wrote)
-const handover = async () => { await quitAndKeep(page, context, path.join(TMP, 'hand.json')); await open(page, '?nocine'); await menu(page, 'continue'); await ev(() => { P.settle(); }); };
+const handover = async () => { await quitAndKeep(page, context, path.join(TMP, 'hand.json')); await open(page, '?nocine&nettwo=old'); await menu(page, 'continue'); await ev(() => { P.settle(); }); };
 const shot = async (n) => { if (!SHOTS) return; await ev(() => game.renderer.render()); await page.screenshot({ path: path.join(SHOTS, n + '.png'), timeout: 240000 }).catch(() => {}); };
 const is = (label, v, ok) => { check(label, !!ok(v), v); return v; };
 

@@ -47,6 +47,8 @@
 //   w4r_fenn, w4r_card, w4r_case, w4r_sim, w4r_met, w4r_found; w4r_egg (P211: the whole egg looked at);
 //   the after-lines said: w4b_ar8, w4b_ar12, w4l_milaCrisis, w4l_milaHome, w4l_telHome, w4r_crisis.
 //   A race or a signal under way is not saved: a load stands the boats at rest.
+import { sceneMenu } from '../choice2412.js';   // (CHOICE-2412, row 530)
+import { boatShots, raceShots, odileShots, letterShots, lampShots } from '../choiceshots2412.js';
 import * as THREE from 'three';
 import { t } from '../i18n.js';
 import { whereOf } from '../journal613.js';   // (JOURNAL-613: where each section takes place)
@@ -288,7 +290,7 @@ export class Wave4 extends ChapterBase {
     if (!f.w4b_keel) items.push({ key: 'w4b_m_keel', id: 'keel' });
     for (const s of ['tight', 'half', 'free']) items.push({ key: 'w4b_m_' + s, id: s, disabled: f.w4b_sail === s });
     items.push({ key: 'w4b_m_leave', id: 'leave' });
-    g.openMenu('w4b_m_fix', items, (o) => {
+    sceneMenu(g, 'w4b_m_fix', items, () => boatShots(g, (s) => this.sailAngle(s), f.w4b_sail, !!f.w4b_keel), (o) => {
       if (o.id === 'leave') return;
       if (o.id === 'keel') {
         if (!f.w4b_keelSeen) { this.chain([['hero', 'w4b_tw_why']]); return; }
@@ -364,7 +366,7 @@ export class Wave4 extends ChapterBase {
   pondTalk(npc, c) {
     const f = this.f, g = this.game;
     if (!f.w4b_seen) { npc.engage?.(); this.chain([['lulu', 'w4b_lu_go']], () => { npc.release?.(); this.startRace(true); }); return true; }
-    g.openMenu('w4b_m_race', [{ key: 'w4b_m_yes', id: 'yes' }, { key: 'w4b_m_no', id: 'no' }], (o) => {
+    sceneMenu(g, 'w4b_m_race', [{ key: 'w4b_m_yes', id: 'yes' }, { key: 'w4b_m_no', id: 'no' }], () => raceShots(g), (o) => {
       if (o.id !== 'yes') return;
       this.chain([['lulu', 'w4b_lu_again'], ['lulu', 'w4b_lu_go']], () => this.startRace(false));
     });
@@ -394,14 +396,14 @@ export class Wave4 extends ChapterBase {
     // (her own crate, the Mislabelled Shipment, still open: she asks which)
     const crate = L?.open && !f.l_cleared;
     if (!crate) return letters();
-    g.openMenu('w4l_od_menu', [{ key: 'w4l_m_crate', id: 'crate' }, { key: 'w4l_m_letters', id: 'letters' }], (o) => {
+    sceneMenu(g, 'w4l_od_menu', [{ key: 'w4l_m_crate', id: 'crate' }, { key: 'w4l_m_letters', id: 'letters' }], () => odileShots(g, npc), (o) => {
       if (o.id === 'crate') this.story.talkRest(npc); else letters();
     });
     return true;
   }
   formMenu() {
     const g = this.game, f = this.f;
-    g.openMenu('w4l_m_form', [{ key: 'w4l_m_kn', id: 'kn' }, { key: 'w4l_m_zee', id: 'zee' }, { key: 'w4l_m_otr', id: 'otr' }, { key: 'w4l_m_later', id: 'later' }], (o) => {
+    sceneMenu(g, 'w4l_m_form', [{ key: 'w4l_m_kn', id: 'kn' }, { key: 'w4l_m_zee', id: 'zee' }, { key: 'w4l_m_otr', id: 'otr' }, { key: 'w4l_m_later', id: 'later' }], () => letterShots(), (o) => {
       if (o.id === 'later') return;
       g.audio.play('put');
       if (o.id !== 'kn') { f.w4l_wrong = (f.w4l_wrong || 0) + 1; this.chain([['odile', 'w4l_od_wrong']], () => g.save(false)); return; }
@@ -586,7 +588,7 @@ export class Wave4 extends ChapterBase {
     // (the menu over the stopped scene: back to play for it, the camera kept on the boat)
     Lm.ph = 'menu';
     if (g.cutscene && g.state === 'cutscene') { g.cutscene = null; g.setState('play'); }
-    g.openMenu('w4b_m_lamp', [{ key: 'w4b_m_l1', id: 'LSS' }, { key: 'w4b_m_l2', id: 'SLS' }, { key: 'w4b_m_l3', id: 'SSL' }, { key: 'w4b_m_lwatch', id: 'watch' }], (o) => {
+    sceneMenu(g, 'w4b_m_lamp', [{ key: 'w4b_m_l1', id: 'LSS' }, { key: 'w4b_m_l2', id: 'SLS' }, { key: 'w4b_m_l3', id: 'SSL' }, { key: 'w4b_m_lwatch', id: 'watch' }], () => lampShots(), (o) => {
       const f = this.f;
       if (o.id === 'watch') { this.lamp = null; this.startLamp(Lm.pat); return; }
       g.audio.play('select');

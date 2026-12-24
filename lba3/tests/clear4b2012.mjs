@@ -34,7 +34,7 @@ const save = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07.sav
 const RODE = { t163_brake: true, t163_lever: true, t163_fit: true, t163_ticket: true, t163_ride: true, t163_ladder: true, t163_cart: 'FP' };
 
 const boot = async (q) => {
-  await open(page, '?nocine' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), save); await open(page, '?nocine' + q); await menu(page, 'continue');
+  await open(page, '?nocine&rlens=old&bumaze=old' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), save); await open(page, '?nocine&rlens=old&bumaze=old' + q); await menu(page, 'continue');
   await ev(async () => {
     P.settle();
     window.I = await import(new URL('src/game/i18n.js', document.baseURI).href);

@@ -1,6 +1,7 @@
 // Shared behaviour for every chapter module. A chapter only overrides the
 // hooks it needs; the Story director (index.js) routes game events to the
 // current chapter and falls back to these defaults.
+import { faceTalk } from './faces2412.js';
 import { t } from '../i18n.js';
 import { CLOVER_FULL_KASHES } from '../actors.js';
 import { OBJHEAD613 } from '../objhead613.js';   // (OBJ-HEAD-613: headlines that say what to do; ?objhead613=old)
@@ -132,10 +133,11 @@ export class ChapterBase {
   // Run a conversation between several speakers: [[speakerId, textKey], ...]. `onLine(i, speakerId, textKey)` is called
   // as each line is about to be said (a camera beat letting go before the radio's lines, say); it changes nothing else.
   chain(lines, done, onLine) {
-    const g = this.game;
+    const g = this.game, near = faceTalk(this, lines);   // (FACES-2412: the talks taken near the faces)
     const next = (i) => {
-      if (i >= lines.length) { done?.(); return; }
+      if (i >= lines.length) { near?.close(); done?.(); return; }
       const [id, key] = lines[i];
+      near?.say(i, id);
       onLine?.(i, id, key);
       const sp = this.speaker(id);
       const name = id === 'narrator' ? '' : 'n_' + (id === 'hero' ? 'hero' : id);

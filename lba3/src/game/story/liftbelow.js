@@ -38,6 +38,8 @@
 //   second round: zo_temple (Gant named the temple), zo_murals (the carving seen), zo_billShown, zo_muralsTold (told
 //   Gant each). A save past Gant's decision (zo_gant 2) needs none of them.
 //   A ride, a fall of the boards or a fight under way is not saved: a load puts him at the dock / the room's door.
+import { sceneMenu } from '../choice2412.js';   // (CHOICE-2412, row 530)
+import { gantShots } from '../choiceshots2412.js';
 import * as THREE from 'three';
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
@@ -346,7 +348,7 @@ export class LiftBelow extends ChapterBase {
     const ask = () => {
       const items = [...(f.zo_billShown ? [] : [{ key: 'zo_m_bill', id: 'bill' }]), ...(f.zo_murals && !f.zo_muralsTold ? [{ key: 'zo_m_murals', id: 'murals' }] : []), { key: 'zo_m_leave', id: 'leave' }];
       if (items.length === 1) { this.chain([['zo_gant', 'zo_gant_temple']], () => g.save(false)); return; }   // (the bill shown, the carving not seen yet)
-      g.openMenu('zo_m_title', items, (o) => {
+      sceneMenu(g, 'zo_m_title', items, () => gantShots(g, this.speaker('zo_gant')), (o) => {
         if (o.id === 'bill') {
           f.zo_billShown = true;
           return this.chain([['hero', 'zo_gant_bill'], ['zo_gant', 'zo_gant_turn']], () => { if (f.zo_muralsTold) decide(); else this.chain([['zo_gant', 'zo_gant_billhalf']], () => { g.save(false); ask(); }); });

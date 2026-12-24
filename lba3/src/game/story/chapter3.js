@@ -30,6 +30,8 @@ import { ChapterBase } from './base.js';
 import '../text/ch3.js';
 import { FinaleFx, COIL_Y, COIL_R } from './finale-fx.js';
 import { revealBeat, twoShot, solidAt } from './revealcam.js';
+import { storyChoice, CHOICE } from '../choice2412.js';   // (CHOICE-2412: the story's choices as pictures; ?choice2412=old)
+import { CoreClose } from './coreclose2412.js';   // (CORECLOSE-2412: the core's talk seen close; ?coreclose=old)
 import { SHAFT_TOP } from '../island.js';
 import { ShellThread } from './answer.js';
 import { RelayThread, FeedThread, FEEDS } from './relays.js';
@@ -330,13 +332,14 @@ export class Chapter3 extends ChapterBase {
     const bled = !!f.c3_bleed;
     // (VESK: he reads the needles and refuses them; where chapter 10 was played he names the B-7 he hid: th_vesk)
     this.chain([['vesk', 'c3_vesk_over1'], ['hero', 'c3_tw_over'], ['vesk', f.th_vesk ? 'c3_vesk_over_b7' : 'c3_vesk_over_read'], ['vesk', 'c3_vesk_over2'], ['vesk', 'c3_vesk_over3'], ['ilkaradio', 'c3_ilka_hold'], ...(bled ? [] : [['ilkaradio', 'c3_ilka_bleed']]), ['pimradio', 'c3_pim_hold']], () => {
+      this.close.close();
       if (bled) this.ensureCoil();
       const gd = this.guardian;
       if (gd) { gd.setLevel?.(4); gd.state = 'chase'; gd.stateT = 0; gd.coolT = 1.5; }
       g.audio.play('rumble'); g.camRig.shake(0.3);
       this.phaseHearts(bled ? 'c12-heart-bleed' : 'c12-heart-over');   // (HEARTS-243: life between the phases)
       g.updateObjective(); g.save(false);   // (the objective names the valve, then the coil; a nudge comes only if he is stuck)
-    });
+    }, this.close.faces('c3_vesk_over3'));
   }
   // HEARTS-243: the guardian's fight lets out its hearts between two phases, from the bleed valve's spot on the deck
   // ring (where he goes next, or stands), toward him (game.phaseHearts: by the difficulty, none with ?hearts243=old)
@@ -360,6 +363,7 @@ export class Chapter3 extends ChapterBase {
   }
   // the coil: a crackling ball of light high over Vesk's console (finale-fx.js draws it, and the burst after it), a ball
   // target while the overload lasts
+  get close() { return (this._close ||= new CoreClose(this)); }   // (CORECLOSE-2412)
   get fx() { const C = this.R.c3core; return C ? (C.finaleFx ||= new FinaleFx(this.game, C)) : null; }
   ensureCoil() {
     const C = this.R.c3core, f = this.f;
@@ -390,15 +394,16 @@ export class Chapter3 extends ChapterBase {
     const vesk = this.npc('vesk'), fx = this.fx;
     g.particles.burst(C.console.x, (C.floorY ?? 0) + 1.6, C.console.z, '#ffd080', 40, 6);
     g.audio.play('break'); g.camRig.shake(0.45);
+    const near = this.close; near.open(0.35)?.show(near.platform());   // (CORECLOSE-2412: his platform as it goes)
     if (fx) { fx.burst(); fx.throwVesk(vesk); } else vesk?.rig?.play?.('hurt');
     // (CAMPAIGN-9: after his choice, the last act in four steps: answer.js lastAct; without the thread, the switch as before)
-    this.chain([['narrator', 'c3_vesk_fall'], ['vesk', 'c3_vesk_down'], ['hero', 'c3_tw_down']], () => this.veskChoice(() => (f.co_v ? this.sh.lastAct() : this.chain([['hero', 'c3_tw_switch']], () => {
+    this.chain([['narrator', 'c3_vesk_fall'], ['vesk', 'c3_vesk_down'], ['hero', 'c3_tw_down']], () => this.veskChoice(() => (near.close(), f.co_v ? this.sh.lastAct() : this.chain([['hero', 'c3_tw_switch']], () => {
       g.hero?.act?.('use', 0.8);
       C.drill?.setMode?.('shield');
       C.field?.setLevel?.(1);
       g.audio.play('horn'); g.camRig.shake(0.3);
       this.chain([['sendell', 'c3_sendell_end'], ['balradio', 'c3_bal_end']], () => this.finish());
-    }))));
+    }))), near.faces());
   }
   // VESK-CHOICE (the campaign): the console sparks over Vesk where he fell. Twinsen pulls him clear, or leaves him for the
   // council's guards; Vesk answers as himself (the engineer who would have left him), and the ending remembers it (the end
@@ -406,15 +411,17 @@ export class Chapter3 extends ChapterBase {
   // load before the chapter ends replays the fight's end (applyFlags).
   veskChoice(done) {
     const g = this.game, f = this.f;
-    const items = [{ key: 'c3_choice_help', id: 'help' }, { key: 'c3_choice_leave', id: 'leave' }];
+    const P = CHOICE ? this.close.choiceShots() : null;
+    const items = [{ key: 'c3_choice_help', id: 'help', shot: P?.help }, { key: 'c3_choice_leave', id: 'leave', shot: P?.leave }];
     const pick = (it) => {
       g.setState('play');
       f.c3_veskHelped = it.id === 'help';
-      this.chain(f.c3_veskHelped ? [['narrator', 'c3_help_narr'], ['vesk', 'c3_vesk_helped']] : [['vesk', 'c3_vesk_left']], done);
+      const near = this.close, say = () => this.chain(f.c3_veskHelped ? [['narrator', 'c3_help_narr'], ['vesk', 'c3_vesk_helped']] : [['vesk', 'c3_vesk_left']], done, f.c3_veskHelped ? undefined : near.faces());
+      if (f.c3_veskHelped) near.beside(say); else say();
     };
     // (PLAYTHROUGH-11.9: the shared menu's Cancel button did nothing here but blink the menu shut and open again: a
     //  choice that must be made shows only its two answers; Esc still reopens it, as before)
-    const open = () => { g.setState('shop'); g.hud.openMenu('c3_choice_title', items, pick, open); document.querySelector('#shop .leave')?.remove(); };
+    const open = () => { if (CHOICE) { storyChoice(g, { title: 'c3_choice_title', items, onPick: pick, onClose: open, forced: true }); return; } g.setState('shop'); g.hud.openMenu('c3_choice_title', items, pick, open); document.querySelector('#shop .leave')?.remove(); };
     open();
   }
   finish() {
@@ -437,7 +444,7 @@ export class Chapter3 extends ChapterBase {
     // (CAMPAIGN-9: the arch he came in by grows shut behind him first, shown; Sendell explains it in her words)
     if (id === 'c3sendell' && !f.c3_sendell && !this.sh.sealFirst(() => this.sendellScene())) this.sendellScene();
     if (id === 'c3core' && !f.c3_fight && !this.resumeFight) {
-      this.chain([['vesk', 'c3_core_vesk1'], ['hero', 'c3_core_tw1'], ['vesk', 'c3_core_vesk2'], ['vesk', 'c3_core_vesk3']], () => this.startFight());
+      this.chain([['vesk', 'c3_core_vesk1'], ['hero', 'c3_core_tw1'], ['vesk', 'c3_core_vesk2'], ['vesk', 'c3_core_vesk3']], () => { this.close.close(); this.startFight(); }, this.close.faces('c3_core_vesk3'));
     }
     if (id === 'c3core' && f.c3_fight && !f.c3_turned) g.audio.setMood?.('boss');
   }
