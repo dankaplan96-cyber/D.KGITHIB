@@ -25,6 +25,8 @@
 // is written (then home); Ondine at the stall from the list until the chapter is done. (Leaving the hall after the list,
 // not during it: _keep.) With Twinsen off the island (Zeelich, Ballastra), Grumm and Jory are left to their own
 // chapters' places (away). Nothing is timed. Every change saves; a save at any step loads to it.
+import { storyChoice } from '../choice2412.js';   // (CHOICE-2412, row 530)
+import { awningShots } from '../choiceshots2412.js';
 import { P68, P68_AT } from '../principal68.js';
 import { CH1718 } from '../ch1718.js';
 import { FLOW613 } from '../hint613.js';
@@ -212,8 +214,7 @@ export class Ch17Restore {
       f.c17_st_pick = it.id === 'b' ? 'b' : 'a'; g.save(false);
       this.say(f.c17_st_pick === 'b' ? [[GRUMM, 'c17_rs_gr_b'], [ONDINE, 'c17_rs_on_b']] : [[ONDINE, 'c17_rs_on_a'], [GRUMM, 'c17_rs_gr_a']], () => this.build());
     };
-    g.setState('shop');
-    g.hud.openMenu('c17_rs_choice', items, pick, () => { g.setState('play'); this._busy = false; });
+    storyChoice(g, { title: 'c17_rs_choice', items, shots: () => awningShots(g, this.stall()), onPick: pick, onClose: () => { g.setState('play'); this._busy = false; } });
   }
   // Twinsen lends a hand: the stall stands, the two behind its counter
   build() {

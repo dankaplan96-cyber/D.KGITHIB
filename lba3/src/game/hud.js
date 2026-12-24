@@ -784,18 +784,19 @@ export class HUD {
   openMenu(titleKey, items, onPick, onClose, opts = {}) {
     const el = $('#shop');
     el.classList.remove('goods', 'show');
+    const np = opts.pics?.filter(Boolean).length || 0; el.classList.toggle('three', np === 3); el.classList.toggle('four', np > 3);
     el.classList.toggle('choice', !!opts.pics);   // (CHOICE-2412: a story's choice, each answer a picture: choice2412.js)
     this.shopForced = !!opts.forced;
-    const shut = () => { el.classList.add('hidden'); el.classList.remove('choice'); this.shopOpen = false; };
+    const shut = () => { el.classList.add('hidden'); el.classList.remove('choice', 'three', 'four'); this.shopOpen = false; };
     const close = () => { shut(); onClose(); };
     const render = () => {
       el.innerHTML = `<h2>${t(titleKey)}</h2>` +
         items.map((it, i) => `<button class="item" data-i="${i}" ${it.disabled ? 'disabled' : ''}><span>${t(it.key)}</span><b>${it.note ? t(it.note) : ''}</b></button>`).join('') +
-        (this.shopForced ? '' : `<button class="leave">${t('menu_cancel')}</button>`);
+        (this.shopForced || opts.pics?.some((p) => !p) ? '' : `<button class="leave">${t('menu_cancel')}</button>`);   // (an answer without a picture, "not now", stands in Cancel's place)
       el.querySelectorAll('.item').forEach((b) => b.addEventListener('click', () => { const it = items[+b.dataset.i]; if (it.disabled) return; shut(); onPick(it); }));
       el.querySelector('.leave')?.addEventListener('click', close);
       if (opts.pics) el.querySelectorAll('.item').forEach((b, i) => {
-        const f = document.createElement('div'); f.className = 'shot'; f.append(opts.pics[i]); b.prepend(f);
+        if (opts.pics[i]) { const f = document.createElement('div'); f.className = 'shot'; f.append(opts.pics[i]); b.prepend(f); } else b.classList.add('plain');
         b.addEventListener('mousemove', (e) => { if ((e.movementX || e.movementY) && this.shopSel !== i) { this.shopSel = i; this._shopFocus(); } });
       });
       this._shopFocus();

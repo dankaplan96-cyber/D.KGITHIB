@@ -30,6 +30,8 @@
 // Who stands where after: in the hall until Twinsen leaves it (_keep); then Vesk by the verdict: repair at the water
 // counter with the readings and the guard; partial by the envoy's office door; prison in his cell on Zeelich (the
 // epilogue's own place). The audience goes home. Nothing is timed; every change saves; a save at any step loads to it.
+import { storyChoice } from '../choice2412.js';   // (CHOICE-2412, row 530)
+import { pleaShots } from '../choiceshots2412.js';
 import { BIG, bigCard, pageTitle } from '../bigchapters2412.js';
 import { t } from '../i18n.js';
 import { VOICES } from '../../engine/voice.js';
@@ -326,12 +328,11 @@ export class Ch18Trial {
   pleaMenu() {
     const g = this.game, f = this.f;
     const items = [{ key: 'c18_opt_defend', id: 'defend' }, { key: 'c18_opt_accuse', id: 'accuse' }, { key: 'c18_opt_repair', id: 'repair' }];
-    g.setState('shop');
-    g.hud.openMenu('c18_plea', items, (it) => {
+    storyChoice(g, { title: 'c18_plea', items, shots: () => pleaShots(g, this), onPick: (it) => {
       g.setState('play');
       if (!f.c18_plea) { f.c18_plea = it.id; g.updateObjective(); g.save(false); }
       this._busy = false; this.verdict();
-    }, () => { g.setState('play'); this._busy = false; });
+    }, onClose: () => { g.setState('play'); this._busy = false; } });
   }
   verdict() {
     const f = this.f, plea = f.c18_plea;

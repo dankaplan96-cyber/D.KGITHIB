@@ -1153,6 +1153,12 @@ body.ui613.hud-lba #objective, body.ui613.hud-lba #prompt, body.ui613.hud-lba .t
 #shop.choice .item.sel .shot { border-color: #ffcf4a; box-shadow: 0 0 0 2px #ffcf4a, 0 0 34px rgba(255, 180, 60, 0.45); }
 #shop.choice .item.sel .shot canvas { filter: none; }
 #shop.choice .item.sel span { color: #ffe08a; }
+#shop.choice.three .item { flex-basis: min(400px, 56vh, 29vw); }
+#shop.choice.four .item { flex-basis: min(300px, 44vh, 22vw); }
+#shop.choice .item:disabled { opacity: 0.45; }
+#shop.choice .item.plain, #shop.choice.three .item.plain, #shop.choice.four .item.plain { flex: 0 0 100%; order: 9; transform: none; max-width: 340px; margin: 0 30%; }
+#shop.choice .item.plain span { font-size: calc(clamp(15px, 1.5vw, 18px) * var(--txs, 1)); padding: 6px 14px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.3); }
+#shop.choice .item.plain.sel span { border-color: #ffcf4a; }
 #shop.choice .leave { flex: 0 0 auto; width: auto; margin: 4px 40% 0; padding: 8px 22px; font-size: 17px; }
-@media (max-width: 640px) and (orientation: portrait) { #shop.choice .item { flex-basis: min(360px, 40vh, 84vw); } }
+@media (max-width: 640px) and (orientation: portrait) { #shop.choice .item, #shop.choice.three .item, #shop.choice.four .item { flex-basis: min(360px, 24vh, 84vw); } }
 @media (prefers-reduced-motion: reduce) { #shop.choice .item, #shop.choice .shot canvas { transition: none; } }
