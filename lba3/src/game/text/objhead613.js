@@ -36,7 +36,7 @@ Object.assign(STR.en, {
   oh_bl_bypass: 'The bypass wheel is rusted solid. Switch to Aggressive ({b}) and kick it.',
   // O10 the well
   oh_pr_both: 'Get the lid key from Mira and a rope from Xil',
-  oh_pr_key: 'Get the lid key from Mira at the water office',
+  oh_pr_key: 'Get the lid key from Mira, by the well',
   oh_pr_rope: 'Get a rope from Xil at the harbour',
   oh_pr_kick: 'Kick the lid open: Aggressive ({b}), then {k} by the lid',
   oh_pr_kick206: "Kick the lid open: Aggressive ({b}), then {k} by the lid's weak spot",

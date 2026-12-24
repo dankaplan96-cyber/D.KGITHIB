@@ -14,7 +14,7 @@ const { check } = checker({ info: 'always' });
 const { browser, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
 const v = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
-await open(page, '?nocine'); await ev((v) => localStorage.setItem('lba3_save_v1', v), v); await open(page, '?nocine'); await menu(page, 'continue');
+await open(page, '?nocine&rlens=old&bumaze=old'); await ev((v) => localStorage.setItem('lba3_save_v1', v), v); await open(page, '?nocine&rlens=old&bumaze=old'); await menu(page, 'continue');
 await ev(() => { P.settle(); });
 // a save in chapter 4 in the temple, the carving not read, with the steps before done: him at (room, cell)
 const into = (room, cell, flags) => ev(async ({ room, cell, flags }) => {

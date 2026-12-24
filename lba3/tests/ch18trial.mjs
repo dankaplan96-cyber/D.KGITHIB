@@ -141,7 +141,7 @@ is('an old save at c17_done (no c18 flag) loads to play in the hall', await reop
 await ready();
 const h0 = await ev(() => ({ f: T.flags(), obj: T.obj(), stars: T.stars(), env: T.pos('c17_envoy'), vesk: T.pos('vesk'), hint: T.hint(), b: T.benches(), j: T.journal(), campaign: !!game.story.inCampaign?.('survey') }));
 is('the rest step under chapter 17\'s head ("hears Vesk tomorrow" + tell Envoy Zuri); a star on the envoy; the Hint: the envoy; nothing of the trial yet', h0, (v) => /hears Vesk tomorrow/.test(v.obj) && /tell Envoy Zuri/.test(v.obj) && T_near(v.stars, v.env) && v.hint?.id === 'c18:z' && !!v.hint.sol && !v.f.on && !v.b.visible);
-is('the journal: a section "18. The Judgement" with the rest line; Vesk is not in the hall', h0, (v) => /18\. The Judgement/.test(v.j.title || '') && v.j.keys[0] === 'c18_j_rest' && (!v.vesk || Math.hypot(v.vesk.x - v.env.x, v.vesk.z - v.env.z) > 30));
+is('the journal: a section "6. The Judgement" with the rest line; Vesk is not in the hall', h0, (v) => /^6\. The Judgement/.test(v.j.title || '') && v.j.keys[0] === 'c18_j_rest' && (!v.vesk || Math.hypot(v.vesk.x - v.env.x, v.vesk.z - v.env.z) > 30));
 function T_near(a, p, r = 0.9) { return !!p && a.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < r); }
 
 // ---------------------------------------------------------------- 1. the envoy, the rest, the morning
@@ -151,7 +151,7 @@ const nm = await ev(() => T.said.length);
 await page.click('#shop .item[data-i="0"]');
 await page.waitForFunction(() => game.npcs.some((n) => n.def.id === 'vesk' && n.present) && game.npcs.some((n) => n.def.id === 'c18_guard' && n.present), null, { timeout: 120000 }).catch(() => {});
 const m1 = await ev((n0) => { const s = T.read(); return { said: T.said.slice(n0), f: T.flags(), obj: T.obj(), b: T.benches(), vesk: T.pos('vesk'), g1: T.pos('vc_guard'), g2: T.pos('c18_guard'), zoe: T.pos('zoe'), arthur: T.pos('arthur'), stars: T.stars(), hint: T.hint(), card: document.querySelector('#chapter h2')?.textContent, num: document.querySelector('#chapter small')?.textContent, M: T.W(0.9, 2.5), room: game.room?.id }; }, nm);
-is('the morning: the card "Chapter 18 / The Judgement", the narrator, Zoé (no Jory: she will say what the list did); c18_on', m1, (v) => v.f.on && v.card === 'The Judgement' && /18/.test(v.num || '') && v.said.includes('c18_narr') && v.said.includes('c18_zoe_mb') && v.room === 'p68_embassy');
+is('the morning: the small card "The Judgement" (BIGCH-2412: a part of the sixth), the narrator, Zoé (no Jory: she will say what the list did); c18_on', m1, (v) => v.f.on && v.card === 'The Judgement' && !v.num && v.said.includes('c18_narr') && v.said.includes('c18_zoe_mb') && v.room === 'p68_embassy');
 is('the second row of benches shown, colliders on; Vesk inside the door between two council guards; Zoé and Arthur on the front bench, seated', m1, (v) => v.b.on && v.b.visible && v.b.kids > 0 && v.vesk && Math.hypot(v.vesk.x - v.M.x, v.vesk.z - v.M.z) < 0.6 && v.g1 && v.g2 && v.zoe?.sit && v.arthur?.sit);
 is('the step: speak with Vesk; a star on him; the Hint: Vesk', m1, (v) => /Speak with Vesk/.test(v.obj) && T_near(v.stars, v.vesk) && v.hint?.id === 'c18:v');
 await ev(() => { const a = T.W(0.4, -0.6), b = T.W(0.2, 3.2); T.cam({ x: a.x, y: 2.3, z: a.z }, { x: b.x, y: 0.9, z: b.z }); T.run(0.3); });

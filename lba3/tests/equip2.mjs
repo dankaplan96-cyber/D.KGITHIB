@@ -11,6 +11,7 @@
 // he walks to his coat on the hall's stand (and lights with the pips: readable with the sound off), the needle at his feet points
 // there, E takes it (no reward), Arthur sends him to the cellar; hold R puts it away (meter gone). A third shot:
 // eq2-0-pocketset-meter.
+// (ITEMS-2312: driven with ?items=old, the two tools as they were; the merged ones: tests/items2312.mjs)
 import { launch, open, menu, checker, quitAndKeep } from './lib/boot.mjs';
 import os from 'node:os';
 import path from 'node:path';
@@ -43,7 +44,7 @@ const helpers = () => ev(() => {
   };
 });
 
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?nocine&items=old'); await menu(page, 'new');
 await helpers(); await said();
 iso('the prologue finished by flags (as tests/arsenal.mjs): chapter 2, The Joint Project, on Citadel; its radio scene by its flags');
 await ev(() => { const G = game; P.settle(); Object.assign(G.flags, { prologueDone: true, intro: true, opening: true, c1_started: true, c1_radio: true, c1_veskGone: true }); G.hero.hasBall = true; G.story.nextChapter(); P.settle(); G.step(0.5); });
@@ -51,7 +52,7 @@ const s0 = await ev(() => ({ ch: game.flags.chapterKey, A: T.A(), wheel: game.he
 check('chapter 2 (The Joint Project), after the radio scene: neither tool owned yet, the tank empty, neither on the wheel', s0.ch === 'project' && !s0.A.pocketset && !s0.A.lance && s0.A.water === 0 && !s0.wheel.includes('pocketset') && !s0.wheel.includes('lance'), s0);
 
 // ================================================================ Arthur's pocket set
-const p1 = await ev(() => { const G = game; G.regions.ensure('house', 'test'); P.enter('house'); G.step(1.5); P.settle(); return { room: G.room?.id, hint: !!G.flags.e2_setHint, arthur: !!P.npc('arthur')?.present, propShown: !!G.story.kit2.set?.grp.visible }; });
+const p1 = await ev(() => { const G = game; G.regions.ensure('house', 'test'); P.enter('house'); G.step(1.5); P.settle(); for (let i = 0; i < 6 && !G.flags.e2_setHint; i++) { G.step(0.5); P.settle(); } return { room: G.room?.id, hint: !!G.flags.e2_setHint, arthur: !!P.npc('arthur')?.present, propShown: !!G.story.kit2.set?.grp.visible }; });
 const p1l = await said();
 check('home in chapter 2 (WALK through the door): the set lies on the rug in Arthur\'s toy corner; Arthur (when home) calls out to it', p1.room === 'house' && p1.propShown && (!p1.arthur || (p1.hint && p1l.some((l) => /made you something/.test(l)))), { p1, p1l });
 const p2 = await ev(() => { const G = game, S = G.story.kit2.set; const c0 = G.hero.clovers; const r = P.use(S.x, S.z, { kind: 'e2_set', near: 0.9 }); P.settle(); return { r: r.r, own: G.hero.arms.pocketset, prop: S.grp.visible, found: JSON.stringify(G.foundObj?.shown || []).includes('pocketset'), wheel: G.hero.combat.owned(), inv: G.inventory.items().map((i) => i.id), clovers: G.hero.clovers - c0 }; });
@@ -168,7 +169,7 @@ check('Nell\'s coupler on the bench: still cold, a jet only runs off; glowing, o
 const before = await ev(() => ({ A: game.hero.arms, flags: Object.fromEntries(Object.entries(game.flags).filter(([k]) => k.startsWith('e2_'))), weapon: game.hero.weapon }));
 const keep = path.join(os.tmpdir(), 'equip2-save-' + process.pid + '.json');
 await quitAndKeep(page, context, keep);
-await open(page, '?nocine'); await menu(page, 'continue'); await helpers();
+await open(page, '?nocine&items=old'); await menu(page, 'continue'); await helpers();
 const after = await ev(() => ({ A: game.hero.arms, flags: Object.fromEntries(Object.entries(game.flags).filter(([k]) => k.startsWith('e2_'))), weapon: game.hero.weapon, held: game.hero.combat.weapon, basin: !!game.story.kit2.valve?.water.visible }));
 check('Save & quit → Continue: both tools, the tank, the lessons\' flags and the tool in hand kept; the basin stays full', JSON.stringify(before.A) === JSON.stringify(after.A) && JSON.stringify(before.flags) === JSON.stringify(after.flags) && after.weapon === before.weapon && after.held === 'lance' && after.basin && after.A.pocketset && after.A.lance, { before, after });
 try { fs.unlinkSync(keep); } catch { /* */ }

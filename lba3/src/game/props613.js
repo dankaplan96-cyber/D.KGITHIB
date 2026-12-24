@@ -41,6 +41,7 @@ import { D1812, KEY1812, DESERT1812_KIT, DESERT1812_URL, KEY1812K, DESERT1812K_K
 
 import { POLY_RETRY, jsonNow } from './fetchretry.js';   // (KITWAIT-2312)
 import { BLEND_ON, KEYBLEND2212, BLEND_KIT, BLEND_URL } from './desertblend2212.js';   // (DESERTBLEND-2212: Desert Island's rocks and palms; ?desertblend2212=old: not fetched)
+import { OLDSHIP, KEYSHIP, OLDSHIP_KIT, OLDSHIP_URL } from './oldship2312.js';   // (OLDSHIP-2312: the temple's old transport; ?oldship=old: not fetched)
 
 // MAGIC-2 (MAGIC-613 proposal 2, toys613.js): ORDER-147's toys for the magic ball, fetched with the four busy hubs.
 // `?magic613b=old`: never fetched, nothing placed (the game as it was)
@@ -85,6 +86,7 @@ KITS[KEY2212] = { on: DH2212, load: (u) => DH2212_KIT.load(u), geo: (name, kind)
 KITS[KEY1812] = { on: D1812, load: (u) => DESERT1812_KIT.load(u), geo: (name, kind) => DESERT1812_KIT.geometry(name, kind), url: DESERT1812_URL };
 KITS[KEY1812K] = { on: D1812, load: (u) => DESERT1812K_KIT.load(u), geo: (name, kind) => DESERT1812K_KIT.geometry(name, kind), url: DESERT1812K_URL };   // (DESERT-1812 D3: the D-1812 kit, the Hacienda's street lamps)   // (DESERT-1812 b: the temple's way in from the park)
 { const K157 = makeKit(KIT157_URL, 'kit157'); KITS[KEY157] = { on: R157, load: (u) => K157.load(u), geo: (name, kind) => K157.geometry(name, kind), url: KIT157_URL }; }
+KITS[KEYSHIP] = { on: OLDSHIP, load: (u) => OLDSHIP_KIT.load(u), geo: (name, kind) => OLDSHIP_KIT.geometry(name, kind), url: OLDSHIP_URL };
 KITS[KEYBLEND2212] = { on: BLEND_ON, load: (u) => BLEND_KIT.load(u), geo: (name, kind) => BLEND_KIT.geometry(name, kind), url: BLEND_URL };   // (DESERTBLEND-2212)
 const DATA = {};   // n → the export, once loaded
 // what was placed: { new: { 'n:name': count }, old: { 'n:name': count } } (old: ON but the kit was not there yet)
@@ -121,6 +123,7 @@ export function kitsFor613(gid) {
   if (gid.startsWith('isle_')) return [132, 133, 135, key139('isles'), KEY142, KEY141, K138.isles];
   if (gid === 'ballastra' || gid.startsWith('bl_')) return [133, key139('ballastra'), ...(N142B ? [KEY142] : []), KEY141, K138.ballastra];   // (NATURE-142 part 2: the reed and flower beds; ?nature142b=old: not fetched)
   if (gid === 'wanniemine') return [135, KEY141];
+  if (gid === 'butemple' || gid === 'bu161') return [135, ...(OLDSHIP ? [KEYSHIP] : [])];   // (OLDSHIP-2312)
   if (gid === 'p68') return [135, KEY141];   // (VEHICLES-2212: Doran's old boat at the quay)
   return [135];   // (an interior's shop sign, a room's fingerpost: the kit is Citadel's, already here)
 }

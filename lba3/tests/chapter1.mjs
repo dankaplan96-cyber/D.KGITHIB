@@ -162,15 +162,9 @@ is("Zoé's segment ends: back to Twinsen", await ev(() => [game.flags.c1_zoeDone
 await ev(() => { T.talk('vesk'); for (let i = 0; i < 400 && game.state !== 'play'; i++) game.step(1 / 30); T.talkAll(); });
 is('the confrontation: Vesk leaves', await ev(() => [game.flags.c1_veskGone, T.npc('vesk').present]), (v) => v[0] === true && v[1] === false);
 await shot('C1-04-after.png');
-// home: Arthur's radio
-// (the user, 17.11: after "Let's go home, Zoé" the scene cuts home — no walk across town)
-await ev(() => { for (let i = 0; i < 90 && (game.trans || game.room?.id !== 'house'); i++) { T.talkAll(); game.step(1 / 15); } });
-is('after "let\'s go home", the cut: Twinsen in the house, Zoé home too', await ev(() => [game.room?.id ?? 'out', T.npc('zoe')?.present ?? false]), (v) => v[0] === 'house' && v[1] === true);
-await ev(() => { if (game.room?.id !== 'house') { const d = game.world.houses[0].door; T.door(d); } T.talk('arthur'); const e = game.room.exits[0]; T.door(e); });
-is("Arthur's radio heard, an objective set", await ev(() => [game.flags.c1_radio, T.obj()]), (v) => v[0] === true && v[1].length > 0);
-// Doran at the harbour, then the project's ship at Citadel Spaceport (PLANET-1)
-await ev(() => { T.talk('doran'); game.step(1.5); });
-is('Doran sends him to the spaceport, an objective set', await ev(() => [game.flags.c1_ship, T.obj(), T.npc('doran').pos.x.toFixed(1), T.npc('doran').pos.z.toFixed(1)]), (v) => v[0] === true && v[1].length > 0);
+// (ERRANDS-2412: Arthur and Baldino reach him there, over the pad's radio; Doran is by the ship with its start code.
+//  The ways as they were — home, the harbour, the form — are errands2412.mjs B, C and spaceport-3.mjs under ?errands=old)
+is('the call at the pad: heard on the spot, an objective set, nobody sent home', await ev(() => [game.flags.c1_radio, game.flags.c1_ship, !!game.flags.c1_errand, T.obj(), game.room?.id ?? 'out']), (v) => v[0] === true && v[1] === true && v[2] === false && /Doran at the spaceport/.test(v[3]) && v[4] === 'out');
 await ev(() => { const p = game.world.spaceport.pad; T.tp(p.x - 4.2, p.z); game.hero.angle = Math.PI / 2; game.step(0.1); T.tap('KeyE'); game.step(1.5); T.talkAll(); game.step(1.5); T.talkAll(); });
 is('chapter 1 ends: the ship lands on Zeelich, chapter 2 (zeelich) in play', await ev(() => [game.state, game.flags.chapterKey, game.room?.id]), (v) => v[0] === 'play' && v[1] === 'zeelich' && v[2] === 'zeelich');
 await shot('C1-05-end.png');

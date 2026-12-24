@@ -26,6 +26,8 @@ import { handTo, touch } from './reach.js';
 import { buildCodeJoint } from '../codejoint.js';
 import '../text/netline.js';
 import { PX612 } from '../px612.js';   // (PX-612 #2: the lighthouse's one order)
+import { BY_RADIO } from '../nettwo2412.js';   // (NETTWO-2412: Mira, Oku and Zoé light their own and call)
+import { VALVE_EFFECT } from '../valveroom.js';
 import { TEXT613 } from '../text613.js';   // (TEXT-613: Mira's "the boy's right" only once she has heard Arthur's count)
 
 // the knocking in chapter 10: three quick knocks, a short gap, a fourth (softer, late), and a rest; a 3 s cycle
@@ -60,7 +62,7 @@ export class NetThread {
       if (f.c10_boreRelay || f.c10_bore) f.nw_ilka ||= 'past';
       if (f.c10_pim) f.nw_yorna ||= 'past';
     }
-    this.busy = false; this.walks = []; this.later = []; this.hold = null; this.reTo = 2.0; this.reN = 4;   // (after a load the room's meshes settle first)
+    this.busy = false; this.callT = null; this.walks = []; this.later = []; this.hold = null; this.reTo = 2.0; this.reN = 4;   // (after a load the room's meshes settle first)
     for (const n of this.game.npcs) if (n.nwWalk) { n.nwWalk = false; n.controlled = false; }
     this.push();
   }
@@ -88,7 +90,7 @@ export class NetThread {
     switch (id) {
       case 'zl_irsa': {
         const L = this.L; if (!L) return undefined;
-        return f.nw_irsa === true ? this.irsaSwitch() : f.nw_irsa ? undefined : this.irsaWait();
+        return f.nw_irsa === true || this.irsaHolds() ? this.irsaSwitch() : f.nw_irsa ? undefined : this.irsaWait();
       }
       case 'arthur': {
         if (!this.arthurHome()) return undefined;
@@ -181,7 +183,7 @@ export class NetThread {
     const f = this.f;
     if (!this.on) return [];
     return [{ key: 'nw_j_irsa', done: f.nw_irsa === true }, { key: 'nw_j_four', done: f.nw_arthur === true && f.nw_gauge === true },
-      { key: 'nw_j_held', done: !!f.c10_done && [f.nw_mira, f.nw_zoe, f.nw_ilka, f.nw_yorna].every((x) => x === true) }].filter((l) => l.done);
+      { key: this.ch.two ? 'nt_j_held' : 'nw_j_held', done: !!f.c10_done && [f.nw_mira, f.nw_zoe, f.nw_ilka, f.nw_yorna].every((x) => x === true) }].filter((l) => l.done);
   }
   items() { const f = this.f; return this.on && this.cur() && f.nw_irsa === true && !f.nw_joint ? [{ id: 'iso', icon: 'part' }] : []; }
 
@@ -207,7 +209,7 @@ export class NetThread {
     const ok = () => { this.story.refreshCast({ walk: true }); this.game.updateObjective(); this.game.save(false); };
     switch (id) {
       case 'zl_irsa':
-        if (f.nw_irsa === true) return c([['zl_irsa', 'nw_irsa_after']]);
+        if (f.nw_irsa === true || this.irsaHolds()) return c([['zl_irsa', 'nw_irsa_after']]);
         if (!f.nw_irsa) return c([['zl_irsa', f.nw_irsaTold ? 'nw_irsa_wait' : 'nw_irsa_1']], () => { f.nw_irsaTold = true; });
         return false;
       case 'arthur':
@@ -312,9 +314,61 @@ export class NetThread {
     const g = this.game, f = this.f;
     this.busy = true;
     g.audio.play('radio');
-    this.ch.chain([['arthurradio', 'nw_ar_1'], ['arthurradio', 'nw_ar_2'], ['hero', 'nw_tw_ar'], ['balradio', 'nw_bal_ar'], ['hero', f.nw_gauge === true && TEXT613 ? 'nw_tw_ar2b' : 'nw_tw_ar2']], () => {
-      f.nw_arthur = true; this.busy = false; g.updateObjective(); g.save(false);
+    this.ch.chain([['arthurradio', 'nw_ar_1'], ['arthurradio', 'nw_ar_2'], ['hero', 'nw_tw_ar'], ['balradio', 'nw_bal_ar'], ['hero', f.nw_gauge === true && TEXT613 ? 'nw_tw_ar2b' : 'nw_tw_ar2'], ...(this.awaits('valves') ? [['miraradio', 'nt_mira']] : [])], () => {
+      f.nw_arthur = true; this.busy = false;
+      if (this.awaits('valves')) { this.lit('valves'); return; }
+      g.updateObjective(); g.save(false);
     });
+  }
+  // ---------------------------------------------------------------- NETTWO-2412: the three who light their own
+  awaits(s) { return this.ch.two && this.on && !!this.f.c10_started && !this.f['c10_' + s] && BY_RADIO.includes(s); }
+  // (Kell's lane is held by hand from the plan on, the isolator gone over on Baldino's ship; only in a game that had put it there)
+  irsaHolds() { const f = this.f; return this.ch.two && !!f.cn_lane && f.nw_irsa === 'past'; }
+  // the station as its own friend leaves it: what the old way left behind him (the gauges, the dials, who holds what), so
+  // the rooms and the later chapters find it; then the station counts like any other
+  lit(s) {
+    const f = this.f;
+    if (s === 'valves') {
+      f.c10_miraAsk = true; f.nw_gauge = true; f.nw_mira = true; f.nw_wheel = 0;
+      f.c10_valveSet = Object.fromEntries(VALVE_EFFECT.map((_, i) => [i, i < 3]));   // (the first three open: two marks on each)
+      if (this.ch.b8.has()) { f.nwb_trim = f.nwb_fit = f.nwb_set = true; f.nwb_band = 1; }
+    } else if (s === 'mill') f.c10_okuAsk = true;
+    else { f.c10_zoeAsk = true; f.nw_zoe = true; f.c10_dials = [...this.ch.light.code]; if (PX612) f.px612_ask = f.px612_dial = true; }
+    this.ch.lightRelay(s);
+    this.ch.stationDone(s, true);
+    this.ch.setupRoom();
+  }
+  linesOf(s, radio) {
+    const r = radio ? 'radio' : '';
+    if (s === 'valves') return [['mira' + r, 'nt_mira']];
+    if (s === 'mill') return [['oku' + r, 'nt_oku']];
+    return [['zoe' + r, 'nt_zoe'], ...(this.arthurHome() ? [['arthurradio', 'nw_ar_mic']] : [])];
+  }
+  call(s, radio = true) {
+    this.busy = true;
+    if (radio) this.game.audio.play('radio');
+    this.ch.chain(this.linesOf(s, radio), () => { this.busy = false; this.lit(s); });
+  }
+  // Hesk has set him down somewhere: one of the friends calls in a moment (network.js, after Hesk's word)
+  landed() { if (BY_RADIO.some((s) => this.awaits(s))) this.callT = 1.5; }
+  // his own way to one of them before the call (network.js talk)
+  inPerson(id) {
+    const s = { mira: 'valves', oku: 'mill', zoe: 'light' }[id];
+    if (!s || !this.cur() || !this.awaits(s) || this.busy) return false;
+    if (s === 'valves' && !this.f.nw_arthur) return false;   // (she speaks of the boy's count: his call comes first, within a second)
+    this.call(s, false); return true;
+  }
+  // the next call: at a landing, or at once when his own two are done
+  callIn(dt) {
+    const f = this.f, g = this.game, ch = this.ch;
+    if (!ch.two || !f.c10_started || this.busy || g.state !== 'play' || g.trans || g.cine || ch.done() >= 5 || (f.c10_boreRelay && !f.c10_bore)) return;
+    const both = f.c10_bore === true && f.c10_dome === true;
+    if (this.callT != null) this.callT -= dt;
+    if (!both && !(this.callT != null && this.callT <= 0)) return;
+    this.callT = null;
+    if (!f.nw_arthur) { if (both) this.heardArthur(); return; }
+    const s = BY_RADIO.find((k) => this.awaits(k));
+    if (s) this.call(s);
   }
   // network.js asks when he is brought down to the valve room: Mira goes to the board and reads the fortress gauge
   valvesIn() {
@@ -404,7 +458,7 @@ export class NetThread {
   // the roll call while the code goes (network.js sendCode): Irsa and Arthur too
   rollCall() {
     const f = this.f;
-    return [['miraradio', 'c10_radio_mira'], ['zoeradio', this.line('c10_radio_zoe')], ['okuradio', 'c10_radio_oku'], ...(f.nw_irsa === true ? [['zl_irsaradio', 'nw_radio_irsa']] : []),
+    return [['miraradio', 'c10_radio_mira'], ['zoeradio', this.line('c10_radio_zoe')], ['okuradio', 'c10_radio_oku'], ...(f.nw_irsa === true || this.irsaHolds() ? [['zl_irsaradio', 'nw_radio_irsa']] : []),
       ['ilkaradio', 'c10_radio_ilka'], ['pimradio', 'c10_radio_pim'], ...(this.arthurHome() ? [['arthurradio', 'nw_radio_arthur']] : [])];
   }
 
@@ -444,6 +498,7 @@ export class NetThread {
     const kk = k > 0.05; if (kk && !this.kWas && (r === 'valves' || (!r && this.J && Math.hypot(g.hero.pos.x - this.J.x, g.hero.pos.z - this.J.z) < 12))) g.audio.play('pipeKnock', r ? null : this.J);
     this.kWas = kk;
     // Arthur's call, the first time he is on Citadel in this chapter (in play)
+    this.callIn(dt);
     if (!f.nw_arthur && f.c10_started && !this.busy && g.state === 'play' && !g.trans && !g.cine && this.ch.region() === 'citadel' && this.arthurHome()) this.heardArthur();
   }
 }

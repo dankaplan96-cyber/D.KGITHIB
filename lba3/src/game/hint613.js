@@ -62,6 +62,9 @@ export const FLOW613F = FLOW613E && (typeof location === 'undefined' || !/[?&]fl
 // FIGHT-1812 (PLAY-1812, the local agent's play of the new fights: "Stuck? The journal has a hint" popped up after a
 // won fight): hits in a fight are not "the same thing tried again"; an offer earned in one is dropped. ?fight1812=old
 const FIGHT1812 = typeof location === 'undefined' || !/[?&]fight1812=old\b/.test(location.search);
+// GOES-2312 (the whole-game tester, 23.12: "Stuck? The journal has a hint" at the very moment of success): a goal that moved,
+// or its count (2/3), starts the tries again, and the offer waits two seconds for the last try's effect. ?goes=old
+const GOES2312 = typeof location === 'undefined' || !/[?&]goes=old\b/.test(location.search);
 export const FLOW1512 = FLOW613 && (typeof location === 'undefined' || !/[?&]flow1512=old\b/.test(location.search));
 // (FLOW-613 wave 8, FLOW-1612, the same goal: the steps of chapters 7, 9, 10, 12 and 13 still on the generic hint get their
 //  own three tiers (one id per step, kept while a counter in the objective climbs: the bleeds, the warmth); chapter 15's
@@ -270,10 +273,13 @@ export class Hints {
     if (!FLOW613 || key == null) return;
     if (FIGHT1812 && this.game.inFight?.()) return;
     this.sync();
+    if (GOES2312) { const s = this.stand(); if (s !== this.stood) { this.stood = s; this.tries.clear(); this.pendingOffer = false; } }
     const n = (this.tries.get(key) || 0) + 1;
     this.tries.set(key, n);
-    if (n >= TRIES && this.id && !this.offered.has(this.id) && this.lv === 0) this.pendingOffer = true;
+    if (n >= TRIES && this.id && !this.offered.has(this.id) && this.lv === 0) { this.pendingOffer = true; this.offerIn = 2; }
   }
+  // what the goal says now, its counts too: anything that moves it is no sign of being stuck
+  stand() { try { return this.story.objective() || ''; } catch { return ''; } }
   update(dt = 0) {
     if (!FLOW613) return;
     // (a nudge's line goes stale in play once its condition stops holding: the journal then has none to show)
@@ -286,6 +292,8 @@ export class Hints {
     if (FIGHT1812 && g.inFight?.()) { this.pendingOffer = false; return; }
     if (g.state !== 'play' || g.cine || g.trans || g.inFight?.()) return;
     this.sync();
+    if (GOES2312 && this.pendingOffer && this.offerIn > 0) { this.offerIn -= dt; return; }   // (the third try may be the one that works: its effect first)
+    if (GOES2312 && this.pendingOffer && this.stood != null && this.stand() !== this.stood) { this.pendingOffer = false; this.tries.clear(); return; }
     if (!this.pendingOffer || !this.id) return;
     this.pendingOffer = false;
     this.offered.add(this.id);

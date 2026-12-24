@@ -279,7 +279,7 @@ if (on('pump')) {
   checkVisual('P37 each cock\'s wheel is in sight of the room camera at its use spot (at least half of its hub and 8 rim points clear of the room and of Twinsen)', pts(seen.upper) >= 9 && clear(seen.upper) >= 5 && clear(seen.lower) >= 5,
     { upper: `${clear(seen.upper)}/${pts(seen.upper)}`, lower: `${clear(seen.lower)}/${pts(seen.lower)}`, seen });
   checkVisual('P37 on the way to the cocks (1.6 m west, 1.4 m out) the upper wheel is in sight (8 of its 9 points)', clear(seen.approach) >= 8, seen.approach);
-  check('P39 each cock has its own prompt, naming its line', seen.upper.prompt === 'ct_cock:upper:p_cock_sq' && seen.lower.prompt === 'ct_cock:lower:p_cock_ho', { upper: seen.upper.prompt, lower: seen.lower.prompt });
+  check('P39 each cock has its own prompt (GOALLESS-2412: which wheel it is, not which line it feeds)', seen.upper.prompt === 'ct_cock:upper:gl_p_up' && seen.lower.prompt === 'ct_cock:lower:gl_p_lo', { upper: seen.upper.prompt, lower: seen.lower.prompt });
   const labels = await ev(async () => { const { t } = await import('./src/game/i18n.js'); return [t('p_cock_sq'), t('p_cock_ho'), t('p_cock'), t('p_cock_co')].join(' | '); });
   check('P39 the prompts read as words, and chapter 11\'s "Turn" keeps a key of its own', /square/i.test(labels) && /houses/i.test(labels) && /\| Turn$/.test(labels), labels);
   // from between the two, facing each in turn selects it

@@ -6,7 +6,7 @@
 // inside the body (the hips, torso and robe surface): a ray from the body's axis out through the point; where the body's
 // surface lies beyond the point, the point is inside, by that much. Measured over each pose's cycle, the worst kept.
 // Prints a table (look × pose, cm) and checks that no hand or forearm is inside its own body by more than TOL.
-// ENV: OFF=1 (the rig's clearance off: the numbers before P111)  LOOKS=a,b (only those) POSES=a,b  TOL=cm (default 0.5)  JSON=path (write the full table)  NOCHECK=1 (table only)
+// ENV: OFF=1 (the rig's clearance off: the numbers before P111)  LOOKS=a,b (only those) PART=1/4 (a quarter of the looks: all of them take over 25 minutes in the cloud) POSES=a,b  TOL=cm (default 0.5)  JSON=path (write the full table)  NOCHECK=1 (table only)
 // SwiftShader, headless: Automated runtime only (geometry measured on the CPU from the skinned pose).
 import { launch, open, checker } from './lib/boot.mjs';
 import { writeFileSync } from 'node:fs';
@@ -19,11 +19,13 @@ const TOL = +(process.env.TOL ?? 0.5) / 100;
 const OFF = !!process.env.OFF;
 if (process.env.DBG) await page.evaluate(() => { window.ARMDBG = true; });
 
-const looks = await page.evaluate(async (ONLY) => {
+const all = await page.evaluate(async (ONLY) => {
   const C = await import('./src/game/characters.js');
   await C.loadPolys?.();
   return Object.keys(C.LOOKS).filter((n) => !ONLY || ONLY.includes(n));
 }, ONLY);
+const [pk, pn] = (process.env.PART || '1/1').split('/').map(Number), looks = all.filter((_, i) => i % pn === pk - 1);
+console.log(`looks: ${looks.length} of ${all.length}`);
 
 const rows = [];
 for (const look of looks) {

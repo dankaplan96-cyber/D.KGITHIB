@@ -30,7 +30,7 @@ const helpers = () => ev(() => {
   const G = game;
   window.__said = []; const say0 = G.say.bind(G);
   G.say = (name, text, cb, sp, col) => { window.__said.push((name ? name + ': ' : '') + (Array.isArray(text) ? text.join(' ') : text)); return say0(name, text, cb, sp, col); };
-  window.__cards = []; const H = G.hud, cc = H.chapterCard.bind(H); H.chapterCard = (a, b) => { window.__cards.push((a ? a + ' · ' : '') + b); return cc(a, b); };
+  window.__cards = []; const H = G.hud, cc = H.chapterCard.bind(H); H.chapterCard = (a, b, c = '', d) => { window.__cards.push((a ? a + ' · ' : '') + b + (c ? ' · ' + c : '')); return cc(a, b, c, d); };
   const TH = () => G.story.chapters.find((c) => c.key === 'throttle');
   window.T = {
     th: TH,
@@ -95,9 +95,9 @@ const s0 = await timed(() => {
 });
 console.log('chapter 9 → 10:', JSON.stringify(s0));
 check('a chapter-9 save loads on Zeelich; the isolator clipped on Kell\'s feed by input ends chapter 9', s0.before === 'council' && s0.r !== 'timeout' && s0.lane, { before: s0.before, r: s0.r, lane: s0.lane });
-check('chapter 10 "Borrowed Time" follows in the expanded campaign (its card), numbered 10', s0.key === 'throttle' && s0.n === 10 && s0.cards.some((c) => /Chapter 10 · Borrowed Time/.test(c)), { key: s0.key, n: s0.n, cards: s0.cards });
+check('chapter 10 "Borrowed Time" follows in the expanded campaign (its card), numbered 10', s0.key === 'throttle' && s0.n === 10 && s0.cards.some((c) => /Chapter 4 · What Ballastra Knew · Borrowed Time/.test(c)), { key: s0.key, n: s0.n, cards: s0.cards });
 check("Mira's call: since the stop the mains hammer the shelters; the ship takes him home (no film under ?nocine)", s0.said.some((l) => /The mains under town are hammering/.test(l)) && s0.room === 'citadel' && s0.og[1] && s0.state === 'play', { room: s0.room, og: s0.og });
-check('the objective sends him to Mira at the Water Office; the journal has "10. Borrowed Time"', /Water Office/.test(s0.obj) && s0.journal.includes('10. Borrowed Time'), { obj: s0.obj, j: s0.journal });
+check('the objective sends him to Mira at the Water Office; the journal has "10. Borrowed Time"', /Water Office/.test(s0.obj) && s0.journal.includes('4. Borrowed Time'), { obj: s0.obj, j: s0.journal });
 
 // ---------------------------------------------------------------- the valve room
 const s1 = await timed(() => { const r = P.talk('mira', { run: true }); for (let i = 0; i < 20; i++) game.step(0.1); P.settle(); return { r: r.r, ...T.view() }; });
@@ -195,7 +195,7 @@ const w5 = await timed(() => {
 console.log('the end:', JSON.stringify(w5));
 check('a hand on the lever: Oren lets go; Gilbert takes it ("A hand gets tired. I do not.")', w5.said.some((l) => /I do not push against a hand/.test(l)) && w5.said.some((l) => /A hand gets tired/.test(l)), w5.said);
 check('Vesk on the wire gives his reason (a station that can say no will say no); Zoé answers him', w5.said.some((l) => /will say no/.test(l)) && w5.said.some((l) => /turn their own water on/.test(l)), w5.said);
-check("Baldino's call ends chapter 10: the B-7's return label (Tessa's Float Repairs, Ballastra); chapter 11 begins at Citadel Spaceport (EXP-2)", w5.key === 'ballastra' && w5.n === 11 && w5.room === 'citadel' && w5.cards.some((c) => /Chapter 11 · Ballastra/.test(c)) && w5.said.some((l) => /TESSA'S FLOAT REPAIRS/.test(l)), { key: w5.key, n: w5.n, room: w5.room, cards: w5.cards });
+check("Baldino's call ends chapter 10: the B-7's return label (Tessa's Float Repairs, Ballastra); chapter 11 begins at Citadel Spaceport (EXP-2)", w5.key === 'ballastra' && w5.n === 11 && w5.room === 'citadel' && w5.cards.some((c) => /^Ballastra/.test(c)) && w5.said.some((l) => /TESSA'S FLOAT REPAIRS/.test(l)), { key: w5.key, n: w5.n, room: w5.room, cards: w5.cards });
 const j = await ev(() => game.story.journal().find((c) => /Borrowed Time/.test(c.title))?.lines.map((l) => l.key));
 check('the journal keeps chapter 10\'s seven lines, headed by its "What we know" (P83 S-2)', Array.isArray(j) && j.length === 8 && j[0] === 'know_throttle', j);
 console.log(`chapter 10 bot game time, chapter 9's last step to chapter 11's start: ${played.toFixed(0)} s (${(played / 60).toFixed(1)} min; a floor: the bot walks A* routes and reads every line at once)`);

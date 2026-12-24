@@ -7,7 +7,7 @@
 //   2. no two rooms he walks between (PAIRS, both of them on) wear both the same wall and the same floor; before, some did
 //   3. nothing moved: the same triangles in the room's own pieces, and every collider the same, both ways
 //   5. the crater's gully (part ground): sand all along its floor's line; before, rock broke it
-//   6. the ground's new edge and grain on Citadel, the Desert Island and four isles, the edge alone on the Hamalayi; every
+//   6. the ground's new edge and grain on Citadel, the Desert Island and five isles, the edge alone on the Hamalayi; every
 //      other terrain asks for none, and the list gives nothing for any other name
 //   7. Bug Street's pale roofs (part roofs): one size of slab on all their slopes; before, some five times as big
 //   8. the desert quay (part quay): its edge one course of stone across, its paving 1.6 times as large; not a triangle more
@@ -76,9 +76,9 @@ check('no wall taken for a lamp: the same lamps, lights and halos in every room'
 check('nothing moved: the same triangles in every room\'s pieces', moved.length === 0, moved.map((id) => [id, O.out[id].tris, N.out[id].tris]));
 check('nothing moved: every collider the same', cols.length === 0, cols.map((id) => [id, O.out[id].n, N.out[id].n]));
 check("the crater's gully: sand all along its floor (before, rock broke it)", N.gully.every((r) => r < 0.5) && O.gully.some((r) => r > 0.5), { now: N.gully, old: O.gully });
-const GROUND = { citadel: 'all', desert: 'all', isle_knartas: 'all', isle_mosquibee: 'all', isle_undergas: 'all', isle_celebration: 'all', hamalayi: 'edge' };
-const only = (r, L) => r.terrains.every(([id, on, key]) => on === key && on === (L[id] || '')) && ['citadel', 'desert', 'p68', 'isle_otringal', 'isle_liftdock', 'isle_platform', ...Object.keys(GROUND)].every((id) => r.terrains.some((t) => t[0] === id));
-check('the new ground on Citadel, the Desert Island and four isles, its edge alone on the Hamalayi, on no other island (the Lift Dock and the Platform among them); with the switch off on none', only(N, GROUND) && only(O, {}), { now: N.terrains, old: O.terrains });
+const GROUND = { citadel: 'all', desert: 'all', isle_knartas: 'all', isle_mosquibee: 'all', isle_undergas: 'all', isle_celebration: 'all', isle_platform: 'all', hamalayi: 'edge' };
+const only = (r, L) => r.terrains.every(([id, on, key]) => on === key && on === (L[id] || '')) && ['citadel', 'desert', 'p68', 'isle_otringal', 'isle_liftdock', ...Object.keys(GROUND)].every((id) => r.terrains.some((t) => t[0] === id));
+check('the new ground on Citadel, the Desert Island and five isles, its edge alone on the Hamalayi, on no other island (the Lift Dock among them); with the switch off on none', only(N, GROUND) && only(O, {}), { now: N.terrains, old: O.terrains });
 const LATER = Object.fromEntries(Object.entries(GROUND).filter(([id]) => id !== 'citadel' && id !== 'desert')), given = (r) => Object.fromEntries(r.list);
 check('its list of later islands gives nothing for any other place in the game, nor for a name that is none', N.places > 60 && JSON.stringify(Object.entries(given(N)).sort()) === JSON.stringify(Object.entries(LATER).sort()) && !O.list.length, { now: N.list, old: O.list, places: N.places });
 const one = (L) => L.length > 5 && Math.max(...L) / Math.min(...L) < 1.02;

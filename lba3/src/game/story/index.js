@@ -108,6 +108,7 @@ import { POPIN, inSight, showing, ROOMSIGHT } from '../popin240.js';   // (POPIN
 import '../text/common.js';
 import { headMark } from '../head613.js';   // (HEAD-SPREAD: ?headspread=old)
 import { Hints, thingKey, ballKey } from '../hint613.js';   // (FLOW-613: the journal's Hint, a mark by request, the one offer on evidence)
+import { BIG, bigCard, pageTitle } from '../bigchapters2412.js';   // (BIGCH-2412: seven big chapters, shown only)
 
 // The story in order. Each chapter has a stable key; saves store the key (flags.chapterKey) as well as the
 // position, so chapters can be inserted between existing ones without breaking saves. Chapter numbers shown
@@ -333,7 +334,7 @@ export class Story {
     try { this.refreshCast(); } finally { this.noWalk = false; }
     // (the epilogue's card shows only its title)
     const n = this.number(c.key);
-    g.hud.chapterCard(n ? t('chapter_n', { n }) : '', t('chapter_' + c.key));
+    if (BIG) bigCard(g, c.key); else g.hud.chapterCard(n ? t('chapter_n', { n }) : '', t('chapter_' + c.key));   // (BIGCH-2412)
     // the chapter sets up its scene now (under the fade); its first line waits for the card (below)
     // (say is put back exactly as it was: a wrapper someone set on the game, e.g. a test recording lines, stays)
     const held = [], own = Object.prototype.hasOwnProperty.call(g, 'say') ? g.say : null;
@@ -357,11 +358,12 @@ export class Story {
   // The title card is read on its own: the opening line (and its speech bubble) starts once the card has faded,
   // instead of over it. Twinsen stands while the card shows (no control, as through the fade before it); E / Space
   // / a click after the first second cuts the card short. Game time, so a pause or a slow frame can't overlap them.
-  holdForCard(held) {
+  // (then: what follows the card when it is not the held lines: a new game's first goal, prologue.js)
+  holdForCard(held, then = null) {
     const g = this.game, h = g.hero;
-    const CARD = 3.2, FADE = 0.9, SKIP_AFTER = 1.0, SKIP_FADE = 0.4;   // s (the card's CSS fade-out is 0.9 s)
+    const CARD = g.hud.cardPart ? 2.2 : 3.2, FADE = 0.9, SKIP_AFTER = 1.0, SKIP_FADE = 0.4;   // s (the card's CSS fade-out is 0.9 s)
     // (the lines, in the order the chapter said them — as before, a later say replaces an earlier one)
-    const lines = () => { for (const a of held) g.say(...a); };
+    const lines = () => { for (const a of held) g.say(...a); then?.(); };
     if (g.cutscene || g.state === 'dialog') { g.hud.chapterCardHide(); lines(); return; }   // (a scene of its own: as before)
     let t = 0, end = null;
     g.hud.chapterCardHold();
@@ -508,7 +510,7 @@ export class Story {
     // (JOURNAL-613: every section says where it takes place, `where` (journal613.js); a chapter's page carries its key
     //  and whether it is the one being played, `cur`: the journal knows the current chapter, and the finished ones, by it)
     const f = this.f, W = (base, lines, fallback) => whereOf(base, lines, f, fallback);
-    const out = this.chapters.slice(0, this.index + 1).filter((c) => !c.passThrough && this.inCampaign(c.key)).map((c) => { const n = this.number(c.key), lines = [...this.knows(c), ...c.journal()]; return { title: (n ? n + '. ' : '') + t('chapter_' + c.key), lines, where: W(CHAPTER_WHERE[c.key], lines), chapter: c.key, cur: c === this.cur }; });
+    const out = this.chapters.slice(0, this.index + 1).filter((c) => !c.passThrough && this.inCampaign(c.key)).map((c) => { const n = this.number(c.key), lines = [...this.knows(c), ...c.journal()]; return { title: BIG ? pageTitle(c.key, f) : (n ? n + '. ' : '') + t('chapter_' + c.key), lines, where: W(CHAPTER_WHERE[c.key], lines), chapter: c.key, cur: c === this.cur }; });
     out.push(...this.w8.journal());   // (WAVE8: four ways to walk; the open favours, ahead of the other side stories)
     const life = this.life.journal();
     if (life.length) out.push({ title: t('life_title'), lines: life, where: W('citadel', life) });   // (the Old Pump, the harbour's customs)

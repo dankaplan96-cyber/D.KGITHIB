@@ -22,6 +22,7 @@ import { pumpWaits } from '../pumproom.js';
 import '../text/thread.js';
 import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';   // (CLOSEUP-613 wave 1: the two cocks enlarged; ?closeup613w1=old: a prompt each)
 import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
+import { GOALLESS } from '../goalless2412.js';
 // PUMPSTAR-2212 (a tester, 22.12: "got stuck with the pump for a while, it was not obvious what to check"): down in the
 // pump room the step's star stayed on the door up in the lane, so nothing in the room was marked. Now it stands on the
 // step's own thing, one at a time. `?pumpstar=old`: the door only.
@@ -77,6 +78,7 @@ export class PumpLine {
     if (!f.ct_dry) return ch.goal('ct_obj_home');
     if (this.game.room?.id === 'pumproom' || f.ct_seen || f.ct_bypass) {
       if (this.done) return f.ct_home ? null : ch.goal('ct_obj_street');
+      if (GOALLESS && !f.ct_bypass) return ch.goal('gl_ct_room') + ch.sub(!!f.ct_diagram, 'ct_sub_diagram');
       return ch.goal('ct_obj_room') + (f.ct_bypass ? '' : ch.sub(!!f.ct_diagram, 'ct_sub_diagram') + ch.sub(!!f.ct_felt, 'ct_sub_feel')) + ch.sub(!!f.ct_bypass, 'ct_sub_cock') + (f.ct_bypass ? ch.sub(!!f.ct_strip, 'ct_sub_strip') + ch.sub(!!f.ct_plate, 'ct_sub_plate') : '');
     }
     return ch.goal('ct_obj_lane');
@@ -101,6 +103,13 @@ export class PumpLine {
       return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, up: 1.2, what: 'ct_cock' };
     }
     return !f.ct_strip ? at(U.gauge, 1.2, 'ct_strip') : !f.ct_plate ? at(U.plate, 0.6, 'ct_plate') : null;
+  }
+  // GOALLESS-2412: the Hint for the room's one question, step by step (chapter1.js hint() asks)
+  hint() {
+    const f = this.f, g = this.game;
+    if (!GOALLESS || !this.on || !f.ct_dry || f.ct_bypass || f.c1_tour || g.room?.id !== 'pumproom') return null;
+    const at = this.step(), n = !f.ct_diagram ? 1 : !f.ct_felt ? 2 : 3;
+    return { id: 'gl:ct' + n, dir: 'gl_ct_dir', place: 'gl_ct_pl' + n, sol: n === 3 ? ['gl_ct_sol', { k: g.hud?.key?.('interact') ?? 'E' }] : null, mark: at ? { x: at.x, z: at.z } : null };
   }
   journal() { const f = this.f; return [{ key: 'ct_j_dry', done: !!f.ct_dry }, { key: 'ct_j_bypass', done: !!f.ct_bypass }, { key: 'ct_j_strip', done: !!(f.ct_strip && f.ct_plate) }].filter((l) => l.done && this.on); }
   items() { const f = this.f; return f.ct_strip && !f.zt_bench ? [{ id: 'pstrip', icon: 'strip' }] : []; }
@@ -135,7 +144,7 @@ export class PumpLine {
       if (x > c.x + 0.3) consider(dist(x, c.z), 1.05, { kind: 'ct_feel', which: 'copper', label: FEEL.copper, at: touch(x, c.z, c.a, c.clip) }); }
     // (P39: each cock its own prompt, naming its line as its tag does; ranked by its wheel, not by where the hand goes on
     //  it — the hand is at the wheel's right, so from the lower's place the upper's hand point was as near as its own)
-    if (!f.ct_bypass) for (const k of ['upper', 'lower']) { const c = U.cocks[k], w = c.wheel || c; consider(dist(w.x, w.z), 1.0, { kind: 'ct_cock', which: k, label: k === 'upper' ? 'p_cock_sq' : 'p_cock_ho' }); }
+    if (!f.ct_bypass) for (const k of ['upper', 'lower']) { const c = U.cocks[k], w = c.wheel || c; consider(dist(w.x, w.z), 1.0, { kind: 'ct_cock', which: k, label: GOALLESS ? (k === 'upper' ? 'gl_p_up' : 'gl_p_lo') : k === 'upper' ? 'p_cock_sq' : 'p_cock_ho' }); }
     consider(dist(U.plate.x, U.plate.z), 1.0, { kind: 'ct_plate', label: 'p_plate' });
     if (!f.ct_strip) consider(dist(U.gauge.x, U.gauge.z), 1.0, { kind: 'ct_strip', label: f.ct_bypass ? 'p_strip' : 'p_look' });
   }
@@ -169,8 +178,8 @@ export class PumpLine {
         if (CLOSEUP_W1 && !it.picked && !f.ct_bypass) {
           const ks = ['upper', 'lower'];
           openCloseup(g, {
-            title: 'cuw1_ct_title', note: f.ct_diagram ? 'ct_diagram' : 'cuw1_ct_note0', ctrl: CTRL_W1, paint: paintWheel, steps: 2, angle: (v) => (v ? Math.PI / 2 : 0),
-            parts: () => ks.map((k, i) => ({ value: U.cocks[k].open ? 1 : 0, num: i + 1, rim: '#c8302a', label: k === 'upper' ? 'p_cock_sq' : 'p_cock_ho' })),
+            title: GOALLESS ? 'gl_ct_room' : 'cuw1_ct_title', note: f.ct_diagram ? 'ct_diagram' : 'cuw1_ct_note0', ctrl: CTRL_W1, paint: paintWheel, steps: 2, angle: (v) => (v ? Math.PI / 2 : 0),
+            parts: () => ks.map((k, i) => ({ value: U.cocks[k].open ? 1 : 0, num: i + 1, rim: '#c8302a', label: GOALLESS ? (k === 'upper' ? 'gl_ct_up' : 'gl_ct_lo') : k === 'upper' ? 'p_cock_sq' : 'p_cock_ho' })),
             turn: (i) => ({ close: true, then: () => this.interact({ kind: 'ct_cock', which: ks[i], picked: true }) }),
           }, ks.indexOf(it.which));
           return true;

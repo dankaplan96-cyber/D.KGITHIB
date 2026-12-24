@@ -15,6 +15,7 @@
 // Evidence: automated runtime only (SwiftShader).
 import * as THREE from 'three';
 import { mergeGeos, VC } from './kit.js';
+import { CRITIC } from './critic2412.js';
 
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const M = (x, y, z, ry = 0, rx = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(1, 1, 1));
@@ -77,7 +78,12 @@ const PZ = 0.95, FX = 2.97, BACK = 3.36, COLS = [-0.55, 0, 0.55], GY = 1.62, TY 
 export const PRESS_GOAL = [1, 2, 1];   // the right readings, left to right (story/ch17evidence.js: taps 1, 0, 1)
 const ang = (v) => (-110 + v * 55) * Math.PI / 180;
 export function press17(B, R) {
-  const g = B.group, iron = '#3b3f45', ironL = '#50565e', copper = '#c8743a', brass = '#c89a3c', face = '#efe9da';
+  // (CRITIC-2412 C3: by the right-hand wall its open front was turned from the camera, and he stood behind it as a blue
+  //  shape through the whole puzzle. By the left wall, turned half round: the camera looks into it. The cot is where it
+  //  was: hq613.js. All below is written for the right-hand wall; `at` is the turn)
+  const g = CRITIC ? new THREE.Group() : B.group, at = (x, z) => (CRITIC ? [-x, 2 * PZ - z] : [x, z]);
+  if (CRITIC) { g.rotation.y = Math.PI; g.position.z = 2 * PZ; g.name = 'ev17'; B.group.add(g); }
+  const iron = '#3b3f45', ironL = '#50565e', copper = '#c8743a', brass = '#c89a3c', face = '#efe9da';
   // the body: back plate, sides, top, bottom, a plinth (open at the front: the doors close it)
   const body = [
     piece(box(0.06, 2.2, 1.9), iron, M(BACK + 0.07, 1.1, PZ)),
@@ -88,7 +94,7 @@ export function press17(B, R) {
     piece(box(0.01, 0.06, 0.5), brass, M(FX - 0.005, 2.16, PZ)),
   ];
   vcMesh(body, g, 'ev17press');
-  B.col(BACK - 0.15 + 0.03, PZ, 0.27, 0.97, 2.26, { noStand: true });   // (the press, its doors shut or open: the leaves have none)
+  B.col(at(BACK - 0.12, PZ)[0], PZ, 0.27, 0.97, 2.26, { noStand: true });   // (the press, its doors shut or open: the leaves have none)
   // the panel on the back plate: the gauges' faces and bands, the pipes, the taps' stems and wheels' rims
   const P = [], dial = (cz, goal) => {
     const at = (rr, a0, a1, color, dx) => { const ge = new THREE.RingGeometry(rr[0], rr[1], 18, 1, Math.PI / 2 - a1, a1 - a0); ge.rotateY(-Math.PI / 2); P.push(piece(ge, color, M(BACK - dx, GY, PZ + cz))); };
@@ -154,8 +160,8 @@ export function press17(B, R) {
   };
   put();
   R.updaters.push((dt) => sync(Math.min(dt, 0.1)));
-  const W = (x, z) => ({ ...B.world(x, z) });
-  R.ev17 = {
+  const W = (x, z) => ({ ...B.world(...at(x, z)) });
+  R.ev17 = { out: CRITIC ? 1 : -1,   // (the way out of its front, along x)
     front: W(FX - 0.55, PZ), taps: COLS.map((c) => W(FX - 0.5, PZ + c)), tapAt: COLS.map((c) => ({ ...W(BACK - 0.12, PZ + c), y: TY })), drawer: W(FX - 0.5, PZ), drawerAt: { ...W(BACK - 0.4, PZ), y: 0.45 },
     gaugeAt: COLS.map((c) => ({ ...W(BACK - 0.02, PZ + c), y: GY })),
     // st: { open, taps [3], read [3], drawer, file }  (now: on a load, no swing)

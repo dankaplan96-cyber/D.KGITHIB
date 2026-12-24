@@ -28,6 +28,7 @@ import { P207 } from '../puzzles207.js';   // (PUZZLES-207, ?puzzles207=1: Baldi
 import '../text/puzzles207.js';
 import '../text/dials613.js';   // (DIALS-613, CLOSEUP-613)
 import { revealBeat, twoShot, solidAt } from './revealcam.js';
+import { CRITIC } from '../critic2412.js';
 import { LiftThread } from './zeelift.js';
 import { SWEEP35 } from '../sweep35.js';   // (SWEEP-35: Zoé's segment resumes after a Continue; ?sweep35=old)
 import { PLACES164 } from '../places164.js';   // (PLACES-164 §6: the mills' work line, story/millwork.js; §5: each dial set right steadies part of the signal)
@@ -38,6 +39,7 @@ import { FLOW613E, DIAL_WORDS } from '../hint613.js';
 import { DIALS613, dialFaceCanvas, windowCanvas, logRowCanvas, drawLogPage } from '../dials613.js';   // (DIALS-613: the lamp room readable; ?dials613=old)
 import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';   // (CLOSEUP-613: the dials enlarged)
 import { t } from '../i18n.js';   // (FLOW-613 wave 6: the lamp room's own Hint)
+import { GOALLESS } from '../goalless2412.js';
 const CAMSCENE = typeof location === 'undefined' || !/[?&]camscene613=old\b/.test(location.search);   // (CAMSCENE-613: Baldino walks up to talk after the descent)
 const VESKWATCH = typeof location === 'undefined' || !/[?&]veskwatch613=old\b/.test(location.search);   // (VESKWATCH-613: Twinsen watches Vesk go down)
 // CONSOLE-1212 (the owner's play 12.12, the end of chapter 3): the console scene was said by people who were not there —
@@ -210,11 +212,20 @@ export class Chapter2 extends ChapterBase {
     //  lies laid up there, U-1 The Last Ferry: its own rule, story/ferry.js, says whether it is seen)
     Z.ferry?.setVisible?.(!!this.story.ferry?.open);
     this.story.refreshCast({ walk: true });
+    // (CRITIC-2412 Z1: the words tell of a pink sky and islands on a sea of clouds, and the picture was the gate's wall: it
+    //  is taken from the gate's side, over him to the ship and the clouds, and comes round with Doran's first word)
+    const look = CRITIC ? revealBeat(g, { room: g.room?.id ?? null, in: 0.05 }) : null;
+    if (look) {
+      const h = g.hero, sx = Math.sin(h.angle), cz = Math.cos(h.angle), y = h.pos.y;
+      let d = 4.2; while (d > 2 && solidAt(g, h.pos.x + sx * d + cz, y + 2, h.pos.z + cz * d - sx, 0.4)) d -= 0.3;
+      look.show(({ t }) => ({ pos: new THREE.Vector3(h.pos.x + sx * d + cz, y + 2.1 + Math.min(t, 8) * 0.06, h.pos.z + cz * d - sx), look: new THREE.Vector3(h.pos.x - sx * 6 - cz * 0.6, y + 1.5, h.pos.z - cz * 6 + sx * 0.6), fov: 52 }), 0.05);
+    }
     this.chain([['narrator', 'c2_arrive'], ['doran', 'c2_doran_1'], ['hero', this.lift.on ? 'zt_tw_arrive' : 'c2_tw_arrive']], () => {
+      look?.release(1.2);
       this.f.c2_started = true;
       this.story.refreshCast({ walk: true });
       this.confiscate();
-    });
+    }, (i) => { if (i === 1) look?.release(1.2); });
   }
   // the setback: the project's guard meets the ship and takes the evacuation plan (it ends up in the depot)
   confiscate() {
@@ -579,7 +590,7 @@ export class Chapter2 extends ChapterBase {
       parts: () => (this.dials ||= [1, 2, 0]).map((v, i) => ({ value: v, ring: rings[i], num: i + 1 })),
       face: (ring) => dialFaceCanvas(ring),
       turn: (i) => { const d = this.turnDial(i), gl = P207 ? this.p207Turned(true) : null; return ['zoe', gl || 'c2_dial_' + DIAL[d[i]]]; },   // (CLOSEUP-613 wave 1: Zoé's glint line as the caption: a talk started under the open screen left it up over play)
-      clues: () => (LOG613 ? (this.p207Marks() >= 3 ? SOLUTION.map((v, i) => ({ canvas: (this._lg613rows ||= SOLUTION.map((s, j) => logRowCanvas(s, j + 1)))[i], text: ['lg613_clue', { n: i + 1, sym: t(DIAL_WORDS[v]) }] })) : []) : P207 ? (R?.keeperMarks || []).filter((m) => (f.p207_marks || 0) & (1 << m.i)).sort((a, b) => a.i - b.i).map((m) => ({ canvas: windowCanvas(SOLUTION[m.i], 128, 160), text: ['cu613_clue', { n: m.i + 1, sym: t(DIAL_WORDS[SOLUTION[m.i]]) }] })) : []),
+      clues: () => (GOALLESS ? [] : LOG613 ? (this.p207Marks() >= 3 ? SOLUTION.map((v, i) => ({ canvas: (this._lg613rows ||= SOLUTION.map((s, j) => logRowCanvas(s, j + 1)))[i], text: ['lg613_clue', { n: i + 1, sym: t(DIAL_WORDS[v]) }] })) : []) : P207 ? (R?.keeperMarks || []).filter((m) => (f.p207_marks || 0) & (1 << m.i)).sort((a, b) => a.i - b.i).map((m) => ({ canvas: windowCanvas(SOLUTION[m.i], 128, 160), text: ['cu613_clue', { n: m.i + 1, sym: t(DIAL_WORDS[SOLUTION[m.i]]) }] })) : []),
       ready: () => (this.dials || [1, 2, 0]).every((v, i) => v === SOLUTION[i]),
       action: { label: 'cu613_broadcast', run: () => ((this.dials || [1, 2, 0]).every((v, i) => v === SOLUTION[i]) ? this.broadcast() : this.micWrong()) },
       offer: fromMic,   // (CLOSEUP-613 wave 1: opened at the microphone, Broadcast is there from the start)

@@ -26,14 +26,16 @@
 //   Vesk, by the verdict, optional: repair, at the harbour's heat post under watch (the posts draw the shield's spare
 //   heat through the old main; it ends in the valve room); prison or partial, his letter, through Mira.
 // Every step saves; a save at any step loads to it; the spots' sparks, the vents and the fight are rebuilt from the flags.
+import { BIG, bigCard, pageTitle } from '../bigchapters2412.js';
 import { t } from '../i18n.js';
 import { CH19, c18Verdict } from '../ch1718.js';
 import { FLOW613 } from '../hint613.js';
 import { whereOf } from '../journal613.js';
 import { Spark, Furnace, EMBER } from '../ember19.js';
 import { ch19Piece } from '../art19.js';
-import { COLD } from '../tools.js';
+import { COLD, LANCE } from '../tools.js';
 import '../text/ch19.js';
+import { ITEMS } from '../items2312.js';   // (ITEMS-2312: Mira's flask goes on Bram's lance)
 
 const VALVES = 'valves', OFFICE = 'office', HOUSE = 'house';
 // the places (Citadel's own, read at runtime where the world has them; probed in tests/ch19.mjs)
@@ -198,7 +200,7 @@ export class Ch19 {
     const g = this.game, f = this.f, S = this.story;
     this._busy = true;
     const n = S.number('core');
-    g.hud.chapterCard(n ? t('chapter_n', { n: n + 3 }) : '', t('c19_title'));
+    if (BIG) bigCard(g, 'c19'); else g.hud.chapterCard(n ? t('chapter_n', { n: n + 3 }) : '', t('c19_title'));
     const held = [], own = Object.prototype.hasOwnProperty.call(g, 'say') ? g.say : null;
     g.say = (...a) => { held.push(a); };
     try {
@@ -297,7 +299,7 @@ export class Ch19 {
     });
   }
   // (hot: a blow hisses off. Told once a visit)
-  hotHit() { if (!this._told.hot) { this._told.hot = true; this.game.hud.toast(this.game.hero.arms?.coldflask ? 'c19_toast_hot2' : 'c19_toast_hot'); } }
+  hotHit() { if (!this._told.hot) { this._told.hot = true; this.game.hud.toast(this.game.hero.arms?.coldflask ? (ITEMS ? 'it23_toast_hot2' : 'c19_toast_hot2') : 'c19_toast_hot'); } }
 
   // ---------------------------------------------------------------- 4 / 5. the yard and the three places
   // Each place's sparks are made when he comes within reach, and taken away when he leaves it (or a load); only the
@@ -444,10 +446,12 @@ export class Ch19 {
     }
     if (!this.F) this.startFight();
   }
+  // the flask full (ITEMS-2312: the lance's own tank, with the flask on it)
+  fullFlask() { const A = this.game.hero.arms; if (!A?.coldflask) return; A.cold = COLD.tank; if (ITEMS) { A.lance = true; A.water = LANCE.tank; } }
   startFight() {
     const g = this.game, h = g.hero;
     // (a full flask, and the save made here: a fight lost is the usual Game Over, and Retry starts it again at the ladder)
-    if (h.arms?.coldflask) h.arms.cold = COLD.tank;
+    this.fullFlask();
     g.save(false);
     const mod = {
       hotHit: (e) => this.hotHit(e),
@@ -526,7 +530,7 @@ export class Ch19 {
     const g = this.game, f = this.f, room = this.room(), A = g.hero.arms || {};
     // the flask filled: at any water kit2.js knows, and at the chapter's own (the quay, the strongroom's tank,
     // valve IV's drain cock)
-    if (A.coldflask && A.cold < COLD.tank) {
+    if (A.coldflask && (ITEMS ? A.water < LANCE.tank : A.cold < COLD.tank)) {
       const w = this.story.kit2?.waterNear?.();
       const own = room === VALVES ? COCK : room === OFFICE ? TANK : !room ? (dist(QUAY.x, QUAY.z) < dist(QSPOT.x, QSPOT.z) ? QUAY : { x: QSPOT.x, z: QSPOT.z - 1.0 }) : null;
       if (w) consider(Math.max(0.05, dist(w.x, w.z) - 0.8), 1.6, { kind: 'c19_fill', label: 'p_fill' });
@@ -540,7 +544,7 @@ export class Ch19 {
   interact(it) {
     const g = this.game, f = this.f;
     switch (it.kind) {
-      case 'c19_fill': { const T = g.gadgets?.tools; if (T?.coldFill()) { g.hud.toast('c19_toast_filled'); if (!this.F) g.save(false); } T?.fill?.(); return true; }   // (the lance too, if he carries it)
+      case 'c19_fill': { const T = g.gadgets?.tools; if (T?.coldFill()) { g.hud.toast(ITEMS ? 'it23_toast_filled' : 'c19_toast_filled', { n: LANCE.tank }); if (!this.F) g.save(false); } T?.fill?.(); return true; }   // (the lance too, if he carries it)
       case 'c19_pipe': this.epi.chain([['hero', 'c19_tw_pipe']]); return true;
       case 'c19_winch':
         if (!this._ventCool) { this.epi.chain([['hero', 'c19_tw_steam']]); return true; }
@@ -608,12 +612,12 @@ export class Ch19 {
   office(npc) {
     const g = this.game, f = this.f;
     this._busy = true; npc?.engage?.();
-    this.epi.chain([['zoe', 'c19_zoe_o1'], ['hero', 'c19_tw_o1'], ['arthur', 'c19_ar_o1'], ['mira', 'c19_mi_o1'], ['mira', 'c19_mi_o2'], ['zoe', 'c19_zoe_o2'], ['narrator', 'c19_n_o1'], ['zoe', 'c19_zoe_o3'], ['mira', 'c19_mi_o3']], () => {
+    this.epi.chain([['zoe', 'c19_zoe_o1'], ['hero', 'c19_tw_o1'], ['arthur', 'c19_ar_o1'], ['mira', 'c19_mi_o1'], ['mira', 'c19_mi_o2'], ...(ITEMS ? [['zoe', 'it23_zoe_o2'], ['narrator', 'it23_n_o1'], ['zoe', 'it23_zoe_o3']] : [['zoe', 'c19_zoe_o2'], ['narrator', 'c19_n_o1'], ['zoe', 'c19_zoe_o3']]), ['mira', 'c19_mi_o3']], () => {
       npc?.release?.();
-      const A = g.hero.arms; A.coldflask = true; A.cold = COLD.tank;
+      g.hero.arms.coldflask = true; this.fullFlask();
       f.c19_flask = true; this._busy = false;
       g.save(false);
-      g.found('coldflask', 'it_coldflask', () => g.hud.toast('c19_toast_how', { i: g.hud.kref?.('inventory') ?? '', r: g.hud.kref?.('swap') ?? '', k: g.hud.kref?.('attack') ?? '' }));
+      g.found(ITEMS ? 'coldlance' : 'coldflask', ITEMS ? 'it_coldlance' : 'it_coldflask', () => g.hud.toast(ITEMS ? 'it23_toast_how' : 'c19_toast_how', { i: g.hud.kref?.('inventory') ?? '', r: g.hud.kref?.('swap') ?? '', k: g.hud.kref?.('attack') ?? '' }));
       this.story.refreshCast({ walk: true }); g.updateObjective();
     });
   }
@@ -623,7 +627,7 @@ export class Ch19 {
     this._busy = true; npc?.engage?.();
     this.epi.chain([['zoe', 'c19_zoe_d1'], ['mira', 'c19_mi_d1'], ['arthur', 'c19_ar_d1'], ['zoe', 'c19_zoe_d2'], ['arthur', 'c19_ar_d2'], ['hero', 'c19_tw_d1'], ['arthur', 'c19_ar_d3'], ['zoe', 'c19_zoe_d3']], () => {
       npc?.release?.();
-      const A = g.hero.arms; if (A.coldflask) A.cold = COLD.tank;
+      this.fullFlask();
       f.c19_down = true; this._busy = false;
       this.look();
       this.story.refreshCast({ walk: true }); g.updateObjective(); g.save(false);
@@ -647,9 +651,9 @@ export class Ch19 {
     if (!this.open()) return '';
     const e = this.epi, f = this.f, s = this.stepOf();
     if (s === 0) return e.goal('c19_obj_pre');
-    if (s === 9) return e.goal('c19_obj_next') + e.sub(false, 'c19_s_next');
+    if (s === 9) return e.goal('c19_obj_next') + e.sub(false, BIG ? 'bc_c19_s_next' : 'c19_s_next');
     const sub = (k) => e.sub(false, k);
-    let out = e.goal('c19_obj');
+    let out = e.goal(BIG ? 'bc_c19_obj' : 'c19_obj');
     if (s === 1) out += sub('c19_s_boat');
     else if (s === 2) out += sub('c19_s_trail');
     else if (s === 3) out += sub('c19_s_office');
@@ -688,7 +692,7 @@ export class Ch19 {
     if (!this.on()) return [];
     const f = this.f, out = [{ key: 'c19_j_boat', done: !!f.c19_boat }];
     if (f.c19_boat) out.push({ key: 'c19_j_trail', done: !!f.c19_trail });
-    if (f.c19_trail) out.push({ key: 'c19_j_flask', done: !!f.c19_flask });
+    if (f.c19_trail) out.push({ key: ITEMS ? 'it23_j_flask' : 'c19_j_flask', done: !!f.c19_flask });
     if (f.c19_flask) out.push({ key: 'c19_j_yard', done: !!f.c19_yard });
     if (f.c19_yard) for (const k of SPOTS) out.push({ key: SPOT_J[k], done: !!f['c19_' + k] });
     if (this.three()) out.push({ key: 'c19_j_down', done: !!f.c19_down });
@@ -702,7 +706,7 @@ export class Ch19 {
   section() {
     if (!this.on()) return [];
     const n = this.story.number('core');
-    return [{ title: (n ? n + 3 + '. ' : '') + t('c19_title'), lines: this.journal(), where: whereOf('citadel') }];
+    return [{ title: BIG ? pageTitle('c19', this.f) : (n ? n + 3 + '. ' : '') + t('c19_title'), lines: this.journal(), where: whereOf('citadel') }];
   }
   items() {
     if (!this.on()) return [];
@@ -714,7 +718,7 @@ export class Ch19 {
   hint() {
     if (!FLOW613 || !this.open()) return null;
     const s = this.stepOf(), room = this.room(), m = (p) => (p ? { x: p.x, z: p.z } : null);
-    const H = (k, mark) => ({ id: 'c19:' + k, dir: 'h19_' + k + '_dir', place: 'h19_' + k + '_place', sol: 'h19_' + k + '_sol', mark });
+    const H = (k, mark) => ({ id: 'c19:' + k, dir: 'h19_' + k + '_dir', place: 'h19_' + k + '_place', sol: ITEMS && (k === 'yard' || k === 'sq') ? 'it23_' + k + '_sol' : 'h19_' + k + '_sol', mark });
     switch (s) {
       case 0: return H('home', m(this.W()?.houses?.[0]?.door));
       case 1: return H('boat', m(QUAY));
@@ -726,7 +730,7 @@ export class Ch19 {
       case 7: return H(room === VALVES ? 'fight' : 'valves', room === VALVES ? null : m(this.officeDoor()));
       case 7.5: return H('ring', null);
       case 8: return H('mira', m(this.officeDoor()));
-      case 9: return H('next', null);
+      case 9: return BIG ? { ...H('next', null), place: 'bc_h19_next_place' } : H('next', null);
     }
     return null;
   }

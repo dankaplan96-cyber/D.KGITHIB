@@ -34,6 +34,7 @@
 //   every room  R.looks [{id, x,z,y, r}]: the things that look usable and answer (deeplife.js gives the line by phase)
 //   c3shaft     R.crew {guard:{x,z,a}}            c3deep  R.hoist {x,z, open, setOpen(b)}, R.crew {tolli:[stops]}
 //   c3core      R.crew {sala:{x,z,a}}: the shield crew's reader at the console's end once Vesk is gone
+import { CORECLOSE, VOID } from './corelook2412.js';
 import * as THREE from 'three';
 import { crystalGeo as cryGeo, crystalMats, addCrystal, gemGeo } from './crystallook.js';
 import { RoomBuilder, glowSprite, twoSided, sag } from './interiors.js';
@@ -1836,6 +1837,7 @@ function buildCore(scene, physics) {
   const R = B.room, k = B.k, kt = new Kit(B.group);
   const Rr = 12.2, ringIn = 11.6, DX = 12.4, DYh = 9.6;
   R.view = 22.5; R.wide = true; R.follow = 0.25; R.cave = true; R.music = 'boss';
+  if (CORECLOSE) { R.view = 20; R.follow = 0.45; R.void = VOID; }   // (CORECLOSE-2412: the arena fills the screen, the cave's dark violet round it and not black)
   const rock = rockMat('#9c90a8'), rockD = rockMat('#6c6078');
   const F0 = (3 * Math.PI) / 4, F1 = (7 * Math.PI) / 4, N0 = -Math.PI / 4;
   const ENT = Math.PI * 0.78;

@@ -177,7 +177,7 @@ const rows = () => ev(() => [...document.querySelectorAll('#loadgame .slot')].ma
 await page.click('#btn-load'); await ev(() => game.step(0.05));
 const L = await rows();
 const expLabel = await ev(() => document.querySelector('#loadgame .slot-exp')?.textContent || '');
-check('the Load list: a network save shows chapter 10 (the base game\'s numbers), the council save chapter 9, the later build\'s save its last known chapter (the shell, chapter 15)', /Chapter 10 · Baldino's Network/.test(L[1].txt) && /Chapter 9 · The Council/.test(L[5].txt) && /Chapter 15 · The Shell/.test(L[6].txt) && /Home/.test(L[2].txt), L);
+check('the Load list: a network save shows chapter 10 (the base game\'s numbers), the council save chapter 9, the later build\'s save its last known chapter (the shell, chapter 15)', /Chapter 4 · Baldino's Network/.test(L[1].txt) && /Chapter 3 · The Council/.test(L[5].txt) && /Chapter 5 · The Shell/.test(L[6].txt) && /Home/.test(L[2].txt), L);
 check('the Load list offers "Expanded campaign: start at chapter 10" under the base-game saves only (network, finished), not under the council or earlier saves', L[1].exp && L[2].exp && !L[4].exp && !L[5].exp && !L[6].exp && !L[0].exp && expLabel === 'Expanded campaign: start at chapter 10', { L, expLabel });
 const v5before = await get(slotK(2));
 await page.click('#loadgame .slot-exp[data-slot="2"]'); await ev(() => game.step(0.05));
@@ -187,7 +187,7 @@ await page.click('#expslot .slot[data-slot="3"]'); await ev(() => game.step(0.05
 const s3 = await get(slotK(3)), src2 = await get(slotK(2));
 const back = await ev(() => ({ screen: game.screen, msg: document.querySelector('#loadgame .menu-msg').textContent, sel: document.querySelector('#loadgame .sel')?.dataset.slot }));
 console.log('new slot 3:', JSON.stringify({ ...s3, thumb: s3?.thumb ? 'yes' : 'no' }).slice(0, 1500));
-check('an empty slot takes the new save at once; back on the Load list with the new slot selected and a short message', back.screen === 'loadgame' && /Chapter 10 saved in Slot 3/.test(back.msg) && back.sel === '3', back);
+check('an empty slot takes the new save at once; back on the Load list with the new slot selected and a short message', back.screen === 'loadgame' && /Chapter 4 saved in Slot 3/.test(back.msg) && back.sel === '3', back);
 check('the source save is untouched (still its format-5 self, byte for byte)', JSON.stringify(src2) === JSON.stringify(v5before) && src2.v === 5, { v: src2?.v });
 const f3 = s3?.flags || {};
 check('the new save: format 6, chapter 10 (throttle) of the expanded campaign, in the council chamber', s3?.v === 6 && f3.chapterKey === 'throttle' && f3.chapter === 9 && f3.exp === 1 && !('exp_base' in f3) && s3.room === 'council', { v: s3?.v, key: f3.chapterKey, ch: f3.chapter, exp: f3.exp, room: s3?.room });
@@ -217,7 +217,7 @@ await ev(() => game.save(false));
 console.log('chapter-10 start loaded:', JSON.stringify({ n0, cardN, n1 }));
 check('loading the chapter-10 start: chapter 10 of the expanded campaign plays (Borrowed Time: Mira\'s call); chapter 11 Ballastra comes after it (EXP-2)', n0.key === 'throttle' && n1.key === 'throttle' && n1.chapter === 9 && n1.exp === 1 && !n1.base && n1.og && n1.next === 'ballastra', { n0: [n0.key, n0.room], n1: [n1.key, n1.chapter, n1.n, n1.og, n1.next], cardN });
 check('…nothing of the later chapters: no network flags, no pulse tool, no hop-pack, the magic still 3, kashes as saved (123: nothing paid for the later chapters)', n1.c10 === 0 && !n1.pulse && !n1.jet && n1.lv === 3 && n1.coins === 123 && n1.owed.length === 0, n1);
-check('…the journal has a page for chapter 10 ("10. Borrowed Time") and none for the three empty shells after it', n1.journal.includes('10. Borrowed Time') && !n1.journal.some((t) => /Under the Well|Ballastra|Balances/.test(t)) && n1.journal.includes('9. The Council'), n1.journal);
+check('…the journal has a page for chapter 10 ("10. Borrowed Time") and none for the three empty shells after it', n1.journal.includes('4. Borrowed Time') && !n1.journal.some((t) => /Under the Well|Ballastra|Balances/.test(t)) && n1.journal.includes('9. The Council'), n1.journal);
 
 // ---------------------------------------------------------------- the council save, before the vote (the expanded campaign)
 await title();
@@ -240,7 +240,7 @@ await loadSlot(1);
 await settle();
 const w0 = await view();
 const wb = await get('lba3_slot_1_backup_v5');
-check('a v5 network save goes on as the base game: exp_base, network still chapter 10, position 13, then the shell (no new chapters), its journal page "10."', w0.key === 'network' && w0.chapter === 13 && w0.base === 1 && !w0.exp && w0.n === 10 && w0.next === 'shell' && w0.journal.includes("10. Baldino's Network") && !w0.journal.some((t) => /^1[3-6]\./.test(t)) && JSON.stringify(wb) === JSON.stringify(network5), { w0: [w0.key, w0.chapter, w0.base, w0.n, w0.next], j: w0.journal });
+check('a v5 network save goes on as the base game: exp_base, network still chapter 10, position 13, then the shell (no new chapters), its journal page "10."', w0.key === 'network' && w0.chapter === 13 && w0.base === 1 && !w0.exp && w0.n === 10 && w0.next === 'shell' && w0.journal.includes("4. Baldino's Network") && !w0.journal.some((t) => /Ballastra|Borrowed Time|Cradles|Balances/.test(t)) && JSON.stringify(wb) === JSON.stringify(network5), { w0: [w0.key, w0.chapter, w0.base, w0.n, w0.next], j: w0.journal });
 check('…Baldino\'s owed kashes are paid once on the load (50 + 2 x 5 = 60), the debt gone', w0.coins === 60 && !w0.owed.some((o) => o.startsWith('w_owe')), { coins: w0.coins, owed: w0.owed });
 await ev(() => game.save(false));
 await title(true);

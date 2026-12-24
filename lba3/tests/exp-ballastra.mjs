@@ -34,7 +34,7 @@ const helpers = () => ev(() => {
   const G = game;
   window.__said = []; const say0 = G.say.bind(G);
   G.say = (name, text, cb, sp, col) => { window.__said.push((name ? name + ': ' : '') + (Array.isArray(text) ? text.join(' ') : text)); return say0(name, text, cb, sp, col); };
-  window.__cards = []; const H = G.hud, cc = H.chapterCard.bind(H); H.chapterCard = (a, b) => { window.__cards.push((a ? a + ' · ' : '') + b); return cc(a, b); };
+  window.__cards = []; const H = G.hud, cc = H.chapterCard.bind(H); H.chapterCard = (a, b, c = '', d) => { window.__cards.push((a ? a + ' · ' : '') + b + (c ? ' · ' + c : '')); return cc(a, b, c, d); };
   const CH = (k) => G.story.chapters.find((c) => c.key === k);
   window.T = {
     ch: () => CH('ballastra'), th: () => CH('throttle'),
@@ -105,8 +105,8 @@ const s0 = await timed(() => {
 });
 console.log('chapter 10 → 11:', JSON.stringify(s0).slice(0, 1600));
 check("chapter 10's end in the expanded campaign: Baldino asks where the B-7 came from; Zoé's return label names Tessa's Float Repairs on Ballastra", s0.before === 'throttle' && s0.said.some((l) => /That B-7 let one station say no/.test(l)) && s0.said.some((l) => /TESSA'S FLOAT REPAIRS · FLOAT HARBOR · BALLASTRA/.test(l)), s0.said.slice(-14));
-check('chapter 11 "Ballastra" follows (its card), numbered 11, at Citadel Spaceport by Doran and the freighter', s0.key === 'ballastra' && s0.n === 11 && s0.cards.some((c) => /Chapter 11 · Ballastra/.test(c)) && s0.room === 'citadel' && s0.doran?.present && s0.doran.d < 5, { key: s0.key, n: s0.n, cards: s0.cards, doran: s0.doran });
-check('the objective: board the freighter; the label in his pockets; the journal has "11. Ballastra"', /Board Doran's freighter/.test(s0.obj) && s0.items.includes('bl_label') && s0.journal.includes('11. Ballastra'), { obj: s0.obj, items: s0.items, j: s0.journal });
+check('chapter 11 "Ballastra" follows (its card), numbered 11, at Citadel Spaceport by Doran and the freighter', s0.key === 'ballastra' && s0.n === 11 && s0.cards.some((c) => /^Ballastra/.test(c)) && s0.room === 'citadel' && s0.doran?.present && s0.doran.d < 5, { key: s0.key, n: s0.n, cards: s0.cards, doran: s0.doran });
+check('the objective: board the freighter; the label in his pockets; the journal has "11. Ballastra"', /Board Doran's freighter/.test(s0.obj) && s0.items.includes('bl_label') && s0.journal.includes('4. Ballastra'), { obj: s0.obj, items: s0.items, j: s0.journal });
 
 // ---------------------------------------------------------------- the freighter to Float Harbor
 await ev(() => { T.talk('doran'); });
@@ -285,8 +285,8 @@ const e2 = await timed(() => {
   return { ...T.view(), said: window.__said.slice(-8) };
 });
 console.log('the end:', JSON.stringify(e2).slice(0, 1200));
-check('the next chapter begins on Ballastra: chapter 12 "The House of Balances"', e2.key === 'balances' && e2.n === 12 && e2.cards.some((c) => /Chapter 12 · The House of Balances/.test(c)), { key: e2.key, n: e2.n, room: e2.room, cards: e2.cards });
-const j = await ev(() => game.story.journal().find((c) => /^11\. Ballastra/.test(c.title))?.lines.map((l) => l.key));
+check('the next chapter begins on Ballastra: chapter 12 "The House of Balances"', e2.key === 'balances' && e2.n === 12 && e2.cards.some((c) => /^The House of Balances/.test(c)), { key: e2.key, n: e2.n, room: e2.room, cards: e2.cards });
+const j = await ev(() => game.story.journal().find((c) => /^4\. Ballastra/.test(c.title))?.lines.map((l) => l.key));
 check("the journal keeps chapter 11's eight lines, headed by its \"What we know\" (P83 S-2)", Array.isArray(j) && j.length === 9 && j[0] === 'know_ballastra', j);
 console.log(`chapter 11 bot game time, chapter 10's last step to chapter 14's start: ${played.toFixed(0)} s (${(played / 60).toFixed(1)} min; a floor: the bot walks A* routes and reads every line at once)`);
 

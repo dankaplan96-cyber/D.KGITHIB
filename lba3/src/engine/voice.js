@@ -721,7 +721,7 @@ const DUB_LEVEL = 0.16;      // the files' gain into the voice bus (each file br
 export const dubKey = (id, words) => id + '|' + String(words).replace(/\s+/g, ' ').trim().toLowerCase();
 // (tests and tools: where the dubbed files are; null: none, every line Expressive)
 export function dubFiles(url) { DUB_URL = url; DUB = null; DUB_P = null; DUB_DONE = false; DUB_IDX.clear(); NARR_IDX.clear(); DUB_VOICE = {}; SPK_PACKS = null; RANGES = null; forgetDubs(); }
-export function forgetDubs() { DUBS.clear(); DUB_BYTES.clear(); DUB_AHEAD.clear(); PACKS.clear(); DUB_CH = null; DUB_START.clear(); PROBE.clear(); BG.q = []; BG.busy = null; BG.ch = null; BG.rank = null; }
+export function forgetDubs() { DUBS.clear(); DUB_BYTES.clear(); DUB_AHEAD.clear(); PACKS.clear(); DUB_CH = null; DUB_START.clear(); PROBE.clear(); BG.q = []; BG.busy = null; BG.ch = null; BG.rank = null; Object.assign(AH, { size: 0, q: [], fam: [], order: null, room: undefined, started: false }); AH.lines.clear(); AH.asked.clear(); }
 // (tests and dev: false, every line from its own file; true, from the packs where the manifest has them)
 export function dubPacks(on) { PACKS_ON = !!on; forgetDubs(); return PACKS_ON; }
 function dubManifest() {
@@ -859,13 +859,31 @@ let URGENT = 0;               // lines asked for (a box's, a film's) whose bytes
 const BG = { q: [], busy: null, ch: null, rank: null };   // the background: the chapter's packs, the one being fetched, the near people's ranks
 let SPK_PACKS = null;         // speaker id -> Map(pack id -> lines of theirs in it)
 function noteRanges(r) { const a = r.headers?.get?.('accept-ranges'); if (RANGES == null && a) RANGES = /bytes/i.test(a) ? true : /none/i.test(a) ? false : null; }
+// VOICEAHEAD-2312: the packs kept on the player's disk (Cache Storage), by their content's name and length. Those the game's
+// index no longer has are deleted. No storage (a private window, a page's frame that is refused it): as without it
+const KEPT = new Set(), KEPT_NAME = 'lba3-voice', KEPT_AT = 'https://voice.invalid/';
+const keptKey = (pk) => pk.file + '-' + pk.bytes;
+const keptOn = () => VAHEAD && typeof caches !== 'undefined' && typeof location !== 'undefined' && (location.protocol === 'https:' || /[?&]voicekeep=on\b/.test(location.search));
+function keptList() {
+  if (!keptOn()) return Promise.resolve();
+  const live = new Set(Object.values(DUB?.packs?.files || {}).map(keptKey));
+  return caches.open(KEPT_NAME).then((c) => c.keys().then((K) => { for (const r of K) { const k = r.url.slice(KEPT_AT.length); if (live.has(k)) KEPT.add(k); else c.delete(r).catch(() => {}); } })).catch(() => {});
+}
+function keepPack(pk, ab) {
+  if (!keptOn() || ab.byteLength !== pk.bytes || KEPT.has(keptKey(pk))) return;
+  caches.open(KEPT_NAME).then((c) => c.put(KEPT_AT + keptKey(pk), new Response(ab.slice(0)))).then(() => KEPT.add(keptKey(pk))).catch(() => {});
+}
+function keptPack(pk) {
+  return caches.open(KEPT_NAME).then((c) => c.match(KEPT_AT + keptKey(pk))).then((r) => (r ? r.arrayBuffer() : null)).then((ab) => { if (ab && ab.byteLength === pk.bytes) return ab; KEPT.delete(keptKey(pk)); return null; }).catch(() => { KEPT.delete(keptKey(pk)); return null; });
+}
 function packBytes(pk, o = {}) {
   let k = PACKS.get(pk.id);
   if (k && k.failedAt && Date.now() - k.failedAt > heldFor()) { PACKS.delete(pk.id); k = null; }
   if (k) { if (o.line) k.bg = false; return k.p; }
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   k = { p: null, failedAt: 0, done: false, bg: !!o.bg, t0: now(), bytes: pk.bytes, ctl: (V1212 || (o.bg && !TD_OLD)) && typeof AbortController === 'function' ? new AbortController() : null };
-  const got = V1212 ? fetchWatched(DUB_URL + pk.file, {}, k.ctl).then(({ r, ab }) => { if (!r.ok || !ab) throw new Error(r.status); noteRanges(r); return ab; })
+  const net = () => fetchWatched(DUB_URL + pk.file, {}, k.ctl).then(({ r, ab }) => { if (!r.ok || !ab) throw new Error(r.status); noteRanges(r); keepPack(pk, ab); return ab; });
+  const got = V1212 ? (KEPT.has(keptKey(pk)) ? keptPack(pk).then((ab) => ab || net()) : net())
     : fetch(DUB_URL + pk.file, k.ctl ? { signal: k.ctl.signal } : undefined).then((r) => { if (!r.ok) throw new Error(r.status); noteRanges(r); return r.arrayBuffer(); });
   k.p = got
     .then((ab) => { if (ab.byteLength !== pk.bytes) throw new Error(`pack ${pk.id}: ${ab.byteLength} bytes, the index says ${pk.bytes}`); k.done = true; rate(ab.byteLength, now() - k.t0); return ab; })
@@ -898,7 +916,7 @@ function lineFromPack(pk) {
   // (VOICE-1212: a pack still coming after a line's whole wait, on a host whose ranges are not known: this line asks for
   //  its own range rather than wait on it again; a host that sends the whole pack for it gives the pack, as below)
   const slow = V1212 && k && !k.done && !k.failedAt && RANGES !== false && nowMs() - (k.t0 ?? nowMs()) > DUB_WAIT * 1000;
-  if (RANGES === false || k?.done || (k && !k.failedAt && RANGES !== true && !slow)) return packBytes(pk, { line: true }).then(cut);
+  if (RANGES === false || k?.done || KEPT.has(keptKey(pk)) || (k && !k.failedAt && RANGES !== true && !slow)) return packBytes(pk, { line: true }).then(cut);   // (VOICEAHEAD-2312: or its pack is on the disk from an earlier visit)
   const pr = PROBE.get(pk.id);
   if (pr && RANGES !== true) return pr.then(() => lineFromPack(pk));
   // (the pack itself still coming: the range under its own address, or the browser's cache holds it back until the
@@ -937,13 +955,140 @@ function dubBytes(e) {
   const own = () => fileBytes(e).then((ab) => ab.slice(0));
   if (!pk || packDown(pk.id)) return own();
   if (TD_OLD) return packBytes(pk).then((ab) => ab.slice(pk.o, pk.o + pk.n), own);
+  const came = aheadBytes(e, pk); if (came) return came.catch(own);   // (VOICEAHEAD-2312: it is here already, or on its way)
   if (PACKS.get(pk.id)?.done) return packBytes(pk).then((ab) => ab.slice(pk.o, pk.o + pk.n), own);
   URGENT++;
   bgYield(pk.id);
-  const free = () => { URGENT = Math.max(0, URGENT - 1); bgNext(); };
+  const free = () => { URGENT = Math.max(0, URGENT - 1); bgNext(); if (VAHEAD) aheadGo(); };
   const p = lineFromPack(pk).catch(own);
   p.then(free, free);
   return p;
+}
+// VOICEAHEAD-2312 (the owner, 23.12, in the Temple of Bù: "there is a delay of about 3 seconds in the sound of the speech, this
+// must get better"). A line whose chapter's pack was in came at once; a line filed under another chapter was never fetched
+// ahead: everything written beside the campaign (the temple's tour, the houses, the islands' errands) is filed where it was
+// recorded, most of it under the last chapter ("home"), whatever chapter it is heard in; and Twinsen's and the Dino-Fly's own
+// lines weighed nothing in what comes first (TALKDELAY-268 looks at the people standing near). Those waited for the host at the
+// moment they were said, on a host that has them cold: up to DUB_WAIT, 2.5 s. Now, by small ranges of the packs (runs of lines,
+// AH_SPAN at most; two at a time; they wait while a line being said waits):
+//   - the people within 15 m: their own lines, whatever chapter they are filed under (a main character's: the chapter's and
+//     those of the errand under way);
+//   - a line said: the lines recorded round it (the same scene's), and all of its errand's when it is a small one;
+//   - a room with an errand of its own (AH_ROOMS): that errand's lines as he comes in;
+//   - Continue: the lines round the last one heard (kept in the browser), from the title screen on;
+//   - on a host that sends whole packs only: the same lines' packs go first in the background.
+// And a pack fetched whole is kept on the player's disk (Cache Storage) under its content's name: a new version of the game or
+// another day finds it there. ?voiceahead=old: as before.
+export const VAHEAD = !(typeof location !== 'undefined' && /[?&]voiceahead=old\b/.test(location.search)) && !TD_OLD && V1212;
+const AH_SPAN = 700e3, AH_GAP = 60e3, AH_ALL = 1.2e6, AH_FAM = 3e6, AH_KEEP = 36e6, AH_TWO = 2, AH_NEAR = 5, AH_NEAR_GAP = 150e3;
+const AH_ROOMS = { butemple: ['t163', 't163b', 'l165e'], bu_cata: ['t163', 't163b'], bu_old: ['t163', 't163b'] };
+const AH = { lines: new Map(), size: 0, q: [], on: 0, firsts: 0, asked: new Set(), fam: [], order: null, by: null, famOf: null, room: undefined, started: false, stats: { spans: 0, bytes: 0, hits: 0 } };
+export const voiceAhead = () => ({ ...AH.stats, waiting: AH.q.length, on: AH.on, held: AH.size, kept: KEPT.size, ranges: RANGES });   // (tests, the test overlay)
+const famKey = (name) => name.replace(/@.*$/, '').split('_')[0];
+// every line in the order it was recorded (its pack's group and number, its place in it), by speaker and by errand
+function aheadIndex() {
+  if (AH.order) return;
+  const at = DUB.packs.at || {}, F = DUB.packs.files || {};
+  AH.order = [...DUB_IDX.values()].filter((e) => at[e.name] && F[at[e.name].p]).map((e) => ({ e, name: e.name, p: at[e.name].p, g: F[at[e.name].p].g, k: +(/(\d+)$/.exec(at[e.name].p)?.[1] || 0), o: at[e.name].o, n: at[e.name].n }))
+    .sort((a, b) => (a.g < b.g ? -1 : a.g > b.g ? 1 : a.k - b.k || a.o - b.o));
+  AH.by = new Map(); AH.famOf = new Map(); AH.ix = new Map();
+  AH.order.forEach((x, i) => { AH.ix.set(x.name, i); const sp = x.e.speaker, f = famKey(x.name); (AH.by.get(sp) || AH.by.set(sp, []).get(sp)).push(x); (AH.famOf.get(f) || AH.famOf.set(f, []).get(f)).push(x); });
+}
+const bytesOf = (L) => L.reduce((s, x) => s + x.n, 0);
+// ask for these lines, in runs; `first`: before what is waiting
+function aheadAsk(L, first = false, gap = AH_GAP, most = 99) {
+  const by = new Map();
+  for (const x of L) if (!AH.lines.has(x.name) && !PACKS.get(x.p)?.done && !AH.asked.has(x.name)) { AH.asked.add(x.name); (by.get(x.p) || by.set(x.p, []).get(x.p)).push(x); }
+  const runs = [];
+  for (const [p, X] of by) {
+    if (KEPT.has(keptKey({ file: DUB.packs.files[p].file, bytes: DUB.packs.files[p].bytes }))) { runs.push({ p, X, whole: true }); continue; }
+    X.sort((a, b) => a.o - b.o);
+    let r = null;
+    for (const x of X) { if (r && x.o - r.end <= gap && x.o + x.n - r.o <= AH_SPAN) { r.X.push(x); r.end = x.o + x.n; } else runs.push(r = { p, X: [x], o: x.o, end: x.o + x.n }); }
+  }
+  // (a person's lines lie scattered through the packs: the runs with the most of them, the rest let be)
+  if (runs.length > most) { runs.sort((a, b) => b.X.length - a.X.length); for (const r of runs.splice(most)) for (const x of r.X) AH.asked.delete(x.name); }
+  // (what is said here goes before the people's own lines, and before the background's whole packs, which wait for it)
+  if (first && runs.length) { for (const r of runs) r.first = true; bgYield(null); }
+  if (first) AH.q.unshift(...runs); else AH.q.push(...runs);
+  aheadGo();
+}
+function aheadGo() {
+  while (AH.on < AH_TWO && AH.q.length && !(URGENT > 0)) {
+    const r = AH.q.shift(), f = DUB.packs.files[r.p], pk = { id: r.p, file: f.file, bytes: f.bytes };
+    if (PACKS.get(r.p)?.done) continue;
+    if (packDown(r.p)) { for (const x of r.X) AH.asked.delete(x.name); continue; }
+    AH.on++; if (r.first) AH.firsts++;
+    const free = () => { AH.on--; if (r.first) AH.firsts--; aheadGo(); bgNext(); };
+    // (the pack is on the disk, or the host sends whole packs only: the pack)
+    if (r.whole || RANGES === false) { packBytes(pk, { bg: true }).catch(() => { for (const x of r.X) AH.asked.delete(x.name); }).then(free); continue; }
+    const t0 = nowMs(), p = lineFromPack({ ...pk, o: r.o, n: r.end - r.o });
+    AH.stats.spans++;
+    for (const x of r.X) { AH.lines.set(x.name, { t0, n: x.n, done: false, p: p.then((ab) => ab.slice(x.o - r.o, x.o - r.o + x.n)) }); AH.lines.get(x.name).p.catch(() => {}); }
+    p.then((ab) => {
+      AH.stats.bytes += ab.byteLength;
+      for (const x of r.X) { const l = AH.lines.get(x.name); if (l) { l.done = true; AH.size += x.n; } }
+      for (const [name, l] of AH.lines) { if (AH.size <= AH_KEEP) break; if (l.done) { AH.lines.delete(name); AH.asked.delete(name); AH.size -= l.n; } }   // (the oldest let go)
+    }, () => { for (const x of r.X) { AH.lines.delete(x.name); AH.asked.delete(x.name); } }).then(free);
+  }
+}
+// a line's bytes that came ahead: a copy; still on their way: they have 0.35 s more, then the line asks for its own as well
+function aheadBytes(e, pk) {
+  const l = VAHEAD && AH.lines.get(e.name);
+  if (!l) return null;
+  AH.stats.hits++;
+  const copy = l.p.then((ab) => ab.slice(0));
+  if (l.done) return copy;
+  URGENT++;
+  const own = new Promise((r) => setTimeout(r, 350)).then(() => (l.done ? copy : lineFromPack(pk)));
+  const p = Promise.any([copy, own]), free = () => { URGENT = Math.max(0, URGENT - 1); bgNext(); aheadGo(); };
+  p.then(free, free);
+  return p;
+}
+// the people near him (dubNear's second, driveMouth)
+function aheadNear(ids, chapter) {
+  if (!packsOn()) return;
+  aheadIndex();
+  for (const id of ids) for (const sp of DUB_VOICE[id] ? [id, DUB_VOICE[id]] : [id]) {
+    const L = AH.by.get(sp); if (!L) continue;
+    const key = sp + '|' + chapter + '|' + AH.fam.join(); if (AH.asked.has(key)) continue;
+    AH.asked.add(key);
+    if (bytesOf(L) <= AH_ALL) { aheadAsk(L, false, AH_NEAR_GAP, AH_NEAR); continue; }
+    let n = 0; const mine = L.filter((x) => AH.fam.includes(famKey(x.name))).concat(L.filter((x) => x.e.ch === chapter && !AH.fam.includes(famKey(x.name))));
+    aheadAsk(mine.filter((x) => (n += x.n) <= AH_ALL), false, AH_NEAR_GAP, AH_NEAR);
+  }
+}
+function aheadFam(f, first) {
+  if (AH.fam[0] !== f) { AH.fam = [f, ...AH.fam.filter((x) => x !== f)].slice(0, 3); }
+  const L = AH.famOf.get(f); if (L && bytesOf(L) <= AH_FAM) aheadAsk(L, first);
+}
+// a line said: those round it, then its errand's
+function aheadSaid(D) {
+  if (!VAHEAD || !packsOn()) return;
+  aheadIndex();
+  const i = AH.ix.get(D.name); if (i == null) return;
+  aheadFam(famKey(D.name), true);
+  aheadAsk(AH.order.slice(Math.max(0, i - 4), i + 15).filter((x) => x.g === AH.order[i].g), true);
+  try { if (AH.last !== D.name) { AH.last = D.name; localStorage.setItem('lba3_voice_last', D.name); } } catch { /* no storage */ }
+}
+function aheadRoom(id) {
+  if (id === AH.room) return;
+  AH.room = id;
+  if (!AH_ROOMS[id] || !packsOn()) return;
+  aheadIndex();
+  for (const f of [...AH_ROOMS[id]].reverse()) aheadFam(f, true);   // (the first of them ends up first)
+}
+// once, from the title screen: the packs on the disk counted, the lines round the last one heard asked for
+function aheadStart() {
+  if (AH.started) return;
+  AH.started = true;
+  keptList().then(() => {
+    let last = null; try { last = localStorage.getItem('lba3_voice_last'); } catch { /* no storage */ }
+    if (!last || !packsOn()) return;
+    aheadIndex();
+    const i = AH.ix.get(last); if (i == null) return;
+    aheadAsk(AH.order.slice(Math.max(0, i - 6), i + 20).filter((x) => x.g === AH.order[i].g));
+  });
 }
 // a chapter's packs in the order they are wanted: its film pack, then its own in play order
 function chapterPacks(chapter) {
@@ -973,7 +1118,7 @@ export function dubChapter(chapter) {
 // VOICE-1212: a new chapter (not the first one played): nothing left over from the last holds its voices back
 function freshChapter() {
   const t = nowMs(), stale = VOICE_STALL * 2;
-  URGENT = 0; PROBE.clear(); RANGES = null;
+  URGENT = 0; PROBE.clear(); if (!VAHEAD) RANGES = null;
   for (const [id, k] of [...PACKS]) {
     if (k.failedAt) PACKS.delete(id);
     else if (!k.done && t - (k.t0 ?? t) > stale) { k.aborted = true; k.ctl?.abort?.(); PACKS.delete(id); }
@@ -984,7 +1129,7 @@ function freshChapter() {
 // TALKDELAY-268: the background, one pack at a time when the page is idle and no line is waiting for its bytes: the
 // packs with the most lines of the people near Twinsen first (BG.rank), then the chapter's in play order
 function bgNext() {
-  if (TD_OLD || BG.busy || URGENT > 0 || !BG.q.length || !packsOn()) return;
+  if (TD_OLD || BG.busy || URGENT > 0 || !BG.q.length || !packsOn() || (VAHEAD && (AH.firsts > 0 || AH.q[0]?.first))) return;
   BG.busy = 'idle';
   const ch = BG.ch;
   idle().then(() => {
@@ -1031,8 +1176,10 @@ export function dubPrefetch(game) {
   PF_T = now + 1000;
   if (!DUB) { if (!DUB_P) dubManifest(); return; }
   if (!DUB.packs) return;
+  if (VAHEAD) aheadStart();
   if (game.state === 'title' || game.state === 'loading') { const c = savedChapter(); if (c) dubStart(c); dubStart(game.story?.keyOf?.(0) || 'well'); return; }
   dubChapter(game.story?.cur?.key);
+  if (VAHEAD) aheadRoom(game.room?.id || null);
 }
 function loadDub(e, sr = 48000) {
   let d = DUBS.get(e.name);
@@ -1453,6 +1600,7 @@ export class Babble {
   // P170: a dubbed line: its file, once, from its start (late: from where it would be, for a film's line that waited),
   // at the file's loudness gain into the voice bus; one utterance, released as the gibberish's (hush: a 25 ms fade)
   _speakDub(text, D, buf, late = 0) {
+    aheadSaid(D);   // (VOICEAHEAD-2312: what is said next to it comes now)
     const ctx = this.audio.ctx, now = ctx.currentTime;
     const T0 = Math.max(now + LEAD, this.quietAt || 0);
     // (a film's line that waited for its file starts at most where its words start: never clipped into its first word)
@@ -1576,6 +1724,7 @@ export function driveMouth(game) {
     }
     B.prepare(keys);
     dubAhead(game.story?.cur?.key, keys);   // (P170: their dubbed lines in this chapter, fetched ahead)
+    if (VAHEAD) aheadNear(near, game.story?.cur?.key);
     dubNear(near, around);   // (TALKDELAY-268: the packs of the people within 15 m first, then within 40 m)
   }
   // (NARRATOR-1412: the Dino-Fly reading a sign in Twinsen's box moves nobody's mouth: the reader is not on screen)

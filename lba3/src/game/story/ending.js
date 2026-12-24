@@ -17,6 +17,7 @@
 import * as THREE from 'three';
 import { Cinematic, voiceSeconds } from '../../engine/cinematic.js';
 import { t } from '../i18n.js';
+import { CRITIC } from '../critic2412.js';
 import '../text/ending.js';
 
 export const ENDING_AT = 0.3, ENDING_BAR = 2.364;          // (the music's first bar on the film's clock; its bar)
@@ -169,6 +170,9 @@ export function playEnding(epi, done) {
   const toZ = zoHead.clone().sub(twHead).setY(0).normalize(), twRight = V(-toZ.z, 0, toZ.x);
   const zoA = P(twHead.clone().addScaledVector(toZ, -0.75).addScaledVector(twRight, 1.3).add(V(0, -0.05, 0)), zoHead.clone().lerp(twHead, 0.12).add(V(0, -0.16, 0)), 38);
   const zoB = P(twHead.clone().addScaledVector(toZ, -0.65).addScaledVector(twRight, 1.22).add(V(0, -0.06, 0)), zoHead.clone().lerp(twHead, 0.1).add(V(0, -0.15, 0)), 36);
+  // (CRITIC-2412 D3: her last picture had the black outside the room's cut wall behind her. From the table's far side: the
+  //  two faces and the warm kitchen; a slow step nearer)
+  const zoL = V(zoAt.x + (twAt.x - zoAt.x) * 0.25, 1.36, zoAt.z + (twAt.z - zoAt.z) * 0.25), zoT = hx(T0.x, T0.z), zoCam = CRITIC ? [P(V(zoT.x - 0.2, 1.52, zoT.z + 1.85), zoL, 38), P(V(zoT.x - 0.22, 1.5, zoT.z + 1.7), zoL, 36)] : [zoA, zoB];
   const shots = [
     { t0: 0, t1: B(4), from: hmA, to: hmB },
     { t0: B(4), t1: B(8), from: sqA, to: sqB },
@@ -176,7 +180,7 @@ export function playEnding(epi, done) {
     { t0: B(11), t1: B(15), from: brA, to: brB },
     { t0: B(15), t1: B(18), from: lhA, to: lhB },
     { t0: B(18), t1: B(18) + 7.55, from: hmB, to: hmC },
-    { t0: B(18) + 7.55, t1: B(18) + 11.0, from: zoA, to: zoB },
+    { t0: B(18) + 7.55, t1: B(18) + 11.0, from: zoCam[0], to: zoCam[1] },
     { t0: B(18) + 11.0, t1: ENDING_LENGTH + 0.01, from: hmC, to: hmD, ease: (x) => sm(x) * 0.85 + x * 0.15 },
   ];
 

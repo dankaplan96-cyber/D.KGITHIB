@@ -89,7 +89,7 @@ export const HE_I18N = {
   title_sub: 'המשך מעריצים לא רשמי ל־Little Big Adventure 2',
   to_title: 'לתפריט הראשי', quit_game: 'יציאה מהמשחק',
   disclaimer: 'פרויקט מעריצים לא מסחרי, לא קשור ל־Adeline Software או ל־[2.21]. הדמויות והעולם שייכים לבעליהם. הסיפור, המודלים, הצלילים והמוזיקה מקוריים; הקולות באנגלית נוצרו עם ElevenLabs; חלק מהמקומות בנויים לפי המפות של המשחקים המקוריים.',
-  voice_credit: 'קולות הדמויות נוצרו ב־Piper (ללא רשת) עם מודל הקול LibriTTS-R (CC BY 4.0)',
+  voice_credit: 'סגנונות הדיבור הבדויים (Expressive ו־Classic, בהגדרות) נוצרו ב־Piper עם מודל הקול LibriTTS-R (CC BY 4.0)',
   map_title: 'הולומפה · אי סיטדל',
   toast_coins: '+{n} קאשים',
   shop_poor: 'אין מספיק קאשים.',

@@ -164,7 +164,7 @@ if (ONLY.includes('A')) {
   // ---- from Settings (the pause menu's): its button opens it; Back returns with the button selected; ×5
   await key('Escape', 0.1); await page.click('#pause [data-act="settings"]'); await step(0.05);
   const descAt = await ev(() => { const k = game.settingsItems().findIndex((e) => e.dataset.act === 'su_open'); game.menuSel = k; game.focusMenu(); return [k, document.querySelector('#settings .set-desc').textContent, game.settingsItems().at(-1).dataset.act]; });
-  check('A: Settings: Quick Setup is in the keys\' reach beside Back (Back still the last), its line under the panel', descAt[0] > 0 && /Camera, movement/.test(descAt[1]) && descAt[2] === 'back', descAt);
+  check('A: Settings: Quick Setup is in the keys\' reach beside Back (Back still the last), its line under the panel', descAt[0] > 0 && /camera, movement/i.test(descAt[1]) && descAt[2] === 'back', descAt);
   await key('Enter', 0.4);
   const s1 = await ev(() => ({ screen: game.screen, first: game.setup248.first, sub: document.querySelector('#setup .su-sub').textContent, done: document.querySelector('#setup [data-act="su_start"]').textContent, stack: (game.menuStack || []).map((m) => m.id) }));
   check('A: Enter on it opens the Quick Setup as a child of Settings (Done, not Start)', s1.screen === 'setup' && !s1.first && s1.done === 'Done' && s1.stack.join() === 'pause,settings', s1);
