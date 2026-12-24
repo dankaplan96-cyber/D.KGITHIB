@@ -1,6 +1,6 @@
 # The Awakening, played from A to Z by a critic (23.12.2026)
 
-*Still to be added: the temple tour, the sweep of rooms and islands.*
+*Still to be added: the sweep of rooms and islands.*
 
 *Correction of 24.12: my first runs used a switch that also turns off the journey films and the close camera scenes. I played
 the cave, the second half of chapter 2, chapter 3 up to the lighthouse, and chapters 5, 6, 7, 15 and 16 again with them on. S1, V1, V4, Z1, L2, X2 and D1 were wrong or too hard, and are corrected
@@ -486,6 +486,21 @@ room (V4) is the right size**: a ring on the floor, lamps round it, targets and 
 | J3 | The road here serves one lesson (the spell) in the middle of chapter 4. | A place this large is met once. | Let the gust be learned in the practice ring too (chapter 10), so that he has a reason to return. **M** | read · new |
 
 **Keep:** the carved door; the practice ring.
+
+### Beside the road: the Temple of Bù, Odo's last tour
+Only looked at, in the game's own test: the temple is being rebuilt, so this is about what to keep.
+**Keep Odo.** "Welcome to the Temple of Bù. Stay behind me, and don't lick the walls." He points at a board that isn't there. "Eleven
+years I don't come down, and they move my board." It is the funniest small scene beside the road, and it teaches the bells' tune (middle, top,
+bottom) without calling it a clue. What it needs from the new rooms: a group that really walks behind him, and each stop with
+one thing to look at. The brown stone, brown wood and brown floor are hard to tell apart; give the tour's stops a light each.
+
+### The spells
+Seen in the game's own test, met in play.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| G8 | At the dig's gate a wide obelisk stands between the camera and Twinsen while Ilka explains the spell, and again at the keypad. | He is half hidden at the door the whole chapter leads to. | Move the obelisk 3 m along the fence. **S** | seen at reading pace · new |
+| G9 | The lightning has a clear reason: mites come in groups. The gust has one too: smoke, and pushing without hurting. **The ward has one only at the winch**; on the main road I never needed it again. | A spell with one use is a key with a long name. | One place in chapters 14 to 16 where he must stand in steam or sparks and work. **S to M** | played and seen · new |
 
 ## 3. The game as one whole
 
