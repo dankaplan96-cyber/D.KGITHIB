@@ -634,3 +634,20 @@ that visit the island were not run (the owner, 23.12: only the suites of what ch
 | `wave5` `ONLY=S` (the seam) | PASS 6/6 |
 | `arsenal` (the old mine) | PASS 34/34 |
 | `module-parse`, `dialogue-check` | PASS |
+
+The Lift Dock, 24.12.2026: cloud container, headless Chromium on SwiftShader, `SERVE=1 node tests/<x>.mjs`, one browser at a
+time. Automated runtime only (SwiftShader). Base: `f5caee623`, the branch before any game code of it.
+
+| test | result |
+|---|---|
+| `isles1912liftdock` (switch both ways; what moved and nothing else; nothing in another solid or over an edge; INPUT: one held key from many starting points, a jump at every rail, the walk round, the workers' places; feet on the floor; old saves) | PASS 14/14 |
+| `isles1912i0` against the base (`I0REF`, recorded on it; `I0CHANGED` with `liftdock`) | PASS 41/41: the six others as they were, all seven with `?isles1912=old` |
+| `wave6-mine` `ONLY=B`, `C`, `E` (the lever, the key, the ride down with its brake, the ride back up) | PASS 8/8, 4/4, 10/10 |
+| `wave6-mine` `ONLY=B`, `C` with `QUERY=isles1912liftdock=old` | PASS 8/8, 4/4 |
+| `wave6-mine` `ONLY=A` (the Platform) | 4 PASS, 1 FAIL: Mother Pudd's line; on the way to her he reads a sign; the same FAIL on the base |
+| `island-people` | 64 PASS, 1 FAIL: the Platform's Father Umber (KNOWN-FAULTS.md; its run on the base not finished yet); the Lift Dock's 6 PASS |
+| `world167z` | PASS 25/25 |
+| `zislands` | not finished: the first run was cut at its 590 s limit after 5 PASS; a longer one waits for the browser |
+| `module-parse`, `dialogue-check` | PASS |
+
+Not run: `wave6-mine` `ONLY=D` (the seam's inside), `feedback-guard`, `overlaps`, `slidetraps`.
