@@ -34,6 +34,7 @@ export class CoreClose {
       return k < l - 0.3 && Math.hypot(x + (dx / l) * k - o.pos.x, z + (dz / l) * k - o.pos.z) < 0.6;
     });
   }
+  blocked(x, y, z) { return solidAt(this.game, x, y, z, 0.3); }   // (a point on the way from the lens to a face; `lens`: the lens itself)
   // beside the face, on the side of it that has the shell behind; chosen once a shot (it follows a head that moves a little)
   face(a, { dist = 2.5, fov = 34, up = 0.12, off: only = null, side = 0.45 } = {}) {
     let sel = null;
@@ -44,7 +45,7 @@ export class CoreClose {
         for (const off of only != null ? [only] : [0.45, -0.45, 0.7, -0.7, 0.95, -0.95, 1.2, -1.2]) for (const d of [dist, dist - 0.4]) {
           const x = Math.sin(yaw + off), z = Math.cos(yaw + off);
           let ok = true;
-          for (let k = 0.7; k <= d + 0.01 && ok; k += 0.3) ok = !solidAt(this.game, H.x + x * k, H.y + up, H.z + z * k, 0.3);
+          for (let k = 0.7; k <= d + 0.01 && ok; k += 0.3) ok = !this.blocked(H.x + x * k, H.y + up, H.z + z * k, k + 0.3 > d + 0.01);
           if (ok && this.crowd(H.x + x * d, H.z + z * d, H, [a])) ok = false;
           const cost = (ok ? 0 : 5) - 0.7 * ((x + z) / Math.SQRT2) + side * Math.abs(off) + (dist - d);
           if (cost < best) { best = cost; sel = { x, z, d }; }

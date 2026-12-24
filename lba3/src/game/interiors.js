@@ -182,6 +182,12 @@ export class RoomBuilder {
     this.box(w + 0.3, h, 0.3, material, 0, h / 2, -d / 2 - 0.15);
     this.box(0.3, 0.35, d + 0.3, skirtMat, w / 2 + 0.15, 0.175, 0);
     this.box(w + 0.3, 0.35, 0.3, skirtMat, 0, 0.175, d / 2 + 0.15);
+    // (NEARWALLS-2412: the near walls and a ceiling, drawn for a lens inside the room only: nearwalls2412.js)
+    this.room.nearSet = { x0: -w / 2, x1: w / 2, z0: -d / 2, z1: d / 2, H: h, run: (k) => {
+      k.add(new THREE.BoxGeometry(0.1, h, d + 0.3), material, w / 2 + 0.04, h / 2, 0); k.add(new THREE.BoxGeometry(w + 0.3, h, 0.1), material, 0, h / 2, d / 2 + 0.04);
+      k.add(new THREE.BoxGeometry(0.04, 0.35, d), skirtMat, w / 2 - 0.02, 0.175, 0); k.add(new THREE.BoxGeometry(w, 0.35, 0.04), skirtMat, 0, 0.175, d / 2 - 0.02);
+      k.add(new THREE.BoxGeometry(w + 0.3, 0.1, d + 0.3), material, 0, h + 0.05, 0);
+    } };
     this.wallCols(w, d, h, 0.3);
   }
   wallCols(w, d, h, t, ox = 0, oz = 0) {
@@ -222,6 +228,16 @@ export class RoomBuilder {
     const E = 0.01;
     k.at(-W / 2 - t, 0, -D / 2, 0, () => this.wallRun(W + 2 * t - E, o, (o.back || []).map((p) => ({ ...p, at: p.at + W / 2 + t })), t, t - E, -1));
     k.at(-W / 2, 0, D / 2 + t - E, Math.PI / 2, () => this.wallRun(D + t - E, o, (o.left || []).map((p) => ({ ...p, at: D / 2 + t - E - p.at })), t - E, 0, 1));
+    // (NEARWALLS-2412: the near walls and a ceiling, drawn for a lens inside the room only: nearwalls2412.js. A house of
+    //  several shells has walls between them: none there)
+    this.room.nearSet = this.room.bounds.length > 1 ? null : { x0: cx0 - W / 2, x1: cx0 + W / 2, z0: cz0 - D / 2, z1: cz0 + D / 2, H, run: (kn) => {
+      const own = this.k; this.k = kn;
+      try {
+        kn.at(cx0 + W / 2 + t, 0, cz0 + D / 2 - 0.012, Math.PI, () => this.wallRun(W + 2 * t, o, [], t, t));
+        kn.at(cx0 + W / 2 - 0.012, 0, cz0 - D / 2 - t, -Math.PI / 2, () => this.wallRun(D + 2 * t, o, [], t, t));
+        kn.add(new THREE.BoxGeometry(W + 2 * t, 0.1, D + 2 * t), o.body, cx0, H + 0.05, cz0);
+      } finally { this.k = own; }
+    } };
     // near rims
     const rh = o.rimH ?? 0.45, rm = o.rimMat || o.slab;
     this.rimH ??= rh > 0 ? rh : 0.45;   // (CUT-1812: a cut divider stands this high)

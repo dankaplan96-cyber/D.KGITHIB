@@ -8,24 +8,32 @@
 // Off with ?nocine and in the tests' fixed stepping, as every beat. ?faces2412=old: as before.
 import { revealBeat } from './revealcam.js';
 import { CoreClose } from './coreclose2412.js';
+import { nearWalls } from '../nearwalls2412.js';
 
 export const FACES = typeof location === 'undefined' || !/[?&]faces2412=old\b/.test(location.search);
 const CUT = 0.05;
-// first line → { on: who a narrator's first line looks at, dist, out: outdoors }
+// first line → { on: who a narrator's first line looks at, dist, out: outdoors, bars: seen through a cell's bars }
 const TALKS = {
   c1_vesk_1: { out: true }, c1_vesk_tour1: {},
   wk_wake: { on: 'bl_jory' },
   c18_tw_m1: {}, c18_tw_dh: {}, c18_tw_dg: {}, c18_tw_pj: {}, c18_tw_pz: {}, c18_tw_f: {}, c18_tw_fb: {},
   c18_ch_del1: {}, c18_ch_del2: {}, c18_tw_defend: {}, c18_tw_accuse: {}, c18_tw_repair: {},
-  ep_vc_h1: {}, ep_vc_l1: {}, c18_vc_r1: {}, c18_vc_a1: {},
+  ep_vc_h1: { bars: true }, ep_vc_l1: { bars: true }, c18_vc_r1: { bars: true }, c18_vc_a1: { bars: true },
 };
 
 class FaceTalk extends CoreClose {
   constructor(ch, T, lines) { super(ch); this.T = T; this.cast = lines.map((l) => l[0]); this.shots = new Map(); }
   open(secs = 0.9) {
-    if (!this.beat?.active) this.beat = this.started ? null : revealBeat(this.game, { room: this.game.room?.id ?? null, in: secs });
+    if (!this.beat?.active) this.beat = this.started ? null : revealBeat(this.game, { room: this.game.room?.id ?? null, in: secs, set: nearWalls(this.game.room) });
     this.started = true;   // (ended by something else, a death or another beat: not taken up again in the same talk)
     return this.beat;
+  }
+  // (his cell: a face is seen through the bars; only the lens stands clear of them)
+  blocked(x, y, z, lens) {
+    if (!this.T.bars || lens) return super.blocked(x, y, z);
+    const P = this.game.physics;
+    for (const c of P.near(x, z)) if (c.enabled && !c.seeThrough && c.top > y && c.bottom < y && P._inside(c, x, z, 0.3)) return true;
+    return false;
   }
   crowd(x, z, at, but) {
     const g = this.game, all = [g.hero, ...g.npcs.filter((n) => n.present && Math.hypot(n.pos.x - at.x, n.pos.z - at.z) < 6)];
