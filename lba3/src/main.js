@@ -88,6 +88,7 @@ import { buildWizardTent } from './game/wizards.js';
 import { buildLba1Door } from './game/lba1places.js';
 import { buildSewerHatch, HATCH } from './game/sewers.js';
 import { preloadLba1Rooms } from './game/lba1room.js';
+import { MAZESHUT } from './game/temple161plan.js';   // (NOLENS-2312: the spiked maze closed)
 import { preloadIslands } from './game/zislands.js';
 import { buildSpaceport } from './game/spaceport.js';
 import { buildTownLife } from './game/townlife.js';
@@ -356,7 +357,7 @@ const DOOR_STEP = 1.0;   // m (Game.doorStep)
 // with the walk-in carrying him on, stay as their builders set them (moved, the residents' rounds round him changed)
 // (Game.clearOfDoors)
 const DOOR_CLEAR = 0.45, DOOR_CLEAR_IN = 0.05;   // m
-export const REMOVED_ROOMS = { isle_cxislet: 'zeelich', isle_tralu: 'zeelich', buhalls: 'bumaze', otroffice: 'otrbar' };
+export const REMOVED_ROOMS = { isle_cxislet: 'zeelich', isle_tralu: 'zeelich', buhalls: MAZESHUT ? 'bu_old' : 'bumaze', ...(MAZESHUT ? { bumaze: 'bu_old' } : {}), otroffice: 'otrbar' };
 // music per interior (mood names, see src/engine/music.js MOODS); outdoors it follows the area (see updatePlay)
 // (asylum: the user, 6.11, "the asylum should have a different tune, no?": LBA1's asylum was Twinsen's prison and had its
 //  own tense music; ours plays the project's quiet facility piece — Vesk's guarded store below the hostel — not the town's)
@@ -474,6 +475,7 @@ function checkCamTune(s) {
   if (s.padKeys1412 != null) s.padKeys1412 = s.padKeys1412 && typeof s.padKeys1412 === 'object' && !Array.isArray(s.padKeys1412) ? ok(s.padKeys1412) : {};
 }
 
+const READVIEW = typeof location === 'undefined' || !/[?&]readview=old\b/.test(location.search);   // (READVIEW-2312: camRig.talk)
 class Game {
   constructor() {
     // (SETUP-248: a profile with no stored settings yet sees the Quick Setup on its first New Game; read before anything is stored)
@@ -733,6 +735,10 @@ class Game {
     // (CAM-CLEAR-2: a dialogue outdoors under Follow frames him and whoever has spoken in it, within 9 m: AUDIT-CH12 #13)
     this.camRig.talk = () => {
       // (CAM-AFTERTALK: in the outdoor areas too — Desert Island, Zeelich and its isles, the Hamalayi —, not only on Citadel)
+      // (READVIEW-2312, the owner at Kesh's bazaar, 23.12, "why this angle?": a thing read under an awning, his back to the
+      //  open: the view had risen over his head and the canvas filled the picture. A read that names what it is about
+      //  (its `look`) is framed as a talk is, he and the goods from the side. ?readview=old: as before)
+      if (this.state === 'dialog' && this.readLook && READVIEW && !this.talkers?.size && (!this.room || this.room.outdoor)) return [this.readLook];
       if (this.state !== 'dialog' || (this.room && !this.room.outdoor) || !this.talkers?.size) return null;
       const h = this.hero.pos, out = [];
       for (const a of this.talkers) if (a.pos && a.present !== false && Math.hypot(a.pos.x - h.x, a.pos.z - h.z) < 9) out.push(a.pos);
@@ -4113,8 +4119,9 @@ class Game {
       this.audio.play('rumble');
       this.camRig.shake(0.8);
       // (the stones are seen and heard rising; the hint says how to climb them, with the player's keys)
-      this._jumpHintT = 1.2;   // (game time: a pause holds it, updatePlay shows it — G1-QUEST #21)
+      const hint = () => { this._jumpHintT = 1.2; };   // (game time: a pause holds it, updatePlay shows it — G1-QUEST #21)
       this.save(false);
+      if (!this.story.cur?.stonesShot?.(hint)) hint();   // (STONELOOK-2412: a look at them first)
     }
   }
 
@@ -4759,7 +4766,7 @@ class Game {
   }
 
   updatePlay(dt) {
-    this.talkers?.clear();
+    this.talkers?.clear(); this.readLook = null;
     const input = this.input, h = this.hero;
     if (this.foundObj.next()) return;   // (an object received during a dialogue or a scene: its box, now play is back)
     this.dirty = true;

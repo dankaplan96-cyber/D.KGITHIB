@@ -34,6 +34,9 @@ import '../text/puzzles206.js';
 import { ERRANDS } from '../errands2412.js';   // (ERRANDS-2412: Baldino's call at the pad, Doran waiting with the ship)
 const VALVE613 = typeof location === 'undefined' || !/[?&]valve613=old\b/.test(location.search);   // (VALVE-613: he walks up to a valve's wheel before he turns it)
 const VALVE_HAND = 1.05, VALVE_STAND = 0.85;   // m from the wheel's middle: within reach of it / where he stands to turn it
+// (STONELOOK-2412, ?stonelook=old: a tester reached the cliff's valve without knowing how. The ledges west of the target can
+//  be jumped up without it, so nothing said that the stones are the way: a short look at them as they rise, up to the valve)
+const STONELOOK = typeof location === 'undefined' || !/[?&]stonelook=old\b/.test(location.search);
 const SHIP_HULL = 3.0;   // (the ship's hull radius on the spaceport's pad, spaceport.js hullAt)
 
 const V = POI.village;
@@ -485,6 +488,29 @@ export class Chapter1 extends ChapterBase {
     if (W.stones.every((s) => s.settled)) this._stonesHeard = true;
   }
 
+  // STONELOOK-2412: the target is hit: the stair of stones seen whole from the side as it rises, up to the
+  // valve, then back to Twinsen for one line. E cuts it short. False: not now, the play camera stays.
+  stonesShot(after) {
+    const g = this.game, W = g.world, h = g.hero;
+    if (!STONELOOK || g.room || g.state !== 'play' || !W.stones?.length) return false;
+    const v = W.valves.find((q) => q.id === 'cliff'); if (!v || v.open) return false;   // (open already: he found his own way up)
+    const at = (x, y, z) => new THREE.Vector3(x, y, z), shot = { pos: at(-84, 17.5, -21), look: at(-62.5, 12, -31) };   // (from the sea's side, one still picture: Twinsen at the foot, the whole stair, the wheel at its top)
+    let tt = 0;
+    g.setState('cutscene'); g.camRig.override = shot; g.camRig.snap();
+    g.cutscene = (dt) => {
+      tt += dt;
+      h.rig.play('idle'); h.rig.update(dt, 0); h.sync();
+      const I = g.input;
+      if (tt >= 5.0 || (tt >= 0.9 && (I.pressed('interact') || I.pressed('action') || I.pressed('click')))) {
+        g.cutscene = null; g.cutLive = null;
+        if (g.camRig.override === shot) { g.camRig.override = null; g.camRig.snap(); }
+        g.setState('play');
+        this.chain([['hero', 'c1_tw_stones']], after);
+      }
+    };
+    g.cutLive = g.cutscene;
+    return true;
+  }
   // all three valves open: the water comes back to the well — hot. G1-QUEST #4: a short cut to the square shows it (it
   // was only told, over the last valve's view): the pipes knock, the well gurgles and steams, the heat posts light up;
   // the narration comes over that shot, then back to Twinsen for his line. E cuts the shot short; the narration waits.

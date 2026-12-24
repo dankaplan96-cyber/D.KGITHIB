@@ -7,6 +7,7 @@ import { DESERT1812KIT } from './oasisd1.js';
 import { kitMaterial } from '../kitpack.js';
 import { KESH_LIGHTS, HOUSES } from './kesh.js';
 import { S36 } from './oasis.js';
+import { WALLLINE, LATTICE } from '../desertline2312.js';
 
 export function buildKeshD2(C) {
   if (!KESH_LIGHTS) return null;
@@ -15,13 +16,13 @@ export function buildKeshD2(C) {
   const out = (R.keshD2 = { pieces: [], lamps: [] });
   if (!D?.pieces) { console.warn('keshd2: the kit did not come; no lamps, lattice nor wire'); return out; }
   // a piece at (x, y, z) turned ry, its box colliders with it (the kit's frame: +z its front), as oasisd1.js places them
-  const place = (name, x, y, z, ry, mirror = false) => {
+  const place = (name, x, y, z, ry, mirror = false, sx = 1) => {
     const E = D.pieces[name]; if (!E) return null;
-    const m = mirror ? -1 : 1, cs = Math.cos(ry), sn = Math.sin(ry);
+    const m = (mirror ? -1 : 1) * sx, cs = Math.cos(ry), sn = Math.sin(ry);
     for (const kind of Object.keys(E.slots)) B.add(DESERT1812KIT.geometry(name, kind), kitMaterial(kind), x, y, z, 0, ry, 0, m, 1, 1);
     for (const k of E.colliders) {
       const kx = k.x * m;
-      col({ type: 'box', x: x + kx * cs + k.z * sn, z: z - kx * sn + k.z * cs, hw: Math.abs(k.w) / 2, hd: Math.abs(k.d) / 2, rot: ry + m * (k.ry || 0), top: y + k.y + k.h, bottom: y + k.y, ...(k.noStand ? { noStand: true } : {}) });
+      col({ type: 'box', x: x + kx * cs + k.z * sn, z: z - kx * sn + k.z * cs, hw: Math.abs(k.w) * sx / 2, hd: Math.abs(k.d) / 2, rot: ry + Math.sign(m) * (k.ry || 0), top: y + k.y + k.h, bottom: y + k.y, ...(k.noStand ? { noStand: true } : {}) });
     }
     out.pieces.push({ name, ...W(x, z), y, ry });
     const lamp = E.spots?.lamp || E.spots?.lampW;
@@ -46,8 +47,11 @@ export function buildKeshD2(C) {
     place('doorLantern', hd.x + cs * lx + sn * lz, (hd.y ?? H(hd.x, hd.z)) + 2.1, hd.z - sn * lx + cs * lz, hd.ry);
   }
   // the lattice: the terrace's balustrade over the lane, the plaza's north edge; its corner pillar; the drying racks
-  for (const [x, z, ry, y] of L.panels) { const a = ry ? [0, 1] : [1, 0]; place('latticePanel', x, Math.min(y, H(x + a[0] * 0.9, z + a[1] * 0.9), H(x - a[0] * 0.9, z - a[1] * 0.9), H(x, z)) , z, ry); }
-  for (const [x, z, ry, y] of L.pillars) place('latticePillar', x, down(x, z, y, 0.2), z, ry);
+  if (WALLLINE) {   // (WALLLINE-2312: in line, on their walls)
+    for (const [x, z, ry, sx] of LATTICE.panels) place('latticePanel', x, H(x, z), z, ry, false, sx);
+    for (const [x, z] of LATTICE.pillars) place('latticePillar', x, H(x, z), z, 0);
+  } else for (const [x, z, ry, y] of L.panels) { const a = ry ? [0, 1] : [1, 0]; place('latticePanel', x, Math.min(y, H(x + a[0] * 0.9, z + a[1] * 0.9), H(x - a[0] * 0.9, z - a[1] * 0.9), H(x, z)) , z, ry); }
+  if (!WALLLINE) for (const [x, z, ry, y] of L.pillars) place('latticePillar', x, down(x, z, y, 0.2), z, ry);
   for (const [x, z, ry, y] of L.racks) place('dryingRack', x, down(x, z, y, 0.6), z, ry);
   // the wire south of the oasis's way: each coil between its two X posts, its warning signs
   for (const [x, z, ry, y] of L.wire) place('wireRun', x, down(x, z, y, 1.4), z, ry);

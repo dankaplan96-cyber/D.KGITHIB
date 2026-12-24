@@ -50,7 +50,7 @@ export class DesertLife extends ChapterBase {
   things() {
     const D = this.D; if (!D) return [];
     if (this._things && this._D === D) return this._things;
-    const out = (D.reads || []).map((r) => ({ kind: 'dl_read', id: r.id, x: r.x, z: r.z, r: r.r, ...(r.late ? { late: true } : {}) }));
+    const out = (D.reads || []).map((r) => ({ kind: 'dl_read', id: r.id, x: r.x, z: r.z, r: r.r, ...(r.late ? { late: true } : {}), ...(r.look ? { look: r.look } : {}) }));
     // (Hesk's yacht stop faces (−0.91, −0.41), toward the pier road: keshlife.js; read from 1.4 m before it)
     if (D.kesh?.board) out.push({ kind: 'dl_read', id: 'board', x: D.kesh.board.x - 0.91 * 1.4, z: D.kesh.board.z - 0.41 * 1.4, r: 1.5 });
     const dk = D.oasisDrink || { x: D.group.position.x + OASIS_DRINK.x, z: D.group.position.z + OASIS_DRINK.z };   // (DESERT-1812 D1: the room's, at the moved pool: desert.js R.oasisDrink)
@@ -85,6 +85,7 @@ export class DesertLife extends ChapterBase {
       // (STORY-FIX: chapter 5 after the vent is Kesh's 'after', but the ferry is still the project's and Hesk still here)
       const noFerry = it.id === 'board' && this.phase() === 'after' && this.story.cur?.key === 'steam' && !!this.f.c5_ferryTaken;
       const key = it.id === 'well' && this.D?.dp3?.wellOpen ? 'dl_well_open' : it.id === 'school' ? (this.f.pp_lamp ? 'dl_school_lit' : 'dl_school') : early ? `dl_${it.id}_wet` : noFerry ? 'dl_board_steam' : this.keyFor('dl_' + it.id, !!it.late);
+      if (it.look) g.readLook = it.look;   // (READVIEW-2312: main.js camRig.talk)
       g.say('', [t(key)]);
       return true;
     }

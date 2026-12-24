@@ -58,6 +58,7 @@ import { KESH_LIGHTS } from './desert1812/kesh.js';
 import { CRATES2112, ODDSTEPS2112 } from './desertown2112.js';   // (DESERTOWN-2112: the crane's quay's cubes; the plaza's stair; ?crates2112=old, ?oddsteps2112=old)
 import { DT2 } from './deserttown2.js';   // (DESERTTOWN2-2112: the plaza is LBA2's landing: no low wall across its two lanes; ?deserttown2=old)
 import { HF, LV } from './desertflat.js';
+import { WALLLINE } from './desertline2312.js';
 import { FQB, FQ_LINES, fqTopAt } from './desertquay2112.js';   // (FERRYQUAY-2112b: the basin's quay ring: the parapet on its brink, the stair from its wall, no grey ring under it)   // (ODDSTEPS-2112: the levels the plaza's stair joins)
 import { CORRAL, CAMP_GEAR, D3 } from './desert1812/extras.js';
 import { OASIS_D1 } from './desert1812/oasis.js';   // (DESERT-1812 D1: the grove where the oasis is again)
@@ -463,8 +464,19 @@ export function buildOldPlaces(C) {
       fitAdd({ region: 'desert', name: 'the school hall', x: W(Hh.x, Hh.z).x, z: W(Hh.x, Hh.z).z, ry, oy: sill, w: Hh.w, d: Hh.d, base: Hh.ground ? low - 0.35 - sill : -3.6, plinth: 0.0, floor: 0.0, steps: 0.6, openings: [{ side: 'back', kind: 'door', x0: -1.6, x1: 1.6, y0: 0, y1: 3.4 }] });
       // the rim walk's parapet along the pool, east of the hall and down the east rim (a low tiled wall; he keeps dry)
       const par = (x, z, len, ry) => { const g2 = (FQB && fqTopAt(x, z)) || H(x, z); B.add(bbox(len, 0.75, 0.3, 0.04, 1.5), M.stone, x, g2 + 0.2, z, 0, ry, 0); B.add(bbox(len + 0.04, 0.1, 0.42, 0, 1), M.blue, x, g2 + 0.62, z, 0, ry, 0); col({ type: 'box', x, z, hw: len / 2, hd: 0.2, rot: ry, top: g2 + 0.7, noStand: true, seeThrough: true }); };
-      for (let x = HALL_OLD.x + HALL_OLD.w / 2 + 1.4; x < POOL.x1 - 0.2; x += 2.4) par(x, FQB ? FQ_LINES.zN - 0.25 : POOL.z0 + 0.15, 2.3, 0);   // (on the brink: the walk behind it stays free)
-      for (let z = POOL.z0 + 1.6; z < POOL.z1 - 0.6; z += 2.4) par(FQB ? FQ_LINES.xE + 0.25 : POOL.x1 - 0.25, z, 2.3, Math.PI / 2);   // (FERRYQUAY-2112b: on the ring's coping, behind its faces)
+      // (WALLLINE-2312: one run along each side, its cap's edge over the wall's face, the two joined at the corner)
+      if (WALLLINE && FQB) {
+        const top = FQ_LINES.top, run = (x0, x1, z0, z1, c) => {
+          const lx = x1 - x0 > z1 - z0, len = lx ? x1 - x0 : z1 - z0, x = (x0 + x1) / 2, z = (z0 + z1) / 2, ry = lx ? 0 : Math.PI / 2;
+          B.add(bbox(len, 0.75, 0.3, 0.04, 1.5), M.stone, x, top + 0.2, z, 0, ry, 0);
+          B.add(bbox(len + c, 0.1, 0.42, 0, 1), M.blue, x + (lx ? 0.06 - c / 2 : 0), top + 0.62, z + (lx ? 0 : c / 2), 0, ry, 0);
+          col({ type: 'box', x, z, hw: len / 2, hd: 0.2, rot: ry, top: top + 0.7, noStand: true, seeThrough: true });
+        };
+        const zP = FQ_LINES.zN - 0.21, xP = FQ_LINES.xE + 0.21, x0 = HALL_OLD.x + HALL_OLD.w / 2 + 0.25;
+        run(x0, xP + 0.15, zP - 0.15, zP + 0.15, 0.12);
+        run(xP - 0.15, xP + 0.15, zP + 0.15, POOL.z1 - 0.6, 0);
+      } else for (let x = HALL_OLD.x + HALL_OLD.w / 2 + 1.4; x < POOL.x1 - 0.2; x += 2.4) par(x, FQB ? FQ_LINES.zN - 0.25 : POOL.z0 + 0.15, 2.3, 0);   // (on the brink: the walk behind it stays free)
+      if (!(WALLLINE && FQB)) for (let z = POOL.z0 + 1.6; z < POOL.z1 - 0.6; z += 2.4) par(FQB ? FQ_LINES.xE + 0.25 : POOL.x1 - 0.25, z, 2.3, Math.PI / 2);   // (FERRYQUAY-2112b: on the ring's coping, behind its faces)
       C.palm(-39.5, -61.1, 0.95, 2.1);   // (body 11/12: the tree east of the pool)
     }
   }
@@ -474,7 +486,7 @@ export function buildOldPlaces(C) {
   // (DESERT-ART 1: the original's peach, and its two parapet domes)
   adobe({ name: 'house s40', x: -35.5, z: -38.9, w: 6.08, d: 7.6, h: 5.07, ry: -Math.PI / 2, tint: '#eab496', shutter: '#c84a3a', door: { side: 'front', u: 0.3 }, stoop: 3.0, shut: true, lived: true, domes: [-1.55, 1.55],
     windows: [{ side: 'front', u: -2.0 }, { side: 'front', u: -1.6, up: true }, { side: 'front', u: 1.8, up: true }, { side: 'left', u: -1.2 }, { side: 'left', u: 1.0, up: true }, { side: 'right', u: 1.2, up: true }] });
-  for (const [x, z, ry] of [[-33.4, -44.9, 0], [-35.5, -45.1, 0], [-37.7, -45.3, 0], [-39.8, -45.5, 0], [-42.0, -45.7, 0], [-48.3, -46.2, 0], [-50.5, -46.4, 0], [-32.2, -43.6, Math.PI / 2]]) lowWall(x, z, 2.12, ry);
+  for (const [x, z, ry] of [[-33.4, -44.9, 0], [-35.5, -45.1, 0], [-37.7, -45.3, 0], [-39.8, -45.5, 0], [-42.0, -45.7, 0], [-48.3, -46.2, 0], [-50.5, -46.4, 0], [-32.2, -43.6, Math.PI / 2]]) if (!(WALLLINE && KESH_LIGHTS)) lowWall(x, z, 2.12, ry);   // (WALLLINE-2312: the lattice's own foot is the wall)
   if (!(DLT2112.pillar && KESH_LIGHTS && DESERT1812K_KIT.data()?.pieces?.streetLampDouble)) hornedPillar(-43.0, -41.3, 0, 4.25);   // (DESERTLAST-2112: the original's double street lamp stands there, keshd2.js; ?desertlast2112=old-pillar: both)
   C.palm(-46.9, -36.3, 1.1, 2.6);
   // (P65-2 OVERLAP-SWEEP: the hand cart 4.9 m north-west of where it stood across the dune's flank, one wheel 46 cm in

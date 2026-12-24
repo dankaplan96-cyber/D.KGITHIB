@@ -9,7 +9,7 @@ const { check } = checker({ info: 'always' });
 const { browser, page } = await launch(); const ev = (f, a) => page.evaluate(f, a); const SHOTS = process.env.SHOTS;
 const shot = async (n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await ev(() => { for (let q = 0; q < 3; q++) { game.step(1 / 30); game.renderer.render(); } }); await page.screenshot({ path: `${SHOTS}/${n}.png` }); } };
 const save = (n) => JSON.parse(fs.readFileSync('tests/fixtures/campaign/' + n, 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
-const boot = async (n, q = '') => { await open(page, '?nocine' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), save(n)); await open(page, '?nocine' + q); await menu(page, 'continue'); await ev(() => P.settle()); };
+const boot = async (n, q = '') => { await open(page, '?nocine&rlens=old&bumaze=old' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), save(n)); await open(page, '?nocine&rlens=old&bumaze=old' + q); await menu(page, 'continue'); await ev(() => P.settle()); };
 const into = (cell, flags) => ev(async ({ cell, flags }) => { const { cellWorld } = await import('/src/game/temple161plan.js'); const G = game; G.save(false); G.regions?.ensure?.('butemple', 'test');
   const s = JSON.parse(localStorage.getItem('lba3_save_v1')), f = s.flags; f.chapterKey = 'dig'; f.chapter = G.story.chapters.findIndex((c) => c.key === 'dig'); delete f.c4_done; delete f.c4_carving; f.c4_seals3 = true; f.c4_templeSeen = true;
   for (const k of Object.keys(f)) if (k.startsWith('t163_')) delete f[k]; Object.assign(f, flags); if (flags.lens) { s.hero.arms = { ...(s.hero.arms || {}), rlens: true }; delete f.lens; }

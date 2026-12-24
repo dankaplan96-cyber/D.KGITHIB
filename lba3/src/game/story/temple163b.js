@@ -49,7 +49,7 @@
 //   tremor is not built: in S11 every hall a crack could open is a few steps' walk away already; see TEMPLE-163.md.)
 import * as THREE from 'three';
 import { t } from '../i18n.js';
-import { cellWorld } from '../temple161plan.js';
+import { cellWorld, NOLENS } from '../temple161plan.js';
 import { ChapterBase } from './base.js';
 import { TEMPLE163B, P163B } from '../temple163b.js';
 import { whereOf } from '../journal613.js';
@@ -183,12 +183,20 @@ export class Side163 extends ChapterBase {
     }
     if (id === 'butemple' && this.D?.toy && !f.t163_toy && this.open()) near(this.D.toy, 0.9, { what: 'toy', label: 't163b_p_toy' });
     if (id === 'butemple' && f.t163_sky1 && this.t.T?.model && !(this.starT > 0)) near({ x: this.t.T.model.x, z: this.t.T.model.z + 1.3, y: this.t.T.model.y }, 1.2, { what: 'align', label: 't163b_p_align' });
+    // (NOLENS-2312: what the lens showed is looked at where it is: the map's worn paint, the seal on the slab, the cold pipe)
+    if (NOLENS) {
+      const E = this.D?.engraving, M = id === 'hamalayi' ? g.room : null;
+      if (id === 'butemple' && E && this.late() && !f.t163_sky1) near({ x: E.x, z: E.z }, 1.3, { what: 'see', see: 'sky', label: 'p_look' });
+      if (!id && this.slab && !f.t163_lxSeal) near({ x: this.slab.x, z: this.slab.z, y: this.slab.y }, 1.3, { what: 'see', see: 'seal', label: 'p_look' });
+      if (M?.pipeB && !f[f.c6_heat ? 't163_lxPipe1' : 't163_lxPipe0']) near(M.pipeB, 1.1, { what: 'see', see: 'pipe', label: 'p_look' });
+    }
     if (!id && this.slab && f.t163_lxSeal) near({ x: this.slab.x, z: this.slab.z, y: this.slab.y }, 1.5, f.t163_lxOpen ? { what: 'shaft', label: 't163b_p_shaft' } : { what: 'slab', label: 't163b_p_slab' });
     if (id === 'house' && f.t163_model && !this.mrun) { const Rh = this.R('house'), Dk = Rh?.artDesk163; if (Dk) near({ x: Dk.x, z: Dk.z + 0.8 }, 1.0, { what: 'model', label: 't163b_p_model' }); }
     // (her note on the store's counter in the upper hall, where she stood: she went down and is not back)
     if (id === 'buhall' && this.missing()) { const v = g.room?.npcSpots?.vera; if (v) near({ x: v.x, z: v.z }, 1.3, { what: 'note', label: 't163b_p_note' }); }
     if (id === 'bu_cata' && this.C) {
       const C = this.C;
+      if (NOLENS && this.missing() && f.t163_exKnock && !f.t163_exHatch) near(C.hatch, 1.3, { what: 'see', see: 'hatch', label: 'p_look' });
       if (f.t163_exHatch && !f.t163_exOpen) near(C.hatch, 1.3, { what: 'hatch', label: 't163b_p_hatch' });
       // (the latch: from the little room's side only)
       if (this.missing() && f.t163_exMet && h.pos.z < C.door.z) near({ x: C.door.x, z: C.door.z - 0.5 }, 1.0, { what: 'latch', label: 't163b_p_latch' });
@@ -242,6 +250,7 @@ export class Side163 extends ChapterBase {
         say([['hero', 't163b_tw_sb_free'], ['hero', hint]]);
         return true;
       }
+      case 'see': this.lensSaw(it.see, 0.15); return true;
       case 'bell': this.ringBell(it.n); return true;
       case 'hatch':
         f.t163_exOpen = true; this.C?.hatch.set(true); h.act?.('use', 0.8, null, 0.4); g.audio.play('clang');
@@ -445,8 +454,8 @@ export class Side163 extends ChapterBase {
     }
     return n;
   }
-  lensSaw(id) {
-    const f = this.f, g = this.game, say = (k, flag) => { if (f[flag]) return; f[flag] = true; this.t.later?.(1.2, () => this.chain([['hero', k]], () => g.save(false))); };
+  lensSaw(id, wait = 1.2) {
+    const f = this.f, g = this.game, say = (k, flag) => { if (f[flag]) return; f[flag] = true; this.t.later?.(wait, () => this.chain([['hero', k]], () => g.save(false))); };
     if (id === 'sky') { this.skyT = 10; say('t163b_tw_sky_1', 't163_sky1'); }
     if (id === 'seal') say('t163b_tw_seal', 't163_lxSeal');
     if (id === 'hatch') say('t163b_tw_ex_lens', 't163_exHatch');
@@ -487,8 +496,9 @@ export class Side163 extends ChapterBase {
   }
   stepWorld(dt) {
     const g = this.game, f = this.f, D = this.D;
+    if (NOLENS && this.C?.hatch?.leak) this.C.hatch.leak.visible = this.missing() && !f.t163_exOpen;
     // the engraving fades in with the lens, out after
-    if (D?.engraving) { if (this.skyT > 0) this.skyT -= dt; const o = D.engraving.mesh.material, want = this.skyT > 0 ? 0.85 : 0; o.opacity += (want - o.opacity) * Math.min(1, dt * 2); }
+    if (D?.engraving) { if (this.skyT > 0) this.skyT -= dt; const o = D.engraving.mesh.material, want = this.skyT > 0 ? 0.85 : NOLENS && this.late() ? 0.3 : 0; o.opacity += (want - o.opacity) * Math.min(1, dt * 2); }
     if (D?.stars && this.starT != null) { this.starT -= dt; const k = Math.max(0, Math.min(1, this.starT / 3, (14 - this.starT) / 2)); D.stars.children.forEach((sp) => { sp.material.opacity = 0.9 * k; }); if (this.starT <= 0) { D.stars.visible = false; this.starT = null; } }
     // the aftershocks: after chapter 4 until the crisis is over, now and then the station's bell swings with one
     if (this.here('butemple') && this.t.past() && !f.c3_done && !this.tour) {

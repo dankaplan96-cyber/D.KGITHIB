@@ -85,6 +85,12 @@ export const TALK266 = (() => { try { return new URLSearchParams(globalThis.loca
 // blend from smoothstep(0, 0.6) to smoothstep(0, 1) of the same k: the tilt dropped 65° → 51.5° in a frame.
 // ?turn313=old: chosen every frame, as before.
 const TURN313 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('turn313') !== 'old'; } catch { return true; } })();
+// TALKSIDE-2312 (the whole-game tester, 23.12: Twinsen's cape over the middle of a talk's picture, a third person wholly
+// hidden behind him, a signpost over a third of it): in the favoured two-shot a listener nearer the lens than the speaker
+// stands to a side (costs up to TS_K_MID within TS_MID of the middle), nobody in the talk is behind his back (TS_K_BACK),
+// and near boards and posts fill no more than TS_FILL of the frame (TS_K_FILL for a frame full). ?talkside=old: as before.
+const TALKSIDE = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('talkside') !== 'old'; } catch { return true; } })();
+const TS_MID = 0.34, TS_K_MID = 1.6, TS_K_BACK = 2.5, TS_FILL = 0.12, TS_K_FILL = 6;
 const FV_FG_HEAD = 0.2, FV_K_BIG = 1;
 const HAND_BACK_S = [0.4, 0.6];   // (s: the shortest for a small change of view, the longest from 120° round him or 20 m away)
 const UNIT = 1 / 750; // LBA2 world units per metre (hero ≈ 1400 units tall)
@@ -533,7 +539,12 @@ export const CAMSPREAD = typeof location === 'undefined' || !/[?&]camspread=old\
 const CH_KT_TURN = 4.5;   // (CAM-SPREAD: rad/s, ~260 degrees a second: the eased release's turn round his pivot at most this)
 const BL_KEEP = 0.25;   // (CAMSCENE-613 w2: how long the list of merged batches is kept, s: _bl)
 const _isoP = new THREE.Vector3(), ISO_PAIR_K = [0.44, 0.4];   // (FIGHT-1812c: the room view's foe kept inside these shares of the half-width, half-height: _iso)
-const ISO_PITCH = 0.58, ISO_TALK_Q = [0.7, 0.82, 0.95, 1.08, 1.2, 1.32], _isoC = new THREE.Vector3(), _isoD = new THREE.Vector3();   // (CAMSCENE-613 w2: the room view's pitch, and the steeper ones a talk may take: _isoTalk)
+// ROOMTALK-2312 (the owner, 23.12, Ilka's scene in the Temple of Bù: "the camera is from too high"): a talk in a room was
+// seen from the walking view, 14 m of floor in the picture, and rose to 76 degrees when something hid a face. Now it comes in
+// on the two of them (the nearer they stand, the closer), above the dialogue's box, and rises to 47 degrees at most.
+// ?roomtalk=old
+export const ROOMTALK = typeof location === 'undefined' || !/[?&]roomtalk=old\b/.test(location.search);
+const ISO_PITCH = 0.58, ISO_TALK_Q = ROOMTALK ? [0.66, 0.74, 0.82] : [0.7, 0.82, 0.95, 1.08, 1.2, 1.32], _isoC = new THREE.Vector3(), _isoD = new THREE.Vector3();   // (CAMSCENE-613 w2: the room view's pitch, and the steeper ones a talk may take: _isoTalk)
 const TC_NEAR = 30;   // (TALKCUT-613: the merged meshes asked are those whose box comes within this many m of the talk)
 const SP_R = 0.35, SP_NEAR = 7, SP_PAD = 0.03, SP_BACK = 1.5, SP_BODY = 0.24;   // (SP_BODY: half a chest's width, x a body's scale)
 const _trD = new THREE.Vector3(), _trQ = new THREE.Vector3(), _trR = new THREE.Vector3(), _trUp = new THREE.Vector3(0, 1, 0);
@@ -2812,6 +2823,7 @@ export class CameraRig {
         else if (Math.abs(ox) + ow > 0.97 || oy - orr > 0.95) out += 0.3;   // (over the shoulder: the head cut by the edge)
       }
       if (hid) continue;
+      if (TALKSIDE && !real) out += this._talkSides(p, look, fi, fd, oi, props, tv, A);
       c += out;
       if (c >= bc || this._solidAt(p, CH_GAP) || !this._line(p, fi.x, fi.y, fi.z, true, true, -Infinity, skip) || !this._line(p, fi.x, fi.y - 0.5 * fi.s, fi.z, true, true, -Infinity, skip)) continue;
       if (props.length && this._propOver(p, fi, props)) continue;   // (FACE-3: a prop over the speaker's face)
@@ -2835,6 +2847,24 @@ export class CameraRig {
     //  two-shot of them all if that one sees every face: 'face', the favoured one's; 'listener', another's)
     if (best && CAMSCENE613W1 && batches?.length) best.hidBatch = bOver(best.ci, best.pos, fi, 0) ? 'face' : oi.some((o, j) => bOver(best.ci, best.pos, o, j + 1)) ? 'listener' : null;
     return best;
+  }
+  // TALKSIDE-2312: what a shot from p costs for a back in the middle, someone behind it, and boards filling the frame
+  _talkSides(p, look, fi, fd, oi, props, tv, A) {
+    let c = 0;
+    const N = oi.map((o) => { const [x, y, d] = this._ndc(p, look, o.x, o.y - 0.45 * o.s, o.z); return { o, x, y, d, w: (0.36 * o.s) / (Math.max(d, 0.05) * tv * A) }; });
+    for (const n of N) {
+      if (n.d < 0.5 || n.d >= fd) continue;
+      if (Math.abs(n.x) < TS_MID) c += TS_K_MID * (1 - Math.abs(n.x) / TS_MID);
+      for (const m of N) if (m !== n && m.d > n.d + 0.2 && Math.abs(m.x - n.x) < n.w * 0.9) c += TS_K_BACK;
+    }
+    let fill = 0;
+    for (const q of props) {
+      const [x, y, d] = this._ndc(p, look, q.c.x, q.c.y, q.c.z);
+      if (d < 0.3 || d > fd - 0.4) continue;
+      const r = q.r / (d * tv), w = Math.min(1, x + r / A) - Math.max(-1, x - r / A), h = Math.min(1, y + r) - Math.max(-1, y - r);
+      if (w > 0 && h > 0) fill += (w * h) / 4 * 0.5;   // (about half of its round is the board itself)
+    }
+    return c + Math.max(0, Math.min(1, fill) - TS_FILL) * TS_K_FILL;
   }
   // PX-613C #13: the thin uprights near a talk that could stand between its faces (see TALKSPLIT613C), once a search
   _splitPoles(fi, oi) {
@@ -3246,7 +3276,8 @@ export class CameraRig {
 
   _iso(dt, hero) {
     const cam = this.cam, R = this.iso;
-    const dist = 90, view = R.wide ? R.view : Math.min(R.view, this.isoMax ?? ISO_MAX.far), closer = view < R.view;   // (ISO-CLOSE)
+    const dist = 90, view0 = R.wide ? R.view : Math.min(R.view, this.isoMax ?? ISO_MAX.far), closer = view0 < R.view;   // (ISO-CLOSE)
+    const talk = ROOMTALK ? this._roomTalk(dt, hero, view0) : null, view = talk ? view0 + (talk.v - view0) * talk.e : view0;
     cam.fov = (2 * Math.atan((view / 2) / dist) * 180) / Math.PI;
     cam.updateProjectionMatrix();
     // (FIGHT-1812c: a fight in the room, isoPair: the view leans on the middle between him and his foe, eased like any
@@ -3259,6 +3290,7 @@ export class CameraRig {
     const gy = this.physics ? this.physics.groundAt(hero.x, hero.z, hero.y + 0.3) : R.center.y;
     this.isoY = this.isoY == null || !this.isoFocus || this.cut ? gy : damp(this.isoY, gy, 2.5, dt);
     goal.y = 0.8 + (this.isoY - R.center.y);
+    if (talk) { goal.x += (talk.x - goal.x) * talk.e; goal.z += (talk.z - goal.z) * talk.e; goal.y += (0.25 - view * 0.13) * talk.e; }   // (their faces over the box)
     this.yaw = Math.PI / 4;
     // (CAMSCENE-613 w2: a talk whose faces the room hides from this view: the same view, steeper — _isoTalk)
     const pitch = CAMSCENE613W2 ? this._isoTalk(dt, hero, dist) : ISO_PITCH;
@@ -3287,6 +3319,21 @@ export class CameraRig {
     this.target.copy(hero);
   }
 
+  // ROOMTALK-2312: how far the talk has the view (e, eased), the width of floor it shows and the middle between the two
+  _roomTalk(dt, hero, view) {
+    const S = (this._rt ??= { k: 0, e: 0, v: view, x: hero.x, z: hero.z, hold: 0 }), sk = this.speaker?.() || null;
+    let o = sk && sk !== 'hero' ? sk : sk ? S.o : null;
+    if (o && Math.hypot(o.x - hero.x, o.z - hero.z) > 7) o = null;
+    if (o) {
+      const sep = Math.hypot(o.x - hero.x, o.z - hero.z);
+      S.o = o; S.hold = 0.5; S.gv = Math.min(view, Math.max(6.6, 5.2 + sep * 0.95)); S.gx = (hero.x + o.x) / 2; S.gz = (hero.z + o.z) / 2;
+      if (S.k < 0.02) { S.v = S.gv; S.x = S.gx; S.z = S.gz; }
+    } else if ((S.hold -= dt) <= 0 && !sk) S.o = null;
+    const on = S.hold > 0, snap = this.cut || this._snap || !this.isoFocus;
+    S.k = snap ? (on ? 1 : 0) : Math.max(0, Math.min(1, S.k + (on ? dt / 0.7 : -dt / 0.6))); S.e = S.k * S.k * (3 - 2 * S.k);
+    if (on) { const q = snap ? 1 : 1 - Math.exp(-4 * dt); S.v += (S.gv - S.v) * q; S.x += (S.gx - S.x) * q; S.z += (S.gz - S.z) * q; }
+    return S.e > 0 ? S : null;
+  }
   // CAMSCENE-613 w2: the merged batches shown (main.js camRig.batches, a walk of the scene: 0.3 ms on Citadel here),
   // kept BL_KEEP s: a talk asks them at its start, at its look a moment in and again for each face it checks
   _bl() {

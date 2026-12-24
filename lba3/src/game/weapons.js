@@ -25,7 +25,7 @@ import { angleDiff } from '../engine/math.js';
 import { SPELLS613 } from './spells613.js';
 import { pocketSetModel, lanceModel, forkModel, lineModel, flaskModel, lensModel, coldFlaskModel, TOOL_IDS, HAND_OUT, handOut } from './tools.js';
 import { CH19 } from './ch1718.js';
-import { TEMPLE163 } from './temple161plan.js';
+import { TEMPLE163, NOLENS } from './temple161plan.js';
 import { SPELLSUNIQUE, BoltFx, crack, screenFlash } from './spellsunique.js';   // (SPELLS-UNIQUE-2112: the lightning's own look, sound and pose; ?spellsunique=old)
 
 export const ARMS = {
@@ -211,7 +211,7 @@ export class Weapons {
   castAnim(w) { return SPELLSUNIQUE && w === 'lightning' ? 'castBolt' : SPELLSUNIQUE && w === 'wind' ? 'castWind' : 'pulse'; }
   get arms() { return this.h.arms || (this.h.arms = freshArms()); }
   // (not while the player is Zoé, or Twinsen in a borrowed technician's coat: chapter 9)
-  owns(w) { const a = this.arms; if (this.h.body === 'zoe' || this.h.body === 'worker') return false; return w === 'blowgun' ? a.blowgun : w === 'laser' ? a.laser : w === 'glove' ? a.glove : w === 'lightning' ? a.lightning : w === 'pocketset' ? a.pocketset : w === 'lance' ? a.lance : w === 'fork' ? a.fork : w === 'line' ? a.line : w === 'heatflask' ? a.heatflask : w === 'rlens' ? TEMPLE163 && a.rlens : w === 'coldflask' ? CH19 && a.coldflask : w === 'wind' ? SPELLS613 && a.wind : false; }
+  owns(w) { const a = this.arms; if (this.h.body === 'zoe' || this.h.body === 'worker') return false; return w === 'blowgun' ? a.blowgun : w === 'laser' ? a.laser : w === 'glove' ? a.glove : w === 'lightning' ? a.lightning : w === 'pocketset' ? a.pocketset : w === 'lance' ? a.lance : w === 'fork' ? a.fork : w === 'line' ? a.line : w === 'heatflask' ? a.heatflask : w === 'rlens' ? TEMPLE163 && !NOLENS && a.rlens : w === 'coldflask' ? CH19 && a.coldflask : w === 'wind' ? SPELLS613 && a.wind : false; }
   def(w) { return w === 'blowgun' ? (this.arms.blowtron ? ARMS.blowtron : ARMS.blowgun) : ARMS[w]; }
   // what a shot of `w` would cost right now, and whether it can be paid: null = fine, else a toast key
   short(w) {
