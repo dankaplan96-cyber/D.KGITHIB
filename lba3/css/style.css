@@ -1154,7 +1154,7 @@ body.ui613.hud-lba #objective, body.ui613.hud-lba #prompt, body.ui613.hud-lba .t
 #shop.choice .item.sel .shot canvas { filter: none; }
 #shop.choice .item.sel span { color: #ffe08a; }
 #shop.choice.three .item { flex-basis: min(400px, 56vh, 29vw); }
-#shop.choice.four .item { flex-basis: min(300px, 44vh, 22vw); }
+#shop.choice.four .item { flex-basis: min(300px, 44vh, 20vw); }
 #shop.choice .item:disabled { opacity: 0.45; }
 #shop.choice .item.plain, #shop.choice.three .item.plain, #shop.choice.four .item.plain { flex: 0 0 100%; order: 9; transform: none; max-width: 340px; margin: 0 30%; }
 #shop.choice .item.plain span { font-size: calc(clamp(15px, 1.5vw, 18px) * var(--txs, 1)); padding: 6px 14px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.3); }

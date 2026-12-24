@@ -26,7 +26,6 @@ export function pose(g, who, { x, z, a, y, anim } = {}) {
   return () => { R.position.copy(was.p); R.rotation.y = was.a; R.visible = was.vis; if (who.shadow) who.shadow.visible = was.sh; if (anim) { who.rig.play(was.clip || 'idle'); who.rig.update?.(0.45, 0); } R.updateMatrixWorld(true); };
 }
 const hide = (...L) => { const was = L.filter(Boolean).map((o) => [o, o.visible]); for (const [o] of was) o.visible = false; return () => { for (const [o, v] of was) o.visible = v; }; };
-const both = (...F) => () => { for (const f of F) f(); };
 // whoever stands near a place that is about a thing: out of the picture (cut at its edge, or before the thing)
 const folk = (g, at, r) => hide(...[g.hero, ...g.npcs].filter((n) => n?.rig && Math.hypot(n.pos.x - at.x, n.pos.z - at.z) < r).flatMap((n) => [n.rig.root, n.shadow]));
 // the lens round a place: `az` the side it looks from (radians), turned a little when a wall or a thing stands in between
@@ -97,15 +96,15 @@ export function boatShots(g, angle, sail, keel) {
   return {
     tight: s('tight'), half: s('half'), free: s('free'),
     // (the weight under it: the boat held up out of the water)
-    keel: () => { const q = { ...p }, yaw = A.yaw; A.setKeel(true); A.setAt(q.x, q.y + 0.42, q.z, yaw); const S = near(0.42, 0.35, 1.2); S.look.y += 0.32; return { ...S, undo: all(() => { A.setAt(q.x, q.y, q.z, yaw); A.setKeel(keel); }, hide(g.hero.rig.root, g.hero.shadow)) }; },
+    keel: () => { const q = { ...p }, yaw = A.yaw; A.setKeel(true); A.setAt(q.x, q.y + 0.42, q.z, yaw); const S = near(0.02, 0.6, 1.25); S.look.y = p.y + 0.12; return { ...S, fresh: true, undo: all(() => { A.setAt(q.x, q.y, q.z, yaw); A.setKeel(keel); }, hide(g.hero.rig.root, g.hero.shadow)) }; },
   };
 }
 export function raceShots(g) {
   const B = W4.boats, P = W4.pond; if (!B || !P) return null;
   return { yes: () => {
-    const L = B.lulu, A = B.arthur, l = { ...L.pos }, a = { ...A.pos }, ly = L.yaw, ay = A.yaw, vis = L.group.visible;
-    L.visible(true); L.setAt(P.x - 0.1, P.y, P.z - 0.35, 0.15, 0.12); A.setAt(P.x + 0.1, P.y, P.z + 0.3, 0.15, 0.12);
-    return { pos: V(P.x + 1.75, P.y + 0.62, P.z + 1.35), look: V(P.x, P.y + 0.16, P.z), fov: 36, undo: all(() => { L.setAt(l.x, l.y, l.z, ly); L.visible(vis); A.setAt(a.x, a.y, a.z, ay); }, hide(g.hero.rig.root, g.hero.shadow)) };
+    const L = B.lulu, A = B.arthur, l = { ...L.pos }, a = { ...A.pos }, ls = L.sail, ly = L.yaw, ay = A.yaw, vis = L.group.visible;
+    L.visible(true); L.setSail(0.6); L.setAt(P.x - 0.05, P.y, P.z - 0.3, 0.15, 0.12); A.setAt(P.x + 0.1, P.y, P.z + 0.3, 0.15, 0.12);
+    return { pos: V(P.x + 1.75, P.y + 0.62, P.z + 1.35), look: V(P.x, P.y + 0.16, P.z), fov: 36, fresh: true, undo: all(() => { L.setSail(ls); L.setAt(l.x, l.y, l.z, ly); L.visible(vis); A.setAt(a.x, a.y, a.z, ay); }, hide(g.hero.rig.root, g.hero.shadow)) };
   } };
 }
 // the masthead lamp's three answers, drawn as they are seen: long and short lights over dark water
@@ -171,7 +170,7 @@ export function liftShots(g, U, up) {
   const B = W7.lift; if (!B) return null;
   const now = up ? U.up : U.rest, s = (u) => () => {
     B.L.pose(u, true); const p = B.crateA(), c = B.ctrl, a = Math.atan2(c.x - p.x, c.z - p.z), m = V((p.x + c.x) / 2, p.y + 0.35, (p.z + c.z) / 2);
-    return { ...from(g, m, { az: a + 1.1, dist: 5.2, up: 1.2, fov: 40, r: 0.1 }), undo: both(folk(g, m, 9), () => B.L.pose(now, true)) };
+    return { ...from(g, m, { az: a + 1.1, dist: 5.2, up: 1.2, fov: 40, r: 0.1 }), undo: all(folk(g, m, 9), () => B.L.pose(now, true)) };
   };
   return { hoist: s(U.up), swing: s(U.pier), back: s(U.rest) };
 }
