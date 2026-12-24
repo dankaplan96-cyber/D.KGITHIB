@@ -73,7 +73,7 @@ export function clothDoor(parent, x, y, z, ry) {
   const k = new Kit(g), gold = M('tentgold2412', () => new THREE.MeshStandardMaterial({ color: '#dcae52', roughness: 0.85, side: THREE.DoubleSide }));
   // the band: the opening's own outline, 8 cm wide, open at the foot
   const out = TENT.slice(1).concat([TENT[0]]), grow = ([px, py]) => { const l = Math.hypot(px, Math.max(0, py - 0.9)) || 1; return py < 1.0 ? [px + Math.sign(px) * 0.09, py] : [px + px / l * 0.09, py + Math.max(0, py - 0.9) / l * 0.09]; };
-  k.add(extrude(poly([...out, ...out.map(grow).reverse()]), 0.05, 0.01), gold, 0, 0, 0);
+  k.add(extrude(poly([...out, ...out.map(grow).reverse()]), 0.15, 0.01), gold, 0, 0, -0.1);   // (back to the round of the wall)
   for (const s of [-1, 1]) {
     k.add(hanging(s), gold);
     k.add(torus(0.075, 0.022, 6, 14), MAT.flat('#7a2420', 0.85), s * 0.59, 0.8, 0.075, 0, { rx: Math.PI / 2, sx: 1.12, sz: 0.62 });

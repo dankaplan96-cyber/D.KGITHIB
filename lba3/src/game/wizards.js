@@ -94,7 +94,7 @@ function buildTentOutside(scene, physics) {
   add(new THREE.LatheGeometry([[3.3, 0], [3.29, 0.55], [3.27, 1.1], [3.24, 1.6], [3.1, 2.15], [2.8, 2.65], [2.36, 3.1], [1.82, 3.5], [1.25, 3.86], [0.7, 4.22], [0.3, 4.6], [0.08, 4.86], [0.0001, 4.95]].map(([a, b]) => new THREE.Vector2(a, b)), 20), cloth, 0, 0, 0);
   // the door (east, toward the depot path): a dark opening, the flaps tied back
   // (DOORS-2412: it was a black slab between two gold cones: an opening in the canvas now, its hangings drawn aside, lit within)
-  if (DOORSCIT2412) clothDoor(g, 3.27, 0, 0, Math.PI / 2);
+  if (DOORSCIT2412) clothDoor(g, 3.3, 0, 0, Math.PI / 2);
   else add(rbox(0.12, 1.55, 1.1, 0.02), MAT.flat('#141022'), 3.22, 0.78, 0);
   if (!DOORSCIT2412) for (const s of [-1, 1]) { const f = add(new THREE.ConeGeometry(0.36, 1.6, 3), MAT.flat('#e8c060', 0.8), 3.3, 0.8, s * 0.7); f.rotation.z = Math.PI; }
   // the centre pole's star finial and a pennant (gold against the sky over the red)
