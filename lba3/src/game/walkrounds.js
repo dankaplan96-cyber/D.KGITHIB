@@ -29,6 +29,8 @@ import { CITPOLISH4 } from './citpolish4.js';   // (CITADEL-POLISH-4: the warm s
 import { SIGNREAD612, UME612 } from './sweep612.js';
 import { OASIS_D1, OASIS, POOL_BANK } from './desert1812/oasis.js';
 import { KESH_D2, COOL, FOUNTAIN, LUMI } from './desert1812/kesh.js';   // (DESERT-1812 D2: the cool room's, the loom's and the plaza's stops follow them)   // (DESERT-1812 D1: the oasis stops at the moved pool)   // (SUITE-SWEEP-612: Marda reads the lane's board where DENSE-512 put it)
+// GARWELL-2412 (row 521): Garrick draws his water with both hands on the well's low coping, `?garwell=old`: as before (gar_draw)
+const GARWELL = !(typeof location !== 'undefined' && /[?&]garwell=old\b/.test(location.search));
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 // Zeelich's benches (zeelich.js: stone ends, a plank seat at 0.5 m, a tiled back): the seat's top, the back's front face
@@ -184,7 +186,10 @@ export function citadelRoster(game) {
       look('gar_tend', BED.x - 0.4, BED.z + 1.3, BED.x, BED.z, [16, 22], { act: 'tend', carry: null }),   // (kneels 0.6 m off the north side)
       look('gar_dry', -39.9, -6.3, WELL.x, WELL.z, [5, 7], { stage: 0, gest: ['shrug', 'sigh'] }),   // (dry: a look into the well, then the drinking fountain on the lane for his water)
       look('gar_tap', -44.6, 37.4, -43.4, 37.4, [6, 9], { stage: 0, act: 'draw', carry: 'can', hold: 'wateringCan' }),   // (GAR-613: his can filled at the fountain, not a bucket: props613.js hand613)
-      look('gar_draw', -40.68, -5.44, WELL.x, WELL.z, [5, 7], { stage: 1, act: 'draw', carry: 'can' }),   // (at the rim: 1.95 m from the well's middle, as Dot peers in)
+      // (at the rim: 1.95 m from the well's middle, as Dot peers in. GARWELL-2412, row 521: the well's coping is knee high
+      //  since its LBA2 form (props138b), too low for a hand put out before him, and he stood there idle without his bucket:
+      //  both hands on the coping, the bucket in the right one laid over it to the water, from where he comes to a halt)
+      look('gar_draw', -40.68, -5.44, WELL.x, WELL.z, [5, 7], GARWELL ? { stage: 1, act: 'water', hold: 'bucket', noStep: true, carry: 'can' } : { stage: 1, act: 'draw', carry: 'can' }),
       look('gar_water', BED.x + 0.8, BED.z - 1.3, BED.x + 0.8, BED.z, [9, 13], { act: 'water' }),   // (0.6 m off the south side, facing in; 2.1 m from Pom by the square)
       look('gar_rest', -36.2, 8.4, BED.x, BED.z, [6, 9], { act: 'rest', carry: null }),
     ]) },

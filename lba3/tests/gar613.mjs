@@ -374,7 +374,9 @@ if (SWEEP) {
       const worse = [...N.values()].filter((c) => c.clip > CLIP && c.clip > (B.get(key(c))?.clip ?? 0) + 0.01 && (c.lift > 0 || c.clipAt?.u > 0));   // (a head the layer did not move: the run's own noise, not this)
       check('sweep: no case\'s head deeper on the way in than with ?gar613=old', worse.length === 0, worse.map((c) => `${line(c)} (old ${((B.get(key(c))?.clip ?? 0) * 100).toFixed(1)})`));
       const st = (L) => new Set(L.filter((c) => c.stood && !c.listed).map((c) => `${c.who}@${c.stop}`)), sn = st(cases), so = st(base);
-      const more = [...sn].filter((k) => !so.has(k));
+      // (a stop named since the base was kept is not a new case where the same person, at the same place, at the same work
+      //  already stood there: Tobb's tobb_coil, 10.12, is his tobb_stall with a coil of rope)
+      const more = [...sn].filter((k) => !so.has(k) && !cases.some((c) => `${c.who}@${c.stop}` === k && base.some((b) => b.stood && b.who === c.who && b.anim === c.anim && Math.hypot(b.x - c.x, b.z - c.z) < 0.3)));
       check(`sweep: nothing stood down that ?gar613=old has working (old ${so.size}, now ${sn.size})`, more.length === 0, more);
       for (const k of [...B.keys()]) if (!N.has(k)) B.delete(k);   // (only the cases this run posed: STATES, ONLY)
       const fixed = [...B.values()].filter((c) => c.clip > CLIP && N.get(key(c)).clip <= CLIP).map((c) => `${c.who}@${c.stop}`);
