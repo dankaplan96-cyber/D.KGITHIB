@@ -376,6 +376,12 @@ body.hud-busy .remark, body.found-on .remark { visibility: hidden !important; }
 #chapter small { font-size: clamp(1.15rem, 2.2vw, 1.6rem); font-weight: 700; letter-spacing: 0.3em; color: #ffe2a6; text-transform: uppercase; text-shadow: 0 2px 4px #000, 0 0 14px rgba(0, 0, 0, 0.9); }
 #chapter h2 { font-size: clamp(2.6rem, 6vw, 4.4rem); margin: 0.3em 0 0; font-weight: 700; text-shadow: 0 2px 4px #000, 0 4px 18px rgba(0, 0, 0, 0.9); }
 
+/* (BIGCH-2412: the first part's name under a big chapter's; a part's own card, smaller) */
+#chapter p { margin: 0.55em 0 0; font-size: clamp(1.2rem, 2.4vw, 1.75rem); font-weight: 600; color: #ffe2a6; text-shadow: 0 2px 4px #000, 0 0 14px rgba(0, 0, 0, 0.9); }
+#chapter p:empty, #chapter small:empty { display: none; }
+#chapter.part h2 { margin: 0; font-size: clamp(1.7rem, 3.6vw, 2.6rem); }
+#chapter.part::before { height: 9em; background: radial-gradient(ellipse 42% 50% at 50% 50%, rgba(4, 10, 18, 0.74) 0%, rgba(4, 10, 18, 0.5) 50%, rgba(4, 10, 18, 0) 100%); }
+
 /* inventory + journal (I / J). INVENTORY-CALM (the user, 15.11: "crowded and ugly and not visual, and scrolling"):
    two tabs; Inventory: the selected item large and turning beside a page of large slots (LBA2's grid: the empty slots
    are frames too), its name and one short line under them, the rest on demand (More), the counters in one small strip

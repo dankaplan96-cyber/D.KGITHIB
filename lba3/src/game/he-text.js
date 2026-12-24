@@ -671,6 +671,23 @@ Object.assign(STR.he, {
   wk_od_soup: 'מרק טוב. אל תגיד למגס, היא תהיה בלתי נסבלת.',
 });
 
+// ---- he/bigchapters2412.js
+// Hebrew for ../bigchapters2412.js (HE-TEXT): same keys, same placeholders.
+
+Object.assign(STR.he, {
+  bc_1: 'מים חמים',
+  bc_2: 'העולם נושם',
+  bc_3: 'שלושה מתוך עשרה',
+  bc_4: 'מה שבלסטרה ידעה',
+  bc_5: 'ההתעוררות',
+  bc_6: 'שני עולמות, שולחן אחד',
+  bc_exp_start: 'המערכה המורחבת: התחלה בפרק 4',
+  bc_exp_written: 'פרק 4 נשמר במשבצת {n}. צריך לטעון אותו כדי לשחק.',
+  bc_c19_obj: 'מים חמים בנמל',
+  bc_c19_s_next: 'לשאול את אמני הכבשן של קש על החותמת שלהם (עוד לא כאן)',
+  bc_h19_next_place: 'קש נמצאת באי המדבר. החלק הזה של הסיפור עוד לא כאן.',
+});
+
 // ---- he/bu70.js
 // Hebrew for ../bu70.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of entries
 // in a list. A key missing here shows the English. No night or evening words.

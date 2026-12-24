@@ -117,7 +117,7 @@ const c3 = await ev(() => {
 console.log('the waking → 14:', JSON.stringify(c3));
 check('hand to hand at the lever, J-17 warms and Jory wakes (wk_awake)', c3.hands >= 3 && c3.wk.wk_awake, { hands: c3.hands, wk: c3.wk });
 check('Tessa at the hall: chapter 13 done, chapter 14 (the network) begins, numbered 14', c3.wk.wk_done && c3.key === 'network' && c3.n === 14, { key: c3.key, n: c3.n, tessa: c3.tessa });
-check('the journal lists chapter 13', c3.journal.some((t) => /^13\./.test(t)), c3.journal);
+check('the journal lists chapter 13', c3.journal.some((t) => /^4\. The Cradles/.test(t)), c3.journal);
 
 // ---------------------------------------------------------------- Save & quit after the hand-off
 await saveQuit();

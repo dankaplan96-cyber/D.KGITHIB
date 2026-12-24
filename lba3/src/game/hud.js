@@ -555,13 +555,16 @@ export class HUD {
   }
 
   // big chapter title that fades in and out over the game
-  chapterCard(small, title) {
+  // (BIGCH-2412: `sub`, the first part's name under a big chapter's; `part`, a part's own small card)
+  chapterCard(small, title, sub = '', part = false) {
     const el = document.querySelector('#chapter');
     el.querySelector('small').textContent = small;
     el.querySelector('h2').textContent = title;
+    const p = el.querySelector('p'); if (p) p.textContent = sub;
+    el.classList.toggle('part', part); this.cardPart = part;
     el.classList.add('show');
     clearTimeout(this._chT);
-    this._chT = setTimeout(() => el.classList.remove('show'), 3800);
+    this._chT = setTimeout(() => el.classList.remove('show'), part ? 2800 : 3800);
   }
   // (the story times the card in game time when a first line waits for it: Story.holdForCard)
   chapterCardHold() { clearTimeout(this._chT); }

@@ -87,6 +87,7 @@ const holdSkip = async () => {
 };
 // the state the opening must leave, however it ended
 const endState = () => ev(() => {
+  for (let i = 0; i < 200 && game.state === 'cutscene' && !game.cine; i++) game.frame(1 / 30, false);   // (BIGCH-2412: the first chapter's card)
   const G = game, f = G.flags, zoe = G.npcs.find((n) => n.def.id === 'zoe'), ar = G.npcs.find((n) => n.def.id === 'arthur');
   const home = G.world.houses[0]; // (OPENING-TUT: Zoé back from next door, in the yard a few steps from Twinsen's door)
   const save = JSON.parse(localStorage.getItem('lba3_save_v1') || 'null');

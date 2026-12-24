@@ -152,7 +152,7 @@ let SAVE_ON = null;
 if (run(2) || run(3) || run(4)) {
   is('a post-18 save (free play after the card) loads in the house', await reopen(HOUSE), (v) => v.state === 'play' && v.room === 'house');
   const e1 = await ev(() => { const n0 = T.said.length; T.run(1.5); const card = document.querySelector('#chapter h2')?.textContent || '', small = document.querySelector('#chapter small')?.textContent || ''; P.settle(); return { card, small, said: T.said.slice(n0), f: T.f(), obj: T.obj(), stars: T.stars(), arthur: T.pos('arthur'), hint: T.hint() }; });
-  is('the card "Chapter 19: The Boat That Comes Back", the scene (Arthur, Zoé, Twinsen), c19_on', e1, (v) => v.card === 'The Boat That Comes Back' && /19/.test(v.small) && ['c19_narr', 'c19_ar_1', 'c19_zoe_1', 'c19_tw_1', 'c19_zoe_2', 'c19_ar_2'].every((k) => v.said.includes(k)) && v.f.c19_on);
+  is('the card "Chapter 7: The Boat That Comes Back", the scene (Arthur, Zoé, Twinsen), c19_on', e1, (v) => v.card === 'The Boat That Comes Back' && /Chapter 7/.test(v.small) && ['c19_narr', 'c19_ar_1', 'c19_zoe_1', 'c19_tw_1', 'c19_zoe_2', 'c19_ar_2'].every((k) => v.said.includes(k)) && v.f.c19_on);
   is('the step: meet Arthur on the quay by the ferry; the Hint for it', e1, (v) => /Arthur on the quay/.test(v.obj) && v.hint?.id === 'c19:boat');
   SAVE_ON = await ev(() => localStorage.getItem('lba3_save_v1'));
   // 3. the boat
@@ -401,7 +401,7 @@ if (run(13)) {
   const MID18 = { ...BASE, ...TRIAL, c18_plea: 'repair', c18_verdict: 'repair', c18_done: true, c18_fest: true };
   await reopen(await stage(MID18, 'house'));
   const o1 = await ev(() => { T.run(4); P.settle(); return { f: T.f(), said: T.said.filter((k) => /^c19/.test(k)), obj: T.obj() }; });
-  is('an old save before chapter 18\'s card (in the house): nothing of chapter 19', o1, (v) => !Object.keys(v.f).length && !v.said.length && !/Chapter 19/.test(v.obj));
+  is('an old save before chapter 18\'s card (in the house): nothing of chapter 19', o1, (v) => !Object.keys(v.f).length && !v.said.length && !/[Ww]arm water at the harbour/.test(v.obj));
   await reopen(await stage({ ...BASE }, 'house'));
   const o2 = await ev(() => { T.run(4); P.settle(); return { f: T.f(), said: T.said.filter((k) => /^c19/.test(k)) }; });
   is('an old save at chapter 17\'s end: nothing of chapter 19', o2, (v) => !Object.keys(v.f).length && !v.said.length);

@@ -26,6 +26,7 @@
 //   Vesk, by the verdict, optional: repair, at the harbour's heat post under watch (the posts draw the shield's spare
 //   heat through the old main; it ends in the valve room); prison or partial, his letter, through Mira.
 // Every step saves; a save at any step loads to it; the spots' sparks, the vents and the fight are rebuilt from the flags.
+import { BIG, bigCard, pageTitle } from '../bigchapters2412.js';
 import { t } from '../i18n.js';
 import { CH19, c18Verdict } from '../ch1718.js';
 import { FLOW613 } from '../hint613.js';
@@ -198,7 +199,7 @@ export class Ch19 {
     const g = this.game, f = this.f, S = this.story;
     this._busy = true;
     const n = S.number('core');
-    g.hud.chapterCard(n ? t('chapter_n', { n: n + 3 }) : '', t('c19_title'));
+    if (BIG) bigCard(g, 'c19'); else g.hud.chapterCard(n ? t('chapter_n', { n: n + 3 }) : '', t('c19_title'));
     const held = [], own = Object.prototype.hasOwnProperty.call(g, 'say') ? g.say : null;
     g.say = (...a) => { held.push(a); };
     try {
@@ -647,9 +648,9 @@ export class Ch19 {
     if (!this.open()) return '';
     const e = this.epi, f = this.f, s = this.stepOf();
     if (s === 0) return e.goal('c19_obj_pre');
-    if (s === 9) return e.goal('c19_obj_next') + e.sub(false, 'c19_s_next');
+    if (s === 9) return e.goal('c19_obj_next') + e.sub(false, BIG ? 'bc_c19_s_next' : 'c19_s_next');
     const sub = (k) => e.sub(false, k);
-    let out = e.goal('c19_obj');
+    let out = e.goal(BIG ? 'bc_c19_obj' : 'c19_obj');
     if (s === 1) out += sub('c19_s_boat');
     else if (s === 2) out += sub('c19_s_trail');
     else if (s === 3) out += sub('c19_s_office');
@@ -702,7 +703,7 @@ export class Ch19 {
   section() {
     if (!this.on()) return [];
     const n = this.story.number('core');
-    return [{ title: (n ? n + 3 + '. ' : '') + t('c19_title'), lines: this.journal(), where: whereOf('citadel') }];
+    return [{ title: BIG ? pageTitle('c19', this.f) : (n ? n + 3 + '. ' : '') + t('c19_title'), lines: this.journal(), where: whereOf('citadel') }];
   }
   items() {
     if (!this.on()) return [];
