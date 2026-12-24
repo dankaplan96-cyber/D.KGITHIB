@@ -35,7 +35,7 @@ async function one(side, OUT) {
   const THREE = await import('three'), WD = await import(ROOT + 'src/game/world.js'), WZ = await import(ROOT + 'src/game/wizards.js'), LP = await import(ROOT + 'src/game/lba1places.js'), PK = await import(ROOT + 'src/game/pumproom.js');
   // (the hostel's door waits for its rooms' layouts, which the game fetches)
   const lay = async () => { globalThis.fetch = async (u) => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(new URL(String(u).startsWith('file:') ? u : ROOT + String(u).replace(/^.*?assets\//, 'assets/').replace(/\?.*$/, '')), 'utf8')) }); await (await import(ROOT + 'src/game/lba1room.js')).preloadLba1Rooms(); };
-  const scene = new THREE.Scene(), W = WD.buildWorld(scene), ph = W.physics; WZ.buildWizardTent(W.root || scene, ph, W); await lay(); LP.buildLba1Door(W.root || scene, ph);
+  const scene = new THREE.Scene(), W = WD.buildWorld(scene), ph = W.physics; (await import(ROOT + 'src/game/spaceport.js')).buildSpaceport(W.root || scene, ph, W); WZ.buildWizardTent(W.root || scene, ph, W); await lay(); LP.buildLba1Door(W.root || scene, ph);
   const K = PK.buildPumpKiosk({ world: { ...W, root: W.root || scene, pumpKiosk: null }, physics: ph });
   let meshes = 0, tris = 0; scene.traverse((o) => { if (o.isMesh && o.geometry?.attributes?.position) { meshes++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); } });
   const cols = ph.colliders.map((q) => JSON.stringify(Object.fromEntries(Object.entries(q).filter(([, v]) => ['number', 'string', 'boolean'].includes(typeof v)).map(([k, v]) => [k, typeof v === 'number' ? +v.toFixed(3) : v]))));

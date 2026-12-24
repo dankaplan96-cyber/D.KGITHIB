@@ -192,6 +192,6 @@ New pieces in `src/game/doorscit2412.js`: a case of dressed stone, a plank leaf 
 - C11: stone sides and a lintel; the sign hangs on the lintel. Nothing else.
 - C12: two leaves down to the deck, a small pane high in each, a raised panel, kick plates, two upright pulls. The wall's stone foot had run across the door's bottom.
 
-The same with and without the switch (node): the exits, arrivals, colliders and floors of all 156 rooms; the ways in outside and 956 of the island's 957 colliders (the other is the awning's post). Cost: 5 rooms with one or two draws more and up to 430 triangles; the island 3 meshes and 5349 triangles more, counting both sides of the terminal.
+The same with and without the switch (node): the exits, arrivals, colliders and floors of all 156 rooms; the ways in outside and 996 of the island's 997 colliders (the other is the awning's post). Cost: 5 rooms with one or two draws more and up to 430 triangles; the island 3 meshes and 5813 triangles more, counting both sides of the terminal.
 
 Not looked at: the hostel's two ways from inside, the hatch on the terrace, the fort's barred north mouth, the shrine on the west islet.
