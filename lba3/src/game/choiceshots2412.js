@@ -27,7 +27,7 @@ export function pose(g, who, { x, z, a, y, anim } = {}) {
 }
 const hide = (...L) => { const was = L.filter(Boolean).map((o) => [o, o.visible]); for (const [o] of was) o.visible = false; return () => { for (const [o, v] of was) o.visible = v; }; };
 // whoever stands near a place that is about a thing: out of the picture (cut at its edge, or before the thing)
-const folk = (g, at, r) => hide(...[g.hero, ...g.npcs].filter((n) => n?.rig && Math.hypot(n.pos.x - at.x, n.pos.z - at.z) < r).flatMap((n) => [n.rig.root, n.shadow]));
+const folk = (g, at, r, but = []) => hide(...[g.hero, ...g.npcs].filter((n) => n?.rig && !but.includes(n.id) && Math.hypot(n.pos.x - at.x, n.pos.z - at.z) < r).flatMap((n) => [n.rig.root, n.shadow]));
 // the lens round a place: `az` the side it looks from (radians), turned a little when a wall or a thing stands in between
 function from(g, at, { az, dist, up, fov = 36, drop = 0, r = 0.2 }) {
   let best = null;
@@ -44,10 +44,12 @@ const chest = (who) => { const p = who.rig.root.position; return V(p.x, p.y + (w
 // ---------------------------------------------------------------- chapter 17: the stall with each of the two awnings
 export function awningShots(g, S) {
   if (!S?.site) return null;
-  const f = g.flags, shot = (pick) => () => {
+  // both from one place, so that only the cloth differs; the two who disagree already behind their counter, the rest away
+  const f = g.flags, W = S.spots?.after || {}, shot = (pick) => () => {
     S.set({ on: true, built: true, pick });
-    const back = all(() => S.set({ on: true, built: !!f.c17_st_done, pick: f.c17_st_pick === 'b' ? 'b' : 'a' }), hide(g.hero.rig.root, g.hero.shadow));
-    return { ...from(g, V(S.site.x, S.site.y + 1.55, S.site.z), { az: Math.PI + 0.55, dist: 4.4, up: pick === 'b' ? 0.55 : 0.75, fov: 38, r: 0.05 }), undo: back };
+    const back = all(() => S.set({ on: true, built: !!f.c17_st_done, pick: f.c17_st_pick === 'b' ? 'b' : 'a' }), folk(g, S.site, 6, Object.keys(W)),
+      ...Object.entries(W).map(([id, p]) => { const n = g.npcs.find((q) => q.id === id && q.present); return n?.present && n.rig ? pose(g, n, { x: p.x, z: p.z, a: p.a }) : null; }));
+    return { ...from(g, V(S.site.x, S.site.y + 1.5, S.site.z), { az: Math.PI - 0.5, dist: 4.3, up: 0.75, fov: 38, r: 0.05 }), fresh: true, undo: back };
   };
   return { a: shot('a'), b: shot('b') };
 }
