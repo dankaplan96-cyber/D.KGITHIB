@@ -466,6 +466,67 @@ is built.
 Outside the repo, for the owner (the play camera, 2x, `?isles1912undergas=old` against the new): the channel, the door, the
 east crossing, the yard and the basin as pairs; the crossing to the door and one wide view from the east shore.
 
+## The Lift Dock
+
+24.12.2026, in the cloud (SwiftShader), branch `cloud/liftdock-2312`. Switch: `?isles1912=old` or
+`?isles1912liftdock=old` give the Lift Dock as before (`src/game/isles1912/liftdock.js` `NEW1912`). All places are
+island-local metres (x, z); world = (4210, 1800) + local. Little was wrong, so little is changed: no new object, no new
+text, no new room.
+
+### The original's door
+
+Read as Under Celebration's, scene 120, the island's only outdoor scene (fitted on the lift tower, object 0 at (-3.83, 3.33)).
+
+| zone | the original's | ours |
+|---|---|---|
+| to scene 98 (the Platform) | (-3.86, 6.10), 6.0 x 0.9 m, on the upper deck (6.74 m), across the front of the lift | the lift's front, `R.lift.front` (-3.83, 6.13): 0.04 m off |
+
+It is the scene's only way out. So the "missing door" S98 of the 19.12 audit is the lift itself, and it is there. **No shut
+door was added** (the approved list had one): it would stand across the working lift.
+
+**The second airship** of the approved list was not added. The original's object list has one ship there, body 31 at
+(20.24, 3.93), the one we draw as the barge; its neighbour, body 35, is a flat pad. The render of the original that would
+show it did not come out in the cloud.
+
+### What a player stumbled over, and what is done
+
+| what | before | now |
+|---|---|---|
+| the head of the east stair (ours): two of the original's jars and a small crate shut it | with one key held up the stair, 0 of 8 starting points reach the lift's deck | 8 of 8: the jars stand by the crates beside it |
+| our crates and barrels stood in the middle of the long deck, on the way to the cargo deck | one held key: 0 of 15 | 12 of 15; the other three stop at the goods along the rails |
+| a run and a jump at a rail (Athletic) took him over it, down on the deck's edge outside. A held key then moved him neither way; only another jump did | held there at 49 of 67 places | 0 of 69: he bumps against an unseen stop above the rail (`overRail1912`, as over the harbour's rails). The ball and the camera pass |
+| a jar on the upper deck's east edge, the rail through it | 0.4 m over the edge | inside the rail |
+| a lamp a step before the east stair's foot | in the way | beside it |
+
+What moved, after the island's pieces are dealt (`settle1912`), so every other piece is where it was: five stacks of crates,
+two groups of barrels and the lamp (`MOVED1912`), and three of the original's jars (`GOODS1912`). The four workers' places
+go with their goods (`islandlife.js`); the lift's operator stands between the two ways over the long deck.
+
+Kept: the shuttle, the board, the arrival, the lift, its lever, the crane, the signpost, the giver.
+
+### The giver
+
+(-3.90, 11.10), on the deck, reached on foot from the pad. "Within 2 m of where its person stands" does not hold and is not
+forced: every worker's place is kept 3.6 m from a giver on purpose (PEOPLE-1: a hop beside one was taken for a talk).
+
+### Old saves
+
+A save made where one of the goods stands now, or outside a rail, wakes on open deck beside it (`saneSpot1912`).
+
+### Seen, not changed
+
+- The rails are the same on every island with decks; the jump over them was tried and mended here only.
+- The gangway toward the ship ends at a rail, as before. The big crate on the link leaves about 2 m beside it.
+
+### Cost (one frame from the arrival, SwiftShader)
+
+69 draw calls and 198,088 triangles, the same as before.
+
+### Pictures
+
+Outside the repo, for the owner (the play camera, 2x, before and after): the long deck, the cargo deck, the east stair's foot
+and head, from the lift, the pad.
+
 ## The I0 compare after the merge
 
 `tests/isles1912i0.mjs` now also dumps the far-side story spots on each island (`story/depth.js` `FARS`, exported for
