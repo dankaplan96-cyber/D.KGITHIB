@@ -12,6 +12,7 @@
 //   P10 caps: the canal people's caps, hats and hair closed in front, no head through them there or behind; nobody else taken
 //   P11 caps: no specks of the hair through a headband, nor of the ears through a straw brim
 //   P13 sleeves' tops: no box behind the shoulder, and with the arm turned every way no more of anybody's inside to be seen; pads and armour not taken
+//   P14 the women's hair (bun, long tail): no slit of skin above the ear, the hairline as it was; the canal people's waistcoats: no strap of the undershirt to be seen, no shirt through the waistcoat
 //   P12 iris: the white of an eye no lighter than 0.9 in full sun, its colour kept; what stands darker as it was; Arthur's, Twinsen's and Zoé's as they were
 // (the brows have the hair's colour: left out by their height; no ray goes exactly down a seam)
 //   node tests/people2412.mjs
@@ -61,7 +62,7 @@ const headOf = (P) => { const hb = P.bones.indexOf('head'); return tri(P, (v) =>
 function back(P, n) { const T = headOf(P), hair = num(LOOKS[n].hair), H = T.filter((q) => q.c === hair && q.t.every((p) => p[2] < 0.05) && q.t.some((p) => p[2] < -0.1)); let holes = 0, all = 0; const low = [0, 0.09, -0.09].map((x) => { let y = 9; for (let k = 1.65; k < 2.05; k += 0.004) { const h = hit(T, [x, k, -1], [0, 0, 1]); if (h?.c === hair) { y = k; break; } } return y; });
   for (const q of H) for (const s of [[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4], [3, 3, 1], [1, 3, 3], [3, 1, 3]]) { const m = s[0] + s[1] + s[2], p = [0, 1, 2].map((i) => (q.t[0][i] * s[0] + q.t[1][i] * s[1] + q.t[2][i] * s[2]) / m); for (const [ya, pi] of [[0, 0], [0.5, 0.2], [-0.5, 0.2], [0, 0.4]]) { const d = [Math.sin(ya) * Math.cos(pi), Math.sin(pi), -Math.cos(ya) * Math.cos(pi)], up = unit(cross(sub(q.t[1], q.t[0]), sub(q.t[2], q.t[0]))); if (dt(up, d) < 0.25) continue; all++; const h = hit(T, p, d, 0.0004); if (h && h.c !== hair && h.l < 0.03 && h.c === num(LOOKS[n].skin)) holes++; } }
   return { low, holes, all }; }
-const Na = took.nape.map((n) => [n, back(was.get(n), n), back(now.get(n), n)]);
+const slit = took.nape.filter((n) => /^(bun|longtail)$/.test(LOOKS[n].hairStyle)), Na = took.nape.filter((n) => !slit.includes(n)).map((n) => [n, back(was.get(n), n), back(now.get(n), n)]);
 check('P2  the hair down to the nape, no skin through it', Na.length === 4 && Na.every(([, a, b]) => b.low[0] < a.low[0] - 0.06 && b.low[1] > b.low[0] + 0.01 && b.low[2] > b.low[0] + 0.01 && b.holes === 0), Na.map(([n, a, b]) => `${n} ${mm(a.low[0] - b.low[0])} lower, ${b.holes}/${b.all} (${a.holes})`).join(', '));
 
 // P3: how far the cap's front edge stands over the skin under it, seen along its own way down and back; and the boys' locks
@@ -93,7 +94,7 @@ check('P5  the arms of the glasses on the head', Gl.length === 8 && Gl.every(([,
 function covered(P, V, by, dirs, near = 0.03) { let n = 0, all = 0; const T = tri(P, (v) => by(v)); for (const q of V) { const c = [0, 1, 2].map((i) => (q.t[0][i] + q.t[1][i] + q.t[2][i]) / 3), f = unit(cross(sub(q.t[1], q.t[0]), sub(q.t[2], q.t[0]))), m = dt(f, [c[0], 0.15, c[2]]) < 0 ? f.map((x) => -x) : f; for (const w of [null, 0, 1, 2]) { const p = w === null ? c : c.map((x, i) => x * 0.4 + q.t[w][i] * 0.6); for (const d of dirs) { if (dt(m, d) < 0.3) continue; all++; const h = hit(T, p, d, 0.0003); if (h && h.l < near) n++; } } } return { n, all }; }
 const DIRS = [[0, 0.1, 1], [0, 0.5, 0.9], [0, 0.1, -1], [0, 0.5, -0.9], [0, 1, 0.05], [0.7, 0.3, 0.7], [-0.7, 0.3, 0.7], [0.7, 0.3, -0.7], [-0.7, 0.3, -0.7]].map(unit);
 const strap = (P, n) => { const c = num(LOOKS[n].vest), S = new Set(); const Q = now.get(n), O = was.get(n); const V = tri(P, (v) => ink(P, v) === c && [0, 1, 2].some((i) => len(sub(at(Q, v + i), at(O, v + i))) > 0)); return covered(P, V, (v) => ink(P, v) !== c && ink(P, v) !== num(LOOKS[n].tunicTrim) && P.pos[v * 3 + 1] > 1.1 && P.bones[P.si[v * 4]] === 'torso', DIRS, 0.02); };
-const St = took.straps.map((n) => [n, strap(was.get(n), n), strap(now.get(n), n)]);
+const vests = took.straps.filter((n) => LOOKS[n].race === 'canal'), St = took.straps.filter((n) => !vests.includes(n)).map((n) => [n, strap(was.get(n), n), strap(now.get(n), n)]);
 check('P6  no shirt through the straps', St.length === 4 && St.every(([, a, b]) => a.n && !b.n), St.map(([n, a, b]) => `${n} ${b.n}/${b.all} (${a.n})`).join(', '));
 function ring(P, n) { const L = LOOKS[n], c = num(L.tunicTrim), bone = (v) => P.bones[P.si[v * 4]], V = tri(P, (v) => ink(P, v) === c && bone(v) === 'torso' && moved(n, v)), body = tri(P, (v) => ['torso', 'neck'].includes(bone(v)) && ink(P, v) !== c), neck = body.filter((q) => bone(q.v) === 'neck');
   // (its upper ring, by where its corners were)
@@ -105,6 +106,17 @@ function ring(P, n) { const L = LOOKS[n], c = num(L.tunicTrim), bone = (v) => P.
   return { skin, gap, turns, all, cov: covered(P, V, (v) => ink(P, v) !== c && (bone(v) === 'neck' || (bone(v) === 'torso' && ink(P, v) === num(L.tunic || '#000000'))), DIRS, 0.02) }; }
 const Co = took.collar.map((n) => [n, ring(was.get(n), n), ring(now.get(n), n)]), poor = Co.filter(([, , b]) => !b || b.skin || b.turns < b.all || b.gap > 0.02 || b.cov.n > b.cov.all * 0.025), sum = (i, k) => Co.reduce((a, c) => a + (c[i]?.cov[k] || 0), 0);
 check('P7  a collar all round the neck, nothing over it', Co.length > 45 && !poor.length, poor.slice(0, 8).map(([n, , b]) => `${n} ${b ? `skin ${b.skin}, ${b.turns} turns, gap ${mm(b.gap)}, covered ${b.cov.n}/${b.cov.all}` : 'none'}`).join('; ') || `${Co.length} looks; ${((100 * sum(1, 'n')) / sum(1, 'all')).toFixed(0)} % of them was under the shirt or the neck, ${((100 * sum(2, 'n')) / sum(2, 'all')).toFixed(1)} % now; the widest gap ${mm(Math.max(...Co.map((c) => c[2].gap)))}`);
+
+// P14: a slit: the head looked at level from all round, above the ear and behind it, where there is hair only: skin met first; the hairline: the same looked at from ahead. The straps: from any side, nothing of him over them
+function skinOver(P, n, from, to, low = 0) { const L = LOOKS[n], hb = P.bones.indexOf('head'), T = tri(P, (v) => P.si[v * 4] === hb), H = T.filter((q) => q.c === num(L.hair)).flatMap((q) => q.t), z = (Math.min(...H.map((p) => p[2])) + Math.max(...H.map((p) => p[2]))) / 2, top = Math.max(...H.map((p) => p[1])); let k = 0, all = 0;
+  for (const s of [-1, 1]) for (let a = from; a <= to; a++) for (let j = low; j <= 24; j++) { const az = (s * a * Math.PI) / 180, d = [-Math.sin(az), 0, -Math.cos(az)], h = hit(T, [-d[0], top - 0.095 + j * 0.0025, z - d[2]], d); if (!h) continue; all++; if (h.c === num(L.skin)) k++; } return { k, all }; }
+const Sl = slit.map((n) => [n, skinOver(was.get(n), n, 80, 150, 4), skinOver(now.get(n), n, 80, 150, 4), skinOver(was.get(n), n, 0, 60), skinOver(now.get(n), n, 0, 60)]);
+check('P14 no slit of skin through the women\'s hair, the hairline as it was (to 3 mm)', Sl.map((x) => x[0]).sort().join(' ') === 'councilB lharWoman lharWoman_b p68Hessa tarra' && Sl.every(([, a, b, c, d]) => a.k > 0 && !b.k && Math.abs(c.k - d.k) <= c.k * 0.05), Sl.map(([n, a, b, c, d]) => `${n} ${a.k} -> ${b.k} of ${b.all}, ahead ${c.k} -> ${d.k}`).join('; '));
+function waistcoat(P, n) { const L = LOOKS[n], c = num(L.tunic), w = num(L.vest), T = tri(P, () => true), body = (v) => P.bones[P.si[v * 4]] === 'torso', shirt = T.filter((q) => q.c === c && body(q.v)), v0 = shirt[0].v, strap = shirt.filter((q) => q.v >= v0 + 182 * 3), rest = T.filter((q) => !strap.includes(q)), high = Math.max(...shirt.flatMap((q) => q.t.map((p) => p[1]))); let seen = 0;
+  for (const q of strap) for (const [a, b] of [[0.34, 0.33], [0.8, 0.1], [0.1, 0.8], [0.1, 0.1]]) { const p = [0, 1, 2].map((i) => q.t[0][i] * a + q.t[1][i] * b + q.t[2][i] * (1 - a - b)); if (DIRS.some((d) => !hit(rest, p, d))) seen++; }
+  return { strap: strap.length, seen, through: covered(P, T.filter((q) => q.c === w && body(q.v) && Math.min(...q.t.map((p) => p[1])) > high - 0.12), (v) => ink(P, v) === c, DIRS, 0.02) }; }
+const Ve = vests.map((n) => [n, waistcoat(was.get(n), n), waistcoat(now.get(n), n)]);
+check('P14b no strap and no shirt through the canal people\'s waistcoats', Ve.map((x) => x[0]).sort().join(' ') === 'canalKid2 canalW1 docker1_b docker2' && Ve.every(([, a, b]) => b.strap === 64 && a.seen > 0 && !b.seen && !b.through.n) && Ve.some(([, a]) => a.through.n > 0), Ve.map(([n, a, b]) => `${n} straps ${a.seen} -> ${b.seen}, shirt over it ${a.through.n} -> ${b.through.n} of ${b.through.all}`).join('; '));
 
 // P8
 const lead = [...was.keys()].filter((n) => /^(twinsen|zoe|arthur)/i.test(n)), T0 = was.get('lharMan'), W0 = was.get('worker'), U0 = was.get('lulu'), M0 = was.get('mira'), K0 = was.get('desertkid');
