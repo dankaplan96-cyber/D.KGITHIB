@@ -493,11 +493,10 @@ export function buildKesh({ group, col, H, W, updaters, ox, oz }) {
   {
     const mat = new THREE.MeshStandardMaterial({ map: reedTex(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.95 });
     const SB = new Batch(group);   // (all the panels in one draw)
-    for (const s of SCREENS) {
+    for (const s of KB2412 ? SCREENS.slice(0, 1) : SCREENS) {   // (KBFENCE-2412, the owner on v251: the south one climbed the ridge of KESHBEACH-2412 in steps: gone)
       const [a, b] = s, L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / 2.0), ry = -Math.atan2(b[1] - a[1], b[0] - a[0]);
-      // (KBFENCE-2412, the owner on v251: "the fence is odd". The ridge of KESHBEACH-2412 came up under it and it climbed
-      //  the rock in steps: it stands on the sand only now, a panel whose two posts are far apart in height is left out)
-      const hAt = (i) => H(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n), on = (i) => i >= 0 && i < n && (!KB2412 || Math.abs(hAt(i) - hAt(i + 1)) < 0.3 && hAt(i) < 1.6);
+      // (and none of the north one stands in the harbour's water)
+      const hAt = (i) => H(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n), on = (i) => i >= 0 && i < n && (!KB2412 || Math.min(hAt(i), hAt(i + 1)) > 0.2);
       for (let i = 0; i <= n; i++) if (on(i - 1) || on(i)) { const x = a[0] + (b[0] - a[0]) * i / n, z = a[1] + (b[1] - a[1]) * i / n; B.add(cyl(0.05, 0.06, 1.75, 6, 0), darkWood, x, H(x, z) + 0.75, z); }
       for (let i = 0; i < n; i++) {
         if (!on(i)) continue;
