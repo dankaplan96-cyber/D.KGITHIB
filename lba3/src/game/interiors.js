@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { mat } from '../engine/rig.js';
 import { textures, stepMat } from '../engine/textures.js';
 import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, pipe, slab, soft, softMat, canvasTex } from './props.js';
-import { wears, doorSill, wellSlate } from './roomkinds2312.js';   // (TEXROUND-2312)
+import { wears, doorSill, wellSlate, slateRockMat } from './roomkinds2312.js';   // (TEXROUND-2312)
 import * as P from './props.js';
 import { dressHomeLife } from './homelife.js';
 import { mergeStatic } from '../engine/merge.js';
@@ -1190,7 +1190,7 @@ function buildWell(scene, physics) {
     floor: wears('well', 'floor', () => MAT.stone('slate', 3.6)), slab: MAT.rubble('slate'), rimMat: MAT.rubble('slate'),
     body: slate, rail: MAT.stone('slate', 1), cap: wears('well', 'cap', () => MAT.stone('slate', 1.4)), rimH: 0.55,
   });
-  const rockMat = M('slaterockmat', () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }));
+  const rockMat = slateRockMat();
   const stalMat = M('stalmat', () => new THREE.MeshStandardMaterial({ map: stalTex(), roughness: 0.6 }));
   // dressed slate blocks and rough outcrops along the far walls (clear of the pipe, the shaft, the crack and the vein)
   const block = (x, z, w, d, h, ry = 0, y = 0) => {

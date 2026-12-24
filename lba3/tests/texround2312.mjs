@@ -15,9 +15,9 @@
 // SERVE=1 answers this checkout.
 import { launch, open, menu, checker } from './lib/boot.mjs';
 const { check, done } = checker();
-const ROOMS = ['house', 'cellar', 'nbrhouse', 'nellhouse', 'tavern', 'tavcellar', 'pharmacy', 'bazoo', 'ticket', 'baggage', 'bagdown', 'cschool', 'school', 'schoolfoyer', 'schoolpractice', 'office', 'sewer', 'well', 'pumproom', 'hc_secret', 'butemple', 'buhall', 'bu_ship'];
+const ROOMS = ['house', 'cellar', 'nbrhouse', 'nellhouse', 'tavern', 'tavcellar', 'pharmacy', 'bazoo', 'ticket', 'baggage', 'bagdown', 'cschool', 'school', 'schoolfoyer', 'schoolpractice', 'office', 'sewer', 'well', 'pumproom', 'hc_secret', 'butemple', 'buhall', 'bu_ship', 'terminal', 'hc_court', 'hc_wbath', 'hc_mbath'];
 // rooms that open into one another, or stand side by side in one street
-const PAIRS = [['house', 'cellar'], ['house', 'nbrhouse'], ['house', 'nellhouse'], ['nbrhouse', 'nellhouse'], ['tavern', 'tavcellar'], ['tavern', 'pharmacy'], ['tavern', 'bazoo'], ['pharmacy', 'bazoo'], ['ticket', 'baggage'], ['baggage', 'bagdown'], ['tavern', 'baggage'], ['ticket', 'tavern'], ['school', 'schoolfoyer'], ['well', 'pumproom'], ['office', 'pharmacy']];
+const PAIRS = [['house', 'cellar'], ['house', 'nbrhouse'], ['house', 'nellhouse'], ['nbrhouse', 'nellhouse'], ['tavern', 'tavcellar'], ['tavern', 'pharmacy'], ['tavern', 'bazoo'], ['pharmacy', 'bazoo'], ['ticket', 'baggage'], ['baggage', 'bagdown'], ['tavern', 'baggage'], ['ticket', 'tavern'], ['school', 'schoolfoyer'], ['well', 'pumproom'], ['office', 'pharmacy'], ['sewer', 'well'], ['hc_court', 'hc_wbath'], ['hc_court', 'hc_mbath'], ['hc_mbath', 'hc_secret'], ['butemple', 'buhall']];
 const MB = 6;
 
 async function look(query) {
