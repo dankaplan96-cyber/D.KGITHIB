@@ -24,7 +24,8 @@
 //
 // CAPS (the later chapters: the canal people, the dockers). Their caps, hats and hair are shells of seventeen columns round the head whose
 // last was never joined to the first: a slot down the front, a wedge of bald head through a cap and a bare stripe through the hair. The
-// two columns beside it meet in the middle now. And where the head came through the hair behind, the hair goes over it.
+// two columns beside it meet in the middle now. And where the head came through the hair behind, the hair goes over it. Where the hair
+// came through a headband, its corners go under the band and the band over the rest; the ears under the straw brim end under it.
 // TOPS (`old-sleevetop`). A sleeve's round top stood out behind the shoulder like a box, up to 6 cm. It is drawn in to the back, less toward the
 // outside, fading out over a hand's breadth down the arm. It goes with the upper arm whole and lies near the joint, so no gap opens as
 // the arm turns. A plain sleeve only: armour and pads stay.
@@ -341,5 +342,21 @@ function caps(M) {
     for (const f of F) f.g.forEach((q, i) => { if (q.p !== q.was) put(M, f.t + i, q.p); });
     corners(M.P, t.map((v) => v / 3), c === num(L.hair) ? 60 : SHELL[t.length]); for (const f of idle) for (let i = f.t * 3; i < f.t * 3 + 9; i++) M.P.nrm[i] = old[i];
   }
-  if (joined || over) PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], caps: joined, over };
+  // (the bands, rings of twenty squares: a corner of the hair that stood through one goes under it, and the band over whatever still comes through between)
+  const C = M.P, all = []; for (let v = 0, n = C.pos.length / 3; v < n; v += 3) if (C.si[v * 4] === hb) all.push(v);
+  const hair = all.filter((v) => ink(C, v) === num(L.hair)), rings = pieces(C, all.filter((v) => !inks.includes(ink(C, v)) && ink(C, v) !== skin)).filter((t) => t.length === 40 && span(C, t, 0)[1] > 0.1); let clad = 0;
+  for (const t of rings) {
+    const S = solid(C, t), [z0, z1] = span(C, t, 2), [y0, y1] = span(C, t, 1), z = (z0 + z1) / 2, way = (p) => norm([p[0], 0, p[2] - z]), to = new Map();
+    for (const c of hair) for (let v = c; v < c + 3; v++) { const y = M.P.pos[v * 3 + 1]; if (y < y0 || y > y1) continue; const p = at(M.P, v), k = key(p); if (!to.has(k)) { const d = way(p), w = out(S, [0, y, z], d), o = Math.hypot(p[0], p[2] - z) - w; to.set(k, o > -0.0015 && o < 0.012 ? [d[0] * (w - 0.0015), y, z + d[2] * (w - 0.0015)] : null); } const q = to.get(k); if (q) put(M, v, q); }
+    for (const q of to.values()) if (q) clad++; clad += off2(M, t, solid(M.P, hair), 0.0015, way);
+  }
+  // (the ears of a head under a straw hat: down until they are under the brim, and a little more, for they move)
+  if (L.sou) { const brim = solid(C, pieces(C, all.filter((v) => !inks.slice(1).includes(ink(C, v)) || ink(C, v) === num(L.sou))).filter((t) => t.length === 48 && span(C, t, 0)[1] > 0.2).flat()); for (const s of ['L', 'R']) { const b = P.bones.indexOf('ear' + s), T = []; for (let v = 0, n = C.pos.length / 3; v < n; v += 3) if (C.si[v * 4] === b) T.push(v); clad += off2(M, T, brim, 0.006, () => [0, -1, 0]); } }
+  if (joined || over || clad) PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], caps: joined, over, clad };
+}
+// the triangles T held `gap` clear of the surface S, each place along way(p), where S comes through them; how many places moved
+function off2(M, T, S, gap, way) {
+  const P = M.P, G = new Map(), g = (v) => { const p = at(P, v), k = key(p); let q = G.get(k); if (!q) G.set(k, (q = { p, was: p, d: way(p) })); return q; }, F = T.map((t) => ({ t, g: [g(t), g(t + 1), g(t + 2)] })), moved = () => [...G.values()].filter((q) => q.p !== q.was).length;
+  clear(F.map((f) => f.g), S, 0, 1); if (!moved()) return 0; clear(F.map((f) => f.g), S, gap);
+  for (const f of F) f.g.forEach((q, i) => { if (q.p !== q.was) put(M, f.t + i, q.p); }); return moved();
 }

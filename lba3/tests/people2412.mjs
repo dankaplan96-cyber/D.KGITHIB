@@ -10,6 +10,7 @@
 //   P8  Twinsen and Zoé are not taken, nor Arthur; ?people4=old and its parts
 //   P9  what it takes at the start
 //   P10 caps: the canal people's caps, hats and hair closed in front, no head through them there or behind; nobody else taken
+//   P11 caps: no specks of the hair through a headband, nor of the ears through a straw brim
 //   P13 sleeves' tops: no box behind the shoulder, and with the arm turned every way no more of anybody's inside to be seen; pads and armour not taken
 //   P12 iris: the white of an eye no lighter than 0.9 in full sun, its colour kept; what stands darker as it was; Arthur's, Twinsen's and Zoé's as they were
 // (the brows have the hair's colour: left out by their height; no ray goes exactly down a seam)
@@ -47,8 +48,8 @@ for (const [n, P0] of was) {
   const kept = [P0.pos.slice(), P0.nrm.slice()], keys = new Set(P0.aoMap.keys()), P = run(P0, n); now.set(n, P); if (P === P0) continue;
   if (kept[0].some((x, i) => x !== P0.pos[i]) || kept[1].some((x, i) => x !== P0.nrm[i])) odd.push(n + ': the arrays it was given');
   for (const k in P0) if (k !== 'pos' && k !== 'nrm' && P[k] !== P0[k]) odd.push(n + '.' + k); if (P.pos.length !== P0.pos.length || P.nrm.length !== P0.nrm.length) odd.push(n + ' length');
-  const L = LOOKS[n], mine = new Set([L.hair, L.tunicTrim, L.vest, L.skin, L.fur, L.cap, L.sou, L.tunic].filter(Boolean).map(num)); mine.add(0x2a2a30);
-  for (let v = 0; v < P.pos.length / 3; v++) { const a = at(P0, v), b = at(P, v), d = len(sub(a, b)); if (!d) continue; most = Math.max(most, d); if (!Number.isFinite(d) || !mine.has(ink(P, v))) odd.push(`${n} ${ink(P, v).toString(16)}`); if (keys.has(aoKey(a)) && !P.aoMap.has(aoKey(b))) lost.push(n); }
+  const L = LOOKS[n], mine = new Set([L.hair, L.tunicTrim, L.vest, L.skin, L.fur, L.cap, L.sou, L.tunic, L.headband].filter(Boolean).map(num)); mine.add(0x2a2a30);
+  for (let v = 0; v < P.pos.length / 3; v++) { const a = at(P0, v), b = at(P, v), d = len(sub(a, b)); if (!d) continue; most = Math.max(most, d); if (!Number.isFinite(d) || !mine.has(ink(P, v)) && !(L.sou && /^ear/.test(P.bones[P.si[v * 4]]))) odd.push(`${n} ${ink(P, v).toString(16)}`); if (keys.has(aoKey(a)) && !P.aoMap.has(aoKey(b))) lost.push(n); }
   for (let v = 0; v < P.nrm.length; v += 3) if ((P.nrm[v] !== P0.nrm[v] || P.nrm[v + 1] !== P0.nrm[v + 1]) && Math.abs(Math.hypot(P.nrm[v], P.nrm[v + 1], P.nrm[v + 2]) - 1) > 0.02) { odd.push(n + ' a normal'); break; }
 }
 for (const p of PARTS) for (const [n, P0] of was) if (run(P0, n, p) !== P0) took[p].push(n);
@@ -111,6 +112,7 @@ check('P8  Twinsen, Zoé and Arthur as they were', lead.length > 2 && lead.every
 const sw = async (q) => { globalThis.location = { search: '?people4=' + q }; const m = await import('../src/game/people2412.js?' + q); return PARTS.map((p) => +m.PEOPLE4[p]).join('') + (m.people2412(T0, 'lharMan', LOOKS.lharMan) === T0 ? '=' : '') + (m.people2412(W0, 'worker', LOOKS.worker) === W0 ? '=' : ''); }, got = [await sw('old'), await sw('old-nape'), await sw('old-fringe,old-spikes'), await sw('old-collar'), await sw('old-caps'), await sw('old-sleevetop'), await sw('')].join(' ');
 check('P8b ?people4=old, and a part', got === '000000000== 011111111 100111111 111111011 111111101 111111110 111111111' && [U0, M0, K0].every(Boolean), got);
 
+// (docker3 is bald on top and has a band only: P11)
 // P10: the head looked at all round, from a little below, level and from above, at every height from the edge of its hair (in front: of its cap) to near the top: skin met first
 function bare(P, n) {
   const L = LOOKS[n], hb = P.bones.indexOf('head'), T = tri(P, (v) => P.si[v * 4] === hb), skin = num(L.skin), of = (h) => T.filter((q) => h && q.c === num(h)).flatMap((q) => q.t), hair = of(L.hair), cap = of(L.cap || L.sou), top = cap.length ? cap : hair, zs = hair.map((p) => p[2]), z = (Math.min(...zs) + Math.max(...zs)) / 2, high = Math.max(...top.map((p) => p[1]));
@@ -118,8 +120,19 @@ function bare(P, n) {
   for (let i = 0; i < 180; i++) { const az = ((i + 0.37) * 2 * Math.PI) / 180, w = Math.abs(i > 90 ? 180 - i : i) * 2, y0 = w < 20 ? front : w > 144 ? back : NaN; if (!(y0 > 0)) continue; for (let k = 0; k < 24; k++) for (const up of [-0.12, 0.05, 0.5]) { const y = y0 + 0.012 + (k / 23) * (high - y0 - 0.03) - Math.min(0, up) * 0.18, d = unit([-Math.sin(az), -up, -Math.cos(az)]), h = hit(T, [0 - d[0], y - d[1], z - d[2]], d); if (!h) continue; all++; if (h.c === skin) w < 20 ? a++ : b++; } }
   return { a, b, all };
 }
-const Cp = took.caps.map((n) => [n, bare(was.get(n), n), bare(now.get(n), n)]);
+const Cp = took.caps.filter((n) => n !== 'docker3').map((n) => [n, bare(was.get(n), n), bare(now.get(n), n)]);
 check('P10 no head through the canal people\'s caps and hair', Cp.length === 9 && Cp.every(([n, o, q]) => LOOKS[n].race === 'canal' && o.a + o.b > 0 && q.all > 1000 && !q.a && !q.b), Cp.map(([n, o, q]) => `${n} front ${o.a} -> ${q.a}, behind ${o.b} -> ${q.b}`).join('; '));
+
+// P11: every headband looked at all round, straight and from a little above: hair met first; and a straw brim from above: an ear met before it
+function specks(P, n) {
+  const L = LOOKS[n], b = (v) => P.bones[P.si[v * 4]], T = tri(P, (v) => /^(head|earL|earR)$/.test(b(v))), H = num(L.hair); let hair = 0, ear = 0, all = 0;
+  const by = new Map(); for (const q of T) if (b(q.v) === 'head') { if (!by.has(q.c)) by.set(q.c, []); by.get(q.c).push(q); } for (const [c, l] of by) if (l.length !== 40 || c === H || Math.max(...l.flatMap((q) => q.t.map((p) => p[0]))) < 0.1) by.delete(c);
+  for (const l of by.values()) for (const q of l) for (const s of [[1, 1, 1], [3, 1, 1], [1, 3, 1], [1, 1, 3], [5, 1, 1], [1, 5, 1], [1, 1, 5], [2, 2, 1], [1, 2, 2], [2, 1, 2]]) for (const up of [0, 0.3]) { const w = s[0] + s[1] + s[2], p = [0, 1, 2].map((i) => (q.t[0][i] * s[0] + q.t[1][i] * s[1] + q.t[2][i] * s[2]) / w), f = Math.hypot(p[0], p[2] + (n === 'tessa' ? -0.078 : 0.02)), d = unit([-p[0] / f, -up, -(p[2] + (n === 'tessa' ? -0.078 : 0.02)) / f]), h = hit(T, [0, 1, 2].map((i) => p[i] - d[i] * 0.03), d); if (h && h.l < 0.0301) { all++; if (h.c === H && h.l < 0.0299) hair++; } }
+  const brim = T.filter((q) => q.c === num(L.sou || '#000000')); if (L.sou) for (let i = -40; i <= 40; i++) for (let k = -20; k <= 6; k++) { const h = hit(T, [i * 0.0071, 1.6, k * 0.0071], [0, -1, 0]); if (h && Math.abs(i) * 0.0071 > 0.1) { all++; if (/ear/.test(b(h.v)) && hit(brim, [i * 0.0071, 1.6, k * 0.0071], [0, -1, 0])) ear++; } }
+  return { hair, ear, all };
+}
+const Sp = ['canalW1', 'canalW2', 'tessa', 'docker3', 'docker1_c'].map((n) => [n, specks(was.get(n), n), specks(now.get(n), n)]);
+check('P11 no hair through the headbands, no ear through the brim', Sp.every(([, o, q]) => o.hair + o.ear > 0 && q.all > 300 && !q.hair && !q.ear), Sp.map(([n, o, q]) => `${n} ${o.hair + o.ear} -> ${q.hair + q.ear} of ${q.all}`).join('; '));
 
 // P13: behind the shoulder, how far a sleeve stands over the back within a hand's breadth of its top, the mean of the places where it stood out by more than a centimetre
 const box = (P) => { const B = tri(P, () => true), tb = P.bones.indexOf('torso'), l = []; for (const s of [1, -1]) { const sh = P.bones.indexOf(s > 0 ? 'shL' : 'shR'), own = (v) => P.si[v * 4] === sh && P.sw[v * 4] > 0.99, S = B.filter((q) => own(q.v) && own(q.v + 1) && own(q.v + 2)), T = B.filter((q) => { let w = 0; for (let k = q.v * 4; k < q.v * 4 + 12; k++) if (P.si[k] === tb) w += P.sw[k]; return w >= 0.9; }), side = Math.sign(S[0].t[0][0]); let top = -9; for (const q of S) for (const p of q.t) top = Math.max(top, p[1]);
