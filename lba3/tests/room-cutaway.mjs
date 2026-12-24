@@ -23,7 +23,7 @@ const iso = (s) => console.log('ISO  ' + s);
 const SHOTS = process.env.SHOTS || null; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const SAMPLE = ['house', 'cellar', 'office', 'projoffice', 'workshop', 'tavern', 'tavcellar', 'pharmacy', 'nbrhouse', 'nellhouse', 'baggage', 'terminal',
   'zterminal', 'zh_pelleck', 'zh_bakery', 'otrbar', 'otrhotel', 'celtemple', 'ih_otringal_6_m24', 'ih_otringal_m4_m60', 'ih_knartas_33_m14', 'ih_mosquibee_m15_28',
-  'ih_platform_30_27', 'ih_orchard_4_28', 'ih_kesh_house1', 'ih_post_cabin1', 'asylum', 'upper', 'council', 'lighttop', 'c3gallery', 'sewer'];
+  'ih_platform_30_27', 'ih_orchard_4_28', 'ih_kesh_house1', 'ih_post_cabin1', 'asylum', 'upper', 'council', 'lighttop', 'c3gallery', 'sewer', 'mq_nest', 'mq_queen', 'mq_arena'];
 
 await open(page, '?nocine'); await menu(page, 'new');
 iso('chapter 5 by its flags');
@@ -44,7 +44,7 @@ await ev(async () => {
       if (!vis) continue;
       const m = Array.isArray(o.material) ? o.material[0] : o.material;
       if ((m?.transparent && m.opacity < 0.6) || m?.colorWrite === false) continue;
-      if (R.mqCut && m?.userData?.noBatch && mqCut(R, x.point)) continue;   // (the hive's cut-away: not drawn there)
+      if (R.mqCut && m?.userData?.noBatch && mqCut(R, x.point, m)) continue;   // (the hive's cut-away: not drawn there)
       return true;
     }
     return false;
