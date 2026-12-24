@@ -12,7 +12,7 @@
 #g24 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #g24 .g24-col { position: absolute; top: var(--g24-top); bottom: calc(44px * var(--g24-u)); right: var(--g24-right); width: var(--g24-wide); display: flex; flex-direction: column; text-align: right; }
 #g24 .g24-step { margin: calc(52px * var(--g24-u)) 0 0; padding-right: calc(98px * var(--g24-u)); font-size: calc(20px * var(--g24-u)); line-height: calc(28px * var(--g24-u)); color: var(--dim24); max-width: none; min-height: calc(28px * var(--g24-u)); }
-#g24.one .g24-step { padding-right: calc(66px * var(--g24-u)); }   /* (one digit) */
+#g24.one .g24-step { padding-right: calc(72px * var(--g24-u)); }   /* (one digit) */
 #g24.wait .g24-step { padding-right: 0 !important; }
 #g24.he .g24-step { direction: rtl; text-align: right; }
 #g24 .g24-mea { margin-top: auto; font-size: calc(14px * var(--g24-u)); letter-spacing: 0.34em; margin-right: -0.34em; color: var(--dim24); opacity: 0.85; }
@@ -56,6 +56,7 @@
 #title.he .g24-fan { direction: rtl; }
 
 .t2412 body #title #ver { right: auto !important; left: 12px; position: absolute !important; color: var(--dim24); }
+.g24-tall.t2412 #title { padding-bottom: 34px; }   /* (upright: the fan line above the version, not on it) */
 /* a phone on its side: every line still 44 px for a finger */
 .g24-phone.t2412 #title .menu { margin-top: calc(2px * var(--g24-u)); }
 .g24-phone.t2412 #title .menu button { height: 44px; font-size: calc(21px * var(--g24-u)); } .g24-phone.t2412 #title .menu button.sel { font-size: calc(28px * var(--g24-u)); }
@@ -74,3 +75,4 @@
 @media (max-height: 480px) { .t2412 #credits { gap: 8px; } #credits .disclaimer { font-size: 14px; line-height: 1.45; } #credits .g24-logo { width: 70px; } #credits .g24-sub { font-size: 15px; } }
 
 @media (prefers-reduced-motion: reduce) { #g24.out { animation-duration: 0.05s; } }
+.g24-phone #g24.one .g24-step { padding-right: calc(56px * var(--g24-u)); }

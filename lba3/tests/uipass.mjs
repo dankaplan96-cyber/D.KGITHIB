@@ -272,7 +272,7 @@ await browser.close();
 // ---- a phone (touch, 390×844)
 {
   const b2 = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await b2.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const ctx = await b2.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); if (process.env.SERVE) await (await import('./lib/serve.mjs')).serveLocal(ctx);   // (its own window: SERVE=1 as in lib/boot.mjs)
   await skipSetup248(ctx);   // (SETUP-248: tests/lib/boot.mjs)
   // (P157: settings stored before CONTROLS-157 — no camera tuning in them: they load with its defaults)
   await ctx.addInitScript(() => { if (!sessionStorage.getItem('p157')) { sessionStorage.setItem('p157', '1'); localStorage.setItem('sunshard_settings_v1', JSON.stringify({ lang: 'en', controls: 'classic', camera: 'follow', music: 0.3, sfx: 0.7, camDistV2: 1, camDistV3: 1 })); } });
