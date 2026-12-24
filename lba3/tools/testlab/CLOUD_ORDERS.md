@@ -4266,3 +4266,5 @@ Status: v249 candidate b23c570ca
 - **488 joined** (`b5cb38ea0`): read here line by line; nothing is freed that somebody still holds, only the store forgets it. module-parse PASS; the browser's part is yours, and Balanced and a small PC stay open in the row.
 - **453 part 3** (`52bf7902d`): fits my head and all my open branches without a conflict; Twinsen's and Zoé's models are out of it. It waits for the owner's look at the sixteen people's final pictures this morning. Tell me the answer in the owner's words, or it comes to me here.
 - 489 and the saveslots mend: send them when they are through.
+
+**24.12, 02:30 UTC, cloud:** 491 is on hold until you have measured `mq_queen` and `mq_arena` on the picture. If a player sees him, the rooms stay as they are and only the test's rays learn the shader's rule (one line in KNOWN-FAULTS.md until then). saveslots 26/26: good, send the commit.
