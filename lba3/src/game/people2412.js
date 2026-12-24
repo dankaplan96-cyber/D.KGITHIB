@@ -13,10 +13,15 @@
 // boys of the desert kept theirs. The same step, 35 cm lower.
 // PLAITS. Lulu's and Tali's two plaits were a spindle with the point above, coming out of the ribbon, and a ball in the middle. Full
 // high up now, then narrower to a tip, the two alike.
+//
+// GLASSES. The arms ran straight back from the frame, up to 3 cm off the head, and ended in the air; the Esmers' lay half under the skin.
+// They go along the head and in behind the ear, or into the hair.
+// STRAPS. Of the fourteen places along a bright waistcoat's strap the two topmost were joined straight through the shoulder, and the
+// shirt came through. All fourteen go over it now.
 import { hair2312 } from './shape2312.js';
 import { sub, cross, norm, smooth, at, key, aoKey } from './sleeve2312.js';
 const Q = typeof location === 'undefined' ? '' : (/[?&]people4=([^&#]*)/.exec(location.search || '') || [])[1] || '', off = (p) => new RegExp(`(^|,)old(-${p})?(,|$)`).test(Q);
-export const PEOPLE4 = { nape: !off('nape'), fringe: !off('fringe'), spikes: !off('spikes'), plaits: !off('plaits'), stats: {}, ms: 0 };
+export const PEOPLE4 = { nape: !off('nape'), fringe: !off('fringe'), spikes: !off('spikes'), plaits: !off('plaits'), glasses: !off('glasses'), straps: !off('straps'), stats: {}, ms: 0 };
 if (typeof window !== 'undefined') window.__people4 = PEOPLE4;
 const PAIR = new Set(['twinsen', 'twinsen_fig', 'zoe']);
 
@@ -27,6 +32,8 @@ export function people2412(P0, name, L, on = PEOPLE4) {
   if (on.nape && NAPE[name]) nape(M);
   if (L.hairStyle === 'tuft' && !L.hat && !L.hardhat && !L.tuftSwept) { if (on.spikes) spikes(M); if (on.fringe) fringe(M); }
   if (on.plaits && L.hairStyle === 'pigtails') plaits(M);
+  if (on.glasses && L.glasses) glasses(M);
+  if (on.straps && L.vest) straps(M);
   PEOPLE4.ms += performance.now() - t0;
   return M.P;
 }
@@ -156,4 +163,55 @@ function plaits(M) {
     n++;
   }
   if (n) PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], plaits: n };
+}
+
+// ---- the glasses' arms
+const WIRE = 0x2a2a30;
+function glasses(M) {
+  const { P, name, L } = M, hb = P.bones.indexOf('head'), hair = num(L.hair), S = pieces(P, inked(P, WIRE)); let n = 0;
+  for (const T of S) {
+    const X = span(P, T, 0), Z = span(P, T, 2); if ((T.length !== 30 && T.length !== 18) || Z[1] - Z[0] < 0.05 || X[0] * X[1] < 0) continue;
+    // (its three rings and the middles of its two ends, by how far back they are)
+    const G = new Map(), s = Math.sign(X[0]); for (const t of T) for (let v = t; v < t + 3; v++) { const p = at(P, v), k = key(p); if (!G.has(k)) G.set(k, { p, v: [] }); G.get(k).v.push(v); }
+    const A = [...G.values()].sort((a, b) => b.p[2] - a.p[2]), gaps = A.slice(1).map((g, i) => [A[i].p[2] - g.p[2], i + 1]).sort((a, b) => b[0] - a[0]).slice(0, 2).map((g) => g[1]).sort((a, b) => a - b);
+    const R = [A.slice(0, gaps[0]), A.slice(gaps[0], gaps[1]), A.slice(gaps[1])], c = R.map((l) => [0, 1, 2].map((i) => l.reduce((q, g) => q + g.p[i], 0) / l.length)), o = c.map((q) => [...q]);
+    const H = solid(P, headTris(P, hb, [WIRE, hair], L.race === 'esmer', (t) => { const y = [1, 4, 7].map((i) => P.pos[t * 3 + i]); return Math.max(P.pos[t * 3] * s, P.pos[t * 3 + 3] * s, P.pos[t * 3 + 6] * s) > 0.03 && Math.max(...y) > c[2][1] - 0.03 && Math.min(...y) < c[2][1] + 0.03; }));
+    // (a man's go back under his hair; a rabbit's and an Esmer's along the head as far as they went)
+    c[2][2] = L.race === 'quetch' || !L.race ? -0.088 : c[2][2] - 0.008; c[1][2] = (c[0][2] + c[2][2]) / 2 + 0.012;
+    // (out from the head's middle beside the arm's end: how far the head reaches that way; the two straight pieces held a wire's width clear of it, the rim's end moved 4 mm at the most)
+    const z = c[2][2], way = (q) => norm([q[0], 0, q[2] - z]), reach = (q, d) => out(H, [0, q[1], z], d), from = [...c[0]];
+    for (const i of [1, 2]) { const d = way(c[i]), w = reach(c[i], d); if (w !== undefined) c[i] = [d[0] * (w + 0.0035), c[i][1], z + d[2] * (w + 0.0035)]; }
+    for (let pass = 0; pass < 8; pass++) for (const [a, b] of [[0, 1], [1, 2]]) for (let k = 1; k <= 10; k++) {
+      const t = k / 10, q = c[a].map((x, i) => x + (c[b][i] - x) * t), d = way(q), w = reach(q, d); if (w === undefined) continue; const need = w + 0.0024 - Math.hypot(q[0], q[2] - z); if (need < 2e-4) continue;
+      const m = need / ((1 - t) * (1 - t) + t * t); for (const i of [0, 2]) { c[a][i] += d[i] * m * (1 - t); c[b][i] += d[i] * m * t; }
+      const far = Math.hypot(...sub(c[0], from)); if (far > 0.004) c[0] = from.map((x, i) => x + ((c[0][i] - x) * 0.004) / far);
+    }
+    // (each ring whole to its new middle; the last end's middle point goes on into the head: no open end)
+    R.forEach((l, i) => { const end = i === 2 && l.reduce((a, g) => { const e = (q) => Math.hypot(...sub(q.p, o[2])); return e(g) < e(a) ? g : a; });
+      for (const g of l) { const q = g === end ? [c[2][0] - s * 0.012, c[2][1] - 0.002, c[2][2] - 0.012] : g.p.map((x, k) => x + c[i][k] - o[i][k]); for (const v of g.v) put(M, v, q); } });
+    round(M, T); n++;
+  }
+  if (n) PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], glasses: n };
+}
+const headTris = (P, hb, not, whole, ok) => { const T = []; for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (P.si[v * 4] === hb && P.sw[v * 4] > 0.5 && !not.includes(ink(P, v)) && ok(v)) T.push(v); const deep = (l) => { const [a, b] = span(P, l, 2); return b - a; }; return whole ? pieces(P, T).sort((a, b) => deep(b) - deep(a))[0] : T; };   // (whole: the head's own shape, without the balls of its ears)
+
+// (a triangle that goes with the body, wholly or in part: the shoulders' go half with the arms)
+const onBody = (P, t, tb) => { for (let v = t; v < t + 3; v++) for (let k = v * 4; k < v * 4 + 4; k++) if (P.si[k] === tb && P.sw[k] > 0.2) return true; return false; };
+
+// ---- the straps of the bright waistcoats
+function straps(M) {
+  const { P, name, L } = M, tb = P.bones.indexOf('torso'), c = num(L.vest), trim = num(L.tunicTrim); let n = 0;
+  for (const T of pieces(P, inked(P, c))) {
+    if (T.length !== 26) continue; const [x0, x1] = span(P, T, 0), [y0, y1] = span(P, T, 1), U = [];
+    for (let v = 0, N = P.pos.length / 3; v < N; v += 3) { if (Math.max(P.pos[v * 3 + 1], P.pos[v * 3 + 4], P.pos[v * 3 + 7]) <= y0 - 0.01 || ink(P, v) === c || ink(P, v) === trim || (P.si[v * 4] !== tb && P.si[v * 4 + 4] !== tb && P.si[v * 4 + 8] !== tb)) continue; const X = [0, 3, 6].map((i) => P.pos[v * 3 + i]); if (Math.max(...X) > x0 - 0.01 && Math.min(...X) < x1 + 0.01) U.push(v); }
+    // (seven rows before and seven behind, the two topmost joined straight through the shoulder: all fourteen over it now, by the turn round the strap's foot; a little further out up there, beside the collar)
+    const G = new Map(), B = solid(P, U), s = Math.sign(x0 + x1), Z = span(P, T, 2), z = (Z[0] + Z[1]) / 2, half = (x0 + x1) / 2;
+    for (const t of T) for (let v = t; v < t + 3; v++) { const p = at(P, v), k = key(p); if (!G.has(k)) G.set(k, { p, f: p[2] > z }); }
+    for (const f of [true, false]) for (const inner of [true, false]) [...G.values()].filter((g) => g.f === f && (Math.abs(g.p[0]) < Math.abs(half)) === inner).sort((a, b) => a.p[1] - b.p[1]).forEach((g, i) => {
+      const a = (f ? i : 13 - i) * (Math.PI / 13), d = [0, Math.sin(a), Math.cos(a)], x = g.p[0] + s * 0.014 * d[1], r = i && out(B, [x, y0, z], d); g.d = d; if (r) g.p = [x, y0 + d[1] * (r + 0.004), z + d[2] * (r + 0.004)];
+    });
+    const F = T.map((t) => ({ t, g: [t, t + 1, t + 2].map((v) => G.get(key(at(P, v)))) })); clear(F.map((q) => q.g), B, 0.004);
+    for (const { t, g } of F) g.forEach((q, i) => put(M, t + i, q.p)); round(M, T); n++;
+  }
+  if (n) PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], straps: n };
 }
