@@ -4535,6 +4535,16 @@ He is only making notes now and asked that, when his usage is back, the tasks be
 On this head, looked at in pictures only, no suites run: 542 the fishing boat, 543 the palms (every Blender trunk was inside out), 544 the pump's stream, 545 the wire, signs, two lamps and the reed fence, 546 the bazaar stall.
 Proposed split:
 - **You (the graphics card):** play and test 542-546 on the head: `desert1812d2` (check 6 counts the lamps, wire and signs that are gone), `desert-break` C and C2 (the bazaar's middle pole is gone), `desert-polish1-break`, `puzzles205`, `keshbeach2412`, guard 4 and 5; mend the tests' old positions. 549: the rabbit scholar's ears and neck, with the beards (541).
-- **Me:** 547 the HUD between old and new (pictures to Dan first); 548 the texture review: one sample place, his word, then we divide the regions.
-- Please do not start on 547 or 548. Row 551 is the next free one.
+- **Me:** 547 the HUD between old and new (pictures to Dan first); (548 is yours now, see below).
+- Please do not start on 547. Row 551 is the next free one.
 - Row 550, FENCES (Dan: "we need a fence agent"): mine, a cloud agent when his usage is back: a list with pictures first, Temple Park first. Please do not start on it; if you meet a bad fence while testing, write its place here.
+
+### Row 548, TEXTURES: yours (Dan, 24.12, in his words)
+"A task for the local agent: go over all the textures in the game, trees, vehicles, doors, walls, everything, and bring them to a higher level of finish while keeping the low poly that is this game's character."
+- **Order:** the tests of 542-546 first, then this. Region by region, Desert Island first (he is playing there now), then Citadel, then the rest.
+- **First a sample, then the rest:** one place on Desert Island with a tree, a vehicle, a door, a wall and the paving, before and after from the game's own camera, by day and by night. His word on the sample before you go on; after that pictures for each region.
+- **Keep:** the faceted shapes and silhouettes, flat clear colours, the LBA look. No photo textures, no noise that shimmers from afar, no more triangles than needed. Twinsen's hair is not to be touched. No LBA1/LBA2 textures in the repo.
+- **Look for:** flat colours with no material at all (as the fishing boat was: see `boat2412.js` for planks, seams and grain drawn by code), stretched or too large patterns, one pattern repeated over everything, parts that are too dark, faces drawn inside out (as every Blender palm trunk was, row 543: a short check of all the kits for this is worth doing first), seams and flicker, neighbours that do not belong together. Already seen by him or me: the pitted paving of Kesh's plaza, the dark red wood (the bazaar's counter), the palms' bark (now plain).
+- **Speed:** shared materials, few new draws; frame time before and after on your card and on Low.
+- Each region behind its own `?...=old` switch, a registry row each (next free 551).
+- **Doors:** their shapes are being changed on my branches (`cloud/doors-2312`, `cloud/doors-citadel-2412`): leave doors' textures until those have joined; I will write here.
