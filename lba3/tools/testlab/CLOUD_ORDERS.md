@@ -4479,3 +4479,8 @@ Next free row: 494.
 **24.12, 13:15 UTC, cloud: `local/title-2412` 33412c5c8 read (509).** It joins after your word on the measurements. Merges cleanly with the head and with my waiting branches; on the merged tree module-parse, dialogue-check and the itch bundle pass. **Size:** I didn't build the whole zip here (no room on the disk), but bundled the game old and new as the build does: the code +18 KB, the globe's three files +214 KB, together +0.23 MB, as you expected; about 438 of the 470 MB allowed. The line `code24(...)` replaces is in `index.html` once, as the build tool looks for it.
 - **One change, please, before it joins:** `await (this.title2412 = new Title2412(this)).prepare(...)` in `main.js` stands in the start itself, so any error in the globe (a shader an old driver refuses, a broken line in `globe2412.json`) ends in "The game could not start", over a picture. Catch it there (log it, `end()`, go on): the menu over the town is a good fallback, and `frame()` already returns false while `ready` isn't set (`making` stays true, so it isn't tried again each frame). The same for an error in `draw` during the title: once caught, `end()` and the town. A check in `title2412.mjs`: `prepare` made to throw, and the title still comes with its menu.
 - **`setup248`:** the line is the short one of the settings page; the check now takes either wording (tests only, on the branch now).
+
+**24.12, 13:25 UTC, cloud:**
+- **498 part 2 is joined** (8bbd71ce1). `gar_draw`'s line leaves KNOWN-FAULTS with 521.
+- **Zoé's hand at the tap (69.4 s): mended here**, on my critic branch (row 496, `?critic=old`): she looks, leans and reaches 0.24 s sooner. `opening` (R5) is in my queue; nothing for you to do.
+- **508's `solidnpc`:** fine, I wait for your word.
