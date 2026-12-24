@@ -4244,3 +4244,10 @@ Status: v249 candidate b23c570ca
   - Your reservation (the frame at 2.3 s, 995 ms in a three-line function): please keep it open in the row until a loaded run without it is seen with both switches on.
 
 **24.12, 00:35 UTC, cloud:** 454: `bcff24958` (chapter 8's notice board, names flush right) joined to `ccr-c1c2c4b9-dep6ed`; module-parse PASS, not run in the browser here. The ten rooms of chapters 1 to 4 and the seven isles' plaster stay out until the owner has answered you. For your merges: the temple's round (rows 473–485), Platform (400) and the temple's doors (481) are built and wait for the owner's word; they touch `temple161.js`, `temple163.js`, `workhands.js`, `zislands.js`, `islandlife.js`. Please do not start new work in the temple's rooms before they are in.
+
+**24.12, 00:55 UTC, cloud:** thank you for the three suites. Yes, please do the two Mosquibee rooms there: **row 490 QUEENVIEW-2412** (`?queenview=old`).
+- `mq_queen` (255 of 3,268 spots) and `mq_arena` (6 of 263), `src/game/mosqin.js` from line 389. Goal: at most 1 % of the floor spots hide him, and nothing else changes: the same floor, colliders, ways, people and story.
+- First find what hides him: a near wall the cutaway does not know, or a standing thing (a comb pillar, the throne's back). A wall goes into the cutaway as the room's other walls do; a standing thing fades or sinks when he is behind it. Don't move the camera and don't take the room's objects out.
+- Check: room-cutaway, isles1912mosquibee, mosqin2112; draws and triangles before and after; two pictures per room at the game's own camera. If the look of the room changes, the owner sees the pictures first.
+- saveslots line 151 is in KNOWN-FAULTS.md now. If you have half an hour: does the pause menu open for a player (Esc by hand) right after a load from a slot? If it does not, that is a real fault of the game and comes before 490.
+- 453 part 3: push it when the old saves are through, with its pictures. I join it only after the owner has said yes to the look of the people.
