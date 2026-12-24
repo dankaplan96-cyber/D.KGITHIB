@@ -23,7 +23,7 @@
 import * as THREE from 'three';
 import { W1812, stillWater, stillRect } from './oldwater.js';   // (WATER-1812: the sump's water; ?water1812=old)
 import { RoomBuilder } from './interiors.js';
-import { DOORSCIT2412, doorCase } from './doorscit2412.js';
+import { DOORSCIT2412, cutStone, doorCase } from './doorscit2412.js';
 import { wears } from './roomkinds2312.js';   // (TEXROUND-2312)
 import * as P from './props.js';
 import { Kit, MAT, rbox, plane, cyl, torus, sphere, canvasTex } from './props.js';
@@ -80,7 +80,7 @@ export function buildPumpKiosk(game) {
   add(rbox(0.05, 0.08, 0.5, 0.01), MAT.iron(), w / 2 + 0.07, 1.0, 0.3);
   add(rbox(0.5, 0.14, 1.3, 0.03), slate, w / 2 + 0.3, 0.07, 0);
   // (DOORS-2412: the bare board gets its stone frame; the sign hangs on the lintel)
-  if (DOORSCIT2412) { const k = new Kit(grp); k.at(w / 2, 0, 0, Math.PI / 2, () => doorCase(k, MAT.stone('sand', 1), { w: 1.0, h: 1.8, d: 0.13, ring: 0.16, arch: false, lintel: 0.4 })); k.flush(); }
+  if (DOORSCIT2412) { const k = new Kit(grp); k.at(w / 2, 0, 0, Math.PI / 2, () => doorCase(k, cutStone(), { w: 1.0, h: 1.8, d: 0.13, ring: 0.16, arch: false, lintel: 0.4 })); k.flush(); }
   add(plane(1.5, 0.36), MAT.map(signTex(['TOWN WATER · PUMP ROOM'], { size: 34, h: 120 })), w / 2 + (DOORSCIT2412 ? 0.155 : 0.065), 2.0, 0, Math.PI / 2);
   mergeStatic(grp, { recolor: true, retex: true });
   PH.add({ type: 'box', x, z, hw: w / 2, hd: d / 2, rot: 0, top: gy + h + 0.16 });

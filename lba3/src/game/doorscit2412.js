@@ -8,10 +8,13 @@
 // Each piece stands at the kit's own frame: the foot's middle at the origin, facing +z. No light, no collider.
 // ?doorscit=old: the Citadel's doors as before (and with ?doors=old, all of DOORS-2312 as before).
 import * as THREE from 'three';
-import { Kit, M, MAT, rbox, cyl, torus } from './props.js';
+import { Kit, M, MAT, TEX, rbox, cyl, torus } from './props.js';
 import { WAYSIN2312, putWayIn } from './waysin2312.js';
 
 export const DOORSCIT2412 = WAYSIN2312 && (typeof location === 'undefined' ? !globalThis.__doorsCitOld : !/[?&]doorscit=old\b/.test(location.search));
+
+// the cut stone of a doorway: paler and smoother than the wall it stands in, so the way in is told from afar
+export const cutStone = () => M('cutstone2412', () => { const m = new THREE.MeshStandardMaterial({ map: TEX.plaster('#c9bda4'), roughness: 0.95 }); m.userData.tile = 1.3; return m; });
 
 const extrude = (s, depth, bevel = 0) => new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 1, curveSegments: 8 });
 const poly = (P) => { const s = new THREE.Shape(); P.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.closePath(); return s; };
@@ -35,7 +38,7 @@ export function doorCase(k, mat, { w, h, d = 0.18, ring = 0.2, arch = true, lint
 }
 
 // the leaf: a dark back board, five planks on it with their joints open, two iron straps with studs, a ring on its plate
-export function plankDoor(k, { w, h, arch = true, wood = MAT.wood('honey'), side = 1 }) {
+export function plankDoor(k, { w, h, arch = true, wood = MAT.wood('red'), side = 1 }) {
   const top = arch ? h - w / 2 : h, r = w / 2, y = (x) => (arch ? top + Math.sqrt(Math.max(0, r * r - x * x)) : h), iron = MAT.iron();
   const leaf = (x0, x1) => { const P = [[x0, 0.03], [x1, 0.03]]; for (let j = 0; j <= 5; j++) { const x = x1 + (x0 - x1) * j / 5; P.push([x, y(Math.max(-r, Math.min(r, x)))]); } return poly(P); };
   k.add(extrude(leaf(-r, r), 0.02), MAT.wood('dark'), 0, 0, 0.004);

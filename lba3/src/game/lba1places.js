@@ -30,7 +30,7 @@ import { tube } from './kit.js';
 import { buildAsylumFront, dressAsylum, ASYLUM_FRONT } from './asylumhostel.js';
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the slot at the east walk's north end)
 import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
-import { DOORSCIT2412, doorCase, plankDoor, doorStep } from './doorscit2412.js';
+import { DOORSCIT2412, cutStone, doorCase, plankDoor, doorStep } from './doorscit2412.js';
 import { HUT167 } from './world167t.js';   // (WORLD-167t: the side door's hut clear of the fort's wall; ?world167=old)
 import { CIT2212 } from './finishcit2212.js';   // (FINISHCIT-2212: the climb finished; ?finishcit2212=old)
 
@@ -82,7 +82,7 @@ function asylumDoor(scene, physics) {
   add(rbox(3.0 - HUT167, 2.8, 3.6, 0.08), stone, -0.3 + HUT167 / 2, 1.4, 0);
   add(rbox(3.3 - HUT167, 0.25, 3.9, 0.05), MAT.rubble('grey'), -0.3 + HUT167 / 2, 2.9, 0);
   // (DOORS-2412: a black slab between two red posts: the town's kind of door now, a stone arch, planks and straps, a step)
-  if (DOORSCIT2412) { const k = new Kit(g); k.at(1.2, 0, 0, Math.PI / 2, () => { doorCase(k, MAT.stone('grey', 1), { w: 1.3, h: 2.06, d: 0.2 }); plankDoor(k, { w: 1.3, h: 2.06 }); doorStep(k, MAT.stone('grey', 1), 1.7, 0.44, 0.1); }); k.flush(); }
+  if (DOORSCIT2412) { const k = new Kit(g); k.at(1.2, 0, 0, Math.PI / 2, () => { doorCase(k, cutStone(), { w: 1.3, h: 2.06, d: 0.2 }); plankDoor(k, { w: 1.3, h: 2.06 }); doorStep(k, cutStone(), 1.7, 0.44, 0.1); }); k.flush(); }
   else {
     add(rbox(0.12, 2.0, 1.3, 0.02), iron, 1.25, 1.0, 0);
     for (const s of [-1, 1]) add(rbox(0.16, 2.2, 0.16, 0.02), MAT.paint('#5a2a2a', 0.5), 1.27, 1.1, s * 0.72);

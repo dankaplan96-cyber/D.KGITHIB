@@ -650,7 +650,7 @@ function buildMouth(parent, physics, m, o, rock) {
     // the throat: the dark just inside the jambs, the first step going down into it
     if (WAYSIN2312) { const w = putWayIn(grp, { w: 2.5, h: 2.5 + Math.min(0.5, rise), head: 'cave', cave: true, lamp: null, wall: m.sand ? '#8d7d68' : '#77726c', floor: m.sand ? '#c9a468' : '#6f6a62', depth: 4.5 }, c.x, y0 + rise - 0.06, c.z, m.ry); w.translateZ(-0.5); }
     else k.add(new THREE.PlaneGeometry(2.0, 3.0), dark, 0, 1.0 + rise, -0.55);
-    k.add(rbox(1.8, 0.5, 0.32, 0.04), dim, 0, -0.5, -0.38);
+    if (m.sand || !DOORSCIT2412) k.add(rbox(1.8, 0.5, 0.32, 0.04), dim, 0, -0.5, -0.38);   // (DOORS-2412: before the passage it lay across the way in like a dark plank)
     if (!m.sand) {
       // the Project's survey stake: a post with a teal band and a white tag, its cable running into the mouth
       const g = gnd(1.5, 1.35);
@@ -679,6 +679,7 @@ function buildMouth(parent, physics, m, o, rock) {
   for (const p of P) if (!p.flat && p.v < 0.2 && p.a > 0.6) { p.yt += rise; if (p.yb != null) p.yb += rise; }
   if (m.sand) for (const p of P) { if (p.deep) p.deep = false; if (p === P[0] || p === P[1]) { p.v -= 0.3; p.b = 0.62; } }
   if (m.sand) for (let i = 0; i < 3; i++) P.push({ u: -1.8, v: 1.7, a: 0.36 - i * 0.07, b: 0.3 - i * 0.05, yb: gnd(-1.8, 1.7) - 0.05 + i * 0.17, yt: gnd(-1.8, 1.7) + 0.12 + i * 0.17, sc: 0.85, flat: true, rot: i * 1.1 });
+  if (!m.sand && DOORSCIT2412) P.push({ u: 0, v: -0.42, a: 1.25, b: 0.34, yb: -0.8, yt: rise + 0.02, sc: 0.97, flat: true, rot: 0, n: 6 });   // (DOORS-2412: the sill goes on to the passage's own floor, no strip of grass between)
   // (a piece whose ground falls away under it, over a cliff's edge or the sea, is left out: no rock hangs in the air; the
   //  jambs and the mass behind go down to the ground however far it falls, a mouth in a cliff's face)
   const keep = P.filter((p) => p.yb != null || p.deep || (gnd(p.u, p.v) > -1.2 && (p.yt > 0.6 || Math.abs(gnd(p.u, p.v)) < 0.45)));
