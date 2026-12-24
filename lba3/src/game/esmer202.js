@@ -24,6 +24,7 @@
 //               desk's console has four picture keys; the child's chalk drawing in the dormitory gives their order
 //               (story/esmer202.js). Every position is a constant in EB.yard and EBR.hall below.
 // Our own geometry. Every position is a constant in EB below.
+import { WAYSIN2312, putWayIn } from './waysin2312.js';   // (DOORS-2312: a passage to see into, no flat dark sheet)
 import * as THREE from 'three';
 import { tm, pm, bbox, cyl, lathe, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
@@ -316,7 +317,8 @@ export function buildEsmerPlaces(C) {
     at(bbox(4.6, 3.45, 1.9, 0.1, 2), M.stone, 0, 1.72, -0.9);              // the surround, its back in the hill (under the top)
     at(new THREE.TorusGeometry(1.3, 0.2, 8, 20, Math.PI), M.teal, 0, 1.55, 0.12);   // the round arch
     for (const k of [-1, 1]) at(bbox(0.4, 1.6, 0.45, 0.04, 1), M.teal, k * 1.3, 0.8, 0.1);
-    at(bbox(2.3, 2.75, 0.05, 0.01, 1), M.dark, 0, 1.38, 0.03);             // the dark way in
+    if (WAYSIN2312) { const [wx, wz] = Lw(0, 0.06); putWayIn(C.group, { w: 2.24, h: 2.67, head: 'round', wall: '#8b939b', floor: '#8d8577', lamp: '#ffd9a0' }, wx, dy, wz, ry); }
+    else at(bbox(2.3, 2.75, 0.05, 0.01, 1), M.dark, 0, 1.38, 0.03);             // the dark way in
     at(cyl(1.25, 1.25, 0.22, 24, 0), M.iron, 1.55, 1.4, 0.32, Math.PI / 2, 0);   // the round door, slid half open
     at(bbox(3.0, 0.16, 0.2, 0.02, 1), M.teal, 0, 3.15, 0.15);               // a band over it (its letters worn away)
     const [bx, bz] = Lw(0, -0.9);

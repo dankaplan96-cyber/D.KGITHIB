@@ -108,6 +108,9 @@ bother the eye, those met most often first. Nothing here is changed yet: the own
 | | the houses' doors outside (S40, Hacienda, Keshar 0 to 4), the low barred door, the well, the bath's lift, the lobby's lift, the hangar's hatch from inside | good | |
 
 Causes: **D1 and D2 are one drawing**, `RoomBuilder.opening()` in `src/game/interiors.js`: a frame, a sill, and nothing behind unless a room
-asks for a leaf or a view. About 75 doors in 40 files use it, all over the game, so one repair there reaches every island. D16 is a second
+asks for a leaf or a view, or has a flat dark plane there. Built in node, every room of the game: **121 plain doorways**; the repair
+(`src/game/fardoors2312.js`) gives 109 of them what lies behind, 93 the open air and 16 another room. Twelve stay as they were, each with
+its reason in the module (a shut hangar door, the goods lift, doorways that had their own painted view, four doors of the plan with no way
+through). One repair there reaches them all. D16 is a second
 shared drawing (`shellOf()` in `rooms161.js`, `rooms161c.js`, `rooms161d.js`). D3 to D7 and D13 are each their own drawing, all with the same
 fault: a flat dark plane. D8 to D12 have no doorway drawn.

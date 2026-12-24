@@ -19,6 +19,7 @@ import { crystalShell, crystalCore, growCrystal, crystalCluster } from './crysta
 import { WL, buildWellWorks, CH1291_OLD } from './wellworks.js';
 import { dressWorkshop } from './workshoplife.js';
 import { windowViewMaterial, windowViewPlane, viewPlaneGeo, TILES as VIEW_TILES } from './windowviews.js';
+import { FARDOORS2312, farDoor, plainView, finishFarDoors } from './fardoors2312.js';   // (DOORS-2312: what stands behind a far wall's doorway)
 import { P207 } from './puzzles207.js';
 import { ROOMS161, buildOffice161 } from './rooms161b.js';   // (ROOMS-161b: the Water Office in LBA2's museum, at its size; ?rooms161=old this one)
 import { DIALS613, logSpreadTexture } from './dials613.js';   // (DIALS-613: the keeper's windows readable; Zoé's spot clear of the way round)   // (PUZZLES-207, ?puzzles207=1: the old keeper's marks in the lamp room)
@@ -128,7 +129,7 @@ export class RoomBuilder {
     this.group.position.set(cx, 0, cz);
     this.group.visible = false;
     scene.add(this.group);
-    this.k = new Kit(this.group);
+    this.k = this.k0 = new Kit(this.group);
     this.room = { id, center: new THREE.Vector3(cx, 0, cz), group: this.group, exits: [], zones: [], searches: [], givers: [], ballTargets: [], lights: [], updaters: [], colliders: [] };
   }
   box(w, h, d, material, x, y, z, ry = 0, shadow = true) {
@@ -316,24 +317,26 @@ export class RoomBuilder {
     // timber posts
     if (o.posts) for (const px of o.postsAt?.(L) || []) k.add(rbox(0.16, H - 0.05, 0.08, 0.02), o.posts, px, (H - 0.05) / 2, 0.04);
     // openings
-    for (const p of ops) this.opening(p, o, t, side);
+    for (const p of ops) this.opening(p, o, t, side, L);
   }
   // side: which way the room camera's line of sight drifts along this wall's x going out through it (windowviews.js)
-  opening(p, o, t, side = -1) {
+  opening(p, o, t, side = -1, L = Infinity) {
     const k = this.k, fm = p.frame || o.rail;
     const a = p.at, w = p.w, h = p.h, y0 = p.y0;
     // outside view behind the opening
     // (HOUSE-WINDOWS: a painted tile of the shared window atlas, set where the fixed camera's line of sight lands)
-    if (p.view?.tile) { const vp = windowViewPlane(p.view.tile, p, t, side); k.add(vp.geo, windowViewMaterial(), vp.x, vp.y, vp.z); }
+    if (FARDOORS2312 && (p.kind === 'door' || p.kind === 'arch') && k === this.k0 && plainView(p)) farDoor(this, p, t, side, L);   // (drawn in finish(), once the room's exits say where it leads)
+    else if (p.view?.tile) { const vp = windowViewPlane(p.view.tile, p, t, side); k.add(vp.geo, windowViewMaterial(), vp.x, vp.y, vp.z); }
     else if (p.view) k.add(plane(w + 0.3, h + 0.3), p.view, a, y0 + h / 2, -t - 0.05);
     if (p.kind === 'door') {
-      for (const s of [-1, 1]) k.add(rbox(0.13, h + 0.07, 0.07, 0.02), fm, a + s * (w / 2 + 0.05), (h + 0.07) / 2, 0.025);
-      k.add(rbox(w + 0.34, 0.16, 0.09, 0.03), fm, a, h + 0.12, 0.03);
-      k.add(rbox(w + 0.44, 0.05, 0.13, 0.02), fm, a, h + 0.22, 0.04);
-      k.add(rbox(w + 0.06, 0.05, t + 0.12, 0.02), p.sill || doorSill(this.room.id), a, 0.0, -t / 2);
+      const yf = FARDOORS2312 && !p.dressed ? y0 : 0;   // (DOORS-2312: the frame of a doorway up on a gallery stood on the floor under it)
+      for (const s of [-1, 1]) k.add(rbox(0.13, h + 0.07, 0.07, 0.02), fm, a + s * (w / 2 + 0.05), yf + (h + 0.07) / 2, 0.025);
+      k.add(rbox(w + 0.34, 0.16, 0.09, 0.03), fm, a, yf + h + 0.12, 0.03);
+      k.add(rbox(w + 0.44, 0.05, 0.13, 0.02), fm, a, yf + h + 0.22, 0.04);
+      k.add(rbox(w + 0.06, 0.05, t + 0.12, 0.02), p.sill || doorSill(this.room.id), a, yf, -t / 2);
       // reveal lining
-      for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(0.03, h, t), fm, a + s * (w / 2 - 0.015), h / 2, -t / 2);
-      k.add(new THREE.BoxGeometry(w, 0.03, t), fm, a, h - 0.015, -t / 2);
+      for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(0.03, h, t), fm, a + s * (w / 2 - 0.015), yf + h / 2, -t / 2);
+      k.add(new THREE.BoxGeometry(w, 0.03, t), fm, a, yf + h - 0.015, -t / 2);
       if (p.leaf) {
         // the door leaf stands open into the room, hinged on the +x side
         k.at(a + w / 2 - 0.04, 0, 0.02, p.leafAngle ?? 1.9, () => {
@@ -400,7 +403,7 @@ export class RoomBuilder {
   }
   world(x, z) { return { x: this.cx + x, z: this.cz + z }; }
   // (ORDER-140: rooms140.js's preview dresses a named room's corners here; unset in play: one property read)
-  finish() { globalThis.__ROOMS140?.finish(this); this.k.flush(); return this.room; }
+  finish() { globalThis.__ROOMS140?.finish(this); if (this.farDoors) finishFarDoors(this); this.k.flush(); return this.room; }
 }
 
 // gathered curtain hanging from y=h down to 0 (local), folds along x

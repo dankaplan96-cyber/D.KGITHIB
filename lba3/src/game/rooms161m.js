@@ -31,6 +31,7 @@
 //   cave161mExit(to, game) → where 'cave51-out' / 'cave184-out' land (story/index.js exitTo())
 //   R.spots161m: { arena: { x, z, y, hw, hd } (the 14 × 14 m kept clear), alcove: { x, z, y, shelf } } in world metres:
 //     where the cloud puts the fight and the reward (LIFE-165)
+import { WAYSIN2312, putWayIn } from './waysin2312.js';   // (DOORS-2312: a passage to see into, no flat dark sheet)
 import { FIX2312 } from './desertfix2312.js';
 import * as THREE from 'three';
 import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, canvasTex } from './props.js';
@@ -643,7 +644,8 @@ function buildMouth(parent, physics, m, o, rock) {
   const cols = [];
   k.at(c.x, y0, c.z, m.ry, () => {
     // the throat: the dark just inside the jambs, the first step going down into it
-    k.add(new THREE.PlaneGeometry(2.0, 3.0), dark, 0, 1.0 + rise, -0.55);
+    if (WAYSIN2312) { const w = putWayIn(grp, { w: 2.5, h: 2.5 + Math.min(0.5, rise), head: 'cave', cave: true, lamp: null, wall: m.sand ? '#8d7d68' : '#77726c', floor: m.sand ? '#c9a468' : '#6f6a62', depth: 4.5 }, c.x, y0 + rise - 0.06, c.z, m.ry); w.translateZ(-0.5); }
+    else k.add(new THREE.PlaneGeometry(2.0, 3.0), dark, 0, 1.0 + rise, -0.55);
     k.add(rbox(1.8, 0.5, 0.32, 0.04), dim, 0, -0.5, -0.38);
     if (!m.sand) {
       // the Project's survey stake: a post with a teal band and a white tag, its cable running into the mouth

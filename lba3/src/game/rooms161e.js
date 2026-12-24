@@ -55,6 +55,7 @@ export const foyer1912 = (x, z) => (SCHOOL1912 ? [x, z >= 3 ? z - 1.2 : z <= -3 
 export const S28HEIGHTS = SCHOOL1912 && (typeof location === 'undefined' || !/[?&]s28heights=old\b/.test(location.search));
 export const S28LAYER = 0.867 / 2;
 export const S28LV = { hall: 4, raised: 8, dais: 13 };   // (S28's levels in layers)
+import { wayOnWall } from './fardoors2312.js';   // (DOORS-2312)
 import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';
 import { MAT, rbox, slab, plane, cyl, sphere, lathe, torus, canvasTex, bench, candle, rug, railing, pottedPlant, noticeBoard, jar, table, chair, plate, counter, barrel, crate, coatStand, bookStack, bookcase, ledger, M, TEX } from './props.js';
@@ -722,7 +723,8 @@ export function buildSchool161(scene, physics, K) {
   const WEST = SCHOOL1912 && DP1, A0 = WEST ? 8.5 : 9, A1 = 12.5;
   const pillar = lathe([[0.001, 0], [0.32, 0], [0.3, 0.15], [0.24, 0.26], [0.24, 3.0], [0.31, 3.15], [0.32, 3.3], [0.001, 3.3]], 12);
   for (const lz of [A0, A1]) { k.add(pillar, cap, X(22) + 0.32, CD, Z(lz)); B.ccol(X(22) + 0.32, Z(lz), 0.3, CD + 3.3); }
-  k.add(plane(Z(A1) - Z(A0) - 0.5, 3.2), MAT.flat('#141618', 0.95), X(22) + 0.02, CD + 1.6, (Z(A0) + Z(A1)) / 2, Math.PI / 2);
+  if (!k.at(X(22), CD, (Z(A0) + Z(A1)) / 2, Math.PI / 2, () => wayOnWall(k, { w: Z(A1) - Z(A0) - 0.36, h: 3.3, arch: true, t: 0.6, side: 1, place: 'school' })))   // (DOORS-2312: the practice room's floor in its lamplight, no flat dark sheet)
+    k.add(plane(Z(A1) - Z(A0) - 0.5, 3.2), MAT.flat('#141618', 0.95), X(22) + 0.02, CD + 1.6, (Z(A0) + Z(A1)) / 2, Math.PI / 2);
   k.add(new THREE.TorusGeometry((Z(A1) - Z(A0)) / 2, 0.18, 6, 18, Math.PI), cap, X(22) + 0.24, CD + 3.3, (Z(A0) + Z(A1)) / 2, Math.PI / 2);
   if (WEST) k.add(rbox(0.6, 0.04, Z(A1) - Z(A0) - 0.6, 0.01), cap, X(22) + 0.3, CD + 0.02, (Z(A0) + Z(A1)) / 2);   // (its threshold)
   const plq = MAT.map(starPlaque('#1a6a6a'), 0.4, { transparent: true, emissive: '#2a8a8a', emissiveIntensity: 0.7 });
