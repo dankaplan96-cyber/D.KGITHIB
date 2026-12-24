@@ -1,7 +1,5 @@
 # The Awakening, played from A to Z by a critic (23.12.2026)
 
-*Still to be added: the sweep of the islands.*
-
 *Correction of 24.12: my first runs used a switch that also turns off the journey films and the close camera scenes. I played
 the cave, the second half of chapter 2, chapter 3 up to the lighthouse, and chapters 5, 6, 7, 15 and 16 again with them on. S1, V1, V4, Z1, L2, X2 and D1 were wrong or too hard, and are corrected
 or withdrawn in place. The other camera findings of those chapters stand. The console scene in chapter 3 (Z9) and chapters 8 to 14 were not checked again; they have few such scenes.*
@@ -18,7 +16,7 @@ there, and the knocking is hers. He follows the pipe through four lands and two 
 one thing, wins a vote that costs somebody their water, and in the end turns the drill into a shield with his friends'
 hands on the radio. The story is complete, funny and kind, and it is told well. The play under it is good in its best
 hour and too often the same: walk, listen, turn a valve. The town, Zeelich and Lhar look lovely; most rooms are small
-pictures in a black field, filmed from far. The game's greatest danger is not a fault. It is the first ten minutes and the
+pictures in a black field, filmed from far, and some fifty small houses are the same room with nobody in it. The game's greatest danger is not a fault. It is the first ten minutes and the
 middle of the second half, where a good story asks for patience.
 
 **Five greatest strengths**
@@ -482,7 +480,7 @@ room (V4) is the right size**: a ring on the floor, lamps round it, targets and 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
 | J1 | The study has about a dozen long tables with papers on them, and nobody at any of them (V3). Five or six people share the whole school. | It looks closed for the holidays. (With G5: the entrance hall is wide and plain too, V2.) | Six pupils at the tables, two of them doing something that goes wrong. Or half the tables. **S to M** | seen · known kind (418) |
-| J2 | Everything is one grey stone: floor, walls, stairs, rubble. There is no sign of magic in the light. | Kesh's desert outside has more colour than the school of magic. | Coloured light from the tall windows on the floor; one floating thing in each room. **S to M** | seen · new |
+| J2 | The School is one calm grey stone (the owner's own choice, 454, so keep it), and there is no sign of magic in the light. | Kesh's desert outside has more colour than the school of magic. | Only light and movement: colour from the tall windows on the floor, one floating thing in each room. **S to M** | seen · new |
 | J3 | The road here serves one lesson (the spell) in the middle of chapter 4. | A place this large is met once. | Let the gust be learned in the practice ring too (chapter 10), so that he has a reason to return. **M** | read · new |
 
 **Keep:** the carved door; the practice ring.
@@ -500,10 +498,10 @@ Seen in the game's own test, met in play.
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
 | G8 | At the dig's gate a wide obelisk stands between the camera and Twinsen while Ilka explains the spell, and again at the keypad. | He is half hidden at the door the whole chapter leads to. | Move the obelisk 3 m along the fence. **S** | seen at reading pace · new |
-| G9 | The lightning has a clear reason: mites come in groups. The gust has one too: smoke, and pushing without hurting. **The ward has one only at the winch**; on the main road I never needed it again. | A spell with one use is a key with a long name. | One place in chapters 14 to 16 where he must stand in steam or sparks and work. **S to M** | played and seen · new |
+| G9 | The lightning has a clear reason: mites come in groups. The gust has one too: smoke, and pushing without hurting. **The ward is asked for on the main road only at the winch**; its other place, the new cave on the desert's islet (435), is off the road. | Who doesn't find the cave carries a spell he used once. | One place in chapters 14 to 16 where he must stand in steam or sparks and work. **S to M** | played and seen · known in part (406, 435) |
 
 ### All the rooms, seen once each
-I stood in all 169 rooms of the free game, two pictures in each. This is about look and purpose; people may stand elsewhere earlier in the
+I stood in all 169 rooms of the free game, one or two pictures in each. This is about look and purpose; people may stand elsewhere earlier in the
 story. Pictures X1 to X8.
 
 **Strengths.** A real wealth of places. **The best rooms:** the council, Otringal's hotel and bar, the baths of Kesh, the
@@ -513,10 +511,23 @@ common: a floor of their own, light of their own, and one large object that says
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
 | I1 | **The small houses behind the doors of the islands: 74 rooms, one shell.** The same door on the left, the same window, bed, black stove and shelf (X3, X4). In 53 of them there was nobody. | After the third door he stops opening doors, and then he also misses the good ones. | Don't add. Choose the 25 that say something, and give each one odd thing and a person or a note. Let the others answer at the door: a voice, a cat, a smell of soup. **M** | seen · the doors are the owner's wish (238, 269); the sameness was treated once and is still there |
-| I2 | The Esmer base: hall, dormitory, lobby and hangar are nearly empty floors with a stair or two (X1, X2). The dormitory has no beds. | A former enemy base, and nothing tells its story. The owner's rule is against such halls. | Close two of the four; give the others one use each. **S** to close, **M** to furnish | seen · new |
-| I3 | The arena is a pale floor with one low wall (X5). | It promises a fight or a game. | A crowd, a gate, a scoreboard; or close it until there is one. **S** | seen, not played · new |
-| I4 | One pale plank-and-slab floor returns in the Esmer rooms, the condenser halls, the temple and the caves. | Places that have nothing to do with each other look related. | One floor each for metal, temple and rock. **S to M** | seen · new |
-| I5 | Everywhere the small houses fill about a quarter of the picture. | See U6. The hive, the hotel and the baths fill it. | The room's size sets the camera. **S** | seen · known kind (336) |
+| I2 | The Esmer base: hall, dormitory, lobby and hangar are large bare floors with a stair or two (X1, X2). The dormitory has no beds. There is a puzzle here (the console's keys, the chalk arrows, the bolted door), but the rooms round it are empty. | A former enemy base, and nothing tells who lived here. The puzzle is lost in the floor. | Keep the hall with the puzzle; join the other three into one room, with beds, coats and a card game left on a table. **M** | seen, puzzle read · known and still not good (249, 413) |
+| I3 | One pale plank-and-slab floor returns in the Esmer rooms, the condenser halls and the temple. | Places that have nothing to do with each other look related. | The same treatment fifteen rooms have already had (`WEAR` in `src/engine/texround2312.js`): one floor each for metal, temple and rock. **S to M** | seen · known, under way (454) |
+| I4 | Everywhere the small houses fill about a quarter of the picture. | See U6. The hive, the hotel and the baths fill it. | The room's size sets the camera. **S** | seen · known kind (336) |
+
+### The islands, seen from the player's camera
+Two to nine places on each. Citadel was played through, so it is judged in its chapters. Pictures Y1 to Y8.
+
+**Strengths.** **Each island has a sky and a colour of its own**, and you know where you are in one look: pink trees at the Orchard (Y1), broken pillars and a
+telescope on the Old Watch (Y2), flags and snow in Lhar (Y7), patterned paving in Zeelich (Y8). This is the game's best answer to LBA2.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| Q1 | The Platform and Mosquibee are covered in one brown-green light. Grass, rock, path and houses have nearly the same value (Y3). | He can't see the path, nor what is important. | Path and doors two steps lighter; warm lamps at the doors; less colour in the fog near him. **S** | seen · the Platform is in other hands; Mosquibee new |
+| Q2 | Under Celebration (Y4) and Knartas' harbour are large grey concrete slabs with props far apart. | They look like a yard, not a place people live in. | Smaller paving, one worn path from the shuttle to the first person. **S to M** | seen · known kind (399 rebuilt the first) |
+| Q3 | Ballastra's gardens (Y5) have more stone than garden: paving to the edges, a few low trees. | See B1: the one green place of a flooded town. | Part of B1's work: take up a third of the paving and plant it. | seen · belongs to B1 |
+| Q4 | Principal Island, from the pier: a brown road, dark grass, white houses (Y6). In LBA it was the heart of the first game. | The players who come for LBA will look for it first, and this is their first picture. | One landmark in the view from the pier, and evening light. **M** | seen · known and still not good at the arrival (230 to 234) |
+| Q5 | The same golden shuttle stands at the arrival on every one of Zeelich's islands, and often fills a quarter of the first picture. | The first picture of a new island should be the island. | Turn the arrival camera away from the craft. **S** | seen · new |
 
 ## 3. The game as one whole
 
@@ -599,7 +610,7 @@ settings are clear and handsome, every setting explains itself, and all of them 
 | U6 | Small rooms leave about 60 % of the picture black. | Rooms look like icons. | The room fills the height of the screen in play too, not only in talks. **S to M** |
 
 ### Look
-Best: Citadel's square, Irsa's street, Lhar, the machinery hall, Sendell's chamber, the ending film. Weakest: large floors with one
+Best: Citadel's square, Irsa's street, Lhar, the machinery hall, Sendell's chamber, the hive, the baths of Kesh, the hotel in Otringal, the ending film. Weakest: large floors with one
 tile (the house, the School's hall, the archive, the spaceport's hall, the Water Gardens), bare cliffs and lawns with cut
 edges, and grey skies on Zeelich and at Lhar.
 **Models from near:** worst are the hands. Twinsen's are stumps in his talk poses (I1, J4, L2), and he is in every close picture; then
@@ -647,6 +658,7 @@ the place shows it.** "Hint" keeps the full answer for anyone who asks.
 - **Hands empty in the ending film** (D1), Zoé's last picture turned away from the black hole (D3).
 - Move what stands in the way: the signpost (W1), the plant (N2), the bush (S3), the cactus (G3), the glider's wing (S4), the mast at the depot (P2), the mast at SUNBRIDGE (O3), the cabinet (C3), Isolt and Grumm (C4).
 - The easiest valve first in the list (P1). Mira in the picture for the cliffs' clue (P3).
+- The obelisk at the dig's gate 3 m along the fence (G8). Arrival cameras turned away from the shuttle (Q5). Path and doors lighter on Mosquibee and the Platform (Q1).
 - Turn to the two plumes for three seconds (S2). Fade the crystal at the fall (X3).
 - A second name for the crane man (B5). "End of Part One" after chapter 16 (A5). Evening light for the market (A3).
 - "Three days" becomes something he causes (E5). Fewer lines at the lever (T1, T2).
@@ -657,15 +669,17 @@ the place shows it.** "Hint" keeps the full answer for anyone who asks.
 - Three real hill farms and a crowd at the lighthouse (E1, E3).
 - Fade whatever stands within four metres of the camera (W6); fights in the open side of the yard (Y6, P2).
 - The archive as a maze (N4), the House of Balances full of coils (H6), the School's hall with pupils (G5), a round dome for Sefa (V2).
+- **The 74 small houses: 25 that say something, the rest answer at the door** (I1). The three empty Esmer rooms joined into one (I2).
+- Six pupils at the School's tables (J1). A second use on the road for the ward (G9).
 - One act for the player at Vesk's escape (Z8).
-- Hands with fingers for Twinsen, first of all characters.
+- Hands with fingers for Twinsen, first of all characters (being worked on, 454).
 - Seats at the last dinner (D2).
 
 ### Big
 - The Water Gardens (B1), and three grounds for Ballastra's three districts (B2).
 - A sky and streets for Zeelich as warm as its text (Z2).
 - A threat in chapter 17 (C1).
-- One landmark on each desert road (G4).
+- One landmark on each desert road (G4), and one in Principal Island's first view (Q4).
 
 ## 5. Ideas (deepen what exists)
 
