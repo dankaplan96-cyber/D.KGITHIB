@@ -23,7 +23,7 @@ const { check, done } = checker();
 const HARNESS = fileURLToPath(new URL('./lib/player.js', import.meta.url));
 const { browser, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?nocine&errands=old'); await menu(page, 'new');   // (ERRANDS-2412: the errand itself, as it was; without it: errands2412.mjs)
 const C1 = { c1_started: true, c1_home: true, c1_arrived: true, c1_task: true, c1_water: true, c1_tour: true, c1_needZoe: true, c1_zoeStart: true, c1_zoeDone: true, c1_plan: true, c1_veskGone: true, c1_radio: true };
 const setChapter = (key, extra = {}) => ev(([key, extra]) => { const G = game, f = G.flags; P.settle(); Object.assign(f, { prologueDone: true, intro: true, chapterKey: key }, extra); f.chapter = G.story.chapters.findIndex((c) => c.key === key); G.hero.hasBall = true; G.story.refreshCast(); P.settle(); }, [key, extra]);
 const HELP = () => {

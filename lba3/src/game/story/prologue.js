@@ -11,6 +11,7 @@
 //    rocks a jump apart (Athletic): a warm stone and a few kashes.
 // At the bottom: warm water, crystals that weren't there before, and the magic ball pulled toward the wall. Then
 // Sendell speaks. Every step is a flag (saved); a save from before CH1-LONGER plays the steps it hasn't passed.
+import { BIG, bigCard } from '../bigchapters2412.js';
 import { ACT } from '../../engine/rig.js';   // (FACE-ACT: the brief's directed beats; ?acting=old)
 import * as THREE from 'three';
 import { crystalGem, linkedCore, asShell } from '../crystallook.js';
@@ -396,6 +397,7 @@ export class Prologue extends ChapterBase {
     this.home.reset();
     this.steps.reset();
     if (!this.game.hero.hasBall) f.ballHint = true; // (Zoé said "Take your magic ball": the objective shows that step)
+    const film = !!this.opening;
     this.opening = null;
     this.ferryAway();
     this.story.refreshCast();
@@ -408,6 +410,8 @@ export class Prologue extends ChapterBase {
     g.updateObjective();
     g.audio.setMood('home');
     g.save(false);
+    // (BIGCH-2412: the first big chapter has its card too, once the film is over; the goal comes up again after it)
+    if (BIG && film) { bigCard(g, 'well'); this.story.holdForCard([], () => { g.hud._goal = null; g.updateObjective(); }); }
   }
   // while the prologue runs after the opening: Zoé went next door (the neighbours' house), Arthur is at his boat
   // (for later chapters this is the family's default: at home; a chapter that wants them elsewhere says so)

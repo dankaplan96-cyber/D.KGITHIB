@@ -39,6 +39,11 @@ import './text/setup248.js';
 // `?menu296=old`: the seven rows above.
 import { MENU296, SU_DEFAULTS_296 } from './menu296.js';
 import { HUD310 } from './hud310.js';
+// CTRLPICK-2412 (row 524; the owner 24.12: "nothing marked beforehand"): on the first run with the keyboard neither
+// Classic nor Modern is lit; the screen opens on Movement, and Start goes there until one is picked (a pad gets its own
+// pair as before). Use Defaults still starts at once. Classic picked here is what the keyboard gets by itself, so a pad
+// taken up later still gets its own. Back without a pick: the next New Game asks again. ?ctrlpick=old: Classic lit, as before.
+export const CTRLPICK = MENU296 && (typeof location === 'undefined' || !/[?&]ctrlpick=old\b/.test(location.search));
 
 export const SETUP248 = typeof location === 'undefined' || !/[?&]setup248=old\b/.test(location.search);
 // (the test harness's request: no first run on a fresh profile; the screen and its Settings button are still there)
@@ -115,6 +120,7 @@ body.xl-text #setup p.su-sub { font-size: 19px; }
 @media (max-height: 600px) { #setup.su-tall .su-row[data-su="padGlyphs"] p.su-x { display: none; } #setup.su-tall .cards small { font-size: 11.5px; line-height: 1.25; } }
 @media (max-height: 440px) { #setup h1 { display: none; } #setup .seg button, #setup .su-dev button { min-height: 26px; padding: 3px 6px; font-size: 13px; } #setup .cards small, #setup p.su-x { font-size: 11.5px; } }
 @media (max-width: 600px) { #setup .su-row { grid-template-columns: 1fr; row-gap: 4px; } #setup .cards { flex-wrap: wrap; } #setup .cards button { flex-basis: 40%; } }
+#setup.su-ask [data-act="su_start"] { opacity: 0.55; }
 @media (prefers-reduced-motion: reduce) { #setup .su-row.sel { animation: none; background-position: 0 50%; } }`;
 
 export class Setup248 {
@@ -176,7 +182,8 @@ export class Setup248 {
   open(first) {
     const g = this.g, s = g.settings;
     if (!this.el) return;
-    s.setupSeen = 1; delete s.setupDue; g.saveSettings();   // (shown once: marked as it opens)
+    this.ask = CTRLPICK && first;   // (CTRLPICK-2412: no movement picked yet)
+    if (!this.ask) this.seen();   // (shown once: marked as it opens; with the question, once it is answered)
     this.first = first;
     this.dev = devOf(g, g.input.lastDevice); this._ld = g.input.lastDevice;
     if (first) {
@@ -190,7 +197,16 @@ export class Setup248 {
     g.input.clearEdges?.();
     g.syncSettingsUI();   // (the chips lit from the settings in use; it calls sync)
     // (selected: Start, counted once sync has hidden the rows this device does not show)
-    if (first) { g.menuSel = Math.max(0, this.items().findIndex((e) => e.dataset.act === 'su_start')); g.focusMenu(true); }
+    if (first) { if (this.pending()) this.toMovement(); else { g.menuSel = Math.max(0, this.items().findIndex((e) => e.dataset.act === 'su_start')); g.focusMenu(true); } }
+  }
+  seen() { const g = this.g, s = g.settings; s.setupSeen = 1; delete s.setupDue; g.saveSettings(); }
+  pending() { return !!this.ask && this.first && this.dev === 'kbd'; }
+  toMovement() { const g = this.g, k = this.items().findIndex((e) => e.dataset.su === 'controls'); if (k >= 0) { g.menuSel = k; g.focusMenu(true); } }
+  // main.js: a movement card picked (its click handler has stored the choice)
+  picked(v) {
+    if (!CTRLPICK || !this.first || this.dev !== 'kbd') return;
+    this.ask = false;
+    this.g.settings.moveAuto = v === PAIR.kbd.controls ? 'on' : 'off';
   }
   // Start / Done / Use Defaults (go: the first run's new game starts); `back`: Back / Esc / B (the first run: the title)
   close(back = false) {
@@ -198,6 +214,7 @@ export class Setup248 {
     g.input.clearEdges?.();
     if (!this.first) { g.closeChild(); return; }   // (from Settings: back to it, its Quick Setup button selected)
     this.first = false;
+    if (!back && this.ask) { this.ask = false; this.seen(); }
     const go = this.go; this.go = null;
     if (back || !go) {
       g.showScreen('title');
@@ -218,7 +235,7 @@ export class Setup248 {
   }
   act(a) {
     if (a === 'su_open') this.open(false);
-    else if (a === 'su_start') this.close();
+    else if (a === 'su_start') { if (this.pending()) this.toMovement(); else this.close(); }
     else if (a === 'su_defaults') this.defaults();
   }
   // the device picked by hand: the keys named here follow it; with Controls by Device on, Movement and Camera become that
@@ -247,7 +264,8 @@ export class Setup248 {
     const grp = it?.querySelector?.('.seg, .su-dev');
     if (grp && (dir || ok)) {
       const opts = [...grp.querySelectorAll('button')].filter((b) => !b.classList.contains('hidden'));
-      const cur = Math.max(0, opts.findIndex((b) => b.classList.contains('on')));
+      const lit = opts.findIndex((b) => b.classList.contains('on')), cur = Math.max(0, lit);
+      if (lit < 0) { opts[dir > 0 ? 1 : 0].click(); g.audio?.play?.('blip'); return false; }   // (CTRLPICK-2412: nothing lit: → the second, ← or Enter the first)
       const k = ok ? (cur + 1) % opts.length : Math.max(0, Math.min(opts.length - 1, cur + dir));
       if (k !== cur || ok) { opts[k].click(); g.audio?.play?.('blip'); }
       return false;
@@ -301,9 +319,11 @@ export class Setup248 {
     row('padGlyphs')?.querySelectorAll('button').forEach((b) => txt(b, t('pg_' + b.dataset.v)));
     html(row('padGlyphs')?.querySelector('.su-x'), esc(t('set_h_pg_' + (s.padGlyphs === 'xbox' || s.padGlyphs === 'ps' ? s.padGlyphs : 'auto'))));
     // movement: each card says what it means; under them, the keys that move him now (the scheme's, rebound ones included)
-    for (const b of row('controls').querySelectorAll('button')) { txt(b.querySelector('b'), t('ctrl_' + b.dataset.v)); html(b.querySelector('small'), esc(t('su_mv_' + b.dataset.v + '_h'))); }
+    const ask = this.pending();
+    el.classList.toggle('su-ask', ask);
+    for (const b of row('controls').querySelectorAll('button')) { txt(b.querySelector('b'), t('ctrl_' + b.dataset.v)); html(b.querySelector('small'), esc(t('su_mv_' + b.dataset.v + (CTRLPICK ? '_p' : '_h')))); if (ask) { b.classList.remove('on'); b.setAttribute('aria-pressed', false); } }
     const mv = pad ? pg('ls') : grp(['up', 'left', 'down', 'right'].map((a) => kbd(keyLabel(keyFor(a)))).join(' '));
-    html(row('controls').querySelector('.su-x'), touch ? esc(t('su_move_touch')) : this.line('su_move_keys', { k: mv }));
+    html(row('controls').querySelector('.su-x'), ask ? esc(t('su_pick')) : touch ? esc(t('su_move_touch')) : this.line('su_move_keys', { k: mv }));
     // camera: Free is offered with a pad (or when it is the camera already)
     for (const b of row('camera').querySelectorAll('button')) {
       const v = b.dataset.v;

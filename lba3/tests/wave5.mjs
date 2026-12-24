@@ -33,6 +33,7 @@
 // ONLY=DTNCSVO runs parts. SHOTS=dir writes the pictures (the play camera; before/after pairs: the before frame is the
 // same frame with this wave's pieces hidden). SERVE=1 answers this checkout's files by request routing.
 // Automated runtime only (SwiftShader, headless Chromium): no person played it, no hardware figure.
+// (ITEMS-2312: driven with ?items=old, the tools it uses as they were; the new ones: tests/items2312.mjs)
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -103,7 +104,7 @@ const boot = async (fixture) => {
   const st = JSON.parse(fs.readFileSync(FIX(fixture), 'utf8'));
   const raw = st.origins.flatMap((o) => o.localStorage).find((e) => e.name === 'lba3_save_v1')?.value;
   await page.addInitScript((s) => { if (!localStorage.getItem('lba3_save_v1')) localStorage.setItem('lba3_save_v1', s); }, raw);
-  await open(page, '?nocine'); await menu(page, 'continue'); await ev(() => { for (let i = 0; i < 40; i++) game.step(0.05); P.settle(); });
+  await open(page, '?nocine&items=old'); await menu(page, 'continue'); await ev(() => { for (let i = 0; i < 40; i++) game.step(0.05); P.settle(); });
   await helpers(); await said();
 };
 const reboot = async () => {

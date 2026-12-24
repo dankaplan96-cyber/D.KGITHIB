@@ -240,7 +240,7 @@ Object.assign(STR.en, {
   title_sub: 'An unofficial fan sequel to Little Big Adventure 2',
   to_title: 'Main Menu', quit_game: 'Quit Game',
   disclaimer: 'Non-commercial fan project, not affiliated with Adeline Software or [2.21]. The characters and world belong to their owners. Story, models, sound and music are original; the English voices were made with ElevenLabs; some places follow the layouts of the original games.',
-  voice_credit: 'Character voices generated with Piper (offline) using the LibriTTS-R voice model (CC BY 4.0)',
+  voice_credit: 'The made-up voice styles (Expressive and Classic, in Settings) were made with Piper and the LibriTTS-R voice model (CC BY 4.0)',
   map_title: 'Holomap · Citadel Island',
   toast_coins: '+{n} kashes',
   shop_poor: 'Not enough kashes.',

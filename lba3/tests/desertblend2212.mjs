@@ -15,6 +15,7 @@
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
+import { KB_ROCKS } from '../src/game/keshbeach2412.js';
 const { check } = checker({ info: 'always' });
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07-dig.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 
@@ -94,8 +95,10 @@ S = await session('&desertblend2212=old');
 const o = await S.ev(() => { let far = 0; return { sol: SOL(), kit: !!TT.B.BLEND_KIT.data(), rocks: !!TT.B.blendRing(TT.H, 7, [1, 1, 1]), palm: !!TT.B.blendPalm(0), crowns: CROWNS().length, far }; });
 check('7 ?desertblend2212=old: the kit not fetched, no new rock or palm', S.got.length === 0 && !o.kit && !o.rocks && !o.palm && o.crowns === 3, { got: S.got, ...o, sol: o.sol.length });
 await S.browser.close();
-const diff = []; if (o.sol.length !== solN.length) diff.push(['count', o.sol.length, solN.length]);
-let tops = 0; o.sol.forEach((a, i) => { const b = solN[i] || []; if (a.slice(0, 5).some((v, k) => v !== b[k])) diff.push([a, b]); else if (a[5] !== b[5]) { if (a[0] === 'cyl' && a[3] < 0.36 && Math.abs(b[5] - a[5]) < 0.12 * 7) tops++; else diff.push([a, b]); } });
+// (KESHBEACH-2412: the two rocks on the old pier's ramp are stones of this kit, so without it they and their solids are not there; keshbeach2412.mjs holds them)
+const own = solN.filter((s) => s[0] === 'cyl' && KB_ROCKS.some((q) => q.x === s[1] && q.z === s[2])), solK = solN.filter((s) => !own.includes(s));
+const diff = []; if (own.length !== KB_ROCKS.length) diff.push(['the ramp\'s two', own]); if (o.sol.length !== solK.length) diff.push(['count', o.sol.length, solK.length]);
+let tops = 0; o.sol.forEach((a, i) => { const b = solK[i] || []; if (a.slice(0, 5).some((v, k) => v !== b[k])) diff.push([a, b]); else if (a[5] !== b[5]) { if (a[0] === 'cyl' && a[3] < 0.36 && Math.abs(b[5] - a[5]) < 0.12 * 7) tops++; else diff.push([a, b]); } });
 check('4 every collider of the island where and as wide as it was (a palm\'s top within 12 %)', diff.length === 0 && tops >= 20, { n: solN.length, palms: tops, diff: diff.slice(0, 6), more: diff.length });
 
 for (const [q, rocks, palms, ao] of [['old-rocks', false, true, true], ['old-palms', true, false, true], ['old-ao', true, true, false]]) {

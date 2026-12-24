@@ -21,6 +21,8 @@
 // Staged: the story's own flags jump to the chapter (as tests/chapter5.mjs and chapter7.mjs do); in the puzzle the hero
 // walks, uses and throws by input (tests/lib/player.js). BEFORE=1 only takes the "before" pictures (the old build).
 // Run: GAME_URL=http://localhost:<port>/ [PART=c5,c7] [BEFORE=1] node tests/puzzles.mjs
+// NETTWO-2412 (row 528): this suite plays the chapter's five stations (?nettwo=old, and every save from before it); the two-station way is
+// tests/nettwo2412.mjs's.
 import { launch, checker } from './lib/boot.mjs';
 import { fileURLToPath } from 'node:url';
 import { mkdirSync } from 'node:fs';
@@ -35,7 +37,7 @@ const ev = (f, a) => page.evaluate(f, a);
 const is = (label, v, ok) => { if (BEFORE) { console.log('(before) ' + label, JSON.stringify(v)); return v; } check(label, !!ok(v), v); return v; };
 const shot = async (n) => { await ev(() => { game.step(0.05); game.renderer.render(); }); await page.screenshot({ path: OUT + (BEFORE ? 'before-' : 'after-') + n + '.jpg', type: 'jpeg', quality: 82, timeout: 180000 }); };
 const boot = async (mode) => {
-  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine&ch7stage=old', { waitUntil: 'load', timeout: 180000 });
+  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine&ch7stage=old&nettwo=old', { waitUntil: 'load', timeout: 180000 });
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 240000 });
   await page.evaluate(() => { game.testFreeze = true; });
   if (mode) await page.click(`[data-act="${mode}"]`, { timeout: 180000 });

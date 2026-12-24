@@ -928,6 +928,7 @@ export class AudioEngine {
       case 'break': this._burst({ dur: 0.28, vol: 0.24, f: 2400, f1: 200 }); this._tone({ f0: 120, f1: 50, dur: 0.2, vol: 0.17 }); break;
       case 'pulse': this._tone({ type: 'sawtooth', f0: 90, f1: 60, dur: 0.35, vol: 0.08 }); this._tone({ f0: 1600, f1: 300, dur: 0.3, vol: 0.05 }); this._burst({ dur: 0.25, vol: 0.15, f: 2600, f1: 400, type: 'bandpass', q: 2 }); break;
       case 'slam': this._burst({ dur: 0.5, vol: 0.34, f: 300, f1: 50 }); this._tone({ f0: 90, f1: 40, dur: 0.4, vol: 0.18 }); break;
+      case 'gStep': this._burst({ dur: 0.22, vol: 0.2, f: 240, f1: 55 }); this._tone({ f0: 70, f1: 36, dur: 0.16, vol: 0.1 }); this._burst({ dur: 0.05, vol: 0.05, f: 1500, f1: 700, type: 'bandpass', q: 1.2, at: 0.02 }); break;   // (GUARDIAN-2312: a stone foot)
       case 'rumble': this._burst({ dur: 1.5, vol: 0.28, f: 200, f1: 60 }); break;
       // (OPENING-188: a drop of water falling into a pool in a cave: a short rising plip and its ring)
       case 'drip': this._tone({ f0: 980, f1: 1900, dur: 0.05, vol: 0.05 }); this._tone({ f0: 1900, f1: 1750, dur: 0.35, vol: 0.012, at: 0.04 }); break;

@@ -46,6 +46,8 @@ const COLOR = '#ffb070';
 const NAME = { ow_tali: 'n_ow_tali', hero: 'n_hero' };
 const COLORS = { ow_tali: COLOR, hero: '#8fc2ff' };
 const TALI_REL = { f: 0.35, s: -0.12, u: 0.95 };   // (where her ball leaves her hand: a child's throw)
+const TALIPLAN = typeof location === 'undefined' || !/[?&]taliplan=old\b/.test(location.search);   // (TALIPLAN-2412: Tali's throw worked out a few angles a frame, ahead of it)
+const PLAN_RATE = 240, PLAN_LEAD = 2;   // (angles a second, seconds before the throw: 402 angles at the most)
 const STAGES = ['pre', 'c1', 'c2', 'c3', 'c3b', 'court'];
 const PRAISE = { 5: 'ow_ring_5', 15: 'ow_ring_15', 30: 'ow_ring_30' };
 const angTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
@@ -138,7 +140,7 @@ export class OffTheWall extends ChapterBase {
     C.root.visible = this.open;
     C.boardCol.enabled = this.open && C.boardStanding();
     C.bellCol.enabled = this.open;
-    this._plan = null;   // (her throw is planned again for the new layout)
+    this._plan = null; this._job = null;   // (her throw is planned again for the new layout)
   }
   scoreLines() { const f = this.f; return f.dx_ow_moved ? ['TALI 31', 'JOSS 2', `TWINSEN ${1 + (f.dx_ow_rings | 0)}`] : ['TALI 31', 'JOSS 2']; }
   // the bell as the ball's mark: never aimed at (the throw is his own: Game.ballAimTargets leaves out a target whose
@@ -339,20 +341,35 @@ export class OffTheWall extends ChapterBase {
   // ================================================================ Tali's own throws
   // a throw of hers from (x, z) local that rings the bell off a wall: its angle and path (her ball flies the magic ball's
   // arc on the island's colliders: offwall.js flight). Off the board when it stands and that works (the board in play).
+  // (TALIPLAN-2412, ?taliplan=old: all of it in one frame) It follows 201 throws, and 201 more when none rings off the
+  // board: 30 ms and more in a single frame on a fast PC. planAhead does a few a frame before the throw is due, and
+  // planFrom the rest: the same throws in the same order, the same one chosen. A piece moved meanwhile: from the start again;
+  // another `p` too, and that is the object, not its numbers: hand it the same one (OWC.tali, OWC.ring1) every frame.
   planFrom(p, preferBoard = false) {
-    const C = this.C, g = this.game, w = this.W(p), bw = this.W({ x: C.bell.x, z: C.bell.z });
+    const J = this.planJob(p, preferBoard); this._job = null;
+    this.planStep(J, Infinity);
+    return J.best;
+  }
+  planAhead(p, preferBoard, dt) { this.planStep(this._job = this.planJob(p, preferBoard), Math.ceil(dt * PLAN_RATE)); }
+  planJob(p, preferBoard) {
+    const C = this.C, b = C.board, J = this._job, key = [C.bell.x, C.bell.z, b.x, b.z, b.rot, b.down, C.boardCol.enabled].join();
+    if (J && J.p === p && J.asked === preferBoard && J.key === key) return J;
+    const w = this.W(p), bw = this.W({ x: C.bell.x, z: C.bell.z });
     const hit = (x, y, z) => Math.hypot(x - bw.x, z - bw.z) < 0.45 && y > OWC.g + 0.1 && y < OWC.g + 1.9;
-    let best = null, run = [], runs = [];
-    const ok = (r) => r.hit && r.contacts.some((c) => c.kind === 'wall') && (!preferBoard || r.contacts.some((c) => c.c === C.boardCol));
-    for (let d = -100; d <= 100; d += 1) {   // (toward the wall's side of the court: +z)
-      const a = (d * Math.PI) / 180, r = flight(g, w.x, w.z, a, { rel: TALI_REL, hit });
-      if (ok(r)) run.push({ a, r }); else if (run.length) { runs.push(run); run = []; }
+    return { p, asked: preferBoard, key, w, hit, board: preferBoard, d: -100, run: [], runs: [], best: null, done: false };
+  }
+  planStep(J, n) {
+    const boardCol = this.C.boardCol;
+    const ok = (r) => r.hit && r.contacts.some((c) => c.kind === 'wall') && (!J.board || r.contacts.some((c) => c.c === boardCol));
+    while (!J.done && n-- > 0) {
+      const a = (J.d * Math.PI) / 180, r = flight(this.game, J.w.x, J.w.z, a, { rel: TALI_REL, hit: J.hit });   // (toward the wall's side of the court: +z)
+      if (ok(r)) J.run.push({ a, r }); else if (J.run.length) { J.runs.push(J.run); J.run = []; }
+      if (++J.d <= 100) continue;
+      if (J.run.length) J.runs.push(J.run);
+      J.runs.sort((x, y) => y.length - x.length);
+      if (J.runs[0]) J.best = J.runs[0][J.runs[0].length >> 1];
+      if (!J.best && J.board) { J.board = false; J.d = -100; J.run = []; J.runs = []; } else J.done = true;
     }
-    if (run.length) runs.push(run);
-    runs.sort((x, y) => y.length - x.length);
-    if (runs[0]) best = runs[0][runs[0].length >> 1];
-    if (!best && preferBoard) return this.planFrom(p, false);
-    return best;
   }
   // her throw: the anim, the red ball along its path, the knocks and the bell
   taliThrow(p, done) {
@@ -390,6 +407,7 @@ export class OffTheWall extends ChapterBase {
     if (g.state !== 'play' || n.distTo(g.hero) > 28 || n.distTo(g.hero) < 2.5) { this._amb = Math.min(this._amb ?? 6, 6); return; }
     if (g.ball && g.ball.state !== 'idle' && g.ball.state !== 'inhand' && g.ball.state !== 'held') return;
     this._amb = (this._amb ?? 6) - dt;
+    if (TALIPLAN && this._amb > 0 && this._amb < PLAN_LEAD && (this._plan === null || this._plan === undefined)) this.planAhead(OWC.tali, st === 'court', dt);
     if (this._amb > 0) return;
     this._amb = 13 + Math.random() * 5;
     if (this._plan === null || this._plan === undefined) this._plan = this.planFrom(OWC.tali, st === 'court') || false;
@@ -458,9 +476,10 @@ export class OffTheWall extends ChapterBase {
   demo() {
     const n = this.tali(), r = this.W(OWC.ring1);
     if (!n?.present) { this.say([['ow_tali', 'ow_hi_3'], ['hero', 'ow_tw_hi'], ['ow_tali', 'ow_hi_4']]); return; }
-    this.seq = 'demo';
+    this.seq = 'demo'; this._demo = TALIPLAN;   // (her throw is worked out while she walks to her ring: update)
     this.walk(n, [{ op: 'goto', x: r.x, z: r.z, speed: 1.1, near: 0.15 }, { op: 'call', fn: () => {
       const rest = () => { this.seq = null; n.track = null; this.say([['ow_tali', 'ow_hi_3'], ['hero', 'ow_tw_hi'], ['ow_tali', 'ow_hi_4']], () => this.home()); };
+      this._demo = false;
       const plan = this.planFrom(OWC.ring1);
       if (plan) this.taliThrow({ plan }, rest); else rest();
     } }]);
@@ -493,6 +512,7 @@ export class OffTheWall extends ChapterBase {
     this.stepCarry(dt);
     this.stepThrow(dt);
     if (!this.here()) return;
+    if (this._demo && this.seq === 'demo') this.planAhead(OWC.ring1, false, dt);
     // his throws on the court: a new one is watched to its end (a miss, a dud with no magic)
     const B = g.ball, st = this.stage(), h = g.hero;
     if (B) {

@@ -142,7 +142,7 @@ const seated = await ev(() => {
   return { seats: out, card: document.querySelector('#chapter')?.textContent.replace(/\s+/g, ' ').trim(), state: G.state, cut: !!G.cutscene };
 });
 is('the six at the table: seated on their chairs (Mira, the mayor, Sela, the envoy), the two in robes to the ground standing behind theirs', seated, (v) => Object.values(v.seats).every((s) => s && s.present && s.d < 0.9) && ['mira', 'c17_mayor', 'councilB', 'c17_envoy'].every((id) => v.seats[id].anim === 'sit') && ['chair', 'c17_esmer'].every((id) => v.seats[id].anim == null));
-is('the chapter\'s card: "Chapter 17 / The Joint Council"', seated, (v) => /Chapter 17/.test(v.card) && /The Joint Council/.test(v.card));
+is('the chapter\'s card: "Chapter 6 / Two Worlds, One Table / The Joint Council" (BIGCH-2412)', seated, (v) => /Chapter 6/.test(v.card) && /Two Worlds, One Table/.test(v.card) && /The Joint Council/.test(v.card));
 // the first line, after the card (game time), and a picture of the council in session
 await ev(() => { const G = game; for (let i = 0; i < 90 && G.state !== 'dialog'; i++) G.step(0.05); });
 await ev(() => { const G = game; for (let i = 0; i < 6; i++) G.frame(1 / 30, false); });
@@ -158,7 +158,7 @@ const council = await ev(() => { const G = game; T.said = []; T.talkAll(); for (
 console.log('council lines', council.said.length, JSON.stringify(council.said.map((x) => x.w + ': ' + x.s.slice(0, 48))));
 is('the council in session: twelve turns, each of the six speaks, Twinsen asks for the first break', council, (v) => v.said.length === 12 && ['Mayor Bertol', 'Councillor Sela', 'Delegate Vatta', 'Councillor Amaru', 'Mira', 'Envoy Zuri'].every((w) => v.said.some((x) => x.w === w)) && v.said.some((x) => /first break/.test(x.s)));
 is('it names both threads: the Library\'s heat column (the first break) and Merrow\'s catalogue; and why Vesk waits', council.said, (v) => v.some((x) => /heat column/.test(x.s)) && v.some((x) => /catalogue/.test(x.s)) && v.some((x) => /hear Vesk/.test(x.s)));
-is('after it: c17_council_open, the threads at their first step, the council\'s objective with both, the journal\'s "17. The Joint Council"', council, (v) => v.open && v.heat === 1 && v.cat === 1 && v.state === 'play' && /harbour row/.test(v.obj) && /catalogue/.test(v.obj) && v.section?.title === '17. The Joint Council' && v.section.lines.length === 3);
+is('after it: c17_council_open, the threads at their first step, the council\'s objective with both, the journal\'s "6. The Joint Council"', council, (v) => v.open && v.heat === 1 && v.cat === 1 && v.state === 'play' && /harbour row/.test(v.obj) && /catalogue/.test(v.obj) && v.section?.title === '6. The Joint Council' && v.section.lines.length === 3);
 const again = await ev(() => { const G = game, out = {}; for (const id of ['mira', 'c17_mayor']) { T.said = []; G.story.talk(T.npc(id)); T.talkAll(); out[id] = T.said.map((x) => x.s); }
   const R = G.regions.built('p68');
   { const e = G.room.exits.find((x) => x.room === 'p68') || G.room.exits[0]; G.hero.pos.set(e.x, 0, e.z); G.hero.prevPos?.copy?.(G.hero.pos); for (let i = 0; i < 30 && G.room?.id === 'p68_embassy'; i++) G.step(0.1); }

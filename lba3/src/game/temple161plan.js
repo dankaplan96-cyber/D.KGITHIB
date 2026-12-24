@@ -281,6 +281,12 @@ const PATCH = {
 // temple: the catacombs under the east floor (bu_cata) and the tour's old last room at the foot of the snakes' court's
 // stair (bu_old). No imports here (story/ reads it): the switch is read from the address as rooms161.js reads its own.
 export const TEMPLE163 = typeof location === 'undefined' || !/[?&](temple163|rooms161)=old\b/.test(location.search);
+// NOLENS-2312 (the owner, 23.12: "it isn't clear what the lens does; I don't want needless items"; then "take the lens out and
+// close the maze"). The lens stays on Ilka's stand: turned to the wall it lights the crack, and that is the step. What it
+// showed elsewhere is found by eye. ?rlens=old: carried, as it was. MAZESHUT: the spiked maze (LBA1's room 57) had no part in
+// the story and led nowhere: no door to it, not built; a save made in it wakes in the old room. ?bumaze=old
+export const NOLENS = TEMPLE163 && (typeof location === 'undefined' || !/[?&]rlens=old\b/.test(location.search));
+export const MAZESHUT = TEMPLE163 && (typeof location === 'undefined' || !/[?&]bumaze=old\b/.test(location.search));
 if (TEMPLE163) PATCH.S11.push(
   ['set', 38, 13, 56, 15, 1],          // the ramp fallen in: the east floor's level up to the landing's foot
   ['set', 37, 13, 37, 15, 'c'],        // (the landing's lip)

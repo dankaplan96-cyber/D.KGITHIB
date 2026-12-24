@@ -58,6 +58,7 @@ Object.assign(STR.en, {
   cl4b_sub_bell: 'Ring the bell ({ball}): the mites go to it',
   cl4b_obj_lens: 'Take the lens from its mount in the old room',
   cl4b_sub_turn: 'Turn it to the cracked wall first',
+  nl_obj_lens: 'Find out what shakes the old room', nl_sub_turn: 'Turn Ilka\'s lens to the cracked wall ({k})', nl_h_lens_sol: 'Stand by the lens on its three legs and turn it to the cracked wall ({k}).',
   cl4b_h_door_dir: 'A hidden door leads on from the east floor.',
   cl4b_h_door_pl: "The route board is on the far platform. The arches stand against the floor's west wall, south of it.",
   cl4b_h_door_sol: 'Turn the ticket on the board ({k}) until a wheel, a jar and an arch show in a row. Then push the arch past the wheel and the jar ({k}).',

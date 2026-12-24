@@ -160,7 +160,7 @@ export function journalGroups(all = [], num = () => 0) {
 // JOURNAL-613b, the owner's rule K: optional tasks are "extra, the game's secret": not in the journal (no side task, no
 // optional part in Now, no optional line in a story so far), not the objective panel's "Next:", not the journal's Hint.
 // The optional parts of a chapter's goal (their words say "Optional:") and the chapters' lines about them:
-export const OPTIONAL_SUBS = ['c2_sub_free', 'pr_obj_stones', 'df_sub'];   // (letting the mills turn again; the warm stones; Baldino's harness)
+export const OPTIONAL_SUBS = ['c2_sub_free', 'pr_obj_stones', 'pr_obj_tim', 'df_sub'];   // (letting the mills turn again; the warm stones; Baldino's harness)
 export const OPTIONAL_LINES = new Set(['c2_j_free', 'pr_j_tim', 'pr_j_stones']);
 const tpl = (k) => new RegExp('^' + String(t(k)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{\w+\\\}/g, '.*?') + '$');
 // an objective's optional rows marked `any opt` (the HUD gives an .any row no "Next:"), or dropped (`drop`: the Hint's

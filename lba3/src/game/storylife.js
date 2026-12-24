@@ -49,6 +49,7 @@ import { PRACTICE161 } from './rooms161d.js';   // (ROOMS-161d: the practice roo
 //  its people with it, no edit here. Each stop's numbers are offsets from its anchor, the same spots as before)
 import { POST_N, DIG_AT, YARD } from './desert1812/extras.js';   // (DESERT-1812 D3: the yard's offsets from the post's north fence, YARD)
 import { CAFE_AT, BAZAAR_AT, FOUNTAIN, HATCH, WASH_AT, HANNA, PEBBLES, CAFE, ARCH } from './desert1812/kesh.js';
+import { KB2412, KB_TABLE } from './keshbeach2412.js';   // (KESHBEACH-2412: the café's table)
 import { SCHOOL_YARD, DORM, SCHOOL_ROUND, SCHOOL_SHORE } from './desert1812/crater.js';   // (DESERT-1812 D4: SCHOOL_ROUND, the group's stops at the mask's tubs; SCHOOL_SHORE)
 import { PLAZA } from './desert1812/harbour.js';
 import { OASIS_D1, POOL_BANK } from './desert1812/oasis.js';   // (DESERT-1812 D1: Safi's jars at the moved pool)
@@ -141,7 +142,7 @@ const TOWN_PEOPLE = () => [
         LA('fit_look', FOUNTAIN, 0.6, 1.9, 0, 0, 'stand', [6, 9], { gest: ['shrug'] }),   // (a look at the dry basin)
       ],
       water: [
-        LA('fit_terrace', CAFE_AT, -1.55, 4.1, -0.9, 2.75, 'rest', [14, 20]),   // (the work done: on the café's terrace, at its table)
+        LA('fit_terrace', CAFE_AT, ...(KB2412 ? [KB_TABLE.x + 1.15 - CAFE_AT.x, KB_TABLE.z + 0.15 - CAFE_AT.z, KB_TABLE.x - CAFE_AT.x, KB_TABLE.z - CAFE_AT.z] : [-1.55, 4.1, -0.9, 2.75]), 'rest', [14, 20]),   // (the work done: on the café's terrace, at its table)
         LA('fit_spout', FOUNTAIN, 1.6, -1.0, 0, 0, 'dip', [6, 9]),               // (a hand in the running water)
       ] } },
   { id: 'pl_wash', noTalk: true, char: 'lharWoman', colors: { tunic: '#d89a40', tunicTrim: '#8a4a2a', belt: '#6a3a1a', pants: '#4a3a3a' }, tint: '#fff2e2', speed: 0.85, color: '#e8b870', start: 0, area: 'desert',

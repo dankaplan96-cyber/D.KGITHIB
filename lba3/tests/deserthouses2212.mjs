@@ -68,7 +68,7 @@ const WAYS = {
   'S35 under the awning to its left window': [[-59.9, -23.2], [[-59.75, -21.2]]],
   'S35 to its right window': [[-56.2, -23.2], [[-56.35, -21.15]]],
   '27 along its front, by the door to the rug': [[-55.9, -11.6], [[-56.75, -9.0], [-56.75, -8.0]]],
-  '27 by the arch, along its south side': [[-55.6, 0.6], [[-58, -1.6], [-60, -1.9]]],
+  '27 by the lane\'s end, along its south side': [[-55.6, 0.6], [[-58, -1.6], [-60, -1.9]]],
   'S38 to its step and the letter box': [[-41.5, -3.6], [[-43.7, -4.0], [-43.4, -5.6]]],
   'S38 along its south side': [[-43.2, 0.9], [[-45.6, -0.2], [-47.2, -0.2]]],
   'S36 along its front by the window': [[-43.4, -20.6], [[-44.2, -19.35], [-46.6, -19.35], [-49.0, -19.35]]],

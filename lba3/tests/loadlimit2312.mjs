@@ -132,7 +132,7 @@ if (on(5)) {
   await page.goto(URL0 + '?splash', { waitUntil: 'commit' });
   const btn = await page.waitForSelector('#boot-retry button', { timeout: 15000 }).then(() => page.textContent('#boot-retry'), () => null);
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-retry.png' });
-  const clear = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return r('#boot-retry').top >= r('#load-title').bottom && r('#boot-retry').bottom <= r('#load-by').top; }).catch(() => false);   // (it lay on the title once)
+  const clear = await page.evaluate(() => { const n = !!document.querySelector('#g24 .g24-name'), r = (s) => document.querySelector(s).getBoundingClientRect(); return r('#boot-retry').height > 20 && r('#boot-retry').top >= r(n ? '#g24 .g24-name' : '#load-title').bottom && r('#boot-retry').bottom <= r(n ? '#g24 .g24-mea' : '#load-by').top; }).catch(() => false);   // (it lay on the title once; TITLE-2412: the name and the maker's line of the screen that shows)
   await browser.close();
   check('5 the code itself does not come: its words and Retry', btn === "The game couldn't start. Retry, or reload the page.Retry" && clear, { btn, clear });
 }

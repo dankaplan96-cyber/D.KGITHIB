@@ -13,6 +13,8 @@
 // Verdict: CHAPTER 10 DONE only when every ball target (the three drones) fell to throws (#27: the mill is the hoist now); if any
 // had to be beaten through its own rule (an ISO assist, logged), the run ends CHAPTER 10 ASSISTED with exit code 2.
 // It plays the base campaign (exp_base): the expanded campaign's chapter 14 adds OG-6 at the mill (tests/oren-coils.mjs).
+// NETTWO-2412 (row 528): this suite plays the chapter's five stations (?nettwo=old, and every save from before it); the two-station way is
+// tests/nettwo2412.mjs's.
 import { launch, checker } from './lib/boot.mjs';
 import { fileURLToPath } from 'node:url';
 const { browser, page, errs } = await launch({ width: 960, height: 540 });
@@ -25,7 +27,7 @@ const assists = [];   // ball targets that did not fall to throws (REV-TY-3 N4)
 const MAX_THROWS = +(process.env.C10_MAX_THROWS ?? 120);   // throws per drone before the assist (0 forces it: checks the verdict)
 const shot = async (n) => { await ev(() => game.renderer.render()); await page.screenshot({ path: n, timeout: 180000 }); };
 const boot = async (mode) => {
-  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : ''), { waitUntil: 'load', timeout: 180000 });   // (QUERY=puzzles207=1: the suite once with a URL switch on)
+  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine&nettwo=old' + (process.env.QUERY ? '&' + process.env.QUERY : ''), { waitUntil: 'load', timeout: 180000 });   // (QUERY=puzzles207=1: the suite once with a URL switch on)
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 240000 });
   await page.evaluate(() => { game.testFreeze = true; });
   if (mode) await page.click(`[data-act="${mode}"]`, { timeout: 180000 });

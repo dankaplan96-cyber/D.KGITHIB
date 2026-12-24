@@ -1,7 +1,8 @@
 # WORKSPREAD-2412: hands put on a thing, without a long frame (24.12.2026)
 
-Registry row 498. A resident who puts hands on something at a stop cost up to 20 ms in one frame, once per stop, on a fast
-PC. Part 1 is the work done over and over, cured. Nothing moves to another frame, no hand comes later or lies elsewhere.
+Registry row 498. A resident who puts hands on something at a stop cost up to 20 ms in one frame, once per stop, on a fast PC.
+Part 1 is the work done over and over, cured: nothing moves to another frame. Part 2 gets the rest ready a few frames ahead,
+while the arms are still on their way. No hand lies elsewhere.
 
 ## 1. What was dear
 
@@ -53,11 +54,45 @@ that other programs used too, so single numbers are high in both:
 
 Frames in which all people's hands together took over 5 ms: Citadel 11 before, 5 after (of 2,250); the desert 20 and 5 (of 3,250).
 
-`gar613` fails the same four checks with and without the change.
+## 4. Part 2: a little ahead, and only what is near
 
-## 4. Not in part 1
+The first 0.5 s of an action the hands are still on their way and nothing is looked up. What the look needs and does not hang on the
+pose is now got ready in that time, each in a frame of its own (`ready()` in `touch()`): the head's points, once a person; what
+is drawn there, once a stop. `plan()` itself still answers whole, in one frame.
 
-- The boxes round a big mesh (5 to 9 ms, once a mesh, mostly for Arthur at the start of a new game), and what is left of the look
-  in one frame: part 2.
-- Seen on the way, on the base too: `gar613.mjs` fails four checks without this change (Garrick at the well stands
-  down, so no hand on it and no bucket; Tobb at the coil).
+- **A big mesh's boxes** are made 20,000 triangles a frame. Arthur at the start of a new game stands on a street of 105,000: one frame
+  of 7 to 8 ms became nine small ones, and his hands come 0.1 s later, that one time. What was got ready behind the loading
+  screen does not count for play: the street is not drawn yet there.
+- **The rays of the places** (up to 340 for a stop) ask only the triangles in a small box before the person (`reachBox`, `pick`), no
+  longer everything gathered round him.
+- **Come into view in the middle of the work:** the same steps, so the hands are put down at most three frames later.
+
+**Poses:** the same 332 (`tests/workspread2412.mjs`): places, chest, head and hands the same to the last bit in every frame, no larger
+move in a frame, never two of the steps in one frame. In six of them the head has a point more or fewer, because the points are
+taken at another moment of the pose; its lift is the same.
+
+**Cost,** the dearest frame of one person at a stop at normal speed, the better of two runs in Citadel, one in the desert:
+
+| Stop | Before, ms | Part 1 | Part 2 |
+|---|---|---|---|
+| Garrick, the flower bed | 13.8 | 7.7 | 1.5 |
+| Brix, the heat post | 11.5 | 2.7 | 2.0 |
+| Felix, the pot | 8.5 | 2.8 | 1.0 |
+| Garrick, the well | 6.6 | 2.9 | 0.9 |
+| Zed, the ring | 4.2 | 1.6 | 1.7 |
+| The dig: a digger at the rim | 10.5 | | 1.2 |
+| The dig: the surveyor's scope | 10.2 | | 1.9 |
+| The market: the gear trader | 6.6 | | 3.1 (the longest left) |
+| The middle of 46 stops | 4.0 | 1.7 | 0.9 |
+
+Frames in which all people's hands together took over 5 ms: Citadel 9 and 17 before, 2 and 1 after (of 2,300); the desert 22 and
+none (of 3,400). Indoors, from the 332 poses: Gurt 19.1 to 6.6, Rhun 6.0 to 1.3, Tosk 7.1 to 1.6, Brin 2.8 to 0.9.
+
+## 5. Left as it is
+
+- The goal was 2 ms, or 3 without heavy code: 14 of the 332 poses still have a frame over 3 ms (163 before), the worst 12 ms: a
+  one-off move (setting a crate down) beside a big mesh nobody has looked at yet, and a stall whose own mesh changes all the time.
+- Seen on the way, on the code before this row too (`tests/KNOWN-FAULTS.md`): `gar613.mjs` fails four checks (Garrick at the well is
+  row 521), `opening.mjs` one (on v237 already), `head-spread.mjs` seven (it passes on v243 and fails on v248), `no-air.mjs` five places.
+- Mr Bazoo's hand was 10 cm off what he packs in one run of `no-air.mjs` over all states. Four shorter runs, with and without part 2,
+  do not show it, so whose it is stays open.

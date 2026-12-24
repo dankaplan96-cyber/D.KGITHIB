@@ -9,6 +9,7 @@
 // chapter 9 then; nothing given twice).
 // ISO (logged): chapters are entered by their flags (each has its own test); a hit after the fork's note is applied by
 // its own call (ballHit); the fights are in the developer arena (never saved). Screenshots go to EQ2_SHOTS.
+// (ITEMS-2312: driven with ?items=old, the tools it uses as they were; the new ones: tests/items2312.mjs)
 import { launch, open, menu, checker, quitAndKeep } from './lib/boot.mjs';
 import os from 'node:os';
 import path from 'node:path';
@@ -49,7 +50,7 @@ const helpers = () => ev(() => {
   };
 });
 
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?nocine&items=old'); await menu(page, 'new');
 await helpers(); await said();
 
 // ================================================================ the Esmer line (chapter 3, Zeelich)
@@ -213,7 +214,7 @@ await ev(() => { const G = game; P.settle(); G.hero.combat.equip('heatflask', tr
 const before = await ev(() => ({ A: game.hero.arms, flags: Object.fromEntries(Object.entries(game.flags).filter(([k]) => k.startsWith('e2b_'))), weapon: game.hero.weapon }));
 const keep = path.join(os.tmpdir(), 'equip2b-save-' + process.pid + '.json');
 await quitAndKeep(page, context, keep);
-await open(page, '?nocine'); await menu(page, 'continue'); await helpers();
+await open(page, '?nocine&items=old'); await menu(page, 'continue'); await helpers();
 const after = await ev(() => ({ A: game.hero.arms, flags: Object.fromEntries(Object.entries(game.flags).filter(([k]) => k.startsWith('e2b_'))), weapon: game.hero.weapon, held: game.hero.combat.weapon }));
 const sameA = ['fork', 'line', 'heatflask'].every((k) => after.A[k] === true) && Math.abs(after.A.heat - before.A.heat) < 1;
 check('Save & quit → Continue: the three tools, the flask\'s heat, the lessons\' flags and the tool in hand kept', sameA && JSON.stringify(before.flags) === JSON.stringify(after.flags) && after.held === 'heatflask', { before, after });

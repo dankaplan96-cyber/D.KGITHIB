@@ -86,16 +86,19 @@ import { DOCK, PIER_KEEP, NET_ARRIVE, D5, LANDING, FERRY_MOOR, ROPE_D5, PORT_SIG
 import { buildD5, d5Ground, d5Clear, d5SaneSpot } from './desertd5.js';   // (DESERT-1812 D5: the harbour and the breakwater on the original's spots; ?desert1812=old: none)
 import { buildDesertCam2112 } from './desertcam2112.js';   // (DESERTCAM-2112: the follow camera's local hints, camera only; ?desertcam2112=old: none)
 import { dt2Ground, dt2VisY, dt2Splat, dt2Color, dt2Clear, dt2SaneSpot } from './deserttown2.js';   // (DESERTTOWN2-2112: LBA2's lanes, lawns and apron round the harbour and in the town's south half; ?deserttown2=old)
-import { ROPE_STOP, ropeSpot, FIX2312, ridgeRock, LANE_SLAB, laneVisY, laneGround, DIG_WALL, digWallOut, digWallSpot } from './desertfix2312.js';   // (DESERTFIX-2312; ?desertfix2312=old)
+import { ROPE_STOP, ROPE_KEEP, ropeSpot, FIX2312, ridgeRock, LANE_SLAB, laneVisY, laneGround, DIG_WALL, digWallOut, digWallSpot } from './desertfix2312.js';   // (DESERTFIX-2312; ?desertfix2312=old)
 import { buildTown2, dt2H } from './deserttown2build.js';
 import { rimGround, rimSplat, rimColor, rimClear, rimSaneSpot } from './desertrim2112.js';   // (DESERTRIM-2112: the north-west plain's rock ring and earth; ?desertrim2112=old)
 import { bitsGround, bitsSaneSpot } from './desertbits2112.js';   // (DESERTBITS-2112: the bell deck, the lamp, the School's coffins; ?desertbits2112=old)
 import { buildRim } from './desertrim2112build.js';
+import { POUR2412, pumpPour } from './fix2412.js';   // (POUR-2412: the pump's stream from the moment it runs; ?pour2412=old)
 import { blendPalm, blendFar, BLEND } from './desertblend2212.js';   // (DESERTBLEND-2212: rocks and palms from Blender; ?desertblend2212=old)
 import { hacGround, hacVisY, hacSplat, hacColor, hacClear, hacSaneSpot } from './deserthac2112.js';   // (DESERTHAC-2112: the Hacienda's apron, courtyard and arched windows; ?deserthac2112=old)
 import { buildHac } from './deserthac2112build.js';
 import { aoGround } from './desertaoground.js';   // (DESERTAO-2212)
 import { hfGround } from './desertflat.js';   // (HARBOURFLAT-2012: the harbour's sand and every paved area level, each one plane or one straight ramp; ?harbourflat=old: as before)
+import { KB2412, kbGround, kbRock, kbSand, kbClear, kbBare } from './keshbeach2412.js';   // (KESHBEACH-2412: the beach before the bar and the ridge south of it as the original's; ?keshbeach=old)
+import { buildKeshBeach } from './keshbeach2412build.js';
 import { FINISH2112, QUAY2112, quayGround, quayNoWarm } from './finish2112.js';   // (FINISH-2112: the quay street's east end, level paving and a flight to the arch; ?finish2112=old)
 import { buildFinishDesert } from './finish2112desert.js';
 import { COUNTERWEST, BROSK_COUNTER, VILLAGE, KESH_KEEP, STALL, HOUSES, COOL_KEEP, BOARD_KEEP, STREET, KESH_SPOTS, CAFE_AT, WASH_AT, KESH_D2 as KD2, KESH_PLAZA, KESH_BLOCK, KESH_PAVED, KESH_EARTH, KESH_COURT, HOUSES_OLD, COOL_Y } from './desert1812/kesh.js';   // (DESERT-1812 D2: the town on the original's block; ?desert1812=old as before)
@@ -118,7 +121,7 @@ import { CELL as FC, I0 as FI0, J0 as FJ0, NI as FNI, NJ as FNJ, UNIT as FU, WIN
 import { W167T, VENT167, hall167, hallDrift167, MASK167_ROCKS } from './world167t.js';   // (WORLD-167t: the condenser hall's door and vents, the saguaros' arms; ?world167=old)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
-const placeClear = (x, z, r = 0) => (CRATER1912 && craterClear(x, z, origH(x, z), r)) || bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || d5Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r)) || parkClearD6(x, z, r) || dt2Clear(x, z, r) || pathClear(x, z, r) || rimClear(x, z, r) || hacClear(x, z, r) || greenClear(x, z, r);
+const placeClear = (x, z, r = 0) => (CRATER1912 && craterClear(x, z, origH(x, z), r)) || bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || d5Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r)) || parkClearD6(x, z, r) || dt2Clear(x, z, r) || pathClear(x, z, r) || rimClear(x, z, r) || hacClear(x, z, r) || greenClear(x, z, r) || kbClear(x, z, r);
 // (DESERT-1812 D2: nothing scattered on the town's block, its paving, lane and terrace, nor round Safi's family's house
 //  by the oasis: filtered after the draws, as D1's, so everything else on the island keeps its place)
 const inRectD2 = (R, x, z, m = 0) => x > R.x0 - m && x < R.x1 + m && z > R.z0 - m && z < R.z1 + m;
@@ -180,7 +183,7 @@ function keshPave(x, z, m = 0) {   // (m: the paving grown by m metres, PATHS-14
     let p = 0;
     for (const R of KESH_PAVED) p = Math.max(p, 1 - smoothstep(-0.6, 0.4, Math.max(R.x0 - m - x, x - R.x1 - m, R.z0 - m - z, z - R.z1 - m)));
     if (p > 0) p *= smoothstep(-0.5, 0.5, Math.max(KESH_COURT.x0 - x, x - KESH_COURT.x1, KESH_COURT.z0 - z, z - KESH_COURT.z1));
-    if (x > STREET.ax - m && x < (FINISH2112 ? QUAY2112.x0 : STREET.bx + 1)) { const ax = STREET.ax, az = STREET.az, bx = STREET.bx, bz = STREET.bz, t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2))); p = Math.max(p, smoothstep(2.8 + m, 1.8 + m, Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az)))); }
+    if (!KB2412 && x > STREET.ax - m && x < (FINISH2112 ? QUAY2112.x0 : STREET.bx + 1)) { const ax = STREET.ax, az = STREET.az, bx = STREET.bx, bz = STREET.bz, t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2))); p = Math.max(p, smoothstep(2.8 + m, 1.8 + m, Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az)))); }
     return p;
   }
   const core = smoothstep(VILLAGE.r - 3 + m, VILLAGE.r - 7 + m, Math.hypot(x - VILLAGE.x, z - VILLAGE.z));
@@ -546,6 +549,7 @@ function heightFn(x, z) {
   beachCut = cut; bankLift = lift;   // (EDGES-168b: after p170Ground, whose own heightFn calls would set them for their points)
   const h5 = d5Ground(x, z, d1812Ground(x, z, fin4)), hf = quayGround(x, z, bitsGround(x, z, rimGround(x, z, hacGround(x, z, dt2Ground(x, z, hfGround(x, z, h5))))));   // (HARBOURFLAT-2012, last of all: desertflat.js)
   if (hf !== h5) { beachCut = 0; bankLift = 0; }   // (HARBOURFLAT-2012: a levelled point keeps its level: groundGrid's EDGES-168b pass gives back no smoothing there)
+  if (KB2412) { const k = kbGround(x, z, hf, origH, keshBank); if (k !== hf) { beachCut = 0; bankLift = 0; return k; } }   // (KESHBEACH-2412: the beach, the sand up to the lane's end, the ridge)
   return laneGround(x, z, hallGround(x, z, hf, heightFn));   // (DESERTPLAY-2112: the dormitory's course clear of the dune; ?desertplay2112=old-hall)   // (DESERT-1812 D5, last: the harbour's quay, ramp, water and the breakwater's bed, desertd5.js)   // (DESERT-1812 b: the temple's forecourt level, the hill cut under its terrace; ?desert1812=old as before)
 }
 
@@ -593,6 +597,8 @@ function rockAt(x, z, h, slope) {
   const cs = craterAt(x, z), r0 = cs && cs.w >= 1 ? 0 : rockAt0(x, z, h, slope) * (1 - gullyAt(x, z));
   return cs ? r0 + (Math.max(cs.rock, smoothstep(0.7, 1.0, slope) * (1 - cs.strip)) - r0) * cs.w : Math.max(r0, ridgeRock(x, z, h));   // (and any face near too steep to walk: rock, never sand)
 }
+// (KESHBEACH-2412: the paint's own: the ridge whole, the beach plain sand; what is scattered goes by the old rule, so the rest of the island keeps its places)
+const rockPaint = (x, z, h, slope) => (KB2412 ? kbRock(x, z, h, origH, keshBank) : null) ?? rockAt(x, z, h, slope);
 function rockAt0(x, z, h, slope) {
   const old = smoothstep(0.75, 1.3, slope) + (h > 10.5 ? 0.45 : 0);
   const unpaved = 1 - smoothstep(0, 0.2, Math.max(pavedAt(x, z), keshPave(x, z)));
@@ -641,7 +647,7 @@ function colorFn(x, z, h, slope, c) {
   c.lerp(COL.sandRed, smoothstep(0.35, 1.1, big) * 0.3);
   if (DP3 && !offLimits(x, z)) c.lerp(COL.rockTop, 0.6 * smoothstep(9.75, 11.25, h));   // (DESERT-POLISH-3: faded in, not a hard line at 10.5 m)
   else if (h > 10.5) c.lerp(COL.rockTop, 0.6);   // (the original's ridge top)
-  const rk = rockAt(x, z, h, slope);   // (CLOUD_ORDERS 13: the rock's colour where its texture is, so the outcrops read grey)
+  const rk = rockPaint(x, z, h, slope);   // (CLOUD_ORDERS 13: the rock's colour where its texture is, so the outcrops read grey)
   if (DP3 && !offLimits(x, z)) { if (rk > 0.2) c.lerp(COL.rock, smoothstep(0.2, 0.7, rk)); }   // (DESERT-POLISH-3: a softer ramp, so a slope's patch does not end in a hard 1 m triangle)
   else if (rk > 0.3) c.lerp(COL.rock, smoothstep(0.3, 0.5, rk));   // (a short ramp: the texture's own edge is crisp, at ~0.45)
   const pv = pavedAt(x, z);
@@ -661,7 +667,7 @@ function colorFn(x, z, h, slope, c) {
 }
 function splatFn(x, z, h, slope, w) {
   w[0] = 0; w[1] = 1; w[2] = 0; w[3] = 0; w[4] = 0;
-  const rk = rockAt(x, z, h, slope);   // (CLOUD_ORDERS 13)
+  const rk = rockPaint(x, z, h, slope);   // (CLOUD_ORDERS 13)
   w[2] = rk; w[1] = Math.max(0, 1 - rk);
   const cs = craterAt(x, z), cpv = cs ? cs.pave * cs.w : 0;   // (CRATER-1912: the crater's cobbles; the ledge path's earth below)
   const pv = Math.max(pavedAt(x, z), keshPave(x, z), cpv);
@@ -670,7 +676,7 @@ function splatFn(x, z, h, slope, w) {
   if (pa > 0) { w[2] *= 1 - pa; w[1] = Math.max(w[1], (1 - pv) * (1 - w[2])); w[3] = 0.45 * pa; w[1] *= 1 - 0.3 * pa; }
   const td = PATHS2112 ? 1e9 : trackDist(x, z);   // (the brown tracks: ?desertpaths2112=old)
   if (td < 2.4) { const dr = 1 - keshDrift(x, z); w[3] = smoothstep(2.4, 1.2, td) * 1.6 * dr * (1 - pv); w[1] *= 0.5 + 0.5 * (1 - dr); }   // (the drift covers the track; P136: the paving wins over the track: it crossed Kesh's plaza as a dirt band)
-  if (KD2) { for (const R of KESH_EARTH) if (inRectD2(R, x, z, 0.8)) { w[3] += 0.6 * (1 - smoothstep(-0.8, 0.8, Math.max(R.x0 - x, x - R.x1, R.z0 - z, z - R.z1))) * (1 - pv); break; } }   // (DESERT-1812 D2: the lane's and the terrace's trodden earth, as the original's brown)
+  if (KD2) { if (!kbSand(x, z)) for (const R of KESH_EARTH) if (inRectD2(R, x, z, 0.8)) { w[3] += 0.6 * (1 - smoothstep(-0.8, 0.8, Math.max(R.x0 - x, x - R.x1, R.z0 - z, z - R.z1))) * (1 - pv); break; } }   // (DESERT-1812 D2: the lane's and the terrace's trodden earth, as the original's brown)
   else if (Math.hypot(x - VILLAGE.x, z - VILLAGE.z) < VILLAGE.r - 4) { w[3] += 0.8 * (1 - keshPave(x, z)); }   // (KESH-ORIG: paving, not trodden dirt, in the core)
   const od = Math.hypot(x - OASIS.x, z - OASIS.z), psd = OD1 ? poolSd(x, z) : 0;   // (DESERT-1812 D1: the wet ring round the pool's outline)
   if (OD1 ? psd > -1.8 && psd < 3.2 : od > OASIS.r - 1 && od < OASIS.r + 4) w[0] = 0.7 * (OD1 ? smoothstep(3.2, 0.2, psd) : smoothstep(OASIS.r + 4, OASIS.r + 1, od)) * (1 - pv);   // (P136: nor its wet ring over Kesh's paving: a bare tongue cut into the plaza by the palms)
@@ -999,7 +1005,7 @@ export function* buildDesertSteps(scene, physics) {
     terrain, H: (x, z) => H(x - ox, z - oz),
   };
   // (DESERT-POLISH-3, for tests/desert-polish3.mjs: the rock weight the ground is painted with, and the original's height, at a world point)
-  R.rockWeight = (x, z) => { const lx = x - ox, lz = z - oz; return rockAt(lx, lz, H(lx, lz), terrain.slopeAt(lx, lz)); };
+  R.rockWeight = (x, z) => { const lx = x - ox, lz = z - oz; return rockPaint(lx, lz, H(lx, lz), terrain.slopeAt(lx, lz)); };
   R.origHeight = (x, z) => origH(x - ox, z - oz);
   R.clearOfPlaces = (x, z) => { const lx = x - ox, lz = z - oz; return clearW(lx, lz, H(lx, lz), 1 - smoothstep(0, 0.2, Math.max(pavedAt(lx, lz), keshPave(lx, lz)))); };
   R.offLimits = (x, z) => offLimits(x - ox, z - oz);
@@ -1395,6 +1401,11 @@ export function* buildDesertSteps(scene, physics) {
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.3, 20), wm);
     ring.rotation.x = -Math.PI / 2; ring.position.set(sx, low + 0.03, sz); group.add(ring);
     stream.visible = ring.visible = false;
+    if (POUR2412 && OD1) {
+      stream.removeFromParent(); ring.removeFromParent();
+      const pour = pumpPour(group, PIPE_OUT.x, top, PIPE_OUT.z, sx - PIPE_OUT.x, sz - PIPE_OUT.z, () => Math.max(pond.position.y, H(sx, sz)));
+      R.oasisPour = pour; updaters.push((dt, t) => pour.update(dt, t, !!R.pump?.running, R.oasis.level > 0.8));
+    } else {
     R.oasisPour = { stream, ring };   // (for the test's draw count)
     updaters.push((dt, t) => {
       const on = !!R.pump?.running && R.oasis.level > 0.8;
@@ -1402,6 +1413,7 @@ export function* buildDesertSteps(scene, physics) {
       if (!on) return;
       const u = (t * 0.9) % 1; ring.scale.setScalar(0.6 + 1.6 * u); wm.opacity = 0.75 - 0.25 * u;
     });
+    }
   }
 
   // ================================================================ the wind-pump (three seized gears)
@@ -1601,7 +1613,7 @@ export function* buildDesertSteps(scene, physics) {
     const loose0 = rocks.filter((r) => r.loose).length;
     if (DP3) for (let i = rocks.length - 1; i >= 0; i--) { const r = rocks[i]; if (r.loose && !offLimits(r.x, r.z) && ridgeAt(r.x, r.z) < 0.5 && terrain.slopeAt(r.x, r.z) < 0.35) rocks.splice(i, 1); }
     R.dp3Clean = { looseDrawn: loose0, looseKept: rocks.filter((r) => r.loose).length };
-    for (let i = rocks.length - 1; i >= 0; i--) if (keshClear(rocks[i].x, rocks[i].z, rocks[i].s) || courtClear(rocks[i].x, rocks[i].z, rocks[i].s) || placeClear(rocks[i].x, rocks[i].z, rocks[i].s)) rocks.splice(i, 1);
+    for (let i = rocks.length - 1; i >= 0; i--) if (kbBare(rocks[i].x, rocks[i].z, rocks[i].y, origH, keshBank) || keshClear(rocks[i].x, rocks[i].z, rocks[i].s) || courtClear(rocks[i].x, rocks[i].z, rocks[i].s) || placeClear(rocks[i].x, rocks[i].z, rocks[i].s)) rocks.splice(i, 1);
     // (FEET-66B: every stone an obstacle (block): a boulder's flat top held him up to 0.5 m over its dome, and the small ones, with no collider, he walked through; as drawn, neither is stood on)
     for (const r of rocks) col({ type: 'cyl', x: r.x, z: r.z, r: r.s * 1.0, top: r.y + r.s * 0.9, seeThrough: true, block: true });
     // CLOUD_ORDERS 13: scree on the steep grey slopes (rockAt's outcrops, outside our places and off the tracks), from
@@ -1618,7 +1630,7 @@ export function* buildDesertSteps(scene, physics) {
       scree.push({ x, y: h - 0.25 * s, z, ry, s, scree: true });
     }
     placeRocks = () => {
-      const more = scree.filter((r) => !inBuilding(r.x, r.z, r.s) && !courtClear(r.x, r.z, r.s) && !placeClear(r.x, r.z, r.s));
+      const more = scree.filter((r) => !kbBare(r.x, r.z, r.y, origH, keshBank) && !inBuilding(r.x, r.z, r.s) && !courtClear(r.x, r.z, r.s) && !placeClear(r.x, r.z, r.s));
       // (P83: the boulder at Tali's court, after every other, so none of them changes its variant)
       const yard = COURT_ROCKS.map(([x, z, s, ry]) => ({ x, y: H(x, z) - 0.15 * s, z, ry, s }));
       // (WORLD-167t: the boulders behind the School's mask, after the yard's: world167t.js MASK167_ROCKS; ?world167=old none)
@@ -1863,7 +1875,7 @@ export function* buildDesertSteps(scene, physics) {
     // scaffold posts and a hoist on the rim, tarps, buckets, ladders down the terrace walls
     const rimY = BASE;
     // (DESERTFIX-2312 part 11: a second stop over a rope's own, so no jump clears it before the code; nothing to the ball, the camera or the look; gone with the gate)
-    const over = [], stopOver = (c) => { if (ROPE_STOP && DIGGATE2112) over.push(col({ type: 'box', x: c.x - ox, z: c.z - oz, hw: c.hw, hd: c.hd, rot: c.rot || 0, bottom: c.top, top: rimY + ROPE_STOP, block: true, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true })); return c; };
+    const over = [], stopOver = (c, own = !ROPE_KEEP) => { const o2 = ROPE_STOP && DIGGATE2112 ? col({ type: 'box', x: c.x - ox, z: c.z - oz, hw: c.hw, hd: c.hd, rot: c.rot || 0, bottom: c.top, top: rimY + ROPE_STOP, block: true, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true }) : null; if (o2 && own) over.push(o2); return c; };   // (ROPEKEEP-2312, the owner, 23.12: "one can still jump over the rope", with the code in and the barrier up: the rope's stops stay, only the barrier's own goes with it; ?desertfix2312=old-ropekeep)
     for (let i = 0; i < 10; i++) {
       const a = i / 10 * Math.PI * 2 + 0.2, x = DIG.x + Math.cos(a) * (DIG.r + 1.5), z = DIG.z + Math.sin(a) * (DIG.r + 1.5);
       if (Math.abs(((a - 3.6 + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 0.35) continue; // (the gate side)
@@ -1913,7 +1925,7 @@ export function* buildDesertSteps(scene, physics) {
     updaters.push((dt) => { if (kpFlash > 0) { kpFlash -= dt; if (kpFlash <= 0) kpLampM.emissive.set(digGate.open ? '#30ff60' : '#000000'); } });
     digGate.lamp = (ok) => { kpLampM.emissive.set(ok ? '#30ff60' : '#ff2a1a'); kpFlash = ok ? 0 : 1.2; if (ok) digGate.open = true; };
     R.digKeypad = { ...W(kpX - 0.4, kpZ), y: kpY };
-    const gc = stopOver(col({ type: 'box', x: gx, z: gz, hw: 0.2, hd: 2.1, top: H(gx, gz) + 1.6, noStand: true, seeThrough: true }));
+    const gc = stopOver(col({ type: 'box', x: gx, z: gz, hw: 0.2, hd: 2.1, top: H(gx, gz) + 1.6, noStand: true, seeThrough: true }), true);
     digGate.push(pole, gc); digGate.over = over;
     // (DIGGATE-2112: the rope stopped 0.63 rad short of the gate on its north side and its last post was missing, and
     //  the pole spans only 4.2 m of the 11 m gap: he walked in around either end of the barrier before the code. Now a
@@ -2605,6 +2617,7 @@ export function* buildDesertSteps(scene, physics) {
   buildRim({ R, B, col, H, physics });   // (DESERTRIM-2112, desertrim2112build.js: the ring's crags and colliders)
   if (SHOAL2212) { const m = new THREE.Mesh(shoalRocks(THREE, H), mat613()); m.name = 'shoalRocks'; m.receiveShadow = true; m.userData.keep = true; group.add(m); for (const [x, z, r, y] of SHOAL_ROCKS) col({ type: 'cyl', x, z, r, top: y + r * 0.9, seeThrough: true, block: true }); }   // (WARDSHOAL-2212: beside the bar, a mesh of their own: in the island's batches they drew a whole cell of it, 2,287 triangles, from the shore)
   if (GREEN2112) R.green = buildGreen({ THREE, B, H, col, palm: staticPalm, cactus: geo613(130, 'cactus2'), kitMat: mat613(), agaveMat: pm('#ffffff', 0.85, { vertexColors: true, flatShading: true, name: 'agave2112' }) });   // (DESERTGREEN-2112)
+  buildKeshBeach({ R, B, col, H, W, physics, palm: staticPalm });   // (KESHBEACH-2412, keshbeach2412build.js: the seats and the palm before the bar; after every other palm; ?keshbeach=old none)
   { const s8 = R.saneSpot; R.saneSpot = (at) => greenSaneSpot(R.green, at, ox, oz) || bitsSaneSpot(at, ox, oz) || rimSaneSpot(R, at, ox, oz) || dt2SaneSpot(R, at, ox, oz) || s8(at); }   // (an old save where its walls or rocks stand now)
   buildHac({ R, B, col });   // (DESERTHAC-2112, deserthac2112build.js: the Hacienda's apron, courtyard walls, fountain and windows; ?deserthac2112=old none)
   const digLine = [0, 1, 2, 3, 4, 5].map((i) => { const a = i / 10 * Math.PI * 2 + 0.2; return [DIG.x + Math.cos(a) * (DIG.r + 1.5), DIG.z + Math.sin(a) * (DIG.r + 1.5)]; });

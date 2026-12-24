@@ -14,8 +14,8 @@ await ev(async () => { P.settle(); await game.regions.buildAsync(['desert'], 'te
 // [name, x, z, facing, oasis level or null]
 const ONLY = process.argv[4]?.split(',');
 const SHOTS0 = [
-  ['kerb', -66.2, 0.6, Math.PI / 2, null],
-  ['kerb-back', -58.6, 0.9, -Math.PI / 2, null],
+  ['lane-end', -66.2, 0.6, Math.PI / 2, null],
+  ['lane-end-back', -58.6, 0.9, -Math.PI / 2, null],
   ['oasis-dry', -63.5, 50.5, -Math.PI / 2 - 0.5, 0.15],
   ['oasis-wet', -63.5, 50.5, -Math.PI / 2 - 0.5, 1],
   ['mud-on', -68.0, 41.5, -Math.PI / 2 + 0.6, 0.15],

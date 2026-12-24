@@ -4,12 +4,13 @@
 // the next by 16 cm (physics reads a box 5 cm in from its edge: at 4 cm a 5.5 cm seam stood him on the sand under it,
 // and he stands on a tread where its 3 cm nosing is drawn, no further). ?finish2112=old: none.
 import { FINISH2112, QUAY2112 } from './finish2112.js';
+import { KB2412 } from './keshbeach2412.js';   // (KESHBEACH-2412: no flight: sand up to the lane's end)
 import { stair1812 } from './stair1812.js';
 import { bbox } from './kit.js';
 import { KESHWALK } from './walknav.js';
 
 export function buildFinishDesert({ B, col, H, W }) {
-  if (!FINISH2112) return;
+  if (!FINISH2112 || KB2412) return;
   const Q = QUAY2112, run = (Q.x1 - Q.x0) / Q.n, rise = (Q.y1 - Q.y0) / Q.n, pieces = [];
   for (let k = 0; k < Q.n; k++) {   // (k 0 the top step: v from the top tread's back edge, down and out along -x)
     const top = Q.y1 - k * rise, xa = Q.x1 - (k + 1) * run, xb = Q.x1 - k * run, bot = Math.min(H(xa, Q.z), H(xa, Q.z - Q.hw), H(xa, Q.z + Q.hw)) - 0.3;

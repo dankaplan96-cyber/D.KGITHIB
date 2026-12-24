@@ -42,7 +42,9 @@ export const SCHOOL_PRACTICE_AT = { x: 5720, z: 0 };
 import { DBRK } from './desertbreak.js';
 // (DESERT-1812 D0: the square, the fountain, the café, the bazaar and the arch are desert1812/kesh.js's; the cemetery,
 //  its steps and the path to the School desert1812/crater.js's; the names here as before)
-import { SQUARE, FOUNTAIN, CAFE, BAZAAR, ARCH } from './desert1812/kesh.js';
+import { SQUARE, FOUNTAIN, CAFE, BAZAAR, BAZAAR24, ARCH } from './desert1812/kesh.js';
+import { buildBazaar } from './bazaar2412.js';   // (BAZAAR-2412; ?bazaar2412=old)
+import { KB2412, KB_TABLE, KB_SIGN } from './keshbeach2412.js';   // (KESHBEACH-2412: the café's table in the open, a small sign for the arch)
 import { CEMETERY, STEPS_AT, CEMETERY_PATH, D4, HALL, hallAt, C19, CRATER_STONES, CRATER_GRAVES_READ, CRATER_FLIGHT } from './desert1812/crater.js';   // (CRATER-1912: C19, the crater as the original's: none of the cemetery's walls, rows, steps or path; its four stones, the flight's kerbs)
 export { SQUARE, FOUNTAIN, CAFE, BAZAAR, ARCH, CEMETERY };
 import * as THREE from 'three';
@@ -292,7 +294,11 @@ export function buildPolish1(C) {
     } else for (let i = 0; i < 6; i++) B.add(aw, i % 2 ? M.cream : M.red, K.x0 + (i + 0.5) * w / 6, g + 2.55, K.z1 + 0.8, -Math.PI / 2 - 0.3, 0, 0, w / 6, 1.7, 1);
     for (const s of [-1, 1]) { const px = cx + s * (w / 2 - 0.2), pz = K.z1 + 1.55; B.add(cyl(0.06, 0.06, 2.35, 6), M.dark, px, g + 1.17, pz); solid({ type: 'cyl', x: px, z: pz, r: 0.1, top: g + 2.3, seeThrough: true, noStand: true }); }
     // one table with two stools on the terrace, west of the fountain
-    { const tx = K.x0 + 0.95, tz = K.z1 + 1.35;
+    if (KB2412) {   // (KESHBEACH-2412: the table was half under the awning's post: now clear of it, west of the stall, its seats keshbeach2412build.js's)
+      const { x: tx, z: tz } = KB_TABLE, ty = H(tx, tz);
+      B.add(cyl(0.42, 0.42, 0.05, 12), M.plank, tx, ty + 0.62, tz); B.add(cyl(0.05, 0.08, 0.6, 6), M.dark, tx, ty + 0.3, tz);
+      solid({ type: 'cyl', x: tx, z: tz, r: 0.48, top: ty + 0.65, noStand: true });
+    } else { const tx = K.x0 + 0.95, tz = K.z1 + 1.35;
       B.add(cyl(0.42, 0.42, 0.05, 12), M.plank, tx, g + 0.74, tz); B.add(cyl(0.05, 0.08, 0.72, 6), M.dark, tx, g + 0.36, tz);
       for (const s of [-1, 1]) B.add(cyl(0.17, 0.15, 0.42, 8), M.wood, tx, g + 0.21, tz + s * 0.72);
       solid({ type: 'cyl', x: tx, z: tz, r: 0.48, top: g + 0.77, noStand: true });
@@ -316,9 +322,10 @@ export function buildPolish1(C) {
     reads.push({ id: 'cafe', ...W(cx + 0.3, K.z1 + 0.7), r: 1.2 });
     R.dp1Cafe = { keeper: W(cx, K.z0 + 1.2), front: W(cx + 0.3, K.z1 + 0.9) };
   }
+  if (BAZAAR24) buildBazaar({ R, B, W, M, Z: BAZAAR, g: BAZAAR.y ?? y0, group, solid, solids, occBox, near, fade: DBRK ? C.awningFade : null, spots, reads });
   // the bazaar: two stalls against the sand banked on the cool room, shaded, their goods on trestles: pump parts (since
   // the pump seized everyone wants spares), and pots
-  {
+  else {
     const Z = BAZAAR, g = Z.y ?? y0, n = 2, sw = (Z.x1 - Z.x0) / n, d = Z.z1 - Z.z0;
     B.add(bbox(Z.x1 - Z.x0, 2.2, 0.25, 0.04, 2), M.plaster, (Z.x0 + Z.x1) / 2, g + 1.0, Z.z0 + 0.12);   // the back wall
     for (let i = 0; i <= n; i++) B.add(cyl(0.07, 0.07, 2.45, 6), M.dark, Z.x0 + i * sw, g + 1.22, Z.z1 - 0.1);
@@ -370,12 +377,20 @@ export function buildPolish1(C) {
     occBox('bazaar awnings', Z.x0 - 0.05, Z.x1 + 0.05, Z.z0, Z.z1 + 0.45, g + 2.0, g + 2.7, near(Z.x0 - 0.05, Z.x1 + 0.05, Z.z1 - 0.6, Z.z1 + 0.45));
     for (let i = 0; i <= n; i++) solid({ type: 'cyl', x: Z.x0 + i * sw, z: Z.z1 - 0.1, r: 0.09, top: g + 2.4, seeThrough: true, noStand: true });
     spots.push([(Z.x0 + Z.x1) / 2, g + 1.75, Z.z0 + 0.26, 0, 1.4, 3]);
-    reads.push({ id: 'bazaar', ...W(Z.x0 + sw * 0.5, Z.z1 + 0.6), r: 1.2 });
+    reads.push({ id: 'bazaar', ...W(Z.x0 + sw * 0.5, Z.z1 + 0.6), r: 1.2, look: { ...W(Z.x0 + sw * 0.75, Z.z1 - 0.7), y: g } });   // (READVIEW-2312: what the line is about, its goods)
     R.dp1Bazaar = { trader: W(Z.x0 + sw * 1.5, Z.z0 + 0.9) };
   }
   // the old arch over the street where the harbour ends and Kesh begins: KESH on its west face (read on the way up
   // from the pier), PORT LUDO on its east face (on the way down to it)
-  {
+  if (KB2412) {
+    // (KESHBEACH-2412: no arch: the original's lane ends on the sand in the open. The two names on a small board on a
+    //  post beside the lane's end: KESH to the beach, PORT LUDO to the town)
+    const { x, z } = KB_SIGN, g = H(x, z);
+    B.add(cyl(0.06, 0.07, 1.7, 6), M.dark, x, g + 0.6, z);
+    B.add(bbox(0.08, 0.36, 1.24, 0.01, 1), M.wood, x, g + 1.62, z);
+    solid({ type: 'cyl', x, z, r: 0.12, top: g + 1.8, seeThrough: true, noStand: true });
+    spots.push([x - 0.046, g + 1.62, z, -Math.PI / 2, 1.16, 1], [x + 0.046, g + 1.62, z, Math.PI / 2, 1.16, 0]);
+  } else {
     const A = ARCH, g = Math.min(H(A.x, A.z0), H(A.x, A.z1)), top = 4.0;
     for (const z of [A.z0, A.z1]) { const gz = H(A.x, z); B.add(bbox(0.7, top + g - gz + 0.4, 0.7, 0.06, 1.5), M.stone, A.x, (g + top + gz - 0.4) / 2, z); solid({ type: 'box', x: A.x, z, hw: 0.35, hd: 0.35, top: g + top }); }
     B.add(bbox(0.8, 0.55, A.z1 - A.z0 + 0.7, 0.06, 1.5), M.stone, A.x, g + top + 0.27, (A.z0 + A.z1) / 2);

@@ -32,6 +32,7 @@ import { WATER_FLOOR } from '../../engine/physics.js';
 export const TIN_KASHES = 10;   // Twinsen's old tin (CLOVER-BALANCE option A, 25.11: kashes in place of its clover leaf)
 import '../text/kit2.js';
 import { alongPoint } from './edgereach.js';
+import { hears, forkHears } from '../items2312.js';   // (ITEMS-2312: Ilka's fork hears as Arthur's set did)
 
 const SPOT = {
   set: { x: 3.5, z: 1.95, a: -0.5 },     // house-local: on the rug in Arthur's toy corner, between his boat and the radio's table
@@ -48,7 +49,8 @@ export class Kit2 extends ChapterBase {
   // the lance's lane: from chapter 2 (The Joint Project), as Citadel's side stories (life.js)
   get open() { return this.story.index >= 1; }
   // Arthur's set: once his radio has caught Baldino (chapter 2's radio scene), and in every later chapter
-  get setReady() { return this.story.index >= 2 || !!this.f.c1_radio; }
+  // (ITEMS-2312: not to someone who already has the fork, which hears by itself)
+  get setReady() { return (this.story.index >= 2 || !!this.f.c1_radio) && !(forkHears(this.A) && !this.A.pocketset); }
 
   // ---------------------------------------------------------------- the props
   decorate() {
@@ -122,7 +124,7 @@ export class Kit2 extends ChapterBase {
   regionBuilt() { this.applyFlags(); }
   applyFlags() {
     const f = this.f, A = this.A;
-    if (this.set) this.set.grp.visible = !A.pocketset;
+    if (this.set) this.set.grp.visible = !hears(A);
     if (this.tube && !this.tubeShown) this.tube.valve.visible = false;
     if (this.tin) { const got = !!f.e2_tin; this.tin.tile.position.set(got ? 0.42 : 0, got ? 0.03 : 0.022, got ? 0.12 : 0); this.tin.tile.rotation.y = got ? 0.7 : 0.05; this.tin.hole.visible = got; }
     if (this.valve) this.valve.water.visible = !!f.e2_valve;
@@ -182,8 +184,8 @@ export class Kit2 extends ChapterBase {
     const g = this.game, f = this.f, A = this.A, here = this.roomId(), h = g.hero;
     if (!this.canUse()) return;
     if (here === 'house' && this.set && !A.pocketset && this.setReady) consider(dist(this.set.x, this.set.z), 1.15, { kind: 'e2_set', label: 'p_take' });
-    if (here === 'house' && this.tube && f.e2_hide && !f.e2_tube && A.pocketset && g.gadgets?.tools?.held() === 'pocketset') consider(dist(this.tube.x, this.tube.z), 1.3, { kind: 'e2_tube', label: 'p_take' });
-    if (here === 'cellar' && this.tin && !f.e2_tin && A.pocketset && g.gadgets?.tools?.held() === 'pocketset') consider(dist(this.tin.x, this.tin.z), 1.3, { kind: 'e2_tin', label: 'p_lift' });
+    if (here === 'house' && this.tube && f.e2_hide && !f.e2_tube && hears(A) && g.gadgets?.tools?.listens()) consider(dist(this.tube.x, this.tube.z), 1.3, { kind: 'e2_tube', label: 'p_take' });
+    if (here === 'cellar' && this.tin && !f.e2_tin && hears(A) && g.gadgets?.tools?.listens()) consider(dist(this.tin.x, this.tin.z), 1.3, { kind: 'e2_tin', label: 'p_lift' });
     if (here === 'desert' && A.lance && A.water < LANCE.tank) { const w = this.waterNear(); if (w) consider(Math.max(0.05, dist(w.x, w.z) - 0.8), 1.6, { kind: 'e2_fill', water: w, label: 'p_fill' }); }
     if (here !== 'citadel') return;
     if (this.valve && this.open) consider(dist(this.valve.x, this.valve.z), 1.25, { kind: 'e2_valve', label: !f.e2_valve && this.valveCool > 0 ? 'p_turn' : 'p_look' });

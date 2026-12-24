@@ -39,6 +39,7 @@ import { SPELLSUNIQUE } from '../spellsunique.js';   // (SPELLS-UNIQUE-2112: the
 import '../text/spellsunique.js';
 import { CLEAR4 } from '../clear4.js';   // (CLEAR-4: each leg of the lightning detour names the ferry, and the way back)
 import '../text/clear4.js';
+import { MITETOAST } from '../mitetoast2412.js';
 
 // NESTMAGIC-2312 (row 447): the lightning costs 3 magic, and with less and a shelled mite left nothing said how to go on.
 // Now the step itself becomes Ilka at the dig's rim (her crystal water), its star on her, a toast when it happens and the
@@ -189,7 +190,8 @@ export class Spells613 extends ChapterBase {
   shellBounce(e, src) {
     const f = this.f; if (f.su_bounce || !this.isTwinsen()) return;
     f.su_bounce = true;
-    this._suLine = { t: 0.45, keys: [src === 'ball' ? 'su_bounce_ball' : 'su_bounce_hand'], then: () => { if (this.A.lightning && this.game.hero.combat?.weapon !== 'lightning') this.game.hud.toast('sp_c4_toast_mites', { r: this.game.hud.kref('swap'), k: this.game.hud.kref('attack') }, 4200); } };
+    const line = src === 'ball' ? 'su_bounce_ball' : 'su_bounce_hand';
+    this._suLine = { t: 0.45, toast: MITETOAST, keys: [line], then: () => { if (this.A.lightning && this.game.hero.combat?.weapon !== 'lightning') this.game.hud.toast('sp_c4_toast_mites', { r: this.game.hud.kref('swap'), k: this.game.hud.kref('attack') }, 4200); } };
   }
   // chapter 6: an ice mite's slide broke on the ward (enemies.js), or floored him without it: his line, once each, as a
   // toast (a dialogue box would stop the fight: the other mites stand frozen while he talks); with it the ward's key
@@ -413,7 +415,7 @@ export class Spells613 extends ChapterBase {
     if (SPELLSUNIQUE) {
       this.guardTick(dt);
       // (SPELLS-UNIQUE-2112: its one-time lines, once his pose is over and he is in play)
-      if (this._suLine && g.state === 'play' && !g.trans && (this._suLine.t -= dt) <= 0 && !h.combat?.busy) { const L = this._suLine; this._suLine = null; this.chain(L.keys.map((k) => ['hero', k]), () => L.then?.()); }
+      if (this._suLine && g.state === 'play' && !g.trans && (this._suLine.t -= dt) <= 0 && !h.combat?.busy) { const L = this._suLine; this._suLine = null; if (L.toast) { for (const k of L.keys) g.hud.toast(k, null, 3000); L.then?.(); } else this.chain(L.keys.map((k) => ['hero', k]), () => L.then?.()); }
     }
     // (a catch-up's toast, at the first frame of play after a load or a chapter's card)
     if (this._toast && g.state === 'play' && !g.trans && !g.cutscene) { const T = this._toast; this._toast = null; g.hud.toast('sp_toast_catch', { what: T.map((k) => t('it_' + k)).join(', ') }, 4200); }

@@ -10,7 +10,8 @@ import { LS } from './engine/lightspec.js';   // (LIGHTING-SPEC: ?light=new; off
 import { C168 } from './game/chars168.js';   // (CHARS-168: ?chars168=new; off, nothing)
 import { fitRoomDepth, restoreRoomDepth } from './engine/roomdepth.js';   // (FLICKER-142)   // (DEPTH-LOOK: ?depth= candidates, off by default)
 import { loadBake } from './engine/sculpt.js';
-import { preloadCharacters, LATE_POLYS } from './game/characters.js';
+import { preloadCharacters, LATE_POLYS, LOOKS } from './game/characters.js';
+import { CRITIC } from './game/critic2412.js';
 import { Environment } from './engine/environment.js';
 import { W260 } from './engine/water260.js';   // (WATER-260, ?water260=1 only)
 import { Weather, weatherEnabled } from './game/weather.js';
@@ -88,6 +89,7 @@ import { buildWizardTent } from './game/wizards.js';
 import { buildLba1Door } from './game/lba1places.js';
 import { buildSewerHatch, HATCH } from './game/sewers.js';
 import { preloadLba1Rooms } from './game/lba1room.js';
+import { MAZESHUT } from './game/temple161plan.js';   // (NOLENS-2312: the spiked maze closed)
 import { preloadIslands } from './game/zislands.js';
 import { buildSpaceport } from './game/spaceport.js';
 import { buildTownLife } from './game/townlife.js';
@@ -113,6 +115,8 @@ import { Hero, NPC, MagicBall, Bolts, Pickups, Particles, BEHAVIOURS, HERO_LOOK,
 import { gemsTick } from './game/gems1812.js';
 import { Targeting, CombatDirector, WEAPONS, SWAP_HOLD } from './game/combat.js';
 import { Weapons, freshArms } from './game/weapons.js';
+import { settle as settleItems } from './game/items2312.js';
+import './game/text/items2312.js';
 import { Wind } from './game/spells613.js';   // (SPELLS-613: the wind gust)
 import { Gadgets } from './game/gadgets.js';
 import { createEnemy, Drone } from './game/enemies.js';
@@ -133,12 +137,14 @@ import { stage as itemStage } from './game/itemlook.js';
 import { warmHud } from './game/hudwarm.js';   // (FIGHTLABEL-2312: the weapon's label painted once while the game loads)
 import { warmStage } from './engine/stagewarm.js';   // (STUTTER-2212: the item viewer made ready while the game loads)
 import { Story, ORDER, OLD_ORDER, EXP_KEYS, chapterNumber } from './game/story/index.js';
+import { BIG, bigNumber, partTitle, partOf } from './game/bigchapters2412.js';
 import { LOADLIMIT, MOST_MS, untilQuiet, watchStart, sayFrom } from './game/loadlimit2312.js';   // (LOADLIMIT-2312, row 462: a limit on every loading picture; ?loadlimit=old)
 import { CONTPEOPLE, FRAMES as CONT_FRAMES, lateModels, latePeople, paintSeen, PicKeys } from './game/contpeople2312.js';   // (CONTPEOPLE-2312: Continue on Principal Island: its people under the picture; no key under it)
 import { castReady, readyCast } from './game/story/ballastra.js';   // (EXP-2: the Ballastra cast's models, on demand)
 import { MAGIC_STEPS } from './game/story/magic.js';
 import { QUICK, covers } from './game/contquick2412.js';   // (CONTQUICK-2412: nothing moved or drawn behind a load's picture; ?contquick2412=old)
 import { LateLine } from './game/latepeople2412.js';   // (CONTQUICK-2412: people whose models come late, a few a frame)
+import { Title2412 } from './game/title2412.js';   // (TITLE-2412: the title as the star map)
 import { CRYSTAL_WORLD, CRYSTAL_TOTAL, crystalsIn } from './game/crystals.js';
 import { t, setLang, getLang, hintLine, spoken } from './game/i18n.js';
 import { metaFor } from './game/text/voicemeta.js';   // (FACE-1: a line's intention, as its voice has it)
@@ -175,7 +181,7 @@ const THUMB_WORKER = `onmessage = async (e) => {
 };`;
 const SLOT_SCREENS = new Set(['savegame', 'loadgame', 'slotconfirm', 'expslot']);
 // the screens opened from another one: Back (Esc, a pad's B) returns to it (UI-PASS)
-const CHILD_SCREENS = new Set(['settings', 'controls', 'confirmnew', ...SLOT_SCREENS]);
+const CHILD_SCREENS = new Set(['settings', 'controls', 'confirmnew', 'credits', ...SLOT_SCREENS]);
 // the states that count as play time (not the title, the pause menus, game over or the ending screen)
 const PLAYED = new Set(['play', 'dialog', 'shop', 'inventory', 'map', 'cutscene', 'cinematic', 'cinematicEnd', 'found']);
 // an enemy in one of these states, near him, is a fight in progress: no manual save then
@@ -355,7 +361,7 @@ const DOOR_STEP = 1.0;   // m (Game.doorStep)
 // with the walk-in carrying him on, stay as their builders set them (moved, the residents' rounds round him changed)
 // (Game.clearOfDoors)
 const DOOR_CLEAR = 0.45, DOOR_CLEAR_IN = 0.05;   // m
-export const REMOVED_ROOMS = { isle_cxislet: 'zeelich', isle_tralu: 'zeelich', buhalls: 'bumaze', otroffice: 'otrbar' };
+export const REMOVED_ROOMS = { isle_cxislet: 'zeelich', isle_tralu: 'zeelich', buhalls: MAZESHUT ? 'bu_old' : 'bumaze', ...(MAZESHUT ? { bumaze: 'bu_old' } : {}), otroffice: 'otrbar' };
 // music per interior (mood names, see src/engine/music.js MOODS); outdoors it follows the area (see updatePlay)
 // (asylum: the user, 6.11, "the asylum should have a different tune, no?": LBA1's asylum was Twinsen's prison and had its
 //  own tense music; ours plays the project's quiet facility piece — Vesk's guarded store below the hostel — not the town's)
@@ -473,6 +479,7 @@ function checkCamTune(s) {
   if (s.padKeys1412 != null) s.padKeys1412 = s.padKeys1412 && typeof s.padKeys1412 === 'object' && !Array.isArray(s.padKeys1412) ? ok(s.padKeys1412) : {};
 }
 
+const READVIEW = typeof location === 'undefined' || !/[?&]readview=old\b/.test(location.search);   // (READVIEW-2312: camRig.talk)
 class Game {
   constructor() {
     // (SETUP-248: a profile with no stored settings yet sees the Quick Setup on its first New Game; read before anything is stored)
@@ -732,6 +739,10 @@ class Game {
     // (CAM-CLEAR-2: a dialogue outdoors under Follow frames him and whoever has spoken in it, within 9 m: AUDIT-CH12 #13)
     this.camRig.talk = () => {
       // (CAM-AFTERTALK: in the outdoor areas too — Desert Island, Zeelich and its isles, the Hamalayi —, not only on Citadel)
+      // (READVIEW-2312, the owner at Kesh's bazaar, 23.12, "why this angle?": a thing read under an awning, his back to the
+      //  open: the view had risen over his head and the canvas filled the picture. A read that names what it is about
+      //  (its `look`) is framed as a talk is, he and the goods from the side. ?readview=old: as before)
+      if (this.state === 'dialog' && this.readLook && READVIEW && !this.talkers?.size && (!this.room || this.room.outdoor)) return [this.readLook];
       if (this.state !== 'dialog' || (this.room && !this.room.outdoor) || !this.talkers?.size) return null;
       const h = this.hero.pos, out = [];
       for (const a of this.talkers) if (a.pos && a.present !== false && Math.hypot(a.pos.x - h.x, a.pos.z - h.z) < 9) out.push(a.pos);
@@ -741,6 +752,8 @@ class Game {
     //  that face; where a face is: its head's middle, its scale, for someone seated or asleep the way it keeps facing, and
     //  the way it faces now)
     this.camRig.speaker = () => (this.state !== 'dialog' || !this.speaker ? null : this.speaker === this.hero ? 'hero' : this.speaker.pos || null);
+    // (CRITIC-2412 L3: how much wider than a man: a Grobo's ears and belly hid whoever spoke behind Yorna at the winch)
+    const wide = (a) => (CRITIC && LOOKS[a?.def?.char]?.race === 'grobo' ? 1.7 : 1);
     this.camRig.faceOf = (p) => {
       let a = p === this.hero.pos ? this.hero : null;
       if (!a) for (const n of this.talkers || []) if (n.pos === p) { a = n; break; }
@@ -748,7 +761,7 @@ class Game {
       if (!hd) return null;
       const v = hd.getWorldPosition(new THREE.Vector3()), s = a.rig.root.scale.y || 1;
       // (FACE-3: home, the way an NPC's placement faces: someone serving from a booth faces its hatch — camera.js _booth)
-      return { x: v.x, y: v.y + 0.05 * s, z: v.z, s, yaw: a !== this.hero && (a.pinY != null || a.forceAnim === 'doze') ? a.angle : null, now: a.angle, home: a !== this.hero ? (a.targetAngle ?? a.def?.angle ?? null) : null };
+      return { x: v.x, y: v.y + 0.05 * s, z: v.z, s, w: wide(a), yaw: a !== this.hero && (a.pinY != null || a.forceAnim === 'doze') ? a.angle : null, now: a.angle, home: a !== this.hero ? (a.targetAngle ?? a.def?.angle ?? null) : null };
     };
     // (FACE-3: the meshes drawn within r m of (x, z), rMin..rMax m round, none of a character's, none hidden or see-through:
     //  the favoured two-shot's search asks them besides the colliders — the yard sign's board stands on no collider of its
@@ -795,7 +808,7 @@ class Game {
     // (CAM-CROWD, PLAYTHROUGH PT-8: the people standing round a dialogue, not in it — its two-shot keeps them out of the way)
     this.camRig.crowd = () => {
       const h = this.hero.pos, out = [];
-      for (const n of this.npcs) if (n.present && n.pos && !this.talkers?.has(n) && Math.hypot(n.pos.x - h.x, n.pos.z - h.z) < 16) out.push({ x: n.pos.x, y: n.pos.y, z: n.pos.z, r: Math.max(0.55, (n.bodyR || n.radius || 0.4) + 0.15), s: n.rig?.root?.scale?.y || 1 });
+      for (const n of this.npcs) if (n.present && n.pos && !this.talkers?.has(n) && Math.hypot(n.pos.x - h.x, n.pos.z - h.z) < 16) out.push({ x: n.pos.x, y: n.pos.y, z: n.pos.z, r: Math.max(0.55, (n.bodyR || n.radius || 0.4) + 0.15) * (wide(n) > 1 ? 1.35 : 1), s: n.rig?.root?.scale?.y || 1 });
       // (VISUAL-266: the pets too — the garden's Dino-Fly lying by a talk with Baldino, his neck across the two-shot)
       if (TALK266 && !this.room) for (const p of this.world?.pets || []) if (p.crowd && Math.hypot(p.x - h.x, p.z - h.z) < 16) out.push(...p.crowd());
       return out;
@@ -1034,6 +1047,7 @@ class Game {
         this.drawPart(this.world.root, new Set(kids.slice(Math.floor((c * kids.length) / K), Math.floor(((c + 1) * kids.length) / K))));
         lap('firstDraws');
       } }
+    try { await (this.title2412 = new Title2412(this)).prepare(async () => { lap('title2412'); await nextPaint(); lap('paint'); }); } catch (e) { if (this.title2412) this.title2412.fail(e); else console.warn('the title without its globe', e); } lap('title2412');   // (TITLE-2412: the globe, its programs and first draw; an error in it never stops the start)
     await step('Almost there…', 0.99, 'firstFrame', 3000);
     // (STABILIZATION: the title's first frame itself, under the loading screen — its people, its detail tiles, its shadow
     //  batches for the title's focus and the static shadow cache's first build, its first draws — not only a render of
@@ -1269,7 +1283,7 @@ class Game {
   // player where he was (the card says so, then the screen clears on the old scene)
   arrive(T) {
     T.building = true; T.hold = true; T.holdT = performance.now();
-    const card = (T.card = new ArriveCard(arriveText(T.need[0])));
+    const card = (T.card = new ArriveCard(arriveText(T.need[0]))); this.title2412?.goes(T.need[0], { room: this.room?.id, flags: this.flags });
     this.regions.buildAsync(T.need, 'enter', async (i, n, gid, est) => { card.step(i, n, est); await nextPaint(); })
       .then(() => { T.built = true; T.long = true; })
       .catch((e) => { console.warn('area build failed', e); T.failed = true; card.fail(`${placeName(T.need[0])} could not be loaded. You stay here.`); })
@@ -1758,7 +1772,7 @@ class Game {
       R.resetCut?.();   // (CUT-RESTORE: a room's cut-away, a porch's fade, start from where he lands: lba1room.js, zeelich.js)
       R.lights.forEach((l) => { l.intensity = l.userData.base; });
       this.world.root.visible = false;
-      if (R.outdoor) { this.env.setInterior(false); this.env.setRegion(R.env); } else { this.env.setRegion(null); this.env.setInterior(true, R.indoor); }   // (ROOM-LIGHT: a room lit by its own lamps dims the daylight fill, R.indoor)
+      if (R.outdoor) { this.env.setInterior(false); this.env.setRegion(R.env); } else { this.env.setRegion(null); this.env.setInterior(true, R.indoor); if (R.void) this.env.scene.background = R.void; }   // (ROOM-LIGHT: a room lit by its own lamps dims the daylight fill, R.indoor)
       this.renderer.setGrade?.(R.grade, R.gradeTint);   // (WA-13 follow-up: an area's own palette)
       // (a story exit may name only the room, { room }: then the room's own spawn — never a position without x/z)
       if (spawn?.still && this.trans) this.trans.still = true;   // (BUNKDOOR-2212: no walk on from this landing)
@@ -2044,6 +2058,8 @@ class Game {
     h.weapon = WEAPONS.includes(s.hero.weapon) ? s.hero.weapon : 'ball';
     h.prevWeapon = WEAPONS.includes(s.hero.prevWeapon) ? s.hero.prevWeapon : 'fists';
     this.flags = s.flags || {};
+    const itBack = settleItems(h, this.flags);   // (ITEMS-2312: the tools gone from the game, their kashes back)
+    this._itBack = itBack ? { n: itBack, t: 2 } : null;   // (said once he plays: updatePlay)
     this.killed = s.killed || [];
     this.collected = s.collected || [];
     this.searched = s.searched || [];
@@ -2167,7 +2183,7 @@ class Game {
     const cast = !!s?.flags && !s.flags.exp_base && ORDER.indexOf(s.flags.chapterKey) >= ORDER.indexOf('ballastra') && !castReady();
     // (STUTTER-2212: the picture first, painted, whatever the load then has to do; gone with the first frame of play)
     if (LOADPIC && s && !this.testFreeze && !ready) {
-      const build = this.regions.missing(this.saveAreas(s)).length > 0 || cast, pic = new ArriveCard('Loading…', true, true);
+      const build = this.regions.missing(this.saveAreas(s)).length > 0 || cast, pic = new ArriveCard('Loading…', true, true); this.title2412?.loads(s);
       const late = lateModels(s), keys = CONTPEOPLE ? (this.picKeys = new PicKeys()) : null;   // (CONTPEOPLE-2312)
       this._loadingAreas = true; if (build) this._loadBuilt613 = true;   // (PERF-RESEARCH-613, as below)
       this.loadPic = QUICK.title ? pic : null;   // (CONTQUICK-2412: until the save is applied, _loadingAreas; the first frames of play are drawn under it as before)
@@ -2227,6 +2243,7 @@ class Game {
     // AUTO-QUALITY: the title's calibration and any commit knobs take effect as play starts (the first frames wait for
     // their programs: warmGraphics)
     if (this.autoQ?.start()) this.warmGraphics();
+    this.title2412?.end();   // (TITLE-2412: the globe's own memory given back)
     this.audio.init();
     this.hideScreens();
     this.hud.show(true);
@@ -2474,6 +2491,7 @@ class Game {
           //  kept. Quick Setup's cards have no Auto chip: a card picked there is a choice by hand too)
           const s = this.settings, k = AUTO_OF[seg.dataset.setting];
           if (b.dataset.v === 'auto') { s[k] = 'on'; this._ctrlDev = null; } else { s[seg.dataset.setting] = b.dataset.v; s[k] = 'off'; }
+          if (k === 'moveAuto' && b.closest('#setup')) this.setup248?.picked(b.dataset.v);   // (CTRLPICK-2412)
           syncAutoFlags(s);   // (the escape's one switch follows the flags)
         } else {
           this.settings[seg.dataset.setting] = b.dataset.v;
@@ -2649,7 +2667,7 @@ class Game {
         if (store.get(SAVE_KEY)) store.set(SAVE_KEY + '_before_new', store.get(SAVE_KEY));
         if (this.dirty) this.reloadInto('new'); else this.startNew();
         break;
-      case 'settings': case 'controls': this.openChild(a); break;
+      case 'settings': case 'controls': case 'credits': this.openChild(a); break;
       case 'su_open': case 'su_start': case 'su_defaults': this.setup248.act(a); break;   // (SETUP-248)
       // INVENTORY-CALM: the pause menu's Journal: the inventory window on its Journal tab; it shuts back to this menu
       case 'journal': if (this.state !== 'pause' || !this.hero) break; this.hideScreens(); this.setState('inventory'); this.inventory.show(true, { tab: 'journal', from: 'pause' }); this.input.clearEdges?.(); break;
@@ -2846,7 +2864,7 @@ class Game {
     const from = this.expFrom, data = from != null && n && n !== from ? expandedStart(slotInfo(from)?.raw) : null;
     let r = 'fail';
     if (data) r = store.put(slotKey(n), this.stamp(data));
-    this.slotMsg = r === 'ok' ? t('exp_written', { n }) : t(r === 'quota' ? 'slot_full' : 'slot_fail');
+    this.slotMsg = r === 'ok' ? t(BIG ? 'bc_exp_written' : 'exp_written', { n }) : t(r === 'quota' ? 'slot_full' : 'slot_fail');
     this.slotMsgBad = r !== 'ok';
     if (r !== 'ok') this.audio.play('deny');
     this.expFrom = null;
@@ -2893,7 +2911,8 @@ class Game {
     else if (!s) txt.append(mk('span', 'slot-ch', t('slot_bad')));
     else {
       const key = s.flags.chapterKey, num = chapterNumber(key, s.flags);
-      txt.append(mk('span', 'slot-ch', (num ? t('chapter_n', { n: num }) + ' · ' : '') + t('chapter_' + key)));
+      const part = BIG ? partOf(key, s.flags) : key, no = BIG ? bigNumber(part, s.flags) : num;   // (BIGCH-2412)
+      txt.append(mk('span', 'slot-ch', (no ? t('chapter_n', { n: no }) + ' · ' : '') + (BIG ? partTitle(part) : t('chapter_' + key))));
       const meta = [placeName(s.room)];
       if (Number.isFinite(s.played)) meta.push(playedText(s.played));
       if (I.at) meta.push(new Date(I.at).toLocaleString(getLang() === 'he' ? 'he-IL' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
@@ -2921,8 +2940,8 @@ class Game {
       if (load && I?.s?.flags?.exp_base) {
         const xr = document.createElement('div'), x = document.createElement('button');
         xr.className = 'slot-row slot-exp-row';
-        x.className = 'slot-exp'; x.dataset.act = 'slotexp'; x.dataset.slot = n; x.textContent = t('exp_start');
-        x.setAttribute('aria-label', t('exp_start') + ', ' + (n ? t('slot_n', { n }) : t('slot_auto')));
+        x.className = 'slot-exp'; x.dataset.act = 'slotexp'; x.dataset.slot = n; x.textContent = t(BIG ? 'bc_exp_start' : 'exp_start');
+        x.setAttribute('aria-label', t(BIG ? 'bc_exp_start' : 'exp_start') + ', ' + (n ? t('slot_n', { n }) : t('slot_auto')));
         xr.append(x);
         list.append(xr);
       }
@@ -3635,7 +3654,7 @@ class Game {
     if (it.kind === 'npc') { const n = it.npc, box = () => (this.talkers ??= new Set()).add(n); if (R) R.talk(n, () => this.story.talk(n), box); else { box(); this.story.talk(n); } }
     else if (it.kind === 'sign') this.say('', [t(it.sign.key)]);
     else if (it.kind === 'pet') it.pet.talk(this);
-    else this.story.interact(it);
+    else { this.verbAt = { label: it.label, t: this.time }; this.story.interact(it); }   // (USEACT-2312: the word on the prompt picks his movement, actors.js act)
     return true;
   }
 
@@ -4110,8 +4129,9 @@ class Game {
       this.audio.play('rumble');
       this.camRig.shake(0.8);
       // (the stones are seen and heard rising; the hint says how to climb them, with the player's keys)
-      this._jumpHintT = 1.2;   // (game time: a pause holds it, updatePlay shows it — G1-QUEST #21)
+      const hint = () => { this._jumpHintT = 1.2; };   // (game time: a pause holds it, updatePlay shows it — G1-QUEST #21)
       this.save(false);
+      if (!this.story.cur?.stonesShot?.(hint)) hint();   // (STONELOOK-2412: a look at them first)
     }
   }
 
@@ -4554,7 +4574,7 @@ class Game {
       this.camRig.update(dt, this.hero.pos, this.hero.angle, false, null);
       this.occluders(dt);
     } else switch (this.state) {
-      case 'title': case 'loading': this.titleCamera(dt); this.menuNav(); break;
+      case 'title': case 'loading': if (this.title2412?.frame(dt, render)) return; this.titleCamera(dt); this.menuNav(); break;   // (TITLE-2412: the globe, and the town not drawn once nothing needs it)
       case 'play': if (LATE_POLYS.length && !this.cine) this.rebodyLate(); this.updatePlay(dt); break;
       case 'dialog':
         if (input.pressed('pause')) { this.pause(); break; }   // (P172: the menu over a talk; Resume returns to it)
@@ -4655,6 +4675,7 @@ class Game {
       const t0 = performance.now();
       C168.frame(this);   // (CHARS-168: High's grain; the close-up geometry in a dialogue or a cinematic; off, nothing)
       this.renderer.render(); this._draws++;   // (whenDrawn)
+      this.title2412?.over(dt);   // (TITLE-2412: over the town, while this computer is measured on it)
       this.behMenu.render(this.renderer.renderer, dt);
       this._renderMs = performance.now() - t0;
     }
@@ -4756,9 +4777,10 @@ class Game {
   }
 
   updatePlay(dt) {
-    this.talkers?.clear();
+    this.talkers?.clear(); this.readLook = null;
     const input = this.input, h = this.hero;
     if (this.foundObj.next()) return;   // (an object received during a dialogue or a scene: its box, now play is back)
+    if (this._itBack && (this._itBack.t -= dt) <= 0) { this.hud.toast('it23_toast_back', { what: t('it23_what'), n: this._itBack.n }); this._itBack = null; }   // (ITEMS-2312)
     this.dirty = true;
     this.tutorial.update(dt);   // (OPENING-TUT: before the keys below act, so it sees the inventory's and the map's)
     this.heroFace(dt);   // (FACE-1: his face from what is happening: a fight, low health)
@@ -4946,13 +4968,14 @@ function startupFailed(e, stage = e?.stage || 'start') {
   const diag = [`LBA3 startup failure · build ${BUILT}`, `stage: ${stage}`, `error: ${e?.message || e}`, `webgl now: ${gl}`,
     `browser: ${navigator.userAgent}`, `window: ${innerWidth}×${innerHeight} @${devicePixelRatio}`, `time: ${new Date().toISOString()}`,
     '', String(e?.stack || '')].join('\n');
-  const box = document.createElement('div');
+  const say = (k) => window.__bootHe?.[k] ?? t(k);   // (BOOTFAIL-HE: index.html's words; the game's Hebrew may not have come yet)
+  const box = document.createElement('div'); if (window.__bootHe) box.dir = 'rtl';
   box.id = 'boot-fail'; box.setAttribute('role', 'alert');
   box.style.cssText = 'position:absolute;left:50%;bottom:12%;transform:translateX(-50%);max-width:min(560px,90vw);padding:18px 22px;background:rgba(6,12,20,0.92);border:1px solid rgba(255,255,255,0.4);border-radius:10px;color:#fff;text-align:center;z-index:20;font-size:16px;line-height:1.45';
   const msg = document.createElement('p'); msg.style.margin = '0 0 14px';
-  msg.textContent = t(gfx ? 'boot_fail_gfx' : 'boot_fail');
+  msg.textContent = say(gfx ? 'boot_fail_gfx' : 'boot_fail');
   const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap';
-  const btn = (key, fn) => { const b = document.createElement('button'); b.textContent = t(key); b.style.cssText = 'padding:8px 18px;font:inherit;font-weight:600;border-radius:8px;border:1px solid rgba(255,255,255,0.6);background:#1f3b57;color:#fff;cursor:pointer'; b.addEventListener('click', fn); row.appendChild(b); return b; };
+  const btn = (key, fn) => { const b = document.createElement('button'); b.textContent = say(key); b.style.cssText = 'padding:8px 18px;font:inherit;font-weight:600;border-radius:8px;border:1px solid rgba(255,255,255,0.6);background:#1f3b57;color:#fff;cursor:pointer'; b.addEventListener('click', fn); row.appendChild(b); return b; };
   btn('boot_retry', () => { const u = new URL(location.href); u.searchParams.delete('failstart'); location.replace(u.toString()); }).dataset.act = 'boot-retry';
   // the details always shown in a box to select (FULL-TEST 20.11: the clipboard's promise can hang without an answer, and
   // the click then showed nothing); copied as well where the browser allows it
@@ -4960,7 +4983,7 @@ function startupFailed(e, stage = e?.stage || 'start') {
     let ta = box.querySelector('textarea');
     if (!ta) { ta = document.createElement('textarea'); ta.value = diag; ta.readOnly = true; ta.style.cssText = 'display:block;width:100%;height:120px;margin-top:10px;font:12px monospace'; box.appendChild(ta); }
     ta.select();
-    try { await navigator.clipboard.writeText(diag); copy.textContent = t('boot_copied'); } catch { /* the box is there to select */ }
+    try { await navigator.clipboard.writeText(diag); copy.textContent = say('boot_copied'); } catch { /* the box is there to select */ }
   });
   copy.dataset.act = 'boot-copy';
   box.append(msg, row);
@@ -5133,7 +5156,7 @@ const COPY613 = !/[?&]copy613=old\b/.test(location.search);   // (the results' C
 // for with the page, as before.
 const LOAD613DL = typeof location === 'undefined' || !/[?&]load613=old\b/.test(location.search);
 const slides613 = () => {
-  if (!LOAD613DL) return;
+  if (!LOAD613DL || window.__globe2412) return;   // (TITLE-2412: the star map shows none of them)
   for (const s of document.querySelectorAll('#load-art .sl[data-bg613]')) {
     const bg = s.getAttribute('data-bg613'), url = /url\(["']?([^"')]+)["']?\)/.exec(bg)?.[1];
     s.removeAttribute('data-bg613');

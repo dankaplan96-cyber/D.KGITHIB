@@ -23,9 +23,10 @@ import * as THREE from 'three';
 import { writeBodyStencil } from './characters.js';
 import { angleDiff } from '../engine/math.js';
 import { SPELLS613 } from './spells613.js';
-import { pocketSetModel, lanceModel, forkModel, lineModel, flaskModel, lensModel, coldFlaskModel, TOOL_IDS, HAND_OUT, handOut } from './tools.js';
+import { pocketSetModel, lanceModel, forkModel, lineModel, flaskModel, lensModel, coldFlaskModel, coldLanceModel, forkSetModel, TOOL_IDS, HAND_OUT, handOut } from './tools.js';
+import { ITEMS, forkHears, coldLance } from './items2312.js';   // (ITEMS-2312: no laser, no heat flask; the set on the fork, the flask on the lance)
 import { CH19 } from './ch1718.js';
-import { TEMPLE163 } from './temple161plan.js';
+import { TEMPLE163, NOLENS } from './temple161plan.js';
 import { SPELLSUNIQUE, BoltFx, crack, screenFlash } from './spellsunique.js';   // (SPELLS-UNIQUE-2112: the lightning's own look, sound and pose; ?spellsunique=old)
 
 export const ARMS = {
@@ -211,7 +212,7 @@ export class Weapons {
   castAnim(w) { return SPELLSUNIQUE && w === 'lightning' ? 'castBolt' : SPELLSUNIQUE && w === 'wind' ? 'castWind' : 'pulse'; }
   get arms() { return this.h.arms || (this.h.arms = freshArms()); }
   // (not while the player is Zoé, or Twinsen in a borrowed technician's coat: chapter 9)
-  owns(w) { const a = this.arms; if (this.h.body === 'zoe' || this.h.body === 'worker') return false; return w === 'blowgun' ? a.blowgun : w === 'laser' ? a.laser : w === 'glove' ? a.glove : w === 'lightning' ? a.lightning : w === 'pocketset' ? a.pocketset : w === 'lance' ? a.lance : w === 'fork' ? a.fork : w === 'line' ? a.line : w === 'heatflask' ? a.heatflask : w === 'rlens' ? TEMPLE163 && a.rlens : w === 'coldflask' ? CH19 && a.coldflask : w === 'wind' ? SPELLS613 && a.wind : false; }
+  owns(w) { const a = this.arms; if (this.h.body === 'zoe' || this.h.body === 'worker') return false; return w === 'blowgun' ? a.blowgun : w === 'laser' ? !ITEMS && a.laser : w === 'glove' ? a.glove : w === 'lightning' ? a.lightning : w === 'pocketset' ? a.pocketset && !forkHears(a) : w === 'lance' ? a.lance : w === 'fork' ? a.fork : w === 'line' ? a.line : w === 'heatflask' ? !ITEMS && a.heatflask : w === 'rlens' ? TEMPLE163 && !NOLENS && a.rlens : w === 'coldflask' ? CH19 && !ITEMS && a.coldflask : w === 'wind' ? SPELLS613 && a.wind : false; }
   def(w) { return w === 'blowgun' ? (this.arms.blowtron ? ARMS.blowtron : ARMS.blowgun) : ARMS[w]; }
   // what a shot of `w` would cost right now, and whether it can be paid: null = fine, else a toast key
   short(w) {
@@ -356,11 +357,11 @@ export class Weapons {
     const h = this.h, hand = h.rig.j?.armR?.hand, a = this.arms;
     if (!hand) return;
     const w = h.combat?.weapon, other = h.body === 'zoe' || h.body === 'worker';
-    const want = other ? null : w === 'blowgun' ? (a.blowtron ? 'blowtron' : 'blowgun') : w === 'laser' || w === 'glove' || w === 'pulse' || TOOL_IDS.includes(w) ? w : null;
+    const want = other ? null : w === 'blowgun' ? (a.blowtron ? 'blowtron' : 'blowgun') : w === 'laser' || w === 'glove' || w === 'pulse' || TOOL_IDS.includes(w) ? (w === 'lance' && coldLance(a) ? 'coldlance' : w === 'fork' && a.pocketset && forkHears(a) ? 'forkset' : w) : null;   // (ITEMS-2312: the joined tools have their own look)
     const away = !!h.sheathed && want !== 'glove';   // (the glove is worn, not held: it stays on)
     for (const [k, m] of Object.entries(this.models)) m.visible = k === want && !away;
     if (want && !this.models[want]) {
-      const m = want === 'laser' ? pistolModel() : want === 'glove' ? gloveModel() : want === 'pulse' ? pulseModel() : want === 'pocketset' ? pocketSetModel() : want === 'lance' ? lanceModel() : want === 'fork' ? forkModel() : want === 'line' ? lineModel() : want === 'heatflask' ? flaskModel() : want === 'rlens' ? lensModel() : want === 'coldflask' ? coldFlaskModel() : blowgunModel(want === 'blowtron');
+      const m = want === 'laser' ? pistolModel() : want === 'glove' ? gloveModel() : want === 'pulse' ? pulseModel() : want === 'pocketset' ? pocketSetModel() : want === 'lance' ? lanceModel() : want === 'fork' ? forkModel() : want === 'line' ? lineModel() : want === 'heatflask' ? flaskModel() : want === 'rlens' ? lensModel() : want === 'coldflask' ? coldFlaskModel() : want === 'coldlance' ? coldLanceModel() : want === 'forkset' ? forkSetModel() : blowgunModel(want === 'blowtron');
       this.models[want] = m;
     }
     const m = want && this.models[want];

@@ -22,6 +22,7 @@ import { HATS, eyes2312, wear2312, hatless, hatOn, TWIN_POLYS } from './twins231
 import { CLOTH2312 } from './cloth2312.js';
 import { childEyes } from './childeyes2412.js';   // (CHILDEYES-2412, row 499: no skin through the white of an eye, no collar through the nape of a shirt; ?childeyes=old)
 import { people2412 } from './people2412.js';   // (PEOPLE4-2412: the hair at the nape and behind the fringe, the spikes, the plaits, glasses, straps, the collar; ?people4=old)
+import { handjoint2412 } from './handjoint2412.js';   // (HANDJOINT-2412, row 533: five bodies' hands at the ends of their own arms; ?handjoint=old)
 import { shape2312 } from './shape2312.js';   // (CHARROUND-2312: the shapes the owner chose: short hair for the tufts, one beard for the wizards, a robe that goes with the legs; ?charround2312=old-hair, -beard, -robe, as loaded)
 import { POPIN } from './popin240.js';
 import { LOADLIMIT, untilQuiet } from './loadlimit2312.js';   // (LOADLIMIT-2312, row 462: ?loadlimit=old)
@@ -2273,7 +2274,26 @@ function girthGeo512(geo, def, k) {
   g.computeBoundingSphere();
   return g;
 }
+// MOLEARM-2412 (row 532; Garrick at the well held his bucket in the air). A Wannie's arms are drawn hanging well out from his
+// round robe (tools/blender/cast_poly.py build_mole: the shoulder at ±0.16 H, the elbow and the hand 0.12 and 0.14 H out
+// from their joints, all 0.06 H forward, H 1.85), but the joints stayed where everybody's are, inside the robe. The skin
+// turned about a point 25 cm beside it: an arm raised came apart at the elbow and the wrist, and the claw was drawn 27 to
+// 40 cm from the hand the game holds things in and puts on them. The three joints of each arm now sit where the arm is
+// drawn. Rest places only: the model's file, its triangles and its skin's weights are as they were; the stand-in without
+// a model (design's own arms, round its own joints) as before. `?molearm=old`: as before
+const MOLEARM = !(typeof location !== 'undefined' && /[?&]molearm=old\b/.test(location.search));
+const MOLE_ARM = { sh: [0.296, 1.369, 0.111], el: [0.472, 1.18, 0.111], hand: [0.529, 0.91, 0.141] };
+function moleDef(def) {
+  if (def.moleArm) return def.moleArm;
+  const bones = { ...def.bones };
+  for (const [s, sx] of [['L', 1], ['R', -1]]) for (const k in MOLE_ARM) {
+    const b = bones[k + s], p = MOLE_ARM[k], q = [sx * p[0], p[1], p[2]];
+    bones[k + s] = { ...b, pos: q, ...(b.tip ? { tip: b.tip.map((v, i) => v + q[i] - b.pos[i]) } : {}) };
+  }
+  return (def.moleArm = { ...def, bones });
+}
 function polyCharacter(L, def, P) {
+  if (MOLEARM && L.race === 'mole') def = moleDef(def);
   const G512 = g512On(L);
   if (G512) { def = girthDef512(def, L.girth); L = { ...L, girth512: L.girth, girth: 0 }; }
   const gk = (L.recolor ? L.poly + L.recolor.key : L.poly) + (G512 ? '|g512:' + L.girth512 : '') + (L.cloth2312 ? '|cloth' : '');   // (cloth2312.js: another may wear the same dye as before)
@@ -2524,6 +2544,7 @@ const typed2312 = (P) => (P?.si && Array.isArray(P.pos) ? { ...P, pos: new Float
 // (CHARROUND-2312: the steps of the characters' round on a model as loaded: the shapes, the sleeve's end, the cap off the eyes, belts, aprons, glasses)
 function round2312(j, n) {
   if (PACK2312) j = typed2312(j);
+  j = handjoint2412(j, n, (m) => design({ ...LOOKS[m] }).bones);
   j = shape2312(eyes2312(j, n), n, LOOKS[n]);
   if (S2312.on) j = sleeve2312(j, n);
   if (CAPS2312.on) j = caps2312(j, n);

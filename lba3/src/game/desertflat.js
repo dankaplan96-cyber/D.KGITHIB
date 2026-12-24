@@ -20,6 +20,7 @@ import { smoothstep } from '../engine/math.js';
 import { DT2 } from './deserttown2.js';   // (DESERTTOWN2-2112: the strip by the south quay at the town's level, the yard's edge ending at the apron's wall)
 import { D5, ARM, ARM_RY, ARM_RAMP, POOL, PLAZA, HARBOUR_KIT } from './desert1812/harbour.js';
 import { KESH_PAVED, STREET, CAFE } from './desert1812/kesh.js';
+import { KB2412 } from './keshbeach2412.js';   // (KESHBEACH-2412: no quay street over the beach)
 import { FQB, FQ_LINES as FQ, fqGround, fqTopAt, fqRampAt } from './desertquay2112.js';   // (FERRYQUAY-2112b: the basin one built quay ring; ?ferryquay2112=old)
 
 export const HF = D5 && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('harbourflat') !== 'old'; } catch { return true; } })();
@@ -96,7 +97,7 @@ export const PAVED = [
   //  FERRYQUAY-2112f: level, the board on it)
   FQB ? { id: 'quay-west', r: { x0: -85, x1: FQ.xW, z0: FQ.ramp.z0, z1: -66.6 }, y: LV.yard, soft: 0.6 }   // (FERRYQUAY-2112f: level with the yard's paving and the board's corner; the ring's head ends in its stone face (a ramp up to it, bent where it met the yard, was a ridge round the FERRY board))
     : { id: 'quay-west', r: { x0: -85, x1: P0.x0 - RIM + 0.4, z0: -71, z1: -66.6 }, y: (x, z) => LV.yard + (QUAY - LV.yard) * clamp((x + 85) / (P0.x0 - RIM + 0.4 + 85), 0, 1) * clamp((z + 71) / 2.0, 0, 1), soft: 0.6, curved: true },   // (its corner with the yard's rise: both ramps meet, bilinear; their ends on the ground grid's lines, so no fold inside a cell)
-  { id: 'street', street: true, y: null, soft: 3.2, dry: true, paved: true },   // (the quay street: its own ramp, streetY)
+  ...(KB2412 ? [] : [{ id: 'street', street: true, y: null, soft: 3.2, dry: true, paved: true }]),   // (the quay street: its own ramp, streetY)
 ];
 // the whole of it (the test's grid and heightFn's quick out)
 export const HF_REGION = { x0: -128, x1: -34, z0: -86, z1: 9 };

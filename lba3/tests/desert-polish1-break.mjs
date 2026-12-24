@@ -177,12 +177,12 @@ const C3 = await ev((DP4OLD) => { const out = [], { M } = window.__brk, K = M.CA
   //  D2's bazaar stands alone: its west end's screen for the old gap between the café and the bazaar)
   const zm = (Z.z0 + Z.z1) / 2;
   for (const [name, x, z] of [['outside the cemetery, south-west', -10.4, -20.8], ['outside, south-east', -1.8, -20.6], ['outside, north-east', -1.9, -12.2], ['outside, north-west', -10.3, -12.6],
-    ['behind the café (west)', K.x0 - 0.8, K.z0 + 2.0], ['behind the bazaar', (Z.x0 + Z.x1) / 2, Z.z0 - 0.5], Z.alone ? ['the bazaar\'s west screen', Z.x0 - 0.5, zm] : ['between the café and the bazaar', (K.x1 + Z.x0) / 2, DP4OLD ? Z.z0 + 0.6 : Z.z1 + 0.3], ['by the fountain\'s back', F.x, F.z - 1.7], ['under the arch, by its north pillar', A.x, A.z0 + 0.8], ['under the arch, by its south pillar', A.x, A.z1 - 0.8]]) {
+    ['behind the café (west)', K.x0 - 0.8, K.z0 + 2.0], ['behind the bazaar', (Z.x0 + Z.x1) / 2, Z.z0 - 0.5], Z.alone ? ['the bazaar\'s west screen', Z.x0 - 0.5, zm] : ['between the café and the bazaar', (K.x1 + Z.x0) / 2, DP4OLD ? Z.z0 + 0.6 : Z.z1 + 0.3], ['by the fountain\'s back', F.x, F.z - 1.7], ['the lane\'s end where the arch stood, north side', A.x, A.z0 + 0.8], ['the lane\'s end where the arch stood, south side', A.x, A.z1 - 0.8]]) {
     const r = B.go(x, z, { tol: 0.5, maxT: 90, note: name }); const back = B.go(name.includes('cemetery') || name.includes('outside') ? -6.3 : F.x + 0.6, name.includes('cemetery') || name.includes('outside') ? -16.2 : F.z + 4.3, { maxT: 200 });
     out.push({ name, r: r.r, at: r.at, back: back.r });
   }
   return out; }, DP4OLD);
-check('C3 the perimeter: round the cemetery outside, behind the café and the bazaar, under the arch: every spot left again on foot', C3.every((q) => q.back === 'arrived'), C3);
+check('C3 the perimeter: round the cemetery outside, behind the café and the bazaar, along the lane\'s end: every spot left again on foot', C3.every((q) => q.back === 'arrived'), C3);
 
 const C4 = await ev(() => { const G = game, { M } = window.__brk, K = M.CAFE, cx = (K.x0 + K.x1) / 2 + 0.3, r = G.hero.radius;
   const g0 = B.go(cx, K.z1 + 1.2, { tol: 0.3, note: 'C4 before the counter' }); const p = B.push(cx, K.z1 - 2.0, 1.5); return { go: g0.r, at: p.at, r, into: +((K.z1 - 0.1) - (p.at[2] - r)).toFixed(2) }; });
@@ -221,7 +221,7 @@ const E = await ev(() => { const G = game, out = {}; let found = 0; const f0 = G
   G.found = f0; return out; });
 check('E1 the rector gives the pearl once: a second talk gives none; the board read twice and the lever pulled three times, the controls back after each', E.pearl1 && E.f2 === E.f1 && E.f1 <= 1 && E.reads.every((q) => q.state === 'play' && q.moved > 0.3) && E.lever.every((q) => q.broken === 0 && q.state === 'play') && E.wet === true, E);
 const E2 = await ev(() => { const G = game, out = [], R = () => G.rooms.desert;
-  for (const [name, x, z] of [['on a grave', -6.3, -17.4], ['in the south wall', -6.0, -19.9], ['in a west gate post', -9.4, -15.4], ['in an east gate post', -3.0, -14.2], ['in the fountain', -78.6, -1.3], ['in the arch\'s north pillar', -74.5, 0.0], ['in the bazaar\'s back wall', -77.0, -6.3]]) {
+  for (const [name, x, z] of [['on a grave', -6.3, -17.4], ['in the south wall', -6.0, -19.9], ['in a west gate post', -9.4, -15.4], ['in an east gate post', -3.0, -14.2], ['in the fountain', -78.6, -1.3], ['where the arch\'s north pillar was before 18.12', -74.5, 0.0], ['in the bazaar\'s back wall', -77.0, -6.3]]) {
     const s = G.snapshot(); s.room = 'desert'; s.hero.x = 3400 + x; s.hero.z = z; s.flags.dp1b_marker = 5;
     G.applySave(s); G.step(0.5); P.settle(); const h = G.hero, lx = h.pos.x - 3400, lz = h.pos.z;
     const inside = R().dp1.solids.some((q) => Math.abs(lx - q.x) < q.hw && Math.abs(lz - q.z) < q.hd);
@@ -229,7 +229,7 @@ const E2 = await ev(() => { const G = game, out = [], R = () => G.rooms.desert;
     out.push({ name, at: [+lx.toFixed(1), +lz.toFixed(1)], inside, onF: B.onFloor(), flag: G.flags.dp1b_marker, walk });
   }
   return out; });
-check('E2 old saves standing where the new things stand (a grave, a wall, a gate post, the fountain, the arch, the bazaar): on open ground, flags kept, walking', E2.every((q) => !q.inside && q.onF && q.flag === 5 && q.walk !== 'go:stuck'), E2);
+check('E2 old saves standing where the new things stand (a grave, a wall, a gate post, the fountain, the old arch, the bazaar): on open ground, flags kept, walking', E2.every((q) => !q.inside && q.onF && q.flag === 5 && q.walk !== 'go:stuck'), E2);
 
 // ---------------------------------------------------------------- F camera: Twinsen in view (or outlined) where walls stand close
 await ev(async () => {

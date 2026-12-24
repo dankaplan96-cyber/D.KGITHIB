@@ -39,6 +39,7 @@ import { paintBeatDial } from '../closeup613w1.js';
 import { ZH } from '../zhomes.js';
 import '../text/thread.js';
 import { FLOW613B, FLOW1512 } from '../hint613.js';
+import { GOALLESS } from '../goalless2412.js';
 
 const DIALS = ['steady', 'double', 'triple'];
 const LIFTGUIDE613 = typeof location === 'undefined' || !/[?&]liftguide=old\b/.test(location.search);
@@ -155,6 +156,7 @@ export class LiftThread {
     //  O2: Brel by name until he has given the way, then the way he gave: zt_brel_1)
     // (LIFTGUIDE-613: a player was lost at every step of the lift: each step now says where its thing is, the two at the top
     //  (the cart pushed, its cock opened) are their own lines, and a star goes to the next spot (liftStar). ?liftguide=old)
+    if (GOALLESS && (f.zt_kell || f.zt_hook || f.zt_irsa)) return ch.goal('gl_zt_lift');
     if ((f.zt_kell || f.zt_hook || f.zt_irsa) && LIFTGUIDE613) {
       const on = !!(f.zt_hook || f.zt_bell || f.zt_ride);
       return (!ch.oh ? ch.goal('zt_obj_lift') : ch.goal(on ? 'oh_zt_lift' : 'oh_zt_hook')) + (ch.oh && !on ? '' : ch.sub(on, 'zt_sub_hook_b')) + ch.sub(!!f.zt_bell, 'zt_sub_bell_b')

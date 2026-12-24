@@ -13,6 +13,7 @@
 //     concrete and dirt the island already has
 // ?deserttown2=old (or any switch the harbour's levels hang on): none of it, the ground as before. No imports but math.
 import { smoothstep } from '../engine/math.js';
+import { KB2412, kbSand } from './keshbeach2412.js';   // (KESHBEACH-2412: plain data and functions, no imports)
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || ''); } catch { return new URLSearchParams(); } })();
 export const DT2 = ['deserttown2', 'desert1812', 'harbourflat', 'ferryquay2112'].every((k) => Q.get(k) !== 'old');
@@ -81,7 +82,7 @@ export const FLOORS = !DT2 ? [] : [
   R('lane-ns', -56, -52, -9, 3, L2.lane), R('lane-sw', -59, -56, -1, 3, L2.lane), R('arch', -61, -59, -1, 3, ARCHWAY),
   R('lane-east', -44, -41, -13, -9, EAST), R('corner', -41, -38, -13, -9, 1.8), R('up', -41, -38, -9, -5, UP), R('terrace-lane', -44, -38, -5, -2, L2.terrace),
 ];
-export const JOINS = !DT2 ? [] : [R('quay wall', -60, -54, -69.3, -68), R('quay flight', -62, -61, -0.7, 2.4)];
+export const JOINS = !DT2 ? [] : [R('quay wall', -60, -54, -69.3, -68), ...(KB2412 ? [] : [R('quay flight', -62, -61, -0.7, 2.4)])];   // (KESHBEACH-2412: no flight: the border stones run along the lane's end)
 export const KERB_W = 0.4;
 const covered = (x, z) => FLOORS.some((f) => x > f.x0 && x < f.x1 && z > f.z0 && z < Math.ceil(f.z1)) || WALLS.some((w) => x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1);
 const DROP = 0.25, EDGE = 0.012;
@@ -136,7 +137,7 @@ const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.54
 const noise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
 const lawnAt = (x, z) => LAWNS.find((r) => inR(r, x, z)) || null;
 const apronAt = (x, z, m = 0) => (CONCRETE.some((r) => out(r, x, z) <= m + 1e-6) ? 1 : 0);   // (its rects end under the edging's middle)
-const earthAt = (x, z) => { let e = 0; for (const r of EARTH) e = Math.max(e, 1 - smoothstep(0, 1.5, out(r, x, z))); return e; };
+const earthAt = (x, z) => { let e = 0; if (kbSand(x, z)) return 0; for (const r of EARTH) e = Math.max(e, 1 - smoothstep(0, 1.5, out(r, x, z))); return e; };
 // how green a lawn is at (x, z): 0 dry (its sand edges, worn patches), 1 green
 const greenAt = (r, x, z) => { const n = noise(x * 0.42 + 7, z * 0.42 - 3) * 0.65 + noise(x * 1.1, z * 1.1 + 20) * 0.35, e = r.dry ? smoothstep(0, 3.5, Math.min(r.x1 + 0.6 - x, z - r.z0 + 0.6)) : 1; return Math.max(0, Math.min(1, (0.25 + 1.0 * n) * (0.35 + 0.65 * e))); };
 // the splat's weights [grass, sand, rock, dirt, paving] (desert.js splatFn, last)

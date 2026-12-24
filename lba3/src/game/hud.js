@@ -10,10 +10,11 @@ import { SPELLSUNIQUE, LIGHTNING_ICON, WIND_ICON } from './spellsunique.js';   /
 import { keyFor, keyLabel, keysFor, PAD_CTRL, PAD1412 } from '../engine/input.js';
 import { keyHtml, Glyphs, padGlyph } from './padglyph.js';   // (CONTROLS-157: the pad's buttons as glyphs)
 import { regionOf, planetOf, PLANETS } from './travel.js';
-import { mapBuilder, regionPlaces, roomName, palOf } from './mapdraw.js';
+import { mapBuilder, regionPlaces, roomName, palOf, HOLONAMES, NAMED_DOORS } from './mapdraw.js';
 import { stage, lookOf, TURN } from './itemlook.js';
 import { splitLead } from './inventory.js';   // (ANSWERS-269: openShow's line, the inventory's first sentence)
-import { TOOL_IDS } from './tools.js';
+import { TOOL_IDS, LANCE } from './tools.js';
+import { ITEMS, coldLance, forkHears } from './items2312.js';   // (ITEMS-2312: the joined tools)
 import './text/wswitch.js';   // (WEAPON-SWITCH: the pill's key hint)
 import './text/modes.js';   // (BEHAVIOUR-MODES: the mode caption)
 import { narrOf } from '../engine/voice.js';   // (NAMETAG-1812: a sign the Dino-Fly reads in Twinsen's box shows no name)
@@ -64,9 +65,22 @@ body.big-text #modecap b { font-size: 19px; } body.big-text #modecap .mk { font-
 
 // the Holomap's regions and planets (CONNECT, VP-9)
 const MODE_COLOR = { ferry: '#5ab0ff', glider: '#ffd860', shuttle: '#ff9ad0', ship: '#ffffff' };
-// where each place sits on the planet's little globe (unit radius; Zeelich's islands round its spaceport island)
+// where each place sits on the planet's little globe before PLANETS-2412 (unit radius; Zeelich's islands round its spaceport island)
 const PLANET_POS = { citadel: [-0.38, 0.22], desert: [0.42, 0.42], hamalayi: [0.08, -0.56], zeelich: [0, 0], ballastra: [-0.2, 0.42], bl_arches: [0.05, -0.02], bl_gardens: [0.3, -0.42], p68: [-0.62, -0.3] };   // (#68: Principal Island, drawn only with ?principal68=1: travel.js PLANETS)   // (EXP-2: Ballastra's three areas)
 PLANETS.zeelich.slice(1).forEach((id, i, a) => { const ang = (i / a.length) * Math.PI * 2 - Math.PI / 2; PLANET_POS[id] = [Math.cos(ang) * 0.66, Math.sin(ang) * 0.66]; });
+// PLANETS-2412 (row 509; the owner 24.12: "and the game's Holomap by it too"): the planets as in LBA, [latitude, longitude,
+// how high: 1 on the ball]: the same table as the star map's (src/boot/globe2412.js PLACES, which says why; tests/title2412.mjs
+// holds the two together). The small globe is glass, turned to where he is; what lies behind shows through it, fainter
+const PLANETS2412 = typeof location === 'undefined' || !/[?&]planets2412=old\b/.test(location.search);
+export const PLANET_AT = {
+  citadel: [-52, 218], desert: [-90, 188], hamalayi: [4, 172], p68: [-31, 122], ballastra: [-35, 10], bl_arches: [0, -8], bl_gardens: [34, 12], zeelich: [-3, 196], isle_otringal: [34, 256], isle_knartas: [-47, 155],
+  isle_mosquibee: [-35, 74, 0.87], isle_celebration: [-54, 319], isle_undergas: [-20, 332, 0.87], isle_platform: [62, 58, 0.87], isle_liftdock: [29, 40], isle_orchard: [36, 172], isle_oldwatch: [-16, 236],
+};
+const PLANET_LOOK = { twinsun: ['#1f6d99', '#0a2a44', '#8fdcff'], zeelich: ['#9a6a9c', '#3c2044', '#f0c0ee'], ballastra: ['#8a7a42', '#352c14', '#ffe6a0'] };
+const globe2412 = (region) => {   // the turn that brings the region near the middle (not quite: what lies about it stays in sight)
+  const [a, b] = PLANET_AT[region] || [0, 0], x = (a * 0.62 * Math.PI) / 180, y = (b * Math.PI) / 180, sx = Math.sin(x), cx = Math.cos(x);
+  return (la, lo, r = 1) => { const p = (la * Math.PI) / 180, q = (lo * Math.PI) / 180 - y, X = Math.cos(p) * Math.sin(q), Y = Math.sin(p), Z = Math.cos(p) * Math.cos(q); return [X * r, -(Y * cx - Z * sx) * r, (Y * sx + Z * cx) * r]; };
+};
 const REGION_NAME = (r) => ({ citadel: 'map_citadel', desert: 'map_desert', hamalayi: 'map_hamalayi', zeelich: 'isle_zeelich', ballastra: 'map_bl_harbor', bl_arches: 'map_bl_arches', bl_gardens: 'map_bl_gardens', p68: 'map_p68' }[r] || r);   // (EXP-2: Ballastra's areas)
 const SHORT_NAME = (r) => ({ p68: 'map_p68_s', citadel: 'map_citadel_s', desert: 'map_desert_s', hamalayi: 'map_hamalayi_s', zeelich: 'map_zeelich_s', ballastra: 'map_bl_harbor', bl_arches: 'map_bl_arches', bl_gardens: 'map_bl_gardens' }[r] || r);
 
@@ -268,7 +282,7 @@ export class HUD {
     // ammunition: darts, the pistol's crystal charge (or its magic cost), the spell's magic cost
     const a = h.arms || {};
     // (EQUIP-2b: the heat flask's carried heat, the seconds it has left; '—' cold)
-    const ammo = w === 'blowgun' ? `${a.darts}` : w === 'laser' ? (a.charge > 0 ? `◆${a.charge}` : '✦2') : w === 'lightning' ? '✦3' : w === 'wind' ? '✦2' : w === 'lance' ? `${a.water}/8` : w === 'heatflask' ? (a.heat > 0 ? `${Math.ceil(a.heat)}s` : '—') : w === 'coldflask' ? `${a.cold}/6` : '';
+    const ammo = w === 'blowgun' ? `${a.darts}` : w === 'laser' ? (a.charge > 0 ? `◆${a.charge}` : '✦2') : w === 'lightning' ? '✦3' : w === 'wind' ? '✦2' : w === 'lance' ? `${a.water}/${LANCE.tank}` : w === 'heatflask' ? (a.heat > 0 ? `${Math.ceil(a.heat)}s` : '—') : w === 'coldflask' ? `${a.cold}/6` : '';
     let ae = el.querySelector('.ammo');
     if (!ae) { ae = document.createElement('span'); ae.className = 'ammo'; ae.style.cssText = 'font-weight:800;color:#ffe35a;font-size:13px;min-width:1ch'; el.querySelector('.name').after(ae); }
     if (this._ammo !== ammo) { this._ammo = ammo; ae.textContent = ammo; ae.style.display = ammo ? '' : 'none'; }
@@ -304,7 +318,7 @@ export class HUD {
     this.weaponShowT = Math.max(0, (this.weaponShowT || 0) - 1 / 60);
     const engaged = c.busy || g.targeting?.lock || g.combat > 0.3;
     // POCKET-SET: the set held out reads out on the pill: its dial (nearness of a hidden hum), lit on each pip
-    const reads = this.pocketMeter(el, w === 'pocketset' ? g.gadgets?.tools : null);
+    const reads = this.pocketMeter(el, w === 'pocketset' || (w === 'fork' && forkHears(a)) ? g.gadgets?.tools : null);
     el.classList.toggle('show', this.weaponShowT > 0 || !!engaged || held > 0 || reads);
     if (this.flashT > 0) { this.flashT -= 1 / 60; if (this.flashT <= 0) el.classList.remove('flash'); }
   }
@@ -389,7 +403,7 @@ export class HUD {
   }
   // a weapon's icon (markup: EQUIP-1's drawn ball and sword, equiplook.js; the others their glyph)
   wpIcon(h, w) { return w === 'ball' ? ballIcon(h.magicLevel) : w === 'sword' ? SWORD_ICON : SPELLSUNIQUE && w === 'lightning' ? LIGHTNING_ICON : SPELLSUNIQUE && w === 'wind' ? WIND_ICON : WEAPON_INFO[w]?.icon || ''; }
-  wpName(h, w) { return t(w === 'blowgun' && h.arms?.blowtron ? 'wp_blowtron' : 'wp_' + w); }
+  wpName(h, w) { return t(w === 'blowgun' && h.arms?.blowtron ? 'wp_blowtron' : w === 'lance' && coldLance(h.arms) ? 'wp_coldlance' : 'wp_' + w); }
   weaponFlash() { const el = $('#weapon'); el?.classList.add('flash'); this.flashT = 0.25; this.weaponShowT = 1.5; }
   // the selector ring: open while held; returns the chosen weapon when it closes
   weaponSelect(open, h, input) {
@@ -401,14 +415,16 @@ export class HUD {
     // way: the line between the blowgun and the sword (ru), the fork between the sword and the laser (rd), the flask
     // between the glove and the fists (ld). The ball keeps the top to itself.
     const DIRS = { up: 'ball', right: 'sword', down: 'pulse', left: 'fists', ur: 'blowgun', dr: 'laser', dl: 'glove', ul: 'lightning', ds: 'pocketset', dt: 'lance', ru: 'line', rd: 'fork', ld: 'heatflask', lu: 'wind' };
+    // (ITEMS-2312: the pistol's big slot holds Arthur's set, then the fork it joins; the small slots they had, and the heat flask's, are gone)
+    if (ITEMS) { DIRS.dr = h.combat.has('fork') ? 'fork' : 'pocketset'; delete DIRS.ds; delete DIRS.rd; delete DIRS.ld; }
     const ANG = { up: 0, ur: 2, ru: 3, right: 4, rd: 5, dr: 6, ds: 7, down: 8, dt: 9, dl: 10, ld: 11, left: 12, lu: 13, ul: 14 };   // (sixteenths of a turn, clockwise from up)
     const SMALL = new Set(['ds', 'dt', 'ru', 'rd', 'ld', 'lu']);   // (lu: SPELLS-613's wind gust, beside the lightning)
     if (open) {
       if (!this.wselOpen) {
         this.wselOpen = true; this.wselPick = h.combat.weapon; el.classList.remove('hidden');
-        if (!el.querySelector('.slot[data-dir="ld"]')) {
+        if (!el.querySelector('.slot[data-dir="dt"]')) {
           // a wider ring (the four axis slots are re-placed on it too): eight round slots, the small ones further out
-          for (const d of ['ur', 'dr', 'dl', 'ul', 'ds', 'dt', 'ru', 'rd', 'ld', ...(SPELLS613 ? ['lu'] : [])]) if (!el.querySelector(`.slot[data-dir="${d}"]`)) { const s = document.createElement('div'); s.className = 'slot'; s.dataset.dir = d; el.insertBefore(s, el.querySelector('.mid')); }
+          for (const d of ['ur', 'dr', 'dl', 'ul', 'ds', 'dt', 'ru', 'rd', 'ld', ...(SPELLS613 ? ['lu'] : [])]) if (DIRS[d] && !el.querySelector(`.slot[data-dir="${d}"]`)) { const s = document.createElement('div'); s.className = 'slot'; s.dataset.dir = d; el.insertBefore(s, el.querySelector('.mid')); }
           Object.assign(el.style, { width: '330px', height: '330px', margin: '-165px 0 0 -165px' });
           for (const s of el.querySelectorAll('.slot')) {
             const k = ANG[s.dataset.dir] * Math.PI / 8, sm = SMALL.has(s.dataset.dir), sz = sm ? 46 : 66, r = sm ? 148 : 108, c = 165 - sz / 2;
@@ -449,7 +465,8 @@ export class HUD {
     // UI-613: the step is not said twice — not while the opening's step panel names it, not when the headline has its words
     const tutStep = UI613 && !!this.game.story?.cur?.steps?.panelStep?.();
     const showStep = stepText && !(UI613 && (tutStep || saysAlready(b.textContent, stepText)));
-    $('#objective').innerHTML = b ? b.outerHTML + (showStep ? `<span class="s next">${t('obj_next')} ${step.innerHTML.replace(/^[\s◆•·-]+/, '')}</span>` : '') : html;
+    const bare = showStep && /^\d+\s*\/\s*\d+$/.test(stepText);   // (a count alone is no step: it goes with the goal, "Wake the three dark crystals 2/3")
+    $('#objective').innerHTML = b ? (bare ? b.outerHTML.replace(/<\/b>$/, ` <span style="white-space:nowrap">${stepText}</span></b>`) : b.outerHTML) + (showStep && !bare ? `<span class="s next">${t('obj_next')} ${step.innerHTML.replace(/^[\s◆•·-]+/, '')}</span>` : '') : html;
     $('#pause-objective').innerHTML = html;
     $('#holomap .objective').innerHTML = html;
     const goal = goalOf(html) + (stepText && !tutStep ? ' | ' + stepText.replace(/\s*\(\d+\s*\/\s*\d+\)/g, '') : '');   // (UI-613: the opening's steps do not bring the goal panel back: their own panel shows them)
@@ -555,13 +572,16 @@ export class HUD {
   }
 
   // big chapter title that fades in and out over the game
-  chapterCard(small, title) {
+  // (BIGCH-2412: `sub`, the first part's name under a big chapter's; `part`, a part's own small card)
+  chapterCard(small, title, sub = '', part = false) {
     const el = document.querySelector('#chapter');
     el.querySelector('small').textContent = small;
     el.querySelector('h2').textContent = title;
+    const p = el.querySelector('p'); if (p) p.textContent = sub;
+    el.classList.toggle('part', part); this.cardPart = part;
     el.classList.add('show');
     clearTimeout(this._chT);
-    this._chT = setTimeout(() => el.classList.remove('show'), 3800);
+    this._chT = setTimeout(() => el.classList.remove('show'), part ? 2800 : 3800);
   }
   // (the story times the card in game time when a first line waits for it: Story.holdForCard)
   chapterCardHold() { clearTimeout(this._chT); }
@@ -781,14 +801,21 @@ export class HUD {
   openMenu(titleKey, items, onPick, onClose, opts = {}) {
     const el = $('#shop');
     el.classList.remove('goods', 'show');
+    const np = opts.pics?.filter(Boolean).length || 0; el.classList.toggle('three', np === 3); el.classList.toggle('four', np > 3);
+    el.classList.toggle('choice', !!opts.pics);   // (CHOICE-2412: a story's choice, each answer a picture: choice2412.js)
     this.shopForced = !!opts.forced;
-    const close = () => { el.classList.add('hidden'); this.shopOpen = false; onClose(); };
+    const shut = () => { el.classList.add('hidden'); el.classList.remove('choice', 'three', 'four'); this.shopOpen = false; };
+    const close = () => { shut(); onClose(); };
     const render = () => {
       el.innerHTML = `<h2>${t(titleKey)}</h2>` +
         items.map((it, i) => `<button class="item" data-i="${i}" ${it.disabled ? 'disabled' : ''}><span>${t(it.key)}</span><b>${it.note ? t(it.note) : ''}</b></button>`).join('') +
-        (this.shopForced ? '' : `<button class="leave">${t('menu_cancel')}</button>`);
-      el.querySelectorAll('.item').forEach((b) => b.addEventListener('click', () => { const it = items[+b.dataset.i]; if (it.disabled) return; el.classList.add('hidden'); this.shopOpen = false; onPick(it); }));
+        (this.shopForced || opts.pics?.some((p) => !p) ? '' : `<button class="leave">${t('menu_cancel')}</button>`);   // (an answer without a picture, "not now", stands in Cancel's place)
+      el.querySelectorAll('.item').forEach((b) => b.addEventListener('click', () => { const it = items[+b.dataset.i]; if (it.disabled) return; shut(); onPick(it); }));
       el.querySelector('.leave')?.addEventListener('click', close);
+      if (opts.pics) el.querySelectorAll('.item').forEach((b, i) => {
+        if (opts.pics[i]) { const f = document.createElement('div'); f.className = 'shot'; f.append(opts.pics[i]); b.prepend(f); } else b.classList.add('plain');
+        b.addEventListener('mousemove', (e) => { if ((e.movementX || e.movementY) && this.shopSel !== i) { this.shopSel = i; this._shopFocus(); } });
+      });
       this._shopFocus();
     };
     this.shopRender = render;
@@ -806,8 +833,9 @@ export class HUD {
   shopNav(input) {
     const btns = [...document.querySelectorAll('#shop button')];
     const move = (d) => { this.shopSel = (this.shopSel + d + btns.length) % btns.length; if ($('#shop').classList.contains('goods')) this.shopRender(); else this._shopFocus(); this.game.audio.play('blip'); };
-    if (input.menu('down')) move(1);
-    if (input.menu('up')) move(-1);
+    const row = $('#shop').classList.contains('choice');   // (CHOICE-2412: the answers stand side by side)
+    if (input.menu('down') || (row && input.menu('right'))) move(1);
+    if (input.menu('up') || (row && input.menu('left'))) move(-1);
     if (input.menu('ok')) btns[this.shopSel]?.click();
     // Back: Esc (pause), the ball key as before, and B on a pad (as the menus' Back: main.js menuNav)
     else if ((input.menu('back') || input.pressed('ball')) && !this.shopForced) this.shopClose();
@@ -1090,7 +1118,7 @@ export class HUD {
     const inV = (x, y, m = 0) => x >= -m && y >= -m && x <= W + m && y <= H + m;
     const pts = [];   // markers, for the labels to keep clear of
     const ms = sc * 1.5, ppc = ppm / sc;   // (screen px per metre: the smaller places are named once there is room)
-    const minor = ppc >= 2.6 || V.zoom >= 1.7, doors = ppc >= 7;
+    const minor = ppc >= (HOLONAMES ? 2.2 : 2.6) || V.zoom >= 1.7, doors = ppc >= 7;   // (HOLONAMES: on a 1280 × 720 window too)
     // places: a small dot where each is (the minor ones once zoomed in)
     const places = (this._places[region] ||= regionPlaces(g, region));
     for (const p of places) {
@@ -1104,7 +1132,8 @@ export class HUD {
     for (const d of this._doors(region)) {
       const x = px(d.x), y = pz(d.z); if (!inV(x, y)) continue;
       this._door(ctx, x, y, d.used, ms);
-      pts.push({ m: { label: doors ? roomName(d.room) : null }, prio: 3, x, y, r: 6 * ms });
+      const named = HOLONAMES && minor && (d.used || NAMED_DOORS.has(d.room));   // (HOLONAMES: as in LBA2, the places it names, and those he has been in)
+      pts.push({ m: { label: doors || named ? roomName(d.room) : null }, prio: named ? 2 : 3, x, y, r: 6 * ms });
     }
     for (const p of Object.values(g.travel?.points || {})) {
       if (p.region !== region) continue;
@@ -1120,7 +1149,7 @@ export class HUD {
       if (!inV(x, y)) { if (m.kind === 'star') this._edgeArrow(ctx, x, y, W, H, sc, m.color); continue; }
       const s = m.kind === 'star' ? ms * 1.3 : ms * 0.7;
       this._marker(ctx, x, y, m, s);
-      pts.push({ m, prio: m.kind === 'star' ? 0 : 3, x, y, r: (m.r || 4) * s });
+      pts.push({ m, prio: m.kind === 'star' ? 0 : 3, x, y, r: (m.r || 4) * s, soft: HOLONAMES && !m.label && m.kind !== 'star' });   // (soft: a person's dot, which walks about, doesn't take a place's name off the map)
     }
     // Twinsen: his arrow shows his facing (indoors: a ring at the door he went in by)
     let hx = null, hy = null;
@@ -1195,6 +1224,28 @@ export class HUD {
     return { x: x0, y: y0, w: S, h: S + th };
   }
 
+  // (PLANETS-2412) the small globe's own shape: a few of its lines, and what makes each planet itself: Twinsun's mountains round
+  // its equator and the white desert on its south pole, the core that glows in Zeelich, Ballastra's one canal
+  _glassGlobe(ctx, G, tilt, planet, R0) {
+    const line = (f, n, color, w, far = 0.3) => { ctx.strokeStyle = color; ctx.lineWidth = w; const base = ctx.globalAlpha; let was = null, a = tilt(f(0)); for (let i = 1; i <= n; i++) { const b = tilt(f(i / n)), front = b[2] >= 0; if (front !== was) { if (was !== null) ctx.stroke(); ctx.globalAlpha = base * (front ? 1 : far); ctx.beginPath(); ctx.moveTo(a[0], a[1]); was = front; } ctx.lineTo(b[0], b[1]); a = b; } ctx.stroke(); ctx.globalAlpha = base; };
+    const c = PLANET_LOOK[planet][2], k = Math.max(1, R0 / 60); ctx.save(); ctx.lineJoin = 'round'; ctx.globalAlpha = 0.3;
+    for (const la of [-60, -30, 0, 30, 60]) line((q) => G(la, q * 360), 48, c, 0.8 * k); for (let lo = 0; lo < 180; lo += 30) line((q) => G(q * 360, lo), 48, c, 0.8 * k);
+    ctx.globalAlpha = 1;
+    if (planet === 'twinsun') { line((q) => { const i = Math.round(q * 72); return G(i % 2 ? 6 + 2.5 * Math.sin(i * 1.7) : -3 + 1.5 * Math.sin(i * 2.3), i * 5, i % 2 ? 1.045 : 1.01); }, 72, 'rgba(214,228,240,0.72)', 1.15 * k, 0.2);   // (calmer than the dot that says where he is)
+      const P = []; for (let i = 0; i < 28; i++) P.push(G(-71 + 3 * Math.sin(i * 1.9), (i * 360) / 28)); ctx.beginPath(); P.map(tilt).forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.globalAlpha = G(-90, 0)[2] > 0 ? 0.75 : 0.25; ctx.fillStyle = '#e2b87a'; ctx.fill(); }
+    if (planet === 'zeelich') { const o = tilt([0, 0, 0]), g = ctx.createRadialGradient(o[0], o[1], 0, o[0], o[1], R0 * 0.62); g.addColorStop(0, 'rgba(255,120,70,0.6)'); g.addColorStop(1, 'rgba(255,90,60,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o[0], o[1], R0 * 0.62, 0, Math.PI * 2); ctx.fill(); }
+    if (planet === 'ballastra') line((q) => G(34 - 69 * q, 12 - 40 * q + 38 * q * q), 24, '#7fe0ea', 2.4 * k);
+    ctx.restore();
+  }
+
+  _globeLink(ctx, G, tilt, A, B, color, dashed) {   // an open way, over the ball from place to place
+    const xyz = ([a, b]) => { const p = (a * Math.PI) / 180, q = (b * Math.PI) / 180; return [Math.cos(p) * Math.sin(q), Math.sin(p), Math.cos(p) * Math.cos(q)]; }, u = xyz(A), v = xyz(B), w = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]))), s = Math.sin(w) || 1; let a = null;
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2;
+    for (let i = 0; i <= 20; i++) { const k = i / 20, m = Math.sin((1 - k) * w) / s, n = Math.sin(k * w) / s, d = [0, 1, 2].map((q) => (w < 1e-3 ? u[q] : u[q] * m + v[q] * n)), h = (A[2] || 1) * (1 - k) + (B[2] || 1) * k + 0.1 * Math.sin(k * Math.PI), b = tilt(G((Math.asin(Math.max(-1, Math.min(1, d[1]))) * 180) / Math.PI, (Math.atan2(d[0], d[2]) * 180) / Math.PI, h));
+      if (a && !(dashed && i % 2)) { ctx.globalAlpha = b[2] < 0 ? 0.3 : 1; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } a = b; }
+    ctx.restore();
+  }
+
   // the planet: its places at their places on a schematic globe, the open travel links between them
   _planetInset(ctx, S, planet, region, time) {
     const g = this.game, T = g.travel;
@@ -1203,37 +1254,44 @@ export class HUD {
     ctx.strokeStyle = 'rgba(160,240,255,0.7)'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, S - 2, S - 2);
     const cx = S / 2, cy = S / 2 + 8, R0 = S * 0.36;
     const grd = ctx.createRadialGradient(cx - R0 * 0.3, cy - R0 * 0.3, R0 * 0.1, cx, cy, R0);
-    if (planet === 'zeelich') { grd.addColorStop(0, '#f8d8ec'); grd.addColorStop(1, '#8a5a8a'); } else { grd.addColorStop(0, '#7ad0ff'); grd.addColorStop(1, '#1a4a7a'); }
+    if (PLANETS2412) { const c = PLANET_LOOK[planet]; grd.addColorStop(0, c[0]); grd.addColorStop(1, c[1]); } else if (planet === 'zeelich') { grd.addColorStop(0, '#f8d8ec'); grd.addColorStop(1, '#8a5a8a'); } else { grd.addColorStop(0, '#7ad0ff'); grd.addColorStop(1, '#1a4a7a'); }
     ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, Math.PI * 2); ctx.fill();
-    const at = (id) => { const p = PLANET_POS[id]; return p ? [cx + p[0] * R0, cy + p[1] * R0] : null; };
+    const G = PLANETS2412 ? globe2412(region) : null, tilt = (v) => [cx + v[0] * R0, cy + v[1] * R0, v[2]];
+    if (G) this._glassGlobe(ctx, G, tilt, planet, R0);
+    const at = (id) => { if (G) { const a = PLANET_AT[id]; return a ? tilt(G(a[0], a[1], a[2])) : null; }  const p = PLANET_POS[id]; return p ? [cx + p[0] * R0, cy + p[1] * R0] : null; };
     // the open links
     const fs = Math.max(10, Math.round(S / 20));
     ctx.font = `600 ${fs}px Rubik, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    let shipN = 0;
+    let shipN = 0; const flights = new Set();
     for (const r of T?.routes || []) {
       if (!r.gate(g.story)) continue;
       const A = T.points[r.a], Bp = T.points[r.b];
       if (r.mode === 'ship') {   // off the planet
         const here = planetOf(A.region) === planet ? A : Bp, p = at(here.region); if (!p) continue;
         ctx.strokeStyle = MODE_COLOR.ship; ctx.setLineDash([4, 4]); ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(S - 14, 16); ctx.stroke(); ctx.setLineDash([]);
-        const other = planetOf((here === A ? Bp : A).region), ly = 30 + (shipN++) * (fs + 3);   // (EXP-2: one line a destination planet, under each other)
+        const other = planetOf((here === A ? Bp : A).region);
+        if (G) { flights.add(other); ctx.globalAlpha = p[2] < 0 ? 0.35 : 1; }   // (PLANETS-2412: each planet is named once, over the globe, not across it)
+        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(S - 14, G ? 22 + 2 * fs : 16); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+        if (G) continue;
+        const ly = 30 + (shipN++) * (fs + 3);   // (EXP-2: one line a destination planet, under each other)
         ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(t('map_to_' + other), S - 8, ly); ctx.textAlign = 'center';
         continue;
       }
       if (planetOf(A.region) !== planet) continue;
       if (r.mode === 'shuttle' && A.id !== 'zeelich_shuttle' && Bp.id !== 'zeelich_shuttle') continue;   // (drawn as a star from the spaceport island)
       const a = at(A.region), b = at(Bp.region); if (!a || !b) continue;
+      if (G) { this._globeLink(ctx, G, tilt, PLANET_AT[A.region], PLANET_AT[Bp.region], MODE_COLOR[r.mode], r.mode === 'glider'); continue; }
       ctx.strokeStyle = MODE_COLOR[r.mode]; ctx.lineWidth = 2; ctx.setLineDash(r.mode === 'glider' ? [5, 3] : []);
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo((a[0] + b[0]) / 2 + (b[1] - a[1]) * 0.2, (a[1] + b[1]) / 2 - (b[0] - a[0]) * 0.2, b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
     }
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; [...flights].forEach((o, i) => ctx.fillText(t('map_to_' + o), S - 8, 13 + i * (fs + 3))); ctx.textAlign = 'center';
     // the places
     for (const id of PLANETS[planet]) {
       const p = at(id); if (!p || !g.regions.has(id) && id !== 'citadel') continue;
-      ctx.fillStyle = id === region ? '#fff' : '#cfeeff'; ctx.strokeStyle = '#111'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(p[0], p[1], id === region ? 4.5 : 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.globalAlpha = p[2] < 0 ? 0.45 : 1; ctx.fillStyle = id === region ? '#fff' : '#cfeeff'; ctx.strokeStyle = '#111'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(p[0], p[1], id === region ? 4.5 : 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
       if (id === region) { ctx.strokeStyle = '#7ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], 7 + Math.sin(time * 5) * 2, 0, Math.PI * 2); ctx.stroke(); }
-      if (id === region || (S >= 120 * (this.holo.width / (this._holoCss || this.holo.width)) && planet === 'twinsun')) { ctx.fillStyle = '#e8fbff'; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.lineWidth = 3; const ly = p[1] + (PLANET_POS[id][1] < 0 ? -10 : 11); const tx = t(SHORT_NAME(id)); ctx.strokeText(tx, p[0], ly); ctx.fillText(tx, p[0], ly); }
+      if (id === region || (S >= 120 * (this.holo.width / (this._holoCss || this.holo.width)) && planet === 'twinsun')) { ctx.fillStyle = '#e8fbff'; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.lineWidth = 3; const ly = p[1] + ((G ? p[1] < cy : PLANET_POS[id][1] < 0) ? -10 : 11); const tx = t(SHORT_NAME(id)); ctx.strokeText(tx, p[0], ly); ctx.fillText(tx, p[0], ly); }
     }
     // (WAVE5 H-14: Ilka's warm-ground map, once copied: a violet ring round each place where a singing crystal still hums)
     const hums = g.story?.depth?.w5?.humRegions?.();
@@ -1260,7 +1318,8 @@ export class HUD {
   _placeLabels(ctx, pts, W, H, rects, sc) {
     const fs = Math.round(Math.max(12, 13 * sc));
     const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-    const blocks = pts.map((o) => ({ x: o.x - o.r - 1, y: o.y - o.r - 1, w: 2 * o.r + 2, h: 2 * o.r + 2 })).concat(rects);
+    const box = (o) => ({ x: o.x - o.r - 1, y: o.y - o.r - 1, w: 2 * o.r + 2, h: 2 * o.r + 2 });
+    const blocks = pts.map(box).concat(rects), hard = pts.filter((o) => !o.soft).map(box).concat(rects);
     const placed = [], seen = new Set();
     const order = pts.filter((o) => o.m.label).sort((a, b) => (a.prio ?? 3) - (b.prio ?? 3));
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1273,10 +1332,15 @@ export class HUD {
       const w = ctx.measureText(text).width + 8 * sc, h = f + 4 * sc, gx = o.r + 4 * sc + w / 2, gy = o.r + 3 * sc + h / 2;
       const tries = [[0, -gy], [0, gy], [gx, 0], [-gx, 0], [gx, -h], [-gx, -h], [gx, h], [-gx, h], [0, -gy - h], [0, gy + h]];
       let at = null;
-      for (const [dx, dy] of tries) {
+      // (HOLONAMES: a main place's name looks further out too, then over the people's dots, before it is left out)
+      const more = HOLONAMES && o.prio <= 1 ? [...tries, [gx, -2 * h], [-gx, -2 * h], [gx, 2 * h], [-gx, 2 * h], [0, -gy - 2 * h], [0, gy + 2 * h]] : tries;
+      for (const [B, T] of HOLONAMES && o.prio <= 2 ? [[blocks, tries], [hard, more]] : [[blocks, tries]]) {
+      if (at) break;
+      for (const [dx, dy] of T) {
         const cx = Math.min(W - w / 2 - 2, Math.max(w / 2 + 2, o.x + dx)), cy = Math.min(H - h / 2 - 2, Math.max(h / 2 + 2, o.y + dy));
         const b = { x: cx - w / 2, y: cy - h / 2, w, h, cx, cy };
-        if (!placed.some((p) => hit(p, b)) && !blocks.some((p) => hit(p, b))) { at = b; break; }
+        if (!placed.some((p) => hit(p, b)) && !B.some((p) => hit(p, b))) { at = b; break; }
+      }
       }
       if (!at) {
         if (o.m.kind !== 'star') continue;

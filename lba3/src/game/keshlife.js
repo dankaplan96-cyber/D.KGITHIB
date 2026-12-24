@@ -35,6 +35,7 @@ import { AWNING317, capGeo, capH, site } from './fittings.js';   // (AWNING-317:
 // (DESERT-1812 D0: the cool room, Lumi, the sail, the screens and the board are desert1812/kesh.js's; the drift and the
 //  yacht's routes desert1812/paths.js's; the names here as before)
 import { COOL, LUMI, SAIL, SCREENS, BOARD } from './desert1812/kesh.js';
+import { KB2412 } from './keshbeach2412.js';   // (KESHBEACH-2412: the café's stall where the east heap stood)
 import { DRIFT, YACHT_ROUTES } from './desert1812/paths.js';
 import { D3 } from './desert1812/extras.js';   // (DESERT-1812 D3: Hesk's poles cut; ?desert1812=old)
 import { FINISH2112 } from './finish2112.js';   // (FINISH-2112: the cool room stair's cheek and head wall; ?finish2112=old)
@@ -275,7 +276,7 @@ export function buildKesh({ group, col, H, W, updaters, ox, oz }) {
     col({ type: 'box', x: sx, z: sz, hw: 0.72, hd: 0.25, top: gy + 0.95, noStand: true, seeThrough: true });
     out.shelf = { x: sx, z: sz };
     // spoil heaps either side (Kesh dug the door out), a shovel, planks of shoring
-    for (const [hx, hz, r, hh] of [[X0 - 0.9, Z1 + 1.6, 1.3, 0.8], [X1 + 2.1, Z1 + 1.3, 1.0, 0.65]]) {
+    for (const [hx, hz, r, hh] of [[X0 - 0.9, Z1 + 1.6, 1.3, 0.8], ...(KB2412 ? [] : [[X1 + 2.1, Z1 + 1.3, 1.0, 0.65]])]) {
       B.add(new THREE.SphereGeometry(r, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, hh / r, 0.8), sandM, hx, H(hx, hz) - 0.08, hz, 0, 0.4, 0);
       col({ type: 'cyl', x: hx, z: hz, r: r * 0.85, top: H(hx, hz) + hh, noStand: true });
     }
@@ -492,10 +493,13 @@ export function buildKesh({ group, col, H, W, updaters, ox, oz }) {
   {
     const mat = new THREE.MeshStandardMaterial({ map: reedTex(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.95 });
     const SB = new Batch(group);   // (all the panels in one draw)
-    for (const s of SCREENS) {
+    for (const s of KB2412 ? SCREENS.slice(0, 1) : SCREENS) {   // (KBFENCE-2412, the owner on v251: the south one climbed the ridge of KESHBEACH-2412 in steps: gone)
       const [a, b] = s, L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / 2.0), ry = -Math.atan2(b[1] - a[1], b[0] - a[0]);
-      for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, z = a[1] + (b[1] - a[1]) * i / n; B.add(cyl(0.05, 0.06, 1.75, 6, 0), darkWood, x, H(x, z) + 0.75, z); }
+      // (and none of the north one stands in the harbour's water)
+      const hAt = (i) => H(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n), on = (i) => i >= 0 && i < n && (!KB2412 || Math.min(hAt(i), hAt(i + 1)) > 0.2);
+      for (let i = 0; i <= n; i++) if (on(i - 1) || on(i)) { const x = a[0] + (b[0] - a[0]) * i / n, z = a[1] + (b[1] - a[1]) * i / n; B.add(cyl(0.05, 0.06, 1.75, 6, 0), darkWood, x, H(x, z) + 0.75, z); }
       for (let i = 0; i < n; i++) {
+        if (!on(i)) continue;
         const t0 = (i + 0.5) / n, x = a[0] + (b[0] - a[0]) * t0, z = a[1] + (b[1] - a[1]) * t0, y = H(x, z);
         SB.add(new THREE.PlaneGeometry(L / n, 1.5), mat, x, y + 0.7, z, 0, ry, 0);
         col({ type: 'box', x, z, hw: L / n / 2, hd: 0.08, rot: ry, top: y + 1.5, noStand: true, seeThrough: true });

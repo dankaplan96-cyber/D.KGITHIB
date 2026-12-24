@@ -13,9 +13,13 @@ export const GREEN_PALMS = [
   [9.7, -103.5, 1, 4.4, 'dry'], [103.6, 12.1, 1, 5.2, 'dry'], [107.1, -47.8, 0.95, 1.9, 'dry'],
   [-61.4, -28.3, 0.95, 4.0, 'green'], [101.7, 53, 1, 0.9, 'green'], [119.8, -123.9, 0.95, 2.4, 'green'], [118.3, -107.1, 1, 5.6, 'green'],
 ];
-export const GREEN_CACTI = [[-77.9, 24.4, 3, 0.2], [-47.4, 38.3, 3, 0], [-64.5, 56.5, 3, 1.5], [-27.9, 32.3, 3, 1.6], [32, 4.8, 3, 0.4], [68.8, -22.9, 3, 0.1], [27.1, -28.3, 3, 2.9], [70.2, -38.2, 3, 1.4], [74.1, -43.1, 2.8, 0], [64.9, -116.1, 3, 0.3]];
+// (SCENECLEAR-2412, ?sceneclear=old: the one 4.8 m west of the bore's test stand stood before the lens in Dallan's test,
+//  the desert's best scene; 9 m south-west of it now. The bush by the post's gate stood before Dallan and Twinsen in the talk at the
+//  gate, chapter 5 (the critic's S3): 10 m north along the fence)
+export const SCENECLEAR = typeof location === 'undefined' || !/[?&]sceneclear=old\b/.test(location.search);
+export const GREEN_CACTI = [[-77.9, 24.4, 3, 0.2], [-47.4, 38.3, 3, 0], [-64.5, 56.5, 3, 1.5], [-27.9, 32.3, 3, 1.6], [32, 4.8, 3, 0.4], SCENECLEAR ? [66.2, -30.2, 3, 0.1] : [68.8, -22.9, 3, 0.1], [27.1, -28.3, 3, 2.9], [70.2, -38.2, 3, 1.4], [74.1, -43.1, 2.8, 0], [64.9, -116.1, 3, 0.3]];
 export const GREEN_AGAVES = [[-74.2, 41.9, 1, 0.4], [-68.4, 35.5, 0.95, 2.1], [65.4, -109.2, 1, 1.1]];
-export const GREEN_BUSHES = [[-23.3, -51.6, 1, 0.5], [10.9, -89, 1, 2.4], [71.6, -15.7, 0.95, 4.1], [67.4, -76.2, 1, 1.3], [69.8, -112.3, 1, 3.3]];
+export const GREEN_BUSHES = [[-23.3, -51.6, 1, 0.5], [10.9, -89, 1, 2.4], SCENECLEAR ? [70.6, -5.4, 0.95, 4.1] : [71.6, -15.7, 0.95, 4.1], [67.4, -76.2, 1, 1.3], [69.8, -112.3, 1, 3.3]];
 // two cacti of ours a few metres off the original's own by the oasis: moved there (left out of the scatter, set above)
 const MOVED = [[-76, 19.9], [-64, 48.3]];
 // nothing else scattered on a plant's spot (desert.js placeClear: after the draws, so the rest keep their places)

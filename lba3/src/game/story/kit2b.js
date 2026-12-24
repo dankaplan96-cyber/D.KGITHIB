@@ -29,6 +29,7 @@ import { ChapterBase } from './base.js';
 import { MAT, rbox, cyl, sphere, torus, crate, canvasTex, Kit } from '../props.js';
 import { rockGeometry } from '../vegetation.js';
 import { FLASK } from '../tools.js';
+import { ITEMS } from '../items2312.js';   // (ITEMS-2312: no heat flask; the chest melts to the wind across the brazier)
 import { WATER_FLOOR } from '../../engine/physics.js';
 // CLOVER-BALANCE option A (the user, 25.11): the cloud-canal crate, Ilka's tin and the frozen chest pay kashes, no clover leaf
 export const KIT2B_KASHES = { crate: 22, dtin: 10, chest: 20 };
@@ -290,6 +291,12 @@ export class Kit2b extends ChapterBase {
       const ice = new THREE.Mesh(new THREE.IcosahedronGeometry(0.72, 1).scale(1.05, 0.85, 0.85), MAT.glass('#dff4ff', 0.6)); ice.position.y = 0.4; grp.add(ice);
       P.add({ type: 'cyl', x: ch.x, z: ch.z, r: 0.62, top: ch.y + 1.0, noStand: true });
       this.chest = { room: 'hamalayi', grp, lid, ice, ...ch, meltT: 0 };
+      // (ITEMS-2312: the wind spell from behind the brazier, toward the chest: a faced site, spells613.js)
+      if (ITEMS) {
+        const l = Math.hypot(br.x - ch.x, br.z - ch.z) || 1, face = { x: (br.x - ch.x) / l, z: (br.z - ch.z) / l };
+        g.wind?.addSite({ id: 'e2b_brazier', kind: 'fire', room: 'hamalayi', x: br.x, y: br.y + 0.8, z: br.z, r: 0.6, h: 2.4, face, done: () => !!this.f.e2b_chestFree,
+          hit: () => { for (let i = 0; i < 12; i++) g.particles.spawn({ x: br.x, y: br.y + 0.9, z: br.z, vx: -face.x * (3 + Math.random() * 2) + (Math.random() - 0.5), vy: 0.3 + Math.random() * 0.5, vz: -face.z * (3 + Math.random() * 2) + (Math.random() - 0.5), color: i % 3 ? '#ffb060' : '#ff7a30', a: 0.6, s0: 0.15, s1: 0.8, life: 0.8, drag: 1.2, add: 0.7, cell: 0, fi: 0.03, fo: 0.5 }); this.freeChest(); } });
+      }
     }
     k.flush();
   }
@@ -368,13 +375,19 @@ export class Kit2b extends ChapterBase {
     }
     const H = this.chest;
     if (H && !f.e2b_chestFree && hit(H.x, H.z, 2.2) && Math.abs(H.y - o.y) < 2) {
-      f.e2b_chestFree = true; f.e2b_chestSeen = true; H.meltT = 1.6;
-      g.particles.burst(H.x, H.y + 0.6, H.z, '#f4f4f4', 22, 1.1);
-      g.gadgets.tools.sound('steam');
-      this.chain([['hero', 'e2b_chest_free']], () => g.save(false));
-      return true;
+      return this.freeChest();
     }
     return false;
+  }
+  // the ice off the monks' chest (the heat flask; ITEMS-2312: the brazier's heat on the wind)
+  freeChest() {
+    const g = this.game, f = this.f, H = this.chest;
+    if (!H || f.e2b_chestFree) return false;
+    f.e2b_chestFree = true; f.e2b_chestSeen = true; H.meltT = 1.6;
+    g.particles.burst(H.x, H.y + 0.6, H.z, '#f4f4f4', 22, 1.1);
+    g.gadgets.tools.sound('steam');
+    this.chain([['hero', 'e2b_chest_free']], () => g.save(false));
+    return true;
   }
   // what the line can catch here: cord rings (with the route they reel along) and loose things
   lineTargets() {
@@ -487,7 +500,7 @@ export class Kit2b extends ChapterBase {
       case 'e2b_chest': {
         const H = this.chest;
         f.e2b_chestSeen = true;
-        if (!f.e2b_chestFree) return hero(this.A.heatflask ? ['e2b_chest_look', 'e2b_chest_look2'] : this.once190('chest', 'e2b_chest_look', 'p190_chest_later'));
+        if (!f.e2b_chestFree) return hero(ITEMS ? ['e2b_chest_look', this.A.wind ? 'it23_chest_blow' : 'it23_chest_wind'] : this.A.heatflask ? ['e2b_chest_look', 'e2b_chest_look2'] : this.once190('chest', 'e2b_chest_look', 'p190_chest_later'));
         h.actAt(H.x, H.z, 'use', 0.8, () => {
           if (f.e2b_chest) return;
           f.e2b_chest = true; this.applyFlags();
@@ -533,10 +546,10 @@ export class Kit2b extends ChapterBase {
     if (id === 'ilka' && f.c4_notebook && !A.fork && this.at('dig')) {
       if (this.ownFirst(npc)) return true;
       return c([['ilka', 'e2b_ilka_f1'], ['ilka', 'e2b_ilka_f2'], ['ilka', 'e2b_ilka_f3'], ['hero', 'e2b_tw_f1'], ['ilka', 'e2b_ilka_f4'], ['ilka', 'e2b_ilka_f5']],
-        () => this.gain('fork', 'it_fork', 'e2b_toast_forkhow', () => { if (g.state === 'play' && npc.present) this.story.talk(npc); }));
+        () => this.gain('fork', 'it_fork', 'e2b_toast_forkhow', () => { if (ITEMS && this.A.pocketset) g.hud.toast('it23_toast_joined'); if (g.state === 'play' && npc.present) this.story.talk(npc); }));
     }
     // Tashi, Lhar's smith, once Yorna has told of the frozen winch: the heat flask
-    if (id === 'lhar1' && f.c6_yorna && !A.heatflask && this.at('pass')) {
+    if (!ITEMS && id === 'lhar1' && f.c6_yorna && !A.heatflask && this.at('pass')) {
       if (this.ownFirst(npc)) return true;
       return c([['lhar1', 'e2b_tashi_1'], ['lhar1', 'e2b_tashi_2'], ['lhar1', 'e2b_tashi_3'], ['hero', 'e2b_tw_tashi'], ['lhar1', 'e2b_tashi_4']],
         () => this.gain('heatflask', 'it_heatflask', 'e2b_toast_flaskhow'));

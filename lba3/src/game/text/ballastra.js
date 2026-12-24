@@ -13,7 +13,7 @@ import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
 
 Object.assign(STR.en, {
-  n_tessa: 'Tessa', n_bl_quill: 'Hollis', n_bl_hobb: 'Tull', n_bl_ferro: 'Ferro', n_bl_wenna: 'Wenna', n_bl_corvin: 'Corvin',
+  n_tessa: 'Tessa', n_bl_quill: 'Hollis', n_bl_hobb: 'Sten', n_bl_ferro: 'Ferro', n_bl_wenna: 'Wenna', n_bl_corvin: 'Corvin',
   n_bl_halden: 'Halden', n_bl_mags: 'Mags', n_bl_dunn: 'Dunn', n_bl_sorrel: 'Sorrel', n_bl_brin: 'Marten', n_bl_ottie: 'Ottie', n_bl_nuna: 'Nuna',
   n_doranradio: 'Doran (radio)',
   tr_ballastra_port: 'Ballastra: Float Harbor',
@@ -57,8 +57,8 @@ Object.assign(STR.en, {
   bl_fe_1: "Halfway. Too low for the basin, too high for the sea. Four days' catch in the hold, and the ice ran out yesterday.",
   bl_te_3: "One job. Free that boat, then we'll talk about labels.",
   bl_te_h1: "The crank moves the counterweight. I've tried every notch. Try them yourself if you don't believe me.",
-  bl_te_h2: 'Every notch, four days. Tull thinks the weight is too light. Tull thinks a lot of things, over by crane B.',
-  bl_te_h3: "Tull's load hangs from crane B's jib. The red latch up there is too high for anyone with knees.",
+  bl_te_h2: 'Every notch, four days. Sten thinks the weight is too light. Sten thinks a lot of things, over by crane B.',
+  bl_te_h3: "Sten's load hangs from crane B's jib. The red latch up there is too high for anyone with knees.",
   bl_te_h4: "Now the load is lying on my walkway. It wants to sit on the weight, and the weight's in the wrong place for it.",
   bl_te_crank: "High weight, low deck. It's backwards. Everything on this lift is backwards.",
   bl_fe_wait: "Every hour up here the hold gets warmer. I've salted what I can.",
@@ -223,7 +223,7 @@ Object.assign(STR.en, {
   bl_obj_find: "Find Tessa's Float Repairs",
   bl_obj_lift: "Free Ferro's boat from the lift",
   bl_sub_crank: 'Crank the counterweight',
-  bl_sub_load: "Crane B's load (Tull)",
+  bl_sub_load: "Crane B's load (Sten)",
   bl_sub_level: 'Bring the deck level with the basin',
   bl_obj_shed: 'Show Tessa the label',
   bl_obj_water: 'Find out why the Water Gardens are dry',

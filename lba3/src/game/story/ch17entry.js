@@ -32,6 +32,7 @@
 //      Sela leave their usual places for it); talked to again, one line each. ?principal68=old: none of it.
 // The free roam's own objective stays its headline ("See how everyone is doing") until the council opens; then the
 // council's headline and its two threads.
+import { BIG, bigCard, pageTitle } from '../bigchapters2412.js';
 import * as THREE from 'three';
 import { t } from '../i18n.js';
 import { Cinematic } from '../../engine/cinematic.js';
@@ -234,7 +235,7 @@ export class Ch17Entry {
     this._busy = true;
     if (sp) { H.pos.set(sp.x, H.pos.y, sp.z); H.prevPos?.copy?.(H.pos); H.angle = sp.a; H.sync?.(); }
     const n = S.number('core');
-    g.hud.chapterCard(n ? t('chapter_n', { n: n + 1 }) : '', t('c17_title'));
+    if (BIG) bigCard(g, 'c17'); else g.hud.chapterCard(n ? t('chapter_n', { n: n + 1 }) : '', t('c17_title'));
     // (the first line waits for the card, as a chapter's own does: Story.holdForCard)
     const held = [], own = Object.prototype.hasOwnProperty.call(g, 'say') ? g.say : null;
     g.say = (...a) => { held.push(a); };
@@ -329,7 +330,7 @@ export class Ch17Entry {
     const f = this.f;
     if (!this.on() || !P68 || !f.c17_council_open) return this.c19.section();   // (CH19: its own section after chapter 18's)
     const n = this.story.number('core'), lines = [{ key: 'c17_j_hall', done: true }, ...this.heat.journal(), ...this.rs.journal(), ...this.ev.journal()];   // (CH17-HEAT; CH17-EVIDENCE)
-    return [{ title: (n ? n + 1 + '. ' : '') + t('c17_title'), lines, where: whereOf('p68') }, ...this.c18.section(), ...this.c19.section()];   // (CH18-TRIAL: chapter 18's section after it; CH19: then chapter 19's)
+    return [{ title: BIG ? pageTitle('c17', this.f) : (n ? n + 1 + '. ' : '') + t('c17_title'), lines, where: whereOf('p68') }, ...this.c18.section(), ...this.c19.section()];   // (CH18-TRIAL: chapter 18's section after it; CH19: then chapter 19's)
   }
 
   // ---------------------------------------------------------------- the two short films
