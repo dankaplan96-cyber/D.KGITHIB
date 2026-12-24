@@ -784,14 +784,20 @@ export class HUD {
   openMenu(titleKey, items, onPick, onClose, opts = {}) {
     const el = $('#shop');
     el.classList.remove('goods', 'show');
+    el.classList.toggle('choice', !!opts.pics);   // (CHOICE-2412: a story's choice, each answer a picture: choice2412.js)
     this.shopForced = !!opts.forced;
-    const close = () => { el.classList.add('hidden'); this.shopOpen = false; onClose(); };
+    const shut = () => { el.classList.add('hidden'); el.classList.remove('choice'); this.shopOpen = false; };
+    const close = () => { shut(); onClose(); };
     const render = () => {
       el.innerHTML = `<h2>${t(titleKey)}</h2>` +
         items.map((it, i) => `<button class="item" data-i="${i}" ${it.disabled ? 'disabled' : ''}><span>${t(it.key)}</span><b>${it.note ? t(it.note) : ''}</b></button>`).join('') +
         (this.shopForced ? '' : `<button class="leave">${t('menu_cancel')}</button>`);
-      el.querySelectorAll('.item').forEach((b) => b.addEventListener('click', () => { const it = items[+b.dataset.i]; if (it.disabled) return; el.classList.add('hidden'); this.shopOpen = false; onPick(it); }));
+      el.querySelectorAll('.item').forEach((b) => b.addEventListener('click', () => { const it = items[+b.dataset.i]; if (it.disabled) return; shut(); onPick(it); }));
       el.querySelector('.leave')?.addEventListener('click', close);
+      if (opts.pics) el.querySelectorAll('.item').forEach((b, i) => {
+        const f = document.createElement('div'); f.className = 'shot'; f.append(opts.pics[i]); b.prepend(f);
+        b.addEventListener('mousemove', (e) => { if ((e.movementX || e.movementY) && this.shopSel !== i) { this.shopSel = i; this._shopFocus(); } });
+      });
       this._shopFocus();
     };
     this.shopRender = render;
@@ -809,8 +815,9 @@ export class HUD {
   shopNav(input) {
     const btns = [...document.querySelectorAll('#shop button')];
     const move = (d) => { this.shopSel = (this.shopSel + d + btns.length) % btns.length; if ($('#shop').classList.contains('goods')) this.shopRender(); else this._shopFocus(); this.game.audio.play('blip'); };
-    if (input.menu('down')) move(1);
-    if (input.menu('up')) move(-1);
+    const row = $('#shop').classList.contains('choice');   // (CHOICE-2412: the answers stand side by side)
+    if (input.menu('down') || (row && input.menu('right'))) move(1);
+    if (input.menu('up') || (row && input.menu('left'))) move(-1);
     if (input.menu('ok')) btns[this.shopSel]?.click();
     // Back: Esc (pause), the ball key as before, and B on a pad (as the menus' Back: main.js menuNav)
     else if ((input.menu('back') || input.pressed('ball')) && !this.shopForced) this.shopClose();

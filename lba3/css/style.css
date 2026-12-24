@@ -1136,3 +1136,23 @@ body.ui613.hud-lba #objective, body.ui613.hud-lba #prompt, body.ui613.hud-lba .t
 @media (pointer: coarse) and (max-height: 480px) {
   body.ui613b #settings .set-page .seg button, body.ui613b #settings .set-page .set-go { min-height: 40px; }   /* (.set-page: over menu296.js's own 30 px, written after this sheet) */
 }
+
+/* CHOICE-2412 (the owner, 24.12: the story's choices more visual): each answer is a picture from the scene with its words
+   under it, side by side low on the screen, the scene in sight above; the chosen one large, lit and framed in gold */
+#shop.choice { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: auto; max-height: 100vh; overflow: hidden auto; border: 0; padding: 72px 24px clamp(18px, 4vh, 44px);
+  background: linear-gradient(0deg, rgba(4, 3, 10, 0.94) 30%, rgba(4, 3, 10, 0.72) 70%, rgba(4, 3, 10, 0)); display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 14px clamp(18px, 3vw, 44px); }
+#shop.choice.hidden { display: none; }
+#shop.choice h2 { flex: 0 0 100%; margin: 0 0 6px; text-align: center; color: #fff; font-size: calc(clamp(20px, 2.6vw, 30px) * var(--txs, 1)); line-height: 1.3; text-shadow: 0 2px 5px #000; text-wrap: balance; }
+#shop.choice .item { flex: 0 1 min(400px, 52vh); min-width: 0; flex-direction: column; align-items: stretch; gap: 0; width: auto; margin: 0; padding: 0; border: 0; background: none; opacity: 0.72; transform: scale(0.92); transition: transform 0.18s ease-out, opacity 0.18s ease-out; }
+#shop.choice .shot { aspect-ratio: 16 / 9; border: 2px solid rgba(255, 255, 255, 0.55); overflow: hidden; background: #0a0812; }
+#shop.choice .shot canvas { display: block; width: 100%; height: 100%; filter: saturate(0.45) brightness(0.72); transition: filter 0.18s ease-out; }
+#shop.choice .item span { padding: 10px 6px 4px; text-align: center; font-size: calc(clamp(17px, 1.9vw, 22px) * var(--txs, 1)); font-weight: 700; line-height: 1.3; color: #e9e4f4; text-shadow: 0 2px 4px #000; text-wrap: balance; }
+#shop.choice .item b { display: none; }
+#shop.choice .item:hover, #shop.choice .item.sel { background: none; border: 0; }
+#shop.choice .item.sel { opacity: 1; transform: none; }
+#shop.choice .item.sel .shot { border-color: #ffcf4a; box-shadow: 0 0 0 2px #ffcf4a, 0 0 34px rgba(255, 180, 60, 0.45); }
+#shop.choice .item.sel .shot canvas { filter: none; }
+#shop.choice .item.sel span { color: #ffe08a; }
+#shop.choice .leave { flex: 0 0 auto; width: auto; margin: 4px 40% 0; padding: 8px 22px; font-size: 17px; }
+@media (max-width: 640px) and (orientation: portrait) { #shop.choice .item { flex-basis: min(360px, 84vw); } }
+@media (prefers-reduced-motion: reduce) { #shop.choice .item, #shop.choice .shot canvas { transition: none; } }

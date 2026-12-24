@@ -30,6 +30,7 @@ import { ChapterBase } from './base.js';
 import '../text/ch3.js';
 import { FinaleFx, COIL_Y, COIL_R } from './finale-fx.js';
 import { revealBeat, twoShot, solidAt } from './revealcam.js';
+import { storyChoice, CHOICE } from '../choice2412.js';   // (CHOICE-2412: the story's choices as pictures; ?choice2412=old)
 import { CoreClose } from './coreclose2412.js';   // (CORECLOSE-2412: the core's talk seen close; ?coreclose=old)
 import { SHAFT_TOP } from '../island.js';
 import { ShellThread } from './answer.js';
@@ -410,7 +411,8 @@ export class Chapter3 extends ChapterBase {
   // load before the chapter ends replays the fight's end (applyFlags).
   veskChoice(done) {
     const g = this.game, f = this.f;
-    const items = [{ key: 'c3_choice_help', id: 'help' }, { key: 'c3_choice_leave', id: 'leave' }];
+    const P = CHOICE ? this.close.choiceShots() : null;
+    const items = [{ key: 'c3_choice_help', id: 'help', shot: P?.help }, { key: 'c3_choice_leave', id: 'leave', shot: P?.leave }];
     const pick = (it) => {
       g.setState('play');
       f.c3_veskHelped = it.id === 'help';
@@ -419,7 +421,7 @@ export class Chapter3 extends ChapterBase {
     };
     // (PLAYTHROUGH-11.9: the shared menu's Cancel button did nothing here but blink the menu shut and open again: a
     //  choice that must be made shows only its two answers; Esc still reopens it, as before)
-    const open = () => { g.setState('shop'); g.hud.openMenu('c3_choice_title', items, pick, open); document.querySelector('#shop .leave')?.remove(); };
+    const open = () => { if (CHOICE) { storyChoice(g, { title: 'c3_choice_title', items, onPick: pick, onClose: open, forced: true }); return; } g.setState('shop'); g.hud.openMenu('c3_choice_title', items, pick, open); document.querySelector('#shop .leave')?.remove(); };
     open();
   }
   finish() {
