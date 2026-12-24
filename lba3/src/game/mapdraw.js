@@ -27,6 +27,7 @@ import { WATER_FLOOR } from '../engine/physics.js';
 import { textures } from '../engine/textures.js';
 import { ihomeName } from './ihomes.js';
 import { perch } from './dinofly206.js';
+import { D1812, DOOR1812 } from './desert1812plan.js';
 import { D5 } from './desert1812/harbour.js';   // (DESERT-1812 D5: the desert's landing is the quay)
 const PERCH_AT = (id) => perch(id)?.at;   // (DINOFLY-206: a perch's place on the map, while the Dino-Fly flies; ?dinofly206=1 only)
 
@@ -42,6 +43,12 @@ export const palOf = (region) => (region === 'desert' ? PAL.desert : region === 
 // (#45, 25.11: every room has a name of its own, room_<id> (text/map.js); a house behind an island's, Kesh's or the
 //  Hamalayi's door its kind and place (ihomes.js ihomeName); the id in title case is the last fallback only)
 export const roomName = (id) => { const k = 'room_' + id, s = t(k); return s !== k ? s : ihomeName(id, t) ?? titleCase(id); };
+// HOLONAMES (row 539, ?holonames=old, the owner 24.12): the island maps against LBA2's Holomap. Its named places stand where ours do;
+// what ours lost was their names: the town's square and the Research post went unnamed behind the people's dots and the door marks, and
+// the places LBA2 names behind a door (the weather wizard's tent, the pharmacy, the baggage claim, Otringal's hotel and bar, the Dark
+// Monk's temple) or as a landmark (the Temple of Bù) had a name only zoomed far in, or none. No new words: the rooms' own names
+export const HOLONAMES = typeof location === 'undefined' || !/[?&]holonames=old\b/.test(location.search);
+export const NAMED_DOORS = new Set(['wtent', 'pharmacy', 'tavern', 'bazoo', 'baggage', 'otrhotel', 'otrbar', 'celtemple']);
 export const titleCase = (w) => { const s = String(w || '').toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); };
 
 // the region's square (world metres) and its terrain
@@ -345,6 +352,7 @@ export function regionPlaces(g, region) {
     const R = g.rooms.desert;
     add(R.plaza, 'mp_kesh'); add(R.oasis, 'mp_oasis'); add(D5 ? (g.travel?.points?.desert_ferry || R.dock) : R.dock, D5 ? 'mp_quay' : 'mp_pier'); add(R.camp, 'mp_camp');   // (DESERT-1812 D5: named at the ferry's stop, the inner quay's root (its blue diamond))
     if (R.post) add({ x: (R.post.x0 + R.post.x1) / 2, z: (R.post.z0 + R.post.z1) / 2 }, 'mp_post');
+    if (HOLONAMES && D1812) { const o = R.group.position; add({ x: o.x + DOOR1812.x, z: o.z + DOOR1812.z }, null, 1, roomName('butemple')); }
     add(R.dig, 'mp_dig'); add(R.ruins, 'mp_condenser', 2);
     const VL = g.story?.lines;   // (VEHICLES-2, P191: Hesk's yacht line's three stops while it runs)
     if (VL?.yachtRuns()) for (const s of VL.yacht) add(s.at, 'mp_yacht', 2);
