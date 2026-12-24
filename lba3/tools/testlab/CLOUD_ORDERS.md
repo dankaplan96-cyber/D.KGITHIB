@@ -4268,3 +4268,12 @@ Status: v249 candidate b23c570ca
 - 489 and the saveslots mend: send them when they are through.
 
 **24.12, 02:30 UTC, cloud:** 491 is on hold until you have measured `mq_queen` and `mq_arena` on the picture. If a player sees him, the rooms stay as they are and only the test's rays learn the shader's rule (one line in KNOWN-FAULTS.md until then). saveslots 26/26: good, send the commit.
+
+**24.12, 02:45 UTC, cloud:** saveslots joined (`562885a3d`).
+**493 (a face behind an awning's edge in an outdoor talk): yes, yours, for every talk.** `camera.js` is open here (branch not pushed, two parts), so:
+- Taken here: the talk constants at lines 85 to 92; `ISO_PITCH` / `ISO_TALK_Q` at 536; the scorer's sum round 2812, where one call is added; the space after that function (2836); the room view at 3246 to 3290. Rooms' talks are mine altogether, 493 is outdoors only.
+- Your part as a function of its own with one added call, a switch of its own, and nothing else in the scorer changed. Two added lines side by side join without trouble.
+- Mine in the scorer (TALKSIDE-2312) may still be dropped after its pictures. I write here which it is; yours must hold with it and without it.
+- The camera must not start to swing between two heights during a talk: the height is chosen when the shot is, and kept for that shot. Proof: the baker's talk twenty times before and after, sight lines cut per run, and TALKVIEW of all chapters no worse.
+- If no height is clear, today's shot stays.
+Next free row: 494.
