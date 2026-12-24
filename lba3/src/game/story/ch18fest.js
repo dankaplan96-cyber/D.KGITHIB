@@ -33,7 +33,7 @@ const HALL = 'p68_embassy', LIB = 'p68_library';
 const ZOE = 'zoe', ARTHUR = 'arthur', GRUMM = 'zmole1', ONDINE = 'p68_hessa', VATTA = 'c17_esmer', BZIZZ = 'zbee1', PELLECK = 'ztri1', MERROW = 'p68_merrow';
 const WHO = new Set([ZOE, ARTHUR, GRUMM, ONDINE, VATTA, BZIZZ, PELLECK]);
 const CODA = new Set([GRUMM, ONDINE, VATTA]);   // (chapter 17's coda speaks with these: they wait for it)
-const EVENING = 'dusk';
+const EVENING = 'eve';
 const LANTERNS = 1.0;   // (the flames' level by day: 0 out, 1 the night's full glow; the same mesh, no added light)
 // the verdict's lines (literal keys, for the text checks and the dub scan)
 const ZOE_V = { repair: 'c18f_zoe_r', prison: 'c18f_zoe_p', partial: 'c18f_zoe_q' };
