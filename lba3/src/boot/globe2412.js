@@ -10,15 +10,23 @@
 // `?title2412=old`: nothing here runs; both screens as before.
 const Q = location.search, OLD = /[?&]title2412=old\b/.test(Q);
 
-// where each place lies: hud.js PLANET_POS, the holomap's own (x right, y down, on a disc of radius 1); how wide its
-// ground lies on the ball (radians); its light. The order is the data file's.
-const TWIN = 'twinsun', ZEE = 'zeelich', BAL = 'ballastra';
+// PLANETS-2412 (row 509; the owner 24.12: "check how they are really built, and place by that on this map"): where each
+// place lies on its planet, in degrees: latitude, longitude; how wide its ground lies on the ball (radians); its light;
+// how high it lies (1: on the ball). The order is the data file's. hud.js PLANET_AT, the Holomap's, is the same table.
+//   Twinsun as in LBA: its equator is one mountain range all the way round, the Hamalayi (`belt` below); Desert Island is
+//   the south pole; Citadel and Principal Island lie between them. Zeelich as in LBA2: Otringal, Knartas, Celebration and
+//   the lift's dock stand on the cloud; under it, lower on the ball, lie Under Celebration beside
+//   Celebration, the Platform (the Wannies' island) by the dock, and Mosquibee beside Knartas. Our own places stand in the
+//   free sky between. Ballastra is ours: its water runs down one canal, from the gardens past the arches to the harbour.
+const TWIN = 'twinsun', ZEE = 'zeelich', BAL = 'ballastra', LOW = 0.87;
 const PLACES = {
-  citadel: [TWIN, -0.38, 0.22, 0.92, '#7fe6ff'], desert: [TWIN, 0.42, 0.42, 0.86, '#ffd28a'], hamalayi: [TWIN, 0.08, -0.56, 0.66, '#dfe9ff'], p68: [TWIN, -0.62, -0.3, 0.42, '#a6f0c6'],
-  zeelich: [ZEE, 0, 0, 0.62, '#f3b7e4'], ballastra: [BAL, -0.2, 0.42, 0.6, '#ffe08f'], bl_arches: [BAL, 0.05, -0.02, 0.5, '#9fe6d6'], bl_gardens: [BAL, 0.3, -0.42, 0.56, '#b9e58f'],
+  citadel: [TWIN, -52, 218, 0.46, '#7fe6ff'], desert: [TWIN, -90, 188, 0.76, '#ffd28a'], hamalayi: [TWIN, 4, 172, 0.5, '#eef4ff'], p68: [TWIN, -31, 122, 0.5, '#a6f0c6'],
+  zeelich: [ZEE, -3, 196, 0.56, '#f3b7e4'], ballastra: [BAL, -35, 10, 0.6, '#ffe08f'], bl_arches: [BAL, 0, -8, 0.5, '#9fe6d6'], bl_gardens: [BAL, 34, 12, 0.56, '#b9e58f'],
+  isle_otringal: [ZEE, 34, 256, 0.7, '#ffc7a8'], isle_knartas: [ZEE, -47, 155, 0.5, '#c9b6ff'], isle_mosquibee: [ZEE, -35, 74, 0.5, '#a8e4ff', LOW], isle_celebration: [ZEE, -54, 319, 0.5, '#ffb3c9'],
+  isle_undergas: [ZEE, -20, 332, 0.56, '#b7f0d2', LOW], isle_platform: [ZEE, 62, 58, 0.6, '#d6d2ff', LOW], isle_liftdock: [ZEE, 29, 40, 0.3, '#ffe2a6'], isle_orchard: [ZEE, 36, 172, 0.32, '#c6f0a4'], isle_oldwatch: [ZEE, -16, 236, 0.28, '#e4c6ff'],
 };
-const ISLES = ['otringal', 'knartas', 'mosquibee', 'celebration', 'undergas', 'platform', 'liftdock', 'orchard', 'oldwatch'], ISLE_COL = ['#ffc7a8', '#c9b6ff', '#a8e4ff', '#ffb3c9', '#b7f0d2', '#d6d2ff', '#ffe2a6', '#c6f0a4', '#e4c6ff'];
-ISLES.forEach((n, i) => { const a = (i / ISLES.length) * Math.PI * 2 - Math.PI / 2; PLACES['isle_' + n] = [ZEE, Math.cos(a) * 0.66, Math.sin(a) * 0.66, 0.34, ISLE_COL[i]]; });
+// what the ball shows in the middle while he is there (else the place itself, a little nearer the equator)
+const VIEWS = { citadel: [-34, 190], desert: [-56, 188], hamalayi: [-14, 176], p68: [-26, 146], ballastra: [-14, 0], bl_arches: [0, 0], bl_gardens: [14, 0], isle_celebration: [-34, 316], isle_undergas: [-26, 322], isle_liftdock: [30, 48], isle_platform: [44, 56], isle_mosquibee: [-26, 88], zeelich: [2, 200] };
 // the ball: three shades, its rim, its lines
 const BALL = { twinsun: ['#0b2733', '#061622', '#0a2a38', '#4fc3de', '#3d9fbb'], zeelich: ['#2c1733', '#170c1e', '#2f1a38', '#c489dc', '#8f5fa8'], ballastra: ['#2b2614', '#16130a', '#2f2917', '#d9c27a', '#9c8a4e'] };
 // the rooms that open from an island other than Citadel (travel.js INSIDE), by the start of their names
@@ -42,7 +50,7 @@ function newestSave() { let best = null; for (const k of SAVES) { try { const s 
 // ---- the picture, in a function of its own: its text is the worker's too (no name from outside it, the arguments apart)
 function core() {
   const D = 7.4, TAN = 0.13639, R3 = [0, 0, 0], N_TICK = 72, NUM = [130, 52, 40], GROW_MS = 80;   // (the camera's distance from the ball; the tangent of the ball's rim from there: title2412.js's camera)
-  const llOf = (x, y) => [Math.asin(-y), Math.atan2(x, Math.sqrt(Math.max(0, 1 - x * x - y * y)))];
+  const llOf = (la, lo) => [(la * Math.PI) / 180, (lo * Math.PI) / 180];
   // where everything stands, for a window of W × H: the ball's middle and radius, the column on the right, the unit u (1 at 1280 × 720)
   const layout = (W, H) => {
     const phone = H < 500 && W > H, tall = W < H, u = tall ? Math.max(0.62, Math.min(W / 640, H / 1100)) : phone ? Math.max(0.6, H / 390) : Math.max(0.62, Math.min(H / 720, W / 1180, 2.4));
@@ -51,19 +59,39 @@ function core() {
     return { W, H, u, r, cx, cy, right, wide, top, phone, tall };
   };
   // the ball's turn: t about its own axis, then the lean of a desk globe; `x` brings a place's latitude to the front
-  const LEAN = -0.25, viewOf = (id, P) => { if (id === 'citadel' || !P[id]) return { t: 0, x: -0.2 }; const [la, lo] = llOf(P[id][1], P[id][2]); return { t: -lo * 0.72, x: la * 0.7 }; };   // (not quite to the middle: what lies beside it stays in sight)
+  const LEAN = -0.25, viewOf = (id, P, V = {}) => { const p = P[id] ? id : 'citadel', [la, lo] = V[p] ? llOf(V[p][0], V[p][1]) : llOf(P[p][1] * 0.8, P[p][2]); return { t: -lo, x: la }; };
   const spin = (v) => { const ct = Math.cos(v.t), st = Math.sin(v.t), cz = Math.cos(LEAN), sz = Math.sin(LEAN), cx = Math.cos(v.x), sx = Math.sin(v.x);
     return (x, y, z) => { const x1 = x * ct + z * st, z1 = -x * st + z * ct, x2 = x1 * cz - y * sz, y2 = x1 * sz + y * cz; R3[0] = x2; R3[1] = y2 * cx - z1 * sx; R3[2] = y2 * sx + z1 * cx; return R3; }; };
   // how far an island is raised off the ball for each of its metres (in the ball's radii), never higher than Citadel's hills; metres between two height lines
-  const relief = (d, span) => Math.min((span * 1.5) / d.s, 0.15 / d.top), stepOf = (d) => Math.max(2.5, d.top / 11);
+  const relief = (d, span) => d.rise || Math.min((span * 1.4) / d.s, 0.09 / d.top), stepOf = (d) => Math.max(2.5, d.top / 11);
   // the lines of equal height of an island (its ground as numbers: size n × n), as paths on the ball
+  // where a point of a place's ground lies: i, j on its grid (n + 1 wide, m + 1 high), h metres up. A piece of the belt lies along the equator
+  const lay = (d, place) => {
+    const [, a, b, span, , low = 1] = place, [la, lo] = llOf(a, b), N = d.n, M = d.m || N, rise = relief(d, span);
+    if (d.belt) return (i, j, h, out) => { const x = d.belt[0] + ((d.belt[1] - d.belt[0]) * i) / N, y = d.belt[3] - ((d.belt[3] - d.belt[2]) * j) / M, f = 1.002 + Math.max(0, h) * rise, c = Math.cos(y) * f; out.push(c * Math.sin(x), Math.sin(y) * f, c * Math.cos(x)); };
+    const up = [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)], ea = [Math.cos(lo), 0, -Math.sin(lo)], no = [up[1] * ea[2] - up[2] * ea[1], up[2] * ea[0] - up[0] * ea[2], up[0] * ea[1] - up[1] * ea[0]];
+    return (i, j, h, out) => { const e = i / N - 0.5, n = 0.5 - j / M, m = Math.hypot(e, n), q = m * span, k = m > 1e-6 ? Math.sin(q) / m : span, c = Math.cos(q), f = (1.002 + Math.max(0, h) * rise) * low; for (let a = 0; a < 3; a++) out.push((up[a] * c + ea[a] * e * k + no[a] * n * k) * f); };
+  };
+  // the Hamalayi: a range round the whole equator, its ground made here (no two stretches alike); lo0..lo1 a stretch of it, its ends let down
+  const noise = (x, y, z) => { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), s = (t) => t * t * (3 - 2 * t), u = s(x - X), v = s(y - Y), w = s(z - Z), r = (i, j, k) => { let n = Math.imul(X + i, 374761393) ^ Math.imul(Y + j, 668265263) ^ Math.imul(Z + k, 1440662683); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }, m = (a, b, t) => a + (b - a) * t;
+    return m(m(m(r(0, 0, 0), r(1, 0, 0), u), m(r(0, 1, 0), r(1, 1, 0), u), v), m(m(r(0, 0, 1), r(1, 0, 1), u), m(r(0, 1, 1), r(1, 1, 1), u), v), w); };
+  const HAM = [2.88, 0.5], belt = (lo0 = -180, lo1 = 180) => {
+    const la0 = -17, la1 = 23, n = Math.round((lo1 - lo0) / 0.8), m = 50, H = new Float32Array((n + 1) * (m + 1)).fill(-1), whole = lo1 - lo0 >= 360, top = 34;
+    for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) {
+      const [la, lo] = llOf(la1 - ((la1 - la0) * j) / m, lo0 + ((lo1 - lo0) * i) / n), x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo), at = (k, o) => noise(x * k + o, y * k + o * 2, z * k - o), D = 180 / Math.PI;
+      const mid = 3 + 9 * (noise(Math.sin(lo) * 1.7 + 5, 3, Math.cos(lo) * 1.7) - 0.5), wide = 9 + 8 * at(3, 9) + 7 * (at(11, 4) - 0.5) + 4 * (at(26, 6) - 0.5); let p = 1 - Math.abs(la * D - mid) / wide;
+      if (!whole) p = Math.min(p, Math.min(i, n - i) / 9 - 0.25 + at(13, 7) * 0.5);
+      if (p <= 0) { H[j * (n + 1) + i] = Math.max(-1, p * 10); continue; } const r = 1 - Math.abs(2 * at(5.5, 1) - 1), q = 1 - Math.abs(2 * at(12, 2) - 1), w = 1 - Math.abs(2 * at(25, 3) - 1);
+      H[j * (n + 1) + i] = 0.02 + (top - 0.02) * Math.min(1, Math.pow(p, 1.25) * (0.1 + 0.7 * r * r + 0.42 * q * q + 0.22 * w));
+    }
+    return { n, m, s: 1, top, H, rise: 0.105 / top, belt: [...llOf(lo0, lo1), ...llOf(la0, la1)] };
+  };
   const contours = (d, place) => {
-    const [, px, py, span] = place, [la, lo] = llOf(px, py), n1 = d.n + 1, N = d.n, H = d.H, up = [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)], ea = [Math.cos(lo), 0, -Math.sin(lo)], no = [up[1] * ea[2] - up[2] * ea[1], up[2] * ea[0] - up[0] * ea[2], up[0] * ea[1] - up[1] * ea[0]], rise = relief(d, span), st = stepOf(d) / 2.5;
-    const on = (i, j, h, out) => { const e = i / N - 0.5, n = 0.5 - j / N, m = Math.hypot(e, n), q = m * span, k = m > 1e-6 ? Math.sin(q) / m : span, c = Math.cos(q), f = 1.002 + Math.max(0, h) * rise; for (let a = 0; a < 3; a++) out.push((up[a] * c + ea[a] * e * k + no[a] * n * k) * f); };
+    const N = d.n, M = d.m || N, n1 = N + 1, H = d.H, st = stepOf(d) / 2.5, on = lay(d, place);
     const paths = [];
     for (const [li, lv] of [0.3, 5 * st, 10 * st, 15 * st, 20 * st, 26 * st].entries()) {
       const next = new Map(), key = (a, b) => Math.round(a * 512) * 262144 + Math.round(b * 512), seg = [];
-      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * n1 + i, h0 = H[k], h1 = H[k + 1], h2 = H[k + n1 + 1], h3 = H[k + n1]; if ((h0 > lv) === (h1 > lv) && (h1 > lv) === (h2 > lv) && (h2 > lv) === (h3 > lv)) continue;
+      for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const k = j * n1 + i, h0 = H[k], h1 = H[k + 1], h2 = H[k + n1 + 1], h3 = H[k + n1]; if ((h0 > lv) === (h1 > lv) && (h1 > lv) === (h2 > lv) && (h2 > lv) === (h3 > lv)) continue;
         const x = [], cut = (a, b, ax, ay, bx, by) => { if ((a > lv) !== (b > lv)) { const t = (lv - a) / (b - a); x.push(i + ax + (bx - ax) * t, j + ay + (by - ay) * t); } }; cut(h0, h1, 0, 0, 1, 0); cut(h1, h2, 1, 0, 1, 1); cut(h2, h3, 1, 1, 0, 1); cut(h3, h0, 0, 1, 0, 0);
         for (let q = 0; q + 3 < x.length; q += 4) seg.push([x[q], x[q + 1], x[q + 2], x[q + 3]]); }
       seg.forEach((s, i) => { for (const e of [0, 2]) { const k = key(s[e], s[e + 1]); const l = next.get(k); l ? l.push(i) : next.set(k, [i]); } });
@@ -76,7 +104,7 @@ function core() {
   };
   const grat = []; { const line = (f, a, b, n) => { const o = []; for (let i = 0; i <= n; i++) { const [la, lo] = f(a + ((b - a) * i) / n); o.push(Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)); } grat.push(Float32Array.from(o)); }; const T = Math.PI / 12; for (let k = -5; k <= 5; k++) line((t) => [k * T, t], -Math.PI, Math.PI, 72); for (let k = 0; k < 24; k++) line((t) => [t, k * T], -5 * T, 5 * T, 40); }
   // a place not reached: the same dotted ring everywhere, whatever it is
-  const hint = (la, lo, r) => { const up = [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)], ea = [Math.cos(lo), 0, -Math.sin(lo)], no = [up[1] * ea[2] - up[2] * ea[1], up[2] * ea[0] - up[0] * ea[2], up[0] * ea[1] - up[1] * ea[0]], o = []; for (let i = 0; i < 40; i++) { const a = (i / 40) * 6.2832, q = r * (1 + 0.14 * Math.sin(a * 3 + 1) + 0.08 * Math.sin(a * 5)); for (let k = 0; k < 3; k++) o.push((up[k] * Math.cos(q) + ea[k] * Math.sin(q) * Math.cos(a) + no[k] * Math.sin(q) * Math.sin(a)) * 1.004); } return Float32Array.from(o); };
+  const hint = (la, lo, r, high = 1) => { const up = [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)], ea = [Math.cos(lo), 0, -Math.sin(lo)], no = [up[1] * ea[2] - up[2] * ea[1], up[2] * ea[0] - up[0] * ea[2], up[0] * ea[1] - up[1] * ea[0]], o = []; for (let i = 0; i < 40; i++) { const a = (i / 40) * 6.2832, q = r * (1 + 0.14 * Math.sin(a * 3 + 1) + 0.08 * Math.sin(a * 5)); for (let k = 0; k < 3; k++) o.push((up[k] * Math.cos(q) + ea[k] * Math.sin(q) * Math.cos(a) + no[k] * Math.sin(q) * Math.sin(a)) * 1.004 * high); } return Float32Array.from(o); };
 
   // the ring: its radius and unit; the part of the window the ball with its ring takes, in dots (x, y, w, h)
   const ring = (L) => ({ k: L.r / 300, R: L.r + 24 * (L.r / 300) }), part = (L, pr) => { const m = L.r + 40 * (L.r / 300), x = Math.max(0, Math.floor((L.cx - m) * pr)), y = Math.max(0, Math.floor((L.cy - m) * pr)); return [x, y, Math.min(Math.round(L.W * pr), Math.ceil((L.cx + m) * pr)) - x, Math.min(Math.round(L.H * pr), Math.ceil((L.cy + m) * pr)) - y]; };
@@ -87,19 +115,19 @@ function core() {
   // all the time, the lights on the ring, is the browser's to move (start(), lights). One picture of it all, painted 30 times a
   // second, made the start itself longer
   class Picture {
-    constructor(cvs, places, ball) { this.cvs = cvs; const o = { alpha: false, willReadFrequently: true }; this.sky = cvs.sky.getContext('2d', o); this.g = cvs.map.getContext('2d', o); this.num = cvs.num.getContext('2d', { willReadFrequently: true }); this.lit = -1; this.q0 = -1; this.at0 = 0; this.P = places; this.B = ball; this.p = { from: 0, to: 0, at: 0, ms: 1 }; this.v = { a: null, b: { t: 0, x: -0.2 }, at: 0, ms: 1 }; this.seen = ['citadel']; this.at = 'citadel'; this.data = {}; this.paths = {}; this.hints = {}; this.on = true; this.dirty = 1; }
+    constructor(cvs, places, ball, views) { this.cvs = cvs; this.V = views; const o = { alpha: false, willReadFrequently: true }; this.sky = cvs.sky.getContext('2d', o); this.g = cvs.map.getContext('2d', o); this.num = cvs.num.getContext('2d', { willReadFrequently: true }); this.lit = -1; this.q0 = -1; this.at0 = 0; this.P = places; this.B = ball; this.p = { from: 0, to: 0, at: 0, ms: 1 }; this.v = { a: null, b: { t: 0, x: -0.2 }, at: 0, ms: 1 }; this.seen = ['citadel']; this.at = 'citadel'; this.data = {}; this.paths = {}; this.hints = {}; this.on = true; this.dirty = 1; }
     size(W, H, pr) { const L = (this.L = layout(W, H)), C = this.cvs; this.pr = pr; C.sky.width = Math.round(W * pr); C.sky.height = Math.round(H * pr); const p = (this.part = part(L, pr)); C.map.width = p[2]; C.map.height = p[3]; C.num.width = Math.ceil(NUM[0] * L.u * pr); C.num.height = Math.ceil(NUM[1] * L.u * pr); this.back = null; this.skyDone = false; this.dirty = 1; }
     bar(to, ms, now) { this.p = { from: Math.min(to, this.value(now)), to, at: now, ms: Math.max(1, ms) }; this.dirty = 1; }
     value(now) { return eased(this.p, now); }
     where(at, seen, turn, from, now) {
       const pl = this.P[at]?.[0], other = pl !== this.P[this.at]?.[0]; if (other) this.back = null; this.at = at; this.seen = seen.filter((id) => this.P[id]?.[0] === pl);
-      const to = viewOf(at, this.P), cur = from || this.view(now); this.v = turn && !other && !this.still ? { a: cur, b: to, at: now, ms: 1500 } : { a: null, b: to, at: now, ms: 1 }; this.dirty = 1;
+      const to = viewOf(at, this.P, this.V), cur = from || this.view(now); if (cur) to.t += 2 * Math.PI * Math.round((cur.t - to.t) / (2 * Math.PI)); this.v = turn && !other && !this.still ? { a: cur, b: to, at: now, ms: 1500 } : { a: null, b: to, at: now, ms: 1 }; this.dirty = 1;
     }
     view(now) { const v = this.v; if (!v.a) return v.b; const k = Math.min(1, (now - v.at) / v.ms), e = k * k * (3 - 2 * k); if (k >= 1) v.a = null; return v.a ? { t: v.a.t + (v.b.t - v.a.t) * e, x: v.a.x + (v.b.x - v.a.x) * e } : v.b; }
     backdrop() {
       const { W, H, cx, cy, r } = this.L, c = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(this.cvs.sky.width, this.cvs.sky.height) : Object.assign(document.createElement('canvas'), { width: this.cvs.sky.width, height: this.cvs.sky.height }), g = c.getContext('2d'); g.scale(this.pr, this.pr); g.fillStyle = '#03060d'; g.fillRect(0, 0, W, H);
       let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 90; i++) { const x = rnd() * W, y = rnd() * H, q = 0.4 + rnd() * 0.7; g.globalAlpha = 0.15 + 0.55 * rnd(); g.fillStyle = '#cfe6f2'; g.beginPath(); g.arc(x, y, q * Math.max(1, this.L.u * 0.9), 0, 7); g.fill(); }
-      const b = this.B[this.P[this.at]?.[0]] || this.B.twinsun, gr = g.createRadialGradient(cx - r * 0.36, cy - r * 0.32, 0, cx - r * 0.36, cy - r * 0.32, r * 1.6); gr.addColorStop(0, b[0]); gr.addColorStop(0.7, b[1]); gr.addColorStop(1, b[2]); g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.strokeStyle = b[3]; g.lineWidth = 1.6; g.stroke(); this.back = c;
+      const b = this.B[this.P[this.at]?.[0]] || this.B.twinsun, gr = g.createRadialGradient(cx - r * 0.36, cy - r * 0.32, 0, cx - r * 0.36, cy - r * 0.32, r * 1.6); gr.addColorStop(0, b[0]); gr.addColorStop(0.7, b[1]); gr.addColorStop(1, b[2]); g.globalAlpha = 1; g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); if (this.P[this.at]?.[0] === 'zeelich') { const e = g.createRadialGradient(cx, cy, 0, cx, cy, r * 0.8); e.addColorStop(0, 'rgba(214,78,40,.42)'); e.addColorStop(0.6, 'rgba(150,40,40,.2)'); e.addColorStop(1, 'rgba(120,30,50,0)'); g.fillStyle = e; g.fill(); } g.strokeStyle = b[3]; g.lineWidth = 1.6; g.stroke(); this.back = c;
     }
     draw(now) {
       const g = this.g, L = this.L, [x0, y0] = this.part; if (!this.back) this.backdrop(); if (!this.skyDone) { this.skyDone = true; this.sky.drawImage(this.back, 0, 0); }
@@ -109,8 +137,11 @@ function core() {
       const b = this.B[this.P[this.at]?.[0]] || this.B.twinsun; g.lineJoin = 'round'; g.strokeStyle = b[4]; g.lineWidth = Math.max(1, 0.8 * u); g.globalAlpha = 0.75; g.beginPath(); grat.forEach((p, i) => { const k = vis((i / 35) * 0.42, (i / 35) * 0.42 + 0.06); if (k) trace(p, k); }); g.stroke();
       // the islands of this ball: the reached drawn, one after another; the others dotted
       const all = Object.keys(this.P).filter((id) => this.P[id][0] === this.P[this.at]?.[0]), mine = all.filter((id) => this.seen.includes(id)).sort((x, y) => (y === this.at) - (x === this.at));
-      mine.forEach((id, i) => { const d = this.data[id]; if (!d) return; const P = (this.paths[id] ||= contours(d, this.P[id])), f0 = 0.28 + 0.3 * (i / Math.max(1, mine.length)); g.strokeStyle = this.P[id][4]; for (let li = 0; li < 6; li++) { const k = vis(f0 + li * 0.035, f0 + li * 0.035 + 0.16); if (!k) break; g.globalAlpha = li ? 0.62 : 1; g.lineWidth = (li ? 0.9 : 1.9) * Math.max(0.8, Math.min(1.6, u)); g.beginPath(); for (const p of P) if (p.li === li) trace(p.p, k); g.stroke(); } });
-      g.fillStyle = b[3]; for (const id of all) { if (mine.includes(id)) continue; const k = vis(0.3, 0.7); if (!k) break; const [la, lo] = llOf(this.P[id][1], this.P[id][2]), p = (this.hints[id] ||= hint(la, lo, 0.13)); g.globalAlpha = 0.7 * k; for (let i = 0; i < p.length; i += 3) { const v = rot(p[i], p[i + 1], p[i + 2]); if (v[2] < 0.155) continue; const f = F / (D - v[2]); g.fillRect(cx + v[0] * f - 0.8 * u, cy - v[1] * f - 0.8 * u, 1.6 * u, 1.6 * u); } }
+      mine.forEach((id, i) => { if (id === 'hamalayi') return; const d = this.data[id], dim = this.P[id][5] ? 0.6 : 1; if (!d) return; const P = (this.paths[id] ||= contours(d, this.P[id])), f0 = 0.28 + 0.3 * (i / Math.max(1, mine.length)); g.strokeStyle = this.P[id][4]; for (let li = 0; li < 6; li++) { const k = vis(f0 + li * 0.035, f0 + li * 0.035 + 0.16); if (!k) break; g.globalAlpha = (li ? 0.62 : 1) * dim; g.lineWidth = (li ? 0.9 : 1.9) * Math.max(0.8, Math.min(1.6, u)); g.beginPath(); for (const p of P) if (p.li === li) trace(p.p, k); g.stroke(); } });
+      // Twinsun's range, always there: it is the planet's own shape
+      if (this.P[this.at]?.[0] === 'twinsun') { this.paths.belt ||= contours(this.belt ||= belt(), this.P.hamalayi).flatMap((p) => { const o = []; for (let i = 0; i + 6 <= p.p.length; i += 72) o.push({ li: p.li, p: p.p.slice(i, i + 75) }); return o; }).map((p) => { const m = 3 * ((p.p.length / 6) | 0); return { ...p, by: Math.exp(-Math.pow(Math.atan2(Math.sin(Math.atan2(p.p[m], p.p[m + 2]) - HAM[0]), Math.cos(Math.atan2(p.p[m], p.p[m + 2]) - HAM[0])) / HAM[1], 2)) }; }); const lit = this.seen.includes('hamalayi');
+        for (const near of [0, 1]) { g.strokeStyle = near ? this.P.hamalayi[4] : '#8fb6cc'; for (let li = 0; li < 6; li++) { const k = vis(0.1 + li * 0.05, 0.4 + li * 0.05); if (!k) break; g.lineWidth = (li ? 0.8 : 1.4) * Math.max(0.8, Math.min(1.6, u)); g.globalAlpha = near ? (li ? 0.7 : 1) : li ? 0.36 : 0.8; g.beginPath(); for (const p of this.paths.belt) if (p.li === li && (lit && p.by > 0.45) === !!near) trace(p.p, k); g.stroke(); } } }
+      g.fillStyle = b[3]; for (const id of all) { if (mine.includes(id)) continue; const k = vis(0.3, 0.7); if (!k) break; const [la, lo] = llOf(this.P[id][1], this.P[id][2]), p = (this.hints[id] ||= hint(la, lo, 0.13, id === 'hamalayi' ? 1.09 : this.P[id][5])); g.globalAlpha = 0.7 * k; for (let i = 0; i < p.length; i += 3) { const v = rot(p[i], p[i + 1], p[i + 2]); if (v[2] < 0.155) continue; const f = F / (D - v[2]); g.fillRect(cx + v[0] * f - 0.8 * u, cy - v[1] * f - 0.8 * u, 1.6 * u, 1.6 * u); } }
       // the ring: 72 marks, lit up to where the load is
       const lit = this.litOf(q), { k, R } = ring(L), mark = (on) => { g.beginPath(); for (let i = 0; i < N_TICK; i++) { if (i < lit !== on) continue; const a = (i / N_TICK) * 6.28318, s = Math.sin(a), c = -Math.cos(a), l = (i % 6 ? 7 : 13) * k; g.moveTo(cx + s * R, cy + c * R); g.lineTo(cx + s * (R + l), cy + c * (R + l)); } g.strokeStyle = on ? '#7fe6ff' : '#31505e'; g.lineWidth = (on ? 2.6 : 1.6) * Math.max(0.8, k); g.globalAlpha = 1; g.stroke(); }; mark(false); if (lit) mark(true);
       this.lit = lit; this.q0 = q; this.at0 = now;
@@ -128,7 +159,7 @@ function core() {
   }
   // an error in the drawing: once more, without the islands' ground; a second one: no picture at all (`gone`). The loading goes on
   const guard = (P, f, gone) => { try { return f(); } catch (e) { if (P.bad) gone(e); else { P.bad = true; P.data = {}; P.paths = {}; P.back = null; P.skyDone = false; P.dirty = 1; for (const g of [P.sky, P.g, P.num]) g.reset?.(); } return false; } };
-  return { layout, viewOf, llOf, contours, relief, stepOf, ring, part, eased, guard, Picture, LEAN, D, TAN, NUM };
+  return { layout, viewOf, llOf, lay, belt, HAM, hint, contours, relief, stepOf, ring, part, eased, guard, Picture, LEAN, D, TAN, NUM };
 }
 const CORE = core();
 
@@ -184,16 +215,16 @@ const start = () => {
   const tell = (m) => { for (const k in m) if (k !== 'bar' && k !== 'reset') last[k] = k === 'data' ? { ...last.data, ...m.data } : m[k]; post?.(m); };
   // it can't be drawn: the loading goes on without it. Before the title is made both screens are as before, later the name and the step stay
   let gone = false; const give = (e) => { if (gone) return; gone = true; console.warn('the loading globe is left out', e?.message || e); worker?.terminate(); worker = post = null; if (!window.__globe2412?.titled) return asBefore(); for (const x of [...Object.values(cvs()), tail, run, head]) x?.remove(); };
-  const here = () => { const P = new CORE.Picture(cvs(), PLACES, BALL); post = (m) => CORE.guard(P, () => P.tell(m, performance.now()), give); let at = 0; const loop = () => { if (gone) return; const t = performance.now(); if (t - at > 28 && CORE.guard(P, () => P.due(t), give)) { at = t; CORE.guard(P, () => P.go(t), give); } requestAnimationFrame(loop); }; requestAnimationFrame(loop); post({ ...last, ...(barNow ? { bar: barNow } : {}) }); };
+  const here = () => { const P = new CORE.Picture(cvs(), PLACES, BALL, VIEWS); post = (m) => CORE.guard(P, () => P.tell(m, performance.now()), give); let at = 0; const loop = () => { if (gone) return; const t = performance.now(); if (t - at > 28 && CORE.guard(P, () => P.due(t), give)) { at = t; CORE.guard(P, () => P.go(t), give); } requestAnimationFrame(loop); }; requestAnimationFrame(loop); post({ ...last, ...(barNow ? { bar: barNow } : {}) }); };
   let barNow = null;
   try {
     if (/[?&]g24page\b/.test(Q) || typeof Worker !== 'function' || !cvs().sky.transferControlToOffscreen) throw 0;
     const src = `const C = (${core})(); let P = null; const raf = self.requestAnimationFrame ? (f) => self.requestAnimationFrame(f) : (f) => setTimeout(f, 16);
       const gone = (e) => { P = null; postMessage('bad ' + (e && e.message || e)); }, safe = (f) => P && C.guard(P, f, gone);
       const loop = () => { setTimeout(loop, 28); if (safe(() => P.due(performance.now()))) raf(() => safe(() => P.go(performance.now()))); };
-      onmessage = (e) => { const m = e.data; if (m.canvas) { P = new C.Picture(m.canvas, m.places, m.ball); if (m.font) try { const f = new FontFace('Rubik', 'url(' + m.font + ')', { weight: '300 900' }); f.load().then(() => { self.fonts.add(f); P.dirty = 1; }, () => {}); } catch {} loop(); postMessage('up'); } safe(() => P.tell(m, performance.now())); };`;
+      onmessage = (e) => { const m = e.data; if (m.canvas) { P = new C.Picture(m.canvas, m.places, m.ball, m.views); if (m.font) try { const f = new FontFace('Rubik', 'url(' + m.font + ')', { weight: '300 900' }); f.load().then(() => { self.fonts.add(f); P.dirty = 1; }, () => {}); } catch {} loop(); postMessage('up'); } safe(() => P.tell(m, performance.now())); };`;
     worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
-    const off = {}; for (const [k, c] of Object.entries(cvs())) off[k] = c.transferControlToOffscreen(); worker.postMessage({ canvas: off, places: PLACES, ball: BALL, font: new URL('assets/fonts/rubik-latin.woff2', location.href).href }, Object.values(off)); post = (m) => worker.postMessage(m);
+    const off = {}; for (const [k, c] of Object.entries(cvs())) off[k] = c.transferControlToOffscreen(); worker.postMessage({ canvas: off, places: PLACES, ball: BALL, views: VIEWS, font: new URL('assets/fonts/rubik-latin.woff2', location.href).href }, Object.values(off)); post = (m) => worker.postMessage(m);
     let up = false; worker.onmessage = (e) => { up = true; if (/^bad/.test(e.data)) give(e.data); }; worker.onerror = (e) => { console.warn('the loading globe on the page itself', e.message || e); if (up) return; worker.terminate(); worker = null; for (const c of Object.values(cvs())) { const n = document.createElement('canvas'); n.className = c.className; n.style.cssText = c.style.cssText; c.replaceWith(n); } try { here(); } catch (x) { give(x); } };
   } catch { here(); }
   const size = () => { if (gone) return; const W = innerWidth, H = innerHeight, now = [W, H, devicePixelRatio].join(); if (now === sized) return base(); sized = now; const L = CORE.layout(W, H), s = root.style;   // (the same window: nothing set anew, a load begins with this)
@@ -208,7 +239,7 @@ const start = () => {
   addEventListener('resize', sizeSoon); document.fonts?.ready?.then(base, () => {});
   still.addEventListener?.('change', () => tell({ still: still.matches })); tell({ still: still.matches }); size();
   // where: the save Continue would load, until somebody says otherwise (src/game/title2412.js: the one that is loaded, a journey's end)
-  const api = { CORE, PLACES, reached, placeOf, newestSave, nameSvg, data: null, el: lay, now: null, where(at, seen, turn = true, from = null) { api.now = { at, seen: [...seen] }; tell({ where: { at, seen: [...seen], turn, from } }); }, save(s, turn) { const w = reached(s); api.where(w.at, w.seen, turn); return w; }, he: () => he };
+  const api = { CORE, PLACES, VIEWS, BALL, reached, placeOf, newestSave, nameSvg, data: null, el: lay, now: null, where(at, seen, turn = true, from = null) { api.now = { at, seen: [...seen] }; tell({ where: { at, seen: [...seen], turn, from } }); }, save(s, turn) { const w = reached(s); api.where(w.at, w.seen, turn); return w; }, he: () => he };
   api.data = fetch('assets/globe2412.json').then((r) => { if (!r.ok) throw new Error('globe2412.json ' + r.status); return r.json(); }).then(unpack).then((d) => { api.heights = d; tell({ data: d }); return d; }).catch((e) => { console.warn('the islands of the loading globe did not come', e); return null; });
   api.where('citadel', ['citadel'], false);
   // (a start: Citadel, then the ball turns to where the save stands, once the logo has gone. After a reload it is the save

@@ -65,9 +65,22 @@ body.big-text #modecap b { font-size: 19px; } body.big-text #modecap .mk { font-
 
 // the Holomap's regions and planets (CONNECT, VP-9)
 const MODE_COLOR = { ferry: '#5ab0ff', glider: '#ffd860', shuttle: '#ff9ad0', ship: '#ffffff' };
-// where each place sits on the planet's little globe (unit radius; Zeelich's islands round its spaceport island)
+// where each place sits on the planet's little globe before PLANETS-2412 (unit radius; Zeelich's islands round its spaceport island)
 const PLANET_POS = { citadel: [-0.38, 0.22], desert: [0.42, 0.42], hamalayi: [0.08, -0.56], zeelich: [0, 0], ballastra: [-0.2, 0.42], bl_arches: [0.05, -0.02], bl_gardens: [0.3, -0.42], p68: [-0.62, -0.3] };   // (#68: Principal Island, drawn only with ?principal68=1: travel.js PLANETS)   // (EXP-2: Ballastra's three areas)
 PLANETS.zeelich.slice(1).forEach((id, i, a) => { const ang = (i / a.length) * Math.PI * 2 - Math.PI / 2; PLANET_POS[id] = [Math.cos(ang) * 0.66, Math.sin(ang) * 0.66]; });
+// PLANETS-2412 (row 509; the owner 24.12: "and the game's Holomap by it too"): the planets as in LBA, [latitude, longitude,
+// how high: 1 on the ball]: the same table as the star map's (src/boot/globe2412.js PLACES, which says why; tests/title2412.mjs
+// holds the two together). The small globe is glass, turned to where he is; what lies behind shows through it, fainter
+const PLANETS2412 = typeof location === 'undefined' || !/[?&]planets2412=old\b/.test(location.search);
+export const PLANET_AT = {
+  citadel: [-52, 218], desert: [-90, 188], hamalayi: [4, 172], p68: [-31, 122], ballastra: [-35, 10], bl_arches: [0, -8], bl_gardens: [34, 12], zeelich: [-3, 196], isle_otringal: [34, 256], isle_knartas: [-47, 155],
+  isle_mosquibee: [-35, 74, 0.87], isle_celebration: [-54, 319], isle_undergas: [-20, 332, 0.87], isle_platform: [62, 58, 0.87], isle_liftdock: [29, 40], isle_orchard: [36, 172], isle_oldwatch: [-16, 236],
+};
+const PLANET_LOOK = { twinsun: ['#1f6d99', '#0a2a44', '#8fdcff'], zeelich: ['#9a6a9c', '#3c2044', '#f0c0ee'], ballastra: ['#8a7a42', '#352c14', '#ffe6a0'] };
+const globe2412 = (region) => {   // the turn that brings the region near the middle (not quite: what lies about it stays in sight)
+  const [a, b] = PLANET_AT[region] || [0, 0], x = (a * 0.62 * Math.PI) / 180, y = (b * Math.PI) / 180, sx = Math.sin(x), cx = Math.cos(x);
+  return (la, lo, r = 1) => { const p = (la * Math.PI) / 180, q = (lo * Math.PI) / 180 - y, X = Math.cos(p) * Math.sin(q), Y = Math.sin(p), Z = Math.cos(p) * Math.cos(q); return [X * r, -(Y * cx - Z * sx) * r, (Y * sx + Z * cx) * r]; };
+};
 const REGION_NAME = (r) => ({ citadel: 'map_citadel', desert: 'map_desert', hamalayi: 'map_hamalayi', zeelich: 'isle_zeelich', ballastra: 'map_bl_harbor', bl_arches: 'map_bl_arches', bl_gardens: 'map_bl_gardens', p68: 'map_p68' }[r] || r);   // (EXP-2: Ballastra's areas)
 const SHORT_NAME = (r) => ({ p68: 'map_p68_s', citadel: 'map_citadel_s', desert: 'map_desert_s', hamalayi: 'map_hamalayi_s', zeelich: 'map_zeelich_s', ballastra: 'map_bl_harbor', bl_arches: 'map_bl_arches', bl_gardens: 'map_bl_gardens' }[r] || r);
 
@@ -1210,6 +1223,27 @@ export class HUD {
     return { x: x0, y: y0, w: S, h: S + th };
   }
 
+  // (PLANETS-2412) the small globe's own shape: a few of its lines, and what makes each planet itself: Twinsun's mountains round
+  // its equator and the white desert on its south pole, the core that glows in Zeelich, Ballastra's one canal
+  _glassGlobe(ctx, G, tilt, planet, R0) {
+    const line = (f, n, color, w, far = 0.3) => { ctx.strokeStyle = color; ctx.lineWidth = w; const base = ctx.globalAlpha; let was = null, a = tilt(f(0)); for (let i = 1; i <= n; i++) { const b = tilt(f(i / n)), front = b[2] >= 0; if (front !== was) { if (was !== null) ctx.stroke(); ctx.globalAlpha = base * (front ? 1 : far); ctx.beginPath(); ctx.moveTo(a[0], a[1]); was = front; } ctx.lineTo(b[0], b[1]); a = b; } ctx.stroke(); ctx.globalAlpha = base; };
+    const c = PLANET_LOOK[planet][2], k = Math.max(1, R0 / 60); ctx.save(); ctx.lineJoin = 'round'; ctx.globalAlpha = 0.3;
+    for (const la of [-60, -30, 0, 30, 60]) line((q) => G(la, q * 360), 48, c, 0.8 * k); for (let lo = 0; lo < 180; lo += 30) line((q) => G(q * 360, lo), 48, c, 0.8 * k);
+    ctx.globalAlpha = 1;
+    if (planet === 'twinsun') { line((q) => { const i = Math.round(q * 72); return G(i % 2 ? 9 + 4 * Math.sin(i * 1.7) : -4 + 2 * Math.sin(i * 2.3), i * 5, i % 2 ? 1.07 : 1.01); }, 72, '#f2f8ff', 1.8 * k, 0.16); const P = []; for (let i = 0; i < 28; i++) P.push(G(-71 + 3 * Math.sin(i * 1.9), (i * 360) / 28)); ctx.beginPath(); P.map(tilt).forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.globalAlpha = G(-90, 0)[2] > 0 ? 0.75 : 0.25; ctx.fillStyle = '#e2b87a'; ctx.fill(); }
+    if (planet === 'zeelich') { const o = tilt([0, 0, 0]), g = ctx.createRadialGradient(o[0], o[1], 0, o[0], o[1], R0 * 0.62); g.addColorStop(0, 'rgba(255,120,70,0.6)'); g.addColorStop(1, 'rgba(255,90,60,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o[0], o[1], R0 * 0.62, 0, Math.PI * 2); ctx.fill(); }
+    if (planet === 'ballastra') line((q) => G(34 - 69 * q, 12 - 40 * q + 38 * q * q), 24, '#7fe0ea', 2.4 * k);
+    ctx.restore();
+  }
+
+  _globeLink(ctx, G, tilt, A, B, color, dashed) {   // an open way, over the ball from place to place
+    const xyz = ([a, b]) => { const p = (a * Math.PI) / 180, q = (b * Math.PI) / 180; return [Math.cos(p) * Math.sin(q), Math.sin(p), Math.cos(p) * Math.cos(q)]; }, u = xyz(A), v = xyz(B), w = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]))), s = Math.sin(w) || 1; let a = null;
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2;
+    for (let i = 0; i <= 20; i++) { const k = i / 20, m = Math.sin((1 - k) * w) / s, n = Math.sin(k * w) / s, d = [0, 1, 2].map((q) => (w < 1e-3 ? u[q] : u[q] * m + v[q] * n)), h = (A[2] || 1) * (1 - k) + (B[2] || 1) * k + 0.1 * Math.sin(k * Math.PI), b = tilt(G((Math.asin(Math.max(-1, Math.min(1, d[1]))) * 180) / Math.PI, (Math.atan2(d[0], d[2]) * 180) / Math.PI, h));
+      if (a && !(dashed && i % 2)) { ctx.globalAlpha = b[2] < 0 ? 0.3 : 1; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } a = b; }
+    ctx.restore();
+  }
+
   // the planet: its places at their places on a schematic globe, the open travel links between them
   _planetInset(ctx, S, planet, region, time) {
     const g = this.game, T = g.travel;
@@ -1218,9 +1252,11 @@ export class HUD {
     ctx.strokeStyle = 'rgba(160,240,255,0.7)'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, S - 2, S - 2);
     const cx = S / 2, cy = S / 2 + 8, R0 = S * 0.36;
     const grd = ctx.createRadialGradient(cx - R0 * 0.3, cy - R0 * 0.3, R0 * 0.1, cx, cy, R0);
-    if (planet === 'zeelich') { grd.addColorStop(0, '#f8d8ec'); grd.addColorStop(1, '#8a5a8a'); } else { grd.addColorStop(0, '#7ad0ff'); grd.addColorStop(1, '#1a4a7a'); }
+    if (PLANETS2412) { const c = PLANET_LOOK[planet]; grd.addColorStop(0, c[0]); grd.addColorStop(1, c[1]); } else if (planet === 'zeelich') { grd.addColorStop(0, '#f8d8ec'); grd.addColorStop(1, '#8a5a8a'); } else { grd.addColorStop(0, '#7ad0ff'); grd.addColorStop(1, '#1a4a7a'); }
     ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, Math.PI * 2); ctx.fill();
-    const at = (id) => { const p = PLANET_POS[id]; return p ? [cx + p[0] * R0, cy + p[1] * R0] : null; };
+    const G = PLANETS2412 ? globe2412(region) : null, tilt = (v) => [cx + v[0] * R0, cy + v[1] * R0, v[2]];
+    if (G) this._glassGlobe(ctx, G, tilt, planet, R0);
+    const at = (id) => { if (G) { const a = PLANET_AT[id]; return a ? tilt(G(a[0], a[1], a[2])) : null; }  const p = PLANET_POS[id]; return p ? [cx + p[0] * R0, cy + p[1] * R0] : null; };
     // the open links
     const fs = Math.max(10, Math.round(S / 20));
     ctx.font = `600 ${fs}px Rubik, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1239,16 +1275,17 @@ export class HUD {
       if (planetOf(A.region) !== planet) continue;
       if (r.mode === 'shuttle' && A.id !== 'zeelich_shuttle' && Bp.id !== 'zeelich_shuttle') continue;   // (drawn as a star from the spaceport island)
       const a = at(A.region), b = at(Bp.region); if (!a || !b) continue;
+      if (G) { this._globeLink(ctx, G, tilt, PLANET_AT[A.region], PLANET_AT[Bp.region], MODE_COLOR[r.mode], r.mode === 'glider'); continue; }
       ctx.strokeStyle = MODE_COLOR[r.mode]; ctx.lineWidth = 2; ctx.setLineDash(r.mode === 'glider' ? [5, 3] : []);
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo((a[0] + b[0]) / 2 + (b[1] - a[1]) * 0.2, (a[1] + b[1]) / 2 - (b[0] - a[0]) * 0.2, b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
     }
     // the places
     for (const id of PLANETS[planet]) {
       const p = at(id); if (!p || !g.regions.has(id) && id !== 'citadel') continue;
-      ctx.fillStyle = id === region ? '#fff' : '#cfeeff'; ctx.strokeStyle = '#111'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(p[0], p[1], id === region ? 4.5 : 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.globalAlpha = p[2] < 0 ? 0.45 : 1; ctx.fillStyle = id === region ? '#fff' : '#cfeeff'; ctx.strokeStyle = '#111'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(p[0], p[1], id === region ? 4.5 : 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
       if (id === region) { ctx.strokeStyle = '#7ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], 7 + Math.sin(time * 5) * 2, 0, Math.PI * 2); ctx.stroke(); }
-      if (id === region || (S >= 120 * (this.holo.width / (this._holoCss || this.holo.width)) && planet === 'twinsun')) { ctx.fillStyle = '#e8fbff'; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.lineWidth = 3; const ly = p[1] + (PLANET_POS[id][1] < 0 ? -10 : 11); const tx = t(SHORT_NAME(id)); ctx.strokeText(tx, p[0], ly); ctx.fillText(tx, p[0], ly); }
+      if (id === region || (S >= 120 * (this.holo.width / (this._holoCss || this.holo.width)) && planet === 'twinsun')) { ctx.fillStyle = '#e8fbff'; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.lineWidth = 3; const ly = p[1] + ((G ? p[1] < cy : PLANET_POS[id][1] < 0) ? -10 : 11); const tx = t(SHORT_NAME(id)); ctx.strokeText(tx, p[0], ly); ctx.fillText(tx, p[0], ly); }
     }
     // (WAVE5 H-14: Ilka's warm-ground map, once copied: a violet ring round each place where a singing crystal still hums)
     const hums = g.story?.depth?.w5?.humRegions?.();
