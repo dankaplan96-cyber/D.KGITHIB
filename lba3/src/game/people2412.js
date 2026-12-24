@@ -6,7 +6,8 @@
 // NAPE. The hair of a man bald on top (the docker, Teo, Ludo, the clerk with the turquoise hat) was a strip a hand wide, level all round
 // the back of the head, and Marlo's under his helmet the same: from behind a blindfold. Four of its ten columns lay inside the head. The
 // hair goes down to the nape now, highest by the temples, in all its columns, and lies close to the head along its edges.
-// And the slits of skin above the ears of the women with a bun or a long tail (Tarra first): the hair lies over that edge of the head.
+// And the slits of skin above the ears of the women with a bun or a long tail (Tarra first), and Lulu's on the right: the hair lies over that
+// edge of the head.
 //
 // FRINGE. The cap of hair ended 2 cm before the forehead and 3 cm over it: under a short fringe one looked into it. Its front edge lies on
 // the forehead now, the two middle locks on it, and the top of the scalp stays under the cap.
@@ -20,6 +21,8 @@
 // STRAPS. Of the fourteen places along a bright waistcoat's strap the two topmost were joined straight through the shoulder, and the
 // shirt came through. All fourteen go over it now. The canal people's leather waistcoats (the later chapters): no points of the undershirt's
 // straps out of the shirt, no teeth where the waistcoat went into it on the shoulders, its front edge straight up to them.
+// An apron's braces (Pippa's first): the shirt came out over them on the back when the arms turned in. And the strap across the chest of the
+// reed people's children (later) went into it halfway.
 //
 // COLLAR. A ring of twelve squares whose lower edge lay in the shirt all round but in front: from the side and behind there was no collar,
 // and the neck stood in a hole. It lies on the shirt all round now, its upper edge along the neck, and over the straps.
@@ -44,11 +47,13 @@ const PAIR = new Set(['twinsen', 'twinsen_fig', 'zoe']);
 export function people2412(P0, name, L, on = PEOPLE4) {
   if (!L || !P0?.si || PAIR.has(name)) return P0;
   const t0 = performance.now(), M = { P0, P: P0, name, L };
-  if (on.nape && NAPE[name]) nape(M); else if (on.nape && /^(bun|longtail)$/.test(L.hairStyle) && !L.hat) slits(M);
+  if (on.nape && NAPE[name]) nape(M); else if (on.nape && /^(bun|longtail|pigtails)$/.test(L.hairStyle) && !L.hat) slits(M);
   if (L.hairStyle === 'tuft' && !L.hat && !L.hardhat && !L.tuftSwept) { if (on.spikes) spikes(M); if (on.fringe) fringe(M); }
   if (on.plaits && L.hairStyle === 'pigtails') plaits(M);
   if (on.glasses && L.glasses) glasses(M);
   if (on.straps && L.vest) { straps(M); if (L.race === 'canal') undershirt(M); }
+  if (on.straps && L.apron) braces(M);
+  if (on.straps && L.race === 'reed') sling(M);
   if (on.collar && L.tunicTrim && !L.collar) collar(M);   // (over the straps)
   if (on.tops && name !== 'arthur' && /quetch|bunny|child|undefined/.test(String(L.race))) tops(M);   // (against the straps and the collar too)
   if (on.caps && L.race === 'canal') caps(M);
@@ -243,6 +248,30 @@ function straps(M) {
   if (n) PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], straps: n };
 }
 
+// ---- an apron's braces (fit2312.js laid them on the shirt, 6 mm clear of it, each corner with the share in the arm of the cloth under it). The
+// shirt's great triangles go up to the shoulder, which goes half with the arm; the brace crosses them halfway, turned by the same share but from
+// nearer by. So with an arm turned in the shirt came out over it. Its corners stand out by that share now: 1 mm for each hundredth
+const LEVER = 0.1;
+function braces(M) {
+  const { P, name, L } = M, c = num(L.apron), of = [16, 8, 0].map((b) => ((c >> b) & 255) * 0.9), sh = [P.bones.indexOf('shL'), P.bones.indexOf('shR')], C = P.col, G = new Map(), mine = []; let lo = Infinity, hi = -Infinity;
+  for (let v = 0, n = P.pos.length / 3; v < n; v += 3) { if (Math.abs(C[v * 3] - of[0]) > 1.7 || Math.abs(C[v * 3 + 1] - of[1]) > 1.7 || Math.abs(C[v * 3 + 2] - of[2]) > 1.7) continue; lo = Math.min(lo, P.pos[v * 3 + 1]); hi = Math.max(hi, P.pos[v * 3 + 1]); for (let k = v; k < v + 3; k++) { let w = 0; for (let i = k * 4; i < k * 4 + 4; i++) if (P.si[i] === sh[0] || P.si[i] === sh[1]) w += P.sw[i]; if (w > 0.002) mine.push([k, w]); } }
+  if (!mine.length) return; const mid = (lo + hi) / 2;   // (out: from the middle of the loop they make round the body)
+  for (const [v, w] of mine) { const p = at(P, v), k = key(p); let q = G.get(k); if (!q) { const d = norm([0, p[1] - mid, p[2]]), out = w * LEVER; G.set(k, (q = p.map((x, i) => x + d[i] * out))); } put(M, v, q); }
+  PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], braces: G.size };
+}
+
+// ---- the reed people's strap across the chest: two straight sticks of ten triangles. A child's chest is shorter, and the lower one went into it at
+// the crease, but for its last corner, a brown shard on the belly. Its lower end comes out until all of it lies on the tunic (the grown-ups' does)
+function sling(M) {
+  const { P, name, L } = M, c = num(L.belt), tb = P.bones.indexOf('torso'), T = []; for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (P.si[v * 4] === tb && [16, 8, 0].every((b, i) => Math.abs(P.col[v * 3 + i] - ((c >> b) & 255) * 0.9) < 1.7)) T.push(v);
+  const low = pieces(P, T).filter((t) => t.length === 10).sort((a, b) => span(P, a, 1)[0] - span(P, b, 1)[0])[0]; if (!low) return;
+  const [y0, y1] = span(P, low, 1), cloth = solid(P, inked(P, num(L.tunic)).filter((v) => onBody(P, v, tb))), ends = [[0, 0, 0, 0], [0, 0, 0, 0]], foot = [];
+  for (const t of low) for (let v = t; v < t + 3; v++) { const p = at(P, v), e = ends[+(p[1] < (y0 + y1) / 2)]; e[3]++; for (let i = 0; i < 3; i++) e[i] += p[i]; if (e === ends[1]) foot.push(v); }
+  const [a, b] = ends.map((e) => e.slice(0, 3).map((x) => x / e[3])); let m = 0;
+  for (let k = 2; k <= 20; k++) { const t = k / 20, q = a.map((x, i) => x + (b[i] - x) * t), z = far(cloth, q[0], q[1], 0, 0, 0, 1); if (z > 0) m = Math.max(m, (z + 0.003 - q[2]) / t); }
+  if (m < 0.01) return; for (const v of foot) { const p = at(P, v); put(M, v, [p[0], p[1], p[2] + m]); } PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], sling: +m.toFixed(4) };
+}
+
 // ---- the collar: a ring of twelve squares, its lower edge inside the shirt all round but in front
 function collar(M) {
   const { P, name, L } = M, tb = P.bones.indexOf('torso'), T = pieces(P, inked(P, num(L.tunicTrim))).find((t) => (t.length === 24 || t.length === 28) && P.si[t[0] * 4] === tb && (([a, b]) => b - a > 0.035 && b - a < 0.048)(span(P, t, 1)) && span(P, t, 0)[1] < 0.17); if (!T) return;
@@ -326,8 +355,8 @@ function topOf(P, S, sh, s, top, B) {
 // (the brows and the shell, the last 108 on the head; only its upper part and the head's there; one head and one shell for all of them: worked out once, by the corners' numbers)
 const SLITS = new Map();
 function slits(M) {
-  const { P, L } = M, p = P.pos, hb = P.bones.indexOf('head'), hair = inked(P, num(L.hair)).filter((v) => P.si[v * 4] === hb).slice(-108); if (hair.length < 108) return;
-  const [y0, y1] = span(P, hair, 1); if (y1 < 1.9) return;   // (a child's: whole)
+  const { P, L } = M, p = P.pos, hb = P.bones.indexOf('head'), own = inked(P, num(L.hair)).filter((v) => P.si[v * 4] === hb), hair = L.hairStyle === 'pigtails' ? pieces(P, own).find((t) => t.length === 108) || [] : own.slice(-108); if (hair.length < 108) return;
+  const [y0, y1] = span(P, hair, 1);
   const [z0, z1] = span(P, hair, 2), z = (z0 + z1) / 2, high = y0 + (y1 - y0) * 0.36, skin = num(L.skin), H = [];
   for (let v = 0, i = 0, n = p.length / 3; v < n; v += 3, i += 9) if (P.si[v * 4] === hb && (p[i + 1] > high || p[i + 4] > high || p[i + 7] > high) && (Math.abs(p[i]) > 0.06 || Math.abs(p[i + 3]) > 0.06) && ink(P, v) === skin) H.push(v);
   let h = H.length; for (const T of [hair, H]) for (const v of T) h = (h * 31 + Math.round(p[v * 3] * 1e4) + 7 * Math.round(p[v * 3 + 1] * 1e4) + 3 * Math.round((p[v * 3 + 2] - z) * 1e4)) % 1000003;
@@ -338,7 +367,7 @@ function slits(M) {
       const q = [t, t + 1, t + 2].map((v) => at(P, v)); if (q.some((a) => a[1] < high || Math.abs(a[0]) < 0.05) || !q.every((a) => { const k = key(a); if (!clearOf.has(k)) clearOf.set(k, over(a) < -0.003); return clearOf.get(k); })) return false;
       let most = -1; for (let g = 3; g < 13; g++) { const w = GRID[g]; most = Math.max(most, over([0, 1, 2].map((i) => q[0][i] * w[0] + q[1][i] * w[1] + q[2][i] * w[2]))); } return most > -5e-4 && most < ((q[0][2] + q[1][2] + q[2][2]) / 3 - z < 0.02 ? 0.012 : 0.003);
     });
-    R = []; if (T.length) off2(M, T, skull, 0.003, way, hair, (v, q) => R.push([hair.indexOf(v - (v % 3)) * 3 + (v % 3), q[0], q[1], q[2] - z])); SLITS.set(h, R);
+    R = []; if (T.length) off2(M, T, skull, 0.003, way, hair, (v, q) => R.push([hair.indexOf(v - (v % 3)) * 3 + (v % 3), q[0], q[1], q[2] - z]), true); SLITS.set(h, R);
   }
   for (const [c, x, y, d] of R) put(M, hair[(c / 3) | 0] + (c % 3), [x, y, d + z]);
   if (R.length) PEOPLE4.stats[M.name] = { ...PEOPLE4.stats[M.name], slits: R.length };
@@ -394,8 +423,8 @@ function caps(M) {
   if (joined || over || clad) PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], caps: joined, over, clad };
 }
 // the triangles T held `gap` clear of the surface S, each place along way(p), where S comes through them; how many places moved
-function off2(M, T, S, gap, way, all = T, lay = (v, p) => put(M, v, p)) {   // (all: the whole piece, whose other corners at those places go along)
+function off2(M, T, S, gap, way, all = T, lay = (v, p) => put(M, v, p), sure = false) {   // (all: the whole piece, whose other corners at those places go along; sure: T is known to need it)
   const P = M.P, to = [], G = new Map(), g = (v) => { const p = at(P, v), k = key(p); let q = G.get(k); if (!q) G.set(k, (q = { p, was: p, d: way(p) })); return q; }, F = T.map((t) => ({ t, g: [g(t), g(t + 1), g(t + 2)] })), moved = () => [...G.values()].filter((q) => q.p !== q.was).length;
-  clear(F.map((f) => f.g), S, 0, 1); if (!moved()) return 0; clear(F.map((f) => f.g), S, gap);
+  clear(F.map((f) => f.g), S, 0, 1); if (!sure && !moved()) return 0; clear(F.map((f) => f.g), S, gap);
   for (const t of all) for (let v = t; v < t + 3; v++) { const q = G.get(keyAt(P, v)); if (q && q.p !== q.was) to.push([v, q.p]); } for (const [v, p] of to) lay(v, p); return moved();
 }

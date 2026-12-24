@@ -13,6 +13,9 @@
 //   P11 caps: no specks of the hair through a headband, nor of the ears through a straw brim
 //   P13 sleeves' tops: no box behind the shoulder, and with the arm turned every way no more of anybody's inside to be seen; pads and armour not taken
 //   P14 the women's hair (bun, long tail): no slit of skin above the ear, the hairline as it was; the canal people's waistcoats: no strap of the undershirt to be seen, no shirt through the waistcoat
+//   P15 Lulu's hair (pigtails, a child's bun): no slit of skin behind the ear on the right
+//   P16 an apron's braces: the shirt no more over them with the arms turned in than at rest
+//   P17 the reed people's strap (the children's, two of the grown-ups'): all of it on the tunic; the others' as it was
 //   P12 iris: the white of an eye no lighter than 0.9 in full sun, its colour kept; what stands darker as it was; Arthur's, Twinsen's and Zoé's as they were
 // (the brows have the hair's colour: left out by their height; no ray goes exactly down a seam)
 //   node tests/people2412.mjs
@@ -43,14 +46,16 @@ const tri = (P, ok) => { const T = []; for (let v = 0, n = P.pos.length / 3; v <
 // where the ray from o along d meets the triangles T first (from `least` on)
 function hit(T, o, d, least = 0) { let best = null, m = Infinity; for (const q of T) { const [A, B, C] = q.t, a = sub(B, A), b = sub(C, A), p = cross(d, b), det = dt(a, p); if (Math.abs(det) < 1e-13) continue; const s = sub(o, A), u = dt(s, p) / det; if (u < 0 || u > 1) continue; const r = cross(s, a), w = dt(d, r) / det; if (w < 0 || u + w > 1) continue; const l = dt(b, r) / det; if (l > least && l < m) { m = l; best = q; } } return best && { ...best, l: m }; }
 
+// (a brace's colour: 0.9 of the apron's; the reed people's strap: of the belt's)
+const shade9 = (P, v, h) => [16, 8, 0].every((b, i) => Math.abs(P.col[v * 3 + i] - ((num(h) >> b) & 255) * 0.9) < 1.7);
 // P1
 const odd = [], lost = []; let most = 0;
 for (const [n, P0] of was) {
   const kept = [P0.pos.slice(), P0.nrm.slice()], keys = new Set(P0.aoMap.keys()), P = run(P0, n); now.set(n, P); if (P === P0) continue;
   if (kept[0].some((x, i) => x !== P0.pos[i]) || kept[1].some((x, i) => x !== P0.nrm[i])) odd.push(n + ': the arrays it was given');
   for (const k in P0) if (k !== 'pos' && k !== 'nrm' && P[k] !== P0[k]) odd.push(n + '.' + k); if (P.pos.length !== P0.pos.length || P.nrm.length !== P0.nrm.length) odd.push(n + ' length');
-  const L = LOOKS[n], mine = new Set([L.hair, L.tunicTrim, L.vest, L.skin, L.fur, L.cap, L.sou, L.tunic, L.headband].filter(Boolean).map(num)); mine.add(0x2a2a30);
-  for (let v = 0; v < P.pos.length / 3; v++) { const a = at(P0, v), b = at(P, v), d = len(sub(a, b)); if (!d) continue; most = Math.max(most, d); if (!Number.isFinite(d) || !mine.has(ink(P, v)) && !(L.sou && /^ear/.test(P.bones[P.si[v * 4]]))) odd.push(`${n} ${ink(P, v).toString(16)}`); if (keys.has(aoKey(a)) && !P.aoMap.has(aoKey(b))) lost.push(n); }
+  const L = LOOKS[n], mine = new Set([L.hair, L.tunicTrim, L.vest, L.skin, L.fur, L.cap, L.sou, L.tunic, L.headband].filter(Boolean).map(num)); mine.add(0x2a2a30); const dark = (v) => [L.apron, L.race === 'reed' && L.belt].some((h) => h && shade9(P, v, h));
+  for (let v = 0; v < P.pos.length / 3; v++) { const a = at(P0, v), b = at(P, v), d = len(sub(a, b)); if (!d) continue; most = Math.max(most, d); if (!Number.isFinite(d) || !mine.has(ink(P, v)) && !dark(v) && !(L.sou && /^ear/.test(P.bones[P.si[v * 4]]))) odd.push(`${n} ${ink(P, v).toString(16)}`); if (keys.has(aoKey(a)) && !P.aoMap.has(aoKey(b))) lost.push(n); }
   for (let v = 0; v < P.nrm.length; v += 3) if ((P.nrm[v] !== P0.nrm[v] || P.nrm[v + 1] !== P0.nrm[v + 1]) && Math.abs(Math.hypot(P.nrm[v], P.nrm[v + 1], P.nrm[v + 2]) - 1) > 0.02) { odd.push(n + ' a normal'); break; }
 }
 for (const p of PARTS) for (const [n, P0] of was) if (run(P0, n, p) !== P0) took[p].push(n);
@@ -62,7 +67,7 @@ const headOf = (P) => { const hb = P.bones.indexOf('head'); return tri(P, (v) =>
 function back(P, n) { const T = headOf(P), hair = num(LOOKS[n].hair), H = T.filter((q) => q.c === hair && q.t.every((p) => p[2] < 0.05) && q.t.some((p) => p[2] < -0.1)); let holes = 0, all = 0; const low = [0, 0.09, -0.09].map((x) => { let y = 9; for (let k = 1.65; k < 2.05; k += 0.004) { const h = hit(T, [x, k, -1], [0, 0, 1]); if (h?.c === hair) { y = k; break; } } return y; });
   for (const q of H) for (const s of [[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4], [3, 3, 1], [1, 3, 3], [3, 1, 3]]) { const m = s[0] + s[1] + s[2], p = [0, 1, 2].map((i) => (q.t[0][i] * s[0] + q.t[1][i] * s[1] + q.t[2][i] * s[2]) / m); for (const [ya, pi] of [[0, 0], [0.5, 0.2], [-0.5, 0.2], [0, 0.4]]) { const d = [Math.sin(ya) * Math.cos(pi), Math.sin(pi), -Math.cos(ya) * Math.cos(pi)], up = unit(cross(sub(q.t[1], q.t[0]), sub(q.t[2], q.t[0]))); if (dt(up, d) < 0.25) continue; all++; const h = hit(T, p, d, 0.0004); if (h && h.c !== hair && h.l < 0.03 && h.c === num(LOOKS[n].skin)) holes++; } }
   return { low, holes, all }; }
-const slit = took.nape.filter((n) => /^(bun|longtail)$/.test(LOOKS[n].hairStyle)), Na = took.nape.filter((n) => !slit.includes(n)).map((n) => [n, back(was.get(n), n), back(now.get(n), n)]);
+const slits = took.nape.filter((n) => /^(bun|longtail|pigtails)$/.test(LOOKS[n].hairStyle)), slit = slits.filter((n) => !/^lulu/.test(n)), Na = took.nape.filter((n) => !slits.includes(n)).map((n) => [n, back(was.get(n), n), back(now.get(n), n)]);
 check('P2  the hair down to the nape, no skin through it', Na.length === 4 && Na.every(([, a, b]) => b.low[0] < a.low[0] - 0.06 && b.low[1] > b.low[0] + 0.01 && b.low[2] > b.low[0] + 0.01 && b.holes === 0), Na.map(([n, a, b]) => `${n} ${mm(a.low[0] - b.low[0])} lower, ${b.holes}/${b.all} (${a.holes})`).join(', '));
 
 // P3: how far the cap's front edge stands over the skin under it, seen along its own way down and back; and the boys' locks
@@ -73,9 +78,9 @@ check('P3  no hollow behind the fringe', Fr.length >= 7 && Fr.every((f) => f[2] 
 
 // (a triangle with a corner in another place than before)
 const moved = (n, v) => { const A = was.get(n), B = now.get(n); return [0, 1, 2].some((i) => len(sub(at(A, v + i), at(B, v + i))) > 0); };
-// P4
-function plait(P, n, s) { const hair = num(LOOKS[n].hair), W = {}; for (const q of tri(P, (v) => ink(P, v) === hair && P.pos[v * 3] * s > 0.12 && moved(n, v))) for (const p of q.t) { const k = p[1] < 0.97 ? 'tip' : p[1] < 1.1 ? 'end' : p[1] > 1.34 && p[1] < 1.42 ? 'full' : p[1] > 1.56 && p[1] < 1.62 && p[2] < -0.1 ? 'ribbon' : null; if (k) (W[k] ??= []).push(p[0]); } return Object.fromEntries(Object.entries(W).map(([k, l]) => [k, (Math.max(...l) - Math.min(...l)) / 2])); }
-const Pl = took.plaits.flatMap((n) => [1, -1].map((s) => [n, plait(now.get(n), n, s)]));
+// P4 (the plaits' step alone: a corner of Lulu's cap moves too, by the slit)
+function plait(P, n, s) { const hair = num(LOOKS[n].hair), W = {}; for (const q of tri(P, (v) => ink(P, v) === hair && P.pos[v * 3] * s > 0.12 && [0, 1, 2].some((i) => len(sub(at(was.get(n), v + i), at(P, v + i))) > 0))) for (const p of q.t) { const k = p[1] < 0.97 ? 'tip' : p[1] < 1.1 ? 'end' : p[1] > 1.34 && p[1] < 1.42 ? 'full' : p[1] > 1.56 && p[1] < 1.62 && p[2] < -0.1 ? 'ribbon' : null; if (k) (W[k] ??= []).push(p[0]); } return Object.fromEntries(Object.entries(W).map(([k, l]) => [k, (Math.max(...l) - Math.min(...l)) / 2])); }
+const Pl = took.plaits.flatMap((n) => [1, -1].map((s) => [n, plait(run(was.get(n), n, 'plaits'), n, s)]));
 check('P4  the plaits full above, a tip below, both alike', Pl.length === 4 && Pl.every(([, w]) => w.full > w.ribbon * 1.2 && w.full > w.end * 1.8 && w.tip < 0.008) && Math.abs(Pl[0][1].full - Pl[1][1].full) < 1e-4, Pl.slice(0, 2).map(([n, w]) => `${n} ribbon ${mm(w.ribbon)}, ${mm(w.full)}, ${mm(w.end)}, tip ${mm(w.tip)}`).join('; '));
 
 // P5: along each arm, from its rim's end back: how far its middle line is from the head (outward, level)
@@ -94,7 +99,7 @@ check('P5  the arms of the glasses on the head', Gl.length === 8 && Gl.every(([,
 function covered(P, V, by, dirs, near = 0.03) { let n = 0, all = 0; const T = tri(P, (v) => by(v)); for (const q of V) { const c = [0, 1, 2].map((i) => (q.t[0][i] + q.t[1][i] + q.t[2][i]) / 3), f = unit(cross(sub(q.t[1], q.t[0]), sub(q.t[2], q.t[0]))), m = dt(f, [c[0], 0.15, c[2]]) < 0 ? f.map((x) => -x) : f; for (const w of [null, 0, 1, 2]) { const p = w === null ? c : c.map((x, i) => x * 0.4 + q.t[w][i] * 0.6); for (const d of dirs) { if (dt(m, d) < 0.3) continue; all++; const h = hit(T, p, d, 0.0003); if (h && h.l < near) n++; } } } return { n, all }; }
 const DIRS = [[0, 0.1, 1], [0, 0.5, 0.9], [0, 0.1, -1], [0, 0.5, -0.9], [0, 1, 0.05], [0.7, 0.3, 0.7], [-0.7, 0.3, 0.7], [0.7, 0.3, -0.7], [-0.7, 0.3, -0.7]].map(unit);
 const strap = (P, n) => { const c = num(LOOKS[n].vest), S = new Set(); const Q = now.get(n), O = was.get(n); const V = tri(P, (v) => ink(P, v) === c && [0, 1, 2].some((i) => len(sub(at(Q, v + i), at(O, v + i))) > 0)); return covered(P, V, (v) => ink(P, v) !== c && ink(P, v) !== num(LOOKS[n].tunicTrim) && P.pos[v * 3 + 1] > 1.1 && P.bones[P.si[v * 4]] === 'torso', DIRS, 0.02); };
-const vests = took.straps.filter((n) => LOOKS[n].race === 'canal'), St = took.straps.filter((n) => !vests.includes(n)).map((n) => [n, strap(was.get(n), n), strap(now.get(n), n)]);
+const vests = took.straps.filter((n) => LOOKS[n].race === 'canal'), St = took.straps.filter((n) => !vests.includes(n) && LOOKS[n].vest).map((n) => [n, strap(was.get(n), n), strap(now.get(n), n)]);
 check('P6  no shirt through the straps', St.length === 4 && St.every(([, a, b]) => a.n && !b.n), St.map(([n, a, b]) => `${n} ${b.n}/${b.all} (${a.n})`).join(', '));
 function ring(P, n) { const L = LOOKS[n], c = num(L.tunicTrim), bone = (v) => P.bones[P.si[v * 4]], V = tri(P, (v) => ink(P, v) === c && bone(v) === 'torso' && moved(n, v)), body = tri(P, (v) => ['torso', 'neck'].includes(bone(v)) && ink(P, v) !== c), neck = body.filter((q) => bone(q.v) === 'neck');
   // (its upper ring, by where its corners were)
@@ -113,6 +118,12 @@ function skinSeen(P, n, s, from, to, over) { const L = LOOKS[n], hb = P.bones.in
   for (let a = from; a <= to; a += 2) { const az = (s * a * Math.PI) / 180, d = [-Math.sin(az), 0, -Math.cos(az)]; let hair = false; for (let j = 0; j <= 50; j++) { const h = hit(at1[j], [-d[0], Y[j], z - d[2]], d); if (h?.c === num(L.hair)) hair = true; else if (h?.c === num(L.skin) && (hair || !over)) k++; } } return k; }
 const Sl = slit.map((n) => { const f = (P) => [skinSeen(P, n, 1, 66, 170, true), skinSeen(P, n, -1, 66, 170, true), skinSeen(P, n, 1, 0, 60) + skinSeen(P, n, -1, 0, 60)]; return [n, f(was.get(n)), f(now.get(n))]; });
 check('P14 no slit of skin through the women\'s hair, left or right, the hairline as it was', Sl.map((x) => x[0]).sort().join(' ') === 'councilB lharWoman lharWoman_b p68Hessa tarra' && Sl.every(([, a, b]) => a[0] > 0 && a[1] > 0 && !b[0] && !b[1] && Math.abs(a[2] - b[2]) <= a[2] * 0.05), Sl.map(([n, a, b]) => `${n} left ${a[0]} -> ${b[0]}, right ${a[1]} -> ${b[1]}, ahead ${a[2]} -> ${b[2]}`).join('; '));
+const Lu = slits.filter((n) => /^lulu/.test(n)).map((n) => { const f = (P) => [skinSeen(P, n, 1, 66, 170, true), skinSeen(P, n, -1, 66, 170, true), skinSeen(P, n, 1, 0, 60) + skinSeen(P, n, -1, 0, 60)]; return [n, f(was.get(n)), f(now.get(n))]; });
+check('P15 no slit of skin through Lulu\'s hair', Lu.map((x) => x[0]).sort().join(' ') === 'lulu lulu_b lulu_d' && Lu.every(([, a, b]) => a[1] > 0 && !b[0] && !b[1] && Math.abs(a[2] - b[2]) <= a[2] * 0.01), Lu.map(([n, a, b]) => `${n} left ${a[0]} -> ${b[0]}, right ${a[1]} -> ${b[1]}, ahead ${a[2]} -> ${b[2]}`).join('; '));
+// P17: the lower of the strap's two sticks, along its middle: how much of it the tunic stands before
+const under = (P, n) => { const L = LOOKS[n], S = tri(P, (v) => P.bones[P.si[v * 4]] === 'torso' && shade9(P, v, L.belt)).slice(10), y = (S.flatMap((q) => q.t.map((p) => p[1])).reduce((a, b) => a + b, 0)) / 30, E = [[], []]; for (const q of S) for (const p of q.t) E[+(p[1] < y)].push(p); const [a, b] = E.map((l) => [0, 1, 2].map((i) => l.reduce((s, p) => s + p[i], 0) / l.length)), T = tri(P, (v) => ink(P, v) === num(L.tunic) && P.bones[P.si[v * 4]] === 'torso'); let c = 0; for (let k = 1; k <= 20; k++) { const o = a.map((x, i) => x + (b[i] - x) * (k / 20)); if (hit(T, [o[0], o[1], o[2] + 0.004], [0, 0, 1])) c++; } return [S.length, c]; };
+const Re = Object.keys(LOOKS).filter((n) => LOOKS[n].race === 'reed' && was.has(n)), Rk = ['reedKid1', 'reedKid2', 'reedW1', 'reedW3'].map((n) => [n, under(was.get(n), n), under(now.get(n), n)]);
+check('P17 the reed people\'s strap on the tunic to its end, where it lay on it already as it was', Rk.every(([, a, b]) => a[0] === 10 && a[1] > 3 && !b[1]) && ['reed1', 'reed2', 'reed3'].every((n) => now.get(n) === was.get(n)), Rk.map(([n, a, b]) => `${n} ${a[1]} -> ${b[1]} of 20 under it`).join('; ') + `; taken: ${Re.filter((n) => took.straps.includes(n)).join(' ')}`);
 function waistcoat(P, n) { const L = LOOKS[n], c = num(L.tunic), w = num(L.vest), T = tri(P, () => true), body = (v) => P.bones[P.si[v * 4]] === 'torso', shirt = T.filter((q) => q.c === c && body(q.v)), v0 = shirt[0].v, strap = shirt.filter((q) => q.v >= v0 + 182 * 3), rest = T.filter((q) => !strap.includes(q)), high = Math.max(...shirt.flatMap((q) => q.t.map((p) => p[1]))); let seen = 0;
   for (const q of strap) for (const [a, b] of [[0.34, 0.33], [0.8, 0.1], [0.1, 0.8], [0.1, 0.1]]) { const p = [0, 1, 2].map((i) => q.t[0][i] * a + q.t[1][i] * b + q.t[2][i] * (1 - a - b)); if (DIRS.some((d) => !hit(rest, p, d))) seen++; }
   return { strap: strap.length, seen, through: covered(P, T.filter((q) => q.c === w && body(q.v) && Math.min(...q.t.map((p) => p[1])) > high - 0.12), (v) => ink(P, v) === c, DIRS, 0.02) }; }
@@ -155,6 +166,15 @@ check('P13 no box behind the shoulder, armour as it was', took.tops.length === 5
 // (the arms turned about the shoulder, the bones' weights as the game mixes them; every place round the shoulder where the inside of a surface lies foremost)
 const ARMS = { fore: [-0.5, 0, 0.1], back: [0.45, 0, 0.1], behind: [0.75, 0.9, 0.15], behind2: [0.95, -0.9, 0.3], hip: [0.35, 0.8, 0.75], thing: [-1.2, 0, 0.15], high: [-2.9, 0, 0.2], side: [0, 0, 1.4] };
 const Ps = ['gilbert', 'tarra', 'pippa', 'lharElder', 'worker', 'lulu'], Jt = {}; console.warn = () => {}; await CH.loadPolys(Ps); for (const n of Ps) { const r = CH.createCharacter(n); r.root.traverse((m) => { if (m.isSkinnedMesh && !Jt[n]) Jt[n] = [r.j.armL.sh, r.j.armR.sh].map((b) => { const e = m.skeleton.boneInverses[m.skeleton.bones.indexOf(b)].clone().invert().elements; return [e[12], e[13], e[14]]; }); }); } console.warn = warn;
+// P16: the arms turned, the braces' own points: is the shirt over them (within 15 mm, out from the middle of the loop they make round the body)
+const Bn = ['pippa', 'farmerB', 'weaver', 'lulu_c', 'worker_c'], Jb = {}; console.warn = () => {}; await CH.loadPolys(Bn); for (const n of Bn) { const r = CH.createCharacter(n); r.root.traverse((m) => { if (m.isSkinnedMesh && !Jb[n]) Jb[n] = [r.j.armL.sh, r.j.armR.sh].map((b) => { const e = m.skeleton.boneInverses[m.skeleton.bones.indexOf(b)].clone().invert().elements; return [e[12], e[13], e[14]]; }); }); } console.warn = warn;
+function cutBrace(P, n, [ax, ay, az]) {
+  const L = LOOKS[n], X = P.pos.slice(); [1, -1].forEach((s, k) => { const J = Jb[n][k], b = P.bones.indexOf(s > 0 ? 'shL' : 'shR'), [cx, sx, cy, sy, cz, sz] = [Math.cos(ax), Math.sin(ax), Math.cos(ay * s), Math.sin(ay * s), Math.cos(az * s), Math.sin(az * s)];
+    for (let v = 0; v < X.length / 3; v++) { let w = 0; for (let i = v * 4; i < v * 4 + 4; i++) if (P.si[i] === b) w += P.sw[i]; if (!w) continue; const p = at(P, v); let [x, y, z] = p.map((c, i) => c - J[i]); [x, y] = [x * cz - y * sz, x * sz + y * cz]; [x, z] = [x * cy + z * sy, z * cy - x * sy]; [y, z] = [y * cx - z * sx, y * sx + z * cx]; [x + J[0], y + J[1], z + J[2]].forEach((c, i) => { X[v * 3 + i] += (c - p[i]) * w; }); } });
+  const Q = { ...P, pos: X }, S = tri(Q, (v) => shade9(P, v, L.apron)), Y = S.flatMap((q) => q.t.map((p) => p[1])), mid = (Math.min(...Y) + Math.max(...Y)) / 2, sh = (q) => [0, 1, 2].some((i) => [0, 1, 2, 3].some((k) => /^sh/.test(P.bones[P.si[(q.v + i) * 4 + k]]) && P.sw[(q.v + i) * 4 + k] > 0.002)), on = S.filter(sh), T = tri(Q, (v) => P.bones[P.si[v * 4]] === 'torso' && !shade9(P, v, L.apron) && ink(P, v) === ink(P, 0)); let c = 0, all = 0;
+  for (const q of on) for (let i = 1; i < 8; i++) for (let k = 1; i + k < 8; k++) { const o = [0, 1, 2].map((e) => q.t[0][e] * (i / 8) + q.t[1][e] * (k / 8) + q.t[2][e] * (1 - (i + k) / 8)), d = unit([0, o[1] - mid, o[2]]), h = hit(T, o, d); all++; if (h && h.l < 0.015) c++; } return [c, all]; }
+const Br = Bn.map((n) => [n, ...[was.get(n), now.get(n)].map((P) => [[0, 0, 0], ARMS.behind, ARMS.hip].map((a) => cutBrace(P, n, a)))]);
+check('P16 no shirt over the braces with the arms turned in', Br.every(([, a, b]) => a[1][0] + a[2][0] > a[0][0] * 2 && b[1][0] <= b[0][0] && b[2][0] <= b[0][0]), Br.map(([n, a, b]) => `${n} ${a.map((x) => x[0]).join('/')} -> ${b.map((x) => x[0]).join('/')} of ${b[0][1]}`).join('; '));
 function inside(P, [ax, ay, az], joints) {
   const n = 60, R = 0.2, W = P.pos.length / 3; let seen = 0; for (const s of [1, -1]) {
     const sh = P.bones.indexOf(s > 0 ? 'shL' : 'shR'), arm = new Set([sh, P.bones.indexOf(s > 0 ? 'elL' : 'elR'), P.bones.indexOf(s > 0 ? 'handL' : 'handR')]);
