@@ -20,6 +20,7 @@ import { skyTinted } from '../engine/lightsky.js';
 import * as THREE from 'three';
 import { Terrain, ROCK_EDGE } from '../engine/terrain.js';
 import { graniteTex, quietRock } from './quietrock.js';
+import { ground2312 } from '../engine/texround2312.js';   // (TEXROUND-2312: the rock's edge wanders, a fine grain)
 import { BUSY1812, B18 } from './busy1812.js';   // (BUSY-1812: Otringal's larger setts)
 import { ST1512, tones1512 } from './stone1512.js';   // (STONE-1512: the new ground on the isles, each in its tones; ?stone1512=old)
 import { relief1512, physicsClear } from './ground1512.js';
@@ -1498,7 +1499,7 @@ function buildIsland0(scene, physics, name, L, at) {
   //  points and a few of the low land's edge drawn as rock, no shore puffs; drawn only. Off under ?celeb166=old and with
   //  EDGES-168 off)
   const U166 = name === 'celebration' && visY168 ? underside({ A, L, H, CY, base: visY168 }) : null;
-  const terrain = new Terrain({ visY: U166 ? U166.visY : visY168, size, segs, squares: BATCH.on ? 25 : 0, heightFn, colorFn, splatFn, tintKeep: PATCH ? (x, z, h, slope) => earthPatch(x, z, h, slope, true) > 0 || earthSq(x, z, slope) > 0 : null, textures: { ...TX, ...(S.turfRock || PAL?.granite ? { rock: graniteTex() } : { rock: TX.cliff, ...(name === 'knartas' ? {} : quietRock(TX.cliff, name)) }), cobble: S.pave === 'cobble' ? TX.cobble : TX.concrete, ...(BUSY1812 && name === 'otringal' ? { paveS: B18.paveOtringal } : {}) }, ground1512: ST1512 ? tones1512('isle_' + name) : null });   // (ZEELICH-2: Otringal's pale granite; #17b Knartas's rock too; QUIET-ROCK: on every other isle the granite on the flat, in the cliff tile's colour; ?knartaspal=old keeps Knartas's old ground whole; STONE-1512: tones1512, the Old Watch's lilac rock warm grey)
+  const terrain = new Terrain({ visY: U166 ? U166.visY : visY168, size, segs, squares: BATCH.on ? 25 : 0, heightFn, colorFn, splatFn, tintKeep: PATCH ? (x, z, h, slope) => earthPatch(x, z, h, slope, true) > 0 || earthSq(x, z, slope) > 0 : null, textures: { ...TX, ...(S.turfRock || PAL?.granite ? { rock: graniteTex() } : { rock: TX.cliff, ...(name === 'knartas' ? {} : quietRock(TX.cliff, name)) }), cobble: S.pave === 'cobble' ? TX.cobble : TX.concrete, ...(BUSY1812 && name === 'otringal' ? { paveS: B18.paveOtringal } : {}) }, ground1512: ST1512 ? tones1512('isle_' + name) : null, t2312: ground2312('isle_' + name) });   // (ZEELICH-2: Otringal's pale granite; #17b Knartas's rock too; QUIET-ROCK: on every other isle the granite on the flat, in the cliff tile's colour; ?knartaspal=old keeps Knartas's old ground whole; STONE-1512: tones1512, the Old Watch's lilac rock warm grey)
   group.add(terrain.mesh);
   // (P136, the path-ends scan, tests/lib/pathends.js: which paving a point of this ground is, island-local x, z — the
   //  island's designed square (paveAt), its landing pad, a WA-11 bare patch, or ground under a deck island's decks, far
