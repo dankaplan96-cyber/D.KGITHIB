@@ -18,7 +18,8 @@ export const NEW1912 = isle1912('liftdock');
 //  - the east stair (ours) came up against the original's goods: two jars and a small crate shut its head, so the way round
 //    from the cargo deck to the lift ended on the top step. The jars stand by the crates now, a lane open along the rail;
 //  - our goods stood in the middle of the long deck, so a key held toward the cargo deck ran into one after another. They
-//    stand along the rails and against the big crates now.
+//    stand along the rails and against the big crates now;
+//  - a jump over a rail left him on its outer side, held there till he jumped again (overRail1912).
 // The original's goods: [body, x, z, new x, z] (raw decor; done before CLUTTER-613's own moves, which
 // then don't find the second)
 const GOODS1912 = [
@@ -46,7 +47,28 @@ const SANE1912 = [
   [-10.3, 13.2, 1.1, -11.6, 12.4], [-6.4, 16.5, 1.1, -6.4, 15.0], [-0.2, 17.2, 1.2, -0.2, 15.9], [-2.5, 17.1, 1.4, -2.5, 15.9],
   [0.85, 10.6, 1.4, 0.2, 11.9], [3.7, 12.9, 1.3, 3.7, 14.6], [10.15, 15.3, 1.3, 9.6, 13.9], [6.9, 8.75, 0.6, 7.6, 8.2],
 ];
-export function saneSpot1912(x, z) { const q = SANE1912.find(([a, b, r]) => Math.hypot(x - a, z - b) < r); return q ? { x: q[3], z: q[4] } : null; }
+// The rails. A run and a jump took him over one and down on the deck's edge outside it, where a held key moved him neither
+// way (the edge held him on one side, the rail on the other) until he jumped again. An unseen stop stands on each rail,
+// above a jump's reach, as over the harbour's rails (island.js lipGuards): he bumps against it and stays on the deck. The
+// ball and the camera pass. Not across a stair, where a rail's end reaches in under his feet.
+function overRail1912({ ax, az, bx, bz, y, nx, nz, onStair, col, R }) {
+  const len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len; let t0 = -0.08, t1 = len + 0.08;
+  while (t0 < t1 && onStair(ax + ux * t0, az + uz * t0)) t0 += 0.05;
+  while (t1 > t0 && onStair(ax + ux * t1, az + uz * t1)) t1 -= 0.05;
+  if (t1 - t0 < 0.1) return;
+  const t = (t0 + t1) / 2, x = ax + ux * t, z = az + uz * t, h = (t1 - t0) / 2;
+  col({ type: 'box', x, z, hw: h, hd: 0.12, rot: Math.atan2(-uz, ux), top: y + 4.2, bottom: y + 1.0, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true });
+  (R.rails1912 ||= []).push({ x, z, h, ux, uz, nx, nz });
+}
+// (a save made outside a rail: in over it, 0.56 m from its line)
+function offRail1912(rails, x, z) {
+  for (const q of rails) { const dx = x - q.x, dz = z - q.z, s = dx * q.nx + dz * q.nz; if (s > -0.4 && s < 0.7 && Math.abs(dx * q.ux + dz * q.uz) < q.h + 0.3) return { x: x - q.nx * (s + 0.56), z: z - q.nz * (s + 0.56) }; }
+  return null;
+}
+export function saneSpot1912(x, z, rails = []) {
+  const at = offRail1912(rails, x, z), [px, pz] = at ? [at.x, at.z] : [x, z];
+  const q = SANE1912.find(([a, b, r]) => Math.hypot(px - a, pz - b) < r); return q ? { x: q[3], z: q[4] } : at;
+}
 
 
 export const STYLE = {   // the original's ASCENCE: a cargo lift dock on stilts at the cloud line — decks at 5.5 and 6.7 m, the
@@ -83,6 +105,6 @@ export const STYLE = {   // the original's ASCENCE: a cargo lift dock on stilts 
     api.signs([{ word: 'CARGO DOCK', x: 9.4, z: 6.8 }]);
   },
   // (ISLES-1912: the goods out of the ways; an old save where one stands now: main.js applySave; ?isles1912liftdock=old: as before)
-  settle1912: NEW1912 ? settle1912 : null, grade1912: NEW1912 ? goods1912 : null,
-  extra: NEW1912 ? (api) => { const o = api.group.position; api.R.saneSpot = (at) => { const q = saneSpot1912(at.x - o.x, at.z - o.z); return q && { ...at, x: o.x + q.x, z: o.z + q.z }; }; } : undefined,
+  settle1912: NEW1912 ? settle1912 : null, grade1912: NEW1912 ? goods1912 : null, overRail1912: NEW1912 ? overRail1912 : null,
+  extra: NEW1912 ? (api) => { const o = api.group.position; api.R.saneSpot = (at) => { const q = saneSpot1912(at.x - o.x, at.z - o.z, api.R.rails1912); return q && { ...at, x: o.x + q.x, z: o.z + q.z }; }; } : undefined,
 };
