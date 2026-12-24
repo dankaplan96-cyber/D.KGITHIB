@@ -13,7 +13,8 @@ import { fbm, noise2, smoothstep, lerp, rng, distToSegment } from '../engine/mat
 import { mat } from '../engine/rig.js';
 import { textures } from '../engine/textures.js';
 import { buildTown, townHeight, streetDist, bugFootDist, LAWN_FENCE, HOUSE_PADS, HOUSE_KEEP, HOUSE_FLATS, HOUSE_PADS_PRE, HOUSE_FLATS_PRE, OLD_BUG, OLD_PINK_DZ } from './town.js';
-import { treeGeometry, rockGeometry, grassClumpGeometry, flowerGeometry, tulipGeometry, palmGeometry, FLICKER1 } from './vegetation.js';
+import { rockGeometry, grassClumpGeometry, flowerGeometry, tulipGeometry, palmGeometry, FLICKER1 } from './vegetation.js';
+import { crownGeometry } from './crowns2412.js';   // (CROWNS-2412: the crowns in soft tufts; ?crowns=old)
 import { buildIsland, keepClear, keepClearNew, STUMP, SHIFT, ISLET, QUAY_R, HARBOUR_PLAT, PIER_L, plateauStairAt, plateauStairGround, PLATEAU_STAIR_BOX } from './island.js';
 import { buildDinoFly, DINO_AT, dinoLane } from './dinofly.js';
 import { buildLighthouse, LH_STEPS, LH_STEP_W, LH_ANNEX, LH_CHEEK } from './lighthouse.js';
@@ -1702,12 +1703,12 @@ export function* buildWorldSteps(parentScene) {
   const VARS = { round: 3, fruit: 2, tall: 2, pine: 2 };
   for (const [kind, nv] of Object.entries(VARS)) for (let v = 0; v < nv; v++) {
     const list = trees.filter((t, i) => t.kind === kind && i % nv === v);
-    if (list.length) mkInst(treeGeometry(kind, v + 1), leafMat, list, true, shadeVar, treeGeometry(kind, v + 1, 1));
+    if (list.length) mkInst(crownGeometry(kind, v + 1), leafMat, list, true, shadeVar, crownGeometry(kind, v + 1, 1));
     yield 'tree ' + kind;
   }
   const palmList = trees.filter((t) => t.kind === 'palm');
   for (let v = 0; v < 2; v++) { const list = palmList.filter((t, i) => i % 2 === v); if (list.length) mkInst(palmGeometry(v + 1), leafMat, list, true, shadeVar, palmGeometry(v + 1, 1)); }
-  for (let v = 0; v < 3; v++) mkInst(treeGeometry('bush', v + 1), leafMat, bushes.filter((b, i) => i % 3 === v), true, shadeVar, treeGeometry('bush', v + 1, 1));
+  for (let v = 0; v < 3; v++) mkInst(crownGeometry('bush', v + 1), leafMat, bushes.filter((b, i) => i % 3 === v), true, shadeVar, crownGeometry('bush', v + 1, 1));
   if (BATCH.on) batchFor(leafMat).build();
   // (CAM-CROWN, PLAYTHROUGH PT-7: the tall trees' and the pines' crowns reach down to a metre over the ground: the play
   //  camera's sight lines count their dense core, `sight` (camera.js _line), as it counts a wall)

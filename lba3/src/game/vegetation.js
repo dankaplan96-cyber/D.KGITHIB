@@ -104,6 +104,7 @@ const VARIANTS = {
 // the ground; was leaf #4f9a38, leafDark #3a7a3a, needle #2f6b3a)
 const COLORS = { bark: '#6a4a30', leaf: '#3f8c3c', leafDark: '#2f6e3c', needle: '#2a6038', fruit: '#e0402a', blossom: '#ff8ac0' };
 
+export const treePrims = (kind, seed) => VARIANTS[kind](seed).P;   // (CROWNS-2412: the shape's parts, crowns2412.js)
 const geos = new Map();
 // lod 1: the same tree sculpted on a 2.6× coarser grid (≈1/6 of the triangles), for distant tiles
 export function treeGeometry(kind, seed = 1, lod = 0) {
