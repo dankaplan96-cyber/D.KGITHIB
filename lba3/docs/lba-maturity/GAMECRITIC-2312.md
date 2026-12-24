@@ -1,6 +1,6 @@
 # The Awakening, played from A to Z by a critic (23.12.2026)
 
-*Work in progress: chapters are added as they are played.*
+*Still to be added: chapter 19, the hive, the School, the temple tour, the sweep of rooms and islands, and the new/known marks.*
 
 *Correction of 24.12: my first runs used a switch that also turns off the journey films and the close camera scenes. I played
 the cave, the second half of chapter 2, chapter 3 up to the lighthouse, and chapters 5, 6, 7, 15 and 16 again with them on. S1, V1, V4, Z1, L2, X2 and D1 were wrong or too hard, and are corrected
@@ -9,6 +9,42 @@ or withdrawn in place. The other camera findings of those chapters stand. The co
 How to read this. **Played** = done with real inputs by a scripted player. **Seen** = judged from a picture.
 **Read** = from the source only. Picture numbers (A5, B3...) are in `critic-2312/`. Sizes: S = an hour, M = a day,
 L = more. The cloud draws in software, so nothing here is about speed.
+
+## 1. One page
+
+**The game in ten lines.** Twelve years after LBA2, Twinsen's well runs hot and the kitchen pipe knocks three times. A
+polite engineer, Vesk, is drilling for heat under Citadel, and he is telling half the truth. Something alive sleeps down
+there, and the knocking is hers. He follows the pipe through four lands and two planets, gathers people who each know
+one thing, wins a vote that costs somebody their water, and in the end turns the drill into a shield with his friends'
+hands on the radio. The story is complete, funny and kind, and it is told well. The play under it is good in its best
+hour and too often the same: walk, listen, turn a valve. The town, Zeelich and Lhar look lovely; most rooms are small
+pictures in a black field, filmed from far. The game's greatest danger is not a fault. It is the first ten minutes and the
+middle of the second half, where a good story asks for patience.
+
+**Five greatest strengths**
+1. **The knocking.** One small sound grows from a kitchen tap to a conversation with a sleeping being, and ends with two
+   knocks home. Clues, machines, a fight and the ending all use it. Few games have a thread this good.
+2. **People.** Vesk is honest and wrong; Dallan changes sides because he hears his own words; Kell pays back an old
+   kindness. The jokes come from character.
+3. **Learning by touching.** Irsa's bench, Dallan's test stand, the winch in the quiet, sharing the water, the boat lift.
+4. **Actions have a price that is remembered.** The vote dries Mill Lane; the verdict on Vesk changes who writes to you.
+5. **Outdoors: places with a face, and talks filmed well.** Sendell's chamber shows that rooms can have it too.
+
+**Ten things that cost players most** (codes are in section 2)
+1. He starts with tank controls chosen for him (O1).
+2. The most important faces are never seen, because rooms are filmed from the far corner (X1, H1, P7, N3, A1).
+3. Baldino's network asks five times for what he has already done, just before the climax (Y1).
+4. Pipes, valves and gauges are the answer in more than twenty jobs (section 3).
+5. The first real fight is hard, dark and wordless, ten minutes in (K1, K3).
+6. Long sittings: three or four times he hears 25 to 45 lines with hardly a step between (Z10, N1, T1, H5).
+7. Errands stop the story when it is at its hottest (P9, G1, G7, L4, E2).
+8. Goals that say the answer (the table in section 3, for the owner).
+9. Text of 12 pixels, and the same instruction in three places at once (U1, U2).
+10. Rooms use less than half the screen, and people in them are forty pixels tall (U6, W8, K4, Z7).
+
+**What to do first.** Modern controls as the default, today. Then the Core's four close pictures, taken the way Sendell's
+chamber already does it. Then cut the network from five stations to two. These three change the beginning, the climax
+and the longest dull stretch.
 
 ## 2. By chapter and place
 
@@ -399,3 +435,178 @@ What he did in the core and in Ballastra changes who speaks. At the market the t
 | A5 | "The End. Thanks for playing" comes after chapter 16 and again after chapter 18, and then chapter 19 begins. | Three endings; he doesn't know whether the game is over. | After 16: "End of Part One". The End only once, at the last chapter there is. **S**, words only | seen |
 
 **Keep when merging:** the missing line; the last word; Vesk's nine o'clock readings; the pickle. Chapters 17 and 18 are one chapter: "The Hearing".
+
+## 3. The game as one whole
+
+### The arc
+| Part | Chapters | What it does | Interest |
+|---|---|---|---|
+| Something is wrong at home | 1, 2 | Warm, funny, a clear question | High, with a dip for errands after the beam (P9) |
+| What the Project really does | 3, 4, 5 | He proves the secret with his own hands, twice | Highest at Irsa's bench and Dallan's test stand; low on the way to the School |
+| It is alive | 6, 7 | People to save, then the telescope that points down | High, and both chapters are short and clear |
+| Who is on the list | 8, 9, 10 | Home has changed; the vote has a price; Oren answers from the pipe | Strong scenes, too much sitting |
+| The price of heat | 11, 12, 13 | Ballastra and the Cradles: the best writing | High in the talk, middling in the play |
+| All the friends | 14 | Five relays | **The lowest point of the game** |
+| Down to her | 15, 16 | She knocks back; everyone holds on; dinner | High, apart from the camera |
+| Afterwards | 17, 18, 19 | Comedy, the judgement, a small new mystery | Pleasant; no danger until 19 |
+
+**Compared with LBA1 and LBA2.** What people loved there is here: a warm odd world, one family, talking to
+everyone, dry jokes, a planet that turns out to be alive. Three things are weaker. (1) **Freedom.** In LBA2 a player finds a ferry, a shop
+or a cave by himself and comes back later with a key; here the next step is always named. (2) **Danger while walking.**
+In LBA soldiers walk the streets; here most of the main road is safe, with about eight required fights. (3) **Being
+someone else.** Disguise, hiding and sneaking gave LBA its tension; here there are four such moments, and each is among the best in its chapter.
+One thing is stronger than in either old game: the villain.
+
+### Pace
+The script's minutes, with talk read at a person's speed. The script knows the way, so a new player needs about three times
+the acting time; the shares are what matters. "Walking" is metres divided by an ordinary mixed speed.
+
+| Chapter | Acting | Walking | Talk | Walk, m | Remark |
+|---|---|---|---|---|---|
+| 1 The Well, with the cave | 5 | 2.5 | 5 | 645 (without the cave) | and 2 minutes of film |
+| 2 The Project | 5.5 | 5.5 | 9 | 1380 | home three times |
+| 3 Zeelich | 5 | 2.5 | 8 | 580 | 26 lines in a row at its end |
+| 4 The Dig | 9.5 | 8.5 | 5 | 2080 | the longest walk |
+| 5 Steam | 2.5 | 2.5 | 2.5 | 680 | well balanced |
+| 6 The Pass | 2.5 | 1.5 | 4 | 435 | well balanced |
+| 7 The Observatory | 2 | 1 | 4 | 280 | short, good |
+| 8 The Evacuation | 3.5 | 7 | 6 | 1800 | walking to hear two lines |
+| 9 The Council | 3 | 2.5 | 8.5 | 620 | **talk is more than half** |
+| 10 Borrowed Time | 2 | 1.5 | 5 | 350 | **talk is more than half** |
+| 11 Ballastra | 11 with walking | | 9.5 | not measured | |
+| 12, 13 Balances, Cradles | 7 with walking | | 10.5 | not measured | **talk is more than half** |
+| 14 The Network | 5.5 | 5.5 | 6 | 1440 | known roads |
+| 15, 16 Shell, Core | 7.5 | 1.5 | 6.5 | 400 | |
+| **All** | **about 114 together** | | **about 88** | **10.5 km** | 16,000 words |
+
+- He listens about 44 % of the time. For this kind of game a third is comfortable. Cutting 4,000 words would do it.
+- Waiting without anything to do is rare, a real strength. It is mostly the lift rides and the ferry.
+- At the plain walking speed (2 m/s) the 10.5 km take 87 minutes; running, 35. The first minutes
+  do teach the Athletic run at the copper pipe (a good place for it), but nothing later reminds a slow walker. One line from Arthur on
+  the longest road would do. Chapters 17 to 19 were seen in pieces, so they have no walking times.
+
+### Kinds of mission on the main road (my count, chapters 1 to 16)
+| Kind | About | Verdict |
+|---|---|---|
+| Pipe, valve, gauge, water level | 23 | Twice too many. Best: the pump room (2), sharing the water (11), the shutter (15) |
+| Throw the ball at a mark | 16 | Good when wind, time or a moving thing is added; dull at the mills |
+| Read a map, a log, a board, and conclude | 8 | The best kind. More of it |
+| Act in time with the knocking | 8 | The game's own idea. Always works |
+| Required fight | 8 | Drones and mites again and again; the allies at the desert post are the best |
+| Fetch or favour | 6 | Tarra's pump is good; cut Hesk's rope and Pim's kite down |
+| Speak to three people or more | 5 | Petition, farmers, street, families, witnesses: two are enough |
+| Climb | 5 | The mill twice |
+| Hide or disguise | 4 | Too few |
+
+**The same thing again:** the three mills in chapters 3 and 9, and the mill's climb in 3 and 14; the lighthouse dials in 3, 14
+and 16; the valve room in 1 and 2, 8, 10, 14 and 19. Chapter 16 has a right to them (it is a farewell round), so the ones to cut
+are 9 and 14.
+
+### Interface
+Good: quiet, hides by itself, one accent colour, the same boxes everywhere, keys drawn as keys.
+
+| # | What the player sees | Why it matters | Fix |
+|---|---|---|---|
+| U1 | Text about 12 px high at 1280×720; "Next" about 11, grey on glass. | The itch window is often smaller. A laptop player can't read it. | 16 px at 720p as the default, with a size setting for goal, prompt and subtitles. **S** |
+| U2 | One instruction three times at once: tip, goal, step. | He stops reading all three. | One line. The tip only after 20 s without progress. **S** |
+| U3 | "Inspect" at the bottom centre, far from the thing. | Of two things side by side he can't tell which. | The word above the thing, with its name: "Turn the red cock". **M** |
+| U4 | Behaviour and the thing in his hand aren't shown. | He throws when he means to strike; he walks when he could run. | My view on the coming HUD: four things only: health, magic, behaviour, the thing in hand. One key held opens a ring for spells and items, and time stands still. |
+| U5 | In Classic, W speaks and searches, A and D turn the view, Shift opens the bag. | Everybody's left hand goes to WASD. | At the first W, A, S or D in Classic, ask once: "Walk with these keys?" **S** |
+| U6 | Small rooms leave about 60 % of the picture black. | Rooms look like icons. | The room fills the height of the screen in play too, not only in talks. **S to M** |
+
+### Look
+Best: Citadel's square, Irsa's street, Lhar, the machinery hall, Sendell's chamber, the ending film. Weakest: large floors with one
+tile (the house, the School's hall, the archive, the spaceport's hall, the Water Gardens), bare cliffs and lawns with cut
+edges, and grey skies on Zeelich and at Lhar.
+**Models from near:** worst are the hands. Twinsen's are stumps in his talk poses (I1, J4, L2), and he is in every close picture; then
+Gilbert's (J1). After hands: Yorna's bulk, framed without her head (O4), and Twinsen's cape, a flat blue wall seen from behind in
+every second talk. Bersimon, Tessa, Ferro, Vesk and Dallan hold up well.
+
+### Names and things
+Names used for two or three people: Tull (three), Sorrel, Jory, Lio, Pip, Kip, Hob, Teb, Teo. Only Tull and Jory matter, as they
+meet him on the main road. There are about 21 tools and 90 named things; the main road needs six (ball, sword, lightning,
+gust, pulse, cold flask). *Items are already being merged by others.*
+
+### For the owner to decide: should the goal say how?
+Two of the owner's own wishes pull apart here: "the answer never in a line", and "not clear what to do" (he and outside testers got
+stuck). My rule: **the goal may say the act when the act is a key the player hasn't learned. It should not say the answer when
+the place shows it.** "Hint" keeps the full answer for anyone who asks.
+
+| Finding | What the goal says now | Is there a clue in the place? | My advice |
+|---|---|---|---|
+| O1 Quick Setup | Classic is chosen | None; he can't know | **Modern.** Classic one click away, "as in LBA2" |
+| W7 the well's lid | "Aggressive (F3), then W by the weak spot" | No: a new key and a new behaviour | **Keep it here**, the first time only. A rust-coloured crack on the lid would help |
+| P5 the pump room | "Behind the brick pier: open the houses' line" | Yes: the map shows two pipes, the room has three. But it is dark, and testers got stuck here | Light the third pipe first; then "One pipe too many. Which one takes the water?" |
+| Z3 the lift | Six orders in a row | Partly: Kell says what he needs | One goal, "Get the water cart up"; each step appears after 60 s |
+| Z6 the dials | The order stands beside the dials | Yes, twice over: the log and the windows | Take the cards away |
+| L1 the winch | "crank only on green" | Yes: the gauge is green and red, and two people say it | Take it out of the goal |
+| Y3 the network | Eight items in one line | The map shows the five places | "Relays: 3 of 5. Next: the desert" |
+| H3 Jory's lever | "Warm J-17: 32 %" | Yes: the lamp and his colour | "Keep the lever warm" |
+
+
+## 4. Fixes, ranked by what they give against what they cost
+
+### The ten that would change most for a player
+1. **Modern controls as the default** (O1). S. The first minute decides who stays.
+2. **Faces in the rooms that carry the story,** taken as Sendell's chamber takes them: the Core (X1), Vesk's first talk (P7), Jory (H1),
+   the hearing (A1), the councils (N3). M altogether.
+3. **The network: two stations instead of five** (Y1), and a glimpse of each friend at the handle when all five hold (Y5). M, mostly cutting.
+4. **The first boss** (K1, K3): a clear tell, a glow on the third crystal, a line that names the trick after the second failure. S, then watch two new players.
+5. **Text at 16 px, and one instruction at a time** (U1, U2). S.
+6. **Rooms that fill the screen while he plays** (U6, W8, K4, Z7), with something else than black outside the walls. M.
+7. **Cut the long sittings by a third**: Z10, N1, T1, H5, and the lines before the last dinner (D4). S each; no new words needed.
+8. **Drop repeated jobs:** two of the three mills (Z5), the mills again (N5), the second reading (H4), one wheel (T5), the taps (C2). S each.
+9. **Take the errands out of the hot places:** the walk home three times (P9), the pearl's double ferry (G1), Hesk's rope (G7). S to M.
+10. **The Water Gardens turn green when he shares the water** (B1). M to L. The one place whose look fails its own story.
+
+### Quick (about an hour each)
+- **Hands empty in the ending film** (D1), Zoé's last picture turned away from the black hole (D3).
+- Move what stands in the way: the signpost (W1), the plant (N2), the bush (S3), the cactus (G3), the glider's wing (S4), the mast at the depot (P2), the mast at SUNBRIDGE (O3), the cabinet (C3), Isolt and Grumm (C4).
+- The easiest valve first in the list (P1). Mira in the picture for the cliffs' clue (P3).
+- Turn to the two plumes for three seconds (S2). Fade the crystal at the fall (X3).
+- A second name for the crane man (B5). "End of Part One" after chapter 16 (A5). Evening light for the market (A3).
+- "Three days" becomes something he causes (E5). Fewer lines at the lever (T1, T2).
+- Goals from the owner's table, once he has decided.
+
+### A round (about a day each)
+- The two council scenes with papers he lays down himself (N1), and the page he finds at the hearing (A2).
+- Three real hill farms and a crowd at the lighthouse (E1, E3).
+- Fade whatever stands within four metres of the camera (W6); fights in the open side of the yard (Y6, P2).
+- The archive as a maze (N4), the House of Balances full of coils (H6), the School's hall with pupils (G5), a round dome for Sefa (V2).
+- One act for the player at Vesk's escape (Z8).
+- Hands with fingers for Twinsen, first of all characters.
+- Seats at the last dinner (D2).
+
+### Big
+- The Water Gardens (B1), and three grounds for Ballastra's three districts (B2).
+- A sky and streets for Zeelich as warm as its text (Z2).
+- A threat in chapter 17 (C1).
+- One landmark on each desert road (G4).
+
+## 5. Ideas (deepen what exists)
+
+| # | Idea | What it gives | Cost | Where |
+|---|---|---|---|---|
+| 1 | **Knock back anywhere.** Knock twice on any pipe, and the place answers in its own way: Zoé at home, Oren, Mill Lane, and at last her. | The game's best thread becomes the player's own verb, from the first chapter. | M | All chapters; the knocking exists already |
+| 2 | **One more disguise or hiding scene in the middle.** The Project's shift change at the platform: walk in line with the technicians, do as they do. | The LBA tension that is missing; replaces the locker fight. | M | Chapter 3 |
+| 3 | **A patrol that really walks the street** in shuttered Citadel, which Zoé has to time. | Danger in a known place; makes the evacuation felt. | M | Chapter 8, instead of two of the walks |
+| 4 | **He lays the proofs.** Papers on the table, one by one, and each councillor turns. | A trial he wins by thinking; also shortens the talk. | M | Chapters 9 and 18, one screen for both |
+| 5 | **Cranks for friends.** Friends once helped can be called once each in the last fight, in the order he chooses. | A choice in the climax; his kindness counts. | M | Core; the calls exist |
+| 6 | **Arthur's chalk map.** Arthur draws what his father tells: places seen, people met, with his own remarks. | A journal that is a joke and a memory, not a list. | M | Home; replaces the plain log's first page |
+| 7 | **The town changes with the water.** Green gardens, washing on the lines, goats back, children with full buckets. | Rewards he can see rather than read. | S to M each | Citadel after 2 and 16, Kesh after 5, the Gardens |
+| 8 | **Doran's twelve families have faces:** three of them, met on the bridge, in the shelter and at the market. | "Who is on the list" becomes people. | S to M | Chapters 8, 10, 18; people who exist |
+| 9 | **The needle that lies.** One gauge in the late game shows what Vesk wants it to; the pipe's sound shows the truth. | A new thought for the most repeated job. | S | One of the valves in 10 |
+| 10 | **A race with the sand yacht** over the known desert road. | Makes the longest walk of the game a pleasure. | M | Chapter 4; the yacht exists |
+| 11 | **Dinner moments.** Three short meals at home that change with the story (one chair empty, the radio on the table, everyone back). | The promise of chapter 1 is kept in steps, and the last dinner lands harder. | S to M | After 2, 8 and 16 |
+
+Not advised: more islands, more tools, more chapters. The game has enough of all three.
+
+## 6. What I didn't reach, and what only a person can judge
+
+**Not reached:** the third seal of the dig and the temple in play (they were being rebuilt); the jumps over the stepping stones; most
+side quests (read or seen, not played one by one); wrong orders of doing things, except a few; the Hebrew version; a real phone (I saw the phone's
+picture size, but not touch).
+**Seen through the game's own tests, and not played in one go:** chapters 17 to 19, the hive, the School, the temple.
+**Needs a person:** whether the first boss is fair; whether the jokes are funny; how the ball feels in the hand; the voices and
+the sound (I couldn't listen); speed on a real computer; whether anyone is lost, since my script knew the way. The best test left is
+two people who have never seen the game, one hour each, and nobody helping.
