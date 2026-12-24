@@ -20,7 +20,9 @@ import { texround, NEXT2312 } from '../engine/texround2312.js';
 export const ROOMS2312 = texround('rooms');
 // the rooms the owner has said yes to (23.12); the others wear theirs with ?texround2312=next until he has
 const SHOWN = new Set(['house', 'cellar', 'nbrhouse', 'tavern', 'pharmacy', 'ticket', 'bazoo', 'baggage', 'bagdown', 'tavcellar', 'cschool', 'nellhouse', 'school', 'schoolfoyer', 'schoolpractice']);
-export const ours = (room) => ROOMS2312 && (NEXT2312 || SHOWN.has(room));
+// the last ten, and the temple's other rooms with it (?texround2312=old-rooms2: these as before)
+const ROOMS2 = texround('rooms2'), SHOWN2 = new Set(['well', 'pumproom', 'office', 'terminal', 'sewer', 'hc_court', 'hc_wbath', 'hc_mbath', 'hc_secret', 'butemple']);
+export const ours = (room) => ROOMS2312 && (NEXT2312 || SHOWN.has(room) || (ROOMS2 && SHOWN2.has(room)));
 
 // ---------------------------------------------------------------- the painters: light and neutral, drawn in 512 units
 const rng = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -158,6 +160,8 @@ const beside = (m, by) => M('k2312by' + m.uuid + by.id, () => { const c = m.clon
 // room → what it wears. Every value is a thunk: nothing is painted before the room is built.
 const GREY = '#8f8c86', SAND = '#d2bb94';   // (the copings: Citadel's one grey; the sills' sandstone)
 const homeStone = () => beside(SURF.coping(SAND), MAT.wood('red'));   // (with the hall's red wood and the slab under the floor)
+const cellarCap = () => beside(SURF.coping(GREY), MAT.rubble('grey'));   // (the room under the Hacienda: its wall tops, its band's edge and its sill, one piece)
+export const slateRockMat = () => M('slaterockmat', () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }));   // (the well's rocks)
 export const WEAR = {
   // a home: patterned paper over the wainscot (LBA2's scenes 0, 7, 9). Twinsen's own paper and warm tile stay his; the
   // neighbours have a sage leaf paper and bigger, redder tiles; Nell an ochre star paper and worn boards, a workshop now
@@ -178,14 +182,19 @@ export const WEAR = {
   ticket: { wall: () => SURF.plaster('#e0ecdd', 0.2), dado: () => SURF.plaster('#a3bfaa', 0.12), floor: () => SURF.check('#dcd8cf'), cap: () => SURF.coping(GREY) },
   // a public hall: great sawn slabs, a floor of the same stone in darker ones
   baggage: { wall: () => SURF.slabs('#dedbd2', 3, 0.24), floor: () => SURF.slabs('#9a9d9f', 3, 0, 0.6), cap: () => SURF.coping(GREY) },
+  terminal: { wall: () => SURF.slabs('#e8dabb', 3, 0.24), cap: () => SURF.coping(SAND) },
+  // the desert hotel's yard and its two baths: the fountain, the benches, the pools' rims
+  hc_court: { stone: () => SURF.coping(SAND) }, hc_wbath: { stone: () => SURF.coping(SAND) }, hc_mbath: { stone: () => SURF.coping(SAND) },
   // the town's Water Office in the old museum: the museum's checkered floor, the red and the cream nearer each other
   office: { floor: () => SURF.museum() },
   // the sewers and the two rooms under them: one building, its old grey blocks, lit a little (every lamp is far)
   sewer: { wall: () => SURF.ashlar('#98917f', 0.13), cap: () => SURF.coping('#a49c8d', 0.05) },
-  // the cisterns and works under the ground: a store's flagstones, the rock's own colour
-  well: { floor: () => SURF.flags('#6c727b'), cap: () => SURF.coping('#7d838c') },
-  pumproom: { floor: () => SURF.flags('#77716a'), cap: () => SURF.coping('#7d838c') },
-  hc_secret: { wall: () => SURF.ashlar('#74716c', 0.05), floor: () => SURF.flags('#cebd9f'), cap: () => SURF.coping(GREY) },
+  // the cisterns and works under the ground: a store's flagstones, the rock's own colour. The flagstones are 512 px, the
+  // rest 256: drawn in the middle of the rest they would cut its run in two, so the well's stand with its rocks, after them,
+  // the cellar's where its walls' old grey stone stood, before them
+  well: { floor: () => beside(SURF.flags('#6c727b'), slateRockMat()), cap: () => beside(SURF.coping('#7d838c'), slateRockMat()) },
+  pumproom: { floor: () => beside(SURF.flags('#77716a'), MAT.stone('sand', 1.7)), cap: () => beside(SURF.coping('#7d838c'), MAT.rubble('slate')) },
+  hc_secret: { wall: () => beside(SURF.ashlar('#74716c', 0.05), MAT.rubble('grey')), floor: () => beside(SURF.flags('#cebd9f'), MAT.stone('grey')), cap: () => cellarCap() },
   // the temple under the park (scenes 100–102): its walls and paving stay, the tops of its walls plain long stones
   temple: { cap: () => SURF.coping('#c3ab82') },
   // the School of Magic: one building, one grey stone (LBA2's scenes 27, 28, 33), calmer; the entrance hall paved in great
@@ -197,10 +206,10 @@ export const WEAR = {
   cschool: { wall: () => SURF.plaster('#fbeecb', 0.2) },
 };
 // the sill of every room's door: one pale slab, not a dozen small bricks
-export const doorSill = (room) => (!ours(room) ? MAT.stone('sand', 1) : room === 'house' ? homeStone() : SURF.coping(SAND));
+export const doorSill = (room) => (!ours(room) ? MAT.stone('sand', 1) : room === 'house' ? homeStone() : room === 'hc_secret' ? cellarCap() : SURF.coping(SAND));
 // the well's loose slate: its pillars, posts, kerbs and blocks, at the size of stone they have had since the floor's own
 // big slate set it for them (tex1712.js scales a piece to the most of its texture round it, and the floor is flagstones now)
-export const wellSlate = (tile) => MAT.stone('slate', ours('well') ? 3.6 : tile);
+export const wellSlate = (tile) => (ours('well') ? beside(MAT.stone('slate', 3.6), slateRockMat()) : MAT.stone('slate', tile));
 // what `room` wears as its `role` (wall, floor, cap, rim; stone, stoneG: its hearth, worktop, plinths); `was`: what it wore, a thunk, drawn with the switch old
 // or while the room has nothing of its own here
 const OF = { temple: 'butemple' };

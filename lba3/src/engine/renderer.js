@@ -21,6 +21,7 @@ import { warmPassPrograms } from './warmup.js';
 import { withCulledShown } from './viewinst.js';
 import { DL, dlBake } from './depthlook.js';
 import { CRAWL322 } from './crawl322.js';
+import { LOADLIMIT, DEAD_MS } from '../game/loadlimit2312.js';   // (LOADLIMIT-2312, row 462: ?loadlimit=old)
 import { SAFECOMPILE612B } from '../game/sweep612.js';   // (SUITE-SWEEP-612b: a material disposed while three's compileAsync waits)
 // LOOK-FIRST-2: on battery the automatic resolution stops here (was 0.5: pixelated)
 export const BATTERY_MIN_SCALE = 0.85;
@@ -884,11 +885,14 @@ export class Renderer {
     }
     return mats;
   }
-  // (resolves when every program of `mats` is ready: three's compileAsync's own wait)
+  // (resolves when every program of `mats` is ready: three's compileAsync's own wait. LOADLIMIT-2312, row 462: or when none
+  //  has come for DEAD_MS — a context that is gone never says ready —; what is missing is then made by the frame that draws it)
   whenReady(mats) {
     const R = this.renderer, P = R.properties, par = !!R.extensions?.has?.('KHR_parallel_shader_compile');
+    let left = mats.size, still = 0, at = performance.now();
     return new Promise((res) => {
-      const check = () => { for (const m of mats) { const p = P.get(m).currentProgram; if (!p || p.isReady()) mats.delete(m); } if (!mats.size) res(); else setTimeout(check, 10); };
+      const quiet = () => { const t = performance.now(), d = Math.min(t - at, 1000); at = t; still = mats.size < left ? 0 : still + d; left = mats.size; return LOADLIMIT && still >= DEAD_MS; };
+      const check = () => { for (const m of mats) { const p = P.get(m).currentProgram; if (!p || p.isReady()) mats.delete(m); } if (!mats.size || quiet()) res(); else setTimeout(check, 10); };
       if (par) check(); else setTimeout(check, 10);
     });
   }
