@@ -49,19 +49,31 @@ const SPREAD = {
 // a story mark (story/index.js refreshCast: the chapter's place for a person), `who@chapter:anim`, near `at` (world x, z)
 const MARKS = {
 };
+// MOLEARM-2412 (row 532): stops a Wannie's hands were counted at while his arms' joints sat inside his robe, a forearm's
+// width in from the arms he is drawn with (characters.js moleDef); the joints where the arms are, the same frame.
+// Each in reach as it stands, so no last step up to the thing (as SPREAD's). `?molearm=old`: none of these
+const MOLEARM = typeof location === 'undefined' || !/[?&]molearm=old\b/.test(location.search);
+const MOLE = {
+  // (the lane's drinking fountain: put before the bowl he had to bend over it to bring his right hand to the middle, his
+  //  chest in the bowl and the can out of sight; beside it, that hand in line with the bowl, the can hangs at its rim)
+  'garrick@gar_tap': { b: -0.14, s: 0.6 },
+  'garrick@gar_tend': { t: 0.2 },            // (his snout in a tulip's cup when he knelt a little less bent: turned, he always kneels so, and beside it)
+  'dg_dig@dig_eat': { s: 0.2 },              // (at the very end of the kitchen's table, his right hand past it: a hand's length along it)
+};
 const move = (s, f) => {
   const a = s.a ?? 0, b = f.b || 0, sd = f.s || 0;
   s.x += -Math.sin(a) * b + Math.cos(a) * sd; s.z += -Math.cos(a) * b - Math.sin(a) * sd; s.a = a + (f.t || 0);
 };
 export function head613Stop(who, s) {
-  const k = who + '@' + s.id, f = HEAD613 && FIX[k], f2 = HEADSPREAD && SPREAD[k];
-  if ((!f && !f2) || s._h613) return;
+  const k = who + '@' + s.id, f = HEAD613 && FIX[k], f2 = HEADSPREAD && SPREAD[k], f3 = MOLEARM && MOLE[k];
+  if ((!f && !f2 && !f3) || s._h613) return;
   s._h613 = true;
   if (f) move(s, f);
   // (a stop of this table is in reach as it stands, checked as the game plays it: the last step up to the thing, which
   //  a single frame with nothing in reach starts and the stop then keeps for good, walkers.js stepTick, would put the
   //  head back where it was)
   if (f2) { move(s, f2); s.noStep = true; }
+  if (f3) { move(s, f3); s.noStep = true; }
 }
 // the same for a stop placed by a path that never passes setRound (roomlife.js castStops and StoryRounds.stops, the
 // indoor people's spotIn in story/isleslife.js and story/hamlife.js): `key` the stop's id or the piece's name. `ok(x, z)`:
