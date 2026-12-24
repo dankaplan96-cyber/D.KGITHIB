@@ -40,6 +40,7 @@ import { CIT2212 } from './finishcit2212.js';
 import { BRIDGE } from './spaceport.js';
 import { HATCHES } from './sewers.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_STAIR, PROM_WALLS, PLAZA, flatClear, LAWN, lawnClear, V143_EAST, PROM_EDGE, PIPE_METER } from './citadel-layout.js';
+import { GARBAGE2412 } from '../engine/garbage2412.js';   // (GARBAGE-2412: ?garbage=old)
 import { sandCue, SAND_PRE } from './sandcue.js';   // (PLACES-164 §4: sand off a stone's rim before it rises)
 const STEAM613 = typeof location === 'undefined' || !/[?&]steam613=old\b/.test(location.search);   // (STEAM-613: no bush over Bram's stop-cock)
 
@@ -1441,8 +1442,9 @@ export function* buildWorldSteps(parentScene) {
         for (let i = 0; i < n; i++) {
           const b = 1 << sub[i];
           if (!(mask & b) || (i >= nk && far & b)) continue;
-          M.set(TM.subarray(i * 16, i * 16 + 16), k * 16);
-          if (C && TC) C.set(TC.subarray(i * 3, i * 3 + 3), k * 3);
+          // (GARBAGE-2412: copied number by number: a subarray is a new object for each tuft, 20 KB a frame in a turn)
+          if (GARBAGE2412.on) { for (let q = 0, a = i * 16, b = k * 16; q < 16; q++) M[b + q] = TM[a + q]; if (C && TC) for (let q = 0, a = i * 3, b = k * 3; q < 3; q++) C[b + q] = TC[a + q]; }
+          else { M.set(TM.subarray(i * 16, i * 16 + 16), k * 16); if (C && TC) C.set(TC.subarray(i * 3, i * 3 + 3), k * 3); }
           k++;
         }
       }
