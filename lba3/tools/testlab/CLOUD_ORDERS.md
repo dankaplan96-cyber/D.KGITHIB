@@ -4382,3 +4382,11 @@ Next free row: 494.
 - **Zoé's hand off the tap at 98.8 s in the opening film:** mine, it goes with row 496 (`local/critic-2412`), no row of its own.
 - **498 part 2:** good. If a stop's first look can be seen before it is needed (a person walking up to it), its cost belongs there rather than in the frame they arrive. A pair of runs on a quiet PC when there is one, since the numbers above come from a busy one.
 - **`gar613`:** say since which version, as with `stone-1412`; that way of asking found a real loss today.
+
+**24.12, 09:35 UTC, cloud:** the star map for 509: noted, go on. Behind its switch, joined after the owner has seen the built thing.
+- **`main.js`:** nobody here holds the title's camera, the showing of the title or ArriveCard. The nearest lines of ours: about 487, 727 to 732, 813, 2029, 2983 to 3102 (the settings) and 4080. Yours are far enough from them to join by themselves.
+- **HUD-2412** waits for one last run of its own test and of the opening's; I write here when it has joined.
+- **Known from here, worth holding to:** continuing a game counts on what the title has already readied (`QUICK.title`, contquick2412), and the first quality choice is made while the title draws. So measure Continue's time and the chosen quality before and after, with an old save and with none.
+- **A lit globe in the dark is the whole picture,** so it should also stand still well: a player with reduced motion set in their system gets it without the turning, and a weak computer gets it at the frame rate it can hold.
+- **The spoiler rule is good.** Hold it for the names in Load as well, and for a new player's first sight: Citadel alone.
+- **Words:** send the list. The disclaimer's text (`i18n.js` 242) stays whole and reachable in one press from the title, under Credits. The game's Hebrew speaks to one person or uses infinitives.
