@@ -246,7 +246,9 @@ export function buildEsmerPlaces(C) {
     // the broken quarter: its plate torn up on its outer hinge, the dark shaft under it, the ladder's top rails
     const hx = cx + EB.hatch.dx, hz = cz + EB.hatch.dz;
     B.add(bbox(l - 0.1, 2.0, 0.1, 0.02, 1), M.iron, hx + 0.2, ly + 0.95, hz - q + 0.05, 0.25, 0, 0.12);
-    B.add(bbox(l - 0.2, 0.02, l - 0.2, 0.005, 1), M.dark, hx, ly + 0.005, hz);
+    // (DOORS-2312: the shaft seen into, its steel sides and the light at its foot, not a brown sheet)
+    if (WAYSIN2312) putWayIn(C.group, { w: l - 0.2, h: l - 0.2, wall: '#5d6a72', floor: '#5d6a72', lamp: '#ffd9a0', depth: 3.2 }, hx, ly + 0.016, hz + q - 0.1).rotation.x = -Math.PI / 2;
+    else B.add(bbox(l - 0.2, 0.02, l - 0.2, 0.005, 1), M.dark, hx, ly + 0.005, hz);
     for (const s of [-1, 1]) rod(B, [hx + s * 0.25, ly - 0.2, hz + 0.4], [hx + s * 0.25, ly + 0.55, hz + 0.4], 0.035, M.iron, 6);
     col({ type: 'box', x: hx + 0.2, z: hz - q + 0.05, hw: q, hd: 0.12, top: ly + 1.95, noStand: true });
     // (DESERTWALK-2112 lid: the ground now lies under the plates, so the whole lid holds him at the plates' top, the seams
