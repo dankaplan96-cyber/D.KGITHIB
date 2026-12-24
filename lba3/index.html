@@ -307,13 +307,30 @@
       if (/[?&]splash613=old\b/.test(location.search) || (navigator.webdriver && !/[?&]splash\b/.test(location.search)) || /[?&]nosplash\b/.test(location.search)) return;
       var he = false; try { he = !window.LBA_EN_ONLY && (JSON.parse(localStorage.getItem('sunshard_settings_v1') || '{}').lang === 'he'); } catch (e) {}
       var t0 = Date.now();
+      // LOADLIMIT-2312 (row 462): the code itself that fails to come, or has not come after three minutes: Retry (the same
+      // words as src/main.js startupFailed; the download goes on behind it). `?loadlimit=old`: as before
+      var row = null, lim = !/[?&]loadlimit=old\b/.test(location.search);
+      var retry = function (dead) {
+        var L = document.getElementById('loading');
+        if (!lim || !L || window.__mainUp || (row && !dead)) return;
+        if (row) row.remove();
+        row = document.createElement('div'); row.id = 'boot-retry'; row.setAttribute('role', 'alert');
+        row.style.cssText = 'position:relative;margin-top:14px;color:#fff;text-align:center;font-size:16px;line-height:1.45';   // (in the picture's own column, under the line it belongs to)
+        if (dead) { ['load-bar', 'loading-step'].forEach(function (id) { var x = document.getElementById(id); if (x) x.style.display = 'none'; }); var p = document.createElement('p'); p.style.margin = '0 0 12px'; p.textContent = he ? 'המשחק לא הצליח לעלות. נסו שוב, או טענו את הדף מחדש.' : "The game couldn't start. Retry, or reload the page."; row.appendChild(p); }
+        var b = document.createElement('button'); b.textContent = he ? 'ניסיון חוזר' : 'Retry'; b.style.cssText = 'padding:8px 18px;font:inherit;font-weight:600;border-radius:8px;border:1px solid rgba(255,255,255,0.6);background:#1f3b57;color:#fff;cursor:pointer';
+        b.onclick = function () { location.reload(); }; row.appendChild(b); L.classList.add('art'); L.insertBefore(row, document.getElementById('load-by'));
+      };
+      var failed = false;
+      addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT' && e.target.type === 'module' && !window.__mainUp) { failed = true; retry(true); } }, true);
       setTimeout(function tick() {
-        if (window.__mainUp) return;
+        if (window.__mainUp) { if (row) row.remove(); return; }
+        if (lim && failed) return;
         var L = document.getElementById('loading'), st = document.getElementById('loading-step'), f = document.getElementById('load-fill');
         if (!L || L.classList.contains('hidden')) return;
         if (!L.classList.contains('art')) { L.classList.add('art'); if (f) { f.style.transition = 'transform 90s cubic-bezier(.1,.6,.3,1)'; f.style.transform = 'scaleX(0.22)'; } }
         var s = Math.round((Date.now() - t0) / 1000) + 3;
-        if (st) st.textContent = (he ? 'מוריד את המשחק…' : 'Downloading the game…') + (s >= 12 ? (he ? ' ' + s + ' שנ׳ — בחיבור איטי זה יכול לקחת כמה דקות' : ' ' + s + ' s — on a slow connection this can take a few minutes') : '');
+        if (st) st.textContent = (he ? 'מוריד את המשחק…' : 'Downloading the game…') + (s >= (lim ? 10 : 12) ? (he ? ' ' + s + ' שנ׳ — בחיבור איטי זה יכול לקחת כמה דקות' : ' ' + s + ' s — on a slow connection this can take a few minutes') : '');
+        if (s >= 180) retry(false);
         setTimeout(tick, 1000);
       }, 2600);
     })();
