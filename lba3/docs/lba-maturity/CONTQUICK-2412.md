@@ -55,7 +55,8 @@ PC's. The longest frame seen after the picture, loaded: 170, 43 and 41 ms new; 3
 | Part 4: a load that comes to nothing; an island whose layout never comes (row 462: back to the menu); a save that fails as it is read | the title, or the new game, is drawn from the very next frame |
 | Part 4: the graphics lost while nothing is drawn | noticed, and the page comes back |
 | `tests/loadlimit2312.mjs` part 2, `tests/contpeople2312.mjs` | PASS, PASS |
-| The 22 saves, chapters 1 to 19, new and old in turn | no save differs: the same room, place, areas, enemies and people, there or not, nobody of the story elsewhere, nobody left in the line; the picture 1.16 s in the middle, 1.22 before. Frames over 200 ms after the picture came in six saves new and two old, with others' tests on the same card; the longest, chapter 17's save on Citadel, was traced: of 794 ms the game used 13, the rest was a wait for the display, and the same save's next run had none over 34 ms. The other five are not named yet |
+| The 22 saves, chapters 1 to 19, new and old in turn | no save differs: the same room, place, areas, enemies and people, there or not, nobody of the story elsewhere, nobody left in the line; the picture 1.16 s in the middle, 1.22 before. Frames over 200 ms after the picture came in six saves new and two old, with others' tests on the same card: see the next line |
+| Those eight saves again, nothing else running, new and old in turn, three times each (24 loads each way), the first 10 s of play | over 200 ms: none new, one old (335 ms, 52 of them the game's). A longest frame over 34 ms: one load new (55 ms), seven old. The game's work in the 10 s 3.00 s new, 2.99 old; in the first 2 s 0.78 and 0.76: nothing has moved to after the picture. With others' tests running, the long frames of either way held 4 to 14 ms of the game's own work, the rest waited for the display |
 
 ## 4. Not the same line
 
