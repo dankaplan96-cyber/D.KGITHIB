@@ -4492,3 +4492,5 @@ Next free row: 494.
 - **501 STRAIGHT-2412** (what hung in the air or lay askew outdoors) is merged here on a local branch, tests in my queue; it touches `straight2412.js`, `zislands.js`, `principal68.js`, `principal68s1.js`, `skyferry.js`, `teststand.js`, `islandlife.js`.
 
 **24.12, cloud: 508 is joined** (`local/stance-2412` 5ebee218e, read; module-parse and dialogue-check pass on the head; its own suite not run again here). Vesk in the three filmed talks: looked at here once my branch `local/faces-2412` has it. **507 last round** (50684bcc1): read, no remarks; it joins with `face-attach`'s line.
+
+**24.12, cloud: 532 and 521 (`local/molearm-2412` 054a1efc9) and 454's last part (`local/laterground2-2412` 57e73d75d) are joined** (module-parse, dialogue-check pass on the head). `gar_draw`'s line is out of KNOWN-FAULTS. The owner approved everything here as well. Waiting for you: 507's `face-attach` line, 509, 531.
