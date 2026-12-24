@@ -1,6 +1,6 @@
 # The Awakening, played from A to Z by a critic (23.12.2026)
 
-*Still to be added: chapter 19, the hive, the School, the temple tour, the sweep of rooms and islands, and the new/known marks.*
+*Still to be added: the hive, the School, the temple tour, the sweep of rooms and islands, and the new/known marks.*
 
 *Correction of 24.12: my first runs used a switch that also turns off the journey films and the close camera scenes. I played
 the cave, the second half of chapter 2, chapter 3 up to the lighthouse, and chapters 5, 6, 7, 15 and 16 again with them on. S1, V1, V4, Z1, L2, X2 and D1 were wrong or too hard, and are corrected
@@ -435,6 +435,24 @@ What he did in the core and in Ballastra changes who speaks. At the market the t
 | A5 | "The End. Thanks for playing" comes after chapter 16 and again after chapter 18, and then chapter 19 begins. | Three endings; he doesn't know whether the game is over. | After 16: "End of Part One". The End only once, at the last chapter there is. **S**, words only | seen |
 
 **Keep when merging:** the missing line; the last word; Vesk's nine o'clock readings; the pickle. Chapters 17 and 18 are one chapter: "The Hearing".
+
+### Chapter 19: The Boat That Comes Back (the quay, the sparks, the Furnace)
+Seen through the game's own test at reading pace, with real sprays, throws and one lost fight. Pictures T1 to T4.
+
+**Strengths.** **The best opening of a chapter in the game:** a child's boat sails out and comes back against the
+current (T1). No order, no list; one odd thing to look at. One tool with one clear rule (cold turns the hot thing to
+glass, the ball breaks the glass), then three uses of it: a pipe, a grate, a fight. The Furnace marks its jet on the floor before it comes (T3). Arthur
+is a real companion ("That's not a real job." "It's the job that gets me out again."), and he finds the clue: two stamps
+with the same chip. Vesk under watch is funny and useful (T2).
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| R1 | The Furnace is a smooth red dome with small vents, in the room where three valves were turned in chapter 2 and three kicks bled in chapter 10. | The chapter's boss looks like a toy, and its room is a known one. | Slag plates, cracks that glow, smoke; the room's lamps go out and the Furnace is the light. **M** | seen |
+| R2 | The stamp is the clue that opens the next story, and it is spoken about for eleven lines from across the office (T4). The two stamps are never shown. | He is told the clue. He should see it. | A close-up of the ring that he turns, and finds the second stamp and the same chip himself. **S to M**, the screens exist | seen |
+| R3 | The sparks: 3, then 1, then 2, 2 and 3, always spray and throw. | By the third place it is routine. | One spark that has to be led to water, or one that hides in the stall man's oven. **S** | seen |
+| R4 | The chapter ends with "Next: Kesh (chapter 20)", and there is no chapter 20. | A goal nobody can reach stays on the screen. | "To be continued", and the goal goes back to free play. **S** | seen |
+
+**Keep when merging:** the boat; the flask that turns heat to glass; the two stamps. **Use this chapter as the pattern:** one odd thing, one tool, three uses, one fight, one clue.
 
 ## 3. The game as one whole
 
