@@ -25,7 +25,7 @@ export function shape2312(P0, name, L, on = SHAPE2312) {
   if (!L || !P0?.si || PAIR.has(name)) return P0;
   const t0 = performance.now();
   let P = P0;
-  if (on.hair && L.hairStyle === 'tuft') P = hair(P, name, L);
+  if (on.hair && L.hairStyle === 'tuft') P = hair2312(P, name, L);
   if (on.beard && BEARDED.has(name)) P = beard(P, name, L);
   if (on.robe && L.race === 'esmer') P = robe(P, name);
   if (P !== P0) SHAPE2312.ms += performance.now() - t0;
@@ -49,7 +49,7 @@ const faceN = (P, t) => cross(sub(at(P, t + 1), at(P, t)), sub(at(P, t + 2), at(
 
 // ---- the hair
 const LOCK = { wide: 1.5, thick: 0.55, bend: 0.022 }, SCALP = 0.09;
-function hair(P0, name, L) {
+export function hair2312(P0, name, L) {
   const color = num(L.hair), T = [];
   let covered = false;   // (a hat or a helmet: something else over the crown's middle)
   for (let v = 0, n = P0.pos.length / 3; v < n; v += 3) {
@@ -142,7 +142,7 @@ const ROBE = { from: 1.0, whole: 0.6, back: 0.5, front: 0.75, wide: 0.14, deep: 
 function robe(P0, name) {
   const hips = P0.bones.indexOf('hips'), left = P0.bones.indexOf('hipL'), right = P0.bones.indexOf('hipR');
   if (hips < 0 || left < 0 || right < 0) return P0;
-  const P = { ...P0, pos: P0.pos.slice(), si: P0.si.slice(), sw: P0.sw.slice(), aoMap: P0.aoMap && new Map(P0.aoMap) };
+  const P = { ...P0, pos: P0.pos.slice(), si: P0.si.slice(), sw: P0.sw.slice(), aoMap: P0.own ? P0.aoMap : P0.aoMap && new Map(P0.aoMap) };
   let n = 0;
   for (let v = 0, N = P0.pos.length / 3; v < N; v++) {
     let h = 0; for (let k = 0; k < 4; k++) if (P0.si[v * 4 + k] === hips) h += P0.sw[v * 4 + k];

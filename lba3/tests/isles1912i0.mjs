@@ -44,7 +44,7 @@ async function dumpOne(q) {
       return { n, h: h >>> 0, hs, mn: mn.map(r6), mx: mx.map(r6), c: c.map((s) => r6(n ? s / n : 0)) };
     };
     const flat = (v, pre, into, depth = 0, seen = flat.seen) => {
-      if (v == null || /\.ms([A-Z]\w*)?$/.test(pre)) return;
+      if (v == null || /\.(ms([A-Z]\w*)?|\w+Ms)$/.test(pre)) return;   // (how long something took: not a place)
       if (typeof v === 'number') { into[pre] = r6(v); return; }
       if (typeof v === 'boolean' || typeof v === 'string') { if (depth > 0) into[pre] = v; return; }
       if (typeof v !== 'object' || depth > 5 || seen.has(v)) return;
