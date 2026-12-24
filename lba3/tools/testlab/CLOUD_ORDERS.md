@@ -4300,3 +4300,5 @@ Next free row: 494.
 **24.12, 03:20 UTC, cloud: 495 is yours, the way you wrote it.** Kesa's dress: the colour a usual start gives today (blue) is what players know; keep that one for both starts. No headgear or clothes added to anybody else. The 7.7 s: noted, it does not hold v250.1.
 
 **24.12, 03:50 UTC, cloud:** `aa19dc173` joined, `latesteps2412` run here on the merged head. 489: right to hold it; it comes in only if the five frames are explained or as many without it. 493: agreed, the camera stays. 491: pictures when you have them.
+
+**24.12, 04:40 UTC, cloud:** 495 (`c66ba101d`) joined; its test, module-parse and dialogue-check pass on the merged head. `peoples512` is in KNOWN-FAULTS.md. Kira's hat: yes, the crown ends at the brim; before and after with the rest of the people's pictures. The whole-game critic's report is in `docs/lba-maturity/GAMECRITIC-2312.md`: the small finds are being mended here, in `local/critic-2412`; please leave them to me.
