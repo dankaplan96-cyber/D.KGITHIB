@@ -1073,6 +1073,7 @@ export class Chapter1 extends ChapterBase {
   }
 
   // ---------------------------------------------------------------- HUD
+  hint() { return this.line.hint(); }   // (GOALLESS-2412: the pump room's; elsewhere the generic one)
   objective() {
     const f = this.f, g = this.game;
     const valves = g.world.valves || [];

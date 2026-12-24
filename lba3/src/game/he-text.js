@@ -4690,6 +4690,25 @@ Object.assign(STR.he, {
   fr_j_give: 'להראות את המעורר הגדול למנהל העבודה מוט.',
 });
 
+// ---- he/goalless2412.js
+// Hebrew for ../goalless2412.js (HE-TEXT): same keys, same placeholders.
+
+Object.assign(STR.he, {
+  gl_ct_room: 'צינור אחד יותר מדי. מי מהם לוקח את המים?',
+  gl_p_up: 'לסובב את הגלגל העליון', gl_p_lo: 'לסובב את הגלגל התחתון',
+  gl_ct_up: 'הצינור העליון',
+  gl_ct_lo: 'הצינור התחתון',
+  gl_ct_dir: 'בכיכר יש מים ובבתים אין. משהו בחדר הזה לוקח אותם בדרך.',
+  gl_ct_pl1: 'התרשים על הקיר מראה איך עברו הצינורות כשבנו את החדר.',
+  gl_ct_pl2: 'בתרשים יש שני צינורות, ובחדר יש שלושה. כדאי להניח יד על כל אחד.',
+  gl_ct_pl3: 'ללכת אחרי צינור הנחושת אל מאחורי עמוד הלבנים: שני גלגלים אדומים, אחד על הקו של הכיכר ואחד על הקו של הבתים.',
+  gl_ct_sol: 'לסובב את הגלגל שעל הצינור התחתון, הקו של הבתים ({k}).',
+  gl_zt_lift: 'להעלות את עגלת המים במעלית המאגר',
+  gl_ps_trip1: 'להעלות את טאשי ואת דאווה בכננת',
+  gl_ps_trip2: 'להעלות את יורנה, את פים ואת נורבו הזקן בכננת',
+  gl_wk_rota: 'לא לתת לידית להתקרר',
+});
+
 // ---- he/gpuhint297.js
 // Hebrew for ../gpuhint297.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders. A key missing here
 // shows the English.

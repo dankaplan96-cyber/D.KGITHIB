@@ -26,6 +26,7 @@ import { revealBeat } from './revealcam.js';
 import { handTo } from './reach.js';
 import '../text/passline.js';
 import { MITETOAST } from '../mitetoast2412.js';
+import { GOALLESS } from '../goalless2412.js';
 
 const FIRST = ['lhar1', 'lhar2'], SECOND = ['yorna', 'pim', 'lhar3'];
 const REST = ['lh_tam', 'lh_grum'];   // (storylife.js: the last of Lhar, up once the brake holds)
@@ -152,8 +153,8 @@ export class PassThread {
     if (f.c6_sword && !f.c6_rope) return null;
     // (OBJ-HEAD-613 O12: the gauge and the green in the headline from the step's start; the green's own step is then it)
     const sub = ch.oh ? '' : f.ps_read ? ch.sub(false, 'ps_sub_green') : '';
-    if (f.c6_trip1) return ch.mitesLeft?.() > 0 ? null : ch.goal(ch.oh ? 'oh_ps_trip2' : 'ps_obj_trip2') + sub;
-    return ch.goal(ch.oh ? 'oh_ps_trip1' : 'ps_obj_trip1') + sub;
+    if (f.c6_trip1) return ch.mitesLeft?.() > 0 ? null : ch.goal(GOALLESS ? 'gl_ps_trip2' : ch.oh ? 'oh_ps_trip2' : 'ps_obj_trip2') + sub;
+    return ch.goal(GOALLESS ? 'gl_ps_trip1' : ch.oh ? 'oh_ps_trip1' : 'ps_obj_trip1') + sub;
   }
   // FLOW-1512 (FLOW-613 wave 7; pass.js hint() asks): the trips and the upper brake had the generic hint, with no
   // solution (rule G). The trips: the kick that runs the drum back (a reason), the gauge by the winch (the place,

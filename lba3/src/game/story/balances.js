@@ -47,6 +47,7 @@ import { stepWalk } from './zeelift.js';
 import '../text/ballastra.js';
 import { BPOLISH } from '../ballastra/bpolish.js';
 import { FLOW1612 } from '../hint613.js';   // (FLOW-613 wave 8: each chapter's own Hint for each step)
+import { GOALLESS } from '../goalless2412.js';
 
 const gold = '#ffcf4a';
 const NEED = [2, 1, 0];                 // the rig's basins: A Wenna's rafts high, B Corvin's wheel middle, C Mags's row low
@@ -623,7 +624,7 @@ export class Cradles extends BlChapter {
       if (U.grip <= 0) { U.held = false; C?.setLever(0); if (U.solo) g.hud.toast('wk_t_shake'); else g.hud.toast('wk_t_let', { who: this.nameOf(this.holder()) }); }
     } else U.warm = Math.max(0, U.warm - dt * 1.5);
     C?.setWarm(U.warm / 100);
-    if ((U.ft += dt) > 1.2) { U.ft = 0; g.hud.float(t('wk_f_warm', { n: Math.round(U.warm) }), { x: H.lever.x - 1.4, y: 1.6, z: H.lever.z - 0.6 }, '#ffcf8a'); g.updateObjective(); }
+    if ((U.ft += dt) > 1.2) { U.ft = 0; if (!GOALLESS) g.hud.float(t('wk_f_warm', { n: Math.round(U.warm) }), { x: H.lever.x - 1.4, y: 1.6, z: H.lever.z - 0.6 }, '#ffcf8a'); g.updateObjective(); }
     for (const [mark, key] of [[25, 'wk_t_20'], [50, 'wk_t_40'], [75, 'wk_t_60']]) if (U.warm >= mark && U.told < mark) { U.told = mark; g.hud.toast(key); }
     if (U.solo && !U.held && !this.soloEnd) { this.soloEnd = true; this.endSolo(); return; }
     if (U.warm >= 100 && !U.solo) this.wake();
@@ -792,6 +793,7 @@ export class Cradles extends BlChapter {
   objective() {
     const f = this.f;
     if (!this.inMine() || !f.wk_started) return '';
+    if (GOALLESS && this.rota && !this.rota.solo) return this.goal('gl_wk_rota');
     if (this.rota && !this.rota.solo) return this.goal('wk_obj_rota', { n: Math.round(this.rota.warm) }) + this.sub(false, 'wk_sub_who', { who: this.nameOf(this.holder()) }) + this.sub(false, 'wk_sub_rest');
     if (!f.wk_door) return this.goal('wk_obj_hall');
     if (!f.wk_ask) return this.goal('wk_obj_ask') + this.sub(!!f.wk_card, 'wk_sub_card') + this.sub(!!f.wk_ledger, 'wk_sub_ledger') + this.sub(!!f.wk_bay2, 'wk_sub_bay2') + this.sub(false, 'wk_sub_oren');
