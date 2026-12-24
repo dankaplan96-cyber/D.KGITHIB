@@ -142,7 +142,7 @@ const ROBE = { from: 1.0, whole: 0.6, back: 0.5, front: 0.75, wide: 0.14, deep: 
 function robe(P0, name) {
   const hips = P0.bones.indexOf('hips'), left = P0.bones.indexOf('hipL'), right = P0.bones.indexOf('hipR');
   if (hips < 0 || left < 0 || right < 0) return P0;
-  const P = { ...P0, pos: P0.pos.slice(), si: P0.si.slice(), sw: P0.sw.slice(), aoMap: P0.aoMap && new Map(P0.aoMap) };
+  const P = { ...P0, pos: P0.pos.slice(), si: P0.si.slice(), sw: P0.sw.slice(), aoMap: P0.own ? P0.aoMap : P0.aoMap && new Map(P0.aoMap) };
   let n = 0;
   for (let v = 0, N = P0.pos.length / 3; v < N; v++) {
     let h = 0; for (let k = 0; k < 4; k++) if (P0.si[v * 4 + k] === hips) h += P0.sw[v * 4 + k];

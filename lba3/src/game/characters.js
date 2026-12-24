@@ -1970,7 +1970,7 @@ function pack2312(P, n) {
   if (!PACK2312 || !P?.si || P.packed || HATS[n]) return P;   // (a hat's model is read once more by whoever takes the hat over)
   const F = faceSkin(P); if (F) { F.si = Uint8Array.from(F.si); F.sw = new Float32Array(F.sw); }   // (worked out from the file's own weights)
   P.pos = new Float64Array(P.pos); P.nrm = new Float32Array(P.nrm); P.col = new Uint8Array(P.col); P.si = new Uint8Array(P.si); P.sw = new Float32Array(P.sw);
-  delete P.aoP; delete P.aoV; P.packed = true;
+  delete P.aoP; delete P.aoV; delete P.own; P.packed = true;
   return P;
 }
 function aoAt2312(P) {
@@ -2511,8 +2511,12 @@ export function addSilhouette(rig, color = SIL2312 ? '#52c4ff' : '#40c8ff') {
 export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'docker1_b', 'docker1_c', 'arch1', 'arch2', 'arch3', 'reed1', 'reed2', 'reed3',   // (ORDER-121: the arch dwellers and the reed people)
   'ztri3', 'ztri4', 'ztri5', 'ztri6', 'ztri7', 'ztri8', 'ztri9', 'ztri10',   // (ORDER-143: the Sups beyond ztri1/ztri2)
   ...Object.keys(V144), ...Object.keys(V137)];   // (ORDER-144: the women and children; ORDER-137: the second round of shapes)
+// The file's text gives lists of numbers: every step read them slowly and copied them slowly. In the form they are kept in from the
+// first step on (the normals and weights in full until pack2312); `own`: its occlusion table is this start's own, and no step copies it again.
+const typed2312 = (P) => (P?.si && Array.isArray(P.pos) ? { ...P, pos: new Float64Array(P.pos), nrm: new Float64Array(P.nrm), col: new Uint8Array(P.col), si: new Uint8Array(P.si), sw: new Float64Array(P.sw), own: true } : P);
 // (CHARROUND-2312: the steps of the characters' round on a model as loaded: the shapes, the sleeve's end, the cap off the eyes, belts, aprons, glasses)
 function round2312(j, n) {
+  if (PACK2312) j = typed2312(j);
   j = shape2312(eyes2312(j, n), n, LOOKS[n]);
   if (S2312.on) j = sleeve2312(j, n);
   if (CAPS2312.on) j = caps2312(j, n);

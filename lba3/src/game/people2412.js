@@ -22,7 +22,7 @@
 // COLLAR. A ring of twelve squares whose lower edge lay in the shirt all round but in front: from the side and behind there was no collar,
 // and the neck stood in a hole. It lies on the shirt all round now, its upper edge along the neck, and over the straps.
 import { hair2312 } from './shape2312.js';
-import { sub, cross, norm, smooth, at, key, aoKey } from './sleeve2312.js';
+import { sub, cross, norm, smooth, at, key, keyAt, aoKey } from './sleeve2312.js';
 const Q = typeof location === 'undefined' ? '' : (/[?&]people4=([^&#]*)/.exec(location.search || '') || [])[1] || '', off = (p) => new RegExp(`(^|,)old(-${p})?(,|$)`).test(Q);
 export const PEOPLE4 = { nape: !off('nape'), fringe: !off('fringe'), spikes: !off('spikes'), plaits: !off('plaits'), glasses: !off('glasses'), straps: !off('straps'), collar: !off('collar'), stats: {}, ms: 0 };
 if (typeof window !== 'undefined') window.__people4 = PEOPLE4;
@@ -45,42 +45,51 @@ export function people2412(P0, name, L, on = PEOPLE4) {
 // ---- what the parts share
 const num = (h) => (typeof h === 'string' && h[0] === '#' ? parseInt(h.slice(1), 16) : -1);
 const ink = (P, v) => (P.col[v * 3] << 16) | (P.col[v * 3 + 1] << 8) | P.col[v * 3 + 2];
-const inked = (P, c) => { const T = []; for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (ink(P, v) === c) T.push(v); return T; };
-const open = (M) => { if (M.P === M.P0) M.P = { ...M.P0, pos: M.P0.pos.slice(), nrm: M.P0.nrm.slice() }; return M.P; };
-// a corner to a new place; `f`: the baked occlusion there (without it, that of the place it leaves)
+const inked = (P, c) => { const T = [], C = P.col, r = c >> 16, g = (c >> 8) & 255, b = c & 255; for (let i = 0, n = P.pos.length; i < n; i += 9) if (C[i] === r && C[i + 1] === g && C[i + 2] === b) T.push(i / 3); return T; };
+// (the copy in the form characters.js typed2312 gives it)
+const open = (M) => { if (M.P === M.P0) M.P = { ...M.P0, pos: new Float64Array(M.P0.pos), nrm: new Float64Array(M.P0.nrm) }; return M.P; };
+// a corner to a new place; `f`: the baked occlusion there (without it, that of the place it leaves; with it, noted once for all the corners that go to the place q)
 function put(M, v, q, f) {
-  const P = open(M), a = P.aoMap, g = a && (f ?? a.get(aoKey(at(P, v)))); for (let i = 0; i < 3; i++) P.pos[v * 3 + i] = Math.fround(q[i]);
-  if (g !== undefined && a) a.set(aoKey(at(P, v)), g);
+  const P = open(M), a = P.aoMap, g = a && (f ?? a.get(aoKey(at(P, v)))), p = P.pos, i = v * 3; p[i] = Math.fround(q[0]); p[i + 1] = Math.fround(q[1]); p[i + 2] = Math.fround(q[2]);
+  if (g === undefined || !a || (f !== undefined && M.put === q)) return; a.set(aoKey(at(P, v)), g); M.put = q;
 }
 // the first corners of the triangles T, by the piece they belong to (triangles that share a place), in the file's order
 function pieces(P, T) {
   const up = T.map((_, i) => i), root = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, seen = new Map(), G = new Map();
-  T.forEach((t, i) => { for (let v = t; v < t + 3; v++) { const k = key(at(P, v)); if (seen.has(k)) up[root(i)] = root(seen.get(k)); else seen.set(k, i); } });
+  T.forEach((t, i) => { for (let v = t; v < t + 3; v++) { const k = keyAt(P, v), o = seen.get(k); if (o !== undefined) up[root(i)] = root(o); else seen.set(k, i); } });
   T.forEach((t, i) => { const r = root(i); if (!G.has(r)) G.set(r, []); G.get(r).push(t); }); return [...G.values()];
 }
 const span = (P, T, i) => { let a = Infinity, b = -Infinity; for (const t of T) for (let v = t; v < t + 3; v++) { a = Math.min(a, P.pos[v * 3 + i]); b = Math.max(b, P.pos[v * 3 + i]); } return [a, b]; };
 // how far along d from o the surface T is crossed last; none: undefined (nine numbers a triangle: a corner and the two edges from it)
 const solid = (P, T) => { const S = new Float64Array(T.length * 9); T.forEach((t, n) => { for (let i = 0; i < 3; i++) { const a = P.pos[t * 3 + i]; S[n * 9 + i] = a; S[n * 9 + 3 + i] = P.pos[t * 3 + 3 + i] - a; S[n * 9 + 6 + i] = P.pos[t * 3 + 6 + i] - a; } }); return S; };
-function out(S, o, d) {
-  let far; const [ox, oy, oz] = o, [dx, dy, dz] = d;
+const out = (S, o, d) => { const r = far(S, o[0], o[1], o[2], d[0], d[1], d[2]); return r === -Infinity ? undefined : r; };
+function far(S, ox, oy, oz, dx, dy, dz) {
+  let far = -Infinity;
   for (let i = 0; i < S.length; i += 9) {
     const ex = S[i + 3], ey = S[i + 4], ez = S[i + 5], fx = S[i + 6], fy = S[i + 7], fz = S[i + 8], px = dy * fz - dz * fy, py = dz * fx - dx * fz, pz = dx * fy - dy * fx, det = ex * px + ey * py + ez * pz; if (det < 1e-12 && det > -1e-12) continue;
     const x = ox - S[i], y = oy - S[i + 1], z = oz - S[i + 2], u = (x * px + y * py + z * pz) / det; if (u < -1e-6 || u > 1.000001) continue;
     const qx = y * ez - z * ey, qy = z * ex - x * ez, qz = x * ey - y * ex, w = (dx * qx + dy * qy + dz * qz) / det; if (w < -1e-6 || u + w > 1.000001) continue;
-    const r = (fx * qx + fy * qy + fz * qz) / det; if (far === undefined || r > far) far = r;
+    const r = (fx * qx + fy * qy + fz * qz) / det; if (r > far) far = r;
   }
   return far;
 }
 // a sheet of places G ({p, d: its way out}) with the triangles F ([g, g, g]) held `gap` clear of the surface T: whatever would come through pushes its corners out
 const GRID = [[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4], [2, 2, 0], [0, 2, 2], [2, 0, 2], [3, 1, 0], [1, 3, 0], [0, 3, 1], [0, 1, 3], [3, 0, 1], [1, 0, 3]].map((s) => { const n = s[0] + s[1] + s[2]; return s.map((x) => x / n); });
 function clear(F, T, gap, passes = 6) {
-  // (each triangle against what lies within its reach only)
-  const near = F.map((g) => { const L = []; for (let n = 0; n < T.length; n += 9) { let on = true; for (let i = 0; i < 3 && on; i++) { const a = T[n + i], e = T[n + 3 + i], f = T[n + 6 + i]; on = a + Math.min(0, e, f) < Math.max(g[0].p[i], g[1].p[i], g[2].p[i]) + 0.06 && a + Math.max(0, e, f) > Math.min(g[0].p[i], g[1].p[i], g[2].p[i]) - 0.06; } if (on) L.push(n); }
-    const S = new Float64Array(L.length * 9); L.forEach((n, k) => S.set(T.subarray(n, n + 9), k * 9)); return S; });
+  // (each triangle against what lies within its reach only: the boxes of T's once for all)
+  const m = T.length / 9, B = new Float64Array(m * 6), L = new Int32Array(m);
+  for (let n = 0; n < m; n++) for (let i = 0; i < 3; i++) { const a = T[n * 9 + i], e = T[n * 9 + 3 + i], f = T[n * 9 + 6 + i]; B[n * 6 + i] = a + (e < f ? (e < 0 ? e : 0) : f < 0 ? f : 0); B[n * 6 + 3 + i] = a + (e > f ? (e > 0 ? e : 0) : f > 0 ? f : 0); }
+  const near = F.map(([{ p: a }, { p: b }, { p: c }]) => {
+    const x1 = Math.max(a[0], b[0], c[0]) + 0.06, y1 = Math.max(a[1], b[1], c[1]) + 0.06, z1 = Math.max(a[2], b[2], c[2]) + 0.06, x0 = Math.min(a[0], b[0], c[0]) - 0.06, y0 = Math.min(a[1], b[1], c[1]) - 0.06, z0 = Math.min(a[2], b[2], c[2]) - 0.06; let l = 0;
+    for (let n = 0, i = 0; n < m; n++, i += 6) if (B[i + 1] < y1 && B[i + 4] > y0 && B[i] < x1 && B[i + 3] > x0 && B[i + 2] < z1 && B[i + 5] > z0) L[l++] = n;
+    const S = new Float64Array(l * 9); for (let k = 0; k < l; k++) for (let i = 0, n = L[k] * 9; i < 9; i++) S[k * 9 + i] = T[n + i]; return S;
+  });
+  // (the way out at each of the thirteen places of a triangle, once for all the passes)
+  const D = new Float64Array(F.length * 39); F.forEach(([{ d: a }, { d: b }, { d: c }], n) => GRID.forEach((s, k) => { const x = a[0] * s[0] + b[0] * s[1] + c[0] * s[2], y = a[1] * s[0] + b[1] * s[1] + c[1] * s[2], z = a[2] * s[0] + b[2] * s[1] + c[2] * s[2], l = Math.hypot(x, y, z) || 1, i = (n * 13 + k) * 3; D[i] = x / l; D[i + 1] = y / l; D[i + 2] = z / l; }));
   for (let pass = 0; pass < passes; pass++) {
     let more = 0;
-    for (let n = 0; n < F.length; n++) for (const s of GRID) {
-      const g = F[n], [a, b, c] = g, mix = (x, y, z) => [x[0] * s[0] + y[0] * s[1] + z[0] * s[2], x[1] * s[0] + y[1] * s[1] + z[1] * s[2], x[2] * s[0] + y[2] * s[1] + z[2] * s[2]], d = norm(mix(a.d, b.d, c.d)), r = out(near[n], mix(a.p, b.p, c.p), d); if (r === undefined || r + gap < 2e-4 || r > 0.05) continue;
+    for (let n = 0; n < F.length; n++) for (let j = 0; j < 13; j++) {
+      const g = F[n], s = GRID[j], a = g[0].p, b = g[1].p, c = g[2].p, i = (n * 13 + j) * 3, r = far(near[n], a[0] * s[0] + b[0] * s[1] + c[0] * s[2], a[1] * s[0] + b[1] * s[1] + c[1] * s[2], a[2] * s[0] + b[2] * s[1] + c[2] * s[2], D[i], D[i + 1], D[i + 2]); if (r + gap < 2e-4 || r > 0.05) continue;
       more = Math.max(more, r + gap); const q = s[0] * s[0] + s[1] * s[1] + s[2] * s[2]; g.forEach((x, k) => { const m = ((r + gap) * s[k]) / q; x.p = x.p.map((c, i) => c + x.d[i] * m); });
     }
     if (more < 5e-4) break;
@@ -224,10 +233,14 @@ function straps(M) {
 function collar(M) {
   const { P, name, L } = M, tb = P.bones.indexOf('torso'), T = pieces(P, inked(P, num(L.tunicTrim))).find((t) => (t.length === 24 || t.length === 28) && P.si[t[0] * 4] === tb && (([a, b]) => b - a > 0.035 && b - a < 0.048)(span(P, t, 1)) && span(P, t, 0)[1] < 0.17); if (!T) return;
   const [y0, y1] = span(P, T, 1), own = new Set(T), G = new Map(), U = [], X = span(P, T, 0)[1] + 0.03;
-  for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (Math.max(P.pos[v * 3 + 1], P.pos[v * 3 + 4], P.pos[v * 3 + 7]) > y0 - 0.06 && Math.min(Math.abs(P.pos[v * 3]), Math.abs(P.pos[v * 3 + 3]), Math.abs(P.pos[v * 3 + 6])) < X && !own.has(v) && onBody(P, v, tb)) U.push(v);
-  const cloth = solid(P, U); let f; for (const t of T) for (let v = t; v < t + 3; v++) { const p = at(P, v), k = key(p), a = P.aoMap?.get(aoKey(p)); if (a !== undefined) f = Math.max(f ?? 0, a); if (!G.has(k)) G.set(k, { p, up: p[1] > (y0 + y1) / 2 }); }
-  const A = [...G.values()], top = A.filter((g) => g.up), z = (Math.min(...top.map((g) => g.p[2])) + Math.max(...top.map((g) => g.p[2]))) / 2, turn = (p) => Math.atan2(p[0], p[2] - z), nb = P.bones.indexOf('neck'), neck = [];
-  for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (P.si[v * 4] === nb && !own.has(v) && Math.max(P.pos[v * 3 + 1], P.pos[v * 3 + 4], P.pos[v * 3 + 7]) > y1 && Math.min(P.pos[v * 3 + 1], P.pos[v * 3 + 4], P.pos[v * 3 + 7]) < y1 + 0.03) neck.push(v);
+  const C = P.pos, yl = y0 - 0.06, nb = P.bones.indexOf('neck'), neck = [];
+  for (let i = 0, n = C.length; i < n; i += 9) {
+    if (!(C[i + 1] > yl || C[i + 4] > yl || C[i + 7] > yl)) continue; const v = i / 3; if (own.has(v)) continue;
+    if (P.si[v * 4] === nb && (C[i + 1] > y1 || C[i + 4] > y1 || C[i + 7] > y1) && (C[i + 1] < y1 + 0.03 || C[i + 4] < y1 + 0.03 || C[i + 7] < y1 + 0.03)) neck.push(v);
+    if (((C[i] < X && C[i] > -X) || (C[i + 3] < X && C[i + 3] > -X) || (C[i + 6] < X && C[i + 6] > -X)) && onBody(P, v, tb)) U.push(v);
+  }
+  const cloth = solid(P, U); let f; for (const t of T) for (let v = t; v < t + 3; v++) { const p = at(P, v), k = key(p); if (G.has(k)) continue; const a = P.aoMap?.get(aoKey(p)); if (a !== undefined) f = Math.max(f ?? 0, a); G.set(k, { p, up: p[1] > (y0 + y1) / 2 }); }
+  const A = [...G.values()], top = A.filter((g) => g.up), z = (Math.min(...top.map((g) => g.p[2])) + Math.max(...top.map((g) => g.p[2]))) / 2, turn = (p) => Math.atan2(p[0], p[2] - z);
   // (its upper edge up along the neck; the lower one, narrower at the sides and behind, down on the shirt)
   const N = solid(P, neck), over = (x, w) => { const h = out(cloth, [x, y0 - 0.1, w], [0, 1, 0]); return h === undefined ? -1 : y0 - 0.1 + h; }, hem = Math.max(...top.map((g) => over(g.p[0], g.p[2])));
   for (const g of A) { g.a = turn(g.p); g.d = norm([Math.sin(g.a) * (g.up ? 0.1 : 0.5), 1, Math.cos(g.a) * (g.up ? 0.1 : 0.5)]); g.r = g.r0 = Math.hypot(g.p[0], g.p[2] - z); g.to = (r, y) => { g.r = r; g.q = [Math.sin(g.a) * r, y, z + Math.cos(g.a) * r]; }; }
@@ -238,8 +251,8 @@ function collar(M) {
   for (const t of neck) for (let v = t; v < t + 3; v++) { const p = at(P, v); if (p[1] < y1 + 0.03) { p[2] += Math.max(0, Y - p[1]) * lean; foot.push([turn(p), Math.hypot(p[0], p[2] - z)]); } }
   for (const g of top) { const d = [Math.sin(g.a), 0, Math.cos(g.a)]; g.to((out(N, [0, Y, z], d) ?? g.r) + 0.003 + 0.004 * Math.abs(d[2]), Y); }
   // (twelve sides round the ten of the neck: out until none of its edges stands outside the collar)
-  for (let pass = 0; pass < 3; pass++) for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], turnB = b.a + (i === ring.length - 1 ? 2 * Math.PI : 0);
-    for (const [q, w] of foot) for (const e of [q, q + 2 * Math.PI]) { if (e < a.a || e > turnB) continue; const r = (a.r * b.r * Math.sin(turnB - a.a)) / (a.r * Math.sin(e - a.a) + b.r * Math.sin(turnB - e)), k = (w + 0.003) / r; if (k > 1) for (const g of [a, b]) g.to(g.r * k, Y); } }
+  for (let pass = 0; pass < 3; pass++) for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], turnB = b.a + (i === ring.length - 1 ? 2 * Math.PI : 0), wide = Math.sin(turnB - a.a);
+    for (const [q, w] of foot) for (let e = q, k = 0; k < 2; k++, e = q + 2 * Math.PI) { if (e < a.a || e > turnB) continue; const r = (a.r * b.r * wide) / (a.r * Math.sin(e - a.a) + b.r * Math.sin(turnB - e)), m = (w + 0.003) / r; if (m > 1) for (const g of [a, b]) g.to(g.r * m, Y); } }
   for (const g of A) if (!g.up) { const e = top.reduce((b, c) => (Math.abs(c.a - g.a) < Math.abs(b.a - g.a) ? c : b)), r = Math.max(e.r0 + (g.r0 - e.r0) * (1 - 0.4 * smooth(0.5, 1.2, Math.abs(g.a))), e.r + 0.008); g.to(r, 0); g.q[1] = Math.max(g.p[1], Y - 0.05 + 0.02 * smooth(0.5, 1.2, Math.abs(g.a)), over(g.q[0], g.q[2]) + 0.003); }
   for (const g of A) g.p = g.q;
   const F = T.map((t) => ({ t, g: [t, t + 1, t + 2].map((v) => G.get(key(at(P, v)))) })); clear(F.map((q) => q.g), cloth, 0.003, 4);
