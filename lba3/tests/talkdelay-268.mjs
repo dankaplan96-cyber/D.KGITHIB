@@ -23,14 +23,17 @@ const fixture = JSON.parse(fs.readFileSync(ROOT + 'tests/fixtures/campaign/base-
 const save = fixture.origins[0].localStorage.find((e) => e.name === 'lba3_save_v1').value;
 const settings = fixture.origins[0].localStorage.find((e) => e.name === 'sunshard_settings_v1').value;
 
-// lines of the well's residents, by pack (a line of 25-110 characters; E: the shortest line)
-const lineIn = (sp, pk, f = (w) => w.length > 25 && w.length < 110) => {
-  const x = Object.entries(M.lines).find(([n, e]) => e.speaker === sp && e.ch === 'well' && M.packs.at[n]?.p === pk && f(e.words));
-  return x && { name: x[0], key: 'n_' + sp, words: x[1].words, pack: pk };
+// lines of the well's residents and the pack each is in now (a line of 25-110 characters; n: the pack holds that many of
+// theirs; E: the shortest line). (The packs are remade with every recording: no pack is named here)
+const lineIn = (sp, n = 1, f = (w) => w.length > 25 && w.length < 110) => {
+  const mine = Object.entries(M.lines).filter(([k, e]) => e.speaker === sp && e.ch === 'well' && M.packs.at[k] && f(e.words)), pk = (k) => M.packs.at[k].p;
+  const x = mine.find(([k]) => mine.filter(([o]) => pk(o) === pk(k)).length >= n);
+  if (!x) throw new Error('no line of ' + sp + ' in the packs');
+  return { name: x[0], key: 'n_' + sp, words: x[1].words, pack: pk(x[0]) };
 };
-const L = { A: lineIn('tavi', 'well-7'), B1: lineIn('sefa', 'well-4'), C: lineIn('luc', 'well-6'), D: lineIn('gleb', 'well-5'), G: lineIn('velo', 'well-7') };
-const B2 = Object.entries(M.lines).find(([n, e]) => n !== L.B1.name && e.ch === 'well' && M.packs.at[n]?.p === 'well-4' && e.speaker === 'sefa');
-L.B2 = { name: B2[0], key: 'n_sefa', words: B2[1].words, pack: 'well-4' };
+const L = { A: lineIn('tavi'), B1: lineIn('sefa', 2), C: lineIn('luc'), D: lineIn('gleb'), G: lineIn('velo') };
+const B2 = Object.entries(M.lines).find(([n, e]) => n !== L.B1.name && e.ch === 'well' && M.packs.at[n]?.p === L.B1.pack && e.speaker === 'sefa');
+L.B2 = { name: B2[0], key: 'n_sefa', words: B2[1].words, pack: L.B1.pack };
 const short = Object.entries(M.lines).filter(([n, e]) => e.ch === 'well' && M.packs.at[n] && ['joe', 'bersimon', 'magus', 'keraooc'].includes(e.speaker) && /^\S+[.!?]?$/.test(e.words.trim())).sort((a, b) => a[1].words.length - b[1].words.length)[0]
   || Object.entries(M.lines).filter(([n, e]) => e.ch === 'well' && M.packs.at[n] && e.speaker !== 'hero' && e.words.split(/\s+/).length <= 3).sort((a, b) => a[1].words.length - b[1].words.length)[0];
 L.E = { name: short[0], key: 'n_' + short[1].speaker, words: short[1].words, pack: M.packs.at[short[0]].p };
@@ -38,7 +41,7 @@ L.E = { name: short[0], key: 'n_' + short[1].speaker, words: short[1].words, pac
 // ---- the routes: the packs (MODE), the line files 404
 const R = { mode: 'range', full: 4000, range: 40, reqs: [] };
 optional(/assets\/voice-el\/(?!pack-)[^/?]+\.mp3/, 'a line file answered 404, as on the published builds (only the packs ship); section C\'s line is served');
-optional(/assets\/voice-el\/pack-well-6-[^/?]+\.mp3/, 'section C: a pack that is not there, answered 404 on purpose');
+optional(new RegExp('assets/voice-el/pack-' + L.C.pack + '-[^/?]+\\.mp3'), 'section C: a pack that is not there, answered 404 on purpose');
 const { browser, context, page } = await launch();
 await serveLocal(context);
 const packFile = (id) => M.packs.files[id].file;
@@ -50,7 +53,7 @@ await context.route(/assets\/voice-el\/[^/?]+\.mp3(\?.*)?$/, async (route) => {
     return route.fulfill({ status: 404, body: '' });
   }
   const buf = fs.readFileSync(ROOT + 'assets/voice-el/' + f);
-  if (R.mode === 'missing' && f === packFile('well-6')) return route.fulfill({ status: 404, body: '' });
+  if (R.mode === 'missing' && f === packFile(L.C.pack)) return route.fulfill({ status: 404, body: '' });
   const m = /bytes=(\d+)-(\d+)/.exec(range);
   if (m && (R.mode === 'range' || R.mode === 'missing')) {
     await new Promise((r) => setTimeout(r, R.range));
@@ -112,7 +115,7 @@ R.mode = 'range'; R.full = 4000;
 await reset(L.A);
 let t0 = Date.now();
 const A = await say(L.A);
-const reqA = since(t0, (r) => r.f === packFile('well-7'));
+const reqA = since(t0, (r) => r.f === packFile(L.A.pack));
 check(`A. a cold line on a host with ranges (${L.A.name}, ${L.A.pack}, the whole pack 4 s late): the box and its text at once, its own bytes by a range, the dubbed voice in ${A.voice} ms (under 600)`,
   A.box && A.text != null && A.text < 200 && A.heard.join() === 'real' && A.fn === '_speakDub' && A.voice != null && A.voice < 600 && reqA.some((r) => r.range),
   { ...A, requests: reqA.map((r) => (r.range ? 'range ' + r.range : 'whole') + (r.q ? ' ' + r.q : '')) });
@@ -123,7 +126,7 @@ await page.waitForTimeout(4500);   // (the earlier section's slow packs answered
 await reset(L.B1);
 t0 = Date.now();
 const B = await page.evaluate(([k, w1, w2]) => T.say(k, [w1, w2], { until: 1500 }), [L.B1.key, L.B1.words, L.B2.words]);
-const reqB = since(t0, (r) => r.f === packFile('well-4'));
+const reqB = since(t0, (r) => r.f === packFile(L.B1.pack));
 check(`B. a host that ignores ranges: a box of two lines of one cold pack (${L.B1.pack}): the pack asked for once (${reqB.length}), the first line dubbed`,
   reqB.length === 1 && B.heard[0] === 'real' && B.voice != null && B.voice < 1500, { ...B, requests: reqB.map((r) => (r.range ? 'range' : 'whole') + r.q) });
 
@@ -132,7 +135,7 @@ R.mode = 'missing';
 await reset(L.C);
 t0 = Date.now();
 const C = await say(L.C);
-const reqC = since(t0, (r) => r.f === L.C.name + '.mp3' || r.f === packFile('well-6'));
+const reqC = since(t0, (r) => r.f === L.C.name + '.mp3' || r.f === packFile(L.C.pack));
 check(`C. a pack that is not there (${L.C.pack}, 404): the line from its own file, dubbed`, C.heard.join() === 'real' && reqC.some((r) => r.f === L.C.name + '.mp3'), { ...C, requests: reqC.map((r) => r.f + (r.range ? ' range' : '')) });
 
 // ---- D. revealed while the voice is still coming
@@ -160,9 +163,9 @@ const F = await page.evaluate(async () => {
   for (let i = 0; i < 120; i++) { game.step(1 / 30); await T.wait(30); }
   return true;
 });
-const order = [...new Set(since(t0, (r) => r.f.startsWith('pack-') && !r.range).map((r) => Object.keys(M.packs.files).find((id) => M.packs.files[id].file === r.f)))];
-check(`F. with Tavi within 15 m, the chapter's background asks first for the pack with his lines (well-7), after the chapter's start (film, well-1): ${order.join(', ')}`,
-  F && order.filter((id) => !['well-film-1', 'well-1'].includes(id))[0] === 'well-7', { order });
+const order = [...new Set(since(t0, (r) => r.f.startsWith('pack-')).map((r) => Object.keys(M.packs.files).find((id) => M.packs.files[id].file === r.f)))];
+check(`F. with Tavi within 15 m, his lines' pack (${L.A.pack}) is the first asked for (VOICEAHEAD-2312: by their ranges), after the chapter's start (film, well-1): ${order.join(', ')}`,
+  F && order.filter((id) => !['well-film-1', 'well-1'].includes(id))[0] === L.A.pack, { order });
 
 // ---- H. the children's rate
 const src = fs.readFileSync(ROOT + 'src/engine/voice.js', 'utf8');
