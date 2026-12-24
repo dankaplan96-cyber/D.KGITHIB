@@ -12,6 +12,7 @@ const { check } = checker({ info: 'always' }), only = process.argv.slice(2).filt
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const save = (n) => { const v = JSON.parse(fs.readFileSync(new URL(`./fixtures/campaign/${n}.save.json`, import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((k) => k.name === 'lba3_save_v1').value, o = JSON.parse(v); o.flags.exp = 1; delete o.flags.exp_base; o.v = Math.max(o.v || 0, 6); return JSON.stringify(o); };   // (the expanded campaign's: Ballastra's cast as well)
 
+const hold = (name, ms) => (page) => page.route(`**/poly/${name}.json`, async (r) => { await sleep(ms); r.fallback().catch(() => {}); });
 async function game(q, sv, routes = null) {
   const { browser, page, context } = await launch({ width: 960, height: 540 });
   await context.addInitScript((v) => { try { if (!localStorage.getItem('lba3_save_v1')) localStorage.setItem('lba3_save_v1', v); } catch { /* */ } }, sv);
@@ -32,7 +33,7 @@ const people = (page) => page.evaluate(() => game.npcs.map((n) => [n.def.id, n.p
 if (on(1)) {
   const out = {};
   for (const [n, q] of [['new', ''], ['old', '&contquick2412=old-title']]) {
-    const { browser, page } = await game(q, save('staged-c17-mid'));
+    const { browser, page } = await game(q, save('staged-c17-mid'), hold('p68Pember', 2500));   // (one model comes 2.5 s late: the picture stands long enough to hide everything)
     await page.evaluate(() => { __r.press = performance.now(); }); await page.click('[data-act="continue"]');
     await page.waitForFunction(() => __r.f.some((f) => f[2]) && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 120000, polling: 100 });
     await sleep(6000);
@@ -66,7 +67,7 @@ if (on(2)) {
 if (on(3)) {
   const out = {};
   for (const [n, q] of [['new', ''], ['old', '&contquick2412=old-people']]) {
-    const { browser, page } = await game(q, save('staged-c17-mid'), (page) => page.route('**/poly/groboW3.json', async (r) => { await sleep(12000); r.fallback().catch(() => {}); }));
+    const { browser, page } = await game(q, save('staged-c17-mid'), hold('groboW3', 12000));
     await page.evaluate(() => { __r.press = performance.now(); }); await page.click('[data-act="continue"]');
     await page.waitForFunction(() => __r.f.some((f) => f[2]) && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 120000, polling: 100 });
     await page.evaluate(() => { const g = game; __r.long = 0; __r.came = []; let last = g.npcs.length; const ad = g.advance; g.advance = function (...a) { const r = ad.apply(this, a); if (g.npcs.length !== last) { __r.came.push([g.npcs.length - last]); last = g.npcs.length; } return r; }; __r.n0 = last; });
@@ -87,13 +88,14 @@ if (on(3)) {
   check('3 one who is asked for is built at once, the rest under the black', out.ask.waits === 12 && out.ask.found && out.ask.built === 1 && out.ask.none && out.ask.underTheBlack === 12 && !out.ask.left, out.ask);
 }
 
+const there = () => { const o = JSON.parse(save('staged-c17-done')); o.room = 'isle_platform'; o.respawn = true; return JSON.stringify(o); };
 // ---- 4: no game behind the picture; the graphics lost while nothing is drawn
 if (on(4)) {
   const out = {};
-  for (const how of ['nothing', 'broken']) {
+  for (const how of ['nothing', 'broken', 'refused']) {   // (refused: LOADLIMIT-2312, an island whose layout never comes: the picture says so, then the menu)
     if (how === 'broken') expectError(/save load failed|made to fail/, 'made to fail');
-    const { browser, page } = await game('', save('staged-c17-mid'));   // (its load is long enough for the picture to cover everything)
-    await page.evaluate((how) => { const g = game, sc = g.startContinue; if (how === 'nothing') g.startContinue = function (k, ready) { if (!ready) return sc.call(this, k, ready); }; else g.applySave = () => { __r.applied = performance.now(); throw new Error('made to fail'); }; }, how);
+    const { browser, page } = await game('', how === 'refused' ? there() : save('staged-c17-mid'), how === 'refused' ? (page) => page.route(/islands\/platform\.json/, () => {}) : hold('p68Pember', 2500));   // (its load is long enough for the picture to cover everything)
+    await page.evaluate((how) => { const g = game, sc = g.startContinue; if (how === 'refused') return; if (how === 'nothing') g.startContinue = function (k, ready) { if (!ready) return sc.call(this, k, ready); }; else g.applySave = () => { __r.applied = performance.now(); throw new Error('made to fail'); }; }, how);
     await page.click('[data-act="continue"]');
     await page.waitForFunction(() => __r.f.some((f) => f[1] > 0.999 && !f[2] && !f[3]), null, { timeout: 60000, polling: 20 });
     await page.waitForFunction(() => document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 120000, polling: 50 }); await sleep(1500);
@@ -101,14 +103,15 @@ if (on(4)) {
     await browser.close();
   }
   check('4 a load that comes to nothing: the title is drawn from the next frame on', out.nothing.hidden > 0 && out.nothing.firstAfterDrawn && !out.nothing.notDrawn && out.nothing.after > 20 && ['title', 'loading'].includes(out.nothing.state) && !out.nothing.cover, out.nothing);
+  check('4 a save whose island does not come (LOADLIMIT-2312): the title is drawn from the next frame on', out.refused.hidden > 0 && out.refused.firstAfterDrawn && !out.refused.notDrawn && out.refused.after > 20 && ['title', 'loading'].includes(out.refused.state) && out.refused.screen === 'title' && !out.refused.cover, out.refused);
   check('4 a save that fails as it is read: the new game is drawn', out.broken.hidden > 0 && out.broken.after > 20 && out.broken.firstAfterDrawn && !['title', 'loading'].includes(out.broken.state) && !out.broken.cover, out.broken);
   expectError(/P264|CONTEXT_LOST|context lost/i, 'the graphics are taken away on purpose');
-  const { browser, page } = await game('', save('staged-c17-mid')); await page.click('[data-act="continue"]');
+  const { browser, page } = await game('', save('staged-c17-mid'), hold('p68Pember', 2500)); await page.click('[data-act="continue"]');
   await page.waitForFunction(() => __r.f.filter((f) => f[1] > 0.999 && !f[2] && !f[3]).length > 1, null, { timeout: 60000, polling: 20 });
   const back = page.waitForNavigation({ timeout: 60000 }).then(() => true, () => false);
   const seen = await page.evaluate(async () => { const g = game, n = QUICKleft(); g.renderer.renderer.getContext().getExtension('WEBGL_lose_context').loseContext(); for (let i = 0; i < 40 && !g._ctxLost; i++) await new Promise((r) => setTimeout(r, 25)); return { unseen: !!g._unseen || n > 0, noticed: !!g._ctxLost, held: !!g._ctxHold }; function QUICKleft() { return __r.f.filter((f) => f[1] > 0.999 && !f[3]).length; } });
-  const came = await back; if (came) await page.waitForFunction(() => window.game && game.state !== 'loading' && !game.preparing && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 180000, polling: 200 }).catch(() => {});
-  const end = came ? await page.evaluate(() => ({ state: game.state, alive: !game.renderer.renderer.getContext().isContextLost() })) : null; await browser.close();
-  check('4 the graphics lost while nothing is drawn: noticed, and the page comes back', seen.unseen && seen.noticed && came && end?.alive, { ...seen, came, end });
+  const came = await back; if (came) await page.waitForFunction(() => window.game && (game.state !== 'loading' || game.screen) && !game.preparing && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 180000, polling: 200 }).catch(() => {});
+  const end = came ? await page.evaluate(() => ({ state: game.state, screen: game.screen, alive: !game.renderer.renderer.getContext().isContextLost() })) : null; await browser.close();
+  check('4 the graphics lost while nothing is drawn: noticed, and the page comes back', seen.unseen && seen.noticed && came && end?.alive && (end.state !== 'loading' || end.screen === 'title'), { ...seen, came, end });
 }
 process.exit(done() ? 1 : 0);

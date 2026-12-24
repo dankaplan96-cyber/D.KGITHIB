@@ -10,5 +10,6 @@ const Q = typeof location === 'undefined' ? '' : new URLSearchParams(location.se
 const old = (k) => Q.split(',').some((v) => v === 'old' || v === 'old-' + k);
 export const QUICK = { title: !old('title'), people: !old('people'), left: 0 };   // (left: frames left out)
 
-// a loading picture that hides all of what is behind it: up, not fading in and not clearing
-export const covers = (el) => !!el && !el.classList.contains('hidden') && !el.classList.contains('leave') && +getComputedStyle(el).opacity > 0.999;
+// a loading picture that is up or coming in, not clearing; and one that hides all of what is behind it
+export const up = (el) => !!el && !el.classList.contains('hidden') && !el.classList.contains('leave');
+export const covers = (el) => up(el) && +getComputedStyle(el).opacity > 0.999;

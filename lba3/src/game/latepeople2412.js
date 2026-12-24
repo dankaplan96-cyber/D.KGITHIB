@@ -8,7 +8,7 @@
 //     as before.
 // `?contquick2412=old-people`: as before.
 import * as THREE from 'three';
-import { QUICK, covers } from './contquick2412.js';
+import { QUICK, up } from './contquick2412.js';
 import { showing } from './popin240.js';
 
 const FEW = 3, MS = 3;   // (so many or fewer are built at once as before; ms a frame gives them, but never less than one person)
@@ -22,8 +22,8 @@ export class LateLine {
     // (nobody found: one still in the line may be meant; it steps out and the same question is asked again)
     game.npcs.find = function (fn, me) { const n = find.call(this, fn, me); return n || !L.wait.size || L.busy || !L.asked(fn, me) ? n : find.call(this, fn, me); };
   }
-  // would a long frame be seen?
-  get inView() { const g = this.g; return !(g.state === 'title' || g.state === 'loading' || g._loadingAreas || g.preparing || g.testFreeze || (g.trans && (g.trans.hold || g._fadeOp >= 0.999)) || covers(this.el ||= document.querySelector('#loading'))); }
+  // would a long frame be seen? (not under a loading picture, one still coming in too: everybody is there as it goes)
+  get inView() { const g = this.g; return !(g.state === 'title' || g.state === 'loading' || g._loadingAreas || g.preparing || g.testFreeze || (g.trans && (g.trans.hold || g._fadeOp >= 0.999)) || up(this.el ||= document.querySelector('#loading'))); }
   // of the people nobody is there for: → who waits (a Set of ids), the rest are built now
   hold(defs, all) {
     if (!QUICK.people || all || !this.inView || (!this.wait.size && defs.length <= FEW)) { this.wait.clear(); return this.wait; }
