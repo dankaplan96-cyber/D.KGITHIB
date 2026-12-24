@@ -18,7 +18,7 @@ export const DOORS2312 = typeof location === 'undefined' || !/[?&]doors=old\b/.t
 
 // where each doorway leads, by room and cell (a doorway with no row: 'in')
 const WAYS = {
-  buhall: [[0, 57, 'out'], [57, 0, 'out', { spill: 1.0 }]],
+  buhall: [[0, 57, 'out'], [57, 0, 'out', { spill: 1.0, whole: 1 }]],
   butemple: [[6, 0, 'out', { spill: 2.4 }], [63, 1, 'climb']],
   bu_ship: [[25, 39, 'culvert']],
   bu_craft: [[10, 20, 'in', { hull: 1 }]],
@@ -29,7 +29,8 @@ const wayOf = (room, i, j) => WAYS[room]?.find((w) => Math.floor(i) === w[0] && 
 // the masonry's cells a passage or a shaft takes the place of (their mesh only; the colliders stay)
 const CARVED = !DOORS2312 || !TDOORS ? {} : {
   buhall: [[9, 19], [9, 20], [9, 21]],                                    // the wall at the foot of the stair down
-  bu_ship: [[35, 31], [35, 32], [35, 33], [35, 34]],                      // behind the steel doors, the ship hall's side
+  bu_ship: [[35, 31], [35, 32], [35, 33], [35, 34],                       // behind the steel doors, the ship hall's side
+    [26, 38], [26, 39], [26, 40]],                                        // the water way's wall
   butemple: [[27, 29], [27, 30], [27, 31], [27, 32],                      // past the steel doors, the lower hall's side
     ...(TEMPLE163 ? [...[39, 40, 41].flatMap((i) => [53, 54, 55].map((j) => [i, j])), [56, 30], [57, 30], [56, 31], [57, 31]] : [])],   // the court's stairwell; the hatch on the east floor
 };
@@ -57,6 +58,7 @@ const LIGHT = {
   out: { f: (t) => mul(DAY, 0.42 + 0.95 * Math.pow(t, 0.8)), w: (t) => mul(DAY, 0.2 + 0.7 * t) },
   in: { f: (t) => mul(DIM, 0.55 * Math.pow(1 - t, 1.2)), w: (t) => mul(DIM, 0.36 * Math.pow(1 - t, 1.2)) },
   past: { f: (t) => mul(DIM, 0.85 * (1 - Math.pow(t, 1.5))), w: (t) => mul(DIM, 0.55 * (1 - Math.pow(t, 1.5))) },   // (out past a near wall)
+  water: { f: (t) => mul([0.36, 0.86, 0.98], 0.62 * (1 - Math.pow(t, 1.4))), w: (t) => mul(DIM, 0.6 * (1 - Math.pow(t, 1.5))) },
   up: { f: (t) => mul(SKY, 0.34 + 0.5 * t), w: (t) => mul(SKY, 0.16 + 0.34 * t) },
   down: { f: (t) => mul(DIM, 0.46 * Math.pow(1 - t, 1.3)), w: (t) => mul(DIM, 0.24 * Math.pow(1 - t, 1.3)) },
 };
@@ -85,18 +87,20 @@ export function doors2312({ B, k, R, T, M, cutM, room, post, tint, capLo, H, NI,
   // a passage: floor (flat, or steps up or down), two side walls, a dark roof (seen from above it is the dark round the
   // room), its light painted in. z1 its mouth, z2 its end; half widths xa, xb; at the end it is dark, or the light's own
   const passage = (mat, dir, xa, xb, z1, z2, h, { from = 0, rise = 0.2, zo = z1 } = {}) => {
+    // (its roof falls away from the mouth, just over what the play camera can see through it: a level one stood up black over the wall)
+    const top = (z) => h - 0.36 * (z1 - z);
     const L = LIGHT[dir], D = z1 - z2, N = dir === 'up' || dir === 'down' ? Math.max(3, Math.round(D / 0.31)) : 5, sg = dir === 'up' ? 1 : dir === 'down' ? -1 : 0, bot = sg < 0 ? -rise * N - 0.2 : 0;
     for (let n = 0; n < N; n++) {
       const t0 = n / N, t1 = (n + 1) / N, za = z1 - D * t0, zb = z1 - D * t1, y = sg ? from + sg * rise * (n + (sg > 0 ? 1 : 0.4)) : 0.012;
       k.add(quad([[xa, y, za], [xb, y, za], [xb, y, zb], [xa, y, zb]], [L.f(t0), L.f(t0), sg ? L.f(t0) : L.f(t1), sg ? L.f(t0) : L.f(t1)], [0, 1, 0]), mat);
       if (sg > 0) k.add(quad([[xa, y - rise, za], [xb, y - rise, za], [xb, y, za], [xa, y, za]], [0.45, 0.45, 0.8, 0.8].map((s) => mul(L.f(t0), s)), [0, 0, 1]), mat);
-      for (const [x, nx] of [[xa, 1], [xb, -1]]) k.add(quad([[x, bot, za], [x, bot, zb], [x, h, zb], [x, h, za]], [L.w(t0), L.w(t1), mul(L.w(t1), 0.6), mul(L.w(t0), 0.6)], [nx, 0, 0]), mat);
+      for (const [x, nx] of [[xa, 1], [xb, -1]]) k.add(quad([[x, bot, za], [x, bot, zb], [x, top(zb), zb], [x, top(za), za]], [L.w(t0), L.w(t1), mul(L.w(t1), 0.6), mul(L.w(t0), 0.6)], [nx, 0, 0]), mat);
     }
     const e = dir === 'out' ? L.f(1) : dir === 'up' ? L.w(1) : [0, 0, 0];
-    k.add(quad([[xa, bot, z2], [xb, bot, z2], [xb, h, z2], [xa, h, z2]], [e, e, mul(e, 0.7), mul(e, 0.7)], [0, 0, 1]), mat);
-    k.add(quad([[xa - 0.3, h, z1], [xb + 0.3, h, z1], [xb + 0.3, h, z2 - 0.05], [xa - 0.3, h, z2 - 0.05]], [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], [0, 1, 0]), mat);
+    k.add(quad([[xa, bot, z2], [xb, bot, z2], [xb, top(z2), z2], [xa, top(z2), z2]], [e, e, mul(e, 0.7), mul(e, 0.7)], [0, 0, 1]), mat);
+    k.add(quad([[xa - 0.3, h, z1], [xb + 0.3, h, z1], [xb + 0.3, top(z2), z2 - 0.05], [xa - 0.3, top(z2), z2 - 0.05]], [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], [0, 1, 0]), mat);
     // (its outer sides, dark: seen past the wall's end they would show its lit inside)
-    for (const [x, nx] of [[xa - 0.3, -1], [xb + 0.3, 1]]) k.add(quad([[x, bot, zo], [x, bot, z2 - 0.05], [x, h, z2 - 0.05], [x, h, zo]], [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], [nx, 0, 0]), mat);
+    for (const [x, nx] of [[xa - 0.3, -1], [xb + 0.3, 1]]) k.add(quad([[x, bot, zo], [x, bot, z2 - 0.05], [x, top(z2), z2 - 0.05], [x, top(zo), zo]], [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], [nx, 0, 0]), mat);
   };
   // the day's light fallen in over the floor before a doorway: brightest at the sill, gone at its edges
   const spill = (w, z0, len) => {
@@ -130,8 +134,10 @@ export function doors2312({ B, k, R, T, M, cutM, room, post, tint, capLo, H, NI,
     // (the wall the opening stands in: one cell deep, at the plan's edge)
     const e = Math.abs(Math.sin(ry)) > 0.5 ? (Math.sin(ry) > 0 ? i : NI - i) : (Math.cos(ry) > 0 ? j : NJ - j), z0 = CELL * (1 - e), zb = -CELL * e;
     const top = Math.min(capAt(at, xa - 0.4, z0 - 0.4), capAt(at, xb + 0.4, z0 - 0.4)) - yy, t = Number.isFinite(top) && top > 1.5 ? top : 2.7, hh = Math.min(h, t - 0.42);
+    // (whole: beside a wall that is cut, the frame goes with its own back wall, which never is)
+    if (o.whole) oneCut(...at(0, z0 - 0.4), X(i), yy, Z(j), ry, (q) => frame(q, M.post, M.wall, w, hh, t, xa, xb, zb, z0));
     if (!near) k.at(X(i), yy, Z(j), ry, () => {
-      frame(k, M.post, M.wall, w, hh, t, xa, xb, zb, z0);
+      if (!o.whole) frame(k, M.post, M.wall, w, hh, t, xa, xb, zb, z0);
       k.add(rbox(w + 0.1, 0.07, 0.34, 0.02), M.kerb, 0, 0.035, z0 - 0.02);
       passage(cutP(), dir, -w / 2 - 0.02, w / 2 + 0.02, z0 - 0.16, zb - 1.45, hh, { zo: zb - 0.01 });
       if (o.spill) spill(w, z0 + 0.16, o.spill);
@@ -139,33 +145,33 @@ export function doors2312({ B, k, R, T, M, cutM, room, post, tint, capLo, H, NI,
     else {
       const [ri, rj] = at(xb + 0.4, z0 - 0.4);   // (its wall's cell: the frame is cut with it)
       oneCut(ri, rj, X(i), yy, Z(j), ry, (q) => frame(q, M.post, M.wall, w, hh, t, Math.max(xa, -w / 2 - 0.7), Math.min(xb, w / 2 + 0.7), zb, z0, PIER));
-      k.at(X(i), yy, Z(j), ry, () => { sill(w, xa, xb, zb, z0, o.hull); passage2(dir === 'in' ? 'past' : dir, w, z0 - 0.1, zb - 1.7); });
+      k.at(X(i), yy, Z(j), ry, () => { sill(w, xa, xb, zb, z0, o.hull); passage2(dir === 'in' ? 'past' : dir, w, z0 - 0.1, zb - 1.7, o.hull ? 3.2 : 1); });
     }
   };
   // a near doorway's part that always stands: two low piers with their caps, a low wall out to the room's own, the threshold
-  const sill = (w, xa, xb, zb, z0, hull) => {
+  const sill = (w, xa, xb, zb, z0, hull, bare) => {
     const d = z0 - zb;
     for (const s of [-1, 1]) {
       const pw = 0.5, px = s * (w / 2 + pw / 2);
       k.add(rbox(pw, PIER, d + 0.1, 0.04), post, px, PIER / 2, (z0 + zb) / 2 + 0.05); k.add(rbox(pw + 0.12, 0.12, d + 0.22, 0.03), post, px, PIER + 0.05, (z0 + zb) / 2 + 0.05);
       if (hull) { k.add(cyl(0.09, 0.11, 0.14, 8), MAT.iron(), px, PIER + 0.17, z0 - 0.2); k.add(sphere(0.09, 8, 6), MAT.glow('#d8f4ff', '#7ccfff', 1.3), px, PIER + 0.28, z0 - 0.2); }
-      else k.add(new THREE.ConeGeometry(0.3, 0.26, 4), post, px, PIER + 0.23, (z0 + zb) / 2 + 0.05, Math.PI / 4);
+      else k.add(rbox(pw - 0.1, 0.12, d - 0.1, 0.03), post, px, PIER + 0.16, (z0 + zb) / 2 + 0.05);
       const end = s < 0 ? xa : xb, gap = Math.abs(end) - w / 2 - pw;
       if (gap > 0.1) k.add(rbox(gap + 0.1, 0.45, 0.4, 0.03), post, s * (w / 2 + pw + gap / 2), 0.225, zb - 0.02);
     }
-    k.add(rbox(w + 0.1, 0.07, 0.4, 0.02), post, 0, 0.035, z0 - 0.2);
+    if (!bare) k.add(rbox(w + 0.1, 0.07, 0.4, 0.02), post, 0, 0.035, z0 - 0.2);
   };
   // the floor going on past a near doorway, a slab with low kerbs, into the dark (or the light)
-  const passage2 = (dir, w, z1, z2) => {
-    const L = LIGHT[dir], m = freeP(), D = z1 - z2, N = 6, x = w / 2, o = [0, 0, 0];
+  const passage2 = (dir, w, z1, z2, s = 1) => {
+    const L0 = LIGHT[dir], L = { f: (t) => mul(L0.f(t), s), w: (t) => mul(L0.w(t), s) }, m = freeP(), D = z1 - z2, N = 6, x = w / 2, o = [0, 0, 0];
     for (let n = 0; n < N; n++) {
       const t0 = n / N, t1 = (n + 1) / N, za = z1 - D * t0, zb = z1 - D * t1, f0 = mul(L.f(t0), 1.25), f1 = mul(L.f(t1), 1.25), w0 = L.w(t0), w1 = L.w(t1);
       k.add(quad([[-x, 0.012, za], [x, 0.012, za], [x, 0.012, zb], [-x, 0.012, zb]], [f0, f0, f1, f1], [0, 1, 0]), m);
-      for (const s of [-1, 1]) {
-        const a = s * x, b = s * (x + 0.22), y = 0.26;
+      for (const q of [-1, 1]) {
+        const a = q * x, b = q * (x + 0.22), y = 0.26;
         k.add(quad([[a, y, za], [b, y, za], [b, y, zb], [a, y, zb]], [mul(f0, 0.9), mul(f0, 0.9), mul(f1, 0.9), mul(f1, 0.9)], [0, 1, 0]), m);
-        k.add(quad([[a, 0, za], [a, 0, zb], [a, y, zb], [a, y, za]], [w0, w1, w1, w0], [-s, 0, 0]), m);
-        k.add(quad([[b, -0.9, za], [b, -0.9, zb], [b, y, zb], [b, y, za]], [o, o, mul(w1, 1.3), mul(w0, 1.3)], [s, 0, 0]), m);
+        k.add(quad([[a, 0, za], [a, 0, zb], [a, y, zb], [a, y, za]], [w0, w1, w1, w0], [-q, 0, 0]), m);
+        k.add(quad([[b, -0.9, za], [b, -0.9, zb], [b, y, zb], [b, y, za]], [o, o, mul(w1, 1.3), mul(w0, 1.3)], [q, 0, 0]), m);
       }
     }
     // (its end is the dark's: a face for the light one)
@@ -176,19 +182,20 @@ export function doors2312({ B, k, R, T, M, cutM, room, post, tint, capLo, H, NI,
     const at = frameAt(i, j, ry); let z = 0; while (z > -1 && z < 1 && !isF(...at(0, z).map(Math.floor))) z += 0.02;   // (the wall's face; lit stone, its steps seen from their side)
     const n0 = 7, run = 0.36, rise = 0.15, x = 0.46, body = MAT.stone('slate', 2), z1 = z - 0.02, tread = MAT.stone('sand', 1);
     k.at(X(i), yy, Z(j), ry, () => {
-      for (let n = 0; n < n0; n++) { const y = (n + 1) * rise, c = z1 - (n + 0.5) * run; k.add(rbox(2 * x, y + 0.9, run + 0.01, 0.015), body, 0, (y - 0.9) / 2, c); k.add(rbox(2 * x + 0.08, 0.06, run + 0.05, 0.015), tread, 0, y - 0.005, c + 0.02); }
+      for (let n = 0; n < n0; n++) { const y = (n + 1) * rise, c = z1 - (n + 0.5) * run, f = yy + 1.5; k.add(rbox(2 * x, y + f, run + 0.01, 0.015), body, 0, (y - f) / 2, c); k.add(rbox(2 * x + 0.08, 0.06, run + 0.05, 0.015), tread, 0, y - 0.005, c + 0.02); }
       for (const s of [-1, 1]) { k.add(rbox(0.3, PIER, 0.4, 0.04), post, s * (x + 0.2), PIER / 2, z1 - 0.2); k.add(rbox(0.4, 0.12, 0.5, 0.03), post, s * (x + 0.2), PIER + 0.05, z1 - 0.2); }
     });
   };
-  // the water way under the ship hall's wall: a low stone vault over the channel, short bars across its mouth
+  // the water way under the ship hall's wall: the channel going on past it into the dark between low kerbs, a pier each side,
+  // a low barred gate across it, padlocked (what stands over the gate is cut with the wall)
   const culvert = (i, j, ry, yy) => {
-    const r = 0.86, d = 2.3, iron = MAT.iron(), vault = new THREE.CylinderGeometry(r + 0.24, r + 0.24, d, 18, 1, true, 0, Math.PI); vault.rotateZ(Math.PI / 2); vault.rotateY(Math.PI / 2);
+    const w = 1.72, s = 1.5 * CELL, iron = MAT.iron(), top = v(26, 37) * 0.4336 - yy, z0 = -0.05 * CELL;
+    oneCut(26, 41, X(i), yy, Z(j), ry, (q) => frame(q, M.post, M.wall, w, 2.0, top > 1.5 ? top : 2.7, -s, s, z0 - CELL, z0, PIER));
     k.at(X(i), yy, Z(j), ry, () => {
-      k.add(vault, post, 0, 0, 0.3 - d / 2); k.add(new THREE.CircleGeometry(r + 0.24, 18, 0, Math.PI), post, 0, 0, 0.3 - d, Math.PI);
-      for (let n = 0; n < 9; n++) { const a = (n + 0.5) / 9 * Math.PI, big = n === 4 ? 0.1 : 0; k.add(rbox(0.36, 0.3 + big, 0.3, 0.03), post, Math.cos(a) * (r + 0.13), Math.sin(a) * (r + 0.13), 0.22, 0, { rz: a - Math.PI / 2 }); }
-      k.add(new THREE.CircleGeometry(r, 18, 0, Math.PI), MAT.flat('#0b1216', 1), 0, 0, 0.02);
-      for (let n = 0; n < 6; n++) { const x = -0.65 + n * 0.26, l = Math.sqrt(r * r - x * x); k.add(cyl(0.03, 0.03, l, 6), iron, x, l / 2, 0.2); }
-      k.add(rbox(1.5, 0.06, 0.05, 0.01), iron, 0, 0.34, 0.2); k.add(rbox(0.14, 0.18, 0.08, 0.01), MAT.brass(), 0.13, 0.42, 0.26);
+      sill(w, -s, s, z0 - CELL, z0, 0, 1); passage2('water', w, 0.05, -3.0);
+      for (let n = 0; n < 7; n++) k.add(cyl(0.03, 0.03, 0.86, 6), iron, -0.75 + n * 0.25, 0.43, -0.3);
+      for (const y of [0.2, 0.78]) k.add(rbox(w + 0.06, 0.07, 0.07, 0.01), iron, 0, y, -0.3);
+      k.add(rbox(0.16, 0.2, 0.1, 0.02), MAT.brass(), 0.12, 0.6, -0.22);
     });
   };
 
@@ -234,7 +241,7 @@ export function doors2312({ B, k, R, T, M, cutM, room, post, tint, capLo, H, NI,
         const [xa, xb] = spanOf(at, yy, -0.4), top = capAt(at, xb + 0.4, -1.3) - yy, t = Number.isFinite(top) && top > h + 0.3 ? top : h + 0.4, cx = (xa + xb) / 2, W = xb - xa;
         passage(cutP(), 'in', xa + 0.012, xb - 0.012, -0.26, -2.55, h, { zo: -2 * CELL });
         k.add(new THREE.BoxGeometry(W, 0.2, CELL - 0.2), M.cap, cx, h + 0.11, -(CELL + 0.2) / 2);   // (a roof between the frame and the wall behind it)
-        k.add(new THREE.BoxGeometry(W, t - h - 0.16, CELL), M.wall, cx, (t + h - 0.16) / 2, -1.5 * CELL); k.add(new THREE.BoxGeometry(W, 0.17, CELL + 0.01), M.cap, cx, t - 0.08, -1.5 * CELL);
+        k.add(new THREE.BoxGeometry(W + 0.06, t - h - 0.16, CELL), M.wall, cx, (t + h - 0.16) / 2, -1.5 * CELL); k.add(new THREE.BoxGeometry(W + 0.06, 0.17, CELL + 0.01), M.cap, cx, t - 0.089, -1.5 * CELL);
       }
     });
     const R2 = { g, c, open: false, at: 0, to: 0, setOpen(b) {
@@ -271,7 +278,7 @@ export function doors2312({ B, k, R, T, M, cutM, room, post, tint, capLo, H, NI,
       for (let n = 0; n < N; n++) { const z1 = za - n * run, z2 = z1 - run, c0 = mul(W, 1 - n / N * 0.8), c1 = mul(W, 1 - (n + 1) / N * 0.8); k.add(quad([[-hw + 0.012, lo, z1], [-hw + 0.012, lo, z2], [-hw + 0.012, 0, z2], [-hw + 0.012, 0, z1]], [D, D, c1, c0], [1, 0, 0]), m); }
       k.add(quad([[-hw, lo, zn + 0.012], [hw, lo, zn + 0.012], [hw, 0, zn + 0.012], [-hw, 0, zn + 0.012]], [D, D, mul(W, 0.45), mul(W, 0.45)], [0, 0, 1]), m);
       // the parapets (their colliders are the room's own, as before), a kerb at the back, the top step's edge
-      for (const q of [-1, 1]) { k.add(rbox(0.25, 0.5, 2.1, 0.04), post, q * 1.05, 0.25, 0); k.add(rbox(0.33, 0.1, 2.2, 0.03), post, q * 1.05, 0.52, 0); k.add(rbox(0.3, 0.72, 0.3, 0.04), post, q * 1.05, 0.36, 1.08); k.add(new THREE.ConeGeometry(0.2, 0.2, 4), post, q * 1.05, 0.82, 1.08, Math.PI / 4); }
+      for (const q of [-1, 1]) { k.add(rbox(0.25, 0.5, 2.1, 0.04), post, q * 1.05, 0.25, 0); k.add(rbox(0.33, 0.1, 2.2, 0.03), post, q * 1.05, 0.52, 0); k.add(rbox(0.3, 0.72, 0.3, 0.04), post, q * 1.05, 0.36, 1.08); k.add(rbox(0.38, 0.1, 0.38, 0.03), post, q * 1.05, 0.76, 1.08); }
       k.add(rbox(1.9, 0.36, 0.22, 0.04), post, 0, 0.18, zn - 0.13); k.add(rbox(1.7, 0.05, 0.2, 0.02), M.kerb, 0, 0.02, za + 0.08);
     });
   }

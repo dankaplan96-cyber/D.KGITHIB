@@ -1193,7 +1193,7 @@ function buildUpper(scene, physics) {
   T.near(45.5, 23.0, (i, j) => T.sign(i, j, 0, 'RIDE CLOSED', '#c8302a', '#f4eadc'), 3);
   T.near(16.5, 18.0, (i, j) => T.sign(i, j, Math.PI / 2, 'BU-70 DIG', '#e8762a', '#2a1a10'), 3);
   T.near(56.5, 13.0, (i, j) => T.crates(i, j, 3, true), 3, 2);
-  T.near(14.5, 24.0, (i, j) => T.scaffold(i, j, 0), 4, 2);
+  T.near(...(DOORS2312 ? [12.5, 27.5] : [14.5, 24.0]), (i, j) => T.scaffold(i, j, 0), 4, 2);   // (it stood between the camera and the stair's foot)
   T.near(30.0, 9.0, (i, j) => T.scaffold(i, j, Math.PI / 2, 2.4, 1.2, 3.6), 4, 2);
   for (const [i, j] of [[50.5, 12.5], [37.5, 12.5], [27.5, 19.5], [18.5, 21.5], [8.5, 40.5], [8.5, 52.5], [33.5, 42.5]]) T.near(i, j, (a, b) => T.worklamp(a, b, (a + b) % 3), 3);
   if (TEMPLE163B) up163b({ B, T, k, R });   // (TEMPLE-163 phase 2: the staff hoist's head, The Broken Cart)
