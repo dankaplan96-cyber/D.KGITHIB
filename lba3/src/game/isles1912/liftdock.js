@@ -21,11 +21,12 @@ export const NEW1912 = isle1912('liftdock');
 //    stand along the rails and against the big crates now;
 //  - a jump over a rail left him on its outer side, held there till he jumped again (overRail1912).
 // The original's goods: [body, x, z, new x, z] (raw decor; done before CLUTTER-613's own moves, which
-// then don't find the second)
+// then don't find the second and the last)
 const GOODS1912 = [
   [21, 2.35, 7.6, 2.52, 6.13],   // the jar at the stair's head: against the crates beside it
   [22, 0.75, 8.13, 0.6, 1.9],    // the jar by the rail (it stood half over the edge): into the gap in the crates by the tower
   [22, 3.1, 1.82, 2.45, 1.82],   // the jar on the east rail's line, the rail through it: inside the rail
+  [21, 0.43, -1.39, 0.25, 3.22], // the jar 19 cm into the lift frame's leg, no room between it and the crate: with the other jars
 ];
 // ours: [kind, x, z as dealt, new x, z, new heading]
 const MOVED1912 = [
@@ -43,7 +44,7 @@ const goods1912 = (L) => ({ ...L, decor: L.decor.map((o) => { const g = GOODS191
 // an old save made on what was open deck, where one of these stands now: out to the open deck beside it. Island-local
 // [x, z, reach, open x, z]; null: the spot is kept
 const SANE1912 = [
-  [2.52, 6.13, 1.0, 2.3, 7.4], [0.6, 1.9, 1.2, -1.0, 1.9], [2.45, 1.82, 1.3, -1.0, 1.9],
+  [2.52, 6.13, 1.0, 2.3, 7.4], [0.6, 1.9, 1.2, -1.0, 1.9], [2.45, 1.82, 1.3, -1.0, 1.9], [0.25, 3.22, 1.0, -1.0, 3.2],
   [-10.3, 13.2, 1.1, -11.6, 12.4], [-6.4, 16.5, 1.2, -6.4, 15.0], [-7.4, 15.5, 0.5, -6.4, 15.0], [-0.2, 17.2, 1.2, -0.2, 15.9], [-2.5, 17.1, 1.55, -2.5, 15.5],
   [0.78, 10.62, 1.4, 0.2, 12.1], [3.7, 12.9, 1.4, 3.7, 14.6], [10.15, 15.3, 1.3, 9.6, 13.9], [6.9, 8.75, 0.6, 7.6, 8.2],
   [-8.35, 17.4, 0.6, -6.4, 15.0], [1.5, 17.5, 0.4, 0.8, 15.7],   // (between the rail and a crate of the original's)

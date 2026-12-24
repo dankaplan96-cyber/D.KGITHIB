@@ -45,7 +45,7 @@ const look = (page) => page.evaluate(async () => {
   const Q = (await import('/src/game/zislands.js')).planOf('liftdock');   // (the goods: R.items lists only what he can use)
   Q.P.items.forEach((q, i) => { spots['item ' + i + ' ' + q.kind] = [r2(q.x), r2(q.z)]; }); Q.A.decor.forEach((q, i) => { spots['original ' + i + ' ' + q.shape] = [r2(q.x), r2(q.z)]; });
   // (its solids as he meets them: no rail, step, thin board or filled gap)
-  const solids = G.physics.colliders.filter((c) => c.enabled && !c.fill && !c.stair && Math.abs(c.x - o.x) < 25 && Math.abs(c.z - o.z) < 20 && c.top > 5.6 && c.top < 12 && c.bottom < 5.5 && (c.type === 'cyl' || Math.min(c.hw, c.hd) > 0.13)).map((c) => ({ x: r2(c.x - o.x), z: r2(c.z - o.z), r: c.r, hw: c.hw, hd: c.hd, rot: c.rot || 0, top: r2(c.top), bottom: r2(c.bottom) }));
+  const solids = G.physics.colliders.filter((c) => c.enabled && !c.fill && !c.stair && Math.abs(c.x - o.x) < 25 && Math.abs(c.z - o.z) < 20 && c.top > 5.6 && c.bottom < 5.5 && (c.type === 'cyl' || Math.min(c.hw, c.hd) > 0.13)).map((c) => ({ x: r2(c.x - o.x), z: r2(c.z - o.z), r: c.r, hw: c.hw, hd: c.hd, rot: c.rot || 0, top: r2(c.top), bottom: r2(c.bottom) }));
   const open = []; for (let x = -21; x <= 13; x += 0.25) for (let z = -2.25; z <= 18.75; z += 0.25) { const y = G.physics.groundAt(o.x + x, o.z + z, 7.2); if (y > 5 && y < 7 && !G.physics.blockedAt(o.x + x, o.z + z, y, 0.3)) open.push(x + ',' + z); }
   const E = Math.PI / 2, lanes = {}, fell = [];
   const rng = (a, b, s) => { const q = []; for (let v = a; v <= b + 1e-6; v += s) q.push(+v.toFixed(2)); return q; };
@@ -85,7 +85,7 @@ console.log(`one frame from the arrival: ${s.cost[0]} draw calls, ${s.cost[1]} t
 
 const moved = Object.keys(old.spots).filter((k) => !(k in s.spots) || D(s.spots[k], old.spots[k]) > 0.05), more = Object.keys(s.spots).filter((k) => !(k in old.spots));
 const kinds = moved.map((k) => k.replace(/ \d+/, '')).sort().join(', '), seen = Object.keys(s.spots).filter((k) => /^item /.test(k)).length;
-check(`the shuttle, the board, the lift, its lever, the giver, the crane and the signpost stand where they did; what moved: ${kinds}; nothing came or went`, seen > 15 && !more.length && kinds === 'item barrels, item barrels, item cageLamp, item crates, item crates, item crates, item crates, item crates, original jar, original jar, original jar', { moved, more });
+check(`the shuttle, the board, the lift, its lever, the giver, the crane and the signpost stand where they did; what moved: ${kinds}; nothing came or went`, seen > 15 && !more.length && kinds === 'item barrels, item barrels, item cageLamp, item crates, item crates, item crates, item crates, item crates, original jar, original jar, original jar, original jar', { moved, more });
 // each solid that stands elsewhere now against every other, by points 5 cm apart
 const into = (c, x, z) => { if (c.r) return c.r - Math.hypot(x - c.x, z - c.z); const dx = x - c.x, dz = z - c.z, cs = Math.cos(c.rot), sn = Math.sin(c.rot); return Math.min(c.hw - Math.abs(dx * cs - dz * sn), c.hd - Math.abs(dx * sn + dz * cs)); };
 const key = (c) => [c.x, c.z, c.top].join(), was = new Set(old.solids.map(key)), fresh = s.solids.filter((c) => !was.has(key(c))), deep = [], over = [];

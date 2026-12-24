@@ -496,10 +496,11 @@ show it did not come out in the cloud.
 | our crates and barrels stood in the middle of the long deck, on the way to the cargo deck | one held key: 0 of 15 | 12 of 15; the other three stop at the goods along the rails |
 | a run and a jump at a rail (Athletic) took him over it, down on the deck's edge outside. A held key then moved him neither way; only another jump did | held there at 49 of 67 places | 0 of 69: he bumps against an unseen stop above the rail (`overRail1912`, as over the harbour's rails). The ball and the camera pass |
 | a jar on the upper deck's east edge, the rail through it | 0.4 m over the edge | inside the rail |
+| a jar by the lift, in the leg of its frame | 19 cm into it | with the other jars; every solid of the island was compared with every other: no other such pair |
 | a lamp a step before the east stair's foot | in the way | beside it |
 
 What moved, after the island's pieces are dealt (`settle1912`), so every other piece is where it was: five stacks of crates,
-two groups of barrels and the lamp (`MOVED1912`), and three of the original's jars (`GOODS1912`). The four workers' places
+two groups of barrels and the lamp (`MOVED1912`), and four of the original's jars (`GOODS1912`). The four workers' places
 go with their goods (`islandlife.js`); the lift's operator stands between the two ways over the long deck.
 
 Kept: the shuttle, the board, the arrival, the lift, its lever, the crane, the signpost, the giver.
@@ -641,13 +642,13 @@ time. Automated runtime only (SwiftShader). Base: `f5caee623`, the branch before
 | test | result |
 |---|---|
 | `isles1912liftdock` (switch both ways; what moved and nothing else; nothing in another solid or over an edge; INPUT: one held key from many starting points, a jump at every rail, the walk round, the workers' places; feet on the floor; old saves) | PASS 14/14 |
-| `isles1912i0` against the base (`I0REF`, recorded on it; `I0CHANGED` with `liftdock`) | PASS 41/41: the six others as they were, all seven with `?isles1912=old` |
+| `isles1912i0` against the base (`I0REF`, recorded on it; `I0CHANGED` with `liftdock`) | PASS 41/41: the six others as they were, all seven with `?isles1912=old`. With `I0NOW=&isles1912liftdock=old`: PASS 44/44 |
 | `wave6-mine` `ONLY=B`, `C`, `E` (the lever, the key, the ride down with its brake, the ride back up) | PASS 8/8, 4/4, 10/10 |
 | `wave6-mine` `ONLY=B`, `C` with `QUERY=isles1912liftdock=old` | PASS 8/8, 4/4 |
 | `wave6-mine` `ONLY=A` (the Platform) | 4 PASS, 1 FAIL: Mother Pudd's line; on the way to her he reads a sign; the same FAIL on the base |
-| `island-people` | 64 PASS, 1 FAIL: the Platform's Father Umber (KNOWN-FAULTS.md; its run on the base not finished yet); the Lift Dock's 6 PASS |
+| `island-people` | 64 PASS, 1 FAIL: the Platform's Father Umber (KNOWN-FAULTS.md); the same FAIL on the base. There the errand went through all the same, here it did not. Not from this branch: tried on its own, with and without the switch, the test's walk stops both ways at the barrels before the old mine (32, -8), the road that `cloud/platform-2312` opens; the Lift Dock's 6 PASS |
 | `world167z` | PASS 25/25 |
-| `zislands` | not finished: the first run was cut at its 590 s limit after 5 PASS; a longer one waits for the browser |
+| `zislands` | PASS 13/13 (it needs more than 590 s here) |
 | `module-parse`, `dialogue-check` | PASS |
 
 Not run: `wave6-mine` `ONLY=D` (the seam's inside), `feedback-guard`, `overlaps`, `slidetraps`.
