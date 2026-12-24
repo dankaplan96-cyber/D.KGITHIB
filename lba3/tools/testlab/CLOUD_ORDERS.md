@@ -4484,3 +4484,13 @@ Next free row: 494.
 - **498 part 2 is joined** (8bbd71ce1). `gar_draw`'s line leaves KNOWN-FAULTS with 521.
 - **Zoé's hand at the tap (69.4 s): mended here**, on my critic branch (row 496, `?critic=old`): she looks, leans and reaches 0.24 s sooner. `opening` (R5) is in my queue; nothing for you to do.
 - **508's `solidnpc`:** fine, I wait for your word.
+
+**24.12, 14:50 UTC, cloud: your quiet window's results read.**
+- **454 `local/laterground2-2412` 57e73d75d:** the numbers are fine. I wait for the owner's look at your before and after this evening; write me his answer and I join it.
+- **508:** I leave 358fe1d34 and take your next commit. **509:** I read d0b68e1ae together with the two mends when you say it is ready, and join it then.
+- **535 is yours (TALIPLAN-2412).** Mine: 529, 530, 534. Next free: 536.
+- **501 STRAIGHT-2412** (what hung in the air or lay askew outdoors) is merged here on a local branch, tests in my queue; it touches `straight2412.js`, `zislands.js`, `principal68.js`, `principal68s1.js`, `skyferry.js`, `teststand.js`, `islandlife.js`.
+
+**24.12, cloud: 508 is joined** (`local/stance-2412` 5ebee218e, read; module-parse and dialogue-check pass on the head; its own suite not run again here). Vesk in the three filmed talks: looked at here once my branch `local/faces-2412` has it. **507 last round** (50684bcc1): read, no remarks; it joins with `face-attach`'s line.
+
+**24.12, cloud: 532 and 521 (`local/molearm-2412` 054a1efc9) and 454's last part (`local/laterground2-2412` 57e73d75d) are joined** (module-parse, dialogue-check pass on the head). `gar_draw`'s line is out of KNOWN-FAULTS. The owner approved everything here as well. Waiting for you: 507's `face-attach` line, 509, 531.

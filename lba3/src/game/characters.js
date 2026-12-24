@@ -2273,7 +2273,26 @@ function girthGeo512(geo, def, k) {
   g.computeBoundingSphere();
   return g;
 }
+// MOLEARM-2412 (row 532; Garrick at the well held his bucket in the air). A Wannie's arms are drawn hanging well out from his
+// round robe (tools/blender/cast_poly.py build_mole: the shoulder at ±0.16 H, the elbow and the hand 0.12 and 0.14 H out
+// from their joints, all 0.06 H forward, H 1.85), but the joints stayed where everybody's are, inside the robe. The skin
+// turned about a point 25 cm beside it: an arm raised came apart at the elbow and the wrist, and the claw was drawn 27 to
+// 40 cm from the hand the game holds things in and puts on them. The three joints of each arm now sit where the arm is
+// drawn. Rest places only: the model's file, its triangles and its skin's weights are as they were; the stand-in without
+// a model (design's own arms, round its own joints) as before. `?molearm=old`: as before
+const MOLEARM = !(typeof location !== 'undefined' && /[?&]molearm=old\b/.test(location.search));
+const MOLE_ARM = { sh: [0.296, 1.369, 0.111], el: [0.472, 1.18, 0.111], hand: [0.529, 0.91, 0.141] };
+function moleDef(def) {
+  if (def.moleArm) return def.moleArm;
+  const bones = { ...def.bones };
+  for (const [s, sx] of [['L', 1], ['R', -1]]) for (const k in MOLE_ARM) {
+    const b = bones[k + s], p = MOLE_ARM[k], q = [sx * p[0], p[1], p[2]];
+    bones[k + s] = { ...b, pos: q, ...(b.tip ? { tip: b.tip.map((v, i) => v + q[i] - b.pos[i]) } : {}) };
+  }
+  return (def.moleArm = { ...def, bones });
+}
 function polyCharacter(L, def, P) {
+  if (MOLEARM && L.race === 'mole') def = moleDef(def);
   const G512 = g512On(L);
   if (G512) { def = girthDef512(def, L.girth); L = { ...L, girth512: L.girth, girth: 0 }; }
   const gk = (L.recolor ? L.poly + L.recolor.key : L.poly) + (G512 ? '|g512:' + L.girth512 : '') + (L.cloth2312 ? '|cloth' : '');   // (cloth2312.js: another may wear the same dye as before)

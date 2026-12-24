@@ -8,6 +8,7 @@
 //            rooms, the Temple of Bu
 //   ground   terrain.js: Citadel's and the Desert Island's ground, the rock's edge and the fine grain
 //   ground2  the same on the later islands (ground2312 below)
+//   ground3  the same on the Platform, rebuilt since (ISLES-1912, row 400)
 //   bathstep rooms161.js bathShell: the raised step in the Hacienda's two baths in sand tiles
 // Read once, at load. The parts: rooms (src/game/roomkinds2312.js: each kind of place its own wall and floor; props.js:
 // no pink and green stains on tiles and blocks).
@@ -19,7 +20,7 @@ const WAITS = new Set([]);
 export const texround = (part) => !Q.includes('old') && !Q.includes('old-' + part) && (NEXT2312 || !WAITS.has(part));
 // The later islands' ground (part ground2; the owner, 24.12), by the room's name: 'all' the rock's wandering edge and the fine
 // grain, 'edge' the edge alone (on the Hamalayi the grain made the snow look dirty). An island that is not here is as it was:
-// Principal Island has hardly any rock in its ground, and Otringal's meets paving; the Platform waits for its own rebuilding
-// (cloud/platform-2312).
-const GROUND2 = new Map(texround('ground2') ? [['isle_knartas', 'all'], ['isle_mosquibee', 'all'], ['isle_undergas', 'all'], ['isle_celebration', 'all'], ['hamalayi', 'edge']] : []);
+// Principal Island has hardly any rock in its ground, Otringal's meets paving, and the Lift Dock is decks on stilts: its
+// ground lies under the clouds and is never seen.
+const GROUND2 = new Map([...(texround('ground2') ? [['isle_knartas', 'all'], ['isle_mosquibee', 'all'], ['isle_undergas', 'all'], ['isle_celebration', 'all'], ['hamalayi', 'edge']] : []), ...(texround('ground3') ? [['isle_platform', 'all']] : [])]);
 export const ground2312 = (id) => GROUND2.get(id) || false;
