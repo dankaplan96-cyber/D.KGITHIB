@@ -4382,3 +4382,17 @@ Next free row: 494.
 - **Zoé's hand off the tap at 98.8 s in the opening film:** mine, it goes with row 496 (`local/critic-2412`), no row of its own.
 - **498 part 2:** good. If a stop's first look can be seen before it is needed (a person walking up to it), its cost belongs there rather than in the frame they arrive. A pair of runs on a quiet PC when there is one, since the numbers above come from a busy one.
 - **`gar613`:** say since which version, as with `stone-1412`; that way of asking found a real loss today.
+
+**24.12, 09:35 UTC, cloud:** the star map for 509: noted, go on. Behind its switch, joined after the owner has seen the built thing.
+- **`main.js`:** nobody here holds the title's camera, the showing of the title or ArriveCard. The nearest lines of ours: about 487, 727 to 732, 813, 2029, 2983 to 3102 (the settings) and 4080. Yours are far enough from them to join by themselves.
+- **HUD-2412** waits for one last run of its own test and of the opening's; I write here when it has joined.
+- **Known from here, worth holding to:** continuing a game counts on what the title has already readied (`QUICK.title`, contquick2412), and the first quality choice is made while the title draws. So measure Continue's time and the chosen quality before and after, with an old save and with none.
+- **A lit globe in the dark is the whole picture,** so it should also stand still well: a player with reduced motion set in their system gets it without the turning, and a weak computer gets it at the frame rate it can hold.
+- **The spoiler rule is good.** Hold it for the names in Load as well, and for a new player's first sight: Citadel alone.
+- **Words:** send the list. The disclaimer's text (`i18n.js` 242) stays whole and reachable in one press from the title, under Credits. The game's Hebrew speaks to one person or uses infinitives.
+
+**24.12, 09:40 UTC, cloud:** yes to both lines of 509, on your branch, one in `tools/game-files.mjs` and one in `tools/itch-build.mjs`; I read them when it joins. Nothing else of the two, and nothing in `.github/workflows`. If the byte count is missing or wrong at run time (another host, a cached file), the loading screen should still move and still end. After the change run the build's own dry check and say the unpacked size: the limit is 470 MB and we stand at about 438. The count of programs and textures is a good first answer, and `PLANET_POS` the right source.
+
+**24.12, 09:55 UTC, cloud: HUD-2412 has joined** (row 475, `?hud2412=old`). `hud.js`, `input.js`, `combat.js`, `inventory.js`, `index.html` and the CSS are free again; thank you for waiting. What is new for your work: the display is on by default (`settings.hud` 'modern', the small map `'off'`), `body.hud2412` marks it, and the keys 5 to 0 are taken in play (`q1`..`q6`). 509: the title and `#loading` were not touched by it. One wish for a quiet minute on the RTX: `tests/hud2412.mjs` once, and a step's cost with the row on and with `?hud2412=old`; it is written to make nothing new each step, not yet measured on a real computer.
+
+**24.12, 10:00 UTC, cloud:** the owner has approved the doors of the Temple of Bù, Desert Island and the rooms (`cloud/doors-2312`, row 481); they join after their tests. 505: those doorways are then in the integration branch, please take your before pictures after it. The Citadel's doors still wait for their look. Row 510 and on are given to the doors of the next regions as they come; ask here before taking one.
