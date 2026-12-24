@@ -9,7 +9,7 @@
 //   ?charround2312=old-eyes     the eyes in the old light
 //   ?charround2312=old-seams    the robes' side seams as loaded
 import { BufferAttribute } from 'three';
-import { S2312, sub, cross, norm, at, key, aoKey } from './sleeve2312.js';
+import { S2312, sub, cross, norm, at, key, keyAt, aoKey } from './sleeve2312.js';
 
 const off = (part) => new RegExp(`(^|,)old(-${part})?(,|$)`).test(S2312.q);
 export const FIT2312 = { belts: !off('belts'), aprons: !off('aprons'), glasses: !off('glasses'), pockets: !off('pockets'), eyes: !off('eyes'), seams: !off('seams'), stats: {}, ms: 0 };
@@ -25,7 +25,7 @@ const ink = (P, v) => (P.col[v * 3] << 16) | (P.col[v * 3 + 1] << 8) | P.col[v *
 // One model as loaded and its look (LOOKS). Returns a new model, the file's arrays untouched, or the same one.
 export function fit2312(P0, name, L, on = FIT2312) {
   if (!P0?.si || !L || PAIR.has(name)) return P0;
-  const t0 = performance.now(), M = { P0, P: null, mine: () => (M.P ||= { ...P0, pos: P0.pos.slice(), nrm: P0.nrm.slice(), col: P0.col.slice(), si: P0.si.slice(), sw: P0.sw.slice(), aoMap: P0.aoMap && new Map(P0.aoMap) }) };
+  const t0 = performance.now(), M = { P0, P: null, mine: () => (M.P ||= { ...P0, pos: P0.pos.slice(), nrm: P0.nrm.slice(), col: P0.col.slice(), si: P0.si.slice(), sw: P0.sw.slice(), aoMap: P0.own ? P0.aoMap : P0.aoMap && new Map(P0.aoMap) }) };
   if (on.belts && !OVER.has(name)) belt(M, name, L);
   if (on.aprons && L.apron) apron(M, name, L);
   if (on.pockets) pockets(M, name, L);
@@ -51,7 +51,7 @@ const lohi = (P, v, i) => { const a = P.pos[v * 3 + i], b = P.pos[v * 3 + 3 + i]
 // triangles joined where they share a place: whole pieces, each with its box
 function pieces(P, T) {
   const par = T.map((_, i) => i), f = (i) => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, K = new Map();
-  T.forEach((v, i) => { for (let k = 0; k < 3; k++) { const q = key(at(P, v + k)), o = K.get(q); if (o === undefined) K.set(q, i); else par[f(i)] = f(o); } });
+  T.forEach((v, i) => { for (let k = 0; k < 3; k++) { const q = keyAt(P, v + k), o = K.get(q); if (o === undefined) K.set(q, i); else par[f(i)] = f(o); } });
   const G = new Map(); T.forEach((v, i) => { const r = f(i); if (!G.has(r)) G.set(r, []); G.get(r).push(v); });
   return [...G.values()].map((t) => {
     const [x, y, z] = [0, 1, 2].map((i) => t.reduce((s, v) => { const q = lohi(P, v, i); return [Math.min(s[0], q[0]), Math.max(s[1], q[1])]; }, [Infinity, -Infinity]));

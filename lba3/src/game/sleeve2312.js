@@ -39,6 +39,7 @@ export const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) /
 export const at = (P, v) => [P.pos[v * 3], P.pos[v * 3 + 1], P.pos[v * 3 + 2]];
 // (a place as one number, to a tenth of a millimetre: half the cost of the step was text keys)
 export const key = (p) => (Math.round(p[0] * 1e4) + 65536) * 68719476736 + (Math.round(p[1] * 1e4) + 65536) * 262144 + Math.round(p[2] * 1e4) + 65536;
+export const keyAt = (P, v) => { const p = P.pos, i = v * 3; return (Math.round(p[i] * 1e4) + 65536) * 68719476736 + (Math.round(p[i + 1] * 1e4) + 65536) * 262144 + Math.round(p[i + 2] * 1e4) + 65536; };   // (key(at(P, v)))
 export const aoKey = (p) => p[0] + ',' + p[1] + ',' + p[2];   // (characters.js aoKey)
 
 // The flat lids on the forearm's bone: fans of 8 to 16 triangles round one middle point, their rim closed.
@@ -46,13 +47,13 @@ export function lids(P, eb) {
   const by = new Map(), out = [];
   for (let t = 0, n = P.pos.length / 9; t < n; t++) {
     let own = true;
-    for (let v = t * 3; v < t * 3 + 3; v++) if (P.si[v * 4] !== eb || P.sw[v * 4] < 0.999) own = false;
-    if (own) for (let v = t * 3; v < t * 3 + 3; v++) { const k = key(at(P, v)); let l = by.get(k); if (!l) by.set(k, (l = [])); l.push(v); }
+    for (let v = t * 3; own && v < t * 3 + 3; v++) if (P.si[v * 4] !== eb || P.sw[v * 4] < 0.999) own = false;
+    if (own) for (let v = t * 3; v < t * 3 + 3; v++) { const k = keyAt(P, v); let l = by.get(k); if (!l) by.set(k, (l = [])); l.push(v); }
   }
   for (const [k, mid] of by) {
     if (mid.length < 8 || mid.length > 16) continue;
     const rim = new Map();
-    for (const m of mid) { const t = Math.floor(m / 3) * 3; for (let v = t; v < t + 3; v++) if (v !== m) { const q = key(at(P, v)); let l = rim.get(q); if (!l) rim.set(q, (l = [])); l.push(v); } }
+    for (const m of mid) { const t = Math.floor(m / 3) * 3; for (let v = t; v < t + 3; v++) if (v !== m) { const q = keyAt(P, v); let l = rim.get(q); if (!l) rim.set(q, (l = [])); l.push(v); } }
     if (rim.has(k) || rim.size !== mid.length || [...rim.values()].some((l) => l.length !== 2)) continue;
     const pts = [...rim.values()].map((l) => at(P, l[0])), c = at(P, mid[0]);
     const m = [0, 1, 2].map((i) => pts.reduce((s, p) => s + p[i], 0) / pts.length);
@@ -167,7 +168,7 @@ export function hollowTone(c, P) {
 }
 
 // a normal for every corner of these triangles: the faces at the same place within `ang` degrees averaged (hands292.js)
-function corners(P, tris, ang) {
+export function corners(P, tris, ang) {
   const fn = new Map(), around = new Map(), lim = Math.cos((ang * Math.PI) / 180);
   for (const t of tris) {
     const n = cross(sub(at(P, t * 3 + 1), at(P, t * 3)), sub(at(P, t * 3 + 2), at(P, t * 3)));

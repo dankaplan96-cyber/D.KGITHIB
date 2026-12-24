@@ -21,6 +21,7 @@ import { fit2312, eyeMark, shaderEyes } from './fit2312.js';   // (CHARROUND-231
 import { HATS, eyes2312, wear2312, hatless, hatOn, TWIN_POLYS } from './twins2312.js';   // (CHARROUND-2312: the look-alikes' new shapes; ?charround2312=old-twins)
 import { CLOTH2312 } from './cloth2312.js';
 import { childEyes } from './childeyes2412.js';   // (CHILDEYES-2412, row 499: no skin through the white of an eye, no collar through the nape of a shirt; ?childeyes=old)
+import { people2412 } from './people2412.js';   // (PEOPLE4-2412: the hair at the nape and behind the fringe, the spikes, the plaits, glasses, straps, the collar; ?people4=old)
 import { shape2312 } from './shape2312.js';   // (CHARROUND-2312: the shapes the owner chose: short hair for the tufts, one beard for the wizards, a robe that goes with the legs; ?charround2312=old-hair, -beard, -robe, as loaded)
 import { POPIN } from './popin240.js';
 import { LOADLIMIT, untilQuiet } from './loadlimit2312.js';   // (LOADLIMIT-2312, row 462: ?loadlimit=old)
@@ -1969,7 +1970,7 @@ function pack2312(P, n) {
   if (!PACK2312 || !P?.si || P.packed || HATS[n]) return P;   // (a hat's model is read once more by whoever takes the hat over)
   const F = faceSkin(P); if (F) { F.si = Uint8Array.from(F.si); F.sw = new Float32Array(F.sw); }   // (worked out from the file's own weights)
   P.pos = new Float64Array(P.pos); P.nrm = new Float32Array(P.nrm); P.col = new Uint8Array(P.col); P.si = new Uint8Array(P.si); P.sw = new Float32Array(P.sw);
-  delete P.aoP; delete P.aoV; P.packed = true;
+  delete P.aoP; delete P.aoV; delete P.own; P.packed = true;
   return P;
 }
 function aoAt2312(P) {
@@ -2510,12 +2511,16 @@ export function addSilhouette(rig, color = SIL2312 ? '#52c4ff' : '#40c8ff') {
 export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'docker1_b', 'docker1_c', 'arch1', 'arch2', 'arch3', 'reed1', 'reed2', 'reed3',   // (ORDER-121: the arch dwellers and the reed people)
   'ztri3', 'ztri4', 'ztri5', 'ztri6', 'ztri7', 'ztri8', 'ztri9', 'ztri10',   // (ORDER-143: the Sups beyond ztri1/ztri2)
   ...Object.keys(V144), ...Object.keys(V137)];   // (ORDER-144: the women and children; ORDER-137: the second round of shapes)
+// The file's text gives lists of numbers: every step read them slowly and copied them slowly. In the form they are kept in from the
+// first step on (the normals and weights in full until pack2312); `own`: its occlusion table is this start's own, and no step copies it again.
+const typed2312 = (P) => (P?.si && Array.isArray(P.pos) ? { ...P, pos: new Float64Array(P.pos), nrm: new Float64Array(P.nrm), col: new Uint8Array(P.col), si: new Uint8Array(P.si), sw: new Float64Array(P.sw), own: true } : P);
 // (CHARROUND-2312: the steps of the characters' round on a model as loaded: the shapes, the sleeve's end, the cap off the eyes, belts, aprons, glasses)
 function round2312(j, n) {
+  if (PACK2312) j = typed2312(j);
   j = shape2312(eyes2312(j, n), n, LOOKS[n]);
   if (S2312.on) j = sleeve2312(j, n);
   if (CAPS2312.on) j = caps2312(j, n);
-  return childEyes(wear2312(fit2312(j, n, LOOKS[n]), n, POLY), n);
+  return people2412(childEyes(wear2312(fit2312(j, n, LOOKS[n]), n, POLY), n), n, LOOKS[n]);
 }
 // (a model fetched on demand takes them too, and a later Rabbibunny's hands at the family's size)
 function fetched2312(j, n) {
