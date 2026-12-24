@@ -2,7 +2,7 @@
 // Split out of zislands.js with no change: the island's style entry (STYLE: read by zislands.js's builder) and the
 // helpers only it uses. ANCHORS: the island's places that story spots follow (island-local metres; anchorAt in
 // common.js gives the world point). The island's ISLES-1912 branch edits this file.
-import { isle1912 } from './common.js';
+import { isle1912, at167 } from './common.js';
 import { W167 } from '../world167.js';   // (WORLD-167z)
 
 // the island's places (island-local metres): the lift (the arrival faces it), its tower, the crane over the east deck
@@ -10,6 +10,43 @@ export const ANCHORS = {
   lift: { x: -3.8, z: 7.2 }, tower: { x: -3.83, z: 3.33 }, crane: { x: 9.4, z: 3.3 },
 };
 const A = ANCHORS;
+
+// (ISLES-1912: this island's own switch, ?isles1912=old or ?isles1912liftdock=old: the island as before its branch)
+export const NEW1912 = isle1912('liftdock');
+// ISLES-1912 (docs/lba-maturity/ISLES-1912.md, the Lift Dock). The original's one way out of its outdoor scene is the lift's
+// front, and ours is there; what was wrong is what stood in the ways of our own:
+//  - the east stair (ours) came up against the original's goods: two jars and a small crate shut its head, so the way round
+//    from the cargo deck to the lift ended on the top step. The jars stand by the crates now, a lane open along the rail;
+//  - our goods stood in the middle of the long deck, so a key held toward the cargo deck ran into one after another. They
+//    stand along the rails and against the big crates now.
+// The original's goods: [body, x, z, new x, z] (raw decor; done before CLUTTER-613's own moves, which
+// then don't find the second)
+const GOODS1912 = [
+  [21, 2.35, 7.6, 2.55, 6.1],    // the jar at the stair's head: against the crates beside it
+  [22, 0.75, 8.13, 0.6, 1.9],    // the jar by the rail (it stood half over the edge): into the gap in the crates by the tower
+  [22, 3.1, 1.82, 2.55, 1.82],   // the jar on the east rail's line, the rail through it: inside the rail
+];
+// ours: [kind, x, z as dealt, new x, z, new heading]
+const MOVED1912 = [
+  ['barrels', -11.9, 13.6, -10.05, 13.2, -Math.PI / 2], ['barrels', -6.4, 14.1, -6.55, 16.5, 1.88],
+  ['crates', -3.4, 13.1, -0.2, 17.2, 0], ['crates', -2.4, 16.1, -2.5, 17.1, Math.PI], ['crates', -0.4, 13.6, 0.85, 10.6, Math.PI],
+  ['crates', 3.6, 14.6, 3.7, 13.2, Math.PI], ['crates', 7.6, 14.6, 10.15, 15.3, Math.PI],
+  ['cageLamp', 8.1, 7.6, 6.9, 8.75, Math.PI],   // (it stood a step before the east stair's foot)
+];
+// (zislands.js: S.settle1912 on the finished plan, so the seeded draw deals every other piece where it was; S.grade1912 on
+//  the layout that is built, not on the one the pieces are dealt over)
+function settle1912(items) {
+  for (const [kind, x, z, nx, nz, ry] of MOVED1912) { const q = items.find((o) => o.kind === kind && !o.m1912 && Math.hypot(o.x - x, o.z - z) < 0.1); if (q) { q.x = nx; q.z = nz; q.ry = ry; q.m1912 = true; } }
+}
+const goods1912 = (L) => ({ ...L, decor: L.decor.map((o) => { const g = GOODS1912.find(([b, x, z]) => at167(o, b, x, z)); return g ? [g[3], g[4], ...o.slice(2)] : o; }) });
+// an old save made on what was open deck, where one of these stands now: out to the open deck beside it. Island-local
+// [x, z, reach, open x, z]; null: the spot is kept
+const SANE1912 = [
+  [2.55, 6.1, 1.0, 2.3, 7.4], [0.6, 1.9, 1.0, -1.0, 1.9], [2.55, 1.82, 1.0, -1.0, 1.9],
+  [-10.3, 13.2, 1.1, -11.6, 12.4], [-6.4, 16.5, 1.1, -6.4, 15.0], [-0.2, 17.2, 1.2, -0.2, 15.9], [-2.5, 17.1, 1.4, -2.5, 15.9],
+  [0.85, 10.6, 1.4, 0.2, 11.9], [3.7, 12.9, 1.3, 3.7, 14.6], [10.15, 15.3, 1.3, 9.6, 13.9], [6.9, 8.75, 0.6, 7.6, 8.2],
+];
+export function saneSpot1912(x, z) { const q = SANE1912.find(([a, b, r]) => Math.hypot(x - a, z - b) < r); return q ? { x: q[3], z: q[4] } : null; }
 
 
 export const STYLE = {   // the original's ASCENCE: a cargo lift dock on stilts at the cloud line — decks at 5.5 and 6.7 m, the
@@ -45,7 +82,7 @@ export const STYLE = {   // the original's ASCENCE: a cargo lift dock on stilts 
     api.giver(['money', 'life'], -3.8, 12.5, 1);
     api.signs([{ word: 'CARGO DOCK', x: 9.4, z: 6.8 }]);
   },
+  // (ISLES-1912: the goods out of the ways; an old save where one stands now: main.js applySave; ?isles1912liftdock=old: as before)
+  settle1912: NEW1912 ? settle1912 : null, grade1912: NEW1912 ? goods1912 : null,
+  extra: NEW1912 ? (api) => { const o = api.group.position; api.R.saneSpot = (at) => { const q = saneSpot1912(at.x - o.x, at.z - o.z); return q && { ...at, x: o.x + q.x, z: o.z + q.z }; }; } : undefined,
 };
-
-// (ISLES-1912: this island's own switch, ?isles1912=old or ?isles1912liftdock=old: the island as before its branch)
-export const NEW1912 = isle1912('liftdock');
