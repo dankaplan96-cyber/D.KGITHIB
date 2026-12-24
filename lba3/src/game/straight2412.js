@@ -29,9 +29,9 @@ export function part2412(name, o) {
 }
 // objects of the original's that stand in a later piece of ours, moved once the plan is dealt (no other piece moves):
 // [body, x, z, new x, new z]. Mosquibee's lamp stood in the middle of the stair up to the honey cells: beside its foot
-export const MOVED2412 = { mosquibee: [[48, 36.3, 27.4, 38.3, 26.2]] };
+export const MOVED2412 = { mosquibee: [[48, 36.3, 27.4, 38.3, 28.4]] };
 // the plan's own pieces, a little off what they stood in: [kind, x, z, dx, dz]
-const NUDGED = { knartas: [['barrels', 12.61, 30.08, 0, -0.75]], platform: [['barrels', 38.46, 10.91, 0.16, 0], ['bench', 37.21, -22.79, -0.3, 0]] };
+const NUDGED = { knartas: [['barrels', 12.61, 30.08, -0.1, -0.82]], platform: [['barrels', 38.46, 10.91, 0.16, 0], ['bench', 37.21, -22.79, -0.21, 0]] };
 export function nudge2412(name, it) {
   if (!STRAIGHT) return;
   const n = NUDGED[name]?.find((q) => q[0] === it.kind && Math.hypot(q[1] - it.x, q[2] - it.z) < 0.15);
