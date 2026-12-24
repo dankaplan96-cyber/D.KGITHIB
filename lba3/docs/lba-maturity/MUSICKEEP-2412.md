@@ -48,7 +48,8 @@ RTX 4060 PC, other tests running beside it. "Held" is what is unpacked at one ti
 | A piece held back 5 s at a crossing | | the old one at full loudness until it came |
 | A piece held back 22 s at a loop's end indoors | | the loop went on 8.4 s longer, then the change as always |
 
-**On Low** the music's memory is the same as on every preset (the player knows no presets): 176 MB at most before, 115 now.
+**On Low** the music's memory is the same as on every preset (the player knows no presets): on the laps 176 MB at most before, 115 now;
+139 at most while one piece of a list follows another (the test's parts 3 and 4).
 
 Unpacking took 0.13 to 0.29 s with four processors loaded and nothing else running, 0.12 to 0.49 s on the walks with others' tests
 beside them, and 0.75 s at the longest ever seen. It is started at least 14 s before it is needed.
@@ -57,4 +58,6 @@ With nothing else running, no frame of a lap on Low was over 25 ms the old way e
 PC half as fast it takes 26 to 44 ms and does not.
 
 `tests/musickeep2412.mjs`: part 1 the crossings and a fight right after them, 2 a fight longer than a piece is resumed, 3 two pieces
-to their ends indoors, 4 one outdoors, 5 a piece that is late. Not a listening test.
+to their ends indoors, 4 one outdoors, 5 a piece that is late, 6 how often the size of the script memory is read. Not a listening test.
+PASS beside it: music, music-places, title-music, memvoice2312 part 5 (the title's tune is let go in play). audio fails its slider check
+with the change and without it.
