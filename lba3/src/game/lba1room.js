@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { MAZESHUT } from './temple161plan.js';
 import { RoomBuilder } from './interiors.js';
+import { LOADLIMIT, layout } from './fetchretry.js';   // (LOADLIMIT-2312, row 462: ?loadlimit=old)
 import { TEX } from './props.js';
 import { cloneTex } from '../engine/textures.js';
 // BUGS-267 (the user's photo, v191: on the asylum's east walk, Twinsen by its low parapet, his robe's hem a see-through
@@ -32,6 +33,7 @@ export const CELL = 2.1 / 1240 * 512, CH = 2.1 / 1240 * 256;   // 0.867 m, 0.434
 const LAYOUTS = {};
 export async function preloadLba1Rooms(names = MAZESHUT ? ['asylum'] : ['asylum', 'bumaze']) {
   await Promise.all(names.map(async (n) => {
+    if (LOADLIMIT) { await layout(`assets/lba1/${n}.json`, (j) => { LAYOUTS[n] = j; }); return; }   // (row 462)
     try { const r = await fetch(`assets/lba1/${n}.json`); if (r.ok) LAYOUTS[n] = await r.json(); } catch { /* the room is left out */ }
   }));
 }

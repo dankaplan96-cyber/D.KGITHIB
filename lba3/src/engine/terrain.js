@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { dlHook } from './depthlook.js';
 import { farTex } from './textures.js';
 import { BUSY1812, B18 } from '../game/busy1812.js';
+import { texround } from './texround2312.js';
 
 // SHADE-COST: the terrain shader's switches. The game runs with the defaults; the others exist for the benchmark's GPU
 // lines (benchgpu.js: each prices one of them on the laptop) and the probes' pixel A/B. A change compiles another program
@@ -112,6 +113,33 @@ float h1412(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 
 float n1412(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h1412(i), h1412(i + vec2(1.0, 0.0)), f.x), mix(h1412(i + vec2(0.0, 1.0)), h1412(i + vec2(1.0, 1.0)), f.x), f.y); }
 `;
+// TEXROUND-2312 (row 454; ?texround2312=old-ground, =old-ground2: the text as before), on the terrains that ask for it (t2312: true,
+// Citadel's and the Desert Island's; 'all' or 'edge', the later islands', texround2312.js ground2312; every other's text and
+// program key as before):
+//   grain   the rock and the sand had one tile each, 70 texels a metre where the screen shows a hundred, and nothing finer
+//           (the grass and the earth have a second read since STONE-1412): two sizes of soft grain by arithmetic, no
+//           texture read, each gone before a grain is under two pixels, so it cannot crawl
+//   edge    where the rock meets the rest its traced line was a chain of straight half-metre pieces: it wanders by up to
+//           ~0.4 m along the ground, in waves of 2 m, 0.7 m and 0.3 m, gently (steeper, it broke off islands of rock in
+//           the sand); less the steeper the face, so nothing runs down a cliff; not beside paving, a laid
+//           line is straight; on level ground it blends over ~5 cm
+// uG1412 2 (High): both; 1 (Balanced): the edge alone (the grain is 0.015 to 0.075 ms of the RTX 4060 a frame, many times
+// that on a small card); 0 (Low): none of it. 'edge': the edge alone, on High too; its text has no grain.
+const GROUND_2312 = texround('ground') && ROCK_EDGE;
+const T2312_PRE = `
+float g2312(vec2 p, float px) {
+  float g = 0.0;
+  if (px < 0.03) g += (n1412(p * 17.0) - 0.5) * (1.0 - smoothstep(0.24, 0.5, px * 17.0));
+  if (px < 0.0105) g += (n1412(p * 47.0 + 7.0) - 0.5) * 0.9 * (1.0 - smoothstep(0.24, 0.5, px * 47.0));
+  return g;
+}
+`;
+const EDGE_2312 = (wn) => `
+          float re23 = 0.0, rs23 = 0.0;
+          if (uG1412 > 0.5 && abs(vRockE.x) < 0.9) {
+            float ny23 = normalize(abs(${wn})).y, up23 = min(1.0, ny23 * 1.25) * smoothstep(0.12, 0.3, ny23) * smoothstep(0.1, 0.45, vRockE.z);
+            if (up23 > 0.0) { re23 = up23 * ((n1412(vWPos.xz * 0.5 + 61.0) - 0.5) * 0.5 + (n1412(vWPos.xz * 1.4 + 23.0) - 0.5) * 0.3 + (n1412(vWPos.xz * 3.5 + 5.0) - 0.5) * 0.08); rs23 = smoothstep(0.9, 0.975, ny23) * 0.03; }
+          }`;
 const LAWN_SPLIT_1412 = `          float gs = sp.x + sp.w;
           float la = clamp(lw * 0.6, 0.004, 0.25);
           float gw = dot(gtex, vec3(0.333)) - 0.42;
@@ -194,7 +222,8 @@ const EDGE_CUT_1512 = `
               float be = max(1.0 - smoothstep(vEdge.y - aa - bb, vEdge.y + aa + bb, bx), bp); float g = sp.x * be; sp.x -= g; sp.w += g;
             }
           }`;
-function splatShader(S, level = 0) {
+function splatShader(S, level = 0, T23 = false) {
+  const GR = T23 && T23 !== 'edge';   // (TEXROUND-2312: the fine grain)
   // (BUSY-1812: the steep faces' and the paving's repeats a metre as uniforms, uRockS and uPaveS (busy1812.js: calmer,
   //  larger rock; Otringal's larger setts); ?busy1812=old: the literals 0.14 and 0.25, the text as before)
   const RS = BUSY1812 ? 'uRockS' : '0.14', PS = BUSY1812 ? 'uPaveS' : '0.25';
@@ -212,7 +241,7 @@ function splatShader(S, level = 0) {
     + (ROCK_EDGE ? 'uniform float uRockMid; varying vec4 vRockE;\n' : '')
     + (BUSY1812 ? 'uniform float uRockS, uPaveS;\n' : '')
     + (nv ? 'varying vec3 vWNrm;\n' : '#ifdef FLAT_SHADED\nvarying vec3 vWNrm;\n#endif\n')
-    + (G14 ? G1412_PRE : '') + (G15 ? G1512_PRE : '');
+    + (G14 || T23 && !S.diag ? G1412_PRE : '') + (G15 ? G1512_PRE : '') + (GR && !S.diag ? T2312_PRE : '');
   // SHADE-COST: the world normal from the view-space one three interpolates anyway (vNormal), turned back by the view's
   // rotation: the same direction (a rotation commutes with the interpolation), and the weights below do not depend on
   // its length. Three fewer interpolated values on every terrain pixel. (FLAT_SHADED, the 1997 look, has no vNormal.)
@@ -257,22 +286,23 @@ ${LAWN_SPLIT}${EDGE_CUT}
           vec3 dPx = dFdx(vWPos), dPy = dFdy(vWPos);
           float ew = fwidth(vEdge.x);   // (LAWN-EDGES: before any branch)${LAWN_EDGE ? '\n          float lw = fwidth(vLawn.x);   // (LAWN-EDGES-2)' : ''}${ROCK_EDGE ? '\n          vec2 rw = fwidth(vRockE.xz);   // (ROCK-EDGES)' : ''}
           vec2 gx = dPx.xz * 0.22, gy = dPy.xz * 0.22;
-          vec4 sp = vSplat; float sp2 = vSplat2;
+          vec4 sp = vSplat; float sp2 = vSplat2;${T23 ? EDGE_2312(wn) : ''}
           // cliffs: triplanar rock so steep faces show undistorted strata
           // (QUIET-ROCK: the read from above, the flat ground's, is tRockTop times uRockTop: by default the same tile, times 1)
           // (the rock's share below is 0 wherever the splat's rock weight is under 0.23: 0.38 minus the wobble's 0.15)
           vec3 rock = vec3(0.0);
-          if (${ROCK_EDGE ? `vRockE.x < ${RB}) {   // (ROCK-EDGES: wherever the cut can give rock: the traced line is not the interpolated share's)` : 'sp.z > 0.229) {'}
+          if (${ROCK_EDGE ? `vRockE.x${T23 ? ' + re23' : ''} < ${RB}) {   // (ROCK-EDGES: wherever the cut can give rock: the traced line is not the interpolated share's)` : 'sp.z > 0.229) {'}
             vec3 bw = pow(abs(${wn}), vec3(4.0)); bw /= (bw.x + bw.y + bw.z);
             rock = ${G15 ? '(' : ''}textureGrad(tRock, vec2(vWPos.z, vWPos.y * 1.25) * ${RS}, vec2(dPx.z, dPx.y * 1.25) * ${RS}, vec2(dPy.z, dPy.y * 1.25) * ${RS}).rgb * bw.x
                  + textureGrad(tRock, vec2(vWPos.x, vWPos.y * 1.25) * ${RS}, vec2(dPx.x, dPx.y * 1.25) * ${RS}, vec2(dPy.x, dPy.y * 1.25) * ${RS}).rgb * bw.z${G15 ? ') * uRockK' : ''}
-                 + textureGrad(tRockTop, vWPos.xz * 0.14, dPx.xz * 0.14, dPy.xz * 0.14).rgb * uRockTop * bw.y;
+                 + textureGrad(tRockTop, vWPos.xz * 0.14, dPx.xz * 0.14, dPy.xz * 0.14).rgb * uRockTop * bw.y;${GR ? `
+            if (uG1412 > 1.5) rock *= 1.0 + 0.2 * g2312(bw.y > 0.5 ? vWPos.xz : bw.x > bw.z ? vWPos.zy : vWPos.xy, max(length(dPx), length(dPy)));` : ''}
           }
           // crisp rock edges (the cliff rim is a hard line in LBA2, not a fade)
           // (GFX-LOOK-2: a shorter ramp, wobbled by the rock's own strata: on a steep slope one ~1 m grid cell spans
           //  metres of screen, and 0.28–0.62 drew a soft green veil over the foot of every cliff)
 ${ROCK_EDGE ? `          float rest = 1.0 - sp.z;
-          ${ROCK_SPLIT(true)}` : `          float rk = sp.z > 0.229 ? smoothstep(0.38, 0.52, sp.z + (dot(rock, vec3(0.333)) - 0.5) * 0.3) : 0.0;
+          ${T23 ? ROCK_SPLIT(true).replaceAll('vRockE.x', '(vRockE.x + re23)').replace('0.25);', '0.25) + rs23;') : ROCK_SPLIT(true)}` : `          float rk = sp.z > 0.229 ? smoothstep(0.38, 0.52, sp.z + (dot(rock, vec3(0.333)) - 0.5) * 0.3) : 0.0;
           float rest = 1.0 - sp.z;`}
           float kk = rest > 0.001 ? (1.0 - rk) / rest : 0.0;
           sp = vec4(sp.x * kk, sp.y * kk, rk, sp.w * kk); sp2 *= kk;
@@ -301,7 +331,8 @@ ${G15 ? LAWN_SPLIT_1512 + EDGE_CUT_1512 : (G14 ? LAWN_SPLIT_1412 : LAWN_SPLIT) +
             vec3 sand1 = textureGrad(tSand, tuv * 1.2, gx * 1.2, gy * 1.2).rgb;
             mat2 sr = mat2(0.8, 0.6, -0.6, 0.8);
             vec3 sand2 = textureGrad(tSand, sr * tuv * 0.47 + vec2(0.37, 0.11), sr * gx * 0.47, sr * gy * 0.47).rgb;
-            sandT = sand1 * (0.62 + 0.46 * sand2);
+            sandT = sand1 * (0.62 + 0.46 * sand2);${GR ? `
+            if (uG1412 > 1.5) sandT *= 1.0 + 0.2 * g2312(vWPos.xz, max(length(dPx), length(dPy)));` : ''}
           }
 ${G14 ? `          vec3 gcol = gtex;
           if (sp.x > 0.0 && uG1412 > 0.5) {   // (STONE-1412: the grass's clumps, hue drift and finer blades; uG1412 0: Low, none)
@@ -369,10 +400,11 @@ export class Terrain {
   // whose squares three culls one by one against the view (the caller passes it only with WEBGL_multi_draw)
   // visY (EDGES-168, game/edges168.js): (x, z, h) → the height the mesh draws a grid point at (h: the walked height,
   // which heightAt keeps); none: the walked height everywhere, as before
-  constructor({ size, segs, heightFn, colorFn, splatFn, edgeFn = null, tintKeep = null, textures, cx = 0, cz = 0, tile = 70, squares = 0, ground1412 = false, ground1512 = null, visY = null }) {
+  constructor({ size, segs, heightFn, colorFn, splatFn, edgeFn = null, tintKeep = null, textures, cx = 0, cz = 0, tile = 70, squares = 0, ground1412 = false, ground1512 = null, visY = null, t2312 = false }) {
     this.visY = visY;
     this.ground1412 = ground1412 || !!ground1512;   // (STONE-1412: the soft grass/soil band and the ground's detail, G1412_PRE above)
     this.ground1512 = ground1512;   // (STONE-1512: its tones, stone1512.js TONES1512; null: STONE-1412's text or none)
+    this.t2312 = t2312 === true ? GROUND_2312 : ROCK_EDGE && t2312;   // (TEXROUND-2312: the wandering edge of the rock and the fine grain, above)
     this.g1412U = G1412U;   // (STONE-1412: 1 the grass's and the earth's detail drawn, 0 not (Low); STONE-1512: one for every terrain: setGround1412)
     this.tile = tile; this.squares = squares; this.tintKeep = tintKeep;   // (P141: tintKeep(x, z, h, slope) true: that vertex's colour is left as it is (Knartas's approved earth patches))
     this.splatFn = splatFn; this.edgeFn = edgeFn;   // (LAWN-EDGES: edgeFn(x, z, h, e) sets e = [distance to the paving's edge, band width]; none: no edge)
@@ -807,7 +839,7 @@ export class Terrain {
   // (physics, the scatter, the sea's foam) are as they were. Returns how many were hidden.
   hideTris(ids) {
     if (!ids?.length || !this.mesh) return 0;
-    let n = 0;
+    let n = 0; const H = this.hidden ??= new Set(); for (const id of ids) H.add(id);   // (tests/lib/sweep.js: no ground is drawn there)
     for (const c of this.mesh.children) {
       if (c.userData.tile) {
         const [ti, tj, i1, j1] = c.userData.tile, ix = c.geometry.index;
@@ -871,7 +903,7 @@ export class Terrain {
 
   // Texture splatting: five painted tiles blended per vertex
   // (grass, sand, rock, dirt, cobbles), tinted by the vertex colour. The shader's text: splatShader() below.
-  setGround1412(on) { this.g1412U.value = on ? 1 : 0; }   // (a uniform: no other program; STONE-1512: every terrain's)
+  setGround1412(on, fine = false) { this.g1412U.value = on ? (fine ? 2 : 1) : 0; }   // (a uniform: no other program; STONE-1512: every terrain's)
   _splatMaterial(mat) {
     const T = this.tex;
     // (QUIET-ROCK: T.rockTop, the rock's tile seen from above (the flat ground; the faces keep T.rock), times T.rockTopK)
@@ -887,14 +919,14 @@ export class Terrain {
     }
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, uniforms);
-      const S = splatShader(TERRAIN_SHADE, this.ground1512 ? 2 : this.ground1412 ? 1 : 0);
+      const S = splatShader(TERRAIN_SHADE, this.ground1512 ? 2 : this.ground1412 ? 1 : 0, this.t2312);
       sh.vertexShader = S.vpre + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + S.vert);
       sh.fragmentShader = S.fpre + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + S.frag);
       if (S.light) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_begin>', S.light);
       if (S.out) sh.fragmentShader = sh.fragmentShader.replace('vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;', S.out);
       dlHook(sh, mat);   // (DEPTH-LOOK: ?depth=, off by default: nothing)
     };
-    mat.customProgramCacheKey = () => shadeKey(TERRAIN_SHADE) + (this.ground1412 && LAWN_EDGE && !TERRAIN_SHADE.diag ? (this.ground1512 ? '-g1512-g1412' : '-g1412') : '');
+    mat.customProgramCacheKey = () => shadeKey(TERRAIN_SHADE) + (this.ground1412 && LAWN_EDGE && !TERRAIN_SHADE.diag ? (this.ground1512 ? '-g1512-g1412' : '-g1412') : '') + (this.t2312 && !TERRAIN_SHADE.diag ? (this.t2312 === 'edge' ? '-t2312e' : '-t2312') : '');
     MATS.add(mat); mat.addEventListener('dispose', () => MATS.delete(mat));
   }
 

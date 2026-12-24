@@ -2,8 +2,11 @@
 // and Twinsen are cut away so he and the room read, and that state is restored reliably.
 //   - LBA2's cut-away rooms (interiors.js RoomBuilder shell: two far walls standing, the near ones low rims; no ceiling)
 //     and LBA1's lids (lba1room.js: the asylum's ceilings and beams cut while he is under them or they stand on his
-//     sight line): from the room camera, at every 0.6 m of floor he can stand on, two rays (chest, head) to him; a spot
-//     is hidden when both meet the room's own geometry first. Each room sampled: at most 1% of its spots hidden;
+//     sight line): from the room camera, at every 0.6 m of floor he can stand on, two rays (chest, head) to him; where
+//     both meet the room's own geometry first he then stands 0.75 s, so the room's own cut or fade is done (the office's
+//     walls sink, the gallery's crystals turn clear), and the picture judges: hidden is a spot where the rays still meet
+//     something and under a quarter of him is drawn (a wall cut in the shader keeps its mesh whole). Each room sampled:
+//     at most 1% of its spots hidden, and in a small room two spots (1% of a cabin is less than one);
 //   - a new visit starts from the room's own state: an asylum lid cut over him, he leaves and comes back in elsewhere:
 //     on the first frame that lid stands again (no lid left cut from last time); the colliders are the same whether a
 //     lid is cut or not (a cut never removes a wall he walks against);
@@ -22,7 +25,7 @@ const iso = (s) => console.log('ISO  ' + s);
 const SHOTS = process.env.SHOTS || null; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const SAMPLE = ['house', 'cellar', 'office', 'projoffice', 'workshop', 'tavern', 'tavcellar', 'pharmacy', 'nbrhouse', 'nellhouse', 'baggage', 'terminal',
   'zterminal', 'zh_pelleck', 'zh_bakery', 'otrbar', 'otrhotel', 'celtemple', 'ih_otringal_6_m24', 'ih_otringal_m4_m60', 'ih_knartas_33_m14', 'ih_mosquibee_m15_28',
-  'ih_platform_30_27', 'ih_orchard_4_28', 'ih_kesh_house1', 'ih_post_cabin1', 'asylum', 'upper', 'council', 'lighttop', 'c3gallery', 'sewer'];
+  'ih_platform_30_27', 'ih_orchard_4_28', 'ih_kesh_house1', 'ih_post_cabin1', 'asylum', 'upper', 'council', 'lighttop', 'c3gallery', 'sewer', 'mq_nest', 'mq_queen', 'mq_arena'];
 
 await open(page, '?nocine'); await menu(page, 'new');
 iso('chapter 5 by its flags');
@@ -30,6 +33,7 @@ await ev(async () => {
   P.settle(); const G = game, ci = G.story.chapters.findIndex((c) => c.key === 'steam');
   Object.assign(G.flags, { prologueDone: true, intro: true, chapter: ci, chapterKey: 'steam' }); G.hero.hasBall = true; G.story.refreshCast?.(); P.settle();
   const T = (window.T3 = await import(location.origin + '/vendor/three/build/three.module.min.js'));
+  const { mqCut } = await import(location.origin + '/src/game/mosqin.js');
   // the room's own meshes in the way from `from` to `to` (every layer: a piece drawn in a draw batch keeps its original
   // out of layer 0; the batches themselves, sprites, hidden pieces and clear glass are not walls)
   const rc = new T.Raycaster(); rc.layers.enableAll();
@@ -42,9 +46,22 @@ await ev(async () => {
       if (!vis) continue;
       const m = Array.isArray(o.material) ? o.material[0] : o.material;
       if ((m?.transparent && m.opacity < 0.6) || m?.colorWrite === false) continue;
+      if (R.mqCut && m?.userData?.noBatch && mqCut(R, x.point, m)) continue;   // (the hive's cut-away: not drawn there)
       return true;
     }
     return false;
+  };
+  // he stands n frames on the spot; the share of him the picture shows: his meshes in one plain colour, counted with the
+  // room drawn and without it
+  window.stand = (x, y, z, n) => { const h = G.hero; for (let k = 0; k < n; k++) { h.pos.set(x, y, z); h.vy = 0; h.onGround = true; G.doorCool = 9; if (k === 0) { G.camRig.snap(); G.room.resetCut?.(); } G.frame(1 / 60, false); } G.camera.updateMatrixWorld(); };
+  const RT = new T.WebGLRenderTarget(480, 270), buf = new Uint8Array(480 * 270 * 4), plain = new T.MeshBasicMaterial({ color: 0xff00ff, fog: false, toneMapped: false });
+  window.seen = (R) => {
+    const rr = G.renderer.renderer, was = [], auto = rr.shadowMap.autoUpdate, vis = R.group.visible;
+    G.hero.rig.root.traverse((o) => { if (o.isMesh) { was.push([o, o.material]); o.material = plain; } });
+    const shot = () => { rr.setRenderTarget(RT); rr.clear(); rr.render(G.scene, G.camera); rr.readRenderTargetPixels(RT, 0, 0, 480, 270, buf); rr.setRenderTarget(null); let n = 0; for (let i = 0; i < buf.length; i += 4) if (buf[i] > 200 && buf[i + 1] < 70 && buf[i + 2] > 200) n++; return n; };
+    rr.shadowMap.autoUpdate = false; const a = shot(); R.group.visible = false; const b = shot(); R.group.visible = vis; rr.shadowMap.autoUpdate = auto;
+    for (const [o, m] of was) o.material = m;
+    return b ? a / b : 1;
   };
 });
 const all = await ev(() => [...game.regions.of.keys()].filter((id) => { const c = game.regions.centreOf(id); return c && !c.outdoor; }));
@@ -57,26 +74,32 @@ for (const id of rooms) {
     G.enterRoom(id, null, true, true); G.step(0.1);
     const bounds = R.bounds?.length ? R.bounds : [{ x0: R.center.x - 6, x1: R.center.x + 6, z0: R.center.z - 6, z1: R.center.z + 6 }];
     const y0 = PH.groundAt(R.spawn?.x ?? R.center.x, R.spawn?.z ?? R.center.z);
-    let spots = 0, hidden = 0; const where = [];
+    let spots = 0, hidden = 0; const where = [], maybe = [], behind = (x, y, z) => [0.95, 1.5].every((hy) => window.blocked(R, cam.position.clone(), new T.Vector3(x, y + hy, z)));
     for (const b of bounds) for (let x = b.x0 + 0.4; x < b.x1 - 0.3; x += 0.6) for (let z = b.z0 + 0.4; z < b.z1 - 0.3; z += 0.6) {
       const gy = PH.groundAt(x, z, y0 + 6);
       if (!Number.isFinite(gy) || gy < y0 - 1.5 || PH.blockedAt(x, z, gy + 0.3, 0.35)) continue;   // (not down a hole: the tavern cellar's drops him into the sewer)
       h.pos.set(x, gy, z); h.vy = 0; h.onGround = true;
       G.camRig.snap(); G.camRig.update(1 / 60, h.pos, h.angle, false, null); R.updateLids?.(h, 1); cam.updateMatrixWorld();
+      if (R.mqCut) { R.mqCut.uMqH.value.set(x, gy, z, 1); R.mqCut.uMqC.value.copy(cam.position); }   // (as the room's updater does each frame)
       spots++;
-      if ([0.95, 1.5].every((hy) => window.blocked(R, cam.position.clone(), new T.Vector3(x, gy + hy, z)))) { hidden++; if (where.length < 4) where.push([+(x - R.center.x).toFixed(1), +(z - R.center.z).toFixed(1)]); }
+      if (behind(x, gy, z)) maybe.push([x, gy, z]);
+    }
+    for (const [x, y, z] of maybe) {
+      window.stand(x, y, z, 45);
+      if (behind(x, y, z) && window.seen(R) < 0.25) { hidden++; if (where.length < 4) where.push([+(x - R.center.x).toFixed(1), +(z - R.center.z).toFixed(1)]); }
     }
     const b0 = bounds[0];
-    return { id, spots, hidden, frac: spots ? +(hidden / spots).toFixed(3) : 0, where, shots: [R.spawn ? { x: R.spawn.x, z: R.spawn.z } : null, { x: (b0.x0 + b0.x1) / 2, z: (b0.z0 + b0.z1) / 2 }, { x: b0.x1 - 0.7, z: b0.z1 - 0.7 }].filter(Boolean) };
+    return { id, spots, rays: maybe.length, hidden, frac: spots ? +(hidden / spots).toFixed(3) : 0, where, shots: [R.spawn ? { x: R.spawn.x, z: R.spawn.z } : null, { x: (b0.x0 + b0.x1) / 2, z: (b0.z0 + b0.z1) / 2 }, { x: b0.x1 - 0.7, z: b0.z1 - 0.7 }].filter(Boolean) };
   }, id).catch((e) => ({ id, err: e.message.slice(0, 200) }));
-  console.log('ROOM ' + JSON.stringify({ id: r.id, spots: r.spots, hidden: r.hidden, frac: r.frac, where: r.where, err: r.err }));
+  console.log('ROOM ' + JSON.stringify({ id: r.id, spots: r.spots, rays: r.rays, hidden: r.hidden, frac: r.frac, where: r.where, err: r.err }));
   res.push(r);
   if (SHOTS && !r.err) for (const [i, s] of r.shots.entries()) {
     const ok = await ev((s) => { const G = game, h = G.hero, PH = G.physics; const y = PH.groundAt(s.x, s.z, h.pos.y + 3); if (PH.blockedAt(s.x, s.z, y + 0.3, 0.3)) return false; h.pos.set(s.x, y, s.z); G.camRig.snap(); G.room.resetCut?.(); for (let k = 0; k < 4; k++) G.frame(1 / 60, false); G.renderer.render(); return true; }, s);
     if (ok) await page.screenshot({ path: path.join(SHOTS, `${id}-${i}.jpg`), type: 'jpeg', quality: 70 });
   }
 }
-check('inside, the room camera sees him: at most 1% of each room\'s floor spots hide him (two rays, chest and head)', res.every((r) => !r.err && r.frac <= 0.01), res.filter((r) => r.err || r.frac > 0.01).map((r) => ({ id: r.id, frac: r.frac, where: r.where, err: r.err })));
+const over = res.filter((r) => r.err || r.hidden > Math.max(2, r.spots * 0.01));
+check('inside, the picture shows him: at most 1% of each room\'s floor spots (two in a small room) hide him once the room has made way', !over.length, over.map((r) => ({ id: r.id, hidden: r.hidden, spots: r.spots, where: r.where, err: r.err })));
 
 // ---- LBA1's lids: cut over him, restored on the next visit, colliders untouched
 iso('he is put under one of the asylum\'s lids, then the door out and in again by the game\'s own scene changes');

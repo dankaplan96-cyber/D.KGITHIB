@@ -12,6 +12,7 @@ import { SWEEP318 } from '../engine/sweep318.js';
 import { settleKit } from './zfight1812.js';   // (ZFIGHT-1812: faces of one Kit's pieces in one plane moved apart; ?zfight1812=old)
 import { SIGNFACE512_OLD } from './signface512.js';
 import { texround } from '../engine/texround2312.js';   // (TEXROUND-2312, ?texround2312=old)
+import { sized } from '../engine/shapestore2312.js';   // (SHAPESTORE-2312: let go once their area is built; ?shapestore=old)
 import { DIALS613, dialFaceTexture, numeralTexture } from './dials613.js';   // (DIALS-613: the lamp room's dial faces; ?dials613=old)
 import { geo613, piece613, mat613, tint613 } from './props613.js';   // (PROPS-613: ORDER-135's fingerpost and hanging shop sign; ?props135=old: the code-built ones)   // (SIGNFACE-512: a street notice board on its posts reads from both sides)
 
@@ -24,7 +25,7 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 export function rbox(w, h, d, r = 0.03) {
   r = Math.min(r, w / 2 - 0.002, h / 2 - 0.002, d / 2 - 0.002);
   const key = `rb${r3(w)},${r3(h)},${r3(d)},${r3(r)}`;
-  return cached(key, () => {
+  return sized(GC, key, () => {
     if (r < 0.004) return new THREE.BoxGeometry(w, h, d);
     const iw = w / 2 - r, ih = h / 2 - r, c = Math.min(r * 0.6, iw, ih);
     const s = new THREE.Shape();
@@ -49,18 +50,18 @@ export function slab(key, shapeFn, depth, bevel = 0.015) {
 }
 // lathe-turned part: profile [[radius, y], ...] bottom to top
 export function lathe(pts, segs = 14) {
-  return cached('la' + segs + pts.join(';'), () => {
+  return sized(GC, 'la' + segs + pts.join(';'), () => {
     const g = new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(Math.max(a, 0.0001), b)), segs);
     g.userData.keepUV = true;
     return g;
   });
 }
 export function cyl(rt, rb, h, segs = 12, open = false) {
-  return cached(`cy${r3(rt)},${r3(rb)},${r3(h)},${segs},${open}`, () => new THREE.CylinderGeometry(rt, rb, h, segs, 1, open));
+  return sized(GC, `cy${r3(rt)},${r3(rb)},${r3(h)},${segs},${open}`, () => new THREE.CylinderGeometry(rt, rb, h, segs, 1, open));
 }
-export function sphere(r, w = 10, h = 8) { return cached(`sp${r3(r)},${w},${h}`, () => new THREE.SphereGeometry(r, w, h)); }
-export function torus(R, r, rs = 8, ts = 20, arc = Math.PI * 2) { return cached(`to${r3(R)},${r3(r)},${rs},${ts},${r3(arc)}`, () => new THREE.TorusGeometry(R, r, rs, ts, arc)); }
-export function plane(w, h) { return cached(`pl${r3(w)},${r3(h)}`, () => { const g = new THREE.PlaneGeometry(w, h); g.userData.keepUV = true; return g; }); }
+export function sphere(r, w = 10, h = 8) { return sized(GC, `sp${r3(r)},${w},${h}`, () => new THREE.SphereGeometry(r, w, h)); }
+export function torus(R, r, rs = 8, ts = 20, arc = Math.PI * 2) { return sized(GC, `to${r3(R)},${r3(r)},${rs},${ts},${r3(arc)}`, () => new THREE.TorusGeometry(R, r, rs, ts, arc)); }
+export function plane(w, h) { return sized(GC, `pl${r3(w)},${r3(h)}`, () => { const g = new THREE.PlaneGeometry(w, h); g.userData.keepUV = true; return g; }); }
 // pipe through a polyline with rounded bends
 export function pipe(pts, r, bend = 0.22, radial = 10) {
   return cached('pi' + JSON.stringify(pts) + r + bend + radial, () => {

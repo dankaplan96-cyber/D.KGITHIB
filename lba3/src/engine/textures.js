@@ -6,6 +6,7 @@ import { rng } from './math.js';
 import { registerStatic } from './texarray.js';
 import { DL, nameWorldTextures, nameWorldTexture } from './depthlook.js';
 import { CRAWL322 } from './crawl322.js';
+import { texround } from './texround2312.js';   // (TEXROUND-2312)
 import { BUSY1812, B18, calmCliff } from '../game/busy1812.js';
 
 function canvas(size) {
@@ -251,8 +252,9 @@ export function makeTextures() {
     x.fillStyle = '#f2e8d2'; x.fillRect(0, 0, S, S);
     blotches(x, S, r, 34, ['#e8dcc2', '#fbf4e4', '#eadcbe', '#f6ead0'], 18, 60, 0.7);
     // faint trowel strokes and a few cracks
+    // (TEXROUND-2312: no strokes: the relief is made of the paint, and these small arcs came out as a pattern of rings)
     x.strokeStyle = 'rgba(180,160,130,0.18)'; x.lineWidth = 2;
-    for (let i = 0; i < 26; i++) { const px = r() * S, py = r() * S; wrap(S, (ox, oy) => { x.beginPath(); x.arc(px + ox, py + oy, 10 + r() * 20, r() * 6, r() * 6 + 1.2); x.stroke(); }); }
+    if (!texround('plaster')) for (let i = 0; i < 26; i++) { const px = r() * S, py = r() * S; wrap(S, (ox, oy) => { x.beginPath(); x.arc(px + ox, py + oy, 10 + r() * 20, r() * 6, r() * 6 + 1.2); x.stroke(); }); }
     x.strokeStyle = 'rgba(120,100,80,0.35)'; x.lineWidth = 1;
     for (let i = 0; i < 4; i++) { let px = r() * S, py = r() * S; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 5; k++) { px += (r() - 0.5) * 14; py += r() * 12; x.lineTo(px, py); } x.stroke(); }
     speckle(x, S, r, 260, ['#d6c8aa', '#fffaf0', '#cdbf9f'], 0.5, 0.3);

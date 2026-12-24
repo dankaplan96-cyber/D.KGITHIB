@@ -48,7 +48,7 @@ async function run(old) {
     r.cols = PH.colliders.map((c, i) => v0[i] === v1[i] ? [c.type, +(c.x || 0).toFixed(3), +(c.z || 0).toFixed(3), +(c.top ?? 0).toFixed(3), +(c.hw || c.r || 0).toFixed(3), +(c.hd || 0).toFixed(3)] : null);
     r.sig = +r.sig.toFixed(3);
     // the ground's shader: Citadel's terrain material's program key (the soft band and the detail: '-g1412')
-    let tk = null; W.terrain?.mesh?.traverse?.((o) => { if (!tk && o.material?.customProgramCacheKey) tk = o.material.customProgramCacheKey(); });
+    let tk = null; W.terrain?.mesh?.traverse?.((o) => { if (!tk && o.material?.customProgramCacheKey) tk = o.material.customProgramCacheKey().replace(/-t2312e?(?=-|$)/, ''); });   // (TEXROUND-2312's ground adds its own end to the key: not this test's)
     r.terrainKey = tk;
     // the ground under probe points: the promenade's flight (its middle line), the lawns' steps, the lighthouse's steps, a path
     const pts = [];
@@ -105,7 +105,7 @@ check('STEPS the kit\'s step placed for the flights (new), nothing of either kit
 // GROUND
 check('GROUND the terrain\'s shader: the soft grass/soil band and the detail (new), as before (old)', /-g1412$/.test(N.terrainKey || '') && O.terrainKey && !/g1412/.test(O.terrainKey), { new: N.terrainKey, old: O.terrainKey });
 const g = N.ground || {};
-check('GROUND tufts, ruts and pebbles placed, no path lips (EDGELIP-1612) (new), none (old)', g.edge === 0 && g.tufts >= 10 && g.ruts >= 3 && g.pebbles >= 10 && !Object.keys(O.ground || {}).length, { new: g, old: O.ground });
+check('GROUND tufts and pebbles placed, no path lips (EDGELIP-1612) and no ruts (PATHBITS-2412) (new), none (old)', g.edge === 0 && g.tufts >= 10 && !g.ruts && g.pebbles >= 10 && !Object.keys(O.ground || {}).length, { new: g, old: O.ground });
 const lowPools = Object.entries(N.views).filter(([k]) => k.startsWith('low:')).map(([, v]) => v.pools), balPools = Object.entries(N.views).filter(([k]) => k.startsWith('balanced:')).map(([, v]) => v.pools);
 check('GROUND none of it drawn on Low; some of it drawn on Balanced', lowPools.every((n) => n === 0) && balPools.some((n) => n > 0), { balanced: balPools, low: lowPools });
 // SOLID

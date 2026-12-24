@@ -20,6 +20,7 @@ import { skyTinted } from '../engine/lightsky.js';
 import * as THREE from 'three';
 import { Terrain, ROCK_EDGE } from '../engine/terrain.js';
 import { graniteTex, quietRock } from './quietrock.js';
+import { ground2312 } from '../engine/texround2312.js';   // (TEXROUND-2312: the rock's edge wanders, a fine grain)
 import { BUSY1812, B18 } from './busy1812.js';   // (BUSY-1812: Otringal's larger setts)
 import { ST1512, tones1512 } from './stone1512.js';   // (STONE-1512: the new ground on the isles, each in its tones; ?stone1512=old)
 import { relief1512, physicsClear } from './ground1512.js';
@@ -73,6 +74,7 @@ import * as PLATFORM from './isles1912/platform.js';
 import * as LIFTDOCK from './isles1912/liftdock.js';
 import { MOSQ812 } from './isles1912/mosquibee.js';   // (MOSQ-812, moved there)
 import { warmFade } from '../engine/warmup.js';
+import { LOADLIMIT, layout } from './fetchretry.js';   // (LOADLIMIT-2312, row 462: ?loadlimit=old)
 import { paving1912 } from './isles1912/otringal-paving.js';   // (ISLES-1912 I1a: Otringal's town paving)
 // (#17: a batch that keeps nothing: esmerBuilding asked where a house's door would be, nothing drawn)
 const NO_BATCH = { add() { return this; }, addM() { return this; } };
@@ -106,6 +108,7 @@ const LAYOUTS = {};
 export async function preloadIslands(names = ISLES) {
   await Promise.all(names.map(async (n) => {
     if (OURS.has(n)) { LAYOUTS[n] = placeLayout(n); return; }
+    if (LOADLIMIT) { await layout(`assets/lba2/islands/${n}.json`, (j) => { LAYOUTS[n] = j; }); return; }   // (row 462)
     try { const r = await fetch(`assets/lba2/islands/${n}.json`); if (r.ok) LAYOUTS[n] = await r.json(); } catch { /* the island is left out */ }
   }));
 }
@@ -1097,7 +1100,7 @@ function planIsland(name, L, A, debug = false) {
     if (p) { const it = near('signpost', p.x + 2.2, p.z + 1.0, 0, { boards: null }, 1.6); if (it) it.o = { boards: boards(it) }; }
   };
   if (S.dress) S.dress(api);
-  S.settle1912?.(items);   // (ISLES-1912: Under Celebration's pump engine moved and the second one cut, once every piece is dealt)
+  S.settle1912?.(items, pois);   // (ISLES-1912: Under Celebration's pump engine moved and the second one cut, once every piece is dealt; the Platform's mine and lift, with their sights)
   // (SIGNS-613: one litter bin, not two side by side. The street rules put a bin beside a bin (the fill's pair, 1.7 m:
   //  Otringal, twice Under Celebration) or one at each end of a bench (Celebration, 3.8 m). Of two bins within BIN_GAP the
   //  later one is taken out here, after everything is placed: its ground stays reserved, so no other piece moves.
@@ -1496,7 +1499,7 @@ function buildIsland0(scene, physics, name, L, at) {
   //  points and a few of the low land's edge drawn as rock, no shore puffs; drawn only. Off under ?celeb166=old and with
   //  EDGES-168 off)
   const U166 = name === 'celebration' && visY168 ? underside({ A, L, H, CY, base: visY168 }) : null;
-  const terrain = new Terrain({ visY: U166 ? U166.visY : visY168, size, segs, squares: BATCH.on ? 25 : 0, heightFn, colorFn, splatFn, tintKeep: PATCH ? (x, z, h, slope) => earthPatch(x, z, h, slope, true) > 0 || earthSq(x, z, slope) > 0 : null, textures: { ...TX, ...(S.turfRock || PAL?.granite ? { rock: graniteTex() } : { rock: TX.cliff, ...(name === 'knartas' ? {} : quietRock(TX.cliff, name)) }), cobble: S.pave === 'cobble' ? TX.cobble : TX.concrete, ...(BUSY1812 && name === 'otringal' ? { paveS: B18.paveOtringal } : {}) }, ground1512: ST1512 ? tones1512('isle_' + name) : null });   // (ZEELICH-2: Otringal's pale granite; #17b Knartas's rock too; QUIET-ROCK: on every other isle the granite on the flat, in the cliff tile's colour; ?knartaspal=old keeps Knartas's old ground whole; STONE-1512: tones1512, the Old Watch's lilac rock warm grey)
+  const terrain = new Terrain({ visY: U166 ? U166.visY : visY168, size, segs, squares: BATCH.on ? 25 : 0, heightFn, colorFn, splatFn, tintKeep: PATCH ? (x, z, h, slope) => earthPatch(x, z, h, slope, true) > 0 || earthSq(x, z, slope) > 0 : null, textures: { ...TX, ...(S.turfRock || PAL?.granite ? { rock: graniteTex() } : { rock: TX.cliff, ...(name === 'knartas' ? {} : quietRock(TX.cliff, name)) }), cobble: S.pave === 'cobble' ? TX.cobble : TX.concrete, ...(BUSY1812 && name === 'otringal' ? { paveS: B18.paveOtringal } : {}) }, ground1512: ST1512 ? tones1512('isle_' + name) : null, t2312: ground2312('isle_' + name) });   // (ZEELICH-2: Otringal's pale granite; #17b Knartas's rock too; QUIET-ROCK: on every other isle the granite on the flat, in the cliff tile's colour; ?knartaspal=old keeps Knartas's old ground whole; STONE-1512: tones1512, the Old Watch's lilac rock warm grey)
   group.add(terrain.mesh);
   // (P136, the path-ends scan, tests/lib/pathends.js: which paving a point of this ground is, island-local x, z — the
   //  island's designed square (paveAt), its landing pad, a WA-11 bare patch, or ground under a deck island's decks, far
@@ -2321,8 +2324,9 @@ function buildIsland0(scene, physics, name, L, at) {
   let rails = 0;
   if (A.floors) {
     const onStair = (x, z) => A.floors.some((f) => f.stair && x >= f.x0 && x <= f.x1 && z >= f.z0 && z <= f.z1);
-    const rail = (ax, az, bx, bz, y) => {
+    const rail = (ax, az, bx, bz, y, nx = 0, nz = 0) => {
       EP.railRun(B, ax, az, bx, bz, y);
+      S.overRail1912?.({ ax, az, bx, bz, y, nx, nz, onStair, col, R });   // (ISLES-1912, the Lift Dock: no jump over a rail)
       const len = Math.hypot(bx - ax, bz - az);
       col({ type: 'box', x: (ax + bx) / 2, z: (az + bz) / 2, hw: len / 2 + 0.08, hd: 0.12, rot: Math.atan2(-(bz - az), bx - ax), top: y + 1.0, bottom: y - 1.2, noStand: true, seeThrough: true });
       rails++;
@@ -2350,7 +2354,7 @@ function buildIsland0(scene, physics, name, L, at) {
       for (const [ax, az, bx, bz, nx2, nz2] of [[f.x0, f.z0, f.x1, f.z0, 0, -1], [f.x0, f.z1, f.x1, f.z1, 0, 1], [f.x0, f.z0, f.x0, f.z1, -1, 0], [f.x1, f.z0, f.x1, f.z1, 1, 0]]) {
         const len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / 0.5));
         let runStart = -1;
-        const flush = (endI) => { if (runStart < 0) return; const t0 = runStart / n, t1 = endI / n; if ((t1 - t0) * len > 0.4) rail(ax + (bx - ax) * t0 - nx2 * 0.12, az + (bz - az) * t0 - nz2 * 0.12, ax + (bx - ax) * t1 - nx2 * 0.12, az + (bz - az) * t1 - nz2 * 0.12, f.top); runStart = -1; };
+        const flush = (endI) => { if (runStart < 0) return; const t0 = runStart / n, t1 = endI / n; if ((t1 - t0) * len > 0.4) rail(ax + (bx - ax) * t0 - nx2 * 0.12, az + (bz - az) * t0 - nz2 * 0.12, ax + (bx - ax) * t1 - nx2 * 0.12, az + (bz - az) * t1 - nz2 * 0.12, f.top, nx2, nz2); runStart = -1; };
         for (let i = 0; i <= n; i++) {
           const px = ax + ((bx - ax) * i) / n, pz = az + ((bz - az) * i) / n, qx = px + nx2 * 0.35, qz = pz + nz2 * 0.35;
           const other = A.floorAt(qx, qz), open = !onStair(qx, qz) && (other == null || Math.abs(other - f.top) > 0.6);
@@ -2653,6 +2657,8 @@ function buildIsland0(scene, physics, name, L, at) {
   // ZEELICH-1 item 5: the Wannies' island's handles (world coordinates): where the lift sets him down, the mine's mouth,
   // the chapel's door, the ore crates by the lift's foot, and six people's places
   if (name === 'platform') {
+    // (ISLES-1912: an old save where the mine, the lift or their goods stand now: main.js applySave)
+    if (PLATFORM.NEW1912) R.saneSpot = (at) => { const q = PLATFORM.saneSpot1912(at.x - ox, at.z - oz); return q && { ...at, x: ox + q.x, z: oz + q.z }; };
     const find = (k) => plan.items.find((it) => it.kind === k), W2 = (x, z, a = 0) => ({ x: ox + x, z: oz + z, a });
     const fr = (it, d, side = 0) => { const fx = Math.sin(it.ry), fz = Math.cos(it.ry); return [it.x + fx * d + fz * side, it.z + fz * d - fx * side]; };
     const m = find('mineMouth'), lf = find('liftTower');
@@ -2661,7 +2667,7 @@ function buildIsland0(scene, physics, name, L, at) {
       liftBottom: lb ? W2(lb[0], lb[1], lf.ry) : null,
       mine: mf ? W2(mf[0], mf[1], m.ry + Math.PI) : null,
       chapelDoor: W2(32.7, 27.0, -Math.PI / 2),   // (on the terrace before the door; its stair climbs from the east)
-      crates: lf ? W2(...fr(lf, 0.5, 3.2)) : null,
+      crates: lf ? W2(...fr(lf, PLATFORM.NEW1912 ? 4.0 : 0.5, PLATFORM.NEW1912 ? 0.3 : 3.2)) : null,
       npcSpots: {
         miner1: m ? W2(...fr(m, 4.4, -1.6), m.ry) : null, miner2: m ? W2(...fr(m, 3.8, 2.2), m.ry + 2.6) : null,
         foreman: W2(29.2, -25.0, Math.PI), villager1: W2(27.3, 7.6, Math.PI), villager2: W2(40.7, 14.5, Math.PI / 2), chaplain: W2(36.6, 28.0, Math.PI / 2),

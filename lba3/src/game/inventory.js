@@ -3,6 +3,7 @@
 // painted icons below stay as the fallback where WebGL is unavailable (and paint the paper items' faces). The journal
 // lists what happened so far, chapter by chapter. One panel, two tabs (INVENTORY-CALM, below), the game paused behind it.
 import { forkHears, itemText } from './items2312.js';   // (ITEMS-2312: the joined tools)
+import { quickCard } from './quickbar2412.js';
 import { keyHtml } from './padglyph.js';   // (ORDER-90)
 import { t, keyHints, hintLine } from './i18n.js';
 import { TEXT613 } from './text613.js';
@@ -361,7 +362,7 @@ export class Inventory {
       const [lead, rest0] = splitLead(full);
       // (TEXT-613: a weapon on the wheel says how to take it in hand once, here, in the keys in use; its own text opens
       //  with what it does. ?text613=old: the cards' old texts, each with its own "Use it here (or pick it on the weapon wheel)")
-      const how = TEXT613 && WHEEL613.has(sel.id) ? t('inv_how_wheel', { w: KG('weapons'), a: KG('attack') }) : '';
+      const how = quickCard(sel.id, KG, g.input?.lastDevice === 'touch') || (TEXT613 && WHEEL613.has(sel.id) ? t('inv_how_wheel', { w: KG('weapons'), a: KG('attack') }) : '');   // (HUD-2412: the six say their own key)
       const rest = [rest0, how].filter(Boolean).join(' ');
       const amount = sel.n == null ? '' : ` <span>${sel.id === 'ball' ? t('it_level', { n: sel.n }) : typeof sel.n === 'number' ? '× ' + sel.n : esc(sel.n)}</span>`;
       const acts = `<button type="button" class="inv-more" aria-expanded="${this.more}">${keyHints(t(this.more ? 'inv_less' : 'inv_more') + kb(this.keyOf('more')))}</button>`

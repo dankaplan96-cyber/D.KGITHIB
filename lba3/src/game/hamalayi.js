@@ -32,6 +32,7 @@ import { V2212, onSkids, gliderRun } from './vehicles2212.js';
 import { buildGlider } from './valveroom.js';
 import { STUCK320_OLD } from '../engine/physics.js';
 import { quietRock } from './quietrock.js';
+import { ground2312 } from '../engine/texround2312.js';
 import { textures } from '../engine/textures.js';
 import { rng, smoothstep, distToSegment } from '../engine/math.js';
 import { rockGeometry, treeGeometry } from './vegetation.js';
@@ -238,7 +239,7 @@ export function* buildHamalayiSteps(scene, physics) {
   const updaters = [];
   const TX = textures();
   GRID = gridCapture(heightFn, SIZE, SEGS);
-  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: GRID.fn, colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'hamalayi'), sand: snowTex(), cobble: TX.cobble } });   // (QUIET-ROCK: the flat rock by the cliffs the quiet granite, in the cliff tile's colour)
+  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: GRID.fn, colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'hamalayi'), sand: snowTex(), cobble: TX.cobble }, t2312: ground2312('hamalayi') });   // (TEXROUND-2312: the rock's edge wanders)   // (QUIET-ROCK: the flat rock by the cliffs the quiet granite, in the cliff tile's colour)
   group.add(terrain.mesh);
   physics.terrain.addPatch(terrain, ox, oz);
   yield;   // (TITLE-LOAD: a step of the build: the loading card paints between steps, regions.js buildAsync)

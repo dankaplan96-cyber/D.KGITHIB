@@ -3935,6 +3935,7 @@ Object.assign(STR.he, {
 // shows the English.
 
 Object.assign(STR.he, {
+  room_dome209in: 'מקדש אי הצפחה',
   df_dome: 'סיטדל: אי הצפחה',
   dome_tw_seen: 'מהאוויר ראיתי טבעת נחיתה על אי הצפחה שמול הנמל. ברגל אף אחד לא מגיע לשם.',
   dome_tw_door: 'אין ידית, אין חור מנעול. רק הגביש.',
@@ -4906,6 +4907,30 @@ Object.assign(STR.he, {
   vk_hs_pic2: "(התמונה הישנה של נמל סיטדל עדיין בסוף הפנקס. \"לך תראה אותו בשבילי.\")",
 });
 
+// ---- he/hud2412.js
+// Hebrew for ../hud2412.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
+// entries in a list. A key missing here shows the English.
+
+Object.assign(STR.he, {
+  hud24_modern: 'על המסך', hud24_lba: 'נקי',
+  set_h_hud24_modern: 'חיים, קסם, כסף, מה שביד, והקסמים והאביזרים נשארים על המסך.',
+  set_h_hud24_lba: 'חיים וקסם מופיעים רק כשהם משתנים. המקשים של הקסמים והאביזרים עדיין עובדים.',
+  mm_off: 'כבויה', set_h_mm24: 'מפה עגולה קטנה של המקום, למטה מימין.', set_h_mm_hud24: 'מוצגת כשהממשק "על המסך".',
+  q24_p190_how_lightning: 'ברק: {q} מטיל אותו על מה שמכוונים אליו',
+  q24_sp_c4_toast_mites: 'ברק: {q} מול קרדית. הוא קופץ לעוד שתיים קרובות.',
+  q24_sp_how_wind: 'משב רוח: {q} נושב על כל מה שמלפנים',
+  q24_sp_l_toast_ridge: 'רכס צר, וקרדיות עליו. משב רוח ({q}) הודף אותן לאחור.',
+  q24_p190_how_protect: 'הגנה: {q} כשהקרב נעשה קשה',
+  q24_p190_how_conch: 'קונכייה: {q} תוקע בה',
+  q24_p190_how_lantern: 'פנס: {q} מדליק אותו במקומות חשוכים',
+  q24_p190_how_penguin: 'פינגווין: {q} מניח אחד, על קרקע ישרה ופתוחה',
+  q24_far: 'אין אף אחד קרוב מספיק לברק',
+  q24_touch: '{n}: נוגעים בו בתחתית המסך',
+  q24_card: 'בזמן המשחק, {q} משתמש בו מיד.', q24_card_touch: 'בזמן המשחק, נוגעים בו בתחתית המסך.',
+  ct_quick: 'קסמים ואביזרים: ברק, רוח, הגנה, קונכייה, פנס, פינגווין',
+  ct_p_quick: 'להחזיק, ואז ↑ → ↓ ← {x} {y}: ברק, רוח, הגנה, קונכייה, פנס, פינגווין',
+});
+
 // ---- he/ihomes.js
 // Hebrew for ../ihomes.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.
@@ -5486,6 +5511,7 @@ Object.assign(STR.he, {
   // ---- the Platform: the Wannies' village and the bell
   ip_chap_1: 'פעמון הקפלה קרא לכורים לעלות בסוף כל משמרת. ואז הענבל שלו נפל, ועכשיו הוא רק מזמזם.',
   ip_chap_2: 'הוא התגלגל במורד הרמפה לכיוון המכרה. בר אומר שהוא ליד עגלת העפרות. בר אומר הרבה דברים.',
+  ip_chap_2b: 'הוא נפל לתוך עגלת עפרות, והעגלה חזרה למעלה אל המכרה. בר אומר שהוא עדיין ליד העגלה. בר אומר הרבה דברים.',
   ip_chap_wait: 'פעמון בלי ענבל הוא סתם כובע כבד. ליד עגלת העפרות, במכרה.',
   ip_chap_thanks: 'הענבל! תן לי... הנה. שומע? כל הכפר יעלה לראות. בבקשה, עשרה קאשים, על הטרחה.',
   ip_clapper_look: 'ענבל ברזל, מונח ליד עגלת העפרות. כבד מדי בשביל וואני לסחוב רחוק.',
@@ -6627,6 +6653,7 @@ Object.assign(STR.he, {
 // in a list. A key missing here shows the English.
 
 Object.assign(STR.he, {
+  room_spidercave: 'מערת העכביש', room_monsterroom: 'מערת המפלצת',
   l165g_spider_name: 'הטוֹוה הזקנה',
   l165g_tw_spider: 'זה לא קורי עכביש. זה בית.',
   l165g_toast_legs: 'הרגליים הקדמיות שלה הודפות את הכדור. תפגע בה כשהיא מושכת את החוט בחזרה.',
@@ -8913,6 +8940,7 @@ Object.assign(STR.he, {
   room_bu_ship: 'מקדש בו, אולם הספינה',
   room_bu_craft: 'מקדש בו, כלי הטיס הישן',
   room_bu_well: 'מקדש בו, מתחת לבאר',
+  room_bu_cata: 'מקדש בו, הקטקומבות', room_bu_old: 'מקדש בו, החדר הישן',
 
   dl_bu_parkgate: 'מקדש בו · הכניסה, חרוט מעל הקשת. פעם הסיורים התחילו כאן. מדרגות יורדות אל הקריר.',
   dl_well_open: 'מישהו עקר את הקרשים. סולם חבלים משתלשל אל החושך.',
@@ -9771,6 +9799,7 @@ Object.assign(STR.he, {
 // Hebrew for ../wardcave2212.js (HE-TEXT): same keys.
 
 Object.assign(STR.he, {
+  room_wardcave: 'מערת אבן המגן',
   wc_jets: 'הסילונים הישנים עוד עובדים. בלי לחש הגנה אני לא עובר פה.',
   wc_saw: 'החליד לגמרי. בפעם הקודמת הוא כמעט תפס לי את השרוול.',
   wc_stone: 'אבן ההגנה. פעם למדתי כאן את הלחש, ואותה השארתי מאחור.',

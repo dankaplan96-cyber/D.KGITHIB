@@ -27,6 +27,19 @@ if (typeof window !== 'undefined') window.__caps2312 = CAPS2312;
 //   len    the peak's length as a share of what it was    tip   how much the peak points up (m per m out)
 const KNIT = { up: 0.112, top: 0.02, full: 45, none: 130, round: 2.3, gap: 0.02 };
 const FLAT = { up: 0.084, top: 0.014, full: 45, none: 125, round: 2.9, gap: 0.016, len: 0.8, tip: 0.2 };
+// KIRAHAT-2412 (registry row 495; `?kirahat=old`: as loaded): Kira's straw hat. Its crown was a whole ball with the brim a flat board
+// through the middle: the lower half hung round her head to the brows like a bowl, and the ribbon's twelve corners sank into the ball.
+// The half under the brim is gone (144 triangles fewer), the crown stands on the brim, and the hat sits tipped back on the hair, so the
+// brows are free from the talk's camera (0.32 rad down) and the street's (0.42).
+//   base   the height the ball was widest at, where the brim is     brim   the brim's middle now (m)     wide   its width as a share of what it was
+//   tilt   the front edge up (rad)     back   how far back on the head     clear   the ribbon outside the crown
+//   tail   the ponytail is tied under the brim (its root stood up through the crown and the ribbon): so far below it, and this much more
+//          per metre out from the knot it swings on
+const STRAW = { straw: true, base: 2.051, brim: 1.99, wide: 0.94, tilt: 0.26, back: 0.03, clear: 0.004, tail: [0.012, 0.35] };
+// STRAWHATS-2412 (the owner's yes of 24.12, Odo's by name; `?strawhats=old`: as loaded): the same bowl on the farmer's hat (Odo wears it), the
+// field archivist's and the desert child's (its head is 0.347 m lower): each on its own seat
+const STRAWHATS = typeof location === 'undefined' || !/[?&]strawhats=old\b/.test(location.search);
+const KIRAHAT = typeof location === 'undefined' || !/[?&]kirahat=old\b/.test(location.search);
 const CLOTH = { up: 0.082, top: 0.012, full: 52, none: 115, round: 2.4, gap: 0.014 };
 export const CAPPED = {
   worker_c: { ...KNIT, cap: ['b8442a', '963722'], band: '963722', skin: ['e8b88a'], hair: ['3a2a1a'] },
@@ -39,6 +52,12 @@ export const CAPPED = {
   farmerB_c: { turn: 17, cap: ['8a6a4a', 'b88a10', '604a33'], band: 'b88a10', skin: ['e8d0b8'], hair: [] },
   // the council guard's helmet: its front edge a little up, the peak shorter and level
   keeper_b: { helmet: true, up: 0.082, full: 42, none: 95, len: 0.45, tip: 0.2, cap: ['4a6a5a', '354c40'], skin: ['f0903e'], hair: [] },
+  ...(KIRAHAT && { kira: { ...STRAW, cap: ['e8d090', '7f724f'], band: '7f724f', skin: ['e0b090'], hair: ['5a3a1a', '8a5a2a'] } }),
+  ...(STRAWHATS && {
+    farmerA: { ...STRAW, cap: ['e8d090', '7f724f'], band: '7f724f', skin: ['e0a878', 'd49f72'], hair: ['8a5a2a'] },
+    archivist_b: { ...STRAW, brim: 1.988, cap: ['d8c490', '766b4f'], band: '766b4f', skin: ['e0b090', 'd4a788'], hair: ['6a5a4a'] },
+    desertkid_b: { ...STRAW, base: 2.051 - 0.347, brim: 1.984 - 0.347, cap: ['d8b860', '766534'], band: '766534', skin: ['d8a070', 'cd986a'], hair: ['2a1a10'] },
+  }),
   // Dusa's headcloth covers nothing it should not, but the head came through it at the top's corners: the scalp goes in
   // under it (nobody sees it there), the cloth stays as it is
   ztri4: { sink: 0.02, cap: ['c84a3a', 'a03b2e'], skin: ['c6d2a2'], hair: [] },
@@ -47,14 +66,14 @@ export const CAPPED = {
 // One model as loaded. Returns a new model (the file's arrays untouched), or the same one if it is not one of these.
 export function caps2312(P0, name, opt = CAPPED[name]) {
   if (!opt || !P0?.si || !P0.eyes?.length) return P0;
-  const t0 = performance.now(), P = push(P0, opt, name);
+  const t0 = performance.now(), P = push(opt.straw ? halved(P0, opt) : P0, opt, name);
   CAPS2312.ms += performance.now() - t0;
   return P;
 }
 const ink = (P, v) => (P.col[v * 3] << 16) | (P.col[v * 3 + 1] << 8) | P.col[v * 3 + 2], num = (h) => (h == null ? -1 : parseInt(h, 16));
 function push(P0, o0, name) {
   const o = { ...o0, cap: o0.cap.map(num), skin: o0.skin.map(num), hair: o0.hair.map(num), band: num(o0.band), peak: num(o0.peak) };
-  const P = { ...P0, pos: Array.from(P0.pos), nrm: Array.from(P0.nrm), aoMap: P0.aoMap && new Map(P0.aoMap) };
+  const P = { ...P0, pos: P0.pos.slice(), nrm: P0.nrm.slice(), aoMap: P0.own ? P0.aoMap : P0.aoMap && new Map(P0.aoMap) };
   const hb = P0.bones.indexOf('head'), eyeY = P0.eyes[0].pivot[1], cap = [], head = [];
   for (let v = 0, n = P0.pos.length / 3; v < n; v += 3) {
     if (P0.si[v * 4] !== hb || P0.sw[v * 4] < 0.5 || P0.pos[v * 3 + 1] < eyeY - 0.35) continue;
@@ -62,7 +81,7 @@ function push(P0, o0, name) {
     if (o.cap.includes(c)) cap.push(v, v + 1, v + 2); else if (o.skin.includes(c) || o.hair.includes(c)) head.push(v);
   }
   if (o.sink) { sunk(P0, P, o, cap, head, eyeY); CAPS2312.stats[name] = { corners: head.length * 3 }; return P; }
-  const place = o.turn ? turned(P0, o, cap, head) : o.helmet ? helmet(P0, o, cap) : raised(P0, o, cap, head, eyeY);
+  const place = o.turn ? turned(P0, o, cap, head) : o.helmet ? helmet(P0, o, cap) : o.straw ? strawHat(P0, o, cap) : raised(P0, o, cap, head, eyeY);
   // (one place at a time: every corner there moves together, and takes its baked occlusion along)
   const seen = new Map();
   for (const v of cap) {
@@ -76,7 +95,7 @@ function push(P0, o0, name) {
     }
     for (let i = 0; i < 3; i++) P.pos[v * 3 + i] = q[i];
   }
-  light(P0, P, cap, eyeY);
+  if (o.straw) { under(P0, P, o, cap, eyeY); tied(P0, P, o); P.straw = { brim: o.brim, tilt: o.tilt, back: o.back }; } else light(P0, P, cap, eyeY);
   shade(P0, P, cap);
   CAPS2312.stats[name] = { corners: cap.length };
   return P;
@@ -180,6 +199,60 @@ function helmet(P0, o, cap) {
     const u = smooth(0, 0.75, (p[1] - front) / (top - front)), w = r > R + 0.002 ? (r - R) * o.len : r - R, q = r > R + 0.002 ? (R + w) / r : 1;
     return [p[0] * q, p[1] + o.up * f * (1 - u) + (r > R + 0.002 ? w * o.tip : 0), p[2] * q];
   };
+}
+
+// ---- a straw hat that was a ball with a board through it: the ball's lower half away, then the rest set on the head as one piece
+const BRIM_R = 0.3;   // (what is further out than this is the brim)
+function halved(P0, o) {
+  const hat = num(o.cap[0]), hb = P0.bones.indexOf('head'), n = P0.pos.length / 9, keep = [];
+  for (let t = 0; t < n; t++) {
+    const v = t * 3, q = [0, 1, 2].map((k) => at(P0, v + k));
+    if (!(ink(P0, v) === hat && P0.si[v * 4] === hb && q.every((p) => p[1] < o.base + 1e-3 && Math.hypot(p[0], p[2]) < BRIM_R))) keep.push(t);
+  }
+  const P = { ...P0, tris: P0.tris - (n - keep.length) };
+  for (const [k, w] of [['pos', 9], ['nrm', 9], ['col', 9], ['si', 12], ['sw', 12]]) { const A = P0[k], B = new A.constructor(keep.length * w); let i = 0; for (const t of keep) for (let j = t * w; j < (t + 1) * w; j++) B[i++] = A[j]; P[k] = B; }
+  return P;
+}
+function strawHat(P0, o, cap) {
+  const pts = cap.map((v) => [ink(P0, v), at(P0, v)]), ball = pts.filter(([c, p]) => c !== o.band && Math.hypot(p[0], p[2]) < BRIM_R).map((e) => e[1]), brim = pts.filter(([c, p]) => c !== o.band && Math.hypot(p[0], p[2]) >= BRIM_R).map((e) => e[1]), tie = pts.filter(([c]) => c === o.band).map((e) => e[1]);
+  const mid = (A, i) => (Math.max(...A.map((p) => p[i])) + Math.min(...A.map((p) => p[i]))) / 2, yb = mid(brim, 1), zc = mid(brim, 2), half = Math.max(...brim.map((p) => p[1])) - yb, ty = mid(tie, 1), tz = mid(tie, 2);
+  // the crown's outline (its corners), by height over its foot: across and along the head
+  const rows0 = Math.min(...ball.map((p) => p[1]));
+  const rows = [...new Set(ball.map((p) => p[1]))].sort((a, b) => a - b).map((y) => { const R = ball.filter((p) => p[1] === y); return [y - rows0, Math.max(...R.map((p) => Math.abs(p[0]))), Math.max(...R.map((p) => Math.abs(p[2] - zc)))]; });
+  function wide(h) { for (let i = 1; i < rows.length; i++) if (h <= rows[i][0]) { const [a, b] = [rows[i - 1], rows[i]], t = Math.max(0, (h - a[0]) / (b[0] - a[0])); return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; } return [0, 0]; }
+  const c = Math.cos(o.tilt), s = Math.sin(o.tilt), round = 1 / Math.cos(Math.PI / 12);   // (the ribbon has twelve corners: its sides clear the crown, not only they)
+  return (p, col) => {
+    let x = p[0], h = p[1] - yb, z = p[2] - zc;
+    if (col === o.band) {
+      const a = Math.atan2(p[0], p[2] - tz), up = p[1] > ty ? 0.045 : 0.002, [wx, wz] = wide(up); h = half + up;
+      x = Math.sin(a) * (wx + o.clear) * round; z = Math.cos(a) * (wz + o.clear) * round;
+    } else if (Math.hypot(p[0], p[2]) < BRIM_R) h = half - 0.002 + (p[1] - rows0);   // (the crown's foot in the brim)
+    else { x *= o.wide; z *= o.wide; }
+    return [x, o.brim + h * c + z * s, zc - o.back + z * c - h * s];
+  };
+}
+// the ponytail's root, which stood up into the hat: its corners down to a plane under the brim, each straight along the hat's own axis
+function tied(P0, P, o) {
+  const T = ['tail0', 'tail1'].map((b) => P0.bones.indexOf(b)), c = Math.cos(o.tilt), s = Math.sin(o.tilt), A = [];
+  for (let v = 0, n = P0.pos.length / 3; v < n; v++) if (T.includes(P0.si[v * 4])) A.push(v);
+  let top = -1, z0 = 0; for (const v of A) if (P0.pos[v * 3 + 1] > top) { top = P0.pos[v * 3 + 1]; z0 = P0.pos[v * 3 + 2]; }   // (the knot: under its highest corner)
+  for (const v of A) {
+    const p = at(P0, v), y = p[1] - o.brim, z = p[2] + o.back, h = y * c - z * s, f = z * c + y * s, lim = -o.tail[0] - o.tail[1] * Math.max(0, z0 - p[2]);
+    if (h <= lim) continue;
+    const q = [p[0], o.brim + lim * c + f * s, -o.back + f * c - lim * s].map(Math.fround), w = P.aoMap?.get(aoKey(p));
+    if (w !== undefined) P.aoMap.set(aoKey(q), w);
+    for (let i = 0; i < 3; i++) P.pos[v * 3 + i] = q[i];
+  }
+}
+// the head that came out from under the ball, all round: its baked occlusion eased back to open air, a little dark by the brim
+function under(P0, P, o, cap, eyeY) {
+  if (!P.aoMap) return;
+  const mine = new Set(cap), t = Math.tan(o.tilt);
+  for (let v = 0, n = P0.pos.length / 3; v < n; v++) {
+    const p = at(P0, v), d = o.brim + (p[2] + o.back) * t - p[1];
+    if (mine.has(v) || p[1] < eyeY - 0.06 || d < 0) continue;
+    const k = aoKey(p), f = P.aoMap.get(k); if (f !== undefined) P.aoMap.set(k, Math.max(f, 0.62 + 0.38 * smooth(0, 0.06, d)));
+  }
 }
 
 // the skin that has come out from under the cap: its baked occlusion eased back to open air, still a little dark by the edge

@@ -38,7 +38,9 @@ import { Kit, MAT, rbox, cyl } from './props.js';
 import { skiff as eSkiff } from './props-esmer.js';   // (PLACES-164 §13: the skiff that waits off Knartas' harbour)
 import { PLACES164 } from './places164.js';   // (PLACES-164 §13: Knartas' boat comes in by the light; Mosquibee's shuttle shadow)
 import { isle1912 } from './isles1912/common.js';
+import { NEW1912 as LD1912 } from './isles1912/liftdock.js';   // (ISLES-1912 the Lift Dock: the goods out of the ways)
 import { NEW1912 as UG1912, ANCHORS as UG_A } from './isles1912/undergas.js';   // (ISLES-1912 Under Celebration: the pump engine moved, the second one cut)
+import { NEW1912 as PF1912, ANCHORS as PF_A } from './isles1912/platform.js';   // (ISLES-1912 the Platform: the mine and the lift moved)
 // ISLESTOPS-2112: two residents' stops on the planner's ground again after the islands as the original's (ISLES-1912): the
 // porter's knock at the hotel's moved door stood 1 m off it, Quill's "boats" stop over the clouds where Knartas' basin
 // now is; ?islestops2112=old: as before
@@ -203,15 +205,19 @@ export const ISLE_PEOPLE = {
     } },
   ] },
   // ---------------------------------------------------------------- the Platform: the Wannies' village and mine (spots: zislands.js R.wannie.npcSpots)
+  // (ISLES-1912: the miners and the foreman work where the mine, the lift and their goods now stand (isles1912/platform.js);
+  //  ?isles1912platform=old: as before)
   platform: { people: [
     { id: 'pf_foreman', char: 'zmole1', tint: '#f8f0e0', color: '#d8c090', speed: 0.75, rounds: {
-      ord: [op('pfo_yard', 29.2, -25.0, PI, 'stand', [12, 18], { gest: ['nod'] }), at('pfo_crates', 18.2, -22.8, 'browse', [6, 9], { d: 1.0, dir: PI }), at('pfo_lift', 27.3, -21.9, 'stand', [6, 9], { d: 2.6, dir: -PI / 2 })],
+      ord: [op('pfo_yard', 29.2, -25.0, PI, 'stand', [12, 18], { gest: ['nod'] }), ...(PF1912 ? [at('pfo_crates', 16.3, -24.0, 'browse', [6, 9], { d: 1.2, dir: PI / 2 }), at('pfo_lift', PF_A.lift.x, PF_A.lift.z, 'stand', [6, 9], { d: 2.8, dir: 0 })] : [at('pfo_crates', 18.2, -22.8, 'browse', [6, 9], { d: 1.0, dir: PI }), at('pfo_lift', 27.3, -21.9, 'stand', [6, 9], { d: 2.6, dir: -PI / 2 })])],
     } },
     { id: 'pf_miner1', char: 'zmole1_b', tint: '#e6e2f0', color: '#a8a0c8', speed: 0.85, rounds: {
-      ord: [at('m1_mine', 27.5, -9.5, 'tend', [12, 18], { d: 3.6, dir: -PI / 2 + 0.4, carry: 'crate' }), at('m1_crates', 18.2, -22.8, 'put', [5, 7], { carry: null, d: 1.0, dir: 0 })],
+      ord: PF1912 ? [at('m1_mine', PF_A.mine.x, PF_A.mine.z, 'tend', [12, 18], { d: 3.8, dir: PI / 2 + 0.4, carry: 'crate' }), at('m1_crates', 16.3, -30.6, 'put', [5, 7], { carry: null, d: 1.2, dir: PI / 2 })]
+        : [at('m1_mine', 27.5, -9.5, 'tend', [12, 18], { d: 3.6, dir: -PI / 2 + 0.4, carry: 'crate' }), at('m1_crates', 18.2, -22.8, 'put', [5, 7], { carry: null, d: 1.0, dir: 0 })],
     } },
     { id: 'pf_miner2', char: 'zmole1_b', tint: '#f0e6dc', color: '#c8a888', speed: 0.85, start: 1, rounds: {
-      ord: [at('m2_mine', 27.5, -9.5, 'tend', [12, 18], { d: 3.6, dir: -PI / 2 - 0.5 }), at('m2_barrel', 31.5, -15.6, 'dip', [5, 7], { d: 0.9, dir: 0 })],
+      ord: PF1912 ? [at('m2_mine', PF_A.mine.x + 3.9, PF_A.mine.z, 'tend', [12, 18], { d: 1.4, dir: PI / 2 }), at('m2_barrel', 16.5, -38.9, 'dip', [5, 7], { d: 1.4, dir: PI / 2 })]
+        : [at('m2_mine', 27.5, -9.5, 'tend', [12, 18], { d: 3.6, dir: -PI / 2 - 0.5 }), at('m2_barrel', 31.5, -15.6, 'dip', [5, 7], { d: 0.9, dir: 0 })],
     } },
     { id: 'pf_vill1', char: 'zmole2', tint: '#fff4ec', color: '#f0c8a8', speed: 0.8, rounds: {
       ord: [at('v1_bench', 32.2, 8.2, 'stand', [10, 14], { d: 1.0 }), dr('v1_home', 27.3, 7.9, [10, 14]), at('v1_barrel', 30.2, 15.7, 'tend', [5, 7], { d: 1.2 })],
@@ -224,18 +230,20 @@ export const ISLE_PEOPLE = {
     } },
   ] },
   // ---------------------------------------------------------------- the Lift Dock (LIFT −4.9, 12.1; CARGO DOCK 9.6, 6.6; the pad −17.4, 14.6)
+  // (ISLES-1912: at the goods where they now stand (isles1912/liftdock.js), out of the ways; the lift's operator between the
+  //  two ways over the long deck; ?isles1912liftdock=old: as before)
   liftdock: { people: [
     { id: 'ld_op', char: 'keeper', tint: '#f0f6ff', color: '#a8c0e8', speed: 0.75, rounds: {
-      ord: [at('op_lift', -4.9, 12.1, 'stand', [14, 20], { d: 0.6, gest: ['sigh'] }), at('op_crates', -0.4, 13.6, 'browse', [6, 9], { d: 1.0 })],
+      ord: [...(LD1912 ? [op('op_lift', -7.0, 13.3, 2.7, 'stand', [14, 20], { gest: ['sigh'] }), at('op_crates', 0.78, 10.62, 'browse', [6, 9], { d: 1.0, dir: 0 })] : [at('op_lift', -4.9, 12.1, 'stand', [14, 20], { d: 0.6, gest: ['sigh'] }), at('op_crates', -0.4, 13.6, 'browse', [6, 9], { d: 1.0 })])],
     } },
     { id: 'ld_crane', char: 'ztri1', tint: '#f6fff0', color: '#b8e0a0', speed: 0.85, rounds: {
-      ord: [at('cr_dock', 9.4, 3.3, 'tend', [14, 20], { d: 2.0, dir: 0 }), at('cr_crates', 7.6, 14.6, 'stand', [6, 9], { d: 1.2 })],
+      ord: [at('cr_dock', 9.4, 3.3, 'tend', [14, 20], { d: 2.0, dir: 0 }), ...(LD1912 ? [at('cr_crates', 8.21, 10.38, 'stand', [6, 9], { d: 1.7, dir: PI })] : [at('cr_crates', 7.6, 14.6, 'stand', [6, 9], { d: 1.2 })])],
     } },
     { id: 'ld_load1', char: 'oku', tint: '#fff4e8', color: '#e8c0a0', speed: 0.95, rounds: {
-      ord: [at('l1_a', 7.6, 14.6, 'put', [4, 6], { carry: 'crate', d: 1.0 }), at('l1_b', -2.4, 16.1, 'draw', [4, 6], { carry: null, d: 1.0, hold: null }), at('l1_rest', 3.6, 14.6, 'stand', [5, 7], { d: 1.4 })],
+      ord: [...(LD1912 ? [at('l1_a', 10.15, 14.9, 'put', [4, 6], { carry: 'crate', d: 1.3, dir: -PI / 2 }), at('l1_b', -2.5, 17.1, 'draw', [4, 6], { carry: null, d: 1.0, dir: PI, hold: null }), at('l1_rest', 3.7, 12.9, 'stand', [5, 7], { d: 1.4, dir: PI / 2 })] : [at('l1_a', 7.6, 14.6, 'put', [4, 6], { carry: 'crate', d: 1.0 }), at('l1_b', -2.4, 16.1, 'draw', [4, 6], { carry: null, d: 1.0, hold: null }), at('l1_rest', 3.6, 14.6, 'stand', [5, 7], { d: 1.4 })])],
     } },
     { id: 'ld_load2', char: 'zbee1_b', tint: '#fff0f0', color: '#f0a8a8', speed: 1.05, start: 1, rounds: {
-      ord: [at('l2_a', 3.6, 14.6, 'put', [4, 6], { carry: 'crate', d: 1.0 }), at('l2_b', -11.9, 13.6, 'put', [4, 6], { carry: null, d: 1.0 })],
+      ord: [...(LD1912 ? [at('l2_a', 3.7, 12.9, 'put', [4, 6], { carry: 'crate', d: 1.2, dir: -PI / 2 }), at('l2_b', -10.3, 13.2, 'put', [4, 6], { carry: null, d: 1.1, dir: -PI / 2 })] : [at('l2_a', 3.6, 14.6, 'put', [4, 6], { carry: 'crate', d: 1.0 }), at('l2_b', -11.9, 13.6, 'put', [4, 6], { carry: null, d: 1.0 })])],
     } },
   ] },
   // ---------------------------------------------------------------- the Old Watch (tower 9.9, −18; telescope 9.4, 15.8)

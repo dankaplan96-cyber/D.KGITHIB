@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { mat } from '../engine/rig.js';
 import { textures, stepMat } from '../engine/textures.js';
 import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, pipe, slab, soft, softMat, canvasTex } from './props.js';
-import { wears, doorSill, wellSlate } from './roomkinds2312.js';   // (TEXROUND-2312)
+import { wears, doorSill, wellSlate, slateRockMat } from './roomkinds2312.js';   // (TEXROUND-2312)
 import * as P from './props.js';
 import { dressHomeLife } from './homelife.js';
 import { mergeStatic } from '../engine/merge.js';
@@ -29,6 +29,8 @@ const BRIX512_IN = (() => { try { return new URLSearchParams(globalThis.location
 // is drawn from the room's CutSet and cut down to the rim's height while it stands between the camera and his feet,
 // whole again when he walks on; its collider stays as it was. `?cut1812=old`: never cut, as before.
 export const CUT1812 = typeof location === 'undefined' || !/[?&]cut1812=old\b/.test(location.search);
+// BEHIND-2412: so does a tall piece standing free in a room (RoomBuilder.behind). `?behind=old`: it stays whole
+export const BEHIND2412 = typeof location === 'undefined' || !/[?&]behind=old\b/.test(location.search);
 // One CutSet a room: every cut piece's two looks (whole, cut) in one mesh per material, the index buffer holding the look
 // each piece has now (rewritten only when one changes): a room's cut pieces cost one draw per material between them.
 class CutSet {
@@ -56,11 +58,12 @@ class CutSet {
     const bb = new THREE.Box3().setFromObject(full);
     this.pieces.push({ name, x0: B.cx + bb.min.x, x1: B.cx + bb.max.x, z0: B.cz + bb.min.z, z1: B.cz + bb.max.z, y0: bb.min.y, top: bb.max.y, cut: false });
     this.write();
+    return this.pieces[i];
   }
   merge(mesh, look) {
     const g = mesh.geometry, mat = mesh.material, n = g.attributes.position.count;
     let a = this.acc.get(mat);
-    if (!a) { a = { pos: [], nor: [], uv: [], col: g.attributes.color ? [] : null, idx: [], nv: 0, looks: new Map(), cast: mesh.castShadow }; this.acc.set(mat, a); }
+    if (!a) { a = { pos: [], nor: [], uv: [], col: g.attributes.color ? [] : null, idx: [], nv: 0, looks: new Map(), cast: mesh.castShadow && g.index.count > 6 }; this.acc.set(mat, a); }
     const cat = (to, from) => { for (let j = 0; j < from.length; j++) to.push(from[j]); };
     cat(a.pos, g.attributes.position.array); cat(a.nor, g.attributes.normal.array); cat(a.uv, g.attributes.uv.array);
     if (a.col) cat(a.col, g.attributes.color?.array || new Float32Array(n * 3).fill(1));
@@ -82,6 +85,7 @@ class CutSet {
   }
   // the index buffers: each piece's look now
   write() {
+    for (const p of this.pieces) p.look?.(p.cut);   // (BEHIND-2412: a door leaf, a curtain: no part of these meshes)
     for (const { mesh, a } of this.meshes.values()) {
       const ix = mesh.geometry.index, out = ix.array; let o = 0;
       this.pieces.forEach((p, i) => { const r = a.looks.get(i * 2 + (p.cut ? 1 : 0)); if (r) { for (let j = 0; j < r[1]; j++) out[o + j] = a.idx[r[0] + j]; o += r[1]; } });
@@ -240,6 +244,14 @@ export class RoomBuilder {
       k.add(rbox(t + 0.1, 0.12, D + t + 0.04, 0.055), o.cap, W / 2 + t / 2, rh + 0.04, -t / 2 + 0.02);
     }
     this.wallCols(W, D, H, t, cx0, cz0);
+  }
+  // (BEHIND-2412) a tall piece in the room's CutSet: draw(kit, cut) gives its two looks; it gives way from its far side only
+  behind(draw, name) {
+    if (!BEHIND2412) { draw(this.k, false); return null; }
+    this.cutSet ??= new CutSet(this);
+    const p = this.cutSet.add((kk) => draw(kk, false), (kk) => draw(kk, true), name);
+    p.x1 -= 0.3; p.z1 -= 0.3;
+    return p;
   }
   // an inside partition from (x0, z0) to (x1, z1) (axis-aligned), h high (LBA2's interiors: low dividers with a
   // wooden cap and rounded ends, or full walls), with doorways [{ at, w }] measured from (x0, z0)
@@ -1190,7 +1202,7 @@ function buildWell(scene, physics) {
     floor: wears('well', 'floor', () => MAT.stone('slate', 3.6)), slab: MAT.rubble('slate'), rimMat: MAT.rubble('slate'),
     body: slate, rail: MAT.stone('slate', 1), cap: wears('well', 'cap', () => MAT.stone('slate', 1.4)), rimH: 0.55,
   });
-  const rockMat = M('slaterockmat', () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }));
+  const rockMat = slateRockMat();
   const stalMat = M('stalmat', () => new THREE.MeshStandardMaterial({ map: stalTex(), roughness: 0.6 }));
   // dressed slate blocks and rough outcrops along the far walls (clear of the pipe, the shaft, the crack and the vein)
   const block = (x, z, w, d, h, ry = 0, y = 0) => {

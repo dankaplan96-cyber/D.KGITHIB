@@ -21,6 +21,7 @@ import { bwFlat, bwSlabGeo } from './finish2112desert.js';   // (FINISH-2112: th
 import { bbox, tm, TILE } from './kit.js';
 import { textures } from '../engine/textures.js';
 import { hfCrest, hfSlabs, hfNoStand } from './desertflat.js';   // (HARBOURFLAT-2012: the breakwater's walk a flat slab on each collider, the rubble under it; the pallet not stood on; ?harbourflat=old: the kit's)
+import { paveTile, courseBox } from './quay2312.js';   // (TEXROUND-2312: long edge stones, larger paving; ?texround2312=old-quay)
 import { BW2012, bwPaving, bwRough, bwRock, bwRockMat, BWROCK, bwRevetment } from './breakwater2012.js';   // (BREAKWATER-2012: the slabs paved in large irregular stones, not flagstones; ?breakwater2012=old: HARBOURFLAT's)
 import { ferryQuay2112, fqTopAt, FQB, FQ_LINES, fqKitGeometry } from './desertquay2112.js';   // (FERRYQUAY-2112: the berth quay in the arm's stone; ?ferryquay2112=old)
 import { D5, ARM, ARM_RY, ARM_RAMP, BREAKWATER, BW_PLAN, GREEN_LH, RED_LH, HARBOUR_KIT, HARBOUR_CRATES, SHUTTLE_D5, OLD_PIER, FERRY_MOOR, FERRY_D5 } from './desert1812/harbour.js';
@@ -152,8 +153,8 @@ export function buildD5({ R, B, col, H, W, group, physics }) {
     const zt = FQB ? FQ_LINES.zN - 0.31 : ARM.z0, Lt = ARM.z1 - zt, czt = (zt + ARM.z1) / 2, cxt = ARM.x(czt);
     armBody = [bbox(ARM.w, top - 0.12 - bot, L, 0.05, TILE.stone), cx, (top - 0.12 + bot) / 2, cz, ry];   // (laid by ferryQuay2112 below, with the ring: DESERTAO-2212)
     for (const k of [-1, 1]) { const ox = k * (ARM.w / 2 - 0.3) * Math.cos(ry), oz = -k * (ARM.w / 2 - 0.3) * Math.sin(ry);
-      B.add(bbox(0.62, 0.14, Lt + 0.02, 0.03, 1.2), coping, cxt + ox, top - 0.07, czt + oz, 0, ry, 0); }
-    B.add(bbox(ARM.w - 1.2, 0.12, Lt, 0.0, TILE.stone), coping, cxt, top - 0.07, czt, 0, ry, 0);   // (1 cm under the copings: no shared top face)
+      B.add(courseBox(bbox(0.62, 0.14, Lt + 0.02, 0.03, 1.2), 0.62), coping, cxt + ox, top - 0.07, czt + oz, 0, ry, 0); }
+    B.add(bbox(ARM.w - 1.2, 0.12, Lt, 0.0, paveTile()), coping, cxt, top - 0.07, czt, 0, ry, 0);   // (1 cm under the copings: no shared top face)
     const q = { type: 'box', x: cx, z: cz, hw: ARM.w / 2, hd: L / 2, rot: ry, top, seeThrough: true };
     col(q); solids.push({ ...q, piece: 'arm', tread: true });
   }

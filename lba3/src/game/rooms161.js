@@ -36,6 +36,7 @@ import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex, table, chair, counter,
   rug, bench, locker, cargoCrate, plate, jar, chest, wallSconce, wallShelf, flowerTub, planterBox, handCart, workbench, toolBoard,
   noticeBoard, floorLamp, torus } from './props.js';
 import { wears, doorSill } from './roomkinds2312.js';   // (TEXROUND-2312)
+import { texround } from '../engine/texround2312.js';
 import { goodsShelf, sackPile, basket, hanging, boxStack } from './roomdress.js';
 import { W1812, stillWater, stillDisc, stillRect } from './oldwater.js';   // (WATER-1812: the women's bath's pool; ?water1812=old)
 import './text/rooms161.js';
@@ -321,7 +322,7 @@ function court(scene, physics, reg) {
   const B = new RoomBuilder(scene, physics, id, at.x, at.z), R = B.room, k = B.k;
   R.view = 14; R.follow = 0.8; R.music = 'desert_in'; R.surface = 'stone';
   const LX = -W / 2, RX = W / 2, BZ = -D / 2, FZ = D / 2;
-  const body = MAT.plaster('#f0cca4'), stone = MAT.stone('sand'), dfr = MAT.paint('#7a5a3a', 0.5);
+  const body = MAT.plaster('#f0cca4'), stone = wears(id, 'stone', () => MAT.stone('sand')), dfr = MAT.paint('#7a5a3a', 0.5);
   shellOf(B, { W, D, H, floor: MAT.tiles('#e2c69c', '#d6b88c', '#a88a64', false, 3), body, dado: MAT.paint('#c86a3a', 0.6),
     left: [{ kind: 'door', at: P.mbath.z, w: 1.5, h: 2.5, y0: 0, frame: dfr, view: darkView() }, { kind: 'door', at: P.wbath.z, w: 1.5, h: 2.5, y0: 0, frame: dfr, view: darkView() }],
     back: [{ kind: 'window', at: -4.2, w: 1.0, h: 1.2, y0: 1.6, curtain: '#f2e2c8' }, { kind: 'window', at: 3.4, w: 1.0, h: 1.2, y0: 1.6, curtain: '#f2e2c8' }],
@@ -363,8 +364,8 @@ function court(scene, physics, reg) {
   }
   // ---- the raised beds with palms (S29's corner blocks: north-west, north-east), plants by the bar's door
   // (flush with the walls, the bench and the pilaster beside them: no slot a body could wedge in)
-  raisedBed(B, -7.62, BZ + 0.95, 1.8, 1.9, 0.6); k.at(-7.62, 0.6, BZ + 0.95, 0.6, () => palm(k, 3.0, 1.0)); keep(B, reg, id, 'bed', -7.62, BZ + 0.95, 0.9, 0.95);
-  raisedBed(B, 7.76, BZ + 0.95, 2.68, 1.9, 0.6); k.at(7.76, 0.6, BZ + 0.95, 2.1, () => palm(k, 3.2, 1.0)); keep(B, reg, id, 'bed', 7.76, BZ + 0.95, 1.34, 0.95);
+  raisedBed(B, -7.62, BZ + 0.95, 1.8, 1.9, 0.6, { stone }); k.at(-7.62, 0.6, BZ + 0.95, 0.6, () => palm(k, 3.0, 1.0)); keep(B, reg, id, 'bed', -7.62, BZ + 0.95, 0.9, 0.95);
+  raisedBed(B, 7.76, BZ + 0.95, 2.68, 1.9, 0.6, { stone }); k.at(7.76, 0.6, BZ + 0.95, 2.1, () => palm(k, 3.2, 1.0)); keep(B, reg, id, 'bed', 7.76, BZ + 0.95, 1.34, 0.95);
   for (const z of [P.bar.z - 1.5, P.bar.z + 1.4]) B.put(RX - 0.5, z, 0, (kk) => pottedPlant(kk, { kind: 'spiky', s: 1.3, potColor: '#c86a3a' }));
   // the south-west corner (S29's stepped block): jars stacked on two stone steps
   k.add(rbox(2.0, 0.3, 1.2, 0.03), stone, -8.1, 0.15, FZ - 0.6); k.add(rbox(1.2, 0.3, 0.6, 0.03), stone, -8.5, 0.45, FZ - 0.3);
@@ -409,7 +410,7 @@ function court(scene, physics, reg) {
 // ================================================================ the baths (S25, S30): one shell, two insides
 // (S25's and S30's plans: a raised step along the west and north walls, the pool sunk in the middle of the floor, the door
 //  in the east wall. Ours: the step 0.15 m, the benches and the shelves on it; the pool's rim low, its water at the floor)
-const BAND = 0.15;
+const BAND = 0.15, SANDSTEP = texround('bathstep');
 function bathShell(B, id, reg, { wall, dado }) {
   const P = HC_PLAN[id], { W, D, H } = P, k = B.k, LX = -W / 2, BZ = -D / 2, FZ = D / 2, RX = W / 2;
   shellOf(B, { W, D, H, floor: MAT.tiles('#e8e0d0', '#d8ccb8', '#7a8a8a', true, 6), body: MAT.plaster(wall), dado: MAT.paint(dado, 0.4),
@@ -417,7 +418,8 @@ function bathShell(B, id, reg, { wall, dado }) {
     east: [{ at: P.door.z, w: 1.5 }] });
   reg0(reg, id);
   // the step: along the west wall, and along the north wall to 1 m short of the east wall
-  const band = MAT.tiles('#5fb0c8', '#e8f0ec', '#3a6a7a', true, 4);
+  // (TEXROUND-2312, ?texround2312=old-bathstep: in sand; the blue was Twinsen's tunic's, and his outline was lost on it)
+  const band = SANDSTEP ? MAT.tiles('#dfc49a', '#ece0c8', '#9a8264', true, 4) : MAT.tiles('#5fb0c8', '#e8f0ec', '#3a6a7a', true, 4);
   for (const [x0, x1, z0, z1] of [[LX, LX + 1.75, BZ, FZ], [LX + 1.75, RX - 1.0, BZ, BZ + 0.9]]) {
     k.add(rbox(x1 - x0, BAND, z1 - z0, 0.02), band, (x0 + x1) / 2, BAND / 2, (z0 + z1) / 2);
     B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2 + 0.03, (z1 - z0) / 2 + 0.03, BAND);
@@ -435,7 +437,7 @@ function bathShell(B, id, reg, { wall, dado }) {
 }
 // a pool's square rim (outer w × d centred x, z), rh high; solid: he does not stand on it
 function poolRim(B, x, z, w, d, rh, rim = 0.28) {
-  const k = B.k, m = MAT.stone('sand');
+  const k = B.k, m = wears(B.room.id, 'stone', () => MAT.stone('sand'));
   for (const [px, pz, pw, pd] of [[x, z - d / 2 + rim / 2, w, rim], [x, z + d / 2 - rim / 2, w, rim], [x - w / 2 + rim / 2, z, rim, d - 2 * rim], [x + w / 2 - rim / 2, z, rim, d - 2 * rim]]) { k.add(rbox(pw, rh, pd, 0.03), m, px, rh / 2, pz); B.col(px, pz, pw / 2, pd / 2, rh); }
 }
 // benches, towels, plants: what both baths have (on the step: y BAND)
@@ -607,11 +609,11 @@ function secret(scene, physics, reg) {
     for (const s of [-1, 1]) k.add(rbox(0.06, 0.32, 0.5, 0.01), iron, L.x + s * 0.2, H + 0.08, L.z);
     k.at(L.x, Q + 2.8, L.z + 0.65, 0, () => { k.add(rbox(1.34, 0.5, 0.04, 0.01), MAT.wood('dark'), 0, 0, 0); k.add(plane(1.26, 0.42), MAT.map(signTex(['LIFT', 'UP TO THE BATHS'], '#efe2c2', '#2f4a50', 288, 96), 0.7), 0, 0, 0.022); });
     k.at(L.x + 0.78 + cw / 2, Q + 1.9, L.z + 0.55, Math.PI / 2, () => { k.add(rbox(0.04, 0.22, 0.04, 0.01), iron, 0, 0.12, 0.04); k.add(cyl(0.09, 0.1, 0.26, 8), MAT.glow('#ffe0a0', '#ffb040', 1.8), 0, -0.06, 0.17); k.add(cyl(0.12, 0.06, 0.06, 8), iron, 0, 0.1, 0.17); k.add(cyl(0.07, 0.07, 0.03, 8), iron, 0, -0.2, 0.17); });
-    const band = MAT.plaster('#e2d4b4'), y0 = Q + 0.8, bh = 1.0, z0 = P.passage.z - 1.25, z1 = P.passage.z + 1.25;
+    const band = MAT.plaster('#e2d4b4'), edge = wears(id, 'cap', () => MAT.stone('grey', 1.2)), y0 = Q + 0.8, bh = 1.0, z0 = P.passage.z - 1.25, z1 = P.passage.z + 1.25;
     k.add(rbox(W, bh, 0.04, 0.01), band, 0, y0 + bh / 2, BZ + 0.02);
     for (const [a, b] of [[BZ, z0], [z1, FZ]]) k.add(rbox(0.04, bh, b - a, 0.01), band, LX + 0.02, y0 + bh / 2, (a + b) / 2);
-    for (const [a, b] of [[BZ, z0], [z1, FZ]]) k.add(rbox(0.06, 0.06, b - a, 0.01), MAT.stone('grey', 1.2), LX + 0.03, y0 + bh + 0.03, (a + b) / 2);
-    k.add(rbox(W, 0.06, 0.06, 0.01), MAT.stone('grey', 1.2), 0, y0 + bh + 0.03, BZ + 0.03);
+    for (const [a, b] of [[BZ, z0], [z1, FZ]]) k.add(rbox(0.06, 0.06, b - a, 0.01), edge, LX + 0.03, y0 + bh + 0.03, (a + b) / 2);
+    k.add(rbox(W, 0.06, 0.06, 0.01), edge, 0, y0 + bh + 0.03, BZ + 0.03);
   }
   k.add(cyl(0.012, 0.012, H - Q - 0.6, 4), MAT.steel(), L.x, Q + (H - Q) / 2 + 0.3, L.z);
   B.col(L.x, L.z - 0.6, 0.85, 0.06, H, { noStand: true });

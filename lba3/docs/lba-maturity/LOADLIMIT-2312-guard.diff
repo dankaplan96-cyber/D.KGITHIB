@@ -1,0 +1,29 @@
+--- a/lba3/tests/feedback-guard.mjs
++++ b/lba3/tests/feedback-guard.mjs
+@@ -191,7 +191,7 @@
+     const G = game;
+     if (G.state !== 'title' && G.screen !== 'title') { /* in play: the save is loaded over it, as Continue does at the title */ }
+     window.__fgFresh();
+-    G.testFreeze = false; G.startContinue();
++    G.testFreeze = false; G.startContinue(); window.__fgT = performance.now(); window.__fgW ||= setInterval(() => { const g = game, w = performance.now() - window.__fgT; if (g.testFreeze || w < 15000) return; console.log('[props613] WAIT ' + Math.round(w / 1000) + ' s: ' + JSON.stringify({ state: g.state, areas: !!g._loadingAreas, keysHeld: g.picKeys ? (g.picKeys.up ? 'picture up' : [...g.picKeys.dead].join() || 'sticks') : false, trans: !!g.trans, cutscene: !!g.cutscene, cine: !!g.cine, scene: g.scene323?.why || null, live: !!g.scene323?.live, draws: g._draws, picture: !document.querySelector('#loading').classList.contains('hidden'), hiddenPage: document.hidden, chapter: g.flags.chapterKey })); }, 10000);
+     const t0 = performance.now();
+     let areasMs = null;
+     // (a line the story says once play is under way after a load, as Baldino's radio in the shell for a save from before
+@@ -201,6 +201,8 @@
+       await new Promise((r) => setTimeout(r, 200)); if (areasMs == null && !G._loadingAreas) areasMs = Math.round(performance.now() - t0);
+       if (G.state === 'dialog' && !G._loadingAreas && !G.trans && readThrough < 40) { G.input.taps.add('KeyE'); readThrough++; }
+     }
++    // (the keys under a load's picture don't act, CONTPEOPLE-2312: on a busy PC it was still up here, and the first key was lost)
++    { const t1 = performance.now(), up = !!G.picKeys; while (G.picKeys && performance.now() - t1 < 15000) await new Promise((r) => setTimeout(r, 50)); console.log('[props613] KEYS held at the freeze: ' + (up ? 'yes, ' + Math.round(performance.now() - t1) + ' ms more' : 'no')); }
+     const held = [G._loadingAreas && 'areas', G.state !== 'play' && 'state:' + G.state, G.trans && 'trans'].filter(Boolean).join(',');
+     G.testFreeze = true; G.step(0.2); P.settle(); G.step(0.3); P.settle();
+     window.__fgLoaded = true;
+@@ -575,7 +577,7 @@
+     const saved = { key: raw.flags.chapterKey, mark: !!raw.flags.gen323_open };
+     said.length = 0;
+     window.__fgFresh();   // (GUARD16-613: as a reload leaves the page: the opening under way is in the save, not in memory)
+-    G.testFreeze = false; G.startContinue();
++    G.testFreeze = false; G.startContinue(); window.__fgT = performance.now(); window.__fgW ||= setInterval(() => { const g = game, w = performance.now() - window.__fgT; if (g.testFreeze || w < 15000) return; console.log('[props613] WAIT ' + Math.round(w / 1000) + ' s: ' + JSON.stringify({ state: g.state, areas: !!g._loadingAreas, keysHeld: g.picKeys ? (g.picKeys.up ? 'picture up' : [...g.picKeys.dead].join() || 'sticks') : false, trans: !!g.trans, cutscene: !!g.cutscene, cine: !!g.cine, scene: g.scene323?.why || null, live: !!g.scene323?.live, draws: g._draws, picture: !document.querySelector('#loading').classList.contains('hidden'), hiddenPage: document.hidden, chapter: g.flags.chapterKey })); }, 10000);
+     const t0 = performance.now();
+     while ((G._loadingAreas || G.state !== 'play') && performance.now() - t0 < 300000) await new Promise((r) => setTimeout(r, 200));
+     G.testFreeze = true; G.step(0.3);

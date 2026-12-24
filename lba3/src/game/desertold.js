@@ -28,6 +28,7 @@ import { crystalGem, linkedCore, asShell } from './crystallook.js';
 import { LAMP } from './desertbits2112.js';
 import { tm, pm, ctex, bbox, cyl, lathe, tube, cached, frame, scaleUV, TILE } from './kit.js';
 import { fitAdd } from './worldfit.js';
+import { PATHBITS } from './stone1412.js';   // (PATHBITS-2412: the School's face, lost behind a comment)
 import { roomOcc, occCollider } from './roomocc.js';
 import { DAO } from './aobake.js';   // (DESERTAO-2212: the Hacienda's two houses handed to deserthac2112build.js, which shades them)
 import { HAC } from './deserthac2112.js';   // (DESERTHAC-2112: the yard's walls, the fountain for the well, the guest house's arched west windows: deserthac2112build.js)
@@ -546,7 +547,10 @@ export function buildOldPlaces(C) {
       map: ctex('w80d-lava', 64, 64, (x, Q) => { x.fillStyle = '#c4501c'; x.fillRect(0, 0, Q, Q); const r = rng(77); for (let i = 0; i < 260; i++) { x.fillStyle = ['#e07a2c', '#8e2e10', '#f0a040', '#a83a14'][i % 4]; const w = 2 + r() * 5; x.fillRect(r() * Q, r() * Q, w, w * (0.5 + r())); } }) });
     const sph = () => cached('w80d-sphere', () => new THREE.SphereGeometry(1, 18, 14));
     // (behind the mask, the ridge's rock filled in down to the hollow's floor, so no gap shows between face and slope)
-    { const [bx, bz] = f(0, -2.2), hh = S.h * 0.55; B.add(bbox(S.w + 1.6, hh, 2.8, 0.6, TILE.cliff), tm('cliff', { color: '#c4c0c8' }), bx, g - 0.4 + hh / 2, bz, 0, S.ry, 0); }   // (low: only the gap at the slope's foot, the ridge's own grey above)    { const [cx, cz] = f(0, -0.35); B.add(sph(), mask, cx, g + 4.3, cz, 0, S.ry, 0, S.w / 2 - 0.65, 4.0, 1.45); }
+    { const [bx, bz] = f(0, -2.2), hh = S.h * 0.55; B.add(bbox(S.w + 1.6, hh, 2.8, 0.6, TILE.cliff), tm('cliff', { color: '#c4c0c8' }), bx, g - 0.4 + hh / 2, bz, 0, S.ry, 0); }   // (low: only the gap at the slope's foot, the ridge's own grey above)
+    // (PATHBITS-2412: the face itself, between the brow, the cheeks and the chin: lost behind the note above since SCHOOL-S28,
+    //  so that the cheeks and the nose hung in the air; ?pathbits=old)
+    if (PATHBITS) { const [cx, cz] = f(0, -0.35); B.add(sph(), mask, cx, g + 4.3, cz, 0, S.ry, 0, S.w / 2 - 0.65, 4.0, 1.45); }
     { const [cx, cz] = f(0, -0.15); B.add(sph(), mask, cx, g + 6.4, cz, 0, S.ry, 0, S.w / 2 + 0.15, 1.7, 1.3); }
     { const [cx, cz] = f(0, 0.55); B.add(bbox(2.7, 3.0, 1.6, 0.45, 1), mask, cx, g + 1.4, cz, 0, S.ry, 0); }   // the chin
     for (const s2 of [-1, 1]) {
