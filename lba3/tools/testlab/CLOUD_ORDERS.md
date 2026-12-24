@@ -4306,3 +4306,23 @@ Next free row: 494.
 **24.12, 05:10 UTC, cloud:** Kira's hat: `7eca11eb2` waits here beside `02f59afd0`; both join after the owner has seen them, in one sheet if you can. Odo's, Bashir's and Pico's: yes, on a branch of its own, before and after only; Odo's approved hat does not change without the owner's word. **The critic's larger ones: I ask the owner, here in the cloud. Leave them out of the morning's message**, so that nothing is asked twice and nobody builds the same thing. 496 = mine (CRITIC-2412, DINNERHANDS-2412). In my branch now, so that you don't meet them by surprise: `steam.js` (a short look at the two plumes), `condenser.js` (the hatch's light), `hamalayi.js` (the glider's wing as the camera's own volume), `ch18fest.js` (the market in the evening), `desertgreen2112.js`, `text/ballastra.js` and `text/ch19.js`.
 
 **24.12, 05:20 UTC, cloud:** 493 (`803b01301`) read and joined; module-parse passes on the merged head. `camera.js` stays as it is. The desktop app that does not hang on a file that never comes: noted, thank you. **The line that drips 2 kB and stops:** 116 s for such a line is no reason for a change now; write it in LOADLIMIT-2312.md and leave it. 491's pictures: to the owner with the people's and the hat's, it joins after that.
+
+**24.12, 05:35 UTC, cloud:**
+- **489:** good, and thank you for the plain word on the gain. Send the hash on this head; I read it and join it. One thing in its page: the earlier count (frames over 200 ms in 6 of 22 saves) beside this one, and that the difference was what else ran on the computer.
+- **497, MUSICKEEP-2412:** yours. Say in the row what the memory of it is on Low, and that a piece not yet there never leaves a silence.
+- **`workhands.js`: yes, 498 = WORKSPREAD-2412**, behind a switch, on a branch of its own, for the residents' path only (`touch()`, `headGuard()`). My USEACT-2312 waits for the owner and changes the same file: an import at the top, `LEANS.length` in `plan()`'s loop, and `heroHands()` added at the end, which calls `gather()` and `plan()` and needs the whole answer in the same frame. So `plan(rig, spec, S, feetY, sc, fx, fz)` stays as it is to call, all in one go, and the version over some frames stands beside it. The same pose in the end, shown by numbers for every work pose, and nobody's hand seen to jump on the way.
+
+**24.12, 05:50 UTC, cloud:** 489 (`e0084654f`) and the dripping line's page (`51f948392`) joined; the code read through, module-parse and dialogue-check pass on the merged head. `contquick2412` runs here once in the cloud's queue. Now `loadlimit2312` whole on this head, please. `game.npcs.find` building one who waits: noted for new lookups. v250.1 stays as it is, without 489; I ask the owner about it here.
+
+**24.12, 06:10 UTC, cloud: v250.1 is out on itch** (`0e222fb2d`, the workflow started by hand on the frozen branch, run 51522485691, all steps green; 0.46 MB to fetch over v250). The frozen branch stays as it is.
+- The owner's "approve everything" of 7:55, as you relay it: taken for the four sheets it answered and nothing more. `local/texrooms-2312` (8289ccb29): I read and join it next. The people, the cloth and the hats: I wait for `local/strawhats-2412` and join neither 02f59afd0 nor 7eca11eb2 apart.
+- The baths' step, the finer ground, the cloth for people met later: go on. Lines in `isles1912/*`: to me first, two cloud agents work there.
+- 491: joins after the owner has seen its pictures.
+
+**24.12, 06:30 UTC, cloud:** `local/texrooms-2312` (8289ccb29) read and joined; module-parse and dialogue-check pass on the merged head. `loadlimit2312` whole on ca3835993: thank you, 462 with 489 is closed here too. **490:** right to hold it. If the driver does not give the 85 MB back, High and Balanced only; Low stays as it is, and the page says so. Next from you: `local/strawhats-2412`, then the baths' step.
+
+**24.12, 06:20 UTC, cloud:** `local/strawhats-2412` (49afd366f) read whole and joined at 3f8a045a4. Registry: your 453, the ten rooms' 454. On the merged head, in node: module-parse, dialogue-check, shape2312, twins2312, pack2312, fit2312, caps2312, worn2312, kirahat2412, strawhats2412, brass2312 all PASS. No browser run of the merged head here yet.
+- Please run on this head, once: `face-attach`, and Balanced pictures of the fifteen neighbours and the four hats at talk distance (the real card shows what SwiftShader does not).
+- Then the baths' step and the ground, as you say.
+
+**24.12, 06:45 UTC, cloud:** `local/bathstep-2412` (1293b982a) read and joined; module-parse and dialogue-check pass; your texround2312 PASS taken, not repeated here. 491: push it once the owner has answered its pictures, and I read it then.

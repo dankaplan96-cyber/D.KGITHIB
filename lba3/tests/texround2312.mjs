@@ -10,13 +10,15 @@
 //   6. the ground's new edge and grain on Citadel and the Desert Island alone: every other terrain asks for none
 //   7. Bug Street's pale roofs (part roofs): one size of slab on all their slopes; before, some five times as big
 //   8. the desert quay (part quay): its edge one course of stone across, its paving 1.6 times as large; not a triangle more
+//   9. the outdoor plaster (part plaster) is painted anew, the rooms' plaster is not, and no room here wears the outdoor one
+//  10. the baths' step (part bathstep): sand in both, blue before
 //   4. no growth: our textures are at most 512 px, and take less memory in all than the most they may (MB)
 // SERVE=1 answers this checkout.
 import { launch, open, menu, checker } from './lib/boot.mjs';
 const { check, done } = checker();
-const ROOMS = ['house', 'cellar', 'nbrhouse', 'nellhouse', 'tavern', 'tavcellar', 'pharmacy', 'bazoo', 'ticket', 'baggage', 'bagdown', 'cschool', 'school', 'schoolfoyer', 'schoolpractice', 'office', 'sewer', 'well', 'pumproom', 'hc_secret', 'butemple', 'buhall', 'bu_ship'];
+const ROOMS = ['house', 'cellar', 'nbrhouse', 'nellhouse', 'tavern', 'tavcellar', 'pharmacy', 'bazoo', 'ticket', 'baggage', 'bagdown', 'cschool', 'school', 'schoolfoyer', 'schoolpractice', 'office', 'sewer', 'well', 'pumproom', 'hc_secret', 'butemple', 'buhall', 'bu_ship', 'terminal', 'hc_court', 'hc_wbath', 'hc_mbath'];
 // rooms that open into one another, or stand side by side in one street
-const PAIRS = [['house', 'cellar'], ['house', 'nbrhouse'], ['house', 'nellhouse'], ['nbrhouse', 'nellhouse'], ['tavern', 'tavcellar'], ['tavern', 'pharmacy'], ['tavern', 'bazoo'], ['pharmacy', 'bazoo'], ['ticket', 'baggage'], ['baggage', 'bagdown'], ['tavern', 'baggage'], ['ticket', 'tavern'], ['school', 'schoolfoyer'], ['well', 'pumproom'], ['office', 'pharmacy']];
+const PAIRS = [['house', 'cellar'], ['house', 'nbrhouse'], ['house', 'nellhouse'], ['nbrhouse', 'nellhouse'], ['tavern', 'tavcellar'], ['tavern', 'pharmacy'], ['tavern', 'bazoo'], ['pharmacy', 'bazoo'], ['ticket', 'baggage'], ['baggage', 'bagdown'], ['tavern', 'baggage'], ['ticket', 'tavern'], ['school', 'schoolfoyer'], ['well', 'pumproom'], ['office', 'pharmacy'], ['sewer', 'well'], ['hc_court', 'hc_wbath'], ['hc_court', 'hc_mbath'], ['hc_mbath', 'hc_secret'], ['butemple', 'buhall']];
 const MB = 6;
 
 async function look(query) {
@@ -49,9 +51,12 @@ async function look(query) {
     D.group.updateMatrixWorld(true); const ray = new THREE.Raycaster(); ray.layers.enableAll(); ray.camera = G.camera; const under = (x, z) => { ray.set(new THREE.Vector3(o.x + x, o.y + 2.9, o.z + z), new THREE.Vector3(0, -1, 0)); ray.far = 1.2; const h = ray.intersectObject(D.group, true).find((q) => q.object.isMesh && !q.object.isInstancedMesh && !q.object.userData.drawBatch && q.object.name !== 'shadowBatch' && [q.object.material].flat()[0]?.map); return h ? { y: +(h.point.y - o.y).toFixed(2), u: h.uv.x, v: h.uv.y, m: +mpr(h.object, [h.face.a, h.face.b, h.face.c]).m.toFixed(2) } : null; };
     const block = Math.max(...(await import('/src/engine/textures.js')).layoutOf('stone').blocks.map((b) => b[3])) / (await import('/src/engine/textures.js')).layoutOf('stone').N; let qt = 0; D.group.traverse((m) => { if (m.isMesh && !m.isInstancedMesh && !m.userData.drawBatch && m.geometry?.attributes?.position) qt += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; });
     const quay = { edge: [under(-51.55, -59), under(-51.03, -59)], floor: under(-49.4, -59), block: +block.toFixed(3), tris: qt };
+    const TX = (await import('/src/engine/textures.js')).textures(), sum = (t) => { const c = document.createElement('canvas'), N = c.width = c.height = t.image.width, x = c.getContext('2d'); x.drawImage(t.image, 0, 0); let h = 7; const d = x.getImageData(0, 0, N, N).data; for (let i = 0; i < d.length; i++) h = (h * 31 + d[i]) | 0; return h; };
+    const plaster = { out: sum(TX.plasterWall), in: sum(TX.plaster), rooms: ROOMS.filter((id) => { let f = false; G.rooms[id].group.traverse((o) => { for (const m of [o.material].flat()) if (m?.map?.source === TX.plasterWall.source) f = true; }); return f; }) };
+    const step = Object.fromEntries(['hc_wbath', 'hc_mbath'].map((id) => { const R = G.rooms[id].group, m = new Map(), v = new THREE.Vector3(); R.updateMatrixWorld(true); R.traverse((o) => { const t = [o.material].flat()[0]?.map; if (!o.isMesh || o.userData.drawBatch || o.name === 'shadowBatch' || !t?.image || !o.geometry?.attributes?.normal) return; const P = o.geometry.attributes.position, Q = o.geometry.attributes.normal; for (let i = 0; i < P.count; i++) if (Q.getY(i) > 0.9 && Math.abs(v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).y - R.position.y - 0.15) < 0.004) m.set(t, (m.get(t) || 0) + 1); }); const t = [...m].sort((a, b) => b[1] - a[1])[0]?.[0]; if (!t) return [id, null]; const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.drawImage(t.image, 0, 0, 1, 1); return [id, [...x.getImageData(0, 0, 1, 1).data].slice(0, 3)]; }));   // (the step's mean colour)
     const slabs = []; G.world.root.updateMatrixWorld(true); G.world.root.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || o.userData.drawBatch || o.name === 'shadowBatch' || o.name === 'drawBatch' || ![o.material].flat()[0]?.map || !o.geometry?.attributes?.uv) return; const g = o.geometry, ix = g.index, c = new THREE.Vector3(); g.boundingSphere || g.computeBoundingSphere(); c.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld); if (Math.hypot(c.x + 61.9, c.z + 11.2) > 9 || g.boundingSphere.radius > 9) return; for (let i = 0; i < (ix ? ix.count : g.attributes.position.count); i += 3) { const r = mpr(o, [0, 1, 2].map((j) => (ix ? ix.getX(i + j) : i + j))); if (r.s > 2 && Math.abs(r.n - 0.9806) < 0.003) slabs.push(+r.m.toFixed(2)); } });
     const K = await import('/src/game/roomkinds2312.js'), sizes = new Map(); G.scene.traverse((o) => { for (const m of [o.material].flat()) { const t = m?.map; if (t?.name?.startsWith('k2312:')) sizes.set(t.name, t.image.width); } });
-    return { on: K.ROOMS2312, ours: ROOMS.filter((id) => K.ours(id)), painted: Object.entries(K.PAINTED), sizes: [...sizes], gully, terrains: TS, slabs, quay, out };
+    return { on: K.ROOMS2312, ours: ROOMS.filter((id) => K.ours(id)), painted: Object.entries(K.PAINTED), sizes: [...sizes], gully, terrains: TS, slabs, quay, plaster, step, out };
   }, ROOMS);
   await browser.close(); return res;
 }
@@ -75,6 +80,9 @@ const one = (L) => L.length > 5 && Math.max(...L) / Math.min(...L) < 1.02;
 check("Bug Street's pale roofs: one size of slab on every slope (before, not)", one(N.slabs) && N.slabs.length === O.slabs.length && !one(O.slabs), { now: N.slabs, old: O.slabs });
 const across = (q) => Math.hypot(q.edge[1].u - q.edge[0].u, q.edge[1].v - q.edge[0].v) / 0.52 * 0.62;   // (of the picture, over the edge's whole width)
 check("the desert quay: one course of stone across its edge, its paving 1.6 times as large, the same triangles", Math.abs(across(N.quay) - N.quay.block) < 0.01 && across(O.quay) > O.quay.block * 1.2 && Math.abs(N.quay.floor.m / O.quay.floor.m - 1.6) < 0.02 && N.quay.tris === O.quay.tris, { now: N.quay, old: O.quay });
+check("the outdoor plaster is painted anew; the rooms' own plaster is the same picture, and no room wears the outdoor one", N.plaster.out !== O.plaster.out && N.plaster.in === O.plaster.in && !N.plaster.rooms.length, { now: N.plaster, old: O.plaster });
+const warm = (r, s) => Object.values(r.step).every((c) => c && (c[0] - c[2]) * s > 15);
+check("the baths' raised step: sand in both, blue before", warm(N, 1) && warm(O, -1), { now: N.step, old: O.step });
 const mb = N.sizes.reduce((s, [, w]) => s + w * w * 4 * 4 / 3, 0) / 1048576;
 check(`no growth: our textures at most 512 px, under ${MB} MB in all`, N.sizes.every(([, w]) => w <= 512) && mb < MB, { mb: +mb.toFixed(2), sizes: N.sizes, ms: Object.fromEntries(N.painted) });
 done();

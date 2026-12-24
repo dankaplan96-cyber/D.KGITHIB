@@ -18,6 +18,9 @@ import { H292, hands292All, hands292, LATER_2312 } from './hands292.js';   // (H
 import { S2312, sleeve2312, hollowTone } from './sleeve2312.js';   // (CHARROUND-2312: a sleeve that reaches the wrist reads as an opening, not a plate; ?charround2312=old-sleeve, as loaded)
 import { CAPS2312, caps2312 } from './caps2312.js';   // (CHARROUND-2312: a cap sits over the brows, not over the eyes; ?charround2312=old-caps, as loaded)
 import { fit2312, eyeMark, shaderEyes } from './fit2312.js';   // (CHARROUND-2312: belts, aprons, pockets and glasses lie on what they are worn on; the eyes' light; ?charround2312=old-belts, -aprons, -pockets, -glasses, -eyes, as before)
+import { HATS, eyes2312, wear2312, hatless, hatOn, TWIN_POLYS } from './twins2312.js';   // (CHARROUND-2312: the look-alikes' new shapes; ?charround2312=old-twins)
+import { CLOTH2312 } from './cloth2312.js';
+import { shape2312 } from './shape2312.js';   // (CHARROUND-2312: the shapes the owner chose: short hair for the tufts, one beard for the wizards, a robe that goes with the legs; ?charround2312=old-hair, -beard, -robe, as loaded)
 import { POPIN } from './popin240.js';
 import { LOADLIMIT, untilQuiet } from './loadlimit2312.js';   // (LOADLIMIT-2312, row 462: ?loadlimit=old)
 import { POLY_RETRY, jsonRetry, jsonNeeded } from './fetchretry.js';   // (POLY-RETRY, row 356: a failed model request asked again; ?polyretry=old, once)   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
@@ -919,7 +922,7 @@ for (const [n, [base, o]] of Object.entries(V144)) LOOKS[n] = { ...LOOKS[base], 
 // V144 woman or child fits a row, it serves (docs/lba-maturity/SHAPES-137.md has the table). Loaded on demand.
 const V137 = {
   // Citadel: bu_odo, a short broad farmer, his hair in a short tail, a cream apron over a brown smock, no hat
-  farmerA_d: ['farmerA', { hat: undefined, hairStyle: 'tail', hair: '#5a3a1a', tunic: '#8a5a3a', tunicTrim: '#5a3a1a', pants: '#5a6a7a', apron: '#e8dcc0', bulk: 1.3, belly: 0.14, hem: 0.66, height: 0.93 }],
+  farmerA_d: ['farmerA', { hat: '#e8d090', hairStyle: 'tail', hair: '#5a3a1c', belt: '#5a3a18', tunic: '#8a5a3a', tunicTrim: '#5a3a1a', pants: '#5a6a7a', apron: '#e8dcc0', bulk: 1.3, belly: 0.14, hem: 0.66, height: 0.93 }],
   // gurt: a shorter, heavier Grobo than Hesk's body, bare-headed, no goggles, a long blue coat
   hesk_g_c: ['hesk_g', { goggles: undefined, tunic: '#3a5a7a', tunicTrim: '#1e3a52', belt: '#2a2a2a', buckle: '#b8b8b0', pants: '#4a4a52', girth: 1.12, height: r3(LOOKS.hesk_g.height * 0.9) }],
   // tilde: a rounder Rabbibunny woman in a long green dress, no spectacles, no collar
@@ -940,7 +943,7 @@ const V137 = {
   // zp_tosk: the Spaceport's ground crew, broader, an orange short robe, gloves, a satchel
   xil_c: ['xil', { slim: undefined, hem: 0.42, belly: 0.06, tunic: '#d0702a', tunicTrim: '#2a2a2a', belt: '#2a2a2a', gloves: '#3a3a3a', height: 1.02 }],
   // dg_clerk: a bald, round desert clerk, spectacles, a cream shirt and a waistcoat, no hat
-  archivist_c: ['archivist_b', { hat: undefined, hairStyle: 'bald', glasses: true, tunic: '#e8dcc0', tunicTrim: '#8a7a5a', vest: '#6a5a3a', belly: 0.12, hem: 0.5, height: 0.93 }],
+  archivist_c: ['archivist_b', { hat: '#d8c490', hairStyle: 'bald', glasses: true, tunic: '#e8dcc0', tunicTrim: '#8a7a5a', vest: '#6a5a3a', belly: 0.12, hem: 0.5, height: 0.93 }],
   // sc_pupb: a rounder, shorter pupil, a school cap, a white shirt, dark trousers
   tim_c: ['tim', { hairStyle: 'cap', cap: '#3a5a9a', tunic: '#eae6dc', tunicTrim: '#3a5a9a', belt: '#3a3a4a', pants: '#3a3a4a', bulk: 1.1, height: 0.58 }],
   // ow_tali: a taller girl, two plaits, a green dress, no bow
@@ -1746,8 +1749,10 @@ export function createCharacter(lookName, overrides = {}) {
   const def = defs[key] ??= splitArms({ ...design(onlyColours ? { ...(LOOKS[lookName] || LOOKS.twinsen) } : L), key });
   const recolor = onlyColours && Object.keys(overrides).length ? dressMap(LOOKS[lookName] || LOOKS.twinsen, overrides) : null;
   // (CLOTHES-177: a changed look's recoloured model reads its materials (CHARS-168 classify) from the colours it was baked in,
-  //  not the new ones; every other look as before)
-  if (poly) { const r = polyCharacter({ ...L, poly: polyName, recolor, ...(CLOTHES177.on && recolor && C177[lookName] ? { bakedLook: LOOKS[lookName] } : {}) }, def, poly); r.faceKind = polyName.split('_')[0]; return r; }   // (FACE-ACT: the face's own versions of the expressions, rig.js FACES_BY)
+  //  not the new ones; so do the look-alikes' shapes, twins2312.js: Dunya's was baked in a gold that reads as brass; every other look as before,
+  //  but for the people cloth2312.js names)
+  const baked = recolor && ((CLOTHES177.on && C177[lookName]) || TWIN_POLYS.includes(lookName)), cloth2312 = !!recolor && !baked && CLOTH2312.worn.has(overrides);
+  if (poly) { const r = polyCharacter({ ...L, poly: polyName, recolor, ...(baked || cloth2312 ? { bakedLook: LOOKS[lookName], cloth2312 } : {}) }, def, poly); r.faceKind = polyName.split('_')[0]; if (BARE2312.has(polyName)) r.standIn = polyName; return r; }   // (FACE-ACT: the face's own versions of the expressions, rig.js FACES_BY)
   const { mesh, bones } = buildSculpted(def);
   const root = new THREE.Group();
   root.add(mesh);
@@ -1912,7 +1917,8 @@ function faceSkin(P) {
   if (anchors.length) for (let v = 0, nv = P.pos.length / 3; v < nv; v++) {
     let k = 0, b = -1;
     for (const a of anchors) {
-      const d = Math.hypot(P.pos[v * 3] - a.p[0], P.pos[v * 3 + 1] - a.p[1], P.pos[v * 3 + 2] - a.p[2]);
+      const dx = P.pos[v * 3] - a.p[0], dy = P.pos[v * 3 + 1] - a.p[1], dz = P.pos[v * 3 + 2] - a.p[2]; if (dx * dx + dy * dy + dz * dz > FACE_SKIN_R * FACE_SKIN_R * 1.001) continue;   // (most of the body: far)
+      const d = Math.hypot(dx, dy, dz);
       const kk = d >= FACE_SKIN_R ? 0 : d <= FACE_SKIN_R * 0.5 ? 1 : (FACE_SKIN_R - d) / (FACE_SKIN_R * 0.5);
       if (kk > k) { k = kk; b = a.b; }
     }
@@ -1943,12 +1949,37 @@ function aoMapOf(J) {
   return m;
 }
 function applyAO(geo, P) {
-  if (!C168.soft || !P.aoMap) return;
-  const c = geo.attributes.color.array, pos = P.pos;
+  if (!C168.soft || !(P.aoMap || P.aoAt)) return;
+  const c = geo.attributes.color.array, pos = P.pos, F = P.packed && (P.aoAt ??= aoAt2312(P));   // (CHARROUND-2312: looked up once a model, not once a dress)
   for (let v = 0, n = pos.length / 3; v < n; v++) {
-    const f = P.aoMap.get(aoKey(pos[3 * v], pos[3 * v + 1], pos[3 * v + 2]));
-    if (f !== undefined) { c[3 * v] *= f; c[3 * v + 1] *= f; c[3 * v + 2] *= f; }
+    const f = F ? F[v] : P.aoMap.get(aoKey(pos[3 * v], pos[3 * v + 1], pos[3 * v + 2]));
+    if (F ? f !== 1 : f !== undefined) { c[3 * v] *= f; c[3 * v + 1] *= f; c[3 * v + 2] *= f; }
   }
+}
+// CHARROUND-2312 (?charround2312=old-pack): a model as it is kept once its steps are done. What the file's text gives is a list of
+// eight-byte numbers for each thing; kept as they go to the graphics card instead (a colour or a bone one byte, a weight or a
+// normal four; the places stay eight, the dresses' and the faces' steps compare them), and the occlusion as one factor a corner,
+// found once, instead of a table by the places' text that every dress of the model searched again. The bodies built from it are the
+// same to the byte (tests/pack2312.mjs); it pays for the fifteen look-alikes' models at the start.
+const PACK2312 = !/(^|,)old(-pack)?(,|$)/.test(S2312.q);
+const BARE2312 = new Map();   // (a look-alike's shape made while the model its hat is taken from had not come: as it stood then; lateModel puts the hat on)
+function pack2312(P, n) {
+  if (hatless(n, POLY)) { BARE2312.set(n, { ...P }); return P; }
+  if (!PACK2312 || !P?.si || P.packed || HATS[n]) return P;   // (a hat's model is read once more by whoever takes the hat over)
+  const F = faceSkin(P); if (F) { F.si = Uint8Array.from(F.si); F.sw = new Float32Array(F.sw); }   // (worked out from the file's own weights)
+  P.pos = new Float64Array(P.pos); P.nrm = new Float32Array(P.nrm); P.col = new Uint8Array(P.col); P.si = new Uint8Array(P.si); P.sw = new Float32Array(P.sw);
+  delete P.aoP; delete P.aoV; P.packed = true;
+  return P;
+}
+function aoAt2312(P) {
+  const p = P.pos, A = new Float64Array(p.length / 3).fill(1), at = new Map();   // (about six corners meet at a place: its text is made once)
+  for (let v = 0; v < A.length; v++) {
+    const x = p[3 * v], y = p[3 * v + 1], z = p[3 * v + 2], h = x * 73856.093 + y * 19349.663 + z * 83492.791, o = at.get(h);
+    if (o !== undefined && p[3 * o] === x && p[3 * o + 1] === y && p[3 * o + 2] === z) { A[v] = A[o]; continue; }
+    const f = P.aoMap.get(aoKey(x, y, z)); if (f !== undefined) A[v] = f; at.set(h, v);
+  }
+  P.aoMap = null;
+  return A;
 }
 function polyGeometry(def, P, rec = null, L = null) {
   const names = Object.keys(def.bones);
@@ -1960,7 +1991,7 @@ function polyGeometry(def, P, rec = null, L = null) {
   geo.setAttribute('color', new THREE.BufferAttribute(polyColors(P.col, rec), 3));
   applyAO(geo, P);   // (CHARS-SOFT 3)
   if (P.hollow) hollowTone(geo.attributes.color.array, P);   // (CHARROUND-2312: the inside of a sleeve, a dark tone of its cloth as worn)
-  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute((FS?.si || P.si).map((i) => Math.max(0, map[i])), 4));
+  { const si = FS?.si || P.si, to = map.map((i) => Math.max(0, i)), out = new Uint16Array(si.length); for (let i = 0; i < out.length; i++) out[i] = to[si[i]]; geo.setAttribute('skinIndex', new THREE.BufferAttribute(out, 4)); }
   geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(FS?.sw || P.sw, 4));
   if (C168.on && L) geo.setAttribute('lbaMat', new THREE.BufferAttribute(classify(L.bakedLook || L, P, L.poly), 1));   // (CHARS-168: skin, cloth, fur; CLOTHES-177: by the baked colours)
   geo.computeBoundingSphere();
@@ -2236,7 +2267,7 @@ function girthGeo512(geo, def, k) {
 function polyCharacter(L, def, P) {
   const G512 = g512On(L);
   if (G512) { def = girthDef512(def, L.girth); L = { ...L, girth512: L.girth, girth: 0 }; }
-  const gk = (L.recolor ? L.poly + L.recolor.key : L.poly) + (G512 ? '|g512:' + L.girth512 : '');
+  const gk = (L.recolor ? L.poly + L.recolor.key : L.poly) + (G512 ? '|g512:' + L.girth512 : '') + (L.cloth2312 ? '|cloth' : '');   // (cloth2312.js: another may wear the same dye as before)
   const pg = (polyGeo[gk] ??= G512 ? girthGeo512(polyGeometry(def, P, L.recolor, L), def, L.girth512) : polyGeometry(def, P, L.recolor, L));
   addBrowMorphs(pg, P, L.poly);
   const { mesh, bones } = assemble(def, pg);
@@ -2478,16 +2509,17 @@ export function addSilhouette(rig, color = SIL2312 ? '#52c4ff' : '#40c8ff') {
 export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'docker1_b', 'docker1_c', 'arch1', 'arch2', 'arch3', 'reed1', 'reed2', 'reed3',   // (ORDER-121: the arch dwellers and the reed people)
   'ztri3', 'ztri4', 'ztri5', 'ztri6', 'ztri7', 'ztri8', 'ztri9', 'ztri10',   // (ORDER-143: the Sups beyond ztri1/ztri2)
   ...Object.keys(V144), ...Object.keys(V137)];   // (ORDER-144: the women and children; ORDER-137: the second round of shapes)
-// (CHARROUND-2312: the steps of the characters' round on a model as loaded: the sleeve's end, the cap off the eyes, belts, aprons, glasses)
+// (CHARROUND-2312: the steps of the characters' round on a model as loaded: the shapes, the sleeve's end, the cap off the eyes, belts, aprons, glasses)
 function round2312(j, n) {
+  j = shape2312(eyes2312(j, n), n, LOOKS[n]);
   if (S2312.on) j = sleeve2312(j, n);
   if (CAPS2312.on) j = caps2312(j, n);
-  return fit2312(j, n, LOOKS[n]);
+  return wear2312(fit2312(j, n, LOOKS[n]), n, POLY);
 }
 // (a model fetched on demand takes them too, and a later Rabbibunny's hands at the family's size)
 function fetched2312(j, n) {
   if (H292.on && LATER_2312.includes(n) && LOOKS[n]) j = hands292(j, n, design({ ...LOOKS[n] }).bones);
-  return round2312(j, n);
+  return pack2312(round2312(j, n), n);
 }
 // DUSA-2312 (CHARROUND-2312; the owner, 23.12, sent back Dusa's picture: "problem"): the on-demand looks worn by someone whose
 // body is built at the game's start (story.npcDefs: everybody, in every chapter, hidden until their place is built). Dusa of
@@ -2495,7 +2527,7 @@ function fetched2312(j, n) {
 // never added: she wore the sculpted stand-in, 85,988 triangles for her model's 3,220, and it was sculpted again at every
 // start (the bake is older than her look). They are fetched with the startup's list: there before anyone sees them.
 // `?charround2312=old-dusa`: as before.
-export const WORN_EARLY = ['ztri4'];
+export const WORN_EARLY = ['ztri4', ...TWIN_POLYS];   // (and the look-alikes' shapes, twins2312.js)
 const DUSA2312 = !/(^|,)old(-dusa)?(,|$)/.test(S2312.q);
 // (these can arrive in play, chapter 17 on: the 1-3 ms a model takes are spent in a frame's spare time, one model at a time)
 // CONTWAIT-2312 (registry row 472): not under a load's picture: there is no play to keep smooth, and he waits for exactly these. And
@@ -2544,10 +2576,15 @@ function lateModel(n, j, pre) {
     if (H276.hood && ['zmole1_h', 'zmole2_h', 'zmole2_c'].includes(n)) j = hood276(j, n, hex3(HOOD175));
     if (H276.neck && Object.entries(LOOKS).some(([k, L]) => L.face175 && ('poly' in L ? L.poly : k) === n)) j = neck246(j, n);
     if (H292.on && LOOKS[n]) j = hands292(j, n, design({ ...LOOKS[n] }).bones);
-    j = round2312(j, n);
+    j = pack2312(round2312(j, n), n);
   } else { j.aoMap = ao; j = fetched2312(j, n); }
   POLY[n] = j;
   LATE_POLYS.push(n);
+  // (CHARROUND-2312: whoever stands without the hat that is taken from this model is built again with it)
+  for (const [m, P] of BARE2312) if (!hatless(m, POLY)) {
+    BARE2312.delete(m); POLY[m] = pack2312(hatOn(P, m, POLY), m); LATE_POLYS.push(m);
+    for (const k of Object.keys(polyGeo)) if (k.startsWith(m) && !/^\w/.test(k.slice(m.length))) delete polyGeo[k];
+  }
 }
 // TUNIC-SLEEVE (P123, the user 24.11: Twinsen's tunic "looks like a sleeve inside the tunic"). The default model's sleeve
 // is the tunic's side to its end, the hand straight out of it (tools/blender/twinsen_poly.py TUNIC_SLEEVE). For the
@@ -2572,7 +2609,7 @@ export async function preloadCharacters() {
   if (LOADLIMIT) names = (await jsonNeeded('assets/poly/index.json', true)) || names;   // (row 462: asked for until it comes)
   else if (POLY_RETRY) names = (await jsonRetry('assets/poly/index.json')) || names;   // (POLY-RETRY: the list too: without it everyone but him is a stand-in)
   else try { const r = await fetch('assets/poly/index.json'); if (r.ok) names = await r.json(); } catch { /* twinsen only */ }
-  if (DUSA2312) names = [...new Set([...names, ...WORN_EARLY])];
+  names = [...new Set([...names, ...(DUSA2312 ? WORN_EARLY : TWIN_POLYS)])];
   const all = names.map(async (n) => {
     const url = `assets/poly/${n}${A104_OLD && n === 'arthur' ? '_a175' : G120_OLD && G120_SET.has(n) ? '_o120' : ACT_OLD && ACT_SET.has(n) ? '_act0' : ''}.json`;
     if (LOADLIMIT && n === 'twinsen') { const j = await jsonNeeded(url, true); if (j) POLY[n] = j; return; }   // (row 462: he is not built again later)
@@ -2598,6 +2635,7 @@ export async function preloadCharacters() {
   if (H292.on) hands292All(POLY, (n) => design({ ...LOOKS[n] }).bones);
   // (CHARROUND-2312: after the hands, whose size the openings are drawn to)
   for (const n of names) if (POLY[n]) POLY[n] = round2312(POLY[n], n);
+  for (const n of names) if (POLY[n]) pack2312(POLY[n], n);
 }
 // TWINSEN-ZOE-LOOK (the user, 22.11: Twinsen and Zoé "more like the original … keep the current one and we'll compare";
 // then the focus: Twinsen from behind under the Follow camera, "the hair is a bit too pixelated, but I'm not sure"; then
