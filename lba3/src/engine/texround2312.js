@@ -6,6 +6,7 @@
 //   plaster  textures.js: the outdoor walls' plaster without its small arcs
 //   rooms2   the same table: the well, the pump room, the water office, the spaceport hall, the sewers, the Hacienda's four
 //            rooms, the Temple of Bu
+//   bathstep rooms161.js bathShell: the raised step in the Hacienda's two baths in sand tiles
 // Read once, at load. The parts: rooms (src/game/roomkinds2312.js: each kind of place its own wall and floor; props.js:
 // no pink and green stains on tiles and blocks).
 const Q = (() => { try { return (new URLSearchParams(globalThis.location?.search || '').get('texround2312') || '').split(','); } catch { return []; } })();

@@ -36,6 +36,7 @@ import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex, table, chair, counter,
   rug, bench, locker, cargoCrate, plate, jar, chest, wallSconce, wallShelf, flowerTub, planterBox, handCart, workbench, toolBoard,
   noticeBoard, floorLamp, torus } from './props.js';
 import { wears, doorSill } from './roomkinds2312.js';   // (TEXROUND-2312)
+import { texround } from '../engine/texround2312.js';
 import { goodsShelf, sackPile, basket, hanging, boxStack } from './roomdress.js';
 import { W1812, stillWater, stillDisc, stillRect } from './oldwater.js';   // (WATER-1812: the women's bath's pool; ?water1812=old)
 import './text/rooms161.js';
@@ -409,7 +410,7 @@ function court(scene, physics, reg) {
 // ================================================================ the baths (S25, S30): one shell, two insides
 // (S25's and S30's plans: a raised step along the west and north walls, the pool sunk in the middle of the floor, the door
 //  in the east wall. Ours: the step 0.15 m, the benches and the shelves on it; the pool's rim low, its water at the floor)
-const BAND = 0.15;
+const BAND = 0.15, SANDSTEP = texround('bathstep');
 function bathShell(B, id, reg, { wall, dado }) {
   const P = HC_PLAN[id], { W, D, H } = P, k = B.k, LX = -W / 2, BZ = -D / 2, FZ = D / 2, RX = W / 2;
   shellOf(B, { W, D, H, floor: MAT.tiles('#e8e0d0', '#d8ccb8', '#7a8a8a', true, 6), body: MAT.plaster(wall), dado: MAT.paint(dado, 0.4),
@@ -417,7 +418,8 @@ function bathShell(B, id, reg, { wall, dado }) {
     east: [{ at: P.door.z, w: 1.5 }] });
   reg0(reg, id);
   // the step: along the west wall, and along the north wall to 1 m short of the east wall
-  const band = MAT.tiles('#5fb0c8', '#e8f0ec', '#3a6a7a', true, 4);
+  // (TEXROUND-2312, ?texround2312=old-bathstep: in sand; the blue was Twinsen's tunic's, and his outline was lost on it)
+  const band = SANDSTEP ? MAT.tiles('#dfc49a', '#ece0c8', '#9a8264', true, 4) : MAT.tiles('#5fb0c8', '#e8f0ec', '#3a6a7a', true, 4);
   for (const [x0, x1, z0, z1] of [[LX, LX + 1.75, BZ, FZ], [LX + 1.75, RX - 1.0, BZ, BZ + 0.9]]) {
     k.add(rbox(x1 - x0, BAND, z1 - z0, 0.02), band, (x0 + x1) / 2, BAND / 2, (z0 + z1) / 2);
     B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2 + 0.03, (z1 - z0) / 2 + 0.03, BAND);
