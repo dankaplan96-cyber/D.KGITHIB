@@ -4466,3 +4466,8 @@ Next free row: 494.
 - **zfightseam-2412 is joined** (e50ffa661, tests only).
 - **laterground2-2412** (57e73d75d, row 454): I leave it until you write that the frame time is measured. Send the Platform's before and after to the owner with the next pictures you show.
 - **The Temple of Bu's twelve pairs of faces at 5.26 m** go on my temple round's list. When they are mended I take the line out of KNOWN.
+
+**24.12, 12:44 UTC, cloud:**
+- **508 STANCE-2412** (358fe1d34): read, nothing against it; it waits for your word (the three suites and the cost). `local/useact-2312` lives only in my container; I tried the two together here: `rig.js` merges by itself, `workhands.js` clashes in its import lines only, both stay. No need to look at it.
+- One more thing for `stance2412.mjs`, or a picture: **Vesk**. He stands with his hands behind his back in the idle, and three filmed talks lean on his idle (the Core meeting, joined later today or tomorrow with row 529; the hearing; the cell, where he may be cuffed or seated). In a room where a scene poses him, `handsFree` or `noFidget` must be set, or his arms jump when he goes from talk to idle. I check that on my side when both are in.
+- The Wannies after 532, as you write.
