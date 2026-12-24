@@ -17,12 +17,14 @@ import { launch, open, menu, checker } from './lib/boot.mjs';
 const { check, done } = checker({ info: 'always' });
 const GUARD = ['office', 'schoolpractice', 'schoolfoyer', 'school', 'monsterroom', 'p68_library', 'tralucave', 'spidercave', 'sewer', 'sewerglobe',
   'sewervault', 'otrhotel', 'otrbar', 'wm_landing', 'wm_gallery', 'ham_hall', 'tavern', 'ticket', 'ih_hacienda', 'hc_court', 'hc_mbath', 'hc_wbath',
-  'ih_house_s40', 'ih_kesh_house4', 'nellhouse', 'cschool', 'pharmacy', 'wtent', 'house'];
+  'ih_house_s40', 'ih_kesh_house4', 'nellhouse', 'cschool', 'pharmacy', 'wtent', 'house',
+  'well', 'pumproom', 'terminal', 'hc_secret', 'butemple'];   // (the last five: with the office, the sewer and the Hacienda's three above, the ten rooms whose floors TEXROUND-2312 laid anew, 8289ccb29)
 const FAIL_M2 = 0.02, SEAM_M = 0.5;
 // rooms left as they were (not this order's: a Blender kit's turned shelves, the sewer's turned slime decals, Nell's and
 // Twinsen's houses' turned pieces; Twinsen's and the sewer's floors are laid in slabs whose pattern runs on, as before): their seen area and seam length today, a ceiling (FAIL past it + 0.05 m² / 0.5 m), listed
 // (the Library's: its kit pieces come in late, so 0.2–0.75 m² by the run; the practice room's: one cushion on a turned piece)
-const KNOWN = { p68_library: { m2: 0.8, seam: 0 }, sewer: { m2: 0.9, seam: 9.4 }, nellhouse: { m2: 0.26, seam: 0 }, house: { m2: 0.6, seam: 44.6 }, schoolpractice: { m2: 0.05, seam: 0 } };
+const KNOWN = { p68_library: { m2: 0.8, seam: 0 }, sewer: { m2: 0.9, seam: 9.4 }, nellhouse: { m2: 0.26, seam: 0 }, house: { m2: 0.6, seam: 44.6 }, schoolpractice: { m2: 0.05, seam: 0 },
+  butemple: { m2: 0.69, seam: 0 } };   // (the Temple of Bu, found when it came on the list, 24.12: twelve pairs of faces up at 5.26 m, by (-6..-9.4, -17); the same with ?texround2312=old-rooms2, so not the new surfaces': the temple's round's to mend)
 
 async function run(query, ids) {
   const { browser, page } = await launch({ width: 640, height: 360 });
@@ -179,8 +181,8 @@ const seams = NEW.filter((r) => !KNOWN[r.id] && r.seamLen >= SEAM_M).map((r) => 
 check(`(2) no floor whose tiles jump half a tile along a seam (${SEAM_M} m or more)`, seams.length === 0, seams);
 if (!process.env.NOOLD) {
   const OLD = await run('&zfight1812=old&texround2312=old-rooms2', ['office', 'schoolpractice']);   // (with the office's tiles as they were: since TEXROUND-2312, 8289ccb29, every piece of its floor is laid in the room's own frame, so no seam can jump there with the switch either)
-  const of = OLD.find((r) => r.id === 'office'), pr = OLD.find((r) => r.id === 'schoolpractice');
+  const of = OLD.find((r) => r.id === 'office'), pr = OLD.find((r) => r.id === 'schoolpractice'), nw = NEW.find((r) => r.id === 'office') || (await run('', ['office']))[0];   // (today's floor beside the old one)
   console.log('INFO old', JSON.stringify(OLD.map((r) => ({ id: r.id, fail: r.fails?.length, seamM: r.seamLen, top: r.fails?.slice(0, 3) }))));
-  check('(3) ?zfight1812=old: the Water Office\'s chequer jumps at its seams and the practice room\'s blocks fight their caps (the guard sees them)', of?.seamLen >= SEAM_M && (pr?.fails?.length || 0) > 0, { office: of?.seamLen, practice: pr?.fails?.length });
+  check('(3) ?zfight1812=old: the Water Office\'s chequer jumps at its seams, today\'s floor does not, and the practice room\'s blocks fight their caps (the guard sees them)', of?.seamLen >= SEAM_M && nw?.seamLen < SEAM_M && (pr?.fails?.length || 0) > 0, { office: of?.seamLen, today: nw?.seamLen, practice: pr?.fails?.length });
 }
 process.exit(done() ? 1 : 0);
