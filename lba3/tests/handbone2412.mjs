@@ -12,9 +12,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as mod from 'node:module';
 if (!mod.registerHooks) { console.log('SKIP  this node has no module hooks'); process.exit(0); }
-// (row 533: Ker'aooc has a Sphero's arms since CHARS-175, his hands still at a slim body's sides, half a metre in from
-//  them; the four children's hands sit 15 to 22 cm up their forearms)
-const KNOWN = ['keraooc', 'archKid1', 'archKid2', 'reedKid1', 'reedKid2'], NEAR = 0.08, MID = 0.12, OLD = process.env.MOLEARM === 'old';
+// (nobody since row 533: Ker'aooc and the four children, tests/handjoint2412.mjs)
+const KNOWN = [], NEAR = 0.08, MID = 0.12, OLD = process.env.MOLEARM === 'old';
 const R = new URL('../', import.meta.url), V3 = new URL('vendor/three/', R).href;
 mod.registerHooks({ resolve: (s, c, next) => (s === 'three' ? { url: V3 + 'build/three.module.min.js', shortCircuit: true } : s.startsWith('three/addons/') ? { url: V3 + 'addons/' + s.slice(13), shortCircuit: true } : next(s, c)) });
 let bad = 0; const check = (n, ok, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${info ? '  [' + info + ']' : ''}`); };
@@ -36,7 +35,7 @@ for (const who of all) {
 const say = (L) => L.map(([w, a, b]) => `${w} ${a.toFixed(2)}/${b.toFixed(2)} m`).join(', ');
 for (const [race, L] of Object.entries(by)) { const k = L.filter((r) => !off.includes(r)); console.log(`${race.padEnd(8)} ${String(k.length).padStart(3)} of ${String(L.length).padStart(3)} at the bone${k.length ? `, the farthest ${Math.max(...k.map((r) => r[1])).toFixed(3)} / ${Math.max(...k.map((r) => r[2])).toFixed(3)} m` : ''}`); }
 const more = off.filter((r) => !KNOWN.includes(r[0])), done = KNOWN.filter((w) => !off.some((r) => r[0] === w));
-check('B1  every body\'s drawn hands at their bones', all.length > 150 && !more.length, more.length ? say(more) : `${all.length} bodies in ${Object.keys(by).length} races${none.length ? '; no model of their own: ' + none.join(', ') : ''}; known, row 533: ${say(off)}`);
+check('B1  every body\'s drawn hands at their bones', all.length > 150 && !more.length, more.length ? say(more) : `${all.length} bodies in ${Object.keys(by).length} races${none.length ? '; no model of their own: ' + none.join(', ') : ''}${off.length ? '; known: ' + say(off) : ''}`);
 check('B2  the known ones are off still', !done.length, done.length ? 'at their bones now, take off the list: ' + done.join(', ') : '');
 if (!OLD) { const q = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, MOLEARM: 'old', LIST: '' }, encoding: 'utf8' }).stdout, l = /^FAIL {2}B1.*$/m.exec(q)?.[0] || ''; check('B3  ?molearm=old: the Wannies\' claws off their bones', (l.match(/zmole/g) || []).length === (by.mole || []).length && !!l, `${(l.match(/zmole/g) || []).length} of ${(by.mole || []).length}`); }
 console.log(bad ? `${bad} FAILED` : 'ALL PASSED'); process.exit(bad ? 1 : 0);

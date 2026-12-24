@@ -22,6 +22,7 @@ import { HATS, eyes2312, wear2312, hatless, hatOn, TWIN_POLYS } from './twins231
 import { CLOTH2312 } from './cloth2312.js';
 import { childEyes } from './childeyes2412.js';   // (CHILDEYES-2412, row 499: no skin through the white of an eye, no collar through the nape of a shirt; ?childeyes=old)
 import { people2412 } from './people2412.js';   // (PEOPLE4-2412: the hair at the nape and behind the fringe, the spikes, the plaits, glasses, straps, the collar; ?people4=old)
+import { handjoint2412 } from './handjoint2412.js';   // (HANDJOINT-2412, row 533: five bodies' hands at the ends of their own arms; ?handjoint=old)
 import { shape2312 } from './shape2312.js';   // (CHARROUND-2312: the shapes the owner chose: short hair for the tufts, one beard for the wizards, a robe that goes with the legs; ?charround2312=old-hair, -beard, -robe, as loaded)
 import { POPIN } from './popin240.js';
 import { LOADLIMIT, untilQuiet } from './loadlimit2312.js';   // (LOADLIMIT-2312, row 462: ?loadlimit=old)
@@ -2543,6 +2544,7 @@ const typed2312 = (P) => (P?.si && Array.isArray(P.pos) ? { ...P, pos: new Float
 // (CHARROUND-2312: the steps of the characters' round on a model as loaded: the shapes, the sleeve's end, the cap off the eyes, belts, aprons, glasses)
 function round2312(j, n) {
   if (PACK2312) j = typed2312(j);
+  j = handjoint2412(j, n, (m) => design({ ...LOOKS[m] }).bones);
   j = shape2312(eyes2312(j, n), n, LOOKS[n]);
   if (S2312.on) j = sleeve2312(j, n);
   if (CAPS2312.on) j = caps2312(j, n);
