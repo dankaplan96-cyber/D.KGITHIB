@@ -1,6 +1,6 @@
 # The Awakening, played from A to Z by a critic (23.12.2026)
 
-*Still to be added: the School, the temple tour, the sweep of rooms and islands.*
+*Still to be added: the temple tour, the sweep of rooms and islands.*
 
 *Correction of 24.12: my first runs used a switch that also turns off the journey films and the close camera scenes. I played
 the cave, the second half of chapter 2, chapter 3 up to the lighthouse, and chapters 5, 6, 7, 15 and 16 again with them on. S1, V1, V4, Z1, L2, X2 and D1 were wrong or too hard, and are corrected
@@ -471,6 +471,21 @@ fair: look down the grates first, or be laughed at by a full stand. "Do not touc
 | M4 | Four pots on the high pads are all there is to find in forty pads. | A climb this good asks for a reason. | One person up there with a worry, not another hall. **S** | read · new |
 
 **Keep:** all of the look, and use the way it fills the screen as the model for other rooms (U6).
+
+### Beside the road: the School of Magic
+Walked by keys in the game's own test. Pictures V1 to V4.
+
+**Strengths.** The way in is wonderful: a door under a huge carved face in the rock, with pupils waiting outside (V1).
+The three rooms have clear jobs: a hall with a stair, a long study with a collapsed end, a practice room. **The practice
+room (V4) is the right size**: a ring on the floor, lamps round it, targets and easels. You know at once what is done here.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| J1 | The study has about a dozen long tables with papers on them, and nobody at any of them (V3). Five or six people share the whole school. | It looks closed for the holidays. (With G5: the entrance hall is wide and plain too, V2.) | Six pupils at the tables, two of them doing something that goes wrong. Or half the tables. **S to M** | seen · known kind (418) |
+| J2 | Everything is one grey stone: floor, walls, stairs, rubble. There is no sign of magic in the light. | Kesh's desert outside has more colour than the school of magic. | Coloured light from the tall windows on the floor; one floating thing in each room. **S to M** | seen · new |
+| J3 | The road here serves one lesson (the spell) in the middle of chapter 4. | A place this large is met once. | Let the gust be learned in the practice ring too (chapter 10), so that he has a reason to return. **M** | read · new |
+
+**Keep:** the carved door; the practice ring.
 
 ## 3. The game as one whole
 
