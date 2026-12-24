@@ -21,6 +21,8 @@
 //   Ambient: each of the borrowed has one line at the market (Vatta's is the verdict's); Merrow in the warm Library.
 // Elsewhere (epilogue.js, deeplife.js): with the verdict, Vesk's cell talk (prison), Baldino's and Tolli's lines.
 // Nothing is timed; every change saves; a save at any step loads to it.
+import { CRITIC } from '../critic2412.js';
+import { LSKY } from '../../engine/lightsky.js';
 import { t } from '../i18n.js';
 import { P68 } from '../principal68.js';
 import { CH18, c18Verdict } from '../ch1718.js';
@@ -31,6 +33,7 @@ const HALL = 'p68_embassy', LIB = 'p68_library';
 const ZOE = 'zoe', ARTHUR = 'arthur', GRUMM = 'zmole1', ONDINE = 'p68_hessa', VATTA = 'c17_esmer', BZIZZ = 'zbee1', PELLECK = 'ztri1', MERROW = 'p68_merrow';
 const WHO = new Set([ZOE, ARTHUR, GRUMM, ONDINE, VATTA, BZIZZ, PELLECK]);
 const CODA = new Set([GRUMM, ONDINE, VATTA]);   // (chapter 17's coda speaks with these: they wait for it)
+const EVENING = 'dusk';
 const LANTERNS = 1.0;   // (the flames' level by day: 0 out, 1 the night's full glow; the same mesh, no added light)
 // the verdict's lines (literal keys, for the text checks and the dub scan)
 const ZOE_V = { repair: 'c18f_zoe_r', prison: 'c18f_zoe_p', partial: 'c18f_zoe_q' };
@@ -73,8 +76,17 @@ export class Ch18Fest {
   }
 
   // ---------------------------------------------------------------- the look from the flags
+  // (CRITIC-2412 A3: "the island has lit its lanterns", and it was broad day. The evening, from the hall's door to the end card,
+  //  on the island alone: pinned as ch17entry.js pins its films' evening, let go when he leaves, when the card has shown, or
+  //  when another scene has pinned its own; ?sky= wins)
+  evening() {
+    const want = CRITIC && this.on() && !this.f.c18_card && this.game.room?.id === 'p68';
+    if (want && !this._eve && !LSKY.pinned) { this._eve = true; LSKY.pin(EVENING); }
+    else if (!want && this._eve) { this._eve = false; if (LSKY.pinned === EVENING) LSKY.pin(null); }
+  }
   apply() {
     if (!CH18 || !P68) return;
+    this.evening();
     const on = this.on(), R = this.R;
     R?.fest18?.set(on); R?.lanterns?.set(on ? LANTERNS : 0);
     this.built(LIB)?.fest18lib?.set(on);
