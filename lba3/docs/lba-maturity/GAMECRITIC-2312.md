@@ -530,6 +530,46 @@ telescope on the Old Watch (Y2), flags and snow in Lhar (Y7), patterned paving i
 | Q4 | Principal Island, from the pier: a brown road, dark grass, white houses (Y6). In LBA it was the heart of the first game. | The players who come for LBA will look for it first, and this is their first picture. | One landmark in the view from the pier, and evening light. **M** | seen · known and still not good at the arrival (230 to 234) |
 | Q5 | The same golden shuttle stands at the arrival on every one of Zeelich's islands, and often fills a quarter of the first picture. | The first picture of a new island should be the island. | Turn the arrival camera away from the craft. **S** | seen · new |
 
+## 2b. Do the islands stand straight? (asked by the owner, 24.12)
+
+Checked on the newest development version (`ccr-c1c2c4b9-dep6ed` @ 405e0078), all 17 outdoor areas, three ways: the project's own
+`place-scan` (13,987 pieces), two oblique pictures of every built 24 m square, and a new ray test of every measured piece for empty air beneath
+it. Each suspect was then looked at from close by, most of them also from the game's own camera (the hero was put there by script; the
+way there was not walked). Outdoors only: no rooms, and nothing here says whether he gets stuck.
+
+**Result.** The walls of houses, terraces, quays and the fortress are whole and upright everywhere I looked. The faults are loose
+things: they hang in the air or stand in the wrong place, mostly on the Zeelich isles. Citadel, the desert, the Hamalayi, Ballastra
+with its two parts, the Orchard, Old Watch and the Lift Dock have nothing a player would notice, only small overlaps.
+Pictures: `critic-2312/Z-straight-1.jpg` (Z1–Z9, game camera), `Z-straight-2.jpg` (Z2-1 to Z2-9).
+
+| # | What he sees | Where (x, z) | Picture | Fix | Size |
+|---|---|---|---|---|---|
+| F1 | **Otringal:** two boulders hang in the air in the fenced garden, one just off the paving, one above his head | 1896.6, 1839 | Z1, Z2-4 | set them on the ground or leave them out | S |
+| F2 | **Platform:** a huge tree crown with no trunk, 2.4 m above a small deck | 3840.3, 1839.1 | Z2 | give it a trunk or leave it out | S |
+| F3 | **Platform:** a tall jar 3.2 m in the air beside a lamp | 3849.8, 1836.4 | Z3 | put it on the ground | S |
+| F4 | **Platform:** boulders off the cliff, their shadows apart from them (gaps 1.8, 1.5 and 0.9 m) | 3851.3, 1761.9; 3916.3, 1822.3; 3846.2, 1772.7 | Z4, Z5, Z2-5 | seat them in the slope | S |
+| F5 | **Mosquibee:** the plank bridge's handrails hang about 2 m over the planks, with no posts, along the middle only | 2559–2563, 1826.4 and 1829.8 | Z6, Z2-6 | lower them and carry them on posts from end to end | S |
+| F6 | **Mosquibee:** a lamp post stands in the middle of a stair, 25–31 cm into its brick | 2596.28, 1827.36 | Z7 | move it beside the stair | S |
+| F7 | **Mosquibee:** two flat rocks float over the domed house by the bridge | 2549.4, 1826.4 and 1829.8 | Z2-6 | onto the cliff, or out | S |
+| F8 | **Principal Island:** the main road's steps are set askew to the slope: one side sinks into the paving, the other stands out | about 5130, −2415 | Z8, Z2-1, Z2-2 | turn each flight with the road and seat it on the ground's height at both ends | M |
+| F9 | **Principal Island:** the cliff by the fortress ends in a saw-tooth line, and its railing runs on down into the sea | 5250–5293, −2496 | Z9, Z2-3 | smooth the edge; stop the railing at the cliff's top | M |
+| F10 | **Under Celebration:** a stone bench is stuck half into the cliff over the lava | 3249, 1787 | Z2-7 | move or remove | S |
+| F11 | **Zeelich:** the shed beside the arch has blank, bare walls, and a mooring rope ends in one of them | 2352, 11 | Z2-8 | the houses' wall material; the rope to a ring or bollard | S |
+| F12 | Small overlaps: Knartas, a barrel and jars 39 cm into each other (2242.8, 1830) and a skiff 18 cm into the basin wall (2189.3, 1772.5); Platform, a barrel 13 cm in a wall (3918.6, 1810.7) and a bench end 18 cm in the air (3917.2, 1777.2); Lift Dock, a jar 19 cm into the lift's wall (4210.4, 1799.4); desert, boards through a booth (3448, −42.8) and the test stand's console 16–25 cm up (3474.2, −22.2) | as listed | Z2-9 | nudge each | S |
+
+**Why the tests did not catch them.** `tests/place-scan.mjs` keeps a list of known, accepted findings. Several rows name only an isle and a kind of
+piece, with no position: `['isle_platform', 'float', 'fit', …]` was written for one cypress, but would accept any fitted piece there
+that floats; Otringal and Mosquibee have the same kind of row. It also reported nothing for the jar of F3, 3.2 m up; I did not find out why. **Fix (S):** give those
+rows a position, and add the ray test (a piece with more than 25 cm of air under it and nothing beside it).
+
+Likely files: `src/game/zislands.js` for the isles (F1–F7, F10, most of F12); `principal68s1.js` for the steps (its "flights of steps"
+part) and the railing (`FENCE68`); `principal68.js` for the cliff's edge. I read these only to find the place and tried no fix.
+**How sure:** seen in pictures every time; F1–F7 also measured. **New or known:** a word search of `FEEDBACK-REGISTRY.md` for these found no row;
+the scan's list has the isles' fitted pieces as "not measurable".
+
+Looked wrong but is not: the black square on Citadel's hill is a barred grate; the desert's stepped fence stands on its posts; people
+standing on the clouds come from my script's jumps between isles.
+
 ## 3. The game as one whole
 
 ### The arc
