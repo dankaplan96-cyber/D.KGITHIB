@@ -54,6 +54,7 @@ import { geo613, mat613 } from './props613.js';
 import { KEY141 } from './vehicles141.js';
 import { mooredFerry2112 } from './ferry2112.js';
 import { V2212, DORAN2212, doranFloor } from './vehicles2212.js';   // (VEHICLES-2212: Doran's old boat; ?vehicles2212=old-dorans)
+import { STRAIGHT } from './straight2412.js';   // (?straight2412=old)
 
 // (stage 6, step 4: the island is ON by default; `?principal68=old` is the game without it, as it was. '1' and 'any'
 //  still mean what they did, so old links work.)
@@ -113,11 +114,23 @@ export const PLATS1 = [
   [-72, -9, 36, 51, 3.0, 9, 0], [-58, -28, 12, 12, 5.0, 8, 1], [-120, -64, -70, -10, 6.5, 12, 1], [30, -33, 99, 21, 3.5, 9, 0], [30, -96, 96, -45, 10.0, 16, 0],
 ];
 export function rampAt(x, z) { let k = 0; for (const p of PATHS) { const d = distToSegment(x, z, p[0], p[1], p[2], p[3]); k = Math.max(k, smoothstep(p[4] + 4, p[4] + 1.5, d)); } return k; }
+// (STRAIGHT-2412: FunFrock's hill reached past the coast: its 10 m top was cut off wherever the coast's height crossed 0, a
+//  wall in 2 m teeth along the terrain's grid, and the railing ran on its straight line out over the sea. The hill's
+//  height now eases in over the last 2-3 m of the coast (hillEdge), and the railing's sea side follows the brink (fenceSea))
+const coast1 = (x, z) => -3 + 4 * smoothstep(1.06, 0.94, Math.hypot(x / (96 * K), z / (72 * K)) + 0.035 * Math.sin(x * 0.11 / K + 1) * Math.cos(z * 0.13 / K));
+const hillEdge = (h) => smoothstep(0, 0.6, h);
+function fenceSea() {   // from the west side's north end round to the east side: [x, z] points on the hill's full height
+  const { FX0, FX1, FZ0 } = FENCE68, out = [];
+  const ok = (x, z) => { for (let q = 0; q < 12; q++) if (coast1(x + Math.sin(q * Math.PI / 6) * 1.9, z + Math.cos(q * Math.PI / 6) * 1.9) < 0.6) return false; return true; };   // (1.9 m in from where it starts to fall: the terrain's 2 m grid)
+  for (let k = 0; k <= 16; k++) { const x = FX0 + (FX1 - FX0) * k / 16; let z = -50; while (z > FZ0 && ok(x, z - 0.1)) z -= 0.1; out.push([x, +Math.max(FZ0, z).toFixed(2)]); }
+  return out;
+}
 function landAt1(x, z) {
   if (x > QUAY.x0 && x < QUAY.x1 && z > QUAY.z) return -3;
   const d = Math.hypot(x / (96 * K), z / (72 * K)) + 0.035 * Math.sin(x * 0.11 / K + 1) * Math.cos(z * 0.13 / K);
   let h = -3 + 4 * smoothstep(1.06, 0.94, d);
-  if (h > 0) for (const P of PLATS1) { const r = P[6] ? 2 + (P[5] - 2) * rampAt(x, z) : P[5]; h = Math.max(h, P[4] * (1 - smoothstep(0, r, rectDist(x, z, P)))); }
+  const c = h;
+  if (h > 0) for (const P of PLATS1) { const r = P[6] ? 2 + (P[5] - 2) * rampAt(x, z) : P[5]; h = Math.max(h, P[4] * (1 - smoothstep(0, r, rectDist(x, z, P))) * (STRAIGHT && P[4] === 10 ? hillEdge(c) : 1)); }
   return h;
 }
 let FLATS = null;
@@ -211,7 +224,7 @@ export function buildP68(scene, physics) {
   const TANK68 = BAKE68 && P68S1;   // (BAKE-68: the old grounds' water tank on its cart, in stage 1's merge (its vertex colours: no draw of its own))
   const S3 = P68S3 ? dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUAY, seaY: SEA_Y }) : null;
   const S2 = P68S2 ? dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, QUAY, LAMPS, seaY: SEA_Y, paths: PATHS, FENCE68, pathD, s3: S3 }) : null;
-  const S1 = P68S1 ? dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE68, houses: S1_HOUSES, SWEEP318, rampAt, plats: PLATS1, paths: PATHS, more: TANK68 ? (K) => { S2?.more?.(K); K.put(tankGeo68(), VC68(0.7), 87, gy(87, 9) - 0.01, 9); } : S2?.more, seaY: SEA_Y }) : null;
+  const S1 = P68S1 ? dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE68, houses: S1_HOUSES, SWEEP318, rampAt, fenceSea: STRAIGHT ? fenceSea() : null, plats: PLATS1, paths: PATHS, more: TANK68 ? (K) => { S2?.more?.(K); K.put(tankGeo68(), VC68(0.7), 87, gy(87, 9) - 0.01, 9); } : S2?.more, seaY: SEA_Y }) : null;
   // (CH17-HEAT: after stage 1, whose houses stage 2's hook listed; the line's colliders join the island's)
   const HEAT = CH1718 && S2?.joint ? dressHeat17({ group, col, gy, physics, ox, oz, joint: S2.joint, rows: S2.rows }) : null;
   if (HEAT) updaters.push((dt) => HEAT.update(dt, globalThis.game?.hero));

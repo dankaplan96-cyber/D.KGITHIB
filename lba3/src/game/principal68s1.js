@@ -26,6 +26,7 @@ import { P68S6, CELL6, LIGHT6 } from './principal68s6.js';
 import { HQ613 } from './hq613.js';   // (HQ-613: the gate's bars hang as two leaves)
 import { S7_ON } from './principal68s7.js';
 import { P68S7B, COVER7B, TINY7B, CELL7B } from './principal68s7b.js';   // (stage 7b: the ground cover in small cells, culled with distance)
+import { STRAIGHT } from './straight2412.js';   // (?straight2412=old)
 
 // ------------------------------------------------------------------ the houses (local metres; door toward local +z)
 // [x, z, w, d, h, rot]: the blockout's houses where they stood, four moved off a path, a lamp or a terrace's edge
@@ -75,7 +76,7 @@ export function S1_FLATS_OF(H) {
 }
 
 // ------------------------------------------------------------------ the dressing
-export function dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE68, houses, SWEEP318, rampAt, plats, paths, more = null, seaY = -0.2 }) {
+export function dressS1({ fenceSea = null, group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE68, houses, SWEEP318, rampAt, plats, paths, more = null, seaY = -0.2 }) {
   const built = [];   // (stage 2: every house made here, for its lit windows: principal68s2.js)
   const rectD = (x, z, P) => Math.hypot(Math.max(P[0] - x, 0, x - P[2]), Math.max(P[1] - z, 0, z - P[3]));
   const S = new THREE.Group(); S.name = 'p68s1'; group.add(S);
@@ -165,6 +166,15 @@ export function dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE6
       const x = ax + ux * t, z = az + uz * t;
       if (!plats.some((P) => P[6] && rectD(x, z, P) > 0.2 && rectD(x, z, P) < P[5] - 0.2) || rampAt(x, z) < 0.98) continue;
       const y = gy(x, z), dy = Math.abs(gy(x + ux * 0.3, z + uz * 0.3) - gy(x - ux * 0.3, z - uz * 0.3));
+      // (STRAIGHT-2412: the ramp falls square to the terrace's edge, the path crosses it aslant: a step laid along the path
+      //  was level across a ground that was not, one end in the grass and the other in the air. Each step lies along the
+      //  ramp's own level line now, its middle on the path, as deep as the next one is far)
+      if (STRAIGHT) {
+        const gxx = gy(x + 0.4, z) - gy(x - 0.4, z), gzz = gy(x, z + 0.4) - gy(x, z - 0.4), gl = Math.hypot(gxx, gzz);
+        if (gl < 0.08) continue;
+        const c = Math.abs((gxx * ux + gzz * uz) / gl); if (c < 0.35) continue;
+        put(bbox(w * 2 - 0.8, 0.6, Math.max(0.3, 0.6 * c + 0.03), 0.02, 1.8), MS.stone, x, y - 0.26, z, Math.atan2(gxx, gzz)); continue;
+      }
       if (dy < 0.06) continue;
       put(bbox(w * 2 - 0.8, 0.5, 0.62, 0.02, 1.8), MS.stone, x, y - 0.22, z, ry);
     }
@@ -329,7 +339,11 @@ export function dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE6
       for (let i = 0; i <= n; i++) { const t = i / n, px = x0 + (x1 - x0) * t, pz = z0 + (z1 - z0) * t, big = i % 6 === 0; put(bbox(big ? 0.12 : 0.04, big ? 2.35 : 2.2, big ? 0.12 : 0.04, 0.01), MS.ironDark, px, gy(px, pz) - 0.1 + (big ? 1.175 : 1.1), pz, a); }
       col({ type: 'box', x: cx, z: cz, hw: 0.1, hd: L / 2, rot: a, top: y + 2.2, noStand: true });
     };
-    rail(FX0, FZ0, FX1, FZ0); rail(FX0, FZ0, FX0, FZ1); rail(FX1, FZ0, FX1, FZ1); rail(FX0, FZ1, GATE - 2.6, FZ1); rail(GATE + 2.6, FZ1, FX1, FZ1);
+    if (fenceSea) {   // (STRAIGHT-2412: along the brink, not out over the sea)
+      for (let i = 0; i < fenceSea.length - 1; i++) rail(...fenceSea[i], ...fenceSea[i + 1]);
+      rail(...fenceSea[0], FX0, FZ1); rail(...fenceSea[fenceSea.length - 1], FX1, FZ1);
+    } else { rail(FX0, FZ0, FX1, FZ0); rail(FX0, FZ0, FX0, FZ1); rail(FX1, FZ0, FX1, FZ1); }
+    rail(FX0, FZ1, GATE - 2.6, FZ1); rail(GATE + 2.6, FZ1, FX1, FZ1);
     const y = gy(GATE, FZ1);
     for (const s of [-1, 1]) { put(bbox(1.0, 3.0, 1.0, 0.04, FT), MS.fortDark, GATE + s * 2.5, y + 1.5, FZ1); put(new THREE.SphereGeometry(0.35, 10, 7), MS.fortDark, GATE + s * 2.5, y + 3.3, FZ1); col({ type: 'box', x: GATE + s * 2.5, z: FZ1, hw: 0.5, hd: 0.5, top: y + 3.0, noStand: true }); }
     if (!HQ613) for (let i = 0; i <= 16; i++) { const px = GATE - 2.0 + i * 0.25; put(bbox(0.05, 2.5, 0.05, 0.01), MS.ironDark, px, y + 1.25, FZ1, 0); put(cached('p68spike', () => new THREE.ConeGeometry(0.05, 0.16, 4)), MS.ironDark, px, y + 2.58, FZ1, 0); }

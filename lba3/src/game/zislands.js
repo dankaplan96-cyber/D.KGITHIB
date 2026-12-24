@@ -60,6 +60,7 @@ import { move169, stairs169 } from './build169.js';   // (BUILD-169: buildings t
 import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812: a door's flight drawn as one built stair; ?stair1812=old)
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: no lamp in a gap narrower than him)
 import { ZPOLISH } from './zpolish.js';   // (WORLD-POLISH 12.12, Zeelich: ?zpolish=old)
+import { STRAIGHT, MOVED2412, part2412, drawPart2412, nudge2412, bridgeRails } from './straight2412.js';   // (STRAIGHT-2412: what hung in the air or stood in a wall; ?straight2412=old)
 import { W167 } from './world167.js';   // (WORLD-167z: the isles in order against the original's layout; ?world167=old)
 // ISLES-1912 I0 (docs/lba-maturity/ISLES-1912-I0.md): the seven LBA2 islands' style entries and helpers, one file per
 // island (src/game/isles1912/); their places (SLOTS, ISLE_AT) and the ?isles1912=old switch in common.js. Imported last.
@@ -1215,6 +1216,7 @@ function buildIsland0(scene, physics, name, L, at) {
   //  top put him in it with no way out)
   const W612B = WEDGE612 && { knartas: [[33, -34.67, -36.7, -34.5, -36.95]], liftdock: [[20, -7.28, 7.49, -7.1, 6.5]] }[name];
   if (W612B) for (const [body, x0, z0, x1, z1] of W612B) for (const o of A.decor) if (o.body === body && Math.hypot(o.x - x0, o.z - z0) < 0.05) { plan.wedge612.push({ body, from: [o.x, o.z], to: [x1, z1] }); o.x = x1; o.z = z1; }
+  if (STRAIGHT) for (const [body, x0, z0, x1, z1] of MOVED2412[name] || []) for (const o of A.decor) if (o.body === body && Math.hypot(o.x - x0, o.z - z0) < 0.2) { o.x = x1; o.z = z1; }
   // CLUTTER-613: two of the original's objects stand where a later piece came. Knartas: a big jar before the door of
   // the hut at (44, 37), the way in half shut: set beside the next jar, clear of the door. The lift dock: a 1.5 m
   // crate stood through the deck's corner rail: set clear of the rail. [shape, world x, z, dx, dz]
@@ -1725,6 +1727,16 @@ function buildIsland0(scene, physics, name, L, at) {
     const small = (c) => { if (onSteep && shape !== 'rock' && shape !== 'block') return; const c1 = c.bottom == null && y0 - gy(o.x, o.z) > 1.2 ? { ...c, bottom: y0 - 0.05 } : c; col(onSteep ? { ...c1, block: true } : c1); };
     const shape = o.shape === 'house' && o.sy > 3 && landFrac(o) < 0.35 ? 'hulk'
       : o.shape === 'house' && G && o.x - ex / 2 < G.x1 && o.x + ex / 2 > G.x0 && o.z - ez / 2 < G.z0 && o.z + ez / 2 > G.z1 ? 'gate' : o.shape;
+    // (STRAIGHT-2412: a part of one built thing of the original's, drawn as that thing or left out. A rock's or a bush's
+    //  colour is still drawn from the seeded stream, so no other one changes)
+    const part = part2412(name, o);
+    if (part) {
+      if (shape === 'rock') rocks[o.body % 3].push({ ...o, cut: true }); else if (shape === 'bush') bushes.push({ ...o, cut: true });
+      if (part === 'out') { R.leftOut.push({ shape, x: +(ox + o.x).toFixed(2), z: +(oz + o.z).toFixed(2), why: 'hung in the air (STRAIGHT-2412)' }); continue; }
+      placeTag('part2412');
+      drawPart2412(part, o, part === 'column' || part === 'dome' || part === 'banner' ? o.y : y0, { B, EP, bbox, cyl, stoneM, plankM, brass, col, small, clothM: pm((S.lines || ['#8a2f3a'])[0], 0.9), glowM: pm('#fff4d8', 0.3, { emissive: '#ffd890', emissiveIntensity: 1.2 }), get dome() { return look(o).domeM; } });
+      continue;
+    }
     placeTag(shape);   // (PLACE-2: each object a piece of its shape, for tests/place-scan.mjs; nothing in play)
     switch (shape) {
       case 'hulk': {   // a big object standing in the clouds by a quay: a moored barge
@@ -2130,6 +2142,12 @@ function buildIsland0(scene, physics, name, L, at) {
       default: plants.push(o);
     }
   }
+  // (STRAIGHT-2412: Mosquibee's plank bridge gets its handrails; the gap: the steps up from the yard, BRIDGES)
+  if (STRAIGHT && name === 'mosquibee') {
+    placeTag('bridgeRail');
+    const pl = A.decor.filter((o) => o.shape === 'slab' && o.x > -10.5 && o.x < 10.6 && Math.abs(o.z - 28.25) < 0.4 && o.y > 9).sort((a, b) => a.x - b.x).map((o) => ({ x: o.x, z: o.z, w: o.sz, top: o.y + Math.max(0.12, o.sy) }));
+    bridgeRails({ B, bbox, cyl, plankM, col }, pl, [-9.3, -7.75]);
+  }
   placeTag(null);
   // (WORLD-167z: each pile roped to its nearest, a mooring line sagging between their heads)
   { const tied = new Set(); for (const a of piles167) { let b = null, bd = 3.2; for (const c of piles167) { const d = Math.hypot(a.x - c.x, a.z - c.z); if (c !== a && d < bd) { b = c; bd = d; } }
@@ -2309,6 +2327,7 @@ function buildIsland0(scene, physics, name, L, at) {
       if (s === 'drop') { R.leftOut.push({ shape: it.kind, x: +(ox + it.x).toFixed(2), z: +(oz + it.z).toFixed(2), why: 'alone in the open, no wall or goods within 4 m (PLACE-325)' }); R.place325.dropped++; R.place325.list.push({ kind: it.kind, how: 'dropped', from: [+(ox + it.x).toFixed(2), +(oz + it.z).toFixed(2)], to: null }); continue; }
       if (s) { R.place325[s.how]++; R.place325.list.push({ kind: it.kind, how: s.how, from: [+(ox + it.x).toFixed(2), +(oz + it.z).toFixed(2)], to: [+(ox + s.x).toFixed(2), +(oz + s.z).toFixed(2)] }); it.x = +s.x.toFixed(2); it.z = +s.z.toFixed(2); it.ry = s.ry; }
     }
+    nudge2412(name, it);
     const P = new EP.Place(B, it.x, groundUnder(it.x, it.z, Math.min(1.2, (fr.r ?? Math.max(fr.hw, fr.hd)) * 0.6)), it.z, it.ry);
     f(P, it.o || {});
     for (const c of P.cols) col(c);
