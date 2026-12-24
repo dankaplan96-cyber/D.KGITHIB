@@ -52,14 +52,19 @@ const SANE1912 = [
 // way (the edge held him on one side, the rail on the other) until he jumped again. An unseen stop stands on each rail,
 // above a jump's reach, as over the harbour's rails (island.js lipGuards): he bumps against it and stays on the deck. The
 // ball and the camera pass. Not across a stair, where a rail's end reaches in under his feet.
+// The same over the stacks of crates by the rails (their solids' x, z, half sizes): nobody can stand on them, and one who
+// jumped on one sank in and was pushed out against the rail behind it.
+const OVER1912 = [[10.15, 15.3, 0.77, 0.39], [-2.5, 17.1, 0.99, 0.4], [3.7, 12.88, 0.76, 0.7], [0.78, 10.62, 0.98, 0.39], [-0.2, 17.2, 0.78, 0.4]];
+const UNSEEN = { noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true };
 function overRail1912({ ax, az, bx, bz, y, nx, nz, onStair, col, R }) {
+  if (!R.rails1912) { R.rails1912 = []; for (const [x, z, hw, hd] of OVER1912) col({ type: 'box', x, z, hw, hd, rot: 0, top: 9.7, bottom: 5.9, ...UNSEEN }); }
   const len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len; let t0 = -0.08, t1 = len + 0.08;
   while (t0 < t1 && onStair(ax + ux * t0, az + uz * t0)) t0 += 0.05;
   while (t1 > t0 && onStair(ax + ux * t1, az + uz * t1)) t1 -= 0.05;
   if (t1 - t0 < 0.1) return;
   const t = (t0 + t1) / 2, x = ax + ux * t, z = az + uz * t, h = (t1 - t0) / 2;
-  col({ type: 'box', x, z, hw: h, hd: 0.12, rot: Math.atan2(-uz, ux), top: y + 4.2, bottom: y + 1.0, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true });
-  (R.rails1912 ||= []).push({ x, z, h, ux, uz, nx, nz });
+  col({ type: 'box', x, z, hw: h, hd: 0.12, rot: Math.atan2(-uz, ux), top: y + 4.2, bottom: y + 1.0, ...UNSEEN });
+  R.rails1912.push({ x, z, h, ux, uz, nx, nz });
 }
 // (a save made outside a rail: in over it, 0.56 m from its line)
 function offRail1912(rails, x, z) {
