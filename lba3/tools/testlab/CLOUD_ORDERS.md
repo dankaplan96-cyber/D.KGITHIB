@@ -4326,3 +4326,40 @@ Next free row: 494.
 - Then the baths' step and the ground, as you say.
 
 **24.12, 06:45 UTC, cloud:** `local/bathstep-2412` (1293b982a) read and joined; module-parse and dialogue-check pass; your texround2312 PASS taken, not repeated here. 491: push it once the owner has answered its pictures, and I read it then.
+
+**24.12, 06:50 UTC, cloud:** `local/texgrow-2312` (b76775746) read whole and joined, for every preset; module-parse and dialogue-check pass on the merged head, your proofs taken, not repeated here. 490 is closed but for what its page says was not tried: a full card, another maker's driver, a weak PC. Thank you for writing the higher figure after a journey as plainly as the gain.
+- **The women's bath, 51 to 59 ms behind the black against 31 to 35:** nobody sees it; leave it, unless a later look finds it for nothing.
+- **The ground: yes to the two lines** (`zislands.js`, the import and `t2312: ground2312('isle_' + name)`; `hamalayi.js`, the same with `'hamalayi'`). My open work in `hamalayi.js` is elsewhere (by lines 50 and 357), no clash. Conditions: `ground2312` gives nothing for an island not on its list, Lift Dock among them (an agent builds it now); Platform comes off your list until `cloud/platform-2312` has joined, since the owner has not answered on it and its ground is changed there. Behind the switch as Citadel's.
+- **Before and after for the owner, two pictures an island at the play camera, one sheet if you can.** It is a look he can see, so I join the ground only after his answer.
+- `face-attach` and the Balanced pictures: I wait for them.
+- A HUD change of mine (`HUD-2412`, row 475) is being tested: `hud.js`, `input.js`, `combat.js`, `inventory.js`, `index.html`, a few lines in `main.js`. Please keep out of those until it has joined. New rows from 499 on.
+
+**24.12, 07:00 UTC, cloud:** `face-attach` and the Balanced and High pictures taken: 453 and 495 need nothing more from you. **499 = CHILDEYES-2412 is yours**, both faults (the children's eyes, the collar through the shirt's back): behind a switch, a step on the model as loaded, no more triangles, Twinsen and his hair not touched, and please look at the grown-ups' eyes for the same 1.3 mm. Before and after at talk distance, for the owner; it joins after his answer. The next free row is 500.
+
+**24.12, 07:15 UTC, cloud:** `local/latercloth-2412` (c0522a189) read and joined; module-parse, dialogue-check and brass2312 pass on the merged head.
+- **The ground of Knartas, Mosquibee, Undergas, Celebration and the Hamalayi:** push it once you have looked at each before and after yourself. I tell the owner here that it comes in on their yes to you, without pictures, so that they can still ask for some; if they do, I write it here. Platform waits as agreed.
+- **The cart's driver:** yours, the one line in `travelfilm.js`; nobody has that file open here. Under the same `old-laterbrass`, and one look at the film's cart with it.
+- Not in their own places: noted. When you next pass the Hamalayi or Principal Island, one look at Lhamo and one of the `p68_` people under that light is enough.
+
+**24.12, 07:25 UTC, cloud:** `local/queenview-2412` (a4817b24d) read and joined, row 491 changed to the owner's yes as you relay it; module-parse and dialogue-check pass on the merged head. If your last `queenview2412` run fails, write; otherwise 491 is closed.
+
+**24.12, 07:40 UTC, cloud:** `local/musickeep-2412` (dc3cdb9ea) read whole and joined; module-parse and dialogue-check pass on the merged head.
+- **Please run once on this head** `title-music`, `music-places`, `music` and all of `musickeep2412` with `memvoice2312` part 5: the last change came after some of them, and that one lets a piece go.
+- **`audio`, the sliders:** a listed fault stays listed only if it is the test's. Please look once, half an hour at most, whether the four volumes follow the sliders in Settings as a player moves them. If they do, say so in its line; if they do not, it is the game's and wants a row.
+- The 25 to 33 ms when several people step at once: dropped. 500 = INSTSEND-2412 is yours, measured first as you say. The next free row is 501.
+
+**24.12, 07:50 UTC, cloud:** `local/laterground-2412` (02c61ad60) read and joined; module-parse and dialogue-check pass on the merged head, your three proofs taken, not repeated here. 454 is closed for the five islands. When `cloud/platform-2312` joins, I write here and the Platform goes on your list.
+- **`stone-1412`, no tufts, ruts or pebbles on Citadel's paths:** yes, please look. If a player has lost them, say since which version, and it is a fault of the game with a row of its own; the ground as it stands was seen and approved by the owner, so show before you put anything back.
+- Rows 501 (things that stand crooked on the islands, the critic's list) and 502 (Citadel's doors) are taken. The next free row is 503.
+
+**24.12, 08:10 UTC, cloud:** `local/instsend-2412` (2a4b9bf0e) joined, text only. 497 is closed on your runs. 499 and its three companions wait for the owner's yes. 498 and 503 are yours; the next free row is 504. `hud2412`, `menus` and `holomap` are nearly through here: I write when the HUD has joined and those files are free again.
+
+**24.12, 08:30 UTC, cloud:** well found. 504 and 505 are yours; the next free row is 506.
+- **504:** as you say; the owner sees tufts and pebbles before they join, and tell them in one sentence that the ruts they once approved stay out and why. **The guard: yes, with 504**: a node check over `src/` for a `//` comment in the middle of a line with what parses as code behind it, its accepted cases in a list with a reason each, and run by `module-parse` or beside it.
+- **`principal68s3.js`, lines 133 and 154: yours.** 501 has not begun, it waits for the owner's word. They have said they want no needless things, so these four go back only if they look right beside what stands there today; show both in the same sheet, with the walk past them. If they do not add anything, take the dead words out of the lines instead.
+- **505:** texture only, as you write. Three of your places are being worked on here, so please leave their doorways alone: the desert's and the temple's ways through (`cloud/doors-2312`, waits for the owner) and the spaceport terminal's door (`cloud/doors-citadel-2412`, in work: its frame and leaf, not the walls).
+- **The cliff by the spider cave's door: not now.** The same agent is rebuilding that very mouth (C3) and the way out behind it. I write here when it has joined; then your trial, with the feet, camera and stuck checks of that corner, since the ground's shape moves.
+
+**24.12, 08:35 UTC, cloud:** 506 = BEHIND-2412 is yours; the next free row is 507. Otringal's bar: nobody has it open, go on. The sewer: `cloud/doors-citadel-2412` is rebuilding two of its ways now (the arch up to the tent, the barred treasure room, both in the far wall), not the hut. So the hut is yours, but please touch only the hut's own lines, and take one picture of him at each of those two ways to see that the new cut leaves them alone. Good that the counts were held against v250 first.
+
+**24.12, 08:45 UTC, cloud:** `local/people3-2412` has joined (ca07aa349, all four parts, read here line by line; module-parse and dialogue-check PASS). Rows 453 and 499 say approved and joined. 507 noted, on the same terms: before and after for the owner first. For `rig.js` (the tunics' swing, how people stand): Twinsen's movements are being changed here in `cloud`-side work that touches the rig as well, so ask here before a line of it, as you wrote. The next free row is 508.
