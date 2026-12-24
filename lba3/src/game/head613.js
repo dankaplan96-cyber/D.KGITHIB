@@ -59,6 +59,10 @@ const MOLE = {
   'garrick@gar_tap': { b: -0.14, s: 0.6 },
   'garrick@gar_tend': { t: 0.2 },            // (his snout in a tulip's cup when he knelt a little less bent: turned, he always kneels so, and beside it)
   'dg_dig@dig_eat': { s: 0.2 },              // (at the very end of the kitchen's table, his right hand past it: a hand's length along it)
+  // the gas works: the gauge-reader's snout in the holder's post, the fitter's in the pump's and in the holder's
+  'ug_gauge@ga_holder2': { b: 0.1, t: 0.5 },
+  'ug_fitter@fi_pump': { b: 0.1, s: 0.15 },
+  'ug_fitter@fi_holder': { t: -0.6 },
 };
 const move = (s, f) => {
   const a = s.a ?? 0, b = f.b || 0, sd = f.s || 0;
