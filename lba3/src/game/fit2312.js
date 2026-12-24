@@ -10,6 +10,7 @@
 //   ?charround2312=old-seams    the robes' side seams as loaded
 import { BufferAttribute } from 'three';
 import { S2312, sub, cross, norm, at, key, keyAt, aoKey } from './sleeve2312.js';
+import { PEOPLE4 } from './people2412.js';
 
 const off = (part) => new RegExp(`(^|,)old(-${part})?(,|$)`).test(S2312.q);
 export const FIT2312 = { belts: !off('belts'), aprons: !off('aprons'), glasses: !off('glasses'), pockets: !off('pockets'), eyes: !off('eyes'), seams: !off('seams'), stats: {}, ms: 0 };
@@ -459,9 +460,12 @@ function glasses(M, name) {
 // black. Now they are lit as the skin round them is (chars168.js): no white mixed in, a softer shade, the light wrapped a
 // little round. One mark of a byte on their corners, in the shader they had: no program, material or draw more. Whatever does
 // not have it (Twinsen's and Zoé's eyes, a mouth, a dog, a held thing) goes the old way to the last bit.
+// (PEOPLE4-2412, row 507, `?people4=old-iris`: in full sun the white of the eye came out at up to 1.36, over what the glow after the
+// picture starts at, and the glow lay as a grey veil on the brown iris beside it. An eye is no lighter than 0.9 now, its colour kept.
+// The same mark says it: 255 for this, 200 for the eyes that go on as they were: Arthur's.)
 export function eyeMark(geo, name) {
   if (!FIT2312.eyes || PAIR.has(name)) return;
-  geo.setAttribute('lbaEye', new BufferAttribute(new Uint8Array(geo.attributes.position.count).fill(255), 1, true));
+  geo.setAttribute('lbaEye', new BufferAttribute(new Uint8Array(geo.attributes.position.count).fill(PEOPLE4.iris && name === 'arthur' ? 200 : 255), 1, true));
 }
 export function shaderEyes(sh) {
   const F = 'vec3 lbaRamp(vec3 base, vec3 n) {';
@@ -472,6 +476,7 @@ ${F}
   if (vLbaEye > 0.5) {
     float w = clamp((dot(n, uLbaLight) + 0.2) / 1.2, 0.0, 1.0);
     vec3 c = mix(base * 0.32, base, smoothstep(0.0, 0.72, w));
-    return mix(c, base * 1.36, smoothstep(0.6, 1.0, w)) * uLbaLevel;
+    ${PEOPLE4.iris ? `vec3 e = mix(c, base * 1.36, smoothstep(0.6, 1.0, w)) * uLbaLevel;
+    return vLbaEye > 0.9 ? e * min(1.0, 0.9 / max(max(e.r, max(e.g, e.b)), 1e-4)) : e;` : 'return mix(c, base * 1.36, smoothstep(0.6, 1.0, w)) * uLbaLevel;'}
   }`);
 }

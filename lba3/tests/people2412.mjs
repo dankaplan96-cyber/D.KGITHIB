@@ -10,6 +10,7 @@
 //   P8  Twinsen and Zoé are not taken, nor Arthur; ?people4=old and its parts
 //   P9  what it takes at the start
 //   P10 caps: the canal people's caps, hats and hair closed in front, no head through them there or behind; nobody else taken
+//   P12 iris: the white of an eye no lighter than 0.9 in full sun, its colour kept; what stands darker as it was; Arthur's, Twinsen's and Zoé's as they were
 // (the brows have the hair's colour: left out by their height; no ray goes exactly down a seam)
 //   node tests/people2412.mjs
 import { readFileSync, existsSync } from 'node:fs';
@@ -118,6 +119,11 @@ function bare(P, n) {
 }
 const Cp = took.caps.map((n) => [n, bare(was.get(n), n), bare(now.get(n), n)]);
 check('P10 no head through the canal people\'s caps and hair', Cp.length === 9 && Cp.every(([n, o, q]) => LOOKS[n].race === 'canal' && o.a + o.b > 0 && q.all > 1000 && !q.a && !q.b), Cp.map(([n, o, q]) => `${n} front ${o.a} -> ${q.a}, behind ${o.b} -> ${q.b}`).join('; '));
+
+// P12: the line itself, read out of the shader and worked out here
+const FIT = await import(G + 'fit2312.js'), RAMP = 'vec3 lbaRamp(vec3 base, vec3 n) {', lit = (on) => { const kept = PEOPLE4.iris; PEOPLE4.iris = on; const sh = { vertexShader: '', fragmentShader: RAMP }; FIT.shaderEyes(sh); PEOPLE4.iris = kept; return sh.fragmentShader; };
+const cap = +(/vLbaEye > 0\.9 \? e \* min\(1\.0, ([\d.]+) \/ max\(max\(e\.r, max\(e\.g, e\.b\)\), 1e-4\)\) : e;/.exec(lit(true)) || [])[1], mark = (n) => { const g = { attributes: { position: { count: 3 } }, setAttribute(k, a) { this.a = a.array[0]; } }; FIT.eyeMark(g, n); return g.a; }, marks = ['gilbert', 'arthur', 'twinsen', 'zoe'].map(mark);
+check('P12 the eyes in the sun under the glow, and only theirs', cap === 0.9 && !/vLbaEye > 0\.9/.test(lit(false)) && /return mix\(c, base \* 1\.36, smoothstep\(0\.6, 1\.0, w\)\) \* uLbaLevel;/.test(lit(false)) && marks.join() === '255,200,,', `no lighter than ${cap}; the marks of Gilbert, Arthur, Twinsen, Zoé: ${marks.map((x) => x ?? 'none').join(', ')}`);
 
 // P9
 let ms = 1e9; const list = taken.filter((n) => !/^p68/.test(n)).slice(0, 43); for (let k = 0; k < 4; k++) { const t = performance.now(); for (const n of list) run(was.get(n), n); ms = Math.min(ms, performance.now() - t); }

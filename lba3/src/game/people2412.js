@@ -25,10 +25,12 @@
 // CAPS (the later chapters: the canal people, the dockers). Their caps, hats and hair are shells of seventeen columns round the head whose
 // last was never joined to the first: a slot down the front, a wedge of bald head through a cap and a bare stripe through the hair. The
 // two columns beside it meet in the middle now. And where the head came through the hair behind, the hair goes over it.
+//
+// IRIS. The grey veil on the iris in the sun: a line in the eyes' light, fit2312.js shaderEyes.
 import { hair2312 } from './shape2312.js';
 import { sub, cross, norm, smooth, at, key, keyAt, aoKey, corners } from './sleeve2312.js';
 const Q = typeof location === 'undefined' ? '' : (/[?&]people4=([^&#]*)/.exec(location.search || '') || [])[1] || '', off = (p) => new RegExp(`(^|,)old(-${p})?(,|$)`).test(Q);
-export const PEOPLE4 = { nape: !off('nape'), fringe: !off('fringe'), spikes: !off('spikes'), plaits: !off('plaits'), glasses: !off('glasses'), straps: !off('straps'), collar: !off('collar'), caps: !off('caps'), stats: {}, ms: 0 };
+export const PEOPLE4 = { nape: !off('nape'), fringe: !off('fringe'), spikes: !off('spikes'), plaits: !off('plaits'), glasses: !off('glasses'), straps: !off('straps'), collar: !off('collar'), caps: !off('caps'), iris: !off('iris'), stats: {}, ms: 0 };
 if (typeof window !== 'undefined') window.__people4 = PEOPLE4;
 const PAIR = new Set(['twinsen', 'twinsen_fig', 'zoe']);
 
