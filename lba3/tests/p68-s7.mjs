@@ -31,7 +31,7 @@ const boot = async (qs) => {
 const state = (ev) => ev(() => { const R = game.room; return { s7: R.p68s7 ? { warn: R.p68s7.warn, count: R.p68s7.count, pave: R.p68s7.pave, at: R.p68s7.at } : null, w3: R.p68s3?.warn, w4: R.p68s4?.warn, w5: R.p68s5?.warn, w6: R.p68s6?.warn,
   c4: R.p68s4?.count, c6: R.p68s6?.count, n: game.npcs.filter((n) => n.def.area === 'p68').length }; });
 { // ------------------------------------------------------------ A
-  const { browser, ev, errs } = await boot('&p68s7=old');
+  const { browser, ev, errs } = await boot('&p68s7=old&straight2412=old');   // (STRAIGHT-2412: the hill's edge moves a few flowers)
   const s = await state(ev), c = s.c4 || {}, c6 = s.c6 || {};
   check('A p68s7=old: stage 7 off, no warning of stages 3–6', !s.s7 && !s.w3.length && !s.w4.length && !s.w5.length && !s.w6.length, [s.s7, s.w3, s.w4, s.w5, s.w6]);
   check("A p68s7=old: stage 4's and stage 6's scatter as stage 6 built it", c.tree === 85 && c.boulder === 76 && c.bush === 224 && c.flower === 3874 && c.tuft === 2521 && c6.hedge === 6 && c6['dune grass'] === 30 && c6.seaweed === 6, { c4: c, c6 });
