@@ -10,7 +10,7 @@ import { SPELLSUNIQUE, LIGHTNING_ICON, WIND_ICON } from './spellsunique.js';   /
 import { keyFor, keyLabel, keysFor, PAD_CTRL, PAD1412 } from '../engine/input.js';
 import { keyHtml, Glyphs, padGlyph } from './padglyph.js';   // (CONTROLS-157: the pad's buttons as glyphs)
 import { regionOf, planetOf, PLANETS } from './travel.js';
-import { mapBuilder, regionPlaces, roomName, palOf } from './mapdraw.js';
+import { mapBuilder, regionPlaces, roomName, palOf, HOLONAMES, NAMED_DOORS } from './mapdraw.js';
 import { stage, lookOf, TURN } from './itemlook.js';
 import { splitLead } from './inventory.js';   // (ANSWERS-269: openShow's line, the inventory's first sentence)
 import { TOOL_IDS, LANCE } from './tools.js';
@@ -1105,7 +1105,7 @@ export class HUD {
     const inV = (x, y, m = 0) => x >= -m && y >= -m && x <= W + m && y <= H + m;
     const pts = [];   // markers, for the labels to keep clear of
     const ms = sc * 1.5, ppc = ppm / sc;   // (screen px per metre: the smaller places are named once there is room)
-    const minor = ppc >= 2.6 || V.zoom >= 1.7, doors = ppc >= 7;
+    const minor = ppc >= (HOLONAMES ? 2.2 : 2.6) || V.zoom >= 1.7, doors = ppc >= 7;   // (HOLONAMES: on a 1280 × 720 window too)
     // places: a small dot where each is (the minor ones once zoomed in)
     const places = (this._places[region] ||= regionPlaces(g, region));
     for (const p of places) {
@@ -1119,7 +1119,8 @@ export class HUD {
     for (const d of this._doors(region)) {
       const x = px(d.x), y = pz(d.z); if (!inV(x, y)) continue;
       this._door(ctx, x, y, d.used, ms);
-      pts.push({ m: { label: doors ? roomName(d.room) : null }, prio: 3, x, y, r: 6 * ms });
+      const named = HOLONAMES && minor && (d.used || NAMED_DOORS.has(d.room));   // (HOLONAMES: as in LBA2, the places it names, and those he has been in)
+      pts.push({ m: { label: doors || named ? roomName(d.room) : null }, prio: named ? 2 : 3, x, y, r: 6 * ms });
     }
     for (const p of Object.values(g.travel?.points || {})) {
       if (p.region !== region) continue;
@@ -1135,7 +1136,7 @@ export class HUD {
       if (!inV(x, y)) { if (m.kind === 'star') this._edgeArrow(ctx, x, y, W, H, sc, m.color); continue; }
       const s = m.kind === 'star' ? ms * 1.3 : ms * 0.7;
       this._marker(ctx, x, y, m, s);
-      pts.push({ m, prio: m.kind === 'star' ? 0 : 3, x, y, r: (m.r || 4) * s });
+      pts.push({ m, prio: m.kind === 'star' ? 0 : 3, x, y, r: (m.r || 4) * s, soft: HOLONAMES && !m.label && m.kind !== 'star' });   // (soft: a person's dot, which walks about, doesn't take a place's name off the map)
     }
     // Twinsen: his arrow shows his facing (indoors: a ring at the door he went in by)
     let hx = null, hy = null;
@@ -1275,7 +1276,8 @@ export class HUD {
   _placeLabels(ctx, pts, W, H, rects, sc) {
     const fs = Math.round(Math.max(12, 13 * sc));
     const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-    const blocks = pts.map((o) => ({ x: o.x - o.r - 1, y: o.y - o.r - 1, w: 2 * o.r + 2, h: 2 * o.r + 2 })).concat(rects);
+    const box = (o) => ({ x: o.x - o.r - 1, y: o.y - o.r - 1, w: 2 * o.r + 2, h: 2 * o.r + 2 });
+    const blocks = pts.map(box).concat(rects), hard = pts.filter((o) => !o.soft).map(box).concat(rects);
     const placed = [], seen = new Set();
     const order = pts.filter((o) => o.m.label).sort((a, b) => (a.prio ?? 3) - (b.prio ?? 3));
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1288,10 +1290,15 @@ export class HUD {
       const w = ctx.measureText(text).width + 8 * sc, h = f + 4 * sc, gx = o.r + 4 * sc + w / 2, gy = o.r + 3 * sc + h / 2;
       const tries = [[0, -gy], [0, gy], [gx, 0], [-gx, 0], [gx, -h], [-gx, -h], [gx, h], [-gx, h], [0, -gy - h], [0, gy + h]];
       let at = null;
-      for (const [dx, dy] of tries) {
+      // (HOLONAMES: a main place's name looks further out too, then over the people's dots, before it is left out)
+      const more = HOLONAMES && o.prio <= 1 ? [...tries, [gx, -2 * h], [-gx, -2 * h], [gx, 2 * h], [-gx, 2 * h], [0, -gy - 2 * h], [0, gy + 2 * h]] : tries;
+      for (const [B, T] of HOLONAMES && o.prio <= 2 ? [[blocks, tries], [hard, more]] : [[blocks, tries]]) {
+      if (at) break;
+      for (const [dx, dy] of T) {
         const cx = Math.min(W - w / 2 - 2, Math.max(w / 2 + 2, o.x + dx)), cy = Math.min(H - h / 2 - 2, Math.max(h / 2 + 2, o.y + dy));
         const b = { x: cx - w / 2, y: cy - h / 2, w, h, cx, cy };
-        if (!placed.some((p) => hit(p, b)) && !blocks.some((p) => hit(p, b))) { at = b; break; }
+        if (!placed.some((p) => hit(p, b)) && !B.some((p) => hit(p, b))) { at = b; break; }
+      }
       }
       if (!at) {
         if (o.m.kind !== 'star') continue;

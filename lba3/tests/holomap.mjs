@@ -79,6 +79,9 @@ for (const [region, where] of REGIONS) {
   check(`${region}: M opens the Holomap; his arrow is on his position (${dHero.toFixed(2)} px off) and faces his way; he stands on land on the map`, r.state === 'map' && m.state === 'map' && dHero < 1.5 && m.hero.region === region && Math.abs(Math.atan2(Math.sin(m.facing[0] - m.facing[1]), Math.cos(m.facing[0] - m.facing[1]))) < 1e-3 && m.heroCls > 0, m);
   check(`${region}: the drawn ground matches the world (land ${m.landOK}/${m.land}, sea ${m.seaOK}/${m.sea})`, m.land > 50 && m.landOK / m.land > 0.97 && (m.sea < 20 || m.seaOK / m.sea > 0.97), { land: [m.landOK, m.land], sea: [m.seaOK, m.sea] });
   check(`${region}: ${m.labels.length} labels, none overlapping or outside the map`, m.labels.length >= 2 && m.overlaps === 0 && m.outside === 0, { labels: m.labels, overlaps: m.overlaps, outside: m.outside });
+  // (HOLONAMES, row 539: the places LBA2's Holomap names, and the main ones of ours, have their names on the whole island's map)
+  const must = { citadel: ['Town Square', "Twinsen's house", 'Harbour', 'Lighthouse', 'Spaceport', "Bersimon's tent", 'The pharmacy', 'Baggage claim'], desert: ['Kesh', 'Port Ludo', 'School of Magic', 'Temple of Bù', 'Research post', 'The dig', 'Oasis'], isle_otringal: ['The Imperial Hotel', 'Harbour bar'] }[region];
+  if (must) { const no = must.filter((n) => !m.labels.includes(n)); check(`${region}: the named places have their names (${must.length - no.length}/${must.length})`, !no.length, { missing: no, labels: m.labels }); }
   await ev(() => { P.tap('KeyM', 0.3); P.settle(); });
 }
 
