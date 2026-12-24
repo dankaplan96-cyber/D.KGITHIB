@@ -3651,7 +3651,7 @@ class Game {
     if (it.kind === 'npc') { const n = it.npc, box = () => (this.talkers ??= new Set()).add(n); if (R) R.talk(n, () => this.story.talk(n), box); else { box(); this.story.talk(n); } }
     else if (it.kind === 'sign') this.say('', [t(it.sign.key)]);
     else if (it.kind === 'pet') it.pet.talk(this);
-    else this.story.interact(it);
+    else { this.verbAt = { label: it.label, t: this.time }; this.story.interact(it); }   // (USEACT-2312: the word on the prompt picks his movement, actors.js act)
     return true;
   }
 

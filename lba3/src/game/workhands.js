@@ -23,6 +23,7 @@ import * as THREE from 'three';
 import { solveHand, restoreJoints, PALM } from '../engine/handik.js';
 import { hand613 } from './props613.js';
 import { dress } from './stance2412.js';
+import { REACH, outAt, gripAt } from '../engine/useact.js';   // (USEACT-2312)
 
 // kind 'top': palms down on a top under the hands or just before them (lo..hi m over the feet, × the body's scale);
 // face: else against the side of what stands there (a loom, a shelf, a machine: taller than a table); ground: the
@@ -438,7 +439,7 @@ function plan(rig, spec, S, feetY, sc, fx, fz) {
   // (one hand, nothing found where the pose has it, a hand's width to the side of the body's middle: then on the body's
   //  own line — a thin thing stood straight before it, a pole, a stake's head, an instrument on its tripod)
   for (let pass = 0; pass < (two ? 1 : 2) && !got; pass++) { const MID = two ? [0, 0.5] : pass ? [1] : [0];
-  for (let ki = 0; ki < kinds.length && !got; ki++) for (let li = 0; li < LEANS.length && !got; li++) {
+  for (let ki = 0; ki < kinds.length && !got; ki++) for (let li = 0; li < (spec.upright ? 1 : LEANS.length) && !got; li++) {
     const kind = kinds[ki], lean = LEANS[li];
     _tmp.length = 0;
     if (lean) { _tmp.push([j.torso, j.torso.rotation.x, j.torso.rotation.y, j.torso.rotation.z]); j.torso.rotation.x += lean; j.torso.updateMatrixWorld(true); }
@@ -719,4 +720,44 @@ export function workHands(game, actor) {
   actor.rig._ov = actor.rig._ov || [];
   dress(actor.rig, actor.def?.id, actor.def?.char);   // (STANCE-2412: how his cloth hangs and how he stands)
   actor.rig.contact = (rig, dt) => { touch(game, actor, rig, dt); if (GAR613) headGuard(game, actor, rig, dt); hand613(actor, rig); };   // (ORDER-134: the work pose's prop in the right hand: props613.js)
+}
+
+// USEACT-2312: the player's own hands on what he works at (engine/useact.js): the same finding and solving as the residents'
+// above, once an action, from the pose with the hands out. Nothing there within reach: the movement alone (he is never
+// stood down: the game does the thing either way)
+const SKIN = 0.05;   // m: his palm's own thickness and the curl of his fingers
+export const heroStats = { n: 0, on: 0, last: null };
+export function heroHands(g, a) {
+  const rig = a.rig; if (!rig?.j?.armR?.hand) return;
+  rig._ov = rig._ov || [];
+  rig.contact ||= (r, dt) => {
+    const U = r._use, spec = U && REACH[U.fam];
+    if (!spec || r.anim !== 'use' || !r.root.visible) return;
+    const t = r.actionT, root = r.root, p = root.position, yaw = root.rotation.y, sc = root.scale.y || 1, fx = Math.sin(yaw), fz = Math.cos(yaw), j = r.j;
+    if (U.P === undefined) {
+      // (a face is looked for early, before the hands can be past it, with the body as it stands; not reached so: once
+      //  they are out, with a bend. A top only then: the bend toward it is the pose's own)
+      const out = outAt(U, t), face = spec.kind === 'face', early = face && out < 0.9;
+      if (out < (face ? 0.5 : 0.75) || (early && U.tried)) return;
+      root.updateMatrixWorld(true);
+      gather(g, U, 'use', p.x + fx * 0.45 * sc, p.y + 0.9 * sc, p.z + fz * 0.45 * sc);
+      U.P = plan(r, early ? { ...spec, upright: true } : spec, {}, p.y, sc, fx, fz);
+      if (early && !U.P) { U.P = undefined; U.tried = true; return; }
+      if (!U.P && spec.hands.length > 1) U.P = plan(r, U.one = { ...spec, hands: ['R'] }, {}, p.y, sc, fx, fz);   // (a thin thing: one hand on it)
+      if (U.P?.kind === 'face') for (const q of ['R', 'L']) if (U.P[q]) { U.P[q].px -= fx * SKIN; U.P[q].pz -= fz * SKIN; }
+      heroStats.n++; if (U.P) heroStats.on++; heroStats.last = { fam: U.fam, on: !!U.P, hands: U.P ? (U.one || spec).hands.length : 0, kind: U.P?.kind, lean: U.P?.lean };
+    }
+    const P = U.P; if (!P) return;
+    U.w = Math.min(1, U.w + dt * 9);
+    const w = U.w * gripAt(U, t);
+    root.updateMatrixWorld(true);
+    const store = r._ov;
+    if (P.lean) { store.push([j.torso, j.torso.rotation.x, j.torso.rotation.y, j.torso.rotation.z]); j.torso.rotation.x += P.lean * w; j.torso.updateMatrixWorld(true); }
+    palms(j);
+    for (const side of (U.one || spec).hands) {
+      // (the pose's own hand past the face: stopped at it whatever the grip is now, on its way out and on its way back)
+      const h = P[side], q = side === 'R' ? _pR : _pL, past = P.kind === 'face' ? (q.x + h.dx - h.px) * fx + (q.z + h.dz - h.pz) * fz : -1, k = Math.max(w, Math.min(1, (past + 0.05) / 0.05));
+      if (k > 0.002) { aim(P, h, q, fx, fz, 0); solveHand(j['arm' + side], side, _T, k, store); }
+    }
+  };
 }
