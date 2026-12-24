@@ -40,6 +40,7 @@ import { PLACES164 } from './places164.js';   // (PLACES-164 §13: Knartas' boat
 import { isle1912 } from './isles1912/common.js';
 import { NEW1912 as LD1912 } from './isles1912/liftdock.js';   // (ISLES-1912 the Lift Dock: the goods out of the ways)
 import { NEW1912 as UG1912, ANCHORS as UG_A } from './isles1912/undergas.js';   // (ISLES-1912 Under Celebration: the pump engine moved, the second one cut)
+import { STRAIGHT } from './straight2412.js';   // (?straight2412=old)
 import { NEW1912 as PF1912, ANCHORS as PF_A } from './isles1912/platform.js';   // (ISLES-1912 the Platform: the mine and the lift moved)
 import { STRAIGHT } from './straight2412.js';   // (?straight2412=old)
 // ISLESTOPS-2112: two residents' stops on the planner's ground again after the islands as the original's (ISLES-1912): the
