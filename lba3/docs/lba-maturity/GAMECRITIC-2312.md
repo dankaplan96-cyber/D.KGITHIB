@@ -1,6 +1,6 @@
 # The Awakening, played from A to Z by a critic (23.12.2026)
 
-*Still to be added: the sweep of rooms and islands.*
+*Still to be added: the sweep of the islands.*
 
 *Correction of 24.12: my first runs used a switch that also turns off the journey films and the close camera scenes. I played
 the cave, the second half of chapter 2, chapter 3 up to the lighthouse, and chapters 5, 6, 7, 15 and 16 again with them on. S1, V1, V4, Z1, L2, X2 and D1 were wrong or too hard, and are corrected
@@ -501,6 +501,22 @@ Seen in the game's own test, met in play.
 |---|---|---|---|---|
 | G8 | At the dig's gate a wide obelisk stands between the camera and Twinsen while Ilka explains the spell, and again at the keypad. | He is half hidden at the door the whole chapter leads to. | Move the obelisk 3 m along the fence. **S** | seen at reading pace · new |
 | G9 | The lightning has a clear reason: mites come in groups. The gust has one too: smoke, and pushing without hurting. **The ward has one only at the winch**; on the main road I never needed it again. | A spell with one use is a key with a long name. | One place in chapters 14 to 16 where he must stand in steam or sparks and work. **S to M** | played and seen · new |
+
+### All the rooms, seen once each
+I stood in all 169 rooms of the free game, two pictures in each. This is about look and purpose; people may stand elsewhere earlier in the
+story. Pictures X1 to X8.
+
+**Strengths.** A real wealth of places. **The best rooms:** the council, Otringal's hotel and bar, the baths of Kesh, the
+hive, the Celebration temple, the Wannies' mine, Sendell's chamber, the machinery hall, the pharmacy, the ticket office. They have one thing in
+common: a floor of their own, light of their own, and one large object that says what the place is.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| I1 | **The small houses behind the doors of the islands: 74 rooms, one shell.** The same door on the left, the same window, bed, black stove and shelf (X3, X4). In 53 of them there was nobody. | After the third door he stops opening doors, and then he also misses the good ones. | Don't add. Choose the 25 that say something, and give each one odd thing and a person or a note. Let the others answer at the door: a voice, a cat, a smell of soup. **M** | seen · the doors are the owner's wish (238, 269); the sameness was treated once and is still there |
+| I2 | The Esmer base: hall, dormitory, lobby and hangar are nearly empty floors with a stair or two (X1, X2). The dormitory has no beds. | A former enemy base, and nothing tells its story. The owner's rule is against such halls. | Close two of the four; give the others one use each. **S** to close, **M** to furnish | seen · new |
+| I3 | The arena is a pale floor with one low wall (X5). | It promises a fight or a game. | A crowd, a gate, a scoreboard; or close it until there is one. **S** | seen, not played · new |
+| I4 | One pale plank-and-slab floor returns in the Esmer rooms, the condenser halls, the temple and the caves. | Places that have nothing to do with each other look related. | One floor each for metal, temple and rock. **S to M** | seen · new |
+| I5 | Everywhere the small houses fill about a quarter of the picture. | See U6. The hive, the hotel and the baths fill it. | The room's size sets the camera. **S** | seen · known kind (336) |
 
 ## 3. The game as one whole
 
