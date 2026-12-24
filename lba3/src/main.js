@@ -4950,13 +4950,14 @@ function startupFailed(e, stage = e?.stage || 'start') {
   const diag = [`LBA3 startup failure · build ${BUILT}`, `stage: ${stage}`, `error: ${e?.message || e}`, `webgl now: ${gl}`,
     `browser: ${navigator.userAgent}`, `window: ${innerWidth}×${innerHeight} @${devicePixelRatio}`, `time: ${new Date().toISOString()}`,
     '', String(e?.stack || '')].join('\n');
-  const box = document.createElement('div');
+  const say = (k) => window.__bootHe?.[k] ?? t(k);   // (BOOTFAIL-HE: index.html's words; the game's Hebrew may not have come yet)
+  const box = document.createElement('div'); if (window.__bootHe) box.dir = 'rtl';
   box.id = 'boot-fail'; box.setAttribute('role', 'alert');
   box.style.cssText = 'position:absolute;left:50%;bottom:12%;transform:translateX(-50%);max-width:min(560px,90vw);padding:18px 22px;background:rgba(6,12,20,0.92);border:1px solid rgba(255,255,255,0.4);border-radius:10px;color:#fff;text-align:center;z-index:20;font-size:16px;line-height:1.45';
   const msg = document.createElement('p'); msg.style.margin = '0 0 14px';
-  msg.textContent = t(gfx ? 'boot_fail_gfx' : 'boot_fail');
+  msg.textContent = say(gfx ? 'boot_fail_gfx' : 'boot_fail');
   const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap';
-  const btn = (key, fn) => { const b = document.createElement('button'); b.textContent = t(key); b.style.cssText = 'padding:8px 18px;font:inherit;font-weight:600;border-radius:8px;border:1px solid rgba(255,255,255,0.6);background:#1f3b57;color:#fff;cursor:pointer'; b.addEventListener('click', fn); row.appendChild(b); return b; };
+  const btn = (key, fn) => { const b = document.createElement('button'); b.textContent = say(key); b.style.cssText = 'padding:8px 18px;font:inherit;font-weight:600;border-radius:8px;border:1px solid rgba(255,255,255,0.6);background:#1f3b57;color:#fff;cursor:pointer'; b.addEventListener('click', fn); row.appendChild(b); return b; };
   btn('boot_retry', () => { const u = new URL(location.href); u.searchParams.delete('failstart'); location.replace(u.toString()); }).dataset.act = 'boot-retry';
   // the details always shown in a box to select (FULL-TEST 20.11: the clipboard's promise can hang without an answer, and
   // the click then showed nothing); copied as well where the browser allows it
@@ -4964,7 +4965,7 @@ function startupFailed(e, stage = e?.stage || 'start') {
     let ta = box.querySelector('textarea');
     if (!ta) { ta = document.createElement('textarea'); ta.value = diag; ta.readOnly = true; ta.style.cssText = 'display:block;width:100%;height:120px;margin-top:10px;font:12px monospace'; box.appendChild(ta); }
     ta.select();
-    try { await navigator.clipboard.writeText(diag); copy.textContent = t('boot_copied'); } catch { /* the box is there to select */ }
+    try { await navigator.clipboard.writeText(diag); copy.textContent = say('boot_copied'); } catch { /* the box is there to select */ }
   });
   copy.dataset.act = 'boot-copy';
   box.append(msg, row);

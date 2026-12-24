@@ -308,8 +308,10 @@
        `?splash613=old`: as before. -->
   <script>
     (function () {
-      if (/[?&]splash613=old\b/.test(location.search) || (navigator.webdriver && !/[?&]splash\b/.test(location.search)) || /[?&]nosplash\b/.test(location.search)) return;
       var he = false; try { he = !window.LBA_EN_ONLY && (JSON.parse(localStorage.getItem('sunshard_settings_v1') || '{}').lang === 'he'); } catch (e) {}
+      // (BOOTFAIL-HE: the words of a start that fails, for main.js startupFailed too, whose own Hebrew comes in a file later)
+      if (he) window.__bootHe = { boot_fail_gfx: 'המשחק לא הצליח להפעיל גרפיקה תלת־ממדית בדפדפן הזה. נסו שוב, או הפעילו מחדש את הדפדפן.', boot_fail: 'המשחק לא הצליח לעלות. נסו שוב, או טענו את הדף מחדש.', boot_retry: 'ניסיון חוזר', boot_copy: 'העתקת פרטים טכניים', boot_copied: 'הועתק' };
+      if (/[?&]splash613=old\b/.test(location.search) || (navigator.webdriver && !/[?&]splash\b/.test(location.search)) || /[?&]nosplash\b/.test(location.search)) return;
       var t0 = Date.now();
       // LOADLIMIT-2312 (row 462): the code itself that fails to come, or has not come after three minutes: Retry (the same
       // words as src/main.js startupFailed; the download goes on behind it). `?loadlimit=old`: as before
@@ -320,8 +322,8 @@
         if (row) row.remove();
         row = document.createElement('div'); row.id = 'boot-retry'; row.setAttribute('role', 'alert');
         row.style.cssText = 'position:relative;margin-top:14px;color:#fff;text-align:center;font-size:16px;line-height:1.45';   // (in the picture's own column, under the line it belongs to)
-        if (dead) { ['load-bar', 'loading-step'].forEach(function (id) { var x = document.getElementById(id); if (x) x.style.display = 'none'; }); var p = document.createElement('p'); p.style.margin = '0 0 12px'; p.textContent = he ? 'המשחק לא הצליח לעלות. נסו שוב, או טענו את הדף מחדש.' : "The game couldn't start. Retry, or reload the page."; row.appendChild(p); }
-        var b = document.createElement('button'); b.textContent = he ? 'ניסיון חוזר' : 'Retry'; b.style.cssText = 'padding:8px 18px;font:inherit;font-weight:600;border-radius:8px;border:1px solid rgba(255,255,255,0.6);background:#1f3b57;color:#fff;cursor:pointer';
+        if (dead) { ['load-bar', 'loading-step'].forEach(function (id) { var x = document.getElementById(id); if (x) x.style.display = 'none'; }); var p = document.createElement('p'); p.style.margin = '0 0 12px'; if (he) p.dir = 'rtl'; p.textContent = he ? window.__bootHe.boot_fail : "The game couldn't start. Retry, or reload the page."; row.appendChild(p); }
+        var b = document.createElement('button'); b.textContent = he ? window.__bootHe.boot_retry : 'Retry'; b.style.cssText = 'padding:8px 18px;font:inherit;font-weight:600;border-radius:8px;border:1px solid rgba(255,255,255,0.6);background:#1f3b57;color:#fff;cursor:pointer';
         b.onclick = function () { location.reload(); }; row.appendChild(b); L.classList.add('art'); L.insertBefore(row, document.getElementById('load-by'));
       };
       var failed = false;
