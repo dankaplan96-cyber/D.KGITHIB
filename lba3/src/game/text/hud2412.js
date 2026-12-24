@@ -7,7 +7,7 @@ Object.assign(STR.en, {
   hud24_modern: 'On screen', hud24_lba: 'Clean',
   set_h_hud24_modern: 'Life, magic, money, what is in your hand and your spells and items stay on screen.',
   set_h_hud24_lba: 'Life and magic appear only when they change. The spell and item keys still work.',
-  mm_off: 'Off', set_h_mm_hud24: 'Shown when HUD is On screen.',
+  mm_off: 'Off', set_h_mm_hud24: 'Shown when HUD is On screen.', set_h_mm24: 'A small round map of the place, at the lower right.',
   // how a spell or an item is used ({q} its key), in place of the lines of the same name without q24_
   q24_p190_how_lightning: 'Lightning: {q} casts it at what you aim at',
   q24_sp_c4_toast_mites: 'Lightning: {q} at a mite. It jumps to two more nearby.',

@@ -2984,7 +2984,7 @@ class Game {
       aa: () => t(s.quality === 'low' && !s.qualityAuto ? 'set_h_aa_low' : 'set_h_aa_' + s.aa),
       // (AUTO-QUALITY: what Auto runs now, in words; PERF-BATTERY: the battery profile's note)
       quality: () => [s.qualityAuto && this.autoQ ? t('set_h_q_auto', { s: this.autoQ.labelText(t) + (this.autoQ.gov.phase === 'evaluate' && !this.autoQ.test ? t('set_h_q_settling') : ''), f: s.fps === '30' ? '30' : '60' }) : '', this.renderer.batteryProfile() ? t('set_h_q_battery') : ''].filter(Boolean).join(' '),
-      minimap: () => (s.hud === 'lba' ? t(HUD2412 ? 'set_h_mm_hud24' : 'set_h_mm_hud') : ''),
+      minimap: () => (s.hud === 'lba' ? t(HUD2412 ? 'set_h_mm_hud24' : 'set_h_mm_hud') : HUD2412 ? t('set_h_mm24') : ''),
       // (UI-PASS: every row says what it does; the keys named are the ones in use)
       lang: () => t('set_h_lang'),
       difficulty: () => t('set_h_df_' + s.difficulty),

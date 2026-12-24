@@ -164,7 +164,7 @@ if (!BEFORE) {
   await place('citadel');
   const mm = await ev(() => {
     const G = game, H = G.hud;
-    G.settings.hud = 'modern'; G.applySettings();
+    G.settings.hud = 'modern'; G.settings.minimap = 'north'; G.applySettings();
     P.holdFor(['ArrowUp'], 0.5); P.settle();
     H.mapBase('citadel');
     const N = 400, ts = [];
@@ -216,7 +216,7 @@ if (!BEFORE) {
 } else {
   // the old minimap (HUD "Always on")
   await place('citadel');
-  await ev(() => { const G = game; G.settings.hud = 'modern'; G.applySettings(); P.holdFor(['ArrowUp'], 0.5); P.settle(); });
+  await ev(() => { const G = game; G.settings.hud = 'modern'; G.settings.minimap = 'north'; G.applySettings(); P.holdFor(['ArrowUp'], 0.5); P.settle(); });
   await shot('minimap-citadel', '#minimap');
 }
 const fails = done(errs);

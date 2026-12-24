@@ -55,6 +55,8 @@ const CSS = `
 body.hud2412 #behaviour { display: none; }
 body.mm-off #minimap { display: none; }
 body.hud2412 #stats { gap: 7px; padding: 10px 14px 8px 38px; background: rgba(8, 16, 26, 0.6); border-left: 3px solid var(--accent); border-radius: 4px 12px 12px 4px; }
+/* (out of play it steps aside, as the prompt and what he holds do; in a talk it comes up for a moment when a value changes) */
+body.hud2412 #hud.busy #stats:not(.show), body.hud2412:has(.screen:not(.hidden)) #stats { visibility: hidden; }
 body.hud2412 #stats::before, body.hud2412 #stats::after { content: ''; position: absolute; left: 11px; width: 17px; height: 17px; background: center / contain no-repeat; }
 body.hud2412 #stats::before { top: 7px; background-image: ${uri(HEART)}; }
 body.hud2412 #stats::after { top: 26px; background-image: ${uri(STAR)}; }
@@ -97,6 +99,7 @@ body.big-text .qslot .qn { font-size: 15px; } body.big-text .qslot .qk kbd { fon
   body.hud2412 #quickbar { bottom: 8px; } .qslot { width: 46px; height: 46px; }
   body.hud2412.ui613b:not(.hud-lba):not(.beh-cross) #modecap { left: 16px; bottom: 212px; }
 }
+@media (pointer: coarse) and (max-height: 480px) and (min-width: 641px) { body.hud2412.ui613 #tip { top: 100px; } }
 @media (pointer: coarse) and (max-width: 640px) {
   .qslot { width: 42px; height: 42px; } #quickbar { gap: 5px; }
   body.hud2412 #weapon { bottom: 256px; height: 34px; font-size: 13px; }

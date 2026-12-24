@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import { launch, open, menu, checker } from './lib/boot.mjs';
 const { check, done } = checker({ info: 'always' });
 const SHOTS = process.env.SHOTS; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
-const save = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-10.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((k) => k.name === 'lba3_save_v1').value;
+const save = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-11-town.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((k) => k.name === 'lba3_save_v1').value;
 const { browser, page, errs } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
 const snap = async (p, name) => { if (!SHOTS) return; await p.evaluate(() => { game.renderer.render(); }); await p.screenshot({ path: `${SHOTS}/${name}.jpg`, type: 'jpeg', quality: 88, timeout: 180000 }); };
@@ -37,7 +37,7 @@ await again({ hud: 'lba', minimap: 'north' });
 // ---------------------------------------------------------------- play
 await ev((v) => localStorage.setItem('lba3_save_v1', v), save); await open(page, '?nocine'); await menu(page, 'continue');
 await ev(() => {
-  const G = game, h = G.hero, a = h.arms; P.settle(); if (G.room) { G.exitRoom(null, true, true); P.settle(); }
+  const G = game, h = G.hero, a = h.arms; P.settle(); 
   Object.assign(a, { lightning: false, wind: false, protect: false, conch: false, lantern: false, lanternOn: false, penguins: 0 });
   h.hp = h.maxHp; h.mp = h.mpMax; h.hasBall = true; h.combat.equip('ball', true); G.step(0.3);
   window.Q = () => Object.fromEntries([...document.querySelectorAll('#quickbar .qslot')].map((b) => [b.dataset.q, b.classList.contains('none') ? null : { n: b.querySelector('.qn').textContent, k: b.querySelector('.qk').textContent, cool: b.classList.contains('cool'), on: b.classList.contains('on'), out: b.classList.contains('out') }]));
@@ -115,7 +115,7 @@ await browser.close();
 if (SHOTS) for (const [n, w, h] of [['phone-side', 844, 390], ['phone-up', 390, 844]]) {
   const L = await launch({ width: 960, height: 540 }); const ctx = await L.browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }); await ctx.addInitScript(() => { window.__setup248 = 'skip'; });
   const p = await ctx.newPage(); await open(p, '?nocine'); await p.evaluate((v) => localStorage.setItem('lba3_save_v1', v), save); await open(p, '?nocine'); await menu(p, 'continue');
-  await p.evaluate(() => { const G = game; P.settle(); if (G.room) { G.exitRoom(null, true, true); P.settle(); } Object.assign(G.hero.arms, { lightning: true, wind: true, protect: true, conch: true, lantern: true, penguins: 2 }); G.input.lastDevice = 'touch'; document.querySelector('#touch').classList.remove('hidden'); G.step(5); });
+  await p.evaluate(() => { const G = game; P.settle();  Object.assign(G.hero.arms, { lightning: true, wind: true, protect: true, conch: true, lantern: true, penguins: 2 }); G.input.lastDevice = 'touch'; document.querySelector('#touch').classList.remove('hidden'); G.step(5); });
   await snap(p, n); await L.browser.close();
 }
 done();
