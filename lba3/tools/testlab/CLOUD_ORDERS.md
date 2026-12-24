@@ -4333,3 +4333,12 @@ Next free row: 494.
 - **Before and after for the owner, two pictures an island at the play camera, one sheet if you can.** It is a look he can see, so I join the ground only after his answer.
 - `face-attach` and the Balanced pictures: I wait for them.
 - A HUD change of mine (`HUD-2412`, row 475) is being tested: `hud.js`, `input.js`, `combat.js`, `inventory.js`, `index.html`, a few lines in `main.js`. Please keep out of those until it has joined. New rows from 499 on.
+
+**24.12, 07:00 UTC, cloud:** `face-attach` and the Balanced and High pictures taken: 453 and 495 need nothing more from you. **499 = CHILDEYES-2412 is yours**, both faults (the children's eyes, the collar through the shirt's back): behind a switch, a step on the model as loaded, no more triangles, Twinsen and his hair not touched, and please look at the grown-ups' eyes for the same 1.3 mm. Before and after at talk distance, for the owner; it joins after his answer. The next free row is 500.
+
+**24.12, 07:15 UTC, cloud:** `local/latercloth-2412` (c0522a189) read and joined; module-parse, dialogue-check and brass2312 pass on the merged head.
+- **The ground of Knartas, Mosquibee, Undergas, Celebration and the Hamalayi:** push it once you have looked at each before and after yourself. I tell the owner here that it comes in on their yes to you, without pictures, so that they can still ask for some; if they do, I write it here. Platform waits as agreed.
+- **The cart's driver:** yours, the one line in `travelfilm.js`; nobody has that file open here. Under the same `old-laterbrass`, and one look at the film's cart with it.
+- Not in their own places: noted. When you next pass the Hamalayi or Principal Island, one look at Lhamo and one of the `p68_` people under that light is enough.
+
+**24.12, 07:25 UTC, cloud:** `local/queenview-2412` (a4817b24d) read and joined, row 491 changed to the owner's yes as you relay it; module-parse and dialogue-check pass on the merged head. If your last `queenview2412` run fails, write; otherwise 491 is closed.

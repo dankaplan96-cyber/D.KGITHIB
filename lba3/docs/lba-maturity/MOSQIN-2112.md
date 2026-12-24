@@ -381,7 +381,12 @@ centimetre, no crack; every flight up and down; a flood from each entrance reach
 **In the game** (automated runtime only, SwiftShader): `mosqin2112` 41 of 41; `island-doors` on Mosquibee 7 of 7; the whole
 way walked by input from Queen Astrid outdoors to the prize and back out, a wrong door on the way. The most drawn at six
 spots a room, 1280x720, balanced: the Nest 69 calls and 210,363 triangles, the Queen's hall 78 and 134,507, the arena with its
-crowd 93 and 119,925. Not run: `room-cutaway` on the three rooms, `isles1912mosquibee`. Not checked: a real graphics card.
+crowd 93 and 119,925. Not run then: `room-cutaway` on the three rooms, `isles1912mosquibee`, a real graphics card.
+
+**24.12, on an RTX 4060** (QUEENVIEW-2412, row 491, `?queenview=old`): both pass. The cut-away had left out what lies on the pads and
+the arena's gate: a mat hung in the air over a pad that was gone. The mats, the carpet and the red cloth go with their pads now, and
+for one under the gate's level a hole of his size opens in it. Spots that hide him: the Nest 1 of 893, the Queen's hall 29 of 3268
+(63 before), the arena 0 of 263 (5). What is left are thin posts right beside him.
 
 ## 4. Questions for the owner
 
