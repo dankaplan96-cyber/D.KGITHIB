@@ -82,6 +82,7 @@ import { buildGardens, buildGardensSteps } from './ballastra/gardens.js';
 import { notch613 } from './notch613.js';   // (NOTCH-613: the slots judged to hold him, closed when the area is built)
 import { LOADLIMIT, needed } from './loadlimit2312.js';   // (row 462: ?loadlimit=old)
 import { kits613For, kitsNow613 } from './props613.js';   // (PROPS-613: the Blender kits an area's builders draw from, fetched before it is built)
+import { endOfBuild } from '../engine/shapestore2312.js';   // (SHAPESTORE-2312: let go once their area is built; ?shapestore=old)
 import { buildP68, P68_AT, P68_ROOMS } from './principal68.js';   // (#68, ORDER-89, ?principal68=1: Principal Island's blockout; registered always, so a save on it loads)   // (EXPANSION W-3: the Water Gardens, Ballastra)
 
 // Reference build times (ms, the development container, SwiftShader, quiet machine): only the loading card's pace,
@@ -377,6 +378,7 @@ export class Regions {
     //  travel stops: travel.js —, give the camera their shapes, as Citadel's do: roomocc.js)
     for (const R of Object.values(rooms)) if (R?.outdoor) occAuto(R, this.P.colliders.slice(G.c0 ?? 0), { terrain: this.P.terrain });
     this.afterBuilt?.(gid, rooms, why);
+    endOfBuild(S);
     return true;
   }
   // where a room stands, built or not: { x, z, outdoor } (an interior's centre; an outdoor area's origin)

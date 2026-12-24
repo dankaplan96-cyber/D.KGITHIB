@@ -150,6 +150,7 @@ import { SceneSave } from './game/scene323.js';   // (GEN-323: a save never hold
 import { FACEVIEW612 } from './game/sweep612.js';   // (SUITE-SWEEP-612: FACE-ACT's far faces weighed by the lens; ?faceview612=old)
 import { CONT613C, loadFacing } from './game/px613c.js';   // (PX-613C #9: a load turns him to the heading the chase camera opens on; ?cont613c=old)
 import { installCursor613, CURSOR613 } from './engine/cursor613.js';   // (CURSOR-613: the pointer hides when idle, a gold arrow when shown; ?cursor613=old)
+import { endOfBuild } from './engine/shapestore2312.js';   // (SHAPESTORE-2312: let go once their area is built; ?shapestore=old)
 
 const SAVE_KEY = 'lba3_save_v1'; // (storage key kept stable; the format version lives inside the save)
 const SAVE_VERSION = 6;
@@ -1038,6 +1039,7 @@ class Game {
     lap('firstFrame');
     this.loadTimes.shaders = Math.round(performance.now() - t0);
     this.loadTimes.programs = R.info.programs.length;
+    endOfBuild(this.scene);   // (SHAPESTORE-2312: Citadel's own)
     this.regions.phase = 'play';   // (an area built from here on is built in play: regions.summary's "later")
     // (the startup's steps: [ms since the page started, label], and the longest gap between two)
     { const T = (BootBar.timeline || []).concat([[Math.round(performance.now()), 'title']]); this.loadTimes.timeline = T; this.loadTimes.longestStep = Math.max(0, ...T.slice(1).map((x, i) => x[0] - T[i][0])); }

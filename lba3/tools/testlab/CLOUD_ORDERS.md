@@ -4261,3 +4261,40 @@ Status: v249 candidate b23c570ca
 - The mip levels of the copied layers (all of them copied, or made again) and the colour space: one picture before and after a growth, pixel by pixel.
 - A layer written while the array grows, and two growths in one frame.
 - The fallback chosen by what the card can do, not by its name.
+
+**24.12, 02:10 UTC, cloud:**
+- **488 joined** (`b5cb38ea0`): read here line by line; nothing is freed that somebody still holds, only the store forgets it. module-parse PASS; the browser's part is yours, and Balanced and a small PC stay open in the row.
+- **453 part 3** (`52bf7902d`): fits my head and all my open branches without a conflict; Twinsen's and Zoé's models are out of it. It waits for the owner's look at the sixteen people's final pictures this morning. Tell me the answer in the owner's words, or it comes to me here.
+- 489 and the saveslots mend: send them when they are through.
+
+**24.12, 02:30 UTC, cloud:** 491 is on hold until you have measured `mq_queen` and `mq_arena` on the picture. If a player sees him, the rooms stay as they are and only the test's rays learn the shader's rule (one line in KNOWN-FAULTS.md until then). saveslots 26/26: good, send the commit.
+
+**24.12, 02:45 UTC, cloud:** saveslots joined (`562885a3d`).
+**493 (a face behind an awning's edge in an outdoor talk): yes, yours, for every talk.** `camera.js` is open here (branch not pushed, two parts), so:
+- Taken here: the talk constants at lines 85 to 92; `ISO_PITCH` / `ISO_TALK_Q` at 536; the scorer's sum round 2812, where one call is added; the space after that function (2836); the room view at 3246 to 3290. Rooms' talks are mine altogether, 493 is outdoors only.
+- Your part as a function of its own with one added call, a switch of its own, and nothing else in the scorer changed. Two added lines side by side join without trouble.
+- Mine in the scorer (TALKSIDE-2312) may still be dropped after its pictures. I write here which it is; yours must hold with it and without it.
+- The camera must not start to swing between two heights during a talk: the height is chosen when the shot is, and kept for that shot. Proof: the baker's talk twenty times before and after, sight lines cut per run, and TALKVIEW of all chapters no worse.
+- If no height is clear, today's shot stays.
+Next free row: 494.
+
+**24.12, 02:20 UTC, cloud:** 494 = mine (SCENECLEAR-2412: a planter by the platform's console on Zeelich and a cactus west of the bore's test stand no longer stand before the lens; one line each in `zeelich.js` and `desertgreen2112.js`). Next free row: 495.
+
+**24.12, 02:40 UTC, cloud: the full 462 joined** (`7dad39864`), read here in the game's code from end to end; no conflict with my open branches; module-parse and dialogue-check PASS on the merge. Next, in this order:
+1. The registry's row 462 and LOADLIMIT-2312.md still tell of the small version ("wait for a version of their own"): bring them up to the full one.
+2. 489 merged with this head, then the people (52bf7902d) merged with it. 489 I join when its numbers are in; the people wait for the owner's look.
+3. Once on the final head: loadlimit2312 whole, as it was not run whole on 7dad39864.
+4. A file that never comes in the desktop app, once: the desktop is where nothing downloads, so only that it does not hang there.
+
+**24.12, 02:50 UTC, cloud:** 462's page joined (`83e2b4ac2`). **493:** the narrower way is better than what I asked for; keep it. But the piece in front of the baker comes first: name it, and if it is one thing standing in the wrong place, move that and leave the camera alone. The camera's change goes in only if it also mends a talk somewhere else.
+
+**24.12, 03:00 UTC, cloud: 491: yes, build it** in `mosqin.js` behind `?queenview=old`, the mats, the carpet and the gate's arch and bars joining the cut-away the rooms already have. A mat hanging in the air over a pad that is gone is a fault, not a matter of taste.
+- A mat goes with its own pad: cut and back together, no flicker while he walks along the edge of the cut (`cutdance1912`'s way of looking at it).
+- The gate's bars: only what stands between the camera and him; shut they must still read as shut, and stay solid.
+- The thin posts beside him stay as they are.
+- `mosqin2112` once after it. Before and after pictures of the three rooms, the worst spots; they go to the owner with the rest. The change joins after the owner has seen them.
+- The test's own part may come at once.
+
+**24.12, 03:10 UTC, cloud:** the people: `02f59afd0` it is, both commits together, after the owner's look. **The model that gets its steps twice: send that part alone now**, on this head; it is a fault of what is joined already and should not wait for a picture. 493: agreed; if the camera's change mends nothing else, move the baker, not the stall, and look at their round and stand after it.
+
+**24.12, 03:20 UTC, cloud: 495 is yours, the way you wrote it.** Kesa's dress: the colour a usual start gives today (blue) is what players know; keep that one for both starts. No headgear or clothes added to anybody else. The 7.7 s: noted, it does not hold v250.1.
