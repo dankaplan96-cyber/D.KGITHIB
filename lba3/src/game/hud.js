@@ -1231,7 +1231,8 @@ export class HUD {
     const c = PLANET_LOOK[planet][2], k = Math.max(1, R0 / 60); ctx.save(); ctx.lineJoin = 'round'; ctx.globalAlpha = 0.3;
     for (const la of [-60, -30, 0, 30, 60]) line((q) => G(la, q * 360), 48, c, 0.8 * k); for (let lo = 0; lo < 180; lo += 30) line((q) => G(q * 360, lo), 48, c, 0.8 * k);
     ctx.globalAlpha = 1;
-    if (planet === 'twinsun') { line((q) => { const i = Math.round(q * 72); return G(i % 2 ? 9 + 4 * Math.sin(i * 1.7) : -4 + 2 * Math.sin(i * 2.3), i * 5, i % 2 ? 1.07 : 1.01); }, 72, '#f2f8ff', 1.8 * k, 0.16); const P = []; for (let i = 0; i < 28; i++) P.push(G(-71 + 3 * Math.sin(i * 1.9), (i * 360) / 28)); ctx.beginPath(); P.map(tilt).forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.globalAlpha = G(-90, 0)[2] > 0 ? 0.75 : 0.25; ctx.fillStyle = '#e2b87a'; ctx.fill(); }
+    if (planet === 'twinsun') { line((q) => { const i = Math.round(q * 72); return G(i % 2 ? 6 + 2.5 * Math.sin(i * 1.7) : -3 + 1.5 * Math.sin(i * 2.3), i * 5, i % 2 ? 1.045 : 1.01); }, 72, 'rgba(214,228,240,0.72)', 1.15 * k, 0.2);   // (calmer than the dot that says where he is)
+      const P = []; for (let i = 0; i < 28; i++) P.push(G(-71 + 3 * Math.sin(i * 1.9), (i * 360) / 28)); ctx.beginPath(); P.map(tilt).forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.globalAlpha = G(-90, 0)[2] > 0 ? 0.75 : 0.25; ctx.fillStyle = '#e2b87a'; ctx.fill(); }
     if (planet === 'zeelich') { const o = tilt([0, 0, 0]), g = ctx.createRadialGradient(o[0], o[1], 0, o[0], o[1], R0 * 0.62); g.addColorStop(0, 'rgba(255,120,70,0.6)'); g.addColorStop(1, 'rgba(255,90,60,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o[0], o[1], R0 * 0.62, 0, Math.PI * 2); ctx.fill(); }
     if (planet === 'ballastra') line((q) => G(34 - 69 * q, 12 - 40 * q + 38 * q * q), 24, '#7fe0ea', 2.4 * k);
     ctx.restore();
