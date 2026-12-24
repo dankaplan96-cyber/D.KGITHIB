@@ -170,7 +170,7 @@ export class HostelLife extends ChapterBase {
     if (level(S.plaque)) consider(dist(S.plaque.x, S.plaque.z), S.plaque.r, { kind: 'hs_plaque', label: 'p_look' });
     if (level(S.cellPlaque)) consider(dist(S.cellPlaque.x, S.cellPlaque.z) + 0.2, S.cellPlaque.r, { kind: 'hs_cell', label: 'p_look' });
     if (v && level(S.hiddenCrate)) {
-      const held = g.gadgets?.tools?.held?.() === 'pocketset';
+      const held = !!g.gadgets?.tools?.listens?.();
       if (f.hs_crate) consider(dist(S.hiddenCrate.x, S.hiddenCrate.z), S.hiddenCrate.r, { kind: 'hs_crate', label: 'p_look' });
       else if (held) consider(dist(S.hiddenCrate.x, S.hiddenCrate.z), S.hiddenCrate.r, { kind: 'hs_crate', label: 'p_hs_open' });
     }

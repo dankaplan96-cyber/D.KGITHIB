@@ -115,6 +115,8 @@ import { Hero, NPC, MagicBall, Bolts, Pickups, Particles, BEHAVIOURS, HERO_LOOK,
 import { gemsTick } from './game/gems1812.js';
 import { Targeting, CombatDirector, WEAPONS, SWAP_HOLD } from './game/combat.js';
 import { Weapons, freshArms } from './game/weapons.js';
+import { settle as settleItems } from './game/items2312.js';
+import './game/text/items2312.js';
 import { Wind } from './game/spells613.js';   // (SPELLS-613: the wind gust)
 import { Gadgets } from './game/gadgets.js';
 import { createEnemy, Drone } from './game/enemies.js';
@@ -2054,6 +2056,8 @@ class Game {
     h.weapon = WEAPONS.includes(s.hero.weapon) ? s.hero.weapon : 'ball';
     h.prevWeapon = WEAPONS.includes(s.hero.prevWeapon) ? s.hero.prevWeapon : 'fists';
     this.flags = s.flags || {};
+    const itBack = settleItems(h, this.flags);   // (ITEMS-2312: the tools gone from the game, their kashes back)
+    this._itBack = itBack ? { n: itBack, t: 2 } : null;   // (said once he plays: updatePlay)
     this.killed = s.killed || [];
     this.collected = s.collected || [];
     this.searched = s.searched || [];
@@ -4772,6 +4776,7 @@ class Game {
     this.talkers?.clear(); this.readLook = null;
     const input = this.input, h = this.hero;
     if (this.foundObj.next()) return;   // (an object received during a dialogue or a scene: its box, now play is back)
+    if (this._itBack && (this._itBack.t -= dt) <= 0) { this.hud.toast('it23_toast_back', { what: t('it23_what'), n: this._itBack.n }); this._itBack = null; }   // (ITEMS-2312)
     this.dirty = true;
     this.tutorial.update(dt);   // (OPENING-TUT: before the keys below act, so it sees the inventory's and the map's)
     this.heroFace(dt);   // (FACE-1: his face from what is happening: a fight, low health)

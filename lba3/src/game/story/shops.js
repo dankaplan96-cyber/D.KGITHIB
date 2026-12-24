@@ -38,6 +38,7 @@ import { ZH } from '../harbourzeelich.js';
 import { ARMS } from '../weapons.js';
 import { E613 } from '../esmer202.js';
 import '../text/shops.js';
+import { forkHears } from '../items2312.js';
 import { FERRYTICKET } from '../ferrytext.js';   // (FERRYTICKET-2112: the ferry's own ticket at Ines's counter, story/ferryticket.js; ?ferryticket=old: the cabin ticket)
 
 export const SH_PRICE = { flask: 5, clover: 22, darts: 4, penguin: 4, potion: 6, honey: 8, ticket: 5, sefaHoney: 7, sefaHoneyFriend: 5, tea: 4, cell: 5, darts10: 9, pcell: 12 };
@@ -86,7 +87,7 @@ export class Shops extends ChapterBase {
       if (A.blowgun) own('darts10', 'sh_darts10', SH_PRICE.darts10, A.darts >= M.darts ? 'shop_max' : null);
       arm('penguin', SH_PRICE.penguin, A.penguins >= M.penguins);
       if (A.laser) arm('cell', SH_PRICE.cell, A.charge > M.charge - 5);
-      if (A.pocketset && !f.sh_pcell) own('pcell', 'sh_pcell', SH_PRICE.pcell);
+      if (A.pocketset && !forkHears(A) && !f.sh_pcell) own('pcell', 'sh_pcell', SH_PRICE.pcell);
     }
     return out;
   }

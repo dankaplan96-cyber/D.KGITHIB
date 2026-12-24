@@ -191,7 +191,7 @@ export class Francos extends ChapterBase {
     if (!D.hit) {
       digHole(g, D.x, D.z);
       const n = (f.fr_digs = (f.fr_digs || 0) + 1);
-      const set = g.hero.arms?.pocketset && g.gadgets?.tools?.held?.() !== 'pocketset' && Math.hypot(D.x - RELIC.x, D.z - RELIC.z) < 12 && f.fr_tuffo;
+      const set = g.hero.arms?.pocketset && !g.gadgets?.tools?.listens?.() && Math.hypot(D.x - RELIC.x, D.z - RELIC.z) < 12 && f.fr_tuffo;
       this.chain([['hero', 'fr_dig_none' + (((n - 1) % 3) + 1)], ...(set && n % 3 === 2 ? [['hero', 'fr_tw_useset']] : [])], () => g.save(false));
       return;
     }

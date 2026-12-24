@@ -19,6 +19,7 @@
 //     with no dx_ state made up, the crust there and whole.
 // SERVE=1 answers this checkout's files by request routing (no http.server). SHOTS=dir writes pictures
 // (deviceScaleFactor 1). Automated runtime only (SwiftShader, headless Chromium).
+// (ITEMS-2312: driven with ?items=old, the tools it uses as they were; the new ones: tests/items2312.mjs)
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import { serveLocal } from './lib/serve.mjs';
 import fs from 'node:fs';
@@ -70,7 +71,7 @@ const reboot = async () => {
   await helpers(); await said();
 };
 
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?nocine&items=old'); await menu(page, 'new');
 await helpers(); await said();
 const reg = await ev(async () => { const C = await import('/src/game/crystals.js'); return { total: C.CRYSTAL_TOTAL, all: C.CRYSTAL_IDS.every((id) => C.obtainable(id)) }; });
 check('the registry: 12 crystals, every one obtainable now (DES-1, HAM-3, UND-1 built)', reg.total === 12 && reg.all, reg);
@@ -231,7 +232,7 @@ if (process.env.SERVE) await serveLocal(context);
 const st = JSON.parse(fs.readFileSync(OLD, 'utf8'));
 const raw = st.origins.flatMap((o) => o.localStorage).find((e) => e.name === 'lba3_save_v1')?.value;
 await page.addInitScript((s) => { if (!localStorage.getItem('lba3_save_v1')) localStorage.setItem('lba3_save_v1', s); }, raw);
-await open(page, '?nocine'); await menu(page, 'continue'); await ev(() => { for (let i = 0; i < 40; i++) game.step(0.05); P.settle(); });
+await open(page, '?nocine&items=old'); await menu(page, 'continue'); await ev(() => { for (let i = 0; i < 40; i++) game.step(0.05); P.settle(); });
 const o1 = await ev(() => { const S = game.story.depth.src; return { v: JSON.parse(localStorage.getItem('lba3_save_v1')).v, state: game.state, chapter: game.flags.chapterKey, room: game.room?.id, dx: Object.keys(game.flags).filter((k) => /^dx_(pack|gaze|src|source)/.test(k)), crust: !!S?.crust.visible, n: game.crystalCount() }; });
 check('an old save (format 6, the galleries in chapter 15, before wave 2): loads into play, no new state made up, the crust there and whole', o1.v === 6 && o1.state === 'play' && o1.chapter === 'shell' && o1.room === 'c3gallery' && o1.dx.length === 0 && o1.crust, { o1, raw: !!raw });
 await browser.close();

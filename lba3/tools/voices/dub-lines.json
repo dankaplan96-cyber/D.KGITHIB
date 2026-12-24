@@ -8996,6 +8996,7 @@
   {"key": "nt_tw_two", "ch": "network", "since": "2412"},
   {"key": "nt_mira", "ch": "network", "since": "2412"},
   {"key": "nt_oku", "ch": "network", "since": "2412"},
-  {"key": "nt_zoe", "ch": "network", "since": "2412"}
+  {"key": "nt_zoe", "ch": "network", "since": "2412"},
+  {"key": "it23_n_o1", "ch": "home", "since": "2312"}
  ]
 }
