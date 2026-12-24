@@ -11,6 +11,11 @@ The owner, 23.12: most of what the checks report is the checks' own fault, and t
 
 If a failure listed here is the game's own old fault, it says so and has, or gets, a row in the registry.
 
+**Long frames, when other programs run beside the measurement (24.12).** A lone frame of 100 ms and more counts against the game only when the game's own thread had the processor for it. The clock alone (`performance.now`, a frame's `ms`, a `readPixels` loop) can't tell. On the shared PC (RTX 4060, i5-12400F, two other test browsers) two traced tours met 49 frames of 100 to 751 ms in play, and in none of them had our thread used more than 51 ms of processor time. So:
+- read the thread's processor time beside the clock: in a trace, `tdur` beside `dur` on `CrRendererMain`; and note the PC's load at that moment;
+- or measure in a quiet window, or with the measuring browser alone set to a higher priority (`os.setPriority` on its own processes only): the same tour then had none over 100 ms;
+- a long frame that doesn't come back in a second run isn't a finding yet, unless the trace names its cause (a garbage collection comes anywhere).
+
 | Test | What fails | Whose fault |
 |---|---|---|
 | camwalls | 36 checks, 35 of them on v249 too | the test's: it depends on how many frames the title draws |
