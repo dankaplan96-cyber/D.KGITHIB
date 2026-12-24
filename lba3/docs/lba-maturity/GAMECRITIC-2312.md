@@ -248,9 +248,9 @@ four. They are still safe" is the most chilling line in the game.** Glazed tile,
 **Repeat of an earlier one:** gates and wheels again, but with a new thought (sharing). Of all the water jobs, this is the one to keep.
 **Close-ups:** Tessa and Ferro read well by silhouette; Twinsen's raised hands are stumps (L2).
 
-### Chapter 12: The House of Balances (Fennick, the test rig, the Cradle Hall)
-Played from a test save by the game's own scripted player at reading pace: about 17 minutes, 7 acting and 10 reading,
-1700 words. Pictures M1 to M4.
+### Chapters 12 and 13: The House of Balances, and the Cradle Hall (Fennick, the test rig, waking Jory)
+Played from a test save by the game's own scripted player at reading pace: about 17 minutes for both, 7 acting and 10
+reading, 1700 words. Pictures M1 to M4.
 
 **Strengths.** **Waking Jory is the best scene in the game.** He holds the lever and his arm gives out, on purpose.
 Then he unties a bell that was forbidden, the row comes down, and the hour passes from hand to hand. "Wen? You got old."
@@ -269,3 +269,47 @@ the water should be, is a fair little puzzle with a funny wrong answer.
 
 **Keep when merging:** the lever that slips from his hand; the bell; the hands; "You got old".
 **The epilogue remembers it** ("Nobody's taught us the new coins"), which is exactly right.
+
+### Chapter 14: Baldino's Network (five stations, the drones, the code)
+Played from a stock save made without Tessa's boxes, at reading pace: 18 minutes, 11 acting and 6 in talk, 1400 words,
+1440 metres, 10 rooms or islands, health lost 16. Pictures O1 to O4. (The box on Mira's relay I saw only in a test's log.)
+
+**Strengths.** The idea is right: every friend he has helped takes a handle ("My arm says hurry." "I'm holding the
+mirror! I'm still holding it!"). **Pim's line and Arthur's count of four are the best of it.** Dallan talks a guard down
+("Bren! Rifle down"): one enemy won with a word. The desert post is one of the few fights with allies beside him.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| Y1 | Five times: arrive, hear why, set the relay, the friend takes the handle. Three of the five are puzzles already done: the mill climb (ch3), the valve wheels (ch2, ch10), Zoé's dials (ch3), and the last asks for "the same way". | **The longest repeat in the game, right before the climax.** Interest drops here most. | Play two stations (desert with its fight, dome with Pim). The other three friends do theirs by themselves, heard by radio while he flies. **M**, mostly cutting | played |
+| Y2 | The chapter opens with Baldino's ten lines: stations, a pulse tool, the isolator, Tessa's boxes, the Dino-Fly's harness, Hesk's glider, and then a hop-pack. | Seven things in ninety seconds; he will remember two. | The pulse tool where the drones are; the hop-pack where it is needed. **S to M** | played (test save) |
+| Y3 | The goal line lists eight items, with notes in brackets, and never changes order. | On the screen it is cut at the edge ("Next: (on the way: Baldino's isol..."). | "Relays: 3 of 5. Next: the desert." The rest in the journal. **S** | seen (O1) |
+| Y4 | The ridge at Hamalayi, the pier at Citadel and the desert are walked again, with nothing new on the way. | About 1400 metres of known road. | Hesk lands beside the station. **S** | played |
+| Y5 | While five voices hold on, the picture stays on the derrick from far (O2). | The emotional peak is a list of radio lines. | One second of each friend at the handle, as each speaks: the rooms and poses exist. **M**, and worth it | played |
+| Y6 | In the fight at the post the walls and roofs come between him and the camera, and the sentry hangs over his head (O3). | He is hit by what he can't see. | Fight in the open side of the yard. **S to M** | played |
+
+**Keep when merging:** Arthur's "and now there's four"; Dallan and the guard; Pim at the mirror; "It feels like all five of them at once."
+**Repeats of earlier ones:** the mill (ch3, ch9), the valves (ch2, ch10), the dials (ch3; and again in the Core).
+
+### Chapters 15 and 16: The Shell and The Core (machinery, crystal galleries, Sendell, the last fight, the ending)
+Played from a stock save (at the shaft's foot) to The End, at reading pace: 18.5 minutes, about 9 acting, 7 in talk and
+the rest my script's own fumbling. Health lost 13. **One jump was not played:** my script fell twice at the stepping
+stones and its helper set him on the far side. The shaft down was not in this save. Pictures N1 to N4.
+
+**Strengths.** **The idea of the machinery hall is the cleverest in the game:** the steam on the catwalk stops when *she*
+answers, so he knocks and she counts back, "Four. Slow. She's counting back at me." The knocking has become a
+conversation. **The last fight calls every friend by radio**, each with the act he learned with them: Oku's mill
+brake, Mira's needle, Zoé's dials. Vesk's defeat is a choice with a cost ("I kept the water running. Write that down
+too." "It's written down. Next to the rest."). And two knocks bring the answer home to the kitchen tap where it all
+began. It is the right ending, and it lands.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| X1 | The whole last meeting with Vesk is filmed from above the dome. He and Twinsen are twenty pixels tall for 24 lines, the coil bursting included (N1, N2). | The face-to-face the story has built since chapter 2 has no faces. | Four close pictures: Vesk at the console, the coil, the drag from the sparks, the guards. This is worth more than any other camera job left. **M** | played at reading pace |
+| X2 | Sendell's chamber: twelve lines from one far picture (N3). | The oldest friend from LBA returns, and we never see her. | Two shots: she fills the light, and him looking up. **S to M** | played |
+| X3 | After a fall at the stepping stones he stands behind a big lit crystal, seen only as a blue ghost, with the ledges up hidden too (N4). | He is lost in a pit in the dark, and the way out can't be seen. | Fade that crystal, or move the ledges to the camera's side. One lamp at the first ledge. **S** | seen; the fall was my script's |
+| X4 | "Set a relay where it sees both doors" hangs under every goal in three halls. | One more errand through the best halls, and its use is not felt: the fight's radio needs it only in words. | One relay, in the machinery hall, where the puzzle is good. **S** | played |
+| X5 | In the fight three of the five radio jobs stop the action for a box with a wheel or dials. | The guardian waits while he turns dials. | Let the fight go on at half speed, or make the dials' answer one knock at the right beat. **M**; needs people | played |
+| X6 | "A child of this world", "She keeps what she cares for where she thinks it is safe": Sendell tells it in eight lines. | He has just *felt* it at the shutter and the arch. | Cut her part to four lines; the arch has said the rest. **S** | played |
+| X7 | "Knock twice" and "Lift in the rest after her two" use one rule in five places, and it is learned well. | Not a fault: **keep it**. | | played |
+
+**Keep when merging:** knocking to her; the friends' voices; the choice about Vesk; two knocks in the kitchen; "Gilbert wants his refund".
