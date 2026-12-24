@@ -522,7 +522,7 @@ export class HeroCombat {
     //  what he holds stays in his hand)
     if (this.quick && this.holding !== 'heavy') {
       const q = this.quick;
-      if (g.time > q.t || !this.has(q.w)) this.quick = null;
+      if (g.time > q.t || !this.has(q.w)) { this.quick = null; q.miss?.(true); }   // (kept from a moment he was busy, and too late now)
       else if (this.shotCool <= 0) { this.quick = null; if (!this.shoot(q.w, mAim)) q.miss?.(); return out; }
     }
     // the attack button with what is equipped (PAD-1412: on the pad, with the ball in hand, the fists)
@@ -572,7 +572,7 @@ export class HeroCombat {
     const D = W.def(w); this.shotCool = D.cool; this.pulseT = D.lock; this.pulseAnim = W.castAnim(w);
     return true;
   }
-  quickCast(w, keep, miss = null) { this.quick = { w, t: this.g.time + keep, miss }; }   // (miss(): nothing came of it, the lightning with nobody in reach)
+  quickCast(w, keep, miss = null) { this.quick = { w, t: this.g.time + keep, miss }; }   // (miss(late): nothing came of it: too late, or the lightning with nobody in reach)
 
   canDodge() {
     if (this.dodgeCool > 0 || !this.hero.onGround) return false;

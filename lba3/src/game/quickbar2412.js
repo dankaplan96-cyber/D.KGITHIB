@@ -113,13 +113,15 @@ const HOW = { p190_how_lightning: 'lightning', sp_c4_toast_mites: 'lightning', s
 export function quickToast(hud, key, vars) {
   const id = HUD2412 && HOW[key]; if (!id) return [key, vars];
   if (hud.game.input?.lastDevice === 'touch') return ['q24_touch', { n: t('it_' + id) }];
+  if (!keyFor('q' + (QUICK.indexOf(id) + 1))) return [key, vars];   // (he gave that key to something else: the old way is told)
   return ['q24_' + key, { q: hud.kref('q' + (QUICK.indexOf(id) + 1)) }];
 }
 export function quickCard(id, KG, touch) {
   const i = HUD2412 ? QUICK.indexOf(id) : -1;
-  return i < 0 ? '' : touch ? t('q24_card_touch') : t('q24_card', { q: KG('q' + (i + 1)) });
+  return i < 0 || !touch && !keyFor('q' + (i + 1)) ? '' : touch ? t('q24_card_touch') : t('q24_card', { q: KG('q' + (i + 1)) });
 }
 
+const QKEY = QUICK.map((_, i) => 'q' + (i + 1));
 export class QuickBar {
   constructor(game) {
     this.game = game; this.shut = false; this.pend = null; this.had = null;
@@ -201,7 +203,7 @@ export class QuickBar {
       if (C.shotCool > KEEP) return no('notReady');
       this.mark(i, 'hit');
       // (the lightning with nobody in reach spends nothing: the place shakes and it is said, so that the press isn't lost on him)
-      C.quickCast(id, KEEP, () => { this.mark(i, 'no'); if (id === 'lightning') g.hud.toast('q24_far'); });
+      C.quickCast(id, KEEP, (late) => { this.mark(i, 'no'); if (id === 'lightning' && !late) g.hud.toast('q24_far'); });
       return true;
     }
     if (id === 'protect' && g.gadgets.protectT > WARD_AGAIN) return no('notReady');
@@ -210,7 +212,7 @@ export class QuickBar {
   }
   tryPend() {
     const P = this.pend, g = this.game, h = g.hero;
-    if (g.time > P.t) { this.pend = null; return false; }
+    if (g.time > P.t) { this.pend = null; this.mark(P.i, 'no'); return false; }
     if (h.dead || g.trans || h.actT > 0 || h.hurtT > 0.15 || h.hiding || h.steer || g.heroHold || h.combat.busy || !h.onGround && P.id !== 'lantern' && P.id !== 'protect') return false;
     this.pend = null;
     const ok = g.gadgets.use(P.id);
@@ -223,18 +225,22 @@ export class QuickBar {
   // each step of play, after the panel's own values: written only where something changed
   draw() {
     if (!this.el || !document.body.classList.contains('hud2412')) return;
-    const g = this.game, I = g.input, dev = I.lastDevice, held = dev === 'pad' && I.down('weapons') && !this.shut, now = QUICK.filter((id) => this.has(id));
-    this.any = now.length > 0;
+    const g = this.game, I = g.input, dev = I.lastDevice, held = dev === 'pad' && I.down('weapons') && !this.shut;
+    let any = false; for (const id of QUICK) any = this.has(id) || any;
+    this.any = any;
     if (this._any !== this.any) { this._any = this.any; this.el.classList.toggle('any', this.any); }
-    const capKey = getLang() + dev + held + (I.style?.() || '') + (dev === 'pad' ? '' : QUICK.map((_, i) => keyFor('q' + (i + 1))).join());
-    if (this._cap !== capKey) {
-      this._cap = capKey;
+    // (nothing new made each step: the caps are drawn again only when the language, the device, the held button or a key changed)
+    const C = this._cap ||= { q: [] }, lang = getLang(), sty = I.style?.() || '';
+    let fresh = C.lang !== lang || C.dev !== dev || C.held !== held || C.sty !== sty;
+    for (let i = 0; i < QKEY.length; i++) { const k = keyFor(QKEY[i]); if (C.q[i] !== k) { C.q[i] = k; fresh = true; } }
+    if (fresh) {
+      C.lang = lang; C.dev = dev; C.held = held; C.sty = sty;
       this.lead.innerHTML = dev === 'pad' ? keyHtml(I, 'weapons') : '';
       for (const s of this.slots) { const nm = t('it_' + s.id); s.b.title = nm; s.b.setAttribute('aria-label', nm); }
       this.slots.forEach((s, i) => { const c = keyFor('q' + (i + 1)); s.k.innerHTML = dev === 'pad' ? (held ? keyHtml(I, PAD_ACT[i]) : '') : dev === 'touch' || !c ? '' : `<kbd>${keyLabel(c)}</kbd>`; });
     }
     for (const s of this.slots) {
-      const own = now.includes(s.id), W = s.was;
+      const own = this.has(s.id), W = s.was;
       if (W.own !== own) {
         W.own = own; s.b.classList.toggle('none', !own);
         if (own && this.had && !this.had.has(s.id)) this.mark(this.slots.indexOf(s), 'new');
@@ -245,7 +251,7 @@ export class QuickBar {
       if (W.k !== k) { W.k = k; s.b.classList.toggle('cool', k > 0); s.b.style.setProperty('--k', k + '%'); }
       if (W.on !== on) { W.on = on; s.b.classList.toggle('on', on); }
     }
-    this.had = new Set([...(this.had || []), ...now]);
+    this.had ||= new Set(); for (const s of this.slots) if (s.was.own) this.had.add(s.id);
   }
   // another save, a new game: what he has now is no news
   reset() { this.had = null; this.pend = null; this.shut = false; }
