@@ -4,6 +4,7 @@
 //      the load goes on, the title drawn until then, three frames of play before the picture goes; the same people, the same place
 //   4  the picture goes without a game behind it (a load that does nothing; one whose save fails): drawn again at once; the graphics lost
 //      while nothing is drawn: noticed, and the page comes back
+//   3  people whose models come after the picture: a few a frame, one asked for at once, the rest under a black; the same people
 //   2  an area built by the benchmark's preparation: the same; the title goes on after it
 import fs from 'node:fs';
 import { launch, open, checker, done, expectError } from './lib/boot.mjs';
@@ -61,6 +62,31 @@ if (on(2)) {
   await browser.close();
   check('2 the benchmark\'s preparation: nothing drawn behind its picture, the title goes on after it', r.hidden > 2 && !r.drawn && r.after > 5 && r.afterDrawn >= r.after - 1 && r.built && !r.cover && !r.picture, r);
 }
+// ---- 3: people whose models come after the picture has gone (one of the island's held back 12 s)
+if (on(3)) {
+  const out = {};
+  for (const [n, q] of [['new', ''], ['old', '&contquick2412=old-people']]) {
+    const { browser, page } = await game(q, save('staged-c17-mid'), (page) => page.route('**/poly/groboW3.json', async (r) => { await sleep(12000); r.fallback().catch(() => {}); }));
+    await page.evaluate(() => { __r.press = performance.now(); }); await page.click('[data-act="continue"]');
+    await page.waitForFunction(() => __r.f.some((f) => f[2]) && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 120000, polling: 100 });
+    await page.evaluate(() => { const g = game; __r.long = 0; __r.came = []; let last = g.npcs.length; const ad = g.advance; g.advance = function (...a) { const r = ad.apply(this, a); if (g.npcs.length !== last) { __r.came.push([g.npcs.length - last]); last = g.npcs.length; } return r; }; __r.n0 = last; });
+    await page.waitForFunction(() => __r.came.reduce((s, c) => s + c[0], 0) > 20, null, { timeout: 60000, polling: 100 }); await sleep(4000);
+    out[n] = await page.evaluate(() => { const g = game, C = __r.came, bare = g.npcs.filter((n) => n.present && !n.rig?.root).length; return { before: __r.n0, came: C.reduce((s, c) => s + c[0], 0), frames: C.length, mostInOne: Math.max(...C.map((c) => c[0])), longestFrame: Math.round(__r.long), waiting: g.late.wait.size, line: { ...g.late.seen, ms: Math.round(g.late.seen.ms) }, bare, state: g.state, room: g.room?.id }; });
+    out[n].people = await people(page);
+    if (n === 'new') out.ask = await page.evaluate(() => {   // (somebody asked for while the line stands, by name; then the line in a scene change's black)
+      const g = game, L = g.late, take = g.npcs.filter((x) => x.ambient).slice(-12), ids = take.map((x) => x.def.id); if (take.length < 12) return 'too few';
+      for (const x of take) { g.npcs.splice(g.npcs.indexOf(x), 1); x.rig?.root?.removeFromParent(); }
+      const n0 = g.npcs.length; g.addActors(); const waits = L.wait.size, one = g.npcs.find((x) => x.def.id === ids[5] ), after = g.npcs.length - n0, none = g.npcs.find((x) => x.def.id === 'nobody at all');
+      g.trans = { hold: true }; L.step(); const rest = g.npcs.length - n0; g.trans = null;
+      return { waits, found: one?.def.id === ids[5], built: after, none: none === undefined, underTheBlack: rest, left: L.wait.size };
+    });
+    await browser.close();
+  }
+  const N = out.new, O = out.old, other = N.people.filter((p, i) => p.join() !== (O.people[i] || []).join()), same = N.people.length === O.people.length; N.people = N.people.length; O.people = O.people.length;
+  check('3 late people a few a frame, the same people in the end, there or not', N.came >= 20 && N.mostInOne <= 6 && O.mostInOne >= 20 && N.longestFrame < O.longestFrame / 2 && !N.waiting && !N.bare && same && !other.length, { new: N, old: O, other });
+  check('3 one who is asked for is built at once, the rest under the black', out.ask.waits === 12 && out.ask.found && out.ask.built === 1 && out.ask.none && out.ask.underTheBlack === 12 && !out.ask.left, out.ask);
+}
+
 // ---- 4: no game behind the picture; the graphics lost while nothing is drawn
 if (on(4)) {
   const out = {};

@@ -382,9 +382,10 @@ export class Story {
 
   // place/hide NPCs for the current chapter
   // (walk: the later chapters' own calls, in play — a person on screen walks to a new place: walkOn below)
-  refreshCast({ walk = false } = {}) {
+  // (only: these people alone, CONTQUICK-2412: those who have just been built)
+  refreshCast({ walk = false, only = null } = {}) {
     const g = this.game, R = g.regions;
-    for (const n of g.npcs) {
+    for (const n of only || g.npcs) {
       let p, wait = false;
       // every chapter is asked: a later chapter hides its own cast before it begins
       // (returns null), and the latest chapter that has an opinion wins
