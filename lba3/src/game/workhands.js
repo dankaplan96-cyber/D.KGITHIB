@@ -22,6 +22,7 @@
 import * as THREE from 'three';
 import { solveHand, restoreJoints, PALM } from '../engine/handik.js';
 import { hand613 } from './props613.js';
+import { dress } from './stance2412.js';
 
 // kind 'top': palms down on a top under the hands or just before them (lo..hi m over the feet, × the body's scale);
 // face: else against the side of what stands there (a loom, a shelf, a machine: taller than a table); ground: the
@@ -716,5 +717,6 @@ function headGuard(g, a, rig, dt) {
 export function workHands(game, actor) {
   if (!actor.rig?.j?.armR?.hand) return;
   actor.rig._ov = actor.rig._ov || [];
+  dress(actor.rig, actor.def?.id, actor.def?.char);   // (STANCE-2412: how his cloth hangs and how he stands)
   actor.rig.contact = (rig, dt) => { touch(game, actor, rig, dt); if (GAR613) headGuard(game, actor, rig, dt); hand613(actor, rig); };   // (ORDER-134: the work pose's prop in the right hand: props613.js)
 }
