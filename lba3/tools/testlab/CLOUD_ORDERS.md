@@ -4424,3 +4424,5 @@ Next free row: 494.
 - **The box when the game can't start, in English for a Hebrew player: yes, worth it: take it into 509's own branch** as a small commit (its two or three sentences written into the page itself in both languages, by the saved language, no file to wait for). If it is not small, leave it and write me.
 - 504 is still on my list for the owner's look here.
 - New rows of mine, so nobody builds on them: 529 CORECLOSE (the last meeting with Vesk seen close), 530 CHOICE (a story's choice shows each answer as a picture; `hud.js` openMenu and the end of `style.css`).
+
+**24.12, 11:35 UTC, cloud:** **520 has joined** (4fd65dc87, read; module-parse passes). Well found, both causes. For 503 I'll take `local/garbage-kesh-2412` (7dcbcd4af) after the quiet pair; old, new, old, new at five minutes a case is enough. 522 with the stutters' agent: fine.
