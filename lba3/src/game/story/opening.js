@@ -857,14 +857,16 @@ export function playOpening(story, cut = openingCut()) {
   pivot(tw, -1.95, 46.35, 0.75);
   pivot(tw, 0.35, 54.9, 0.8);
   at(52.25, () => tw.rig.doGesture('shrug'));   // (OPEN-FILM: his answer to her dry line, as it ends and in the shot over his shoulder; at 53.0 it was half cut off by the cut to the wide)
+  // (CRITIC-2412: turning it off, the handle moves at 69.4 and her hand came 0.2 s after it: she reaches that much sooner)
+  const OFF_T = CRITIC ? 68.76 : 69.0;
   // her hand on the tap's handle: the palm on the cross, the fingers over it toward the wall, turning with it (R5:
   // CHAR-2's hand reaches 12 cm past the wrist, and the old offsets for `reach` left the fingers through the stem
   // or beside the cross; the arm is now solved for the palm, so the hand meets the handle whatever the rig does)
-  bend(zo, 40.95, 44.75, { torso: [0.2] }); bend(zo, 58.05, 60.1, { torso: [0.2] }); bend(zo, 69.0, 70.05, { torso: [0.2] });
+  bend(zo, 40.95, 44.75, { torso: [0.2] }); bend(zo, 58.05, 60.1, { torso: [0.2] }); bend(zo, OFF_T, 70.05, { torso: [0.2] });
   grip(zo, 'R', 40.95, 44.85, onTap(44.4), { ein: 0.45, eout: 0.45 });
   grip(zo, 'R', 58.2, 60.15, onTap(null), { ein: 0.35, eout: 0.4 });   // (from once the reach has the arm up: from the arm at her side the solve swung it wide)
   grip(zo, 'R', 59.75, WET_END, inStream, { ein: 0.45, eout: C188 ? 0.3 : 0.1 });
-  grip(zo, 'R', 69.0, 70.35, onTap(69.85), { ein: 0.4, eout: 0.55 });
+  grip(zo, 'R', OFF_T, 70.35, onTap(69.85), { ein: 0.4, eout: 0.55 });
 
   // ---------------------------------------------------------------- NO-AIR: hands on things
   // (the user, 10.11.2026: "the people at the harbour, Arthur and Twinsen — the actions they do in the air". Every hand
@@ -1020,8 +1022,8 @@ export function playOpening(story, cut = openingCut()) {
   at(66.65, () => play(tw, 'setDown'));
   bend(tw, 66.75, 67.45, { torso: [0.5], kneeL: [0.2], kneeR: [0.2], hipL: [-0.1], hipR: [-0.1], hips: -0.045, shR: [0.06], elR: [0.4] });   // (down to the table top; NO-AIR: lower, so his hand gets all the way down to where the tool lies)
   at(67.15, () => { rest(TB.screwdriver, R.group, { x: sdRest.x, y: sdRest.y, z: sdRest.z, ry: sdRest.ry }); sfx('put'); });
-  at(68.85, () => look(zo, tapAt()));
-  at(69.0, () => play(zo, 'reach'));
+  at(OFF_T - 0.15, () => look(zo, tapAt()));
+  at(OFF_T, () => play(zo, 'reach'));
   at(69.45, () => sfx('tapSqueak'));
   at(69.85, () => stopLoop('trickle'));
   at(69.8, () => look(zo, head(tw)));
