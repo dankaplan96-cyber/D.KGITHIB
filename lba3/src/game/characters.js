@@ -1913,13 +1913,17 @@ export function dressVariant(lookName, n) {
 const FACE_SKIN_R = 0.13, FACE_SKIN_UP = ['neck', 'torso', 'hips', 'body'];
 function faceSkin(P) {
   if (P._faceSkin !== undefined) return P._faceSkin;
-  const anchors = [...(P.eyes || []), ...(P.mouths || [])].map((e) => ({ p: e.pivot, b: P.bones.indexOf(e.bone) })).filter((a) => a.b >= 0);
+  // (the mouth's shapes share one place: each place once; and a box round them all first, for this runs over every model at the start)
+  const anchors = [...(P.eyes || []), ...(P.mouths || [])].map((e) => ({ p: e.pivot, b: P.bones.indexOf(e.bone) })).filter((a, i, A) => a.b >= 0 && A.findIndex((o) => o.b === a.b && o.p[0] === a.p[0] && o.p[1] === a.p[1] && o.p[2] === a.p[2]) === i);
+  const [x0, y0, z0] = [0, 1, 2].map((i) => Math.min(...anchors.map((a) => a.p[i])) - FACE_SKIN_R * 1.001), [x1, y1, z1] = [0, 1, 2].map((i) => Math.max(...anchors.map((a) => a.p[i])) + FACE_SKIN_R * 1.001);
   const up = new Set(FACE_SKIN_UP.map((n) => P.bones.indexOf(n)).filter((i) => i >= 0));
   let si = null, sw = null, n = 0;
-  if (anchors.length) for (let v = 0, nv = P.pos.length / 3; v < nv; v++) {
+  const pos = P.pos;
+  if (anchors.length) for (let v = 0, nv = pos.length / 3; v < nv; v++) {
+    const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2]; if (y < y0 || y > y1 || z < z0 || z > z1 || x < x0 || x > x1) continue;
     let k = 0, b = -1;
     for (const a of anchors) {
-      const dx = P.pos[v * 3] - a.p[0], dy = P.pos[v * 3 + 1] - a.p[1], dz = P.pos[v * 3 + 2] - a.p[2]; if (dx * dx + dy * dy + dz * dz > FACE_SKIN_R * FACE_SKIN_R * 1.001) continue;   // (most of the body: far)
+      const dx = x - a.p[0], dy = y - a.p[1], dz = z - a.p[2]; if (dx * dx + dy * dy + dz * dz > FACE_SKIN_R * FACE_SKIN_R * 1.001) continue;   // (most of the body: far)
       const d = Math.hypot(dx, dy, dz);
       const kk = d >= FACE_SKIN_R ? 0 : d <= FACE_SKIN_R * 0.5 ? 1 : (FACE_SKIN_R - d) / (FACE_SKIN_R * 0.5);
       if (kk > k) { k = kk; b = a.b; }
@@ -1964,12 +1968,15 @@ function applyAO(geo, P) {
 // found once, instead of a table by the places' text that every dress of the model searched again. The bodies built from it are the
 // same to the byte (tests/pack2312.mjs); it pays for the fifteen look-alikes' models at the start.
 const PACK2312 = !/(^|,)old(-pack)?(,|$)/.test(S2312.q);
+const KEPT2312 = new WeakSet();   // (the lists a kept model holds)
 const BARE2312 = new Map();   // (a look-alike's shape made while the model its hat is taken from had not come: as it stood then; lateModel puts the hat on)
 function pack2312(P, n) {
   if (hatless(n, POLY)) { BARE2312.set(n, { ...P }); return P; }
   if (!PACK2312 || !P?.si || P.packed || HATS[n]) return P;   // (a hat's model is read once more by whoever takes the hat over)
   const F = faceSkin(P); if (F) { F.si = Uint8Array.from(F.si); F.sw = new Float32Array(F.sw); }   // (worked out from the file's own weights)
-  P.pos = new Float64Array(P.pos); P.nrm = new Float32Array(P.nrm); P.col = new Uint8Array(P.col); P.si = new Uint8Array(P.si); P.sw = new Float32Array(P.sw);
+  // (what the steps left in the form it is kept in is kept as it is, unless another model has it already: no list belongs to two)
+  const keep = (a, T) => (a instanceof T && !KEPT2312.has(a) ? (KEPT2312.add(a), a) : new T(a));
+  P.pos = keep(P.pos, Float64Array); P.nrm = keep(P.nrm, Float32Array); P.col = keep(P.col, Uint8Array); P.si = keep(P.si, Uint8Array); P.sw = keep(P.sw, Float32Array);
   delete P.aoP; delete P.aoV; delete P.own; P.packed = true;
   return P;
 }
