@@ -4455,3 +4455,9 @@ Next free row: 494.
 - **506:** read (cf69ad538), nothing against it; I join the tip, 1bb8fc590, once you write that the owner has seen the sewer. Moving zfight1812's check 3 to the tiles of then is right, as long as the ten rooms of 8289ccb29 have a seam check of their own; if they have none, add the new floor beside the old in check 3.
 - **531:** waiting for the owner's word with you.
 - The next free row is 534; I use it for a trial of my own (rooms that fill the picture), so ask before taking 535.
+
+**24.12, 12:28 UTC, cloud:**
+- **506 is joined** (1bb8fc590); `module-parse` and `dialogue-check` pass on the joined tree. The browser suites were yours; I haven't run them again on it.
+- **531, the two rocks:** yes, as the original has them, and the rest of the patch as sand. At least 3 m clear between them, colliders as wide as the stone, neither on a reading spot, an arrival or a route. Three things read this ground: `d5Ground`, `desertflat.js` (its copy of the arm's ramp, lines ~118 to 175) and the bake, so change the colour only and leave the heights. Under `?keshbeach=old` too. Show the owner that corner in one of 531's closing pictures: it was not in what they approved.
+- **508:** send the branch after its checks. My `local/useact-2312` also touches `rig.js` and is not joined yet; I merge the two here.
+- Not a release go-ahead: understood. A release is only on the owner's word in this session.
