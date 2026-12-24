@@ -135,6 +135,7 @@ import { Story, ORDER, OLD_ORDER, EXP_KEYS, chapterNumber } from './game/story/i
 import { CONTPEOPLE, FRAMES as CONT_FRAMES, lateModels, latePeople, paintSeen, PicKeys } from './game/contpeople2312.js';   // (CONTPEOPLE-2312: Continue on Principal Island: its people under the picture; no key under it)
 import { castReady, readyCast } from './game/story/ballastra.js';   // (EXP-2: the Ballastra cast's models, on demand)
 import { MAGIC_STEPS } from './game/story/magic.js';
+import { QUICK, covers } from './game/contquick2412.js';   // (CONTQUICK-2412: nothing moved or drawn behind a load's picture; ?contquick2412=old)
 import { CRYSTAL_WORLD, CRYSTAL_TOTAL, crystalsIn } from './game/crystals.js';
 import { t, setLang, getLang, hintLine, spoken } from './game/i18n.js';
 import { metaFor } from './game/text/voicemeta.js';   // (FACE-1: a line's intention, as its voice has it)
@@ -1133,8 +1134,8 @@ class Game {
   buildAreas(ids, text = 'Loading…', shown = null) {
     if (!this.regions.missing(ids).length) return Promise.resolve();
     if (this.testFreeze) { for (const id of ids) this.regions.ensure(id, 'load'); return Promise.resolve(); }
-    const card = shown || new ArriveCard(text, true);
-    return this.regions.buildAsync(ids, 'load', async (i, n, gid, est) => { card.step(i, n, est); await this.paint(); }).finally(() => { if (!shown) card.hide(); });
+    const card = shown || new ArriveCard(text, true); if (!shown && QUICK.title) this.coverPic = card;   // (CONTQUICK-2412: the benchmark's too)
+    return this.regions.buildAsync(ids, 'load', async (i, n, gid, est) => { card.step(i, n, est); await this.paint(); }).finally(() => { if (!shown) { this.coverPic = null; card.hide(); } });
   }
   // the areas a save needs as it loads: the room it stands in and the areas of its chapter
   saveAreas(s) { return [...(s?.room ? [s.room] : []), ...(CHAPTER_AREAS[s?.flags?.chapterKey] || [])]; }
@@ -2145,6 +2146,7 @@ class Game {
       const build = this.regions.missing(this.saveAreas(s)).length > 0 || cast, pic = new ArriveCard('Loading…', true, true);
       const late = lateModels(s), keys = CONTPEOPLE ? (this.picKeys = new PicKeys()) : null;   // (CONTPEOPLE-2312)
       this._loadingAreas = true; if (build) this._loadBuilt613 = true;   // (PERF-RESEARCH-613, as below)
+      this.loadPic = QUICK.title ? pic : null;   // (CONTQUICK-2412: until the save is applied, _loadingAreas; the first frames of play are drawn under it as before)
       this.paint().then(() => Promise.all([this.buildAreas(this.saveAreas(s), 'Loading…', pic), cast ? (late ? latePeople(null, readyCast) : readyCast()) : null, late && latePeople(late)])).catch((e) => console.warn('area build failed', e))
         .then(() => { try { this.startContinue(key, true); } finally { this._loadingAreas = false; this.whenDrawn(() => { pic.clear(); keys?.lift(); }, late ? CONT_FRAMES : 1); } });
       return;
@@ -4413,7 +4415,7 @@ class Game {
     // "as played" runs keep it: PERF-BATTERY-2)
     if (this.state === 'play' && !this.trans && (!this.benching || this.benchAuto) && !this.background) this.renderer.adapt(real * 1000);
     // AUTO-QUALITY: the governor (play) and the first start's calibration (title), with the frame's own CPU work
-    this.autoQ?.frame(real, this._workMs);
+    if (!this._unseen) this.autoQ?.frame(real, this._workMs);   // (CONTQUICK-2412: a frame with nothing in it measures nothing)
     // (PERF-167 A: the programs of the profile Auto applies next, a little each idle play frame: autoapply.js prepare)
     if (this.autoQ && this.state === 'play' && !this.trans && !this.gfxHold && !this.preparing && !this.background && !this.benching && !this.cutscene) this.autoQ.prepare(this.spareMs(2));
     // (WARM-309: a preset picked by hand, its programs a few a frame until it is applied: warm309.js)
@@ -4495,6 +4497,7 @@ class Game {
     const input = this.input;
     input.update(dt);   // (dt: the pad's map button, a tap or a hold)
     if (this.picKeys?.frame(input)) this.picKeys = null;   // (CONTPEOPLE-2312: nothing pressed under a load's picture acts)
+    if ((this._unseen = covers((this.coverPic || (this._loadingAreas && this.loadPic))?.el))) { QUICK.left++; return; }   // (CONTQUICK-2412: the picture hides everything: the world behind waits)
     this.controlsByDevice();
     this.deviceHints();
 
