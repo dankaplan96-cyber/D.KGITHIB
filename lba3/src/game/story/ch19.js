@@ -727,7 +727,7 @@ export class Ch19 {
       case 7: return H(room === VALVES ? 'fight' : 'valves', room === VALVES ? null : m(this.officeDoor()));
       case 7.5: return H('ring', null);
       case 8: return H('mira', m(this.officeDoor()));
-      case 9: return H('next', null);
+      case 9: return BIG ? { ...H('next', null), place: 'bc_h19_next_place' } : H('next', null);
     }
     return null;
   }
