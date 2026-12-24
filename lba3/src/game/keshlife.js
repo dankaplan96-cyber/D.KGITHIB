@@ -495,8 +495,12 @@ export function buildKesh({ group, col, H, W, updaters, ox, oz }) {
     const SB = new Batch(group);   // (all the panels in one draw)
     for (const s of SCREENS) {
       const [a, b] = s, L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / 2.0), ry = -Math.atan2(b[1] - a[1], b[0] - a[0]);
-      for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, z = a[1] + (b[1] - a[1]) * i / n; B.add(cyl(0.05, 0.06, 1.75, 6, 0), darkWood, x, H(x, z) + 0.75, z); }
+      // (KBFENCE-2412, the owner on v251: "the fence is odd". The ridge of KESHBEACH-2412 came up under it and it climbed
+      //  the rock in steps: it stands on the sand only now, a panel whose two posts are far apart in height is left out)
+      const hAt = (i) => H(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n), on = (i) => i >= 0 && i < n && (!KB2412 || Math.abs(hAt(i) - hAt(i + 1)) < 0.3 && hAt(i) < 1.6);
+      for (let i = 0; i <= n; i++) if (on(i - 1) || on(i)) { const x = a[0] + (b[0] - a[0]) * i / n, z = a[1] + (b[1] - a[1]) * i / n; B.add(cyl(0.05, 0.06, 1.75, 6, 0), darkWood, x, H(x, z) + 0.75, z); }
       for (let i = 0; i < n; i++) {
+        if (!on(i)) continue;
         const t0 = (i + 0.5) / n, x = a[0] + (b[0] - a[0]) * t0, z = a[1] + (b[1] - a[1]) * t0, y = H(x, z);
         SB.add(new THREE.PlaneGeometry(L / n, 1.5), mat, x, y + 0.7, z, 0, ry, 0);
         col({ type: 'box', x, z, hw: L / n / 2, hd: 0.08, rot: ry, top: y + 1.5, noStand: true, seeThrough: true });
