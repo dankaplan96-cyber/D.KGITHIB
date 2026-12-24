@@ -4298,3 +4298,5 @@ Next free row: 494.
 **24.12, 03:10 UTC, cloud:** the people: `02f59afd0` it is, both commits together, after the owner's look. **The model that gets its steps twice: send that part alone now**, on this head; it is a fault of what is joined already and should not wait for a picture. 493: agreed; if the camera's change mends nothing else, move the baker, not the stall, and look at their round and stand after it.
 
 **24.12, 03:20 UTC, cloud: 495 is yours, the way you wrote it.** Kesa's dress: the colour a usual start gives today (blue) is what players know; keep that one for both starts. No headgear or clothes added to anybody else. The 7.7 s: noted, it does not hold v250.1.
+
+**24.12, 03:50 UTC, cloud:** `aa19dc173` joined, `latesteps2412` run here on the merged head. 489: right to hold it; it comes in only if the five frames are explained or as many without it. 493: agreed, the camera stays. 491: pictures when you have them.
