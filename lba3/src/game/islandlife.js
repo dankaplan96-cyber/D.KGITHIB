@@ -38,8 +38,8 @@ import { Kit, MAT, rbox, cyl } from './props.js';
 import { skiff as eSkiff } from './props-esmer.js';   // (PLACES-164 §13: the skiff that waits off Knartas' harbour)
 import { PLACES164 } from './places164.js';   // (PLACES-164 §13: Knartas' boat comes in by the light; Mosquibee's shuttle shadow)
 import { isle1912 } from './isles1912/common.js';
-import { NEW1912 as UG1912, ANCHORS as UG_A } from './isles1912/undergas.js';   // (ISLES-1912 Under Celebration: the pump engine moved, the second one cut)
 import { NEW1912 as LD1912 } from './isles1912/liftdock.js';   // (ISLES-1912 the Lift Dock: the goods out of the ways)
+import { NEW1912 as UG1912, ANCHORS as UG_A } from './isles1912/undergas.js';   // (ISLES-1912 Under Celebration: the pump engine moved, the second one cut)
 // ISLESTOPS-2112: two residents' stops on the planner's ground again after the islands as the original's (ISLES-1912): the
 // porter's knock at the hotel's moved door stood 1 m off it, Quill's "boats" stop over the clouds where Knartas' basin
 // now is; ?islestops2112=old: as before
