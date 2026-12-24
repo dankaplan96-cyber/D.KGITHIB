@@ -2478,7 +2478,7 @@ export function* buildDesertSteps(scene, physics) {
   if (R.dp1Reads) R.reads.push(...R.dp1Reads);
   R.saneSpot = (at) => dp1SaneSpot(R, at, ox, oz);   // (DESERT-POLISH-1: an old save standing where the square's or the cemetery's things stand now: Game.applySave)
   if (BU70) { buildBu70Places({ R, B, col, H, W, group, terrain: physics.terrain }); R.reads.push(...R.bu70.reads); }   // (BU-70: the temple's upper hall, the old landing pad)
-  if (E202) { buildEsmerPlaces({ R, B, col, H, W }); R.reads.push(...R.e202.reads); }   // (ESMERBASE-202, ?esmer202=old turns it off: the mesa's top, the climb, the base's ways in)
+  if (E202) { buildEsmerPlaces({ group, R, B, col, H, W }); R.reads.push(...R.e202.reads); }   // (ESMERBASE-202, ?esmer202=old turns it off: the mesa's top, the climb, the base's ways in)
   buildPolish2({ R, B, col, H, W, group });   // (DESERT-POLISH-2, desertpolish2.js: after every other place, so nothing else moves)
   buildPolish3({ R, B, col, H, W, group });   // (DESERT-POLISH-3, desertpolish3.js: Temple Park's gate and well in section 67, the dig's gate board)
   buildPark170({ R, B, col, H, W, group });   // (PARK-170, park170.js: the corner of Temple-Park Odo still tends; ?park170=old none)

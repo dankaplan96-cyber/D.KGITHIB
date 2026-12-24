@@ -3,6 +3,7 @@
 //   1 the same rooms: exits, spawn, entries, colliders, lights, and the floor under a 0.5 m grid of each room
 //   2 the cost: draws and triangles a room, new less old (at most 2 draws, 800 triangles)
 //   3 every plain doorway leads somewhere the table knows, or is on the list of those left as they were
+//   6 Desert Island is built: six ways in outside have their passage (the monster cave's is made in play), its colliders and ground are as before
 //   5 (near walls) the same: where each leads is known, or it is on the list
 //   4 no face shows outside its doorway: each corner's sight line passes the wall behind the frame, within its ends, under its top
 // node tests/fardoors2312.mjs [out.json]
@@ -32,6 +33,7 @@ function main() {
   say(left.every((d) => KNOWN[d.id + '>' + d.to]), `3 ${N.doors.length} plain doorways: ${drawn.filter((d) => d.kind === 'out').length} to the open air, ${drawn.filter((d) => d.kind === 'in').length} to another room, ${left.length} left as they were`, '\n     ' + left.map((d) => `${d.id}>${d.to}: ${KNOWN[d.id + '>' + d.to] || 'NOT KNOWN'}`).join('\n     '));
   say(!N.leaks.length, '4 no face shows outside its doorway', N.leaks.slice(0, 12).join(' | '));
   { const n = N.near, un = n.filter((d) => !d.kind); say(un.every((d) => KNOWN[d.id + '>' + d.to]), `5 ${n.length} near doorways: ${n.filter((d) => d.kind === 'out').length} to the open air, ${n.filter((d) => d.kind === 'in').length} to another room, ${un.length} left as they were`, un.map((d) => '\n     ' + d.id + '>' + d.to + ': ' + (KNOWN[d.id + '>' + d.to] || 'NOT KNOWN')).join('')); }
+  say(N.ways?.length === 6 && !O.ways?.length && N.desert.cols === O.desert?.cols && N.desert.ground === O.desert.ground, `6 Desert Island: ${N.ways?.length} ways in with a passage behind; its colliders and its ground as with ?doors=old`, JSON.stringify(N.ways));
   if (N.failed.length) console.log('     areas not built here:', N.failed.join('; '));
   if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify({ cost, doors: N.doors }, null, 1));
   console.log(fail ? `VERDICT: FAIL (${fail})` : 'VERDICT: PASS'); process.exit(fail ? 1 : 0);
@@ -43,20 +45,26 @@ async function one(side, OUT) {
   const canvas = () => ({ width: 64, height: 64, style: {}, getContext: () => new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'getImageData' || k === 'createImageData' ? (a, b, w, h) => ({ data: new Uint8ClampedArray(Math.max(4, (w || a || 1) * (h || b || 1) * 4)), width: w || a, height: h || b }) : k === 'measureText' ? () => ({ width: 10 }) : () => any()), set: (t, k, v) => { t[k] = v; return true; } }), toDataURL: () => '', addEventListener() {} });
   globalThis.document = { createElement: () => canvas(), createElementNS: () => canvas(), addEventListener() {}, body: {}, documentElement: {}, querySelector: () => null, getElementById: () => null };
   globalThis.location = { search: side === 'old' ? '?doors=old' : '', href: 'http://x/', hash: '' }; globalThis.window = globalThis; globalThis.addEventListener ??= () => {}; globalThis.localStorage = { getItem: () => null, setItem() {} };
+  globalThis.ImageData = class { constructor(a, b, c) { if (typeof a === 'number') { this.width = a; this.height = b; this.data = new Uint8ClampedArray(a * b * 4); } else { this.data = a; this.width = b; this.height = c; } } };
   let s0 = 7; Math.random = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647;   // (both sides the same dice)
   console.warn = console.info = () => {};
   const THREE = await import('three'), IN = await import(ROOT + 'src/game/interiors.js'), RG = await import(ROOT + 'src/game/regions.js'), PH = await import(ROOT + 'src/engine/physics.js'), FD = await import(ROOT + 'src/game/fardoors2312.js');
   const P0 = PH.Physics || Object.values(PH).find((c) => typeof c === 'function' && c.prototype?.groundAt), mk = () => new P0({ heightAt: () => -50, addPatch() {}, patches: [] });
   const scene = new THREE.Scene(), pr = IN.RoomBuilder.prototype, fi = pr.finish, BUILDERS = [];
   pr.finish = function () { BUILDERS.push(this); return fi.call(this); };
-  const R = new RG.Regions(scene, mk(), () => {}), rooms = {}, failed = [];
+  const R = new RG.Regions(scene, mk(), () => {}), rooms = {}, failed = []; let ways = null, desert = null;
   // (the open islands have no rooms of this kind; an area built in node on its own dice, so one more draw of them earlier changes nothing here)
   for (const [gid, g] of R.groups) {
-    if (['zeelich', 'desert', 'hamalayi', 'ballastra', 'p68'].includes(gid) || gid.startsWith('isle_')) continue;
+    if (['zeelich', 'hamalayi', 'ballastra', 'p68'].includes(gid) || gid.startsWith('isle_')) continue;
     s0 = 7; const ph = mk(); let r; try { r = g.build(scene, ph); } catch (e) { failed.push(gid + ' (' + String(e.message).slice(0, 60) + ')'); continue; }
+    if (gid === 'desert') {   // (the island itself: its ways in outside, its colliders, its ground)
+      const X = r.desert; ways = []; X.group.updateMatrixWorld(true); X.group.traverse((o) => { if (o.name === 'wayin2312') { const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); ways.push([+v.x.toFixed(1), +v.z.toFixed(1)]); } });
+      const h = []; for (let x = 3340; x < 3560; x += 1) for (let z = -140; z < 90; z += 1) h.push(+ph.groundAt(x, z, 60).toFixed(3));
+      desert = { cols: JSON.stringify(ph.colliders.map((q) => Object.entries(q).filter(([, v]) => typeof v !== 'object' && typeof v !== 'function').sort((a, b) => (a[0] < b[0] ? -1 : 1)))), ground: JSON.stringify(h) }; continue;
+    }
     for (const [id, X] of Object.entries(r || {})) if (X?.group) rooms[id] = [X, ph];
   }
-  const f3 = (o) => JSON.stringify(o, (k, v) => (typeof v === 'number' ? +v.toFixed(4) : typeof v === 'object' && v && (v.isObject3D || v.isMaterial) ? null : typeof v === 'function' ? 'fn' : v)), out = { rooms: {}, doors: [], near: [], leaks: [], failed, known: FD.LEFT || {} };
+  const f3 = (o) => JSON.stringify(o, (k, v) => (typeof v === 'number' ? +v.toFixed(4) : typeof v === 'object' && v && (v.isObject3D || v.isMaterial) ? null : typeof v === 'function' ? 'fn' : v)), out = { rooms: {}, doors: [], near: [], ways, desert, leaks: [], failed, known: FD.LEFT || {} };
   for (const [id, [X, ph]] of Object.entries(rooms)) {
     let meshes = 0, tris = 0; X.group.traverse((o) => { if (o.isMesh) { meshes++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
     const c = X.center || X.group.position, H = []; for (let x = -14; x <= 14; x += 0.5) for (let z = -14; z <= 14; z += 0.5) for (const y of [0.4, 3, 9]) H.push(+ph.groundAt(c.x + x, c.z + z, (c.y || 0) + y).toFixed(3));

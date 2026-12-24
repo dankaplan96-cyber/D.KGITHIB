@@ -109,8 +109,37 @@ bother the eye, those met most often first. Nothing here is changed yet: the own
 
 Causes: **D1 and D2 are one drawing**, `RoomBuilder.opening()` in `src/game/interiors.js`: a frame, a sill, and nothing behind unless a room
 asks for a leaf or a view, or has a flat dark plane there. Built in node, every room of the game: **121 plain doorways**; the repair
-(`src/game/fardoors2312.js`) gives 109 of them what lies behind, 93 the open air and 16 another room. Twelve stay as they were, each with
-its reason in the module (a shut hangar door, the goods lift, doorways that had their own painted view, four doors of the plan with no way
-through). One repair there reaches them all. D16 is a second
+(`src/game/fardoors2312.js`) gives 109 of them what lies behind, 93 the open air and 16 another room. Twelve stay as they were (listed below). One repair there reaches them all. D16 is a second
 shared drawing (`shellOf()` in `rooms161.js`, `rooms161c.js`, `rooms161d.js`). D3 to D7 and D13 are each their own drawing, all with the same
 fault: a flat dark plane. D8 to D12 have no doorway drawn.
+
+## The rest of the Desert list: what was built (24.12)
+
+All of it behind `?doors=old`. Exits, arrival spots, colliders, lights and floor are the same in all 156 rooms built in node
+(`node tests/fardoors2312.mjs`); 112 rooms draw one mesh more, 7 draw two, at most 784 triangles more.
+
+| list | what stands there now | where |
+|---|---|---|
+| D1, D2, D8 | behind the frame, the ground outside by the hour, or the next room's floor and wall in lamplight | `fardoors2312.js` |
+| D3 to D7 | the flat sheet stays where it was and shows a passage with depth, worked out for each pixel from the eye's line; no hole cut, no collider touched | `waysin2312.js` |
+| D9, D10, D16 | the floor or the ground goes on past the gap in the near wall and fades; the light falls in over the sill. The Esmer dormitory and lobby get two low posts and a sill | `fardoors2312.js` `nearWay()` |
+| D11, D12 | the day lies on the cave's floor from the mouth; the sand, or the cove's water, goes on outside | `nearWay()` |
+| D13 | a shaft with light at its foot | `waysin2312.js` |
+| D14, D15 | left: the awnings and the camera's place hide these doors, not their drawing | |
+
+Far doorways left as they were:
+
+- `condA`, the hangar door: shut until the steam runs.
+- `baggage`, the goods lift: the lift stands behind it.
+- `baggage`, the back store: its own leaf stands in it.
+- `terminal`, the gate: its own daylight stands behind it.
+- `zterminal`, the gate: its own painted landing pad.
+- `otrhotel`, the front: its own painted plaza.
+- `otrhotel`, two tall doors to the hotel: no way through.
+- `otrbar`, the way out: its own painted harbour.
+- `celtemple`, the way out: its own painted stair up.
+- `hc_secret`, the passage of the plan: no way through.
+- `kc_tunnel`, the iron-framed side way: no way through.
+
+Near ones left: the house's front door (its own daylight and step), the School foyer's (its own passage goes on behind it), the Hacienda
+court's street gate (barred).

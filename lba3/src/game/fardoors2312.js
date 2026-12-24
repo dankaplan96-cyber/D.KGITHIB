@@ -211,10 +211,12 @@ export function wayOnWall(k, { at = 0, w, h, t = 0.5, side, arch = false, place,
   R.push([O - w / 2, 0], [O + w / 2, 0]);
   const out = new Sheet(p, side, Infinity), F = (a, b) => (q) => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
   for (let i = 0; i < S.p.length; i += 9) {
+    // (the layers' order kept apart on the face: the tiles 1–2 cm over their joints, a wall over the floor behind it)
+    const lift = S.n[i + 1] > 0.5 ? 0.8 * Math.max(-0.03, Math.min(0.03, S.p[i + 1])) : 0.03;
     let P = [0, 3, 6].map((o) => { const j = i + o, v = j / 3, D = -S.p[j + 2]; return [S.p[j] - side * D, S.p[j + 1] + DROP * D, D, S.u[v * 2], S.u[v * 2 + 1], S.c[j], S.c[j + 1], S.c[j + 2]]; });
     for (let e = 0; e < R.length && P.length > 2; e++) P = cut(P, F(R[e], R[(e + 1) % R.length]));
     for (let e = 1; e + 1 < P.length; e++) { const T = [P[0], P[e], P[e + 1]], a = (T[1][0] - T[0][0]) * (T[2][1] - T[0][1]) - (T[1][1] - T[0][1]) * (T[2][0] - T[0][0]); if (Math.abs(a) < 1e-7) continue; if (a < 0) T.reverse();
-      for (const q of T) { out.p.push(q[0] - O + at, q[1], 0.03 - q[2] * 0.004); out.n.push(0, 0, 1); out.u.push(q[3], q[4]); out.c.push(q[5], q[6], q[7]); } }
+      for (const q of T) { out.p.push(q[0] - O + at, q[1], 0.055 + lift - q[2] * 0.004); out.n.push(0, 0, 1); out.u.push(q[3], q[4]); out.c.push(q[5], q[6], q[7]); } }
   }
   k.add(out.geo(), IN()); return true;
 }
