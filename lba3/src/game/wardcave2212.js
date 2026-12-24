@@ -10,6 +10,7 @@
 // made inside loads.
 //   WARDCAVE2212   the switch          WC   the plan (plan metres: x east, z south)
 //   buildWardCave(scene, physics) → { wardcave }   R.wc { jets, wall, wheel, stone, at: { valve, stone, saw, jets } }
+import { nearWay } from './fardoors2312.js';   // (DOORS-2312: the day at a cave's way out)
 import * as THREE from 'three';
 import { Kit, MAT, M, rbox, cyl, sphere, torus, canvasTex } from './props.js';
 import { RoomBuilder } from './interiors.js';
@@ -200,6 +201,9 @@ export function buildWardCave(scene, physics) {
     put(18, 9, (u, v) => { const s = 12.9 - u * 5.2, y = 0.1 + v * 2.7, d = wallOut(s, y - walkY(1, s) + 0.12, HW, 47); return [0.66 + d, y, s, 0.55 * ss(0, 0.2, u) * ss(1, 0.55, u) * (1 - v) ** 1.2, s / 2.4, y / 2.4]; });
     put(20, 4, (u, v) => { const x = 1.0 + u * 8.6, z = 8.0 - v * 1.2; return [x, rockY(x, z) + 0.02, z, 0.2 * ss(0, 0.12, u) * ss(1, 0.85, u) * (1 - v), x / 2.4, z / 2.4]; });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); const m = new THREE.Mesh(g, seaLight); m.renderOrder = 1; m.name = 'wc_sealight'; B0.group.add(m); }
+
+  // ---- (DOORS-2312) the way out: the cove's lit water past the sill, and the day coming in over it
+  nearWay(B0, { x: C.door.x - OX, y: WATER, z: 12.35 - OZ, w: 1.9, to: ['out', 'sea'], day: 0.6, reach: 3.6, along: 2.4, floor: (x, z) => Math.max(rockY(x + OX, z + OZ), WATER) + 0.03 });
 
   // ---- the dead saw: rusted fast in its slot in the floor, half out of it, leaning
   { const x = 2.7, z = 8.15, r = 0.82;

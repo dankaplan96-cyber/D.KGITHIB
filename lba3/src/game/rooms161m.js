@@ -31,6 +31,7 @@
 //   cave161mExit(to, game) → where 'cave51-out' / 'cave184-out' land (story/index.js exitTo())
 //   R.spots161m: { arena: { x, z, y, hw, hd } (the 14 × 14 m kept clear), alcove: { x, z, y, shelf } } in world metres:
 //     where the cloud puts the fight and the reward (LIFE-165)
+import { nearWay } from './fardoors2312.js';   // (DOORS-2312: the day at a cave's way out)
 import { WAYSIN2312, putWayIn } from './waysin2312.js';   // (DOORS-2312: a passage to see into, no flat dark sheet)
 import { FIX2312 } from './desertfix2312.js';
 import * as THREE from 'three';
@@ -812,7 +813,11 @@ export function buildMonsterRoom161(scene, physics) {
   // ---- the way in: sand blown down it in drifts along the walls, a coil of rope on an iron ring
   // (the drifts: the floor's own worn stone texture under a sand tint, one family with it; ?life165g=old the old sand)
   const sandM = L165G_ON ? M('r161m_calmsand', () => { const m = new THREE.MeshStandardMaterial({ map: look.floor.map, color: '#e9d6b0', roughness: 1, flatShading: true }); m.name = 'r161m_calmsand'; m.userData.tile = 3; return m; }) : M('r161m_sand', () => { const m = new THREE.MeshStandardMaterial({ map: floorTex('#c2a67c', 'rgba(110,84,52,0.22)', 'r161msand'), color: '#bfae92', roughness: 1, flatShading: true }); m.userData.tile = 3; return m; });
-  for (const [x, z, sx, sz, h] of [[23.2, 35.0, 0.8, 2.2, 0.22], [26.8, 34.2, 0.7, 2.6, 0.2], [23.4, 31.6, 0.7, 1.6, 0.14], [25.0, 36.0, 1.6, 0.6, 0.12], [27.0, 30.9, 0.9, 1.2, 0.12]])
+  const DRIFT = [[23.2, 35.0, 0.8, 2.2, 0.22], [26.8, 34.2, 0.7, 2.6, 0.2], [23.4, 31.6, 0.7, 1.6, 0.14], [25.0, 36.0, 1.6, 0.6, 0.12], [27.0, 30.9, 0.9, 1.2, 0.12]];
+  // (DOORS-2312: nothing showed where the way out was: the sand goes on past it into the day, and the day lies on the floor)
+  { const over = (x, z) => { let y = 0; for (const [a, b, sx, sz, h] of DRIFT) { const q = hash2(a, b, 1) * 2, dx = x + OX - a, dz = z + OZ - b, u = (dx * Math.cos(q) - dz * Math.sin(q)) / sx, v = (dx * Math.sin(q) + dz * Math.cos(q)) / sz, e = 1 - u * u - v * v; if (e > 0) y = Math.max(y, -0.03 + h * 0.8 * Math.sqrt(e)); } return y; };
+    nearWay(B0, { x: C.door.x - OX, z: C.door.z + 0.05 - OZ, w: C.door.w + 0.1, to: ['out', 'desert'], day: 0.62, reach: 4.2, along: 2.2, floor: over }); }
+  for (const [x, z, sx, sz, h] of DRIFT)
     k.add(new THREE.SphereGeometry(1, 14, 5, 0, Math.PI * 2, 0, Math.PI / 2), sandM, x, -0.03, z, hash2(x, z, 1) * 2, { sx, sy: h * 0.8, sz });
   // (LIFE-165 B7; ?life165g=old none) the sand-horn's crater in the low cavern: a rim of drifts round a dark hollow,
   // bones in it, a shed horn tip by it. This room's own pieces, merged with it (story/life165g.js)

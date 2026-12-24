@@ -19,7 +19,7 @@ import { crystalShell, crystalCore, growCrystal, crystalCluster } from './crysta
 import { WL, buildWellWorks, CH1291_OLD } from './wellworks.js';
 import { dressWorkshop } from './workshoplife.js';
 import { windowViewMaterial, windowViewPlane, viewPlaneGeo, TILES as VIEW_TILES } from './windowviews.js';
-import { FARDOORS2312, farDoor, plainView, finishFarDoors } from './fardoors2312.js';   // (DOORS-2312: what stands behind a far wall's doorway)
+import { FARDOORS2312, farDoor, plainView, finishFarDoors, nearGap } from './fardoors2312.js';   // (DOORS-2312: what stands behind a far wall's doorway)
 import { P207 } from './puzzles207.js';
 import { ROOMS161, buildOffice161 } from './rooms161b.js';   // (ROOMS-161b: the Water Office in LBA2's museum, at its size; ?rooms161=old this one)
 import { DIALS613, logSpreadTexture } from './dials613.js';   // (DIALS-613: the keeper's windows readable; Zoé's spot clear of the way round)   // (PUZZLES-207, ?puzzles207=1: the old keeper's marks in the lamp room)
@@ -237,8 +237,18 @@ export class RoomBuilder {
         }
         x0 = g1;
       }
-      k.add(new THREE.BoxGeometry(t, rh, D + t), rm, W / 2 + t / 2, rh / 2, -t / 2);
-      k.add(rbox(t + 0.1, 0.12, D + t + 0.04, 0.055), o.cap, W / 2 + t / 2, rh + 0.04, -t / 2 + 0.02);
+      // (DOORS-2312: the east rim opens too, o.rimGapsE: [{ z, w }]; the look only, the colliders are wallCols' as ever)
+      const gE = (FARDOORS2312 && o.rimGapsE || []).map((g) => [g.z - cz0 - g.w / 2, g.z - cz0 + g.w / 2]).sort((p, q) => p[0] - q[0]);
+      let z0 = -D / 2 - t;
+      for (const [g0, g1] of [...gE, [D / 2, D / 2]]) {
+        if (g0 - z0 > 0.02) {
+          k.add(new THREE.BoxGeometry(t, rh, g0 - z0), rm, W / 2 + t / 2, rh / 2, (z0 + g0) / 2);
+          k.add(rbox(t + 0.1, 0.12, g0 - z0 + (gE.length ? 0 : 0.04), 0.055), o.cap, W / 2 + t / 2, rh + 0.04, (z0 + g0) / 2 + (gE.length ? 0 : 0.02));
+        }
+        z0 = g1;
+      }
+      for (const g of o.rimGaps || []) nearGap(this, g.x, cz0 + D / 2 + t, 0, g.w);
+      for (const g of (FARDOORS2312 && o.rimGapsE) || []) nearGap(this, cx0 + W / 2 + t, g.z, Math.PI / 2, g.w);
     }
     this.wallCols(W, D, H, t, cx0, cz0);
   }
@@ -403,7 +413,7 @@ export class RoomBuilder {
   }
   world(x, z) { return { x: this.cx + x, z: this.cz + z }; }
   // (ORDER-140: rooms140.js's preview dresses a named room's corners here; unset in play: one property read)
-  finish() { globalThis.__ROOMS140?.finish(this); if (this.farDoors) finishFarDoors(this); this.k.flush(); return this.room; }
+  finish() { globalThis.__ROOMS140?.finish(this); if (this.farDoors || this.nearDoors) finishFarDoors(this); this.k.flush(); return this.room; }
 }
 
 // gathered curtain hanging from y=h down to 0 (local), folds along x

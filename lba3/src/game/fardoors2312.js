@@ -37,14 +37,16 @@ const I = {
   planks: { floor: '#b07f4e', joint: '#6d4a2c', wall: '#dcc8a0', foot: '#6b4a30', tile: [1.6, 0.22], brick: true, spread: 0.2 },
   plates: { floor: '#7d878c', joint: '#5f696e', wall: '#8c979c', foot: '#4c5a60', tile: [0.8, 0.8] },
   hive: { floor: '#c8923c', joint: '#8a5a1c', wall: '#d8a850', foot: '#a87428', tile: [0.45, 0.4] },
+  sewer: { floor: '#6d6a5c', joint: '#4a4a42', wall: '#6a6a5e', foot: '#4c5248', tile: [0.5, 0.3], brick: true },
   dunes: { floor: '#b8a078', joint: '#8a7452', wall: '#b39a72', foot: '#8c7650', tile: [0.7, 0.5] },
 };
 // where a doorway leads, by its exit: a room's id (`room`) or a landing's key (`to`). One not listed here is left as it
 // was, and tests/fardoors2312.mjs says so
 const TO = {
   // from room to room
-  'R:esmerlobby': ['in', 'base'], 'R:esmerdorm': ['in', 'base'], 'R:school': ['in', 'school'], 'R:tavern': ['in', 'planks'],
+  'R:esmerbase': ['in', 'base'], 'R:esmerlobby': ['in', 'base'], 'R:esmerdorm': ['in', 'base'], 'R:school': ['in', 'school'], 'R:tavern': ['in', 'planks'],
   'R:mq_nest': ['in', 'hive'], 'R:hc_court': ['in', 'court'], 'R:hc_wbath': ['in', 'tiles'], 'R:hc_mbath': ['in', 'tiles'],
+  'R:ih_hacienda': ['in', 'court'], 'R:sewer': ['in', 'sewer'], 'R:schoolfoyer': ['in', 'school'],
   'cond-a': ['in', 'plates'], 'cond-out': ['in', 'dunes'], 'valves-out': ['in', 'tiles'],
   'up-council': ['in', 'planks'], 'up-archive': ['in', 'planks'], 'council-out': ['in', 'planks'], 'archive-out': ['in', 'planks'],
   // to the open air
@@ -53,11 +55,13 @@ const TO = {
   'bazoo-out': ['out', 'town'], 'pump-out': ['out', 'town'], 'baggage-out': ['out', 'town'], 'kc-fort-n': ['out', 'town'],
   'ticket-out': ['out', 'town'], 'pharmacy-out': ['out', 'town'], 'cschool-out': ['out', 'town'], 'tavern-out': ['out', 'town'], 'nbrhouse-out': ['out', 'town'], 'nellhouse-out': ['out', 'town'],
   'kc_pump-out': ['out', 'town'], 'kc_mill-out': ['out', 'town'], 'up-down': ['out', 'isle'], 'archive-gallery': ['out', 'isle'],
-  'zcell-out': ['out', 'isle'], 
+  'zcell-out': ['out', 'isle'], 'terminal-out': ['out', 'town'], 'zterminal-out': ['out', 'isle'],
 };
 const HOMES = [[/^ih_ham_/, 'snow'], [/^ih_(kesh|post|house|s\d|hall|hacienda)/, 'desert'], [/^zh_/, 'isle'], [/^ih_/, 'isle']];
 // the doorways left as they were, and why (room>exit)
 export const LEFT = {
+  'hc_court>no exit': 'the street gate: barred, the guest wing is shut', 'schoolfoyer>no exit': 'its own passage to the crypt door goes on behind it',
+  'house>outdoor': 'its own daylight and step (G1-QUEST 17)',
   'baggage>R:bagdown': 'the goods lift stands behind it', 'terminal>terminal-gate': 'its own daylight stands behind it', 'zterminal>zterminal-gate': 'its own painted landing pad',
   'otrhotel>otrhotel-out': 'its own painted plaza', 'otrbar>otrbar-out': 'its own painted harbour', 'celtemple>celtemple-out': 'its own painted stair up',
   'baggage>no exit': 'the back store: its own leaf stands in it', 'condA>no exit': 'the hangar door, shut until the steam runs',
@@ -220,6 +224,56 @@ export function farDoor(B, p, t, side, L) { (B.farDoors ||= []).push({ p, t, sid
 // true: this doorway's flat plane (or its nothing) is what we replace; a painted view stays
 export const plainView = (p) => !p.view || (!p.view.tile && !p.view.map);
 
+// ---------------------------------------------------------------- the ways through a near wall
+// A gap in a near rim had the black of the page behind it, so a way out read as a balcony, or could not be told from the rim.
+// Now what lies past it goes on for a stride and a half, fading out: the ground outside, or the next room's floor in its
+// lamplight; and the day comes in over the sill onto the room's own floor. One mesh and one draw for a way, laid flat, no
+// light, no collider. o: x, y, z the middle of the way at the wall's outer line (the builder's frame); ry the way out (0: +z,
+// π/2: +x); w its width; to: as leadsTo(); day: how strongly the day falls in (0..1); reach: how far (m); floor(x, z): the height
+// of what the light falls on; along: how far the ground goes on
+const WAYM = (out) => M(out ? 'nearway_out' : 'nearway_in', () => { const t = grain(); t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
+  const m = new THREE.MeshBasicMaterial({ map: t, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }); m.name = 'nearway'; m.userData.noShadow = true; return m; });
+const SEA = { base: '#4fa7ab', slab: '#4fa7ab', hour: true };
+const s01 = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export function nearWay(B, { x, y = 0, z, ry = 0, w, to, day = 0.3, reach = 2.4, floor = null, along = 1.7 }, buf = null) {
+  if (!FARDOORS2312 || !to) return null;
+  const out = to[0] === 'out', g = to[1] === 'sea' ? SEA : out ? G[to[1]] : I[to[1]], P = [], U = [], C = [], cs = Math.cos(ry), sn = Math.sin(ry), O = buf || { P: [], U: [], C: [] };
+  // (premultiplied: alpha 1 the ground itself, alpha 0 light added to what is there)
+  const put = (a, b, h, col, al) => { P.push(a, h, b); U.push(a / 1.6, b / 1.6); C.push(...col, al); };
+  const quad = (q) => { for (const i of [0, 1, 2, 0, 2, 3]) put(...q[i]); };
+  const fade = (b) => 1 - s01(0.15, 1, b / along), tone = (hex, k, a) => { c0.set(hex); return [c0.r * k * a, c0.g * k * a, c0.b * k * a]; };
+  const at = (a, b, h, hex, k) => { const f = fade(b) * (1 - s01(w / 2 - 0.18, w / 2 + 0.02, Math.abs(a)) * 0.9); return [a, b, h, tone(hex, k, f), f]; };
+  const slab = (x0, x1, b0, b1, h, hex, k) => quad([at(x0, b1, h, hex, k), at(x1, b1, h, hex, k), at(x1, b0, h, hex, k), at(x0, b0, h, hex, k)]);
+  // (cut fine across, so the edges and the end fade instead of stopping)
+  const lay = (x0, x1, b0, b1, h, hex, k) => { const X = [x0, -w / 2 + 0.18, w / 2 - 0.18, x1].filter((q, i) => i % 3 === 0 || (q > x0 + 0.01 && q < x1 - 0.01)), nb = Math.max(1, Math.ceil((b1 - b0) / 0.34)); for (let i = 0; i + 1 < X.length; i++) for (let j = 0; j < nb; j++) slab(X[i], X[i + 1], b0 + (b1 - b0) * j / nb, b0 + (b1 - b0) * (j + 1) / nb, h, hex, k); };
+  const W2 = w / 2 + 0.02, lit = out ? 0.95 : 0.6;
+  if (out && !g.paved) {
+    lay(-W2, W2, 0, along, 0, g.base, lit);
+    if (g !== SEA) for (let i = 0, b = 0.12; b < along; i++) { const l = 0.42 + rnd(i + w) * 0.16, a = (rnd(i * 3 + 1) - 0.5) * 0.24, h = Math.min(0.42, w * 0.3); lay(a - h, a + h, b, b + l, 0.006, g.slab, lit * (0.92 + rnd(i * 7) * 0.14)); b += l + 0.13; }
+  } else {
+    const [tw, td] = g.tile || g.stone, J = 0.016; lay(-W2, W2, 0, along, 0, g.joint || g.base, lit);
+    for (let j = 0, b = J; b < along; j++, b += td) for (let i = -9; i < 9; i++) { const a0 = Math.max(-W2, i * tw + (g.brick || out ? (j % 2) * tw / 2 : 0) + J), a1 = Math.min(W2, a0 + tw - 2 * J); if (a1 - a0 > 0.05) lay(a0, a1, b, Math.min(along, b + td - 2 * J), 0.006, g.floor || g.slab, lit * (0.9 + 0.2 * rnd(i * 5 + j * 11))); }
+  }
+  // the day over the sill: brightest there, wider and weaker inward, no hard edge
+  if (day > 0) { const n = 10, m = 8, tint = out ? [1.0, 0.92, 0.74] : [1.0, 0.8, 0.52], v = (i, j) => { const u = i / n * 2 - 1, q = j / m, a = u * (w / 2 + 0.1 + 0.55 * q), b = -q * reach, k = day * (1 - s01(0.45, 1, Math.abs(u))) * (1 - q) ** 1.4 * s01(-0.02, 0.06, q);
+      const wx = x + a * cs + b * sn, wz = z - a * sn + b * cs; return [a, b, (floor ? floor(wx, wz) - y : 0) + 0.012, tint.map((c) => c * k), 0]; };
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) quad([v(i, j), v(i + 1, j), v(i + 1, j + 1), v(i, j + 1)]); }
+  for (let i = 0; i < P.length; i += 3) O.P.push(x + P[i] * cs + P[i + 2] * sn, y + 0.004 + P[i + 1], z - P[i] * sn + P[i + 2] * cs);
+  for (const q of U) O.U.push(q); for (const q of C) O.C.push(q);
+  return buf || nearMesh(B, O, out);
+}
+function nearMesh(B, { P, U, C }, out) {
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 4));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  const m = WAYM(out), o = new THREE.Mesh(geo, m); o.name = 'nearway'; o.renderOrder = 4; o.castShadow = o.receiveShadow = false; o.userData.keep = true; B.group.add(o);
+  // (a lamplit room beyond does not darken with the evening)
+  o.onBeforeRender = () => { m.color.copy(DAY).lerp(NIGHT, out ? (LSKY.night || 0) : 0); };
+  return o;
+}
+// the near doors a room's shell draws: kept until its exits are known, as the far ones are
+export function nearGap(B, x, z, ry, w) { (B.nearDoors ||= []).push({ x, z, ry, w }); }
+
 const v3 = new THREE.Vector3();
 // the room's exit a doorway belongs to: the nearest within a step of it
 export function exitAt(B, d) {
@@ -239,5 +293,11 @@ export function finishFarDoors(B) {
     d.sheets = [S.p];
     k.pop();
   }
+  const buf = { out: { P: [], U: [], C: [] }, in: { P: [], U: [], C: [] } };
+  for (const d of FARDOORS2312 ? B.nearDoors || [] : []) {
+    let e = null, bd = 1.7; for (const q of B.room.exits || []) { const r = Math.hypot(q.x - B.cx - d.x, q.z - B.cz - d.z); if (r < bd) { bd = r; e = q; } }
+    const to = e && leadsTo(e); d.exit = e; if (to) nearWay(B, { ...d, y: e.y || 0, to }, buf[to[0]]);
+  }
+  for (const q of ['out', 'in']) if (buf[q].P.length) nearMesh(B, buf[q], q === 'out');
   if (out) { const m = OUT(); B.room.updaters.push(() => { m.color.copy(DAY).lerp(NIGHT, hour ? LSKY.night || 0 : 0); }); }   // (the one material, so each room sets it as it is)
 }
