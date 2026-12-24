@@ -676,6 +676,9 @@ function buildMouth(parent, physics, m, o, rock) {
   for (const p of P) if (!p.flat && p.v < 0.2 && p.a > 0.6) { p.yt += rise; if (p.yb != null) p.yb += rise; }
   if (m.sand) for (const p of P) { if (p.deep) p.deep = false; if (p === P[0] || p === P[1]) { p.v -= 0.3; p.b = 0.62; } }
   if (m.sand) for (let i = 0; i < 3; i++) P.push({ u: -1.8, v: 1.7, a: 0.36 - i * 0.07, b: 0.3 - i * 0.05, yb: gnd(-1.8, 1.7) - 0.05 + i * 0.17, yt: gnd(-1.8, 1.7) + 0.12 + i * 0.17, sc: 0.85, flat: true, rot: i * 1.1 });
+  // (DOORS-2312: the jambs' feet are cut to points by the slope, as if they hung before it: broken rock heaped at each foot,
+  //  inside the jambs' own colliders)
+  if (m.sand && WAYSIN2312) for (const [u, v, a, b, h] of [[-1.72, 0.28, 0.66, 0.4, 0.42], [1.74, 0.3, 0.68, 0.42, 0.46], [-1.32, 0.42, 0.3, 0.26, 0.24], [2.62, -0.1, 0.55, 0.45, 0.4], [-2.5, -0.15, 0.5, 0.42, 0.36]]) P.push({ u, v, a, b, yb: gnd(u, v) - 0.9, yt: gnd(u, v) + h, sc: 0.62, rot: u, n: 6 });
   // (a piece whose ground falls away under it, over a cliff's edge or the sea, is left out: no rock hangs in the air; the
   //  jambs and the mass behind go down to the ground however far it falls, a mouth in a cliff's face)
   const keep = P.filter((p) => p.yb != null || p.deep || (gnd(p.u, p.v) > -1.2 && (p.yt > 0.6 || Math.abs(gnd(p.u, p.v)) < 0.45)));

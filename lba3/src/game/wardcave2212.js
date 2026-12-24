@@ -10,7 +10,7 @@
 // made inside loads.
 //   WARDCAVE2212   the switch          WC   the plan (plan metres: x east, z south)
 //   buildWardCave(scene, physics) → { wardcave }   R.wc { jets, wall, wheel, stone, at: { valve, stone, saw, jets } }
-import { nearWay } from './fardoors2312.js';   // (DOORS-2312: the day at a cave's way out)
+import { nearWay, FARDOORS2312 } from './fardoors2312.js';   // (DOORS-2312: the day at a cave's way out)
 import * as THREE from 'three';
 import { Kit, MAT, M, rbox, cyl, sphere, torus, canvasTex } from './props.js';
 import { RoomBuilder } from './interiors.js';
@@ -85,6 +85,7 @@ const spur = (x, z) => {
   const e = Math.hypot(Math.max(0, Math.abs(z - mid) - half + 0.12), Math.max(0, -g));
   return { h: top * (1 - ss(0.0, 0.36, e)) * (1 - 0.72 * ss(9.2, 10.35, x)), e, g };   // (its east end sinks into the near crest)
 };
+const SILL = FARDOORS2312 ? 0.1 : 0.32;   // (DOORS-2312: the sill of the way out lies under the water, which goes on over it)
 const doorW = (x) => ss(1.0, 0.72, Math.abs(x - WC.door.x));   // (1 in the way out)
 export function rockY(x, z) {
   let y = walkY(x, z); const r = runD(x, z); if (z > 5.4 && z < 9.6) y -= 0.075 * bump(r[0], 0.3 + 0.35 * r[1]);
@@ -95,7 +96,7 @@ export function rockY(x, z) {
   const ex = x - 9.95, ez = z - 12.0, out = Math.max(ex, ez), open = ez > ex ? doorW(x) : 0;
   if (out > -0.35) {
     const lift = 0.16 + 0.5 * worn(x * 0.8 + 3, z * 0.8, 17), pill = (a, b, w, h) => h * ss(1.25, 0.55, Math.hypot((x - a) / w, (z - b) / 0.42) + 0.3 * worn(x * 2, z * 2, 5)), jamb = pill(6.95, 12.4, 0.62, 0.8) + pill(9.5, 12.38, 0.6, 0.62);
-    const crest = (lift * (1 - open) + 0.32 * open) * ss(-0.32, 0.25, out);
+    const crest = (lift * (1 - open) + SILL * open) * ss(-0.32, 0.25, out);
     y = Math.max(y, (z < ledgeZ(x) ? UP : z < 8.9 ? MID : 0) * (1 - ss(0.2, 0.9, out)) + crest + jamb);
     y += 0.55 * (worn(x * 1.5 + 2, z * 1.5, 23) - 0.62) * ss(0.15, 0.5, out) * (1 - open) - 1.5 * ss(0.4, 1.3, out + 0.3 * (worn(x * 1.2, z * 1.2, 29) - 0.6) - 0.3 * open);   // (broken in points, not in folds)
   }
@@ -203,7 +204,7 @@ export function buildWardCave(scene, physics) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); const m = new THREE.Mesh(g, seaLight); m.renderOrder = 1; m.name = 'wc_sealight'; B0.group.add(m); }
 
   // ---- (DOORS-2312) the way out: the cove's lit water past the sill, and the day coming in over it
-  nearWay(B0, { x: C.door.x - OX, y: WATER, z: 12.35 - OZ, w: 1.9, to: ['out', 'sea'], day: 0.6, reach: 3.6, along: 2.4, floor: (x, z) => Math.max(rockY(x + OX, z + OZ), WATER) + 0.03 });
+  nearWay(B0, { x: C.door.x - OX, y: WATER, z: 12.24 - OZ, w: 1.75, to: ['out', 'sea'], day: 0.6, reach: 3.6, along: 2.4, floor: (x, z) => Math.max(rockY(x + OX, z + OZ), WATER) + 0.03 });
 
   // ---- the dead saw: rusted fast in its slot in the floor, half out of it, leaning
   { const x = 2.7, z = 8.15, r = 0.82;

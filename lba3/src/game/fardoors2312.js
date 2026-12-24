@@ -22,17 +22,17 @@ const DROP = Math.tan(0.58) / Math.cos(Math.PI / 4);   // the eye's fall for eac
 // ---------------------------------------------------------------- the grounds outside
 // base: the ground; slab: the doorstep and the path; paved: from side to side; pebble, tuft: what lies beside the path; hour: it knows the night
 const G = {
-  desert: { base: '#cda468', slab: '#b99a70', pebble: '#a98a60', tuft: '#8f8a48', hour: true },
+  desert: { base: '#eabb78', slab: '#bda784', pebble: '#a98a60', tuft: '#8f8a48', hour: true },
   snow: { base: '#d6dee6', slab: '#a3a5a8', pebble: '#8f959c', hour: true },
   town: { base: '#756f63', slab: '#a59d8d', paved: true, stone: [0.5, 0.36], hour: true },
-  isle: { base: '#94806a', slab: '#a8957e', pebble: '#7f6f5c', tuft: '#6f7a4a' },
+  isle: { base: '#9a8f82', slab: '#b9b0a2', pebble: '#857a6c', tuft: '#6f7a4a' },
 };
 // ---------------------------------------------------------------- the rooms beyond
 // floor, joint: its floor's tones; wall, foot: its wall and the band along its foot; tile: how its floor is laid (m), brick: row by row half a tile along
 const I = {
   tiles: { floor: '#c9935f', joint: '#9c6c46', wall: '#e2cba0', foot: '#6b4a30', tile: [0.5, 0.5] },
   court: { floor: '#d4c3a0', joint: '#b09f7e', wall: '#e6d2ac', foot: '#8a5a3c', tile: [0.6, 0.6] },
-  base: { floor: '#8d8577', joint: '#6c665a', wall: '#8f97a0', foot: '#3c6a72', tile: [0.9, 0.45], brick: true, spread: 0.22 },
+  base: { floor: '#968667', joint: '#6f634c', wall: '#8f97a0', foot: '#3c6a72', tile: [0.9, 0.45], brick: true, spread: 0.22 },
   school: { floor: '#b9a788', joint: '#97886e', wall: '#d8ccb2', foot: '#5f6f74', tile: [0.7, 0.7] },
   planks: { floor: '#b07f4e', joint: '#6d4a2c', wall: '#dcc8a0', foot: '#6b4a30', tile: [1.6, 0.22], brick: true, spread: 0.2 },
   plates: { floor: '#7d878c', joint: '#5f696e', wall: '#8c979c', foot: '#4c5a60', tile: [0.8, 0.8] },
@@ -75,7 +75,7 @@ export function leadsTo(e) {
 }
 
 // ---------------------------------------------------------------- the two materials
-const DAY = new THREE.Color('#ffffff'), NIGHT = new THREE.Color('#4a5c92');
+const DAY = new THREE.Color('#ffffff'), NIGHT = new THREE.Color('#7586b2');
 // (a fine grain, mirrored at its edges: a repeating picture would be laid out again by engine/tex1712.js)
 const grain = () => canvasTex(128, 128, (x) => {
   x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, 128, 128); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
