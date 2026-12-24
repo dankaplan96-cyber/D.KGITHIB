@@ -42,7 +42,8 @@ const one = async (name, openIt, want, plain, again) => {
   check(`${name}: everybody and the lens as they were, no flag changed`, r.same && r.flags, JSON.stringify({ a: r.a, b: r.b, flags: r.flags }));
   // shut by "not now" or Cancel: back to play
   const s = await ev(() => { const x = document.querySelector('#shop .item.plain') || document.querySelector('#shop .leave'); x?.click(); game.step(0.2); P.settle(); return { state: game.state, x: !!x, open: document.querySelector('#shop').classList.contains('choice') }; });
-  check(`${name}: shut again, back to play`, s.x ? s.state === 'play' && !s.open : name === 'lamp', JSON.stringify(s));
+  // (the lamp's plain answer is "Watch it again": the lamp plays and the same menu comes back)
+  check(name === 'lamp' ? 'lamp: "Watch it again" plays it and asks again' : `${name}: shut again, back to play`, s.x && (name === 'lamp' ? s.state === 'shop' && s.open : s.state === 'play' && !s.open), JSON.stringify(s));
 };
 if (PART === 'awning') {
   await load('staged-c17-mid', { c17_wl_done: true, c17_st_heard: true });
