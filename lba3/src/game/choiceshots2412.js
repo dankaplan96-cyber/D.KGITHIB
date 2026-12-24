@@ -26,6 +26,9 @@ export function pose(g, who, { x, z, a, y, anim } = {}) {
   return () => { R.position.copy(was.p); R.rotation.y = was.a; R.visible = was.vis; if (who.shadow) who.shadow.visible = was.sh; if (anim) { who.rig.play(was.clip || 'idle'); who.rig.update?.(0.45, 0); } R.updateMatrixWorld(true); };
 }
 const hide = (...L) => { const was = L.filter(Boolean).map((o) => [o, o.visible]); for (const [o] of was) o.visible = false; return () => { for (const [o, v] of was) o.visible = v; }; };
+const both = (...F) => () => { for (const f of F) f(); };
+// whoever stands near a place that is about a thing: out of the picture (cut at its edge, or before the thing)
+const folk = (g, at, r) => hide(...[g.hero, ...g.npcs].filter((n) => n?.rig && Math.hypot(n.pos.x - at.x, n.pos.z - at.z) < r).flatMap((n) => [n.rig.root, n.shadow]));
 // the lens round a place: `az` the side it looks from (radians), turned a little when a wall or a thing stands in between
 function from(g, at, { az, dist, up, fov = 36, drop = 0, r = 0.2 }) {
   let best = null;
@@ -168,7 +171,7 @@ export function liftShots(g, U, up) {
   const B = W7.lift; if (!B) return null;
   const now = up ? U.up : U.rest, s = (u) => () => {
     B.L.pose(u, true); const p = B.crateA(), c = B.ctrl, a = Math.atan2(c.x - p.x, c.z - p.z), m = V((p.x + c.x) / 2, p.y + 0.35, (p.z + c.z) / 2);
-    return { ...from(g, m, { az: a + 1.1, dist: 5.2, up: 1.2, fov: 40, r: 0.1 }), undo: () => B.L.pose(now, true) };
+    return { ...from(g, m, { az: a + 1.1, dist: 5.2, up: 1.2, fov: 40, r: 0.1 }), undo: both(folk(g, m, 9), () => B.L.pose(now, true)) };
   };
   return { hoist: s(U.up), swing: s(U.pier), back: s(U.rest) };
 }
