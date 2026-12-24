@@ -16,7 +16,7 @@
 //  10. the Furnace: the tell (a glowing vent, the floor wedge), a jet that hits him standing in it (2 life), the vent
 //      sprayed while firing boils off; a vent sprayed at rest, broken by the ball: two sparks out between; lost on
 //      purpose → Game Over → Retry: back at the ladder, the fight again; then beaten: c19_furnace, the ring.
-//  11. the ring to Mira: the stamp, the ledger, "Next: Kesh"; again-lines; the journal section; reload after: no repeat.
+//  11. the ring to Mira: the stamp, the ledger, "To be continued"; again-lines; the journal section; reload after: no repeat.
 //  12. a prison verdict save at c19_flask: Mira's letter (optional), once.
 //  13. old saves: mid-chapter-18 (c18_done, no card) and c17_done: nothing of chapter 19.
 // Pictures (1280 x 720): captures/ch19/. SERVE=1 answers this checkout's files by request routing.
@@ -379,13 +379,13 @@ if (run(11)) {
   const e1 = await ev(() => { const t0 = T.t(); const up = P.exitTo('valves-out'); P.settle(); const room = game.room?.id; const a = T.talk('arthur'); const r = T.talk('mira'); return { up: up.r, room, a, r, t: +(T.t() - t0).toFixed(1), f: T.f(), items: game.story.items().map((i) => i.id), obj: T.obj(), toasts: T.toasts.slice(-3), j: T.journal() }; });
   route('up the ladder to Mira, and the stamp', e1.t);
   is('up the ladder into the strongroom (beside the hatch); Arthur counted; Mira: Kesh\'s furnace mark; Arthur: the same chip, a copy; Zoé: the ledger, the next ferry', e1, (v) => v.room === 'office' && v.a.said.includes('c19_ar_up') && ['c19_mi_e2', 'c19_ar_e1', 'c19_tw_e2', 'c19_ar_e2', 'c19_zoe_e1', 'c19_zoe_e2', 'c19_zoe_e3'].every((k) => v.r.said.includes(k)));
-  is('the end: c19_done, the Shipping Ledger and the ring carried, "Next: Kesh" (the step and the toast), the journal\'s last line', e1, (v) => v.f.c19_done && v.items.includes('c19ledger') && v.items.includes('c19ring') && /Next: Kesh/.test(v.obj) && v.j.includes('c19_j_next'));
+  is('the end: c19_done, the Shipping Ledger and the ring carried, "To be continued" (the step and the toast), the journal\'s last line', e1, (v) => v.f.c19_done && v.items.includes('c19ledger') && v.items.includes('c19ring') && /To be continued/.test(v.obj) && v.j.includes('c19_j_next'));
   const e2 = await ev(() => { const a = T.talk('arthur'), z = T.talk('zoe'); return { a: a.said, z: z.said, ar: a.r, zr: z.r, hatch: !!game.rooms.office.valveHatch?.open }; });
   is('after: Arthur and Zoé have a line each about Kesh; the hatch shut again', e2, (v) => v.a.includes('c19_ar_after') && v.z.includes('c19_zoe_after') && !v.hatch);
   const done1 = await ev(() => localStorage.getItem('lba3_save_v1'));
   const e3 = await reopen(done1);
   const e4 = await ev(() => { T.run(3); P.settle(); return { f: T.f(), said: T.said.filter((k) => /^c19_(narr|mi_e)/.test(k)), obj: T.obj() }; });
-  is('a save after the end reloads to free play: nothing again, "Next: Kesh" kept', { e3, e4 }, (v) => v.e3.state === 'play' && v.e4.f.c19_done && !v.e4.said.length && /Next: Kesh/.test(v.e4.obj));
+  is('a save after the end reloads to free play: nothing again, "To be continued" kept', { e3, e4 }, (v) => v.e3.state === 'play' && v.e4.f.c19_done && !v.e4.said.length && /To be continued/.test(v.e4.obj));
 }
 
 // ---------------------------------------------------------------- 12. a prison verdict: the letter
