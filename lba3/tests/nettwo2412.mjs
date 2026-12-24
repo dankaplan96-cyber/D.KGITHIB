@@ -20,8 +20,8 @@ const { browser, page } = await launch({ width: 1280, height: 720 });
 const errs = []; page.on('pageerror', (e) => errs.push(String(e.message || e)));
 const ev = (f, a) => page.evaluate(f, a);
 const pic = async (n) => { if (!SHOTS) return; await ev(() => { game.hud.update?.(0); game.renderer.render(); }); await page.screenshot({ path: `${SHOTS}/${n}.png` }); };
-const helpers = () => ev(() => {
-  window._said = []; const sv = game.say; game.say = function (n, lines, ...a) { window._said.push(...[].concat(lines).map((l) => `${n}: ${l}`)); return sv.call(this, n, lines, ...a); };
+const helpers = () => ev(async () => {
+  const { t } = await import('/src/game/i18n.js'); window._said = []; const sv = game.say; game.say = function (n, lines, ...a) { window._said.push(...[].concat(lines).map((l) => `${/^n_/.test(n) ? t(n) : n}: ${l}`)); return sv.call(this, n, lines, ...a); };
   window.N = {
     // (scenes in play: a radio call, a takeover; read through)
     wait(n = 400) { const G = game; for (let i = 0; i < n && (G.story._nw?.busy || G.story._nw?.callT != null || G.state === 'dialog' || G.hero.actT > 0 || G.hero.steer || G.trans); i++) { if (G.state === 'dialog') P.settle(); else G.step(0.1); } P.settle(); },
@@ -47,7 +47,7 @@ if (on('A')) {
   check('A the plan: three have their relays, two are his; no word of the isolator or Mill Lane', a.c10_started && a.nw_two && a.said.some((s) => /Mira, Oku and Zoé have their relays already/.test(s)) && a.said.some((s) => /two are mine/.test(s)) && !a.said.some((s) => /isolator|Irsa/.test(s)), a);
   check('A the goal names his two, nothing else to list but the way there; two relays in his bag', /^Set two relays: the bore and the dome/.test(a.goal) && /Desert Island/.test(a.goal) && /Hamalayi/.test(a.goal) && !/mill|valve room|lighthouse|Irsa|\/5/.test(a.goal) && a.items.length === 1 && a.items[0].n === 2, { goal: a.goal, items: a.items });
   const z = await ev(() => { const G = game; P.enter('zeelich'); P.settle(); const H = G.story.cur.hint(), rows = []; for (let k = 0; k < 4; k++) rows.push(JSON.stringify(G.story.cur.stationHint?.()?.id ?? null));
-    return { stars: G.story.cur.markers()?.length ?? 0, hint: H?.id ?? null, rows, irsa: P.npc('zl_irsa')?.placed?.anim ?? P.npc('zl_irsa')?.rig?.anim, iso: G.rooms.zeelich.lift.isoShown(), lift: +(G.rooms.zeelich.lift.deckY - G.rooms.zeelich.lift.y0).toFixed(1) }; });
+    const O = G.rooms.zeelich.group.position; return { stars: (G.story.cur.markers() || []).filter((m) => Math.hypot((m.x ?? m.pos?.x) - O.x, (m.z ?? m.pos?.z) - O.z) < 700).length, all: JSON.stringify(G.story.cur.markers()).slice(0, 200), hint: H?.id ?? null, rows, irsa: P.npc('zl_irsa')?.placed?.anim ?? P.npc('zl_irsa')?.rig?.anim, iso: G.rooms.zeelich.lift.isoShown(), lift: +(G.rooms.zeelich.lift.deckY - G.rooms.zeelich.lift.y0).toFixed(1) }; });
   check('A on Zeelich: no star, the Hint is about the bore or the dome; Irsa holds the lane by hand, the lift still up', z.stars === 0 && /c10:(bore|dome):/.test(z.hint) && !z.rows.some((r) => /mill|valves|light/.test(r)) && z.iso === false && z.lift > 3 && z.irsa === 'tinker', z);
   await pic('a-goal');
 
@@ -61,7 +61,7 @@ if (on('A')) {
 
   const c = await ev(() => { const G = game; G.exitRoom(G.story.cur.landing('citadel'), true, true); P.settle(); window._said.length = 0; N.fly('desert'); return { room: G.room?.id, ...N.f('c10_mill', 'c10_light', 'c10_okuAsk'), n: N.n(), said: N.said(0) }; });
   check("C at the desert's landing: Hesk's word, then Oku by radio, and only Oku (2)", c.room === 'desert' && c.c10_mill === true && !c.c10_light && c.n === 2 && c.said.findIndex((s) => /Mind the step/.test(s)) < c.said.findIndex((s) => /Oku/.test(s) && /old mill/.test(s)), c);
-  const c2 = await ev(() => { const G = game; P.talk('ilka'); const w = G.story._nw.reliefTouch?.(); const b = G.rooms.desert.bore; G.story.cur.interact({ kind: 'c10bore' }); N.wait(); N.foes(); return { ...N.f('c10_ilka', 'c10_boreRelay', 'c10_bore', 'nw_ilka', 'c10_light'), n: N.n(), goal: N.goal() }; });
+  const c2 = await ev(() => { const G = game; P.talk('ilka'); const w = G.story._nw.reliefTouch?.(); const b = G.rooms.desert.bore; G.story.cur.interact({ kind: 'c10bore' }); N.wait(); N.foes(); return { ...N.f('c10_ilka', 'c10_boreRelay', 'c10_bore', 'nw_ilka', 'c10_light'), n: N.n(), goal: N.goal(), w2: G.flags.c10_boreW2, down: G.flags.c10_guardDown, foes: G.story.cur.boreFoes().map((e) => [e.def.id, e.present, e.alive]), state: G.state, busy: !!G.story._nw?.busy }; });
   check('C the bore, his: Ilka on the wheel, the fight over (3)', c2.c10_bore === true && c2.nw_ilka === true && c2.n === 3 && !c2.c10_light, c2);
   const d = await ev(() => { const G = game; window._said.length = 0; N.fly('hamalayi'); return { room: G.room?.id, ...N.f('c10_light', 'nw_zoe', 'c10_dials', 'px612_dial'), n: N.n(), said: N.said(0) }; });
   check('D at the monastery\'s landing: Zoé by radio, and Arthur\'s "Station ready!" (4); the dials left on the channel', d.room === 'hamalayi' && d.c10_light === true && d.nw_zoe === true && d.n === 4 && String(d.c10_dials) === '0,1,2' && d.px612_dial === true && d.said.some((s) => /Zoé/.test(s) && /lighthouse is on the channel/.test(s)) && d.said.some((s) => /Station ready/.test(s)), d);
