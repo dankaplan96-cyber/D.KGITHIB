@@ -67,7 +67,7 @@ import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor, LOOK613 } from './engine/drawbatch.js';
 import { hourLook } from './engine/lightlamps.js';   // (PERF-RESEARCH-613 §13: the lamps' glass by the hour before a return's batches)
 import { bankMasonry } from './engine/bank512.js';
-import { TEXARRAY } from './engine/texarray.js';
+import { TEXARRAY, checkArrays } from './engine/texarray.js';
 import { warmShadowPrograms, warmPassPrograms, syncWarm, warmMaterial } from './engine/warmup.js';
 import { restPrograms, lateKinds } from './engine/firstdraw2312.js';   // (FIRSTDRAW-2312, row 463: ?firstdraw2312=old)
 import { PresetWarm, WARM309 } from './engine/warm309.js';   // (WARM-309: a preset's programs made before it is applied; `?warm309=old` as before)
@@ -1482,10 +1482,10 @@ class Game {
   // TITLE-LOAD: the next step of the area's preparation (updateTransition's hold: one per black frame). After the last,
   // the hold lasts while the shader warm-up runs (its time-out as before), or ends
   prepStep(T) {
-    if (T.prepI < T.prep.length) { if (T.prep[T.prepI]() !== true) T.prepI++; return; }   // (a step that returns true runs again next frame)
+    if (T.prepI < T.prep.length) { TEXARRAY.later = true; try { if (T.prep[T.prepI]() !== true) T.prepI++; } finally { TEXARRAY.later = false; } return; }   // (a step that returns true runs again next frame; `later`: TEXGROW-2312, the arrays' question at the end)
     T.prep = null;
     const p = T.prepWait; T.prepWait = null;
-    if (p) p.finally(() => { if (this.trans === T) T.hold = false; }); else T.hold = false;
+    if (p) p.finally(() => { checkArrays(); if (this.trans === T) T.hold = false; }); else { checkArrays(); T.hold = false; }
   }
   // TITLE-LOAD: one render of the title's view with only `part` of root's children shown, into a scratch target, the
   // shadow map not redrawn (prepare's first draws in parts). Everything else is as the frame has it; put back after.
