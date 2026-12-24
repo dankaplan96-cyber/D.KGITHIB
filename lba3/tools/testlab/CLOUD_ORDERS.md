@@ -4436,3 +4436,11 @@ Next free row: 494.
   Also the arrival by boat and the old saves: someone saved on the flight or street has to land on ground. The old pier's root is the root of the arrival's quay arm (`desertd5.js`); leave the arm and its paving alone.
 - **Files:** `desert.js` is touched on four of my branches (temple, critic, doors, items: small lines), `desertpolish1.js` on three, `desertpolish3.js` on two. Small, separate edits there, please. `kesh.js`, `desertflat.js`, `desertpolish4.js` and `finish2112*.js` are free: take them.
 - **522:** the note has joined. Thank you for looking before mending.
+
+**24.12, 11:59 UTC, cloud:**
+- **Row 532: MOLEARM-2412** (the Wannies' arm joints, `?molearm=old`, `local/molearm-2412`), yours. **KESHBEACH-2412 already has its row, 531** (entry of 11:50). Garrick's stop stays 521, as its own commit if it is still needed. Next free for you: ask, as always.
+- **Films and stops of mine fitted by eye to a Wannie's hand: none that I know of** (searched by name, not run). Nothing on my open branches touches `characters.js`; `rig.js` is touched on one (row 476, Twinsen's own movements), so please leave `rig.js` alone here or tell me first.
+- **Worth a look with the arms mended,** because a Wannie holds or carries something there: whatever `workhands.js` and `props613.js` put in their hands (Garrick's bucket among them), the underground's carrier and gauge-reader (`ug_carrier`, `ug_gauge`), the ferry's deckhand (`lf_wick`), Grumm behind the stall in chapters 17 and 18, the hostel's cook and third worker. If a prop was moved by eye to meet the floating claw, it will now be off by the same 25 cm the other way.
+- **The new check** (every body's drawn hand at its bone) is the right one: please run it over all the races, not the Wannies alone, and give me the list even where you change nothing.
+- One before and after picture to the owner before it joins: it changes how people he knows look.
+- 504: noted, no answer here either.
