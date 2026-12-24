@@ -36,6 +36,9 @@ const FLAT = { up: 0.084, top: 0.014, full: 45, none: 125, round: 2.9, gap: 0.01
 //   tail   the ponytail is tied under the brim (its root stood up through the crown and the ribbon): so far below it, and this much more
 //          per metre out from the knot it swings on
 const STRAW = { straw: true, base: 2.051, brim: 1.99, wide: 0.94, tilt: 0.26, back: 0.03, clear: 0.004, tail: [0.012, 0.35] };
+// STRAWHATS-2412 (a TRIAL, waiting for the owner; `?strawhats=old`: as loaded): the same bowl on the farmer's hat (Odo wears it), the
+// field archivist's and the desert child's (its head is 0.347 m lower): each on its own seat
+const STRAWHATS = typeof location === 'undefined' || !/[?&]strawhats=old\b/.test(location.search);
 const KIRAHAT = typeof location === 'undefined' || !/[?&]kirahat=old\b/.test(location.search);
 const CLOTH = { up: 0.082, top: 0.012, full: 52, none: 115, round: 2.4, gap: 0.014 };
 export const CAPPED = {
@@ -50,6 +53,11 @@ export const CAPPED = {
   // the council guard's helmet: its front edge a little up, the peak shorter and level
   keeper_b: { helmet: true, up: 0.082, full: 42, none: 95, len: 0.45, tip: 0.2, cap: ['4a6a5a', '354c40'], skin: ['f0903e'], hair: [] },
   ...(KIRAHAT && { kira: { ...STRAW, cap: ['e8d090', '7f724f'], band: '7f724f', skin: ['e0b090'], hair: ['5a3a1a', '8a5a2a'] } }),
+  ...(STRAWHATS && {
+    farmerA: { ...STRAW, cap: ['e8d090', '7f724f'], band: '7f724f', skin: ['e0a878', 'd49f72'], hair: ['8a5a2a'] },
+    archivist_b: { ...STRAW, brim: 1.988, cap: ['d8c490', '766b4f'], band: '766b4f', skin: ['e0b090', 'd4a788'], hair: ['6a5a4a'] },
+    desertkid_b: { ...STRAW, base: 2.051 - 0.347, brim: 1.984 - 0.347, cap: ['d8b860', '766534'], band: '766534', skin: ['d8a070', 'cd986a'], hair: ['2a1a10'] },
+  }),
   // Dusa's headcloth covers nothing it should not, but the head came through it at the top's corners: the scalp goes in
   // under it (nobody sees it there), the cloth stays as it is
   ztri4: { sink: 0.02, cap: ['c84a3a', 'a03b2e'], skin: ['c6d2a2'], hair: [] },
@@ -87,7 +95,7 @@ function push(P0, o0, name) {
     }
     for (let i = 0; i < 3; i++) P.pos[v * 3 + i] = q[i];
   }
-  if (o.straw) { under(P0, P, o, cap, eyeY); tied(P0, P, o); } else light(P0, P, cap, eyeY);
+  if (o.straw) { under(P0, P, o, cap, eyeY); tied(P0, P, o); P.straw = { brim: o.brim, tilt: o.tilt, back: o.back }; } else light(P0, P, cap, eyeY);
   shade(P0, P, cap);
   CAPS2312.stats[name] = { corners: cap.length };
   return P;

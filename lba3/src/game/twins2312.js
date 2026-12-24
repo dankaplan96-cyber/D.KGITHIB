@@ -68,16 +68,18 @@ function seat(P, { of, below, on }) {
 // so it sits as it does today, with the shade it throws on the brow. Never seen under it, from anywhere, and left out: the skull
 // above the band, and the crown's lower end inside the head (tests/twins2312.mjs T6 looks).
 export const HATS = { farmerA: ['e8d090', '7f724f'], archivist_b: ['d8c490', '766b4f'] };   // (the hat; its band)
-const HAT = { skull: 1.98, end: 1.93 };
+// (STRAWHATS-2412: a hat that stands on its brim has no lower end, and hides the skull over the brim's own tipped plane)
+const HAT = { skull: 1.98, end: 1.93, over: 0.003 };
 function hat2312(P, name, donor) {
   const inks = HATS[donor.name].map(num), D = donor.P, ink = (Q, t) => (Q.col[t * 9] << 16) | (Q.col[t * 9 + 1] << 8) | Q.col[t * 9 + 2], y = (Q, t) => [1, 4, 7].map((k) => Q.pos[t * 9 + k]);
   const head = P.bones.indexOf('head'), own = D.bones.indexOf('head'), from = [], keep = [];
   for (let t = 0; t < D.pos.length / 9; t++) if (D.si[t * 12] === own && inks.indexOf(ink(D, t)) >= 0 && Math.min(...y(D, t)) > 1.85) {
     const [a, b, c] = [0, 3, 6].map((k) => D.pos.slice(t * 9 + k, t * 9 + k + 3)), down = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
-    if (!(Math.max(...y(D, t)) < HAT.end && down < 0)) from.push(t);
+    if (D.straw || !(Math.max(...y(D, t)) < HAT.end && down < 0)) from.push(t);
   }
-  if (from.length < 300) return P;
-  for (let t = 0; t < P.pos.length / 9; t++) if (P.si[t * 12] !== head || P.sw[t * 12] < 0.99 || Math.min(...y(P, t)) < HAT.skull) keep.push(t);
+  if (from.length < (D.straw ? 200 : 300)) return P;
+  const S = D.straw, seen = S ? (t) => [0, 3, 6].some((k) => P.pos[t * 9 + k + 1] < S.brim + (P.pos[t * 9 + k + 2] + S.back) * Math.tan(S.tilt) + HAT.over) : (t) => Math.min(...y(P, t)) < HAT.skull;
+  for (let t = 0; t < P.pos.length / 9; t++) if (P.si[t * 12] !== head || P.sw[t * 12] < 0.99 || seen(t)) keep.push(t);
   const Q = only({ ...P }, keep);
   for (const k of ['pos', 'nrm', 'col', 'sw']) for (const t of from) for (let i = t * PER[k]; i < (t + 1) * PER[k]; i++) Q[k].push(D[k][i]);
   for (const t of from) for (let i = t * 12; i < t * 12 + 12; i++) Q.si.push(D.sw[i] ? P.bones.indexOf(D.bones[D.si[i]]) : 0);

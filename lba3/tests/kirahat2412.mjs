@@ -33,7 +33,8 @@ const RB = Math.max(...brim.map((p) => Math.hypot(...p.map((x, k) => x - mid[k])
 const brow = []; for (let v = 0; v < P.pos.length / 3; v++) { const p = at(P, v); if (P.si[v * 4] === hb && ink(P, v) === '5a3a1a' && p[2] > 0.1 && p[1] > 1.94) brow.push(p); }
 const eye = P.eyes.map((e) => [e.pivot[0], e.pivot[1] + 0.045, e.pivot[2]]), least = (A) => Math.min(...A.map(free));
 check('H3  brows and eyes free of the brim', brow.length > 10 && least(brow) > 0.002 && least(eye) > 0.02, `at the least the brows by ${cm(least(brow))}, the eyes by ${cm(least(eye))}`);
-const n = P.pos.length / 9, step = [P.nrm.length / 9, P.col.length / 9, P.si.length / 12, P.sw.length / 12].every((x) => x === n), same = ['farmerA', 'archivist_b', 'desertkid_b'].filter((k) => { const J = load(k); return caps2312(J, k) !== J; });
+const n = P.pos.length / 9, step = [P.nrm.length / 9, P.col.length / 9, P.si.length / 12, P.sw.length / 12].every((x) => x === n);
 globalThis.location = { search: '?kirahat=old' }; const old = await import('../src/game/caps2312.js?old');
+globalThis.location = { search: '?strawhats=old' }; const own2 = await import('../src/game/caps2312.js?own'), same = ['farmerA', 'archivist_b', 'desertkid_b'].filter((k) => { const J = load(k); return own2.caps2312(J, k) !== J; });   // (STRAWHATS-2412: theirs are a step of their own, tests/strawhats2412.mjs)
 check('H4  lighter, the other straw hats untouched, the switch', step && P.tris - P0.tris === n - P0.pos.length / 9 && n < P0.pos.length / 9 && !same.length && old.caps2312(P0, 'kira') === P0, `${P0.pos.length / 9} -> ${n} triangles`);
 console.log(`kirahat2412: ${bad ? 'FAIL' : 'PASS'}`); process.exit(bad ? 1 : 0);
