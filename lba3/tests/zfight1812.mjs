@@ -10,7 +10,7 @@
 //       flags) of one textured material that meet edge to edge, where the texture
 //       jumps across the edge (its place in the texture differs by more than 1 % of a repeat): the chequer half a tile out
 //       along a seam. Summed per room; 0.5 m or more of such seams FAILS.
-//   (3) ?zfight1812=old: the Water Office and the practice room have both (the guard sees what the owner saw).
+//   (3) ?zfight1812=old (with ?texround2312=old-rooms2, the office's tiles of then): the Water Office and the practice room have both (the guard sees what the owner saw).
 // ROOMS=a,b: those rooms; ALL=1: every room the region builder registers (164; ~5 min). Default: the rooms the sweep
 // fixed (the list below). Automated runtime only (SwiftShader, headless Chromium). SERVE=1 node tests/zfight1812.mjs
 import { launch, open, menu, checker } from './lib/boot.mjs';
@@ -178,7 +178,7 @@ check(`(1) no two faces in one plane (0.5 mm) that look different overlap by ${F
 const seams = NEW.filter((r) => !KNOWN[r.id] && r.seamLen >= SEAM_M).map((r) => ({ room: r.id, m: r.seamLen, at: r.seams }));
 check(`(2) no floor whose tiles jump half a tile along a seam (${SEAM_M} m or more)`, seams.length === 0, seams);
 if (!process.env.NOOLD) {
-  const OLD = await run('&zfight1812=old', ['office', 'schoolpractice']);
+  const OLD = await run('&zfight1812=old&texround2312=old-rooms2', ['office', 'schoolpractice']);   // (with the office's tiles as they were: since TEXROUND-2312, 8289ccb29, every piece of its floor is laid in the room's own frame, so no seam can jump there with the switch either)
   const of = OLD.find((r) => r.id === 'office'), pr = OLD.find((r) => r.id === 'schoolpractice');
   console.log('INFO old', JSON.stringify(OLD.map((r) => ({ id: r.id, fail: r.fails?.length, seamM: r.seamLen, top: r.fails?.slice(0, 3) }))));
   check('(3) ?zfight1812=old: the Water Office\'s chequer jumps at its seams and the practice room\'s blocks fight their caps (the guard sees them)', of?.seamLen >= SEAM_M && (pr?.fails?.length || 0) > 0, { office: of?.seamLen, practice: pr?.fails?.length });

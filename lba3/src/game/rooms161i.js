@@ -22,7 +22,7 @@
 //   R161I: each room's frame and doors in its own (local) metres, for the tests
 import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';
-import { MAT, M, TEX, CANV, rbox, plane, cyl, sphere, lathe, torus, canvasTex, rug, pottedPlant, bookcase, jar, counter, railing, table, chair, crate, luggageTrolley } from './props.js';
+import { MAT, M, TEX, CANV, rbox, plane, cyl, sphere, lathe, torus, canvasTex, rug, pottedPlant, bookcase, jar, counter, railing, table, chair, crate, luggageTrolley, Kit } from './props.js';
 import { RoomBuilder } from './interiors.js';
 import { wears } from './roomkinds2312.js';   // (TEXROUND-2312)
 import { W1812, stillWater, stillDisc, stillRect } from './oldwater.js';   // (WATER-1812: the lobby's basin and pool; ?water1812=old)
@@ -537,12 +537,20 @@ export function buildBar161(scene, physics, K) {
   flight(B, GX0 + 1.0, GZ1, GX0 + 3.4, GZ1 + 1.3, '-z', GH, 3, { body: MAT.wood('dark'), cap: WOOD });
   const curtain = MAT.flat('#e0703a', 0.7, { emissive: '#3a1408' });
   const sides = [], N = 10, SP = 0.22, CC = 1.15, MID = (GX0 + GX1) / 2;
+  // (BEHIND-2412: a side's ten folds are one mesh, drawn and gathered: a draw and a shadow for ten of each)
+  const folds = (sp) => { const g = new THREE.Group(), kk = new Kit(g); for (let i = 0; i < N; i++) kk.add(cyl(0.1, 0.1, 3.3, 8), curtain, (i - (N - 1) / 2) * sp, 0, Math.sin(i) * 0.05); kk.flush(); return g; };
   for (const sx of [-1, 1]) {
-    const side = new THREE.Group(); side.position.set(MID + sx * CC, GH + 1.65, CZ); side.userData.x0 = side.position.x; side.userData.sx = sx;
-    for (let i = 0; i < N; i++) { const m = new THREE.Mesh(cyl(0.1, 0.1, 3.3, 8), curtain); m.position.set((i - (N - 1) / 2) * SP, 0, Math.sin(i) * 0.05); m.castShadow = true; m.receiveShadow = true; side.add(m); }
-    B.group.add(side); sides.push(side);
+    const side = new THREE.Group(); side.position.set(MID + sx * CC, GH + 1.65, CZ); Object.assign(side.userData, { x0: side.position.x, sx, keep: true });
+    side.add(folds(SP), folds(0.07)); side.children[1].visible = false; B.group.add(side); sides.push(side);
   }
   const gather = (GX1 - GX0) / 2 - CC - 0.75;
+  // (BEHIND-2412: while a curtain hides him behind it, its folds are cut to their hems; its box goes with it)
+  // (drawn, the two are one box and go as one; gathered, each its own)
+  const drops = sides.map(() => B.behind(() => {}, 'curtain')), dropBox = (open) => sides.forEach((side, i) => {
+    const x = B.cx + (open ? side.position.x : MID), w = open ? 0.42 : CC + 1.09, z = B.cz + CZ;
+    if (drops[i]) Object.assign(drops[i], { x0: x - w, x1: x + w - 0.3, z0: z - 0.15, z1: z - 0.15, y0: GH, top: GH + 3.3, look: (cut) => { side.scale.y = cut ? 0.1 : 1; side.position.y = GH + (cut ? 0.165 : 1.65); } });
+  });
+  dropBox(false);
   const FH = GH + 3.6;
   for (const x of [GX0 + 0.25, GX1 - 0.25]) { k.add(rbox(0.26, FH, 0.26, 0.03), MAT.paint('#2a2a30', 0.5), x, FH / 2, CZ); B.col(x, CZ, 0.13, 0.13, FH, { noStand: true }); }
   k.add(rbox(GX1 - GX0, 0.3, 0.26, 0.03), MAT.paint('#2a2a30', 0.5), MID, FH - 0.1, CZ);
@@ -634,19 +642,23 @@ export function buildBar161(scene, physics, K) {
   for (let i = 0; i < 6; i++) B.put(BX0 + 0.6 + i * 0.9, BZB + 0.8, 0, (kk) => { kk.add(cyl(0.18, 0.18, 0.06, 12), GREEN, 0, 0.66, 0); kk.add(cyl(0.035, 0.035, 0.64, 6), MAT.steel(), 0, 0.32, 0); kk.add(cyl(0.16, 0.18, 0.03, 10), MAT.steel(), 0, 0.015, 0); return { r: 0.2, top: 0.72 }; });
   const WZ0 = BZB - 1.75;
   const PANEL = MAT.wood('dark'), SW = BX1 - BX0 - 1.3, SX = BX0 + SW / 2 + 0.05;
-  k.add(rbox(BX1 - BX0 + 0.4, 2.6, 0.18, 0.04), PANEL, (BX0 + BX1) / 2, 1.3, WZ0);
-  k.add(rbox(BX1 - BX0 + 0.5, 0.1, 0.26, 0.04), WOOD, (BX0 + BX1) / 2, 2.64, WZ0);
   B.col((BX0 + BX1) / 2, WZ0 + 0.12, (BX1 - BX0) / 2 + 0.2, 0.32, 2.6, { noStand: true });
   // (the back counter under the shelves: cupboard doors, a green top with the urns)
   k.add(rbox(BX1 - BX0, 0.95, 0.42, 0.02), WOOD, (BX0 + BX1) / 2, 0.475, WZ0 + 0.3);
   for (let i = 0; i < 8; i++) k.add(rbox((BX1 - BX0) / 8 - 0.12, 0.7, 0.03, 0.02), PANEL, BX0 + (i + 0.5) * (BX1 - BX0) / 8, 0.48, WZ0 + 0.52);
   k.add(rbox(BX1 - BX0 + 0.08, 0.05, 0.48, 0.02), GREEN, (BX0 + BX1) / 2, 0.97, WZ0 + 0.3);
   [[-10.4, 'urn', '#f2ead6'], [-9.0, 'bottle', '#c84a7a'], [-7.4, 'urn', '#e8b84a'], [-6.0, 'urn', '#f2ead6']].forEach(([x, kind, c]) => jar(k, x, 1.0, WZ0 + 0.3, kind, c, 1.0));
+  // (BEHIND-2412: the wall over the back counter gives way while it hides him behind it; the counter stays)
+  B.behind((k, cut) => {
+  if (cut) return k.add(rbox(BX1 - BX0 + 0.4, 0.96, 0.18, 0.04), PANEL, (BX0 + BX1) / 2, 0.48, WZ0);
+  k.add(rbox(BX1 - BX0 + 0.4, 2.6, 0.18, 0.04), PANEL, (BX0 + BX1) / 2, 1.3, WZ0);
+  k.add(rbox(BX1 - BX0 + 0.5, 0.1, 0.26, 0.04), WOOD, (BX0 + BX1) / 2, 2.64, WZ0);
   for (const y of [1.5, 1.95, 2.4]) { k.add(rbox(SW, 0.05, 0.28, 0.01), WOOD, SX, y, WZ0 + 0.15); for (let i = 0; i < 10; i++) jar(k, BX0 + 0.35 + i * 0.52, y + 0.03, WZ0 + 0.15, i % 3 ? 'bottle' : 'urn', ['#3a7a8a', '#c84a7a', '#e8b84a', '#2f8a7a'][(i + Math.round(y * 2)) % 4], 0.85); }
   k.add(rbox(1.0, 0.76, 0.04, 0.02), MAT.map(drinksTex(), 0.7), BX1 - 0.65, 1.95, WZ0 + 0.11);   // (the slate of the night's drinks)
   // (the bottle wall's back, toward the booths: panelled, a picture)
   k.add(rbox(BX1 - BX0 - 0.4, 0.08, 0.04, 0.01), WOOD, (BX0 + BX1) / 2, 1.6, WZ0 - 0.1);
   k.add(rbox(0.9, 0.7, 0.04, 0.02), MAT.brass(), (BX0 + BX1) / 2, 2.0, WZ0 - 0.11); k.add(plane(0.8, 0.6), MAT.paper('#d8e4f0', '#2a3a5a', 'star'), (BX0 + BX1) / 2, 2.0, WZ0 - 0.135, Math.PI);
+  }, 'bottles');
 
   // ---- light: warm over the booths and the bar, the stage lit, the aquarium's glow
   B.light('#fff0d8', 6, 18, -8.0, 4.6, -9.0); B.light('#ffe0c0', 6, 18, MID, 4.6, BZ + 5.0); B.light('#fff0d8', 5.5, 18, -4.0, 4.4, 1.0);
@@ -654,11 +666,8 @@ export function buildBar161(scene, physics, K) {
 
   Object.assign(BAR, {
     setCurtain(open) {
-      for (const sd of sides) {
-        sd.position.x = sd.userData.x0 + (open ? sd.userData.sx * gather : 0);
-        sd.children.forEach((m, i) => { m.position.x = (i - (N - 1) / 2) * (open ? 0.07 : SP); });
-        sd.scale.x = 1;
-      }
+      for (const sd of sides) { sd.position.x = sd.userData.x0 + (open ? sd.userData.sx * gather : 0); sd.children.forEach((g, i) => { g.visible = !!open === !!i; }); }
+      dropBox(open);
     },
     stage: { x: B.cx + MID, z: B.cz + CZ + 1.4 },
     office: { x: B.cx + OX, z: B.cz + BZ + 0.45 },

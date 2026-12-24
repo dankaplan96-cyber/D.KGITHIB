@@ -1100,7 +1100,7 @@ function planIsland(name, L, A, debug = false) {
     if (p) { const it = near('signpost', p.x + 2.2, p.z + 1.0, 0, { boards: null }, 1.6); if (it) it.o = { boards: boards(it) }; }
   };
   if (S.dress) S.dress(api);
-  S.settle1912?.(items);   // (ISLES-1912: Under Celebration's pump engine moved and the second one cut, once every piece is dealt)
+  S.settle1912?.(items, pois);   // (ISLES-1912: Under Celebration's pump engine moved and the second one cut, once every piece is dealt; the Platform's mine and lift, with their sights)
   // (SIGNS-613: one litter bin, not two side by side. The street rules put a bin beside a bin (the fill's pair, 1.7 m:
   //  Otringal, twice Under Celebration) or one at each end of a bench (Celebration, 3.8 m). Of two bins within BIN_GAP the
   //  later one is taken out here, after everything is placed: its ground stays reserved, so no other piece moves.
@@ -1943,7 +1943,10 @@ function buildIsland0(scene, physics, name, L, at) {
           occCollider(roomOcc(R, physics.terrain), c, { name: 'gatehouse slab' }).walkUnder = passUnder;
           break;
         }
-        B.add(bbox(ex, t, ez, 0.04, 2), o.shape === 'deck' ? deckM : stoneM, o.x, top - t / 2 + jy(o), o.z);
+        // (the Platform's paving by the yard lay in the ground's own plane and flickered: 2 cm over it where they meet)
+        let up = jy(o);
+        if (name === 'platform' && o.shape === 'slab') { let n = 0; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (Math.abs(top + up - gy(o.x + a * ex * 0.22, o.z + b * ez * 0.22)) < 0.015) n++; if (n > 3) up += 0.02; }
+        B.add(bbox(ex, t, ez, 0.04, 2), o.shape === 'deck' ? deckM : stoneM, o.x, top - t / 2 + up, o.z);
         // posts down to the ground (or into the clouds) under a deck that stands clear of it
         const g = tgy(o.x, o.z);
         if (A.floorAt && o.shape === 'deck') {   // (the Lift Dock: timber stilts every few metres, down into the clouds)
@@ -2324,8 +2327,9 @@ function buildIsland0(scene, physics, name, L, at) {
   let rails = 0;
   if (A.floors) {
     const onStair = (x, z) => A.floors.some((f) => f.stair && x >= f.x0 && x <= f.x1 && z >= f.z0 && z <= f.z1);
-    const rail = (ax, az, bx, bz, y) => {
+    const rail = (ax, az, bx, bz, y, nx = 0, nz = 0) => {
       EP.railRun(B, ax, az, bx, bz, y);
+      S.overRail1912?.({ ax, az, bx, bz, y, nx, nz, onStair, col, R });   // (ISLES-1912, the Lift Dock: no jump over a rail)
       const len = Math.hypot(bx - ax, bz - az);
       col({ type: 'box', x: (ax + bx) / 2, z: (az + bz) / 2, hw: len / 2 + 0.08, hd: 0.12, rot: Math.atan2(-(bz - az), bx - ax), top: y + 1.0, bottom: y - 1.2, noStand: true, seeThrough: true });
       rails++;
@@ -2353,7 +2357,7 @@ function buildIsland0(scene, physics, name, L, at) {
       for (const [ax, az, bx, bz, nx2, nz2] of [[f.x0, f.z0, f.x1, f.z0, 0, -1], [f.x0, f.z1, f.x1, f.z1, 0, 1], [f.x0, f.z0, f.x0, f.z1, -1, 0], [f.x1, f.z0, f.x1, f.z1, 1, 0]]) {
         const len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / 0.5));
         let runStart = -1;
-        const flush = (endI) => { if (runStart < 0) return; const t0 = runStart / n, t1 = endI / n; if ((t1 - t0) * len > 0.4) rail(ax + (bx - ax) * t0 - nx2 * 0.12, az + (bz - az) * t0 - nz2 * 0.12, ax + (bx - ax) * t1 - nx2 * 0.12, az + (bz - az) * t1 - nz2 * 0.12, f.top); runStart = -1; };
+        const flush = (endI) => { if (runStart < 0) return; const t0 = runStart / n, t1 = endI / n; if ((t1 - t0) * len > 0.4) rail(ax + (bx - ax) * t0 - nx2 * 0.12, az + (bz - az) * t0 - nz2 * 0.12, ax + (bx - ax) * t1 - nx2 * 0.12, az + (bz - az) * t1 - nz2 * 0.12, f.top, nx2, nz2); runStart = -1; };
         for (let i = 0; i <= n; i++) {
           const px = ax + ((bx - ax) * i) / n, pz = az + ((bz - az) * i) / n, qx = px + nx2 * 0.35, qz = pz + nz2 * 0.35;
           const other = A.floorAt(qx, qz), open = !onStair(qx, qz) && (other == null || Math.abs(other - f.top) > 0.6);
@@ -2656,6 +2660,8 @@ function buildIsland0(scene, physics, name, L, at) {
   // ZEELICH-1 item 5: the Wannies' island's handles (world coordinates): where the lift sets him down, the mine's mouth,
   // the chapel's door, the ore crates by the lift's foot, and six people's places
   if (name === 'platform') {
+    // (ISLES-1912: an old save where the mine, the lift or their goods stand now: main.js applySave)
+    if (PLATFORM.NEW1912) R.saneSpot = (at) => { const q = PLATFORM.saneSpot1912(at.x - ox, at.z - oz); return q && { ...at, x: ox + q.x, z: oz + q.z }; };
     const find = (k) => plan.items.find((it) => it.kind === k), W2 = (x, z, a = 0) => ({ x: ox + x, z: oz + z, a });
     const fr = (it, d, side = 0) => { const fx = Math.sin(it.ry), fz = Math.cos(it.ry); return [it.x + fx * d + fz * side, it.z + fz * d - fx * side]; };
     const m = find('mineMouth'), lf = find('liftTower');
@@ -2664,7 +2670,7 @@ function buildIsland0(scene, physics, name, L, at) {
       liftBottom: lb ? W2(lb[0], lb[1], lf.ry) : null,
       mine: mf ? W2(mf[0], mf[1], m.ry + Math.PI) : null,
       chapelDoor: W2(32.7, 27.0, -Math.PI / 2),   // (on the terrace before the door; its stair climbs from the east)
-      crates: lf ? W2(...fr(lf, 0.5, 3.2)) : null,
+      crates: lf ? W2(...fr(lf, PLATFORM.NEW1912 ? 4.0 : 0.5, PLATFORM.NEW1912 ? 0.3 : 3.2)) : null,
       npcSpots: {
         miner1: m ? W2(...fr(m, 4.4, -1.6), m.ry) : null, miner2: m ? W2(...fr(m, 3.8, 2.2), m.ry + 2.6) : null,
         foreman: W2(29.2, -25.0, Math.PI), villager1: W2(27.3, 7.6, Math.PI), villager2: W2(40.7, 14.5, Math.PI / 2), chaplain: W2(36.6, 28.0, Math.PI / 2),

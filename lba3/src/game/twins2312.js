@@ -91,11 +91,13 @@ export function wear2312(P0, name, POLY = {}, on = TWINS2312.on) {
   const off = new Set((W.off || []).map(num)), P = { ...P0, col: P0.col.slice() }, keep = [], bare = P0.bones.map((b) => !!W.bare && /^tail/.test(b));
   const part = (W.part || []).map(([a, b, at]) => [num(a), rgb(num(b)), at]), inked = (W.ink || []).map(([a, b]) => [rgb(num(a)), rgb(num(b))]);
   if (W.seat) P.pos = seat(P0, W.seat);
+  // (a body has a dozen or two colours: what becomes of each is worked out once)
+  const inks = new Map(), of = (c) => { let r = inks.get(c); if (!r) { const q = [c >> 16, (c >> 8) & 255, c & 255]; r = { off: off.has(c), part: part.filter(([a]) => a === c), to: null }; for (const [a, b] of inked) { const k = shade(q, a); if (k) r.to = b.map((x) => Math.round(x * k)); } inks.set(c, r); } return r; };
+  const col = P0.col, si = P0.si, some = bare.includes(true); let c = -1, r = null;
   for (let t = 0, T = P0.pos.length / 9; t < T; t++) {
-    const i = t * 9, q = [P0.col[i], P0.col[i + 1], P0.col[i + 2]], c = (q[0] << 16) | (q[1] << 8) | q[2]; if (off.has(c) || bare[P0.si[t * 12]]) continue; keep.push(t);
-    let to = null;
-    for (const [a, b, at] of part) if (c === a && at(P0.bones[P0.si[t * 12]], P0.pos[i + 1])) to = b;
-    for (const [a, b] of inked) { const k = shade(q, a); if (k) to = b.map((x) => Math.round(x * k)); }
+    const i = t * 9, now = (col[i] << 16) | (col[i + 1] << 8) | col[i + 2]; if (now !== c) r = of(c = now);
+    if (r.off || (some && bare[si[t * 12]])) continue; keep.push(t);
+    let to = r.to; if (!to) for (const [, b, at] of r.part) if (at(P0.bones[si[t * 12]], P0.pos[i + 1])) to = b;
     if (to) for (let k = 0; k < 9; k++) P.col[i + k] = to[k % 3];
   }
   const Q = keep.length < P0.pos.length / 9 ? only(P, keep) : P;

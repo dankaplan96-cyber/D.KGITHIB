@@ -308,15 +308,21 @@ export function buildSewer161(scene, physics, K) {
 
   // ---- the tower on the island (S17's tower in its middle: our well-house, the globe room's door in its south face)
   const WH = O.tower, whx = (WH.x0 + WH.x1) / 2, whz = (WH.z0 + WH.z1) / 2, gdoor = { w: 1.0, h: 1.85 };
+  let hut = null;   // (BEHIND-2412: while it hides him only its walls' foot stands, coped as the near rims, and the pipe down its shaft)
   {
     const y0 = ISL, w = WH.x1 - WH.x0, d = WH.z1 - WH.z0, door = gdoor, tw = 0.4;
-    wallBox(WH.x0, WH.x0 + tw, WH.z0, WH.z1, y0, y0 + WH.h, rubbleM());
-    wallBox(WH.x1 - tw, WH.x1, WH.z0, WH.z1, y0, y0 + WH.h, rubbleM());
-    wallBox(WH.x0 + tw, WH.x1 - tw, WH.z0, WH.z0 + tw, y0, y0 + WH.h, rubbleM());
-    wallBox(WH.x0 + tw, whx - door.w / 2, WH.z1 - tw, WH.z1, y0, y0 + WH.h, rubbleM());
-    wallBox(whx + door.w / 2, WH.x1 - tw, WH.z1 - tw, WH.z1, y0, y0 + WH.h, rubbleM());
-    wallBox(whx - door.w / 2, whx + door.w / 2, WH.z1 - tw, WH.z1, y0 + door.h, y0 + WH.h, rubbleM());
-    k.add(new THREE.BoxGeometry(w - 0.8, 0.02, d - 0.8), MAT.flat('#121516', 1), whx, y0 + 0.02, whz);
+    const walls = [[WH.x0, WH.x0 + tw, WH.z0, WH.z1], [WH.x1 - tw, WH.x1, WH.z0, WH.z1], [WH.x0 + tw, WH.x1 - tw, WH.z0, WH.z0 + tw], [WH.x0 + tw, whx - door.w / 2, WH.z1 - tw, WH.z1], [whx + door.w / 2, WH.x1 - tw, WH.z1 - tw, WH.z1]];
+    const dark = M('s161_shaft', () => { const m = new THREE.MeshStandardMaterial({ color: '#0e1112', roughness: 1 }); m.userData.noShadow = true; return m; });
+    hut = B.behind((k, cut) => {
+    const wall = ([x0, x1, z0, z1], a, b, m, o = 0) => k.add(new THREE.BoxGeometry(x1 - x0 + o, b - a, z1 - z0 + o), m, (x0 + x1) / 2, (a + b) / 2, (z0 + z1) / 2);
+    for (const r of walls) wall(r, y0, y0 + (cut ? 0.42 : WH.h), rubbleM());
+    if (cut) {
+      walls.forEach((r, i) => wall(r, y0 + 0.42, y0 + 0.5 + i * 0.002, capM(), 0.08));
+      k.add(new THREE.BoxGeometry(w - 0.8, 0.02, d - 0.8), dark, whx, y0 + 0.24, whz);
+      k.add(rbox(w + 0.12, 0.22, d + 0.12, 0.04), capM(), whx, y0 + 0.11, whz);
+      return k.add(cyl(0.1, 0.1, WH.h + 0.1, 10), MAT.copper(), whx, y0 + 0.24 + (WH.h + 0.1) / 2, whz);
+    }
+    wall([whx - door.w / 2, whx + door.w / 2, WH.z1 - tw, WH.z1], y0 + door.h, y0 + WH.h, rubbleM());
     // a plinth course round its foot; its stepped top, open in the middle (the shaft goes on up)
     k.add(rbox(w + 0.12, 0.22, d + 0.12, 0.04), capM(), whx, y0 + 0.11, whz);
     for (const [i, inset] of [[0, -0.1], [1, 0.22], [2, 0.5]]) {
@@ -326,11 +332,12 @@ export function buildSewer161(scene, physics, K) {
       k.add(new THREE.BoxGeometry((ww - hole) / 2, 0.2, hole), capM(), whx - (ww + hole) / 4, yy + 0.1, whz);
       k.add(new THREE.BoxGeometry((ww - hole) / 2, 0.2, hole), capM(), whx + (ww + hole) / 4, yy + 0.1, whz);
     }
-    k.add(new THREE.BoxGeometry(1.2, 0.02, 1.2), MAT.flat('#0e1112', 1), whx, y0 + WH.h + 0.3, whz);   // (the shaft's dark, a little way down)
+    k.add(new THREE.BoxGeometry(1.2, 0.02, 1.2), dark, whx, y0 + WH.h + 0.3, whz);   // (the shaft's dark, a little way down)
     // the door's stone frame, the Water Works' plate beside it
     k.add(torus(door.w / 2 + 0.05, 0.08, 4, 12, Math.PI), capM(), whx, y0 + door.h - 0.02, WH.z1 + 0.02);
     for (const s of [-1, 1]) k.add(rbox(0.16, door.h, 0.14, 0.03), capM(), whx + s * (door.w / 2 + 0.05), y0 + door.h / 2, WH.z1 + 0.02);
     k.add(plane(0.5, 0.32), K.plaqueM(), whx + door.w / 2 + 0.5, y0 + 1.55, WH.z1 + 0.01);
+    }, 'hut');
     B.col(whx, WH.z0 + 0.45, w / 2, 0.45, y0 + WH.h + 0.6);
     B.col(WH.x0 + 0.2, whz, 0.2, d / 2, y0 + WH.h + 0.6);
     B.col(WH.x1 - 0.2, whz, 0.2, d / 2, y0 + WH.h + 0.6);
@@ -409,7 +416,8 @@ export function buildSewer161(scene, physics, K) {
     lk.add(rbox(w, h, 0.07, 0.01), MAT.paint('#1c3550', 0.6), w / 2, h / 2, 0);
     lk.add(torus(0.18, 0.03, 4, 5), MAT.brass(), w / 2, 1.3, 0.05);
     lk.add(rbox(0.1, 0.14, 0.04, 0.01), MAT.brass(), w - 0.15, 0.95, 0.05);
-    lk.flush(); }
+    lk.flush(); for (const m of leaf.children) m.castShadow = false; }   // (it opens inward: its shadow falls inside the hut)
+  if (hut) hut.look = (cut) => { leaf.visible = !cut; };
   const leafCol = B.col(whx, WH.z1 - 0.15, gdoor.w / 2, 0.12, ISL + gdoor.h);
   const sm = (t) => t * t * (3 - 2 * t);
   const doors = {

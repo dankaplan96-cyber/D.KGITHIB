@@ -266,7 +266,7 @@ check('Under Celebration: the gas-works foreman points to the old mine and its d
 // the Platform: the chapel bell's clapper
 const pf = await ev(() => {
   const G = game, f = G.flags, h = G.hero; heroTo('isle_platform');
-  const cl0 = h.clovers, k0 = h.coins; P.talk('pf_chaplain'); const ask = !!f.pp_bellAsk;
+  const cl0 = h.clovers, k0 = h.coins; P.talk('pf_chaplain'); P.settle(); const ask = !!f.pp_bellAsk;   // (the flag comes when his lines close)
   const T = IL.ISLE_THINGS.platform.clapper; const u = P.use(T.x, T.z, { kind: 'ip_clapper' }); P.settle();
   const took = !!f.pp_clapper; P.talk('pf_chaplain'); P.settle();
   return { ask, use: u.r, took, bell: !!f.pp_bell, clovers: h.clovers - cl0, kashes: h.coins - k0 };

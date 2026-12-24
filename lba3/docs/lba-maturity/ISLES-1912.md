@@ -1,4 +1,4 @@
-# ISLES-1912: the LBA2 islands past chapter 4 as close to the original as the desert (I0, Otringal, Knartas, Mosquibee, Celebration)
+# ISLES-1912: the LBA2 islands past chapter 4 as close to the original as the desert (I0, Otringal, Knartas, Mosquibee, Celebration, Under Celebration, the Platform)
 
 20.12.2026, local agent (RTX 4060 desktop). Branch `local/isles-1912-i1a` (I0 `a7ebcd504` under it), merged with
 `origin/ccr-c1c2c4b9-dep6ed` up to `a49abce86`. The owner's answers of 19.12: positions within 1-2 m of LBA2's, every
@@ -466,6 +466,142 @@ is built.
 Outside the repo, for the owner (the play camera, 2x, `?isles1912undergas=old` against the new): the channel, the door, the
 east crossing, the yard and the basin as pairs; the crossing to the door and one wide view from the east shore.
 
+## The Lift Dock
+
+24.12.2026, in the cloud (SwiftShader), branch `cloud/liftdock-2312`. Switch: `?isles1912=old` or
+`?isles1912liftdock=old` give the Lift Dock as before (`src/game/isles1912/liftdock.js` `NEW1912`). All places are
+island-local metres (x, z); world = (4210, 1800) + local. Little was wrong, so little is changed: no new object, no new
+text, no new room.
+
+### The original's door
+
+Read as Under Celebration's, scene 120, the island's only outdoor scene (fitted on the lift tower, object 0 at (-3.83, 3.33)).
+
+| zone | the original's | ours |
+|---|---|---|
+| to scene 98 (the Platform) | (-3.86, 6.10), 6.0 x 0.9 m, on the upper deck (6.74 m), across the front of the lift | the lift's front, `R.lift.front` (-3.83, 6.13): 0.04 m off |
+
+It is the scene's only way out. So the "missing door" S98 of the 19.12 audit is the lift itself, and it is there. **No shut
+door was added** (the approved list had one): it would stand across the working lift.
+
+**The second airship** of the approved list was not added. The original's object list has one ship there, body 31 at
+(20.24, 3.93), the one we draw as the barge; its neighbour, body 35, is a flat pad. The render of the original that would
+show it did not come out in the cloud.
+
+### What a player stumbled over, and what is done
+
+| what | before | now |
+|---|---|---|
+| the head of the east stair (ours): two of the original's jars and a small crate shut it | with one key held up the stair, 0 of 8 starting points reach the lift's deck | 8 of 8: the jars stand by the crates beside it |
+| our crates and barrels stood in the middle of the long deck, on the way to the cargo deck | one held key: 0 of 15 | 12 of 15; the other three stop at the goods along the rails |
+| a run and a jump at a rail (Athletic) took him over it, down on the deck's edge outside. A held key then moved him neither way; only another jump did | held there at 50 of 68 places | 0 of 70: he bumps against an unseen stop above the rail (`overRail1912`, as over the harbour's rails). The ball and the camera pass. The same stop is over the five stacks of crates, which stand by rails now: one who jumped on one sank in and was held against the rail. 475 runs and jumps at every piece of goods: held at none |
+| a jar on the upper deck's east edge, the rail through it | 0.4 m over the edge | inside the rail |
+| a jar by the lift, in the leg of its frame | 19 cm into it | with the other jars; every solid of the island was compared with every other: no other such pair |
+| a lamp a step before the east stair's foot | in the way | beside it |
+
+What moved, after the island's pieces are dealt (`settle1912`), so every other piece is where it was: five stacks of crates,
+two groups of barrels and the lamp (`MOVED1912`), and four of the original's jars (`GOODS1912`). The four workers' places
+go with their goods (`islandlife.js`); the lift's operator stands between the two ways over the long deck.
+
+Kept: the shuttle, the board, the arrival, the lift, its lever, the crane, the signpost, the giver.
+
+### The giver
+
+(-3.90, 11.10), on the deck, reached on foot from the pad. "Within 2 m of where its person stands" does not hold and is not
+forced: every worker's place is kept 3.6 m from a giver on purpose (PEOPLE-1: a hop beside one was taken for a talk).
+
+### Old saves
+
+A save made where one of the goods stands now, or outside a rail, wakes on open deck beside it (`saneSpot1912`).
+
+### Seen, not changed
+
+- The rails are the same on every island with decks; the jump over them was tried and mended here only.
+- The gangway toward the ship ends at a rail, as before. The big crate on the link leaves about 2 m beside it.
+
+### Cost (one frame from the arrival, SwiftShader)
+
+69 draw calls and 198,088 triangles, the same as before.
+
+### Pictures
+
+Outside the repo, for the owner (the play camera, 2x, before and after): the long deck, the cargo deck, the east stair's foot
+and head, from the lift, the pad.
+
+## The Platform
+
+23.12.2026, in the cloud (SwiftShader), branch `cloud/platform-2312`. Switch: `?isles1912=old` or
+`?isles1912platform=old` give the Platform as before (`src/game/isles1912/platform.js` `NEW1912`). The reading of the
+original's doors is of 21.12 (commit `80ea86708`), done as Under Celebration's.
+
+### The original's doors
+
+Island-local (x, z). The original has eleven doors here.
+
+| scene | the original's | ours | off in plan |
+|---|---|---|---|
+| 123 (both sides of it) | (28.68, -27.31), (25.25, -27.29) | the Building Company's office, `platform-27--31`, kept | 1.8 m |
+| 122 | (30.39, 27.39) | the chapel, `platform-30-27`, kept | 1.20 m |
+| 126 | (27.18, 8.43) | `platform-27-12`, kept | 0.32 m |
+| 118 | (-24.88, -40.13) | **new, shut**: the hill's small house, its south wall, `platform-x1912-118--25--40` | 1.60 m |
+| 125 | (40.66, 16.27) | left out: no wall within 2 m; our `platform-35-15` is 3.0 m away and serves the house | |
+| 125, 126 | (32.69, 13.8), (29.36, 11.45) | left out: on roofs, 5.5 and 9.6 m up | |
+| 118 | (-15.2, -19.26) | left out: that house is 1.67 m tall, too low for a door | |
+| 118 | (-28.68, -29.54) | left out: 2.1 m from the nearest wall, a deck before it | |
+| 118 | (-36.04, -22.69) | left out: rock, no wall | |
+
+The shut door has Otringal's sign (CLOSED) and line (`ihx_otrshut`): no new text.
+
+### The mine and the lift tower
+
+Both are ours only, and both stood on the original's open ground.
+
+| piece | before | now | why |
+|---|---|---|---|
+| the lift tower | (27.26, -21.93), square before the Building Company's door | (17.4, -28.0), facing south into the yard | the office's front is open |
+| the gem mine's mouth | (27.5, -9.5), on the road from the yard to the village | (17.8, -46.2), facing east to the shuttle's landing | the road is open; the mine is in sight when he lands |
+
+They stand in the yard's west strip, moved after the island's pieces are dealt (`settle1912`), so every other piece is
+where it was. With them go:
+
+- the four piles of crates by the lift (two each side of it, along the west rim) and the three groups of barrels by the mine;
+- the warnings: MINE before the mine, NO NAKED FLAMES by the barrels, KEEP CLEAR at the lift's foot; one litter bin, which
+  stood in the mine's new place, to the lamp beside the landing;
+- the map's MINE and LIFT, and the signposts' MINE arrows. The post at the head of the road says VILLAGE in place of BUILDING
+  COMPANY (which is in sight there under its own board): its MINE arrow had been the only one down the road;
+- the mine's own door, Gant's place, the bell's clapper by the ore cart, and the rounds of the miners and the foreman.
+
+Father Umber said the clapper "rolled down the ramp toward the mine". The mine is up in the yard now, so he says it fell into
+an ore cart that went back up (`ip_chap_2b`, English and Hebrew; not recorded yet).
+
+### The road to the village (the walk that stopped at the barrels)
+
+It was the game's fault, not the test's. The road is about 10 m wide there. One key held straight down it, from 17 places
+0.6 m apart: before, one of them got through (by a strip 0.6 m wide between the ore cart and the west brink), the others
+stopped at the mine, its cart or its barrels, and the east side was shut. A player could get by, but had to find that strip,
+on the side away from the signs. Now all 17 get through. With the switch off the road is as it was.
+
+### Old saves
+
+A save made on what was open yard, where the mine, the lift tower or their goods stand now, wakes on the open ground beside
+them (`saneSpot1912`). Tried first without it: behind the mine he was shut in, and in the middle of it he woke at the mine's door
+and went in.
+
+### Seen, not changed
+
+The hill's own bank (up to our home `platform--24--27` and the shut door) is steep, as before: straight up it from the east no
+one key held gets him there, and the harness's walk needs 47 s or gives up. A run and a jump (Athletic) at z -37.6 is up in 5 s.
+The same with the switch off (the same test, the same figures). Coming down is easy, and nothing in the story is up there. The ground is the original's; no ramp was added (not in the plan).
+
+### Cost (one frame from the arrival, SwiftShader)
+
+115 draw calls now, 114 before; 562,519 triangles now, 560,739 before (the mine is in sight there now).
+
+### Pictures
+
+Outside the repo, for the owner (the play camera, 2x, before and after): the landing, the company's front, the road, the
+mine, the hill's shut door, and one wide view up the road.
+
 ## The I0 compare after the merge
 
 `tests/isles1912i0.mjs` now also dumps the far-side story spots on each island (`story/depth.js` `FARS`, exported for
@@ -573,3 +709,39 @@ that visit the island were not run (the owner, 23.12: only the suites of what ch
 | `wave5` `ONLY=S` (the seam) | PASS 6/6 |
 | `arsenal` (the old mine) | PASS 34/34 |
 | `module-parse`, `dialogue-check` | PASS |
+
+The Lift Dock, 24.12.2026: cloud container, headless Chromium on SwiftShader, `SERVE=1 node tests/<x>.mjs`, one browser at a
+time. Automated runtime only (SwiftShader). Base: `f5caee623`, the branch before any game code of it.
+
+| test | result |
+|---|---|
+| `isles1912liftdock` (switch both ways; what moved and nothing else; nothing in another solid or over an edge; INPUT: one held key from many starting points, a jump at every rail, the walk round, the workers' places; feet on the floor; old saves, three of them through Continue) | PASS 16/16 |
+| `isles1912i0` against the base (`I0REF`, recorded on it; `I0CHANGED` with `liftdock`) | PASS 41/41: the six others as they were, all seven with `?isles1912=old`. With `I0NOW=&isles1912liftdock=old`: PASS 44/44 |
+| `wave6-mine` `ONLY=B`, `C`, `E` (the lever, the key, the ride down with its brake, the ride back up) | PASS 8/8, 4/4, 10/10 |
+| `wave6-mine` `ONLY=B`, `C` with `QUERY=isles1912liftdock=old` | PASS 8/8, 4/4 |
+| `wave6-mine` `ONLY=A` (the Platform) | 4 PASS, 1 FAIL: Mother Pudd's line; on the way to her he reads a sign; the same FAIL on the base |
+| `island-people` | 64 PASS, 1 FAIL: the Platform's Father Umber (KNOWN-FAULTS.md); the same FAIL on the base. There the errand went through all the same, here it did not. Not from this branch: tried on its own, with and without the switch, the test's walk stops both ways at the barrels before the old mine (32, -8), the road that `cloud/platform-2312` opens; the Lift Dock's 6 PASS |
+| `world167z` | PASS 25/25 |
+| `zislands` | PASS 13/13 (it needs more than 590 s here) |
+| `module-parse`, `dialogue-check` | PASS |
+
+Not run: `wave6-mine` `ONLY=D` (the seam's inside), `feedback-guard`, `overlaps`, `slidetraps`.
+
+The Platform, 23.12.2026: cloud container, headless Chromium on SwiftShader, `SERVE=1 node tests/<x>.mjs`, one browser at a
+time. Automated runtime only.
+
+| test | result |
+|---|---|
+| `isles1912platform` (new: the switch; the landing; every door in its place and the one more; what names the mine and the lift goes with them; nothing else moved; INPUT: mine, lift, company, the road, Father Umber and his line, the clapper, the crew's six places, the shut door, in and out of the mine; feet on the floor; an old save made where the mine stands) | PASS 15/15 |
+| `isles1912i0` against `30e881028` (`I0REF`, recorded on it), with `I0NOW=&isles1912platform=old` and `I0CHANGED=` empty | PASS 59/59: all seven islands as they were to the mm with `?isles1912platform=old`, and with `?isles1912=old` |
+| `isles1912i0`, the first run | 3 FAIL on `room.aoMs`, a time in ms and not a place; the test leaves such values out now |
+| `world167z` | PASS 25/25 (the first run: 1 FAIL, the handle for the lift's crates lay inside a crate; moved) |
+| `zislands` | PASS 13/13 |
+| `island-doors` `REGIONS=isle_platform` | PASS 12/12 |
+| `island-people` | 63 PASS, 0 FAIL, then cut by a 540 s limit: the save-and-reload check and the draw count did not run. Father Umber's check passes: the test closes his lines before it reads the flag (off KNOWN-FAULTS.md) |
+| `wave6-mine` | part A 5/5 lines, D 14/14, B alone 8/8. A and then B in one page stops in Otringal's hotel, see below; C and E not run |
+| `module-parse`, `dialogue-check` | PASS |
+
+`wave6-mine` with parts A and B in one page stops at part B's hotel register ("Cannot read properties of undefined"), the same on
+`30e881028`; B alone passes on both (KNOWN-FAULTS.md). On `30e881028` part A also fails: the walk to Mother Pudd in the village is
+"stuck" (the mine on the road). It passes now.
