@@ -3962,6 +3962,15 @@ Object.assign(STR.he, {
   en_zoe_3: 'ברוך הבא הביתה.',
 });
 
+// ---- he/errands2412.js
+// Hebrew for ../errands2412.js (HE-TEXT): same keys, same placeholders.
+
+Object.assign(STR.he, {
+  er_zoe_pad: 'רגע. יש קול ברדיו של משטח הקרן!',
+  er_j_radio: 'שיחה נכנסה ברדיו של משטח הקרן. ארתור תיקן את המכשיר הישן של סבא ומצא בו את בלדינו, שהתקשר מזיליך. הוא צריך אותי ואת כדור הקסם, ולדורן כבר יש את קוד ההפעלה של הספינה של הפרויקט.',
+  er_j_form: 'לאמה היה טופס טיסה שחיכה לי בדלפק. חתמתי, היא החתימה, ואף אחד לא ביקש לראות אותו.',
+});
+
 // ---- he/esmer202.js
 // Hebrew for ../esmer202.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys.
 

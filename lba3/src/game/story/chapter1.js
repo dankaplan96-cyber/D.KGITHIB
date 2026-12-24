@@ -31,6 +31,7 @@ import { POPIN, inSight } from '../popin240.js';   // (POPIN-240: one rule for "
 import '../text/ch1.js';
 import { P206 } from '../puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: Mira passes on only the saying; three old targets)
 import '../text/puzzles206.js';
+import { ERRANDS } from '../errands2412.js';   // (ERRANDS-2412: Baldino's call at the pad, Doran waiting with the ship)
 const VALVE613 = typeof location === 'undefined' || !/[?&]valve613=old\b/.test(location.search);   // (VALVE-613: he walks up to a valve's wheel before he turns it)
 const VALVE_HAND = 1.05, VALVE_STAND = 0.85;   // m from the wheel's middle: within reach of it / where he stands to turn it
 const SHIP_HULL = 3.0;   // (the ship's hull radius on the spaceport's pad, spaceport.js hullAt)
@@ -279,7 +280,7 @@ export class Chapter1 extends ChapterBase {
         this.chain([['hero', 'c1_beam_dead']]);
         return true;
       case 'c1ship':
-        this.chain([['doran', 'c1_doran_board']], () => this.toZeelich());
+        this.chain(this.boardLines(), () => this.toZeelich());
         return true;
     }
     return false;
@@ -289,7 +290,8 @@ export class Chapter1 extends ChapterBase {
   // counter, or a word with Ama herself) she brings out the project flight's form; Twinsen signs it on the counter (his
   // hands on it: the 'use' action toward the counter's top) and she stamps it. The port guard at the gate sends him to
   // the counter without it and lets him through with it (islands.js canExit: the gate's own rule)
-  errandAt() { const f = this.f; return this.isCur() && f.c1_ship && f.c1_errand; }
+  // (ERRANDS-2412: nobody sends him now, and the gate doesn't ask; the form is there for whoever stops at the counter)
+  errandAt() { const f = this.f; return this.isCur() && f.c1_ship && (f.c1_errand || ERRANDS); }
   portCounter(tm) {
     if (tm.point !== 'citadel_port' || !this.errandAt()) return false;
     if (this.f.c1_form) { this.chain([['ama', 'c1_ama_after']]); return true; }
@@ -313,11 +315,27 @@ export class Chapter1 extends ChapterBase {
       }, 0.3);
     });
   }
+  // Baldino's call: at home from Arthur's own lips, or (ERRANDS-2412) at the beam pad over its radio
+  callLines(arthur) {
+    const f = this.f, strip = this.line.on && f.ct_strip;
+    return [[arthur, 'c1_ar_radio1'], ['balradio', 'c1_baldino_1'], ['hero', 'c1_tw_radio'], ['balradio', 'c1_baldino_2'], ...(strip ? [['hero', 'ct_tw_radio'], ['balradio', 'ct_bal_radio']] : []), [arthur, 'c1_ar_radio2'], ...(f.dx_om_tuned ? [[arthur, 'om_ar_radio']] : []), ['zoe', 'c1_zoe_radio']];
+  }
+  // (ERRANDS-2412: Doran has the start code and is by the ship at once: no talk at the harbour, no form to fetch)
+  called() {
+    const g = this.game, f = this.f;
+    f.c1_radio = true;
+    if (ERRANDS) { f.c1_ship = true; this.story.refreshCast(); }
+    g.updateObjective(); g.save(false);
+  }
+  // by the ship: the first word with him there says what he knows, if it was not said at the harbour
+  boardLines() {
+    return ERRANDS && !this.f.c1_errand && !this.f.c1_doranTold ? [['doran', 'c1_doran_ferry1'], ['hero', 'c1_tw_ferry'], ['doran', 'c1_doran_board']] : [['doran', 'c1_doran_board']];
+  }
   talkFirst(npc) {
     const id = npc.def.id;
     if (!this.errandAt() || this.game.room?.id !== 'terminal') return false;
     if (id === 'ama') { if (this.f.c1_form) this.chain([['ama', 'c1_ama_after']]); else this.signForm(); return true; }
-    if (id === 'bern') { this.chain([['bern', this.f.c1_form ? 'c1_bern_ok' : 'c1_bern_form']]); return true; }
+    if (id === 'bern') { this.chain([['bern', this.f.c1_form ? 'c1_bern_ok' : this.f.c1_errand ? 'c1_bern_form' : 'rs_bern_g1']]); return true; }
     return false;
   }
 
@@ -362,7 +380,7 @@ export class Chapter1 extends ChapterBase {
         if (!f.c1_home) return c([['zoe', 'c1_zoe_home1'], ['hero', 'c1_tw_home1'], ['zoe', 'c1_zoe_home2a'], ['arthur', 'c1_ar_home1'], ['zoe', 'c1_zoe_home3'], ['arthur', 'c1_ar_home2']], () => { f.c1_home = true; g.updateObjective(); g.save(false); });
         return c([['zoe', f.c1_water ? (this.line.on ? 'c1_zoe_water2' : 'c1_zoe_water') : 'c1_zoe_wait']]);   // (DIALOGUE-2: after the pump room, not the well's first gurgle)
       case 'arthur':
-        if (f.c1_veskGone && !f.c1_radio) return c([['arthur', 'c1_ar_radio1'], ['balradio', 'c1_baldino_1'], ['hero', 'c1_tw_radio'], ['balradio', 'c1_baldino_2'], ...(strip ? [['hero', 'ct_tw_radio'], ['balradio', 'ct_bal_radio']] : []), ['arthur', 'c1_ar_radio2'], ...(f.dx_om_tuned ? [['arthur', 'om_ar_radio']] : []), ['zoe', 'c1_zoe_radio']], () => { f.c1_radio = true; g.updateObjective(); g.save(false); });
+        if (f.c1_veskGone && !f.c1_radio) return c(this.callLines('arthur'), () => this.called());
         return c([['arthur', f.c1_radio ? 'c1_ar_after' : 'c1_ar_idle']]);
       case 'vesk':
         if (!f.c1_task) {
@@ -383,13 +401,13 @@ export class Chapter1 extends ChapterBase {
       case 'mira': return c([['mira', f.c1_veskGone ? 'c1_mira_gone' : f.c1_water ? 'c1_mira_water' : f.c1_map ? 'c1_mira_after' : 'c1_mira_idle']]);
       case 'doran':
         // at the harbour he agrees and goes ahead to the spaceport; there, by the ship, he takes Twinsen aboard
-        if (f.c1_ship) return c([['doran', 'c1_doran_board']], () => this.toZeelich());
+        if (f.c1_ship) return c(this.boardLines(), () => this.toZeelich());
         // (STAGING-1: he sets off up the quay toward the town and the spaceport, and is at the ship once out of sight)
         // (SPACEPORT-3, P62: and sends Twinsen ahead of him on an errand that the flight needs: his own flight form, to
         //  sign at the terminal's ticket counter; the gate lets nobody out to the pad without it: story/islands.js)
         // (Pass 3: Doran tells the ships apart before Twinsen asks about "it", so his answer answers the question)
-        if (f.c1_radio) return c([['doran', 'c1_doran_ferry1'], ['doran', 'c1_doran_ships'], ['hero', 'c1_tw_ferry'], ['doran', 'c1_doran_ferry2'], ['doran', 'c1_doran_form']], () => {
-          f.c1_ship = true; f.c1_errand = true;
+        if (f.c1_radio) return c([['doran', 'c1_doran_ferry1'], ['doran', 'c1_doran_ships'], ['hero', 'c1_tw_ferry'], ['doran', 'c1_doran_ferry2'], ...(ERRANDS ? [] : [['doran', 'c1_doran_form']])], () => {
+          f.c1_ship = true; if (ERRANDS) f.c1_doranTold = true; else f.c1_errand = true;
           const ps = g.world.pierStart;
           this.walkOff('doran', [{ x: ps.x + 5.5, z: ps.z + 2.6 }, { x: -95.8, z: 37.4 }, { x: -82.0, z: 36.0 }, { x: -67.9, z: 29.6 }], 1.15);
           g.updateObjective(); g.save(false);
@@ -928,8 +946,17 @@ export class Chapter1 extends ChapterBase {
       g.setState('play');
       const zoe = this.npc('zoe');
       if (beat && zoe?.present) { const memo = {}; beat.show(({ t }) => twoShot({ x: h.pos.x, y: h.pos.y + 1.2, z: h.pos.z }, { x: zoe.pos.x, y: zoe.pos.y + 1.1, z: zoe.pos.z }, { memo, ok, fov: 40, t }), 1.2); }
-      this.chain([['zoe', 'c1_after_zoe'], ['hero', 'c1_after_tw']], () => {
+      this.chain([['zoe', 'c1_after_zoe'], ['hero', 'c1_after_tw'], ...(ERRANDS ? [['zoe', 'er_zoe_pad'], ...this.callLines('arthurradio')] : [])], () => {
         beat?.release(1.4);
+        // (ERRANDS-2412: on their way home the pad's radio speaks up. The call done, she walks out by the gate to tell the
+        //  town what she saw, and he goes straight to the ship)
+        if (ERRANDS) {
+          f.c1_padCall = true;
+          this.called();
+          const G = W.gate;
+          if (G) this.walkOff('zoe', [{ x: G.x + 3.2, z: G.z }, { x: G.x - 1.2, z: G.z }, { x: G.x - 9, z: G.z + 0.5 }], 1.25);
+          return;
+        }
         // (the user, 17.11: "he says 'let's go home to think' — cut home instead of the walk; walking now means nothing":
         //  the two of them are home after the black, in the house where Arthur waits with the radio; Zoé's walk off and
         //  the long way back across town are gone)
@@ -937,7 +964,7 @@ export class Chapter1 extends ChapterBase {
         g.updateObjective(); g.save(false);
         if (!g.room) g.enterRoom('house');
         this.story.refreshCast();
-      });
+      }, ERRANDS ? (i, w, key) => { if (key === 'er_zoe_pad') g.audio.play('radio'); } : undefined);
     };
   }
 
@@ -1137,8 +1164,8 @@ export class Chapter1 extends ChapterBase {
       { key: 'c1_j_station', done: !!f.c1_tour },
       { key: 'c1_j_plan', done: !!f.c1_plan },
       { key: 'c1_j_vesk_gone', done: !!f.c1_veskGone },
-      { key: 'c1_j_radio', done: !!f.c1_radio },
-      { key: 'c1_j_form', done: !!f.c1_form },
+      { key: ERRANDS && f.c1_padCall ? 'er_j_radio' : 'c1_j_radio', done: !!f.c1_radio },
+      { key: f.c1_errand ? 'c1_j_form' : 'er_j_form', done: !!f.c1_form },
     ].filter((l) => l.done);
   }
 }
