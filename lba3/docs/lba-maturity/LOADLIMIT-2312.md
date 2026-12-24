@@ -106,4 +106,24 @@ readable body is read (not used by Chrome), so the earlier ones were not run aga
 The two that did not pass fail without this version too: the guard's baker (chapter 17 TALKVIEW, now row 493), and `worn2312`
 D1, whose list of the start's waits does not have `contpeople2312.js`.
 
-Not run: a file that never comes, or a slow line, in the desktop app; a line that only drips, tried in Node alone.
+### A file that never comes in the desktop app (24.12, on 803b01301)
+
+The installed app's own shell from a scratch copy, a profile of its own, one start each unless said. Nothing hung.
+
+| Held back | Result |
+|---|---|
+| Nothing | the menu after 13.9 s |
+| A kit, the geometry bake and Zoé's model, never answered | the menu after 54.9 s (Chrome 54.7 s); a new game starts, Zoé in the stand-in |
+| One kit alone, never answered | the menu after 55.6 s and 68.6 s (two starts, other work on the PC); a new game starts |
+| An isle's layout, never answered | the menu after 14.0 s |
+| Twinsen's own model, never answered, or 2 kB of it and then nothing | the box with Retry after 32.9 s and 31.1 s |
+| One kit alone, 2 kB of it and then nothing | the menu after **114.5 s** and 114.7 s (116.0 s with Zoé's model too) |
+
+**Left as it is: a kit that starts to come and stops holds the start 50 s longer than one that never answers.** Each of its
+four tries brings the first bytes again, and each time the clock starts again: it is given up after 81 s, one that never
+answers after 30 s (seen in the requests' own times). The rest, 22 to 35 s, is Citadel built without the kit. Not one line's
+change: with a retry's bytes left out of the clock a slow line is cut while it is still catching up. What would do it
+(`fetchretry.js` `kitRetry`, five places; not built, not tried): the silence of a try that came no further than the one before
+is added up and ends at the same 30 s, and is forgotten as soon as a new byte comes.
+
+Not run: a slow line in the desktop app; a line that drips on without an end, tried in Node alone.
