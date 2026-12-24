@@ -4906,6 +4906,30 @@ Object.assign(STR.he, {
   vk_hs_pic2: "(התמונה הישנה של נמל סיטדל עדיין בסוף הפנקס. \"לך תראה אותו בשבילי.\")",
 });
 
+// ---- he/hud2412.js
+// Hebrew for ../hud2412.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
+// entries in a list. A key missing here shows the English.
+
+Object.assign(STR.he, {
+  hud24_modern: 'על המסך', hud24_lba: 'נקי',
+  set_h_hud24_modern: 'חיים, קסם, כסף, מה שביד, והקסמים והאביזרים נשארים על המסך.',
+  set_h_hud24_lba: 'חיים וקסם מופיעים רק כשהם משתנים. המקשים של הקסמים והאביזרים עדיין עובדים.',
+  mm_off: 'כבויה', set_h_mm24: 'מפה עגולה קטנה של המקום, למטה מימין.', set_h_mm_hud24: 'מוצגת כשהממשק "על המסך".',
+  q24_p190_how_lightning: 'ברק: {q} מטיל אותו על מה שמכוונים אליו',
+  q24_sp_c4_toast_mites: 'ברק: {q} מול קרדית. הוא קופץ לעוד שתיים קרובות.',
+  q24_sp_how_wind: 'משב רוח: {q} נושב על כל מה שמלפנים',
+  q24_sp_l_toast_ridge: 'רכס צר, וקרדיות עליו. משב רוח ({q}) הודף אותן לאחור.',
+  q24_p190_how_protect: 'הגנה: {q} כשהקרב נעשה קשה',
+  q24_p190_how_conch: 'קונכייה: {q} תוקע בה',
+  q24_p190_how_lantern: 'פנס: {q} מדליק אותו במקומות חשוכים',
+  q24_p190_how_penguin: 'פינגווין: {q} מניח אחד, על קרקע ישרה ופתוחה',
+  q24_far: 'אין אף אחד קרוב מספיק לברק',
+  q24_touch: '{n}: נוגעים בו בתחתית המסך',
+  q24_card: 'בזמן המשחק, {q} משתמש בו מיד.', q24_card_touch: 'בזמן המשחק, נוגעים בו בתחתית המסך.',
+  ct_quick: 'קסמים ואביזרים: ברק, רוח, הגנה, קונכייה, פנס, פינגווין',
+  ct_p_quick: 'להחזיק, ואז ↑ → ↓ ← {x} {y}: ברק, רוח, הגנה, קונכייה, פנס, פינגווין',
+});
+
 // ---- he/ihomes.js
 // Hebrew for ../ihomes.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.
@@ -5486,6 +5510,7 @@ Object.assign(STR.he, {
   // ---- the Platform: the Wannies' village and the bell
   ip_chap_1: 'פעמון הקפלה קרא לכורים לעלות בסוף כל משמרת. ואז הענבל שלו נפל, ועכשיו הוא רק מזמזם.',
   ip_chap_2: 'הוא התגלגל במורד הרמפה לכיוון המכרה. בר אומר שהוא ליד עגלת העפרות. בר אומר הרבה דברים.',
+  ip_chap_2b: 'הוא נפל לתוך עגלת עפרות, והעגלה חזרה למעלה אל המכרה. בר אומר שהוא עדיין ליד העגלה. בר אומר הרבה דברים.',
   ip_chap_wait: 'פעמון בלי ענבל הוא סתם כובע כבד. ליד עגלת העפרות, במכרה.',
   ip_chap_thanks: 'הענבל! תן לי... הנה. שומע? כל הכפר יעלה לראות. בבקשה, עשרה קאשים, על הטרחה.',
   ip_clapper_look: 'ענבל ברזל, מונח ליד עגלת העפרות. כבד מדי בשביל וואני לסחוב רחוק.',

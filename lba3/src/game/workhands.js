@@ -240,10 +240,59 @@ const HEADB = /^(head|trunk\d)$/;
 const DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 for (const a of [1, -1]) for (const b of [1, -1]) for (const c of [1, -1]) DIRS.push([a / Math.sqrt(3), b / Math.sqrt(3), c / Math.sqrt(3)]);
 const _hv = new THREE.Vector3(), _ho = new THREE.Vector3(), _hm = new THREE.Matrix4(), SPREAD = 40;
+// WORKSPREAD-2412 (row 498; `?workspread=old`: as before): the first look at a stop cost up to 37 ms in one frame. Most of it
+// was work done over and over: every vertex of the body asked for its weights twice for each bone of the head, a bone's matrix
+// made again for each vertex, the whole body's matrices turned over thirty times for each hand tried. The same points, the
+// same places, without that
+export const WORKSPREAD = typeof location === 'undefined' || !/[?&]workspread=old\b/.test(location.search);
+const _headV = new WeakMap();   // a body's shape → for each bone of the head, the vertices that are its own
+function headVerts(geo, bones) {
+  let L = _headV.get(geo);
+  if (L) return L;
+  const si = geo.attributes.skinIndex.array, sw = geo.attributes.skinWeight.array, n = geo.attributes.position.count, at = bones.map((b) => (HEADB.test(b.name) ? [] : null));
+  // (nearly all of a vertex's weight on one bone: that bone is among its four; one listed twice adds up, as before)
+  for (let i = 0, k = 0; i < n; i++, k += 4) for (let q = 0; q < 4; q++) {
+    const b = si[k + q], own = at[b]; if (!own || (q && own[own.length - 1] === i)) continue;
+    let w = 0; for (let r = 0; r < 4; r++) if (si[k + r] === b) w += sw[k + r];
+    if (w >= 0.9) own.push(i);
+  }
+  L = at.map((a) => (a && a.length ? Uint32Array.from(a) : null)); _headV.set(geo, L);
+  return L;
+}
+const plain = (a, n) => !!a && !a.isInterleavedBufferAttribute && !a.normalized && a.itemSize === n;
+let _x = 0, _y = 0, _z = 0;
+const mul = (e, x, y, z) => { const n = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15]); _x = (e[0] * x + e[4] * y + e[8] * z + e[12]) * n; _y = (e[1] * x + e[5] * y + e[9] * z + e[13]) * n; _z = (e[2] * x + e[6] * y + e[10] * z + e[14]) * n; };
+// (three.js's own steps in their own order, to the last bit: on a head alike on both sides two vertices lie equally far out,
+//  and the rounding says which of them is the point)
+function headPtsQuick(rig, m) {
+  m.updateMatrixWorld(true);
+  const out = [], B = m.skeleton.bones, geo = m.geometry, pos = geo.attributes.position.array, si = geo.attributes.skinIndex.array, sw = geo.attributes.skinWeight.array, V = headVerts(geo, B), D = DIRS.flat(), ND = DIRS.length;
+  const M = [], bone = (b) => (M[b] = new THREE.Matrix4().multiplyMatrices(B[b].matrixWorld, m.skeleton.boneInverses[b]).elements), bind = m.bindMatrix.elements, bindInv = m.bindMatrixInverse.elements, mw = m.matrixWorld.elements;
+  for (let bi = 0; bi < B.length; bi++) {
+    const own = V[bi]; if (!own) continue;
+    const n = own.length, s = new Array(ND).fill(-Infinity), pick = new Array(ND).fill(-1), at = new Float64Array(n * 3), hm = _hm.copy(B[bi].matrixWorld).invert().elements;
+    for (let k = 0; k < n; k++) {
+      const i = own[k]; mul(bind, pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
+      const bx = _x, by = _y, bz = _z; let x = 0, y = 0, z = 0;
+      for (let q = i * 4, e = q + 4; q < e; q++) { const w = sw[q]; if (w === 0) continue; mul(M[si[q]] || bone(si[q]), bx, by, bz); x += _x * w; y += _y * w; z += _z * w; }
+      mul(bindInv, x, y, z); mul(mw, _x, _y, _z); mul(hm, _x, _y, _z);
+      at[k * 3] = _x; at[k * 3 + 1] = _y; at[k * 3 + 2] = _z;
+      for (let d = 0; d < ND; d++) { const v = _x * D[d * 3] + _y * D[d * 3 + 1] + _z * D[d * 3 + 2]; if (v > s[d]) { s[d] = v; pick[d] = k; } }
+    }
+    const pt = (k) => new THREE.Vector3(at[k * 3], at[k * 3 + 1], at[k * 3 + 2]);
+    let far = 0;
+    for (const k of pick) if (k >= 0) { const p = pt(k); far = Math.max(far, p.length()); if (!out.some((o) => o.b === B[bi] && o.p.distanceToSquared(p) < 1e-6)) out.push({ b: B[bi], p }); }
+    const sel = []; for (let k = 0; k < n * 3; k += 3) if (Math.sqrt(at[k] * at[k] + at[k + 1] * at[k + 1] + at[k + 2] * at[k + 2]) > far * 0.5) sel.push(k / 3);
+    const st = Math.max(1, sel.length / SPREAD);
+    for (let k = 0; k < sel.length; k += st) out.push({ b: B[bi], p: pt(sel[Math.floor(k)]) });
+  }
+  return out;
+}
 function headPts(rig) {
   if (rig._hp613 !== undefined) return rig._hp613;
-  const m = rig.mesh, out = [];
-  if (m?.isSkinnedMesh && m.skeleton && m.geometry?.attributes?.skinIndex) {
+  const m = rig.mesh, out = [], A = m?.geometry?.attributes;
+  if (WORKSPREAD && m?.isSkinnedMesh && m.skeleton && plain(A?.skinIndex, 4) && plain(A.skinWeight, 4) && plain(A.position, 3)) out.push(...headPtsQuick(rig, m));
+  else if (m?.isSkinnedMesh && m.skeleton && m.geometry?.attributes?.skinIndex) {
     m.updateMatrixWorld(true); m.skeleton.update();
     const B = m.skeleton.bones, P = m.geometry.attributes.position, SI = m.geometry.attributes.skinIndex, SW = m.geometry.attributes.skinWeight;
     for (let bi = 0; bi < B.length; bi++) {
@@ -396,7 +445,7 @@ function plan(rig, spec, S, feetY, sc, fx, fz) {
       if (!ok) continue;
       S.why = 'out of reach';
       let worst = 0; _try.length = 0;
-      for (const side of spec.hands) { aim(P, P[side], side === 'R' ? _nR : _nL, fx, fz, spec.dip || 0); worst = Math.max(worst, solveHand(j['arm' + side], side, _T, 1, _try)); }
+      for (const side of spec.hands) { aim(P, P[side], side === 'R' ? _nR : _nL, fx, fz, spec.dip || 0); worst = Math.max(worst, solveHand(j['arm' + side], side, _T, 1, _try, PALM, 6, WORKSPREAD && 'ask')); if (WORKSPREAD && worst >= 0.02) break; }   // (one hand short of it: the other need not be asked)
       restoreJoints(_try);
       if (worst < 0.02) { got = { kind, lean, R: P.R, L: P.L }; if (GAR613 && kind === 'face' && P.R) P.R.prof = profile(P.R, _nR, px, pz, fx, fz); }
     }
@@ -467,7 +516,7 @@ function touch(g, a, rig, dt) {
   if (P.lean) { store.push([j.torso, j.torso.rotation.x, j.torso.rotation.y, j.torso.rotation.z]); j.torso.rotation.x += P.lean * w; j.torso.updateMatrixWorld(true); }
   palms(j);
   const H = GAR613 && a._h613, hang = H?.name && H.mesh?.visible && H.hang ? H.hang : null;   // (GAR-613: a can or a bucket in the right hand)
-  for (const side of spec.hands) { aim(P, P[side], side === 'R' ? _pR : _pL, fx, fz, spec.dip || 0, side === 'R' ? hang : null); solveHand(j['arm' + side], side, _T, w, store); }
+  for (const side of spec.hands) { aim(P, P[side], side === 'R' ? _pR : _pL, fx, fz, spec.dip || 0, side === 'R' ? hang : null); solveHand(j['arm' + side], side, _T, w, store, PALM, 6, WORKSPREAD); }
 }
 
 // Where to stand to work at what a stop faces: the stop moved along its own facing until what stands there is an arm's

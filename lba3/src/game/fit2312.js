@@ -9,7 +9,8 @@
 //   ?charround2312=old-eyes     the eyes in the old light
 //   ?charround2312=old-seams    the robes' side seams as loaded
 import { BufferAttribute } from 'three';
-import { S2312, sub, cross, norm, at, key, aoKey } from './sleeve2312.js';
+import { S2312, sub, cross, norm, at, key, keyAt, aoKey } from './sleeve2312.js';
+import { PEOPLE4 } from './people2412.js';
 
 const off = (part) => new RegExp(`(^|,)old(-${part})?(,|$)`).test(S2312.q);
 export const FIT2312 = { belts: !off('belts'), aprons: !off('aprons'), glasses: !off('glasses'), pockets: !off('pockets'), eyes: !off('eyes'), seams: !off('seams'), stats: {}, ms: 0 };
@@ -25,7 +26,7 @@ const ink = (P, v) => (P.col[v * 3] << 16) | (P.col[v * 3 + 1] << 8) | P.col[v *
 // One model as loaded and its look (LOOKS). Returns a new model, the file's arrays untouched, or the same one.
 export function fit2312(P0, name, L, on = FIT2312) {
   if (!P0?.si || !L || PAIR.has(name)) return P0;
-  const t0 = performance.now(), M = { P0, P: null, mine: () => (M.P ||= { ...P0, pos: P0.pos.slice(), nrm: P0.nrm.slice(), col: P0.col.slice(), si: P0.si.slice(), sw: P0.sw.slice(), aoMap: P0.aoMap && new Map(P0.aoMap) }) };
+  const t0 = performance.now(), M = { P0, P: null, mine: () => (M.P ||= { ...P0, pos: P0.pos.slice(), nrm: P0.nrm.slice(), col: P0.col.slice(), si: P0.si.slice(), sw: P0.sw.slice(), aoMap: P0.own ? P0.aoMap : P0.aoMap && new Map(P0.aoMap) }) };
   if (on.belts && !OVER.has(name)) belt(M, name, L);
   if (on.aprons && L.apron) apron(M, name, L);
   if (on.pockets) pockets(M, name, L);
@@ -51,7 +52,7 @@ const lohi = (P, v, i) => { const a = P.pos[v * 3 + i], b = P.pos[v * 3 + 3 + i]
 // triangles joined where they share a place: whole pieces, each with its box
 function pieces(P, T) {
   const par = T.map((_, i) => i), f = (i) => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, K = new Map();
-  T.forEach((v, i) => { for (let k = 0; k < 3; k++) { const q = key(at(P, v + k)), o = K.get(q); if (o === undefined) K.set(q, i); else par[f(i)] = f(o); } });
+  T.forEach((v, i) => { for (let k = 0; k < 3; k++) { const q = keyAt(P, v + k), o = K.get(q); if (o === undefined) K.set(q, i); else par[f(i)] = f(o); } });
   const G = new Map(); T.forEach((v, i) => { const r = f(i); if (!G.has(r)) G.set(r, []); G.get(r).push(v); });
   return [...G.values()].map((t) => {
     const [x, y, z] = [0, 1, 2].map((i) => t.reduce((s, v) => { const q = lohi(P, v, i); return [Math.min(s[0], q[0]), Math.max(s[1], q[1])]; }, [Infinity, -Infinity]));
@@ -459,9 +460,12 @@ function glasses(M, name) {
 // black. Now they are lit as the skin round them is (chars168.js): no white mixed in, a softer shade, the light wrapped a
 // little round. One mark of a byte on their corners, in the shader they had: no program, material or draw more. Whatever does
 // not have it (Twinsen's and Zoé's eyes, a mouth, a dog, a held thing) goes the old way to the last bit.
+// (PEOPLE4-2412, row 507, `?people4=old-iris`: in full sun the white of the eye came out at up to 1.36, over what the glow after the
+// picture starts at, and the glow lay as a grey veil on the brown iris beside it. An eye is no lighter than 0.9 now, its colour kept.
+// The same mark says it: 255 for this, 200 for the eyes that go on as they were: Arthur's.)
 export function eyeMark(geo, name) {
   if (!FIT2312.eyes || PAIR.has(name)) return;
-  geo.setAttribute('lbaEye', new BufferAttribute(new Uint8Array(geo.attributes.position.count).fill(255), 1, true));
+  geo.setAttribute('lbaEye', new BufferAttribute(new Uint8Array(geo.attributes.position.count).fill(PEOPLE4.iris && name === 'arthur' ? 200 : 255), 1, true));
 }
 export function shaderEyes(sh) {
   const F = 'vec3 lbaRamp(vec3 base, vec3 n) {';
@@ -472,6 +476,7 @@ ${F}
   if (vLbaEye > 0.5) {
     float w = clamp((dot(n, uLbaLight) + 0.2) / 1.2, 0.0, 1.0);
     vec3 c = mix(base * 0.32, base, smoothstep(0.0, 0.72, w));
-    return mix(c, base * 1.36, smoothstep(0.6, 1.0, w)) * uLbaLevel;
+    ${PEOPLE4.iris ? `vec3 e = mix(c, base * 1.36, smoothstep(0.6, 1.0, w)) * uLbaLevel;
+    return vLbaEye > 0.9 ? e * min(1.0, 0.9 / max(max(e.r, max(e.g, e.b)), 1e-4)) : e;` : 'return mix(c, base * 1.36, smoothstep(0.6, 1.0, w)) * uLbaLevel;'}
   }`);
 }

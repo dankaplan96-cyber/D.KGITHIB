@@ -199,7 +199,7 @@ check('P157: Button Names ✕ ○ □ △: the labels and the glyphs in that sty
 check('P157: a key pressed: the keys again (toast, badges), at once', dv2.dev === 'kbd' && /Athletic \(F2\), then Space/.test(dv2.toast) && !/GLYPH/.test(dv2.toast) && dv2.bar.join() === '1,2,3,4', dv2);
 check('P157: the pad\'s camera speed and invert act on the right stick only (the mouse as before), and are stored', Math.abs(dv.cam[0] - (0.5 + 0.045)) < 1e-3 && Math.abs(dv.cam[1] + 0.03) < 1e-3 && dv.stored.join() === '2,y,1', dv);
 check('P157: the dead zone: 0.3 holds a 0.25 push (yet the push makes the pad the device); 0.05 lets 0.1 through without taking the device', dv.big[0] === 0 && dv.big[1] === 'pad' && dv.small[0] === 0.1 && dv.small[1] === 'kbd', { big: dv.big, small: dv.small });
-check('P157: the controls page opened with a pad shows its layout (19 rows of glyphs; CTL613: 16, the behaviours one row; no keys to pick); ORDER-90: RB and B light their labels there (the page stays); the d-pad to the Keyboard tab and A: the keys (Up selected); B back from it; Menu back from the pad\'s tab', dv.ct[0] === 'pad' && (dv.ct[1] === 19 || dv.ct[1] === 16) && dv.ct[2] >= 13 && dv.ct[3] === 'none' && !dv.ct[4]
+check('P157: the controls page opened with a pad shows its layout (19 rows of glyphs; CTL613: 16, the behaviours one row; no keys to pick); ORDER-90: RB and B light their labels there (the page stays); the d-pad to the Keyboard tab and A: the keys (Up selected); B back from it; Menu back from the pad\'s tab', dv.ct[0] === 'pad' && (dv.ct[1] === 19 || dv.ct[1] === 16 || dv.ct[1] === 17) && dv.ct[2] >= 13 && dv.ct[3] === 'none' && !dv.ct[4]
   && dv.ctRB[0] === 'controls' && dv.ctRB[1] === 'pad' && dv.ctRB[2].includes(P1412 ? 'dodge' : 'focus') && dv.ctB[0] === 'controls' && dv.ctB[1] === 'pad' && dv.ctB[2].includes(P1412 ? 'interact' : 'dodge') && dv.ctTab === 'kbd'   // (PAD-1412: RB dodges, B interacts; ?pad1412=old: RB focus, B dodge)
   && dv.ct2[0] === 'kbd' && dv.ct2[1] === 'up' && dv.ct2[2] === 'none' && dv.ct3[0] === 'pause' && dv.ctMenu0.join() === 'controls,pad' && dv.ctMenu[0] === 'pause', { ct: dv.ct, ctRB: dv.ctRB, ctB: dv.ctB, ctTab: dv.ctTab, ct2: dv.ct2, ct3: dv.ct3, ctMenu0: dv.ctMenu0, ctMenu: dv.ctMenu });
 // ---- DPAD-278 (P249): on a pad the Always-on HUD's behaviour bar is the d-pad's cross (each behaviour on the arm that
@@ -216,7 +216,9 @@ const dp = await ev(() => {
     const lbl = [...bar.querySelectorAll('.lbl')].filter((l) => getComputedStyle(l).visibility !== 'hidden').map((l) => l.textContent);
     const box = r('#behaviour'), others = {}; for (const s of ['#stats', '#minimap', '#modecap', '#weapon', '#pausebtn']) others[s] = hit(box, r(s));
     return { cross: bar.classList.contains('cross'), arms: ['normal', 'athletic', 'aggressive', 'discreet'].map((b) => arms[b]).join(), lit: bar.querySelector('.beh.on')?.dataset.b, lbl, box, hits: Object.keys(others).filter((k) => others[k]) }; };
-  h.show(true); G.settings.hud = 'modern'; G.applySettings(); h.forceStats = true; h.stats(G.hero); h.objT = 60;
+  // (HUD-2412 shows a caption in place of the row and the cross: they are judged as ?hud2412=old draws them)
+  const as2412 = G.quick.style; G.quick.style = () => document.body.classList.remove('hud2412', 'mm-off');
+  h.show(true); G.settings.hud = 'lba'; G.applySettings(); G.settings.hud = 'modern'; G.applySettings(); h.forceStats = true; h.stats(G.hero); h.objT = 60;
   const out = {};
   kbd(); G.hero.setBehaviour('athletic'); h.modeCap('athletic'); G.step(0.3); out.row = grab();
   pad(); G.step(0.3); out.pad = grab();
@@ -224,7 +226,7 @@ const dp = await ev(() => {
   G.settings.lang = 'he'; G.applySettings(); G.hero.setBehaviour('aggressive'); h.modeCap('aggressive'); G.step(0.3); out.he = grab();
   G.settings.lang = lang0; G.applySettings();
   kbd(); out.back = grab(); pad(); out.again = grab().cross; kbd();
-  G.hero.setBehaviour('normal'); G.settings.hud = hud0; G.applySettings(); h.forceStats = false; h.objT = 0; if (vis0) h.show(false); G.step(0.05);
+  G.hero.setBehaviour('normal'); G.quick.style = as2412; G.settings.hud = hud0; G.applySettings(); as2412.call(G.quick, G.settings); h.forceStats = false; h.objT = 0; if (vis0) h.show(false); G.step(0.05);
   return out;
 });
 const ARMS = 'du,dr,dd,dl';

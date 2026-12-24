@@ -21,7 +21,11 @@ const _J = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new T
 // (world), fingers?: the way the fingers point, normal?: the way the palm faces }; without fingers / normal the hand
 // keeps the turn the action gives it and only the arm moves. w 0..1 is the weight (ease it in and out). Returns how far
 // the palm is left from its place (m, at full weight): more than a few cm means the thing is out of the arm's reach.
-export function solveHand(arm, side, T, w, store, palm = PALM, iters = 6) {
+// `own` (WORKSPREAD-2412): the caller has the body's matrices up to date, so each look at where the hand is turns over the
+// arm's own three joints only, not everything from the scene down to them (nine matrices more, some thirty times a solve).
+// The same numbers: what is above the shoulder does not move while the arm is solved. own 'ask': only whether it reaches is
+// asked, and a place farther from the shoulder than the arm is long gets its answer without a solve.
+export function solveHand(arm, side, T, w, store, palm = PALM, iters = 6, own = false) {
   if (!(w > 0) || !T) return 0;
   const sh = arm.sh, el = arm.el, hand = arm.hand, turn = !!(T.fingers && T.normal);
   if (turn) {
@@ -34,8 +38,14 @@ export function solveHand(arm, side, T, w, store, palm = PALM, iters = 6) {
   _wrist.copy(palm).applyQuaternion(_q2).negate().add(T.palm);
   keepJoint(store, sh); keepJoint(store, el); if (turn) keepJoint(store, hand);
   const P = [[sh, 'x'], [sh, 'y'], [sh, 'z'], [el, 'x']], s0 = [sh.rotation.x, sh.rotation.y, sh.rotation.z, el.rotation.x];
-  const at = (v) => { sh.updateMatrixWorld(true); return hand.getWorldPosition(v); };
+  if (own && (el.parent !== sh || hand.parent !== el)) own = false;
+  const at = own ? (v) => { sh.updateWorldMatrix(false, false); el.updateWorldMatrix(false, false); hand.updateWorldMatrix(false, false); return v.setFromMatrixPosition(hand.matrixWorld); }
+    : (v) => { sh.updateMatrixWorld(true); return hand.getWorldPosition(v); };
   let left = 0;
+  if (own === 'ask') {
+    at(_p0); const far = _p0.setFromMatrixPosition(sh.matrixWorld).distanceTo(_wrist) - el.position.length() * sh.matrixWorld.getMaxScaleOnAxis() - hand.position.length() * el.matrixWorld.getMaxScaleOnAxis();
+    if (far >= 0.02) return far;
+  }
   for (let it = 0; it < iters; it++) {
     at(_p0); _e.copy(_wrist).sub(_p0); left = _e.length();
     if (left < 0.002) break;

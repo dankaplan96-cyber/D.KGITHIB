@@ -108,6 +108,9 @@ export const IHOMES = {
   'platform-35-15': { k: 'home' },
   'platform-30-27': { k: 'chapel' },           // the Wannies' chapel
   'platform-50-46': { k: 'workshop' },         // the lamp mender by the shore
+  // (ISLES-1912: the original's door on the hill's small house, set shut on its south wall (zislands.js extraDoors1912;
+  //  only with the Platform's new state): Otringal's reason and sign)
+  'platform-x1912-118--25--40': { ex: 'ihx_otrshut', sign: 'CLOSED' },
   'orchard-4-28': { k: 'press' },              // the press house
   'kesh-house0': { k: 'trader', keeper: 'ih_dela' },   // Brosk's house: Dela, his wife, keeps the stock
   'kesh-house1': { k: 'weaver' },              // Lumi's weaving room

@@ -112,6 +112,7 @@ function addStyle() {
 .h613 li.h0::before { content: none; }
 .h613 li.hm { color: var(--accent, #ffcf4a); }
 .h613-btn { padding: 4px 12px; border-radius: 0; border: 1px solid rgba(255, 255, 255, 0.85); background: rgba(0, 0, 0, 0.6); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-shadow: 1px 1px 0 #000; }
+@media (pointer: coarse) { .h613-btn { min-height: 34px; } }   /* (HUD-2412: a finger's size) */
 .h613-btn:hover, .h613-btn:focus-visible { background: rgba(255, 255, 255, 0.16); outline: none; }
 .h613-btn.h613-sol { border-style: dashed; border-color: #ffb36b; color: #ffd9a8; }
 .h613-btn kbd { margin-inline-start: 6px; }

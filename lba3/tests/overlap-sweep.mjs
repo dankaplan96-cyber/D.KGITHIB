@@ -125,6 +125,8 @@ const KNOWN = [
   ['isle_platform', 'c', /^Buffer<isle_platform \[\w+\] #ffffff \(box/, null, 0, 'by design (looked at): the original\'s tall palisade boards, set into the ground'],
   ['isle_platform', 'c', /#8a6a5a \(box/, [3903.81, 1799.36], 1, 'low (6 cm, looked at): the cage lamp\'s post on its slope'],
   ['isle_platform', 'c', /^Buffer<Group<Group/, [3908.56, 1775.86], 1, 'low (looked at): the lift\'s lever post stands 42 cm into the rise beside its tower; the lever and its arm stand clear (props-esmer.js liftTower)'],
+  ['isle_platform', 'c', /^Buffer<Group<Group/, [3899.52, 1773.36], 1, 'low: the same lever post where the lift stands on the island\'s new plan (row 400)'],
+  ['isle_platform', 'c', /^Buffer<isle_platform #ffffff \(box/, [3899.27, 1775.86], 1, 'by design: the palisade boards by the lift, set into the ground, on the new plan (row 400)'],
   ['isle_platform', 'd', /#d8b080/, [3909.81, 1804.36], 1.5, 'low (6 cm, looked at): a bench\'s end over the paving\'s rise'],
   ['isle_undergas', 'e', /#ecdce4: /, [3257.8, 1847.36], 1.5, 'low (8 cm, looked at): a slab path\'s edge under the turf at the cliff\'s top'],
   ['isle_celebration', 'd', /^Extrude<Group<isle_celebration/, [2890.45, 1792], 2, 'low (2 cm, looked at): the portal\'s threshold corner in the cobbles (celtemple.js)'],

@@ -5,13 +5,13 @@
 #   grass    grassTuftLow, grassTuftTall, grassFlowers, grassPatchWide, grassFringe (lies along a path's edge, leaning
 #            out over the path at +z)
 #   earth    pathEdge (straight 1.5 m), pathEdgeCurveOut / pathEdgeCurveIn (45 degrees on a 2 m radius; the path on the
-#            curve's inside / outside), cartRuts (2 m of a cart track), molehillS / M / L
+#            curve's inside / outside), molehillS / M / L (PATHBITS-2412: the cart ruts are gone)
 #   pebbles  pebblesA / B / C (6-10 small stones in STONES-152's family tones A, B, C)
 # Colours. Every colour here is an ON-SCREEN target (the median of a sunlit patch in the game's own captures, or a tone
 # of STONES-152), turned into a vertex colour by vtx(): divided, in linear light, by what an up-facing face receives
 # from the game's clear-day lights (environment.js: the sun #fff0d2 x 2.6 at sunDir (-0.5, 0.8, -0.35), the hemisphere
 # #c8dcff x 1.42; three's Lambert, no pi), i.e. (0.919, 0.897, 0.876) per channel. Then the soft AO multiplies in.
-# The ground cannot be dug into (the terrain is one surface): ruts, the lip and the feathered edges are all built at or
+# The ground cannot be dug into (the terrain is one surface): the lip and the feathered edges are all built at or
 # just above y 0 (the lowest visible point at +0.006 m), and the edges are the terrain's own colour so they melt in.
 # Grass blades are thin three-sided spikes (no back faces needed), their normals bent 55 % toward +y so a clump shades
 # as one soft mass and not as facets; the AO is baked with the unbent normals.
@@ -342,35 +342,6 @@ def k_edge_curve(name, inside, seed):
     return P
 
 
-def k_ruts():
-    """2 m of a cart track along x: two wheel ruts 1.0 m apart (the ruts' middles at z +-0.5), their damp bottoms at
-    the ground, the berms and the grassy hump between them raised (the terrain cannot be dug)."""
-    P, rng = Piece('cartRuts'), random.Random(1547)
-    HUMP = mix(LAWN, G_MID, 0.15)
-    BERM = mix(LAWN, SOIL_FACE, 0.25)
-    prof = [(-0.80, 0.006, LAWN), (-0.64, 0.026, BERM), (-0.575, 0.02, SOIL_FACE), (-0.50, 0.007, SOIL_DAMP),
-            (-0.425, 0.02, SOIL_FACE), (0.0, 0.032, HUMP)]
-    prof = prof + [(-o, y, c) for (o, y, c) in reversed(prof[:-1])]
-    rows = []
-    for i in range(6):
-        x = -1.0 + 2.0 * i / 5
-        end = i in (0, 5)
-        row = []
-        for (z, y, c) in prof:
-            yy = y if (end or y < 0.01) else y * rng.uniform(0.8, 1.2)
-            row.append(((x, yy, z + (0 if end else rng.uniform(-0.012, 0.012))), c))
-        rows.append(row)
-    surface(P, rows)
-    for i in range(4):
-        x = rng.uniform(-0.8, 0.8)
-        blade(P, x, rng.uniform(-0.15, 0.15), rng.uniform(0.07, 0.12) + 0.04, 0.03, rng.uniform(0, 2 * PI), 0.04, 1, gcols(rng, 0.5), rng, y0=0.03)
-    P.spot('endA', (-1.0, 0, 0), dir=[-1, 0, 0])
-    P.spot('endB', (1.0, 0, 0), dir=[1, 0, 0])
-    P.spot('rutL', (0, 0.007, -0.5))
-    P.spot('rutR', (0, 0.007, 0.5))
-    return P
-
-
 def k_molehill(name, r, h, n, nclod, seed, band3=False):
     """A heap of fresh soil: a lumpy dome of n sides (its foot just under the ground, in the path's earth colour), dry
     crumbs on top, clods round its foot."""
@@ -452,7 +423,7 @@ def k_pebbles(name, seed, stones):
 PIECES = [
     ('grass', [k_tuft_low, k_tuft_tall, k_flowers, k_patch_wide, k_fringe]),
     ('earth', [k_edge_straight, lambda: k_edge_curve('pathEdgeCurveIn', True, 1548), lambda: k_edge_curve('pathEdgeCurveOut', False, 1549),
-               k_ruts, lambda: k_molehill('molehillS', 0.13, 0.07, 7, 3, 1550), lambda: k_molehill('molehillM', 0.22, 0.12, 9, 5, 1551),
+               lambda: k_molehill('molehillS', 0.13, 0.07, 7, 3, 1550), lambda: k_molehill('molehillM', 0.22, 0.12, 9, 5, 1551),
                lambda: k_molehill('molehillL', 0.36, 0.19, 10, 7, 1552, band3=True)]),
     ('pebbles', [lambda: k_pebbles('pebblesA', 1553, [(5, 0.072), (5, 0.064), (5, 0.056), (5, 0.048), (5, 0.045), (5, 0.04), (5, 0.035)]),
                  lambda: k_pebbles('pebblesB', 1554, [(4, 0.064), (4, 0.054), (4, 0.048), (4, 0.045), (4, 0.04), (4, 0.035), (4, 0.032), (4, 0.029), (4, 0.026)]),

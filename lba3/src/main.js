@@ -125,6 +125,7 @@ import { padGlyph, ctrlHtml, Glyphs } from './game/padglyph.js';   // (CONTROLS-
 import './game/text/controls157.js';
 import { Inventory } from './game/inventory.js';
 import { Tutorial } from './game/tutorial.js';   // (OPENING-TUT: the control tips)
+import { HUD2412, QuickBar, hudSettings } from './game/quickbar2412.js';   // (HUD-2412: the play HUD on from the start, the six places for spells and items; ?hud2412=old)
 import { Setup248, SETUP248_FIRST } from './game/setup248.js';   // (SETUP-248: the Quick Setup screen; ?setup248=old the game before it)
 import { MENU296, buildSettings296, quickSetup296, migrateSettings, syncAutoFlags, camReturnRow, AUTO_OF, DEVICE_PAIR, qualityAutoLine } from './game/menu296.js';   // (MENU-296: one Settings page; ?menu296=old the game before it)
 import { FoundObject } from './game/found.js';
@@ -485,6 +486,7 @@ class Game {
     // (the user, 22.11: "I want Far as the default" — the default is Far now; a stored Medium, which was the default, moves once)
     if (!this.settings.camDistV3) { if (this.settings.camDist === 'medium') this.settings.camDist = 'far'; this.settings.camDistV3 = 1; store.set(SET_KEY, this.settings); }
     if (!['near', 'medium', 'far'].includes(this.settings.camDist)) this.settings.camDist = 'far';
+    if (hudSettings(this.settings)) store.set(SET_KEY, this.settings);   // (HUD-2412: the new HUD's one-time move, and back with ?hud2412=old)
     // (QUALITY-294: `?quality294=old` runs a saved Balanced as High; storage keeps Balanced unless another preset is picked
     //  meanwhile: settingsToStore. Before the early warm-up below, which reads the preset)
     if (!Q294 && this.settings.quality === 'balanced') { this.settings.quality = 'high'; this.q294Kept = true; }
@@ -811,6 +813,7 @@ class Game {
     this.combatDir = new CombatDirector(this);
     this.hitStop = 0;
     this.hud = new HUD(this);
+    this.quick = new QuickBar(this);
     this.inventory = new Inventory(this);
     this.tutorial = new Tutorial(this);
     this.scene323 = new SceneSave(this);   // (GEN-323)
@@ -2027,6 +2030,7 @@ class Game {
     return s;
   }
   applySave(s) {
+    this.quick?.reset();
     const h = this.hero;
     this.scene323?.reset();   // (GEN-323: a load: no scene from before it goes on)
     this.regions.clearWaits();   // (a load in the same page: the last load's waiting area states go)
@@ -2980,7 +2984,7 @@ class Game {
       aa: () => t(s.quality === 'low' && !s.qualityAuto ? 'set_h_aa_low' : 'set_h_aa_' + s.aa),
       // (AUTO-QUALITY: what Auto runs now, in words; PERF-BATTERY: the battery profile's note)
       quality: () => [s.qualityAuto && this.autoQ ? t('set_h_q_auto', { s: this.autoQ.labelText(t) + (this.autoQ.gov.phase === 'evaluate' && !this.autoQ.test ? t('set_h_q_settling') : ''), f: s.fps === '30' ? '30' : '60' }) : '', this.renderer.batteryProfile() ? t('set_h_q_battery') : ''].filter(Boolean).join(' '),
-      minimap: () => (s.hud === 'lba' ? t('set_h_mm_hud') : ''),
+      minimap: () => (s.hud === 'lba' ? t(HUD2412 ? 'set_h_mm_hud24' : 'set_h_mm_hud') : HUD2412 ? t('set_h_mm24') : ''),
       // (UI-PASS: every row says what it does; the keys named are the ones in use)
       lang: () => t('set_h_lang'),
       difficulty: () => t('set_h_df_' + s.difficulty),
@@ -3001,7 +3005,7 @@ class Game {
       aimAssist: () => t('set_h_aa'),
       lockMode: () => t('set_h_lm_' + (s.lockMode === 'hold' ? 'hold' : 'toggle') + (PAD1412 && this.input.lastDevice === 'pad' ? '1412' : ''), { k: this.input.lastDevice === 'pad' || this.input.lastDevice === 'touch' ? this.hud.key('focus') : `${L('focus')} / right-click` }),   // (PAD-1412: on a pad R3 also switches)   // (CONTROLS-157: hud.key names the pad's RB / R1)
       visual: () => t('set_h_vis_' + (s.visual === '1997' ? '1997' : '2026')),
-      hud: () => t('set_h_hud_' + (s.hud === 'lba' ? 'lba' : UI613B && this.touch ? 'modern_touch' : 'modern')),   // (UI-613 part 2: no minimap on touch)
+      hud: () => HUD2412 ? t('set_h_hud24_' + (s.hud === 'lba' ? 'lba' : 'modern')) : t('set_h_hud_' + (s.hud === 'lba' ? 'lba' : UI613B && this.touch ? 'modern_touch' : 'modern')),   // (UI-613 part 2: no minimap on touch)
       weather: () => t('set_h_wx_' + (s.weather === 'off' ? 'off' : 'on')),
       music: () => t('set_h_music'), sfx: () => t('set_h_sfx'), voice: () => t('set_h_voice'),
       voiceMode: () => t('set_h_vm_' + (s.voiceMode === 'real' ? 'real' : 'expressive')),
@@ -3085,6 +3089,7 @@ class Game {
       row(t(DESC[a]), b).prepend(lab);
     }
     row(t('ct_beh'), fixed(`${t('ct_hold', { k: 'Ctrl' })} + ${L('left')} / ${L('right')} · F1–F4 · ${L('cycle')}`));
+    if (HUD2412) row(t('ct_quick'), fixed(['q1', 'q2', 'q3', 'q4', 'q5', 'q6'].map((a) => keyFor(a) ? L(a) : '').filter(Boolean).join(' · ')));
     row(t('ct_freecam'), fixed(`${L('camL')} / ${L('camR')} · ${t('ct_rdrag')}`));
     row(t('ct_mouse'), fixed(t('ct_mouse_keys')));
     el.style.setProperty('--rows', Math.ceil(el.children.length / 2));
@@ -3100,6 +3105,7 @@ class Game {
     const el = $('#padmap'); if (!el) return;
     const I = this.input, g = (c) => ctrlHtml(I, c), esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const fixedRows = [[t('ct_p_move'), g('ls'), 'move'], [t('ct_p_cam'), g('rs'), 'cam'],
+      ...(HUD2412 ? [[t('ct_p_quick', { x: I.hintOf('attack').ctrl ? I.hintOf('attack').text : I.padLabel('x'), y: I.hintOf('ball').ctrl ? I.hintOf('ball').text : I.padLabel('y') }), g('rt')]] : []),
       ...(CTL613 ? [[t('ct_p_behs', { n: t('beh_normal'), a: t('beh_athletic'), g: t('beh_aggressive'), d: t('beh_discreet') }), g('dpad'), 'dpad']]
         : ['normal', 'athletic', 'aggressive', 'discreet'].map((b, i) => [t('ct_p_beh', { b: t('beh_' + b) }), g(['du', 'dr', 'dd', 'dl'][i])]))];
     const DESC = { action: 'ct_p_a', dodge: 'ct_dodge', attack: 'ct_attack', ball: 'ct_ball', swap: 'ct_swap', focus: 'ct_focus', map: 'ct_p_lt', weapons: 'ct_wheel', inventory: 'ct_inv', pause: 'ct_pause', view: 'ct_view', r3: 'ct_p_r3' };
@@ -3319,6 +3325,7 @@ class Game {
     if (changed('camera')) this.camRig.setMode(s.camera);
     if (changed('camDist')) this.camRig.setFollowDistance(s.camDist);   // (CAM-FOLLOW: Follow's distance and height)
     if (changed('hud')) this.hud.setStyle(s.hud === 'lba');
+    if (changed('hud') || changed('minimap')) this.quick.style(s);
     // comfort: dialogue speed (LBA2 types 50 chars/s), subtitle size, camera shake
     this.hud.textRate = { slow: 28, normal: 50, fast: 95, instant: 1e9 }[s.textSpeed] ?? 50;
     // AUTO-TALK (the user, 5.11: "when characters talk, the conversation should move on by itself unless the settings say
@@ -4774,7 +4781,8 @@ class Game {
     this.behMenu.show(false);
     // weapon selector (hold X / RT): the world slows to a crawl while choosing
     const frameDt = dt;
-    if (input.down('weapons') && h.combat.owned().length > 1) {
+    const quickShut = this.quick.keys(input);   // (HUD-2412: 5–9 and 0, or the wheel's button and a place's on a pad; a use there shuts the wheel)
+    if (input.down('weapons') && !quickShut && h.combat.owned().length > 1) {
       this.hud.weaponSelect(true, h, input);
       dt *= 0.12;
     } else if (this.hud.wselOpen) { const w = this.hud.weaponSelect(false, h, input); if (w) h.combat.equip(w); }
@@ -4850,6 +4858,7 @@ class Game {
     // (INTERACT-PICK: what the prompt on screen offers, for the tip panel's key line: it names the key only for this)
     this.promptFor = this.hud._prompt ? it : null;
     this.hud.stats(h);
+    this.quick.draw();
     // (where he is and the doors he used, for the maps; the region's map drawn a slice further; the minimap when shown.
     //  RENDER-INV: once per displayed frame: a slow frame's catch-up steps each drew another slice of the map)
     if (!this._inner) this.hud.mapTick();
