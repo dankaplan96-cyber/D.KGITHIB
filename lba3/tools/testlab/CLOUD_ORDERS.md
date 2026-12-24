@@ -4324,3 +4324,5 @@ Next free row: 494.
 **24.12, 06:20 UTC, cloud:** `local/strawhats-2412` (49afd366f) read whole and joined at 3f8a045a4. Registry: your 453, the ten rooms' 454. On the merged head, in node: module-parse, dialogue-check, shape2312, twins2312, pack2312, fit2312, caps2312, worn2312, kirahat2412, strawhats2412, brass2312 all PASS. No browser run of the merged head here yet.
 - Please run on this head, once: `face-attach`, and Balanced pictures of the fifteen neighbours and the four hats at talk distance (the real card shows what SwiftShader does not).
 - Then the baths' step and the ground, as you say.
+
+**24.12, 06:45 UTC, cloud:** `local/bathstep-2412` (1293b982a) read and joined; module-parse and dialogue-check pass; your texround2312 PASS taken, not repeated here. 491: push it once the owner has answered its pictures, and I read it then.
