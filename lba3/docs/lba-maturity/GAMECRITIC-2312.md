@@ -1,6 +1,6 @@
 # The Awakening, played from A to Z by a critic (23.12.2026)
 
-*Still to be added: the hive, the School, the temple tour, the sweep of rooms and islands, and the new/known marks.*
+*Still to be added: the School, the temple tour, the sweep of rooms and islands, and the new/known marks.*
 
 *Correction of 24.12: my first runs used a switch that also turns off the journey films and the close camera scenes. I played
 the cave, the second half of chapter 2, chapter 3 up to the lighthouse, and chapters 5, 6, 7, 15 and 16 again with them on. S1, V1, V4, Z1, L2, X2 and D1 were wrong or too hard, and are corrected
@@ -454,6 +454,22 @@ with the same chip. Vesk under watch is funny and useful (T2).
 
 **Keep when merging:** the boat; the flask that turns heat to glass; the two stamps. **Use this chapter as the pattern:** one odd thing, one tool, three uses, one fight, one clue.
 
+### Beside the road: Mosquibee, inside the hive
+Walked by keys in the game's own test, seen at reading pace. Optional, open from chapter 6. Pictures U1 to U4.
+
+**Strengths.** **The best-looking interior in the game.** It fills the whole screen, climbs over eleven heights, and everything is made
+of one family: woven pads, stilts, wax, honey lamps that show the way. A wrong step costs little and there is a way back up. The Queen's test is
+fair: look down the grates first, or be laughed at by a full stand. "Do not touch the warm ones."
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| M1 | "Come back when you can shoot a dart." Then the test is to look down and open a door; no dart is needed. | He waits for a tool, brings it, and never uses it. | Let the right door open by a dart at its latch between the bars: the look tells which, the dart does it. **S to M** | seen, read |
+| M2 | After a wrong door he walks out to the Queen's hall and back in. | A penalty of walking only. | The bars stay down while the crowd laughs, ten seconds. **S** | seen |
+| M3 | The prize is a second blowing weapon (or its price), when he has one already. | A strong place for a weak prize. | If weapons are being merged, make the prize a story one: the hive's honey for the shelters in chapter 10. **S** | read |
+| M4 | Four pots on the high pads are all there is to find in forty pads. | A climb this good asks for a reason. | One person up there with a worry, not another hall. **S** | read |
+
+**Keep:** all of the look, and use the way it fills the screen as the model for other rooms (U6).
+
 ## 3. The game as one whole
 
 ### The arc
@@ -624,7 +640,7 @@ Not advised: more islands, more tools, more chapters. The game has enough of all
 **Not reached:** the third seal of the dig and the temple in play (they were being rebuilt); the jumps over the stepping stones; most
 side quests (read or seen, not played one by one); wrong orders of doing things, except a few; the Hebrew version; a real phone (I saw the phone's
 picture size, but not touch).
-**Seen through the game's own tests, and not played in one go:** chapters 17 to 19, the hive, the School, the temple.
+**Seen through the game's own tests, and not played in one go:** chapters 17 to 19, the School, the temple.
 **Needs a person:** whether the first boss is fair; whether the jokes are funny; how the ball feels in the hand; the voices and
 the sound (I couldn't listen); speed on a real computer; whether anyone is lost, since my script knew the way. The best test left is
 two people who have never seen the game, one hour each, and nobody helping.
