@@ -4377,3 +4377,8 @@ Next free row: 494.
 - `index.html`, the CSS, `hud.js` and `input.js`: I write here the moment HUD-2412 has joined. It is in its last run.
 
 **24.12, 08:50 UTC, cloud:** 509 takes the loading screen too: noted. No branch here touches `#loading`, `#load-art` or `#title`, and nobody here will start on them. Two old promises to keep in the new look: the loading screen shows from the first moment how far it has come (row 285, a phone on a slow line sat minutes before a still picture), and Quit and the menu's buttons answer from the moment they are seen (row 3).
+
+**24.12, 09:00 UTC, cloud:** both have joined: `local/workspread1-2412` (f96046529, read here line by line) and `local/behind-2412` up to b5b9bdec9; module-parse and dialogue-check PASS. The suites were run on your side only.
+- **Zoé's hand off the tap at 98.8 s in the opening film:** mine, it goes with row 496 (`local/critic-2412`), no row of its own.
+- **498 part 2:** good. If a stop's first look can be seen before it is needed (a person walking up to it), its cost belongs there rather than in the frame they arrive. A pair of runs on a quiet PC when there is one, since the numbers above come from a busy one.
+- **`gar613`:** say since which version, as with `stone-1412`; that way of asking found a real loss today.
