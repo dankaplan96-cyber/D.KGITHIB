@@ -29,6 +29,7 @@ import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the hearth's back sto
 import { SCHOOLPIT613 } from './softlock613.js';
 import { DP1 } from './desertpolish1.js';   // (DESERT-POLISH-1: the School's entrance hall and practice room; ?desertpolish1=old)
 import { buildSchoolFoyer, buildSchoolPractice } from './schoolrooms.js';
+import { DOORSCIT2412, clothDoor } from './doorscit2412.js';   // (DOORS-2412: the tent's opening)
 import { ROOMS161 } from './rooms161.js';
 import { buildSchool161 } from './rooms161e.js';   // (ROOMS-161e: the study hall at LBA2's size; ?rooms161=old: the hall below)   // (SOFTLOCK-VK613: the School's pit closed off, and a way out of it)
 import { buildTent161 } from './rooms161d.js';   // (ROOMS-161d: the tent's room at LBA2's size)
@@ -59,10 +60,10 @@ const starPlaque = (bg = '#2a5a8a') => canvasTex(256, 256, (x, W) => {
   x.beginPath(); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, r = k % 2 ? 34 : 104; x.lineTo(W / 2 + Math.cos(a) * r, W / 2 + Math.sin(a) * r); } x.closePath(); x.fill();
   x.fillStyle = '#ffffff'; x.beginPath(); x.arc(W / 2, W / 2, 16, 0, 7); x.fill();
 });
-const signTex = (text) => canvasTex(512, 128, (x, W, H) => {
+const signTex = (text, px = 44) => canvasTex(512, 128, (x, W, H) => {
   x.fillStyle = '#6a4a2a'; x.fillRect(0, 0, W, H);
   x.strokeStyle = '#3a2614'; x.lineWidth = 10; x.strokeRect(5, 5, W - 10, H - 10);
-  x.fillStyle = '#f4e2b0'; x.font = 'bold 44px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, H / 2 + 2);
+  x.fillStyle = '#f4e2b0'; x.font = `bold ${px}px serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, H / 2 + 2);
 });
 const pentaTex = () => canvasTex(256, 256, (x, W) => {
   x.fillStyle = '#a8957a'; x.fillRect(0, 0, W, W);   // (WORLD-ART-7: warm sandstone slabs, lighter than the grey walls)
@@ -92,15 +93,17 @@ function buildTentOutside(scene, physics) {
   //  gold ring. The profile's points are spaced about evenly along it, so the cloth's v follows the canvas)
   add(new THREE.LatheGeometry([[3.3, 0], [3.29, 0.55], [3.27, 1.1], [3.24, 1.6], [3.1, 2.15], [2.8, 2.65], [2.36, 3.1], [1.82, 3.5], [1.25, 3.86], [0.7, 4.22], [0.3, 4.6], [0.08, 4.86], [0.0001, 4.95]].map(([a, b]) => new THREE.Vector2(a, b)), 20), cloth, 0, 0, 0);
   // the door (east, toward the depot path): a dark opening, the flaps tied back
-  add(rbox(0.12, 1.55, 1.1, 0.02), MAT.flat('#141022'), 3.22, 0.78, 0);
-  for (const s of [-1, 1]) { const f = add(new THREE.ConeGeometry(0.36, 1.6, 3), MAT.flat('#e8c060', 0.8), 3.3, 0.8, s * 0.7); f.rotation.z = Math.PI; }
+  // (DOORS-2412: it was a black slab between two gold cones: an opening in the canvas now, its hangings drawn aside, lit within)
+  if (DOORSCIT2412) clothDoor(g, 3.27, 0, 0, Math.PI / 2);
+  else add(rbox(0.12, 1.55, 1.1, 0.02), MAT.flat('#141022'), 3.22, 0.78, 0);
+  if (!DOORSCIT2412) for (const s of [-1, 1]) { const f = add(new THREE.ConeGeometry(0.36, 1.6, 3), MAT.flat('#e8c060', 0.8), 3.3, 0.8, s * 0.7); f.rotation.z = Math.PI; }
   // the centre pole's star finial and a pennant (gold against the sky over the red)
   add(cyl(0.05, 0.05, 0.8, 6), MAT.wood('dark'), 0, 5.2, 0);
   const st = add(new THREE.OctahedronGeometry(0.26, 0), MAT.glow('#ffe080', '#ffb020', 1.2), 0, 5.75, 0);
   const pen = add(new THREE.PlaneGeometry(0.9, 0.35), MAT.flat('#e8c060', 0.8, { side: THREE.DoubleSide }), 0.48, 5.4, 0);
   // a sign by the path, as in the original: "Tent of the Weather Wizard"
   add(cyl(0.06, 0.07, 1.6, 6), MAT.wood('dark'), 4.4, 0.8, 1.9);
-  add(plane(1.5, 0.38), MAT.map(signTex('Tent of the Weather Wizard'), 0.8, { side: THREE.DoubleSide }), 4.4, 1.45, 1.9, Math.PI / 2);
+  add(plane(1.5, 0.38), MAT.map(signTex('Tent of the Weather Wizard', DOORSCIT2412 ? 36 : 44), 0.8, { side: THREE.DoubleSide }), 4.4, 1.45, 1.9, Math.PI / 2);
   physics.add({ type: 'cyl', x, z, r: 3.2, top: gy + 5 });
   return { door: { x: x + 3.75, z }, spin: (t) => { st.rotation.y = t; pen.rotation.y = Math.sin(t * 2.3) * 0.25; } };
 }

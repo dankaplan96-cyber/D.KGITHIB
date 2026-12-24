@@ -13,6 +13,7 @@
 // it has. No light, no shadow, no collider, no floor (roomfloor and exits as before). ?doors=old: as before.
 import * as THREE from 'three';
 import { M, canvasTex } from './props.js';
+import { DOORSCIT2412 } from './doorscit2412.js';
 import { LSKY } from '../engine/lightsky.js';
 
 // (doors2312.js's switch, read here: that file imports interiors.js, which imports this one)
@@ -37,7 +38,7 @@ const I = {
   planks: { floor: '#b07f4e', joint: '#6d4a2c', wall: '#dcc8a0', foot: '#6b4a30', tile: [1.6, 0.22], brick: true, spread: 0.2 },
   plates: { floor: '#7d878c', joint: '#5f696e', wall: '#8c979c', foot: '#4c5a60', tile: [0.8, 0.8] },
   hive: { floor: '#c8923c', joint: '#8a5a1c', wall: '#d8a850', foot: '#a87428', tile: [0.45, 0.4] },
-  sewer: { floor: '#6d6a5c', joint: '#4a4a42', wall: '#6a6a5e', foot: '#4c5248', tile: [0.5, 0.3], brick: true },
+  sewer: { floor: DOORSCIT2412 ? '#b3a88a' : '#6d6a5c', joint: DOORSCIT2412 ? '#7a705a' : '#4a4a42', wall: '#6a6a5e', foot: '#4c5248', tile: [0.5, 0.3], brick: true },
   dunes: { floor: '#b8a078', joint: '#8a7452', wall: '#b39a72', foot: '#8c7650', tile: [0.7, 0.5] },
 };
 // where a doorway leads, by its exit: a room's id (`room`) or a landing's key (`to`). One not listed here is left as it
@@ -55,6 +56,7 @@ const TO = {
   'bazoo-out': ['out', 'town'], 'pump-out': ['out', 'town'], 'baggage-out': ['out', 'town'], 'kc-fort-n': ['out', 'town'],
   'ticket-out': ['out', 'town'], 'pharmacy-out': ['out', 'town'], 'cschool-out': ['out', 'town'], 'tavern-out': ['out', 'town'], 'nbrhouse-out': ['out', 'town'], 'nellhouse-out': ['out', 'town'],
   'kc_pump-out': ['out', 'town'], 'kc_mill-out': ['out', 'town'], 'up-down': ['out', 'isle'], 'archive-gallery': ['out', 'isle'],
+  'wtent-out': ['out', 'town'], 'outdoor-office': ['out', 'town'],
   'zcell-out': ['out', 'isle'], 'terminal-out': ['out', 'town'], 'zterminal-out': ['out', 'isle'],
 };
 const HOMES = [[/^ih_ham_/, 'snow'], [/^ih_(kesh|post|house|s\d|hall|hacienda)/, 'desert'], [/^zh_/, 'isle'], [/^ih_/, 'isle']];

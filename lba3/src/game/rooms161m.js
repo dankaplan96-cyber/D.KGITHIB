@@ -31,6 +31,7 @@
 //   cave161mExit(to, game) → where 'cave51-out' / 'cave184-out' land (story/index.js exitTo())
 //   R.spots161m: { arena: { x, z, y, hw, hd } (the 14 × 14 m kept clear), alcove: { x, z, y, shelf } } in world metres:
 //     where the cloud puts the fight and the reward (LIFE-165)
+import { DOORSCIT2412 } from './doorscit2412.js';
 import { nearWay } from './fardoors2312.js';   // (DOORS-2312: the day at a cave's way out)
 import { WAYSIN2312, putWayIn } from './waysin2312.js';   // (DOORS-2312: a passage to see into, no flat dark sheet)
 import { FIX2312 } from './desertfix2312.js';
@@ -513,6 +514,8 @@ export function buildSpiderCave161(scene, physics) {
   // rubble on the floors, off the paths and outside the arena (small enough to walk over)
   rubble(k, C, crock, 91, 110);
 
+  // (DOORS-2412: nothing showed where the way out was: the ground goes on past its sill, and the day lies on the floor)
+  if (DOORSCIT2412) nearWay(B0, { x: C.door.x - OX, y: C.door.y, z: C.door.z + 0.05 - OZ, w: C.door.w + 0.1, to: ['out', 'isle'], day: 0.62, reach: 4.2, along: 2.2 });
   // light: the survey's bulbs (warm), the mouth's day at the door
   for (const [x, y, z] of lampPos) B.light('#ffd9a0', 2.2, 10, x + 0.5, y - 0.2, z + 0.5);
   B.light('#fff0d8', 2.6, 8, C.door.x, UP + 2.4, C.door.z - 1.6);

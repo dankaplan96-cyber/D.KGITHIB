@@ -27,7 +27,10 @@ vec3 waySee() {
   float tx = ((d.x > 0.0 ? W : -W) - o.x) / (abs(d.x) < 1e-4 ? 1e-4 : d.x), ty = ((d.y > 0.0 ? H : 0.0) - o.y) / (abs(d.y) < 1e-4 ? 1e-4 : d.y), tz = -D / d.z;
   tx = max(tx, 0.0); ty = max(ty, 0.0); float t = min(tx, min(ty, tz)); vec3 p = o + d * t; float q = -p.z, far = q / D;
   vec3 c; float shade, foot = smoothstep(0.0, 0.4, p.y) * 0.35 + 0.65, side = smoothstep(0.0, 0.35, W - abs(p.x)) * 0.4 + 0.6;
-  if (t == ty && d.y < 0.0) {
+  if (uWayKind.z > 0.5) {   // (DOORS-2412: a tent's: hangings in folds, boards underfoot)
+    if (t == ty && d.y < 0.0) { float b = fract(p.x / 0.2); c = uWayFloor * (0.82 + 0.18 * wayH(vec2(floor(p.x / 0.2), 2.0))) * mix(0.6, 1.0, smoothstep(0.0, 0.12, min(b, 1.0 - b))); shade = side; }
+    else { float s = t == tx ? q : p.x; c = uWayWall * (0.72 + 0.28 * sin(s * 15.0 + 0.8 * sin(s * 4.0))); shade = (t == ty ? 0.5 : 0.85) * foot; }
+  } else if (t == ty && d.y < 0.0) {
     if (uWayKind.y > 0.5) { float r = wayN(vec2(p.x * 3.0 + wayN(p.xz * 2.0) * 2.0, q * 4.0)); c = uWayFloor * (0.75 + 0.5 * smoothstep(0.55, 0.75, r)); }
     else c = uWayFloor * (cave > 0.5 ? wayRock(p.xz * 0.8) : wayStone(vec2(p.x, q), vec2(0.6, 0.5)));
     shade = side;
@@ -37,6 +40,7 @@ vec3 waySee() {
   float day = uWayDay * (0.10 + 0.95 * exp(-q * 1.25)) * mix(1.0, 0.78, smoothstep(0.0, 0.5, q));
   // the lamp round the turn: from the right-hand side of the far end
   float lamp = far * far * (0.35 + 0.65 * smoothstep(-1.0, 1.0, p.x / W));
+  if (uWayKind.z > 0.5) lamp = 0.2 + 0.95 * far;   // (a tent's room begins at once)
   return c * shade * (vec3(day) + uWayLamp * lamp);
 }
 `;
@@ -44,6 +48,7 @@ const V = (hex, k = 1) => { const c = new THREE.Color(hex); return new THREE.Vec
 
 // the doorway's shape, its foot's middle at the origin: a plain head, a round one, or a rough mouth in the rock
 function shapeOf(w, h, head) {
+  if (Array.isArray(head)) { const s = new THREE.Shape(); head.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.closePath(); return new THREE.ShapeGeometry(s); }   // (DOORS-2412: its outline as given)
   if (head === 'flat') { const g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0); return g; }
   const s = new THREE.Shape(), a = w / 2;
   if (head === 'round') { const y = h - a; s.moveTo(-a, 0); s.lineTo(a, 0); s.lineTo(a, y); s.absarc(0, y, a, 0, Math.PI, false); s.lineTo(-a, 0); return new THREE.ShapeGeometry(s, 10); }
@@ -52,10 +57,10 @@ function shapeOf(w, h, head) {
   P.forEach(([x, y], i) => (i ? s.lineTo(x * a, y * h) : s.moveTo(x * a, y * h))); s.closePath(); return new THREE.ShapeGeometry(s);
 }
 
-// w, h: the doorway (m). head: 'flat' | 'round' | 'cave'. wall, floor: the passage's stone. cave: rough rock. water: its floor is
+// w, h: the doorway (m). head: 'flat' | 'round' | 'cave'. wall, floor: the passage's stone. cave: rough rock. cloth: a tent's hangings. water: its floor is
 // water. lamp: the tone of the light within (null: none). depth: to where it turns. → a mesh facing +z, its foot at y 0
-export function wayIn({ w, h, head = 'flat', wall = '#9a8c78', floor = '#a89a84', cave = false, water = false, lamp = '#ffb060', depth = 3.4 }) {
-  const U = { uWayBox: { value: new THREE.Vector3(w, h, depth) }, uWayWall: { value: V(wall) }, uWayFloor: { value: V(floor) }, uWayLamp: { value: lamp ? V(lamp, 0.75) : new THREE.Vector3() }, uWayKind: { value: new THREE.Vector3(cave ? 1 : 0, water ? 1 : 0, 0) }, uWayDay: { value: 1 } };
+export function wayIn({ w, h, head = 'flat', wall = '#9a8c78', floor = '#a89a84', cave = false, water = false, cloth = false, lamp = '#ffb060', depth = 3.4 }) {
+  const U = { uWayBox: { value: new THREE.Vector3(w, h, depth) }, uWayWall: { value: V(wall) }, uWayFloor: { value: V(floor) }, uWayLamp: { value: lamp ? V(lamp, 0.75) : new THREE.Vector3() }, uWayKind: { value: new THREE.Vector3(cave ? 1 : 0, water ? 1 : 0, cloth ? 1 : 0) }, uWayDay: { value: 1 } };
   const m = new THREE.MeshBasicMaterial({ color: '#ffffff' });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);

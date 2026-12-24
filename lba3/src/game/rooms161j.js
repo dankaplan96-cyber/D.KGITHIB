@@ -39,6 +39,7 @@
 //   BAGGAGE161 the claim hall's plan in BAGGAGE_PLAN's form (baggage.js exports it as BAGGAGE_PLAN with the switch on:
 //     roomlife.js's Osk, wave7world.js's back store and story/wave7.js read it); BAGDOWN161 the downstairs' frame
 import { CIT2212 } from './finishcit2212.js';
+import { DOORSCIT2412, lampStone } from './doorscit2412.js';
 import * as THREE from 'three';
 import { MAT, M, rbox, plane, cyl, sphere, torus, lathe, pipe, canvasTex, softMat, Kit, barrel, crate, pipeline, valveWheel, railing as railingP, noticeBoard } from './props.js';
 import { boxStack, sackPile, hanging, goodsShelf } from './roomdress.js';
@@ -202,7 +203,23 @@ export function buildSewer161(scene, physics, K) {
     B.col(X0 - T - 1.3, G.z, 0.3, G.w / 2 + 0.2, H);
     B.col(X0 - (T + 1.6) / 2, G.z, (T + 1.6) / 2, G.w / 2 + 0.3, 0, { seeThrough: true });
     // the tent's stair: an open arch, treads rising west into the dark
-    k.add(plane(E.w, E.h + 0.6), MAT.flat('#14181a', 1), X0 - T - 1.2, E.h / 2 + 0.3, E.z, Math.PI / 2);
+    if (!DOORSCIT2412) k.add(plane(E.w, E.h + 0.6), MAT.flat('#14181a', 1), X0 - T - 1.2, E.h / 2 + 0.3, E.z, Math.PI / 2);
+    // (DOORS-2412: the blue wash behind the walls stood 0.3 m behind both openings, so each was a flat blue sheet. The
+    //  wash is cut out there, below; behind it the passage and the stair, in the light of what they lead to: the
+    //  treasure room's candles, the lamps of the tent)
+    if (DOORSCIT2412) {
+      const xa = X0 - T, side = (z, x0, x1, y0, y1, l0, l1) => [[[x1, y0, z], [x0, y0, z], [x0, y1, z], [x1, y1, z]], [l1, l0, l0 * 0.8, l1 * 0.8]], top = (x0, x1, y, z0, z1, l0, l1) => [[[x1, y, z1], [x0, y, z1], [x0, y, z0], [x1, y, z0]], [l1, l0, l0, l1]], end = (x, y0, y1, z0, z1, l0, l1) => [[[x, y0, z1], [x, y0, z0], [x, y1, z0], [x, y1, z1]], [l0, l0, l1, l1]];
+      const F = [], W_ = [], x2 = xa - 1.6, L = (x) => 0.3 + 0.75 * Math.min(1, (xa - x) / 1.5);
+      for (let i = 0; i < 3; i++) { const p = xa - 1.6 * i / 3, q = xa - 1.6 * (i + 1) / 3; W_.push(side(g0 + 0.004, p, q, 0, G.h, L(p), L(q))); F.push(top(p, q, 0.006, g0, g1, L(p), L(q))); }
+      W_.push(end(x2 + 0.03, 0, G.h, g0, g1, 1.0, 0.7));
+      const T1 = 5, x3 = xa + 0.3 - 0.3 * (T1 + 1), M_ = (x) => 0.3 + 0.8 * Math.min(1, Math.max(0, xa - x) / 1.2);
+      for (let i = 0; i <= T1; i++) { const p = xa + 0.3 - 0.3 * i, q = p - 0.3, y = 0.2 * (i + 1);
+        F.push(top(p, q, y + 0.004, w0, w1, M_(p), M_(q))); F.push(end(p + 0.004, y - 0.2, y, w0, w1, M_(p) * 0.45, M_(p) * 0.6)); }
+      for (let i = 0; i < 4; i++) { const p = xa - (xa - x3) * i / 4, q = xa - (xa - x3) * (i + 1) / 4; W_.push(side(w0 + 0.004, p, q, 0, E.h + 0.9, M_(p), M_(q))); }
+      W_.push(end(x3 + 0.01, 1.2, E.h + 0.9, w0, w1, 1.1, 0.8));
+      wallBox(xa, X0, w0, w1, BASE, 0, rubbleM());   // (its sill: there was nothing underfoot before the first tread)
+      lampStone(k, 'w', stoneM().map, W_); lampStone(k, 'f', rubbleM().map, F);
+    }
     for (let i = 0; i < 4; i++) k.add(rbox(0.3, 0.2 * (i + 1), E.w, 0.02), rubbleM(), X0 - T + 0.15 - i * 0.3, 0.1 * (i + 1), E.z);
     for (const s of [-1, 1]) k.add(rbox(0.14, E.h - E.w / 2 + 0.05, 0.22, 0.03), capM(), X0 + 0.04, (E.h - E.w / 2 + 0.05) / 2, E.z + s * (E.w / 2 + 0.06));
     k.add(torus(E.w / 2 + 0.06, 0.11, 5, 16, Math.PI), capM(), X0 + 0.04, E.h - E.w / 2 + 0.05, E.z, Math.PI / 2);
@@ -240,7 +257,14 @@ export function buildSewer161(scene, physics, K) {
       const m = new THREE.MeshBasicMaterial({ map: t, fog: false, toneMapped: false }); m.userData.noShadow = true; return m; });
     const LN = W + 2 * T + 0.6 + EXT, LW = D + 2 * T + 0.6 + EXT;
     k.add(plane(LN, WH2), wash(1), X0 - T - 0.6 + LN / 2, BASE + WH2 / 2, Z0 - T - 0.3);                     // (north: fades past the east)
-    k.add(plane(LW, WH2), wash(-1), X0 - T - 0.3, BASE + WH2 / 2, Z0 - T - 0.6 + LW / 2, Math.PI / 2); }   // (west: fades past the south; its plane's −x is the world's +z)
+    // (DOORS-2412: cut out behind the west wall's two openings)
+    const westWash = () => {
+      if (!DOORSCIT2412) return plane(LW, WH2);
+      const cz = Z0 - T - 0.6 + LW / 2, cy = BASE + WH2 / 2, sh = new THREE.Shape(); sh.moveTo(-LW / 2, -WH2 / 2); sh.lineTo(LW / 2, -WH2 / 2); sh.lineTo(LW / 2, WH2 / 2); sh.lineTo(-LW / 2, WH2 / 2); sh.closePath();
+      for (const [d, up] of [[O.gate, 0], [O.tent, 0.9]]) { const h = new THREE.Path(), a = cz - d.z - d.w / 2, b = a + d.w, y0 = -0.02 - cy, y1 = d.h + up - cy; h.moveTo(a, y0); h.lineTo(a, y1); h.lineTo(b, y1); h.lineTo(b, y0); h.closePath(); sh.holes.push(h); }
+      const g = new THREE.ShapeGeometry(sh), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / LW + 0.5, uv.getY(i) / WH2 + 0.5); return g;
+    };
+    k.add(westWash(), wash(-1), X0 - T - 0.3, BASE + WH2 / 2, Z0 - T - 0.6 + LW / 2, Math.PI / 2); }   // (west: fades past the south; its plane's −x is the world's +z)
   // the corner pillars with their gargoyles (the far ones tall, the near ones short)
   const garg = K.gargoyleGeo();
   const corner = (x, z, top, face) => {

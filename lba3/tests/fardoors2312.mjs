@@ -6,7 +6,7 @@
 //   6 Desert Island is built: six ways in outside have their passage (the monster cave's is made in play), its colliders and ground are as before
 //   5 (near walls) the same: where each leads is known, or it is on the list
 //   4 no face shows outside its doorway: each corner's sight line passes the wall behind the frame, within its ends, under its top
-// node tests/fardoors2312.mjs [out.json]
+// node tests/fardoors2312.mjs [out.json]      OLD=doorscit: against ?doorscit=old instead (DOORS-2412, the Citadel's rooms)
 import { registerHooks } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -33,6 +33,7 @@ function main() {
   say(left.every((d) => KNOWN[d.id + '>' + d.to]), `3 ${N.doors.length} plain doorways: ${drawn.filter((d) => d.kind === 'out').length} to the open air, ${drawn.filter((d) => d.kind === 'in').length} to another room, ${left.length} left as they were`, '\n     ' + left.map((d) => `${d.id}>${d.to}: ${KNOWN[d.id + '>' + d.to] || 'NOT KNOWN'}`).join('\n     '));
   say(!N.leaks.length, '4 no face shows outside its doorway', N.leaks.slice(0, 12).join(' | '));
   { const n = N.near, un = n.filter((d) => !d.kind); say(un.every((d) => KNOWN[d.id + '>' + d.to]), `5 ${n.length} near doorways: ${n.filter((d) => d.kind === 'out').length} to the open air, ${n.filter((d) => d.kind === 'in').length} to another room, ${un.length} left as they were`, un.map((d) => '\n     ' + d.id + '>' + d.to + ': ' + (KNOWN[d.id + '>' + d.to] || 'NOT KNOWN')).join('')); }
+  if (process.env.OLD) console.log('     changed:', cost.map((c) => `${c.id} +${c.d} draws +${c.t} tris`).join(', ')); else
   say(N.ways?.length === 6 && !O.ways?.length && N.desert.cols === O.desert?.cols && N.desert.ground === O.desert.ground, `6 Desert Island: ${N.ways?.length} ways in with a passage behind; its colliders and its ground as with ?doors=old`, JSON.stringify(N.ways));
   if (N.failed.length) console.log('     areas not built here:', N.failed.join('; '));
   if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify({ cost, doors: N.doors }, null, 1));
@@ -44,7 +45,7 @@ async function one(side, OUT) {
   const any = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' || k === 'height' ? 64 : k === 'data' ? new Uint8ClampedArray(64 * 64 * 4) : any()), apply: () => any(), set: () => true });
   const canvas = () => ({ width: 64, height: 64, style: {}, getContext: () => new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'getImageData' || k === 'createImageData' ? (a, b, w, h) => ({ data: new Uint8ClampedArray(Math.max(4, (w || a || 1) * (h || b || 1) * 4)), width: w || a, height: h || b }) : k === 'measureText' ? () => ({ width: 10 }) : () => any()), set: (t, k, v) => { t[k] = v; return true; } }), toDataURL: () => '', addEventListener() {} });
   globalThis.document = { createElement: () => canvas(), createElementNS: () => canvas(), addEventListener() {}, body: {}, documentElement: {}, querySelector: () => null, getElementById: () => null };
-  globalThis.location = { search: side === 'old' ? '?doors=old' : '', href: 'http://x/', hash: '' }; globalThis.window = globalThis; globalThis.addEventListener ??= () => {}; globalThis.localStorage = { getItem: () => null, setItem() {} };
+  globalThis.location = { search: side === 'old' ? (process.env.OLD ? `?${process.env.OLD}=old` : '?doors=old') : '', href: 'http://x/', hash: '' }; globalThis.window = globalThis; globalThis.addEventListener ??= () => {}; globalThis.localStorage = { getItem: () => null, setItem() {} };
   globalThis.ImageData = class { constructor(a, b, c) { if (typeof a === 'number') { this.width = a; this.height = b; this.data = new Uint8ClampedArray(a * b * 4); } else { this.data = a; this.width = b; this.height = c; } } };
   let s0 = 7; Math.random = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647;   // (both sides the same dice)
   console.warn = console.info = () => {};
