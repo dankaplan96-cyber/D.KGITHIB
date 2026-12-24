@@ -1,6 +1,6 @@
 // CONTPEOPLE-2312 (docs/lba-maturity/CONTPEOPLE-2312.md): Continue on Principal Island builds its people under the loading picture.
 //   0  (no browser) the list is what the island's stories ask for, and no other place fetches people of its own once he is there
-//   1  every resident is there as the picture leaves, and each model was asked for once; ?contpeople=old: they come later, in view
+//   1  every resident is there as the picture leaves, and each model was asked for once, at Continue or by the game's start (a look-alike's shape, twins2312.js); ?contpeople=old: they come later, in view
 //   2  keys and clicks under the picture do nothing in play, a key held over does nothing until pressed again; old: they act
 //   3  a model that never answers (sound off) keeps him about 8 s, one that fails not longer; their people come later
 //   4  the tab in the background: the load goes on, and the picture leaves once he is back, with everyone there
@@ -43,12 +43,12 @@ const REC = ([v, set]) => {
 async function game(q, sv, { set = null, routes = null } = {}) {
   const { browser, page, context } = await launch({ width: 960, height: 540 });
   await context.addInitScript(REC, [sv, set]);
-  const asks = {}; page.on('request', (r) => { const m = r.url().match(/assets\/poly\/(\w+)\.json/); if (m) asks[m[1]] = (asks[m[1]] || 0) + 1; });
+  const asks = {}, start = {}; page.on('request', (r) => { const m = r.url().match(/assets\/poly\/(\w+)\.json/); if (m) asks[m[1]] = (asks[m[1]] || 0) + 1; });
   if (routes) await routes(page);
   await open(page, '?nocine' + q, { freeze: false });
   await page.evaluate(() => { const a = game.applySave; game.applySave = function (...x) { window.__rec.push({ what: 'applied', ...window.__now() }); return a.apply(this, x); }; });
   const seen = (what, ms = 60000) => page.waitForFunction((w) => window.__rec.find((r) => r.what === w), what, { timeout: ms, polling: 50 }).then((h) => h.jsonValue());
-  return { browser, page, asks, seen, now: () => page.evaluate(() => window.__now()), press: async () => { for (const k in asks) delete asks[k]; await page.click('[data-act="continue"]'); return seen('up'); } };
+  return { browser, page, asks, start, seen, now: () => page.evaluate(() => window.__now()), press: async () => { for (const k in asks) { start[k] = asks[k]; delete asks[k]; } await page.click('[data-act="continue"]'); return seen('up'); } };
 }
 const slow = (name, ms) => (page) => page.route(`**/poly/${name}.json`, async (r) => { await sleep(ms); r.fallback().catch(() => {}); });
 const far = (a, b) => +Math.hypot(a.x - b.x, a.z - b.z).toFixed(2);
@@ -66,10 +66,10 @@ async function island(q, held) {
   for (const c of ['ArrowUp', 'ArrowDown']) { await k.down(c); await sleep(600); await k.up(c); moved = Math.max(moved, far(await G.now(), b)); }
   await sleep(4000); const end = await G.now();
   await G.browser.close();
-  return { gone, held: { state: a.state, moved: far(a, gone) }, after: { state: end.state, moved }, people: [gone.people, end.people], twice: LIST.filter((n) => G.asks[n] !== 1) };
+  return { gone, held: { state: a.state, moved: far(a, gone) }, after: { state: end.state, moved }, people: [gone.people, end.people], early: LIST.filter((n) => G.start[n]), notOnce: Object.fromEntries(LIST.map((n) => [n, (G.start[n] ? 1 : 0) + (G.asks[n] || 0)]).filter((r) => r[1] !== 1)) };   // (what the start brought needs no asking; none at all, or again: not once)
 }
 const N = await island('', 'p68Pember'), O = await island('&contpeople=old', 'tessa');
-check('1 everyone is there as the picture leaves, each model asked for once', N.gone.room === 'p68' && N.people[0] === N.people[1] && N.gone.draws >= 3 && !N.twice.length, { people: N.people, draws: N.gone.draws, twice: N.twice });
+check('1 everyone is there as the picture leaves, each model asked for once', N.gone.room === 'p68' && N.people[0] === N.people[1] && N.gone.draws >= 3 && !Object.keys(N.notOnce).length, { people: N.people, draws: N.gone.draws, byStart: N.early, notOnce: N.notOnce });
 check('1 ?contpeople=old: they come after it', O.people[1] - O.people[0] >= 40 && O.people[1] === N.people[1], { people: O.people });
 check('2 what was pressed under the picture does nothing, the same key pressed again moves him', N.held.state === 'play' && N.held.moved < 0.05 && N.after.moved > 0.3, { held: N.held, after: N.after });
 check('2 ?contpeople=old: the held key moves him', O.held.state !== 'play' || O.held.moved > 0.3, { held: O.held });
