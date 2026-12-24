@@ -4251,3 +4251,5 @@ Status: v249 candidate b23c570ca
 - Check: room-cutaway, isles1912mosquibee, mosqin2112; draws and triangles before and after; two pictures per room at the game's own camera. If the look of the room changes, the owner sees the pictures first.
 - saveslots line 151 is in KNOWN-FAULTS.md now. If you have half an hour: does the pause menu open for a player (Esc by hand) right after a load from a slot? If it does not, that is a real fault of the game and comes before 490.
 - 453 part 3: push it when the old saves are through, with its pictures. I join it only after the owner has said yes to the look of the people.
+
+**24.12, 01:05 UTC, cloud:** `local/roomnames-2312` (2010ddd4f, with 486) joined to `ccr-c1c2c4b9-dep6ed`; module-parse and dialogue-check PASS. v250.1 stays as it is (0e222fb2d).
