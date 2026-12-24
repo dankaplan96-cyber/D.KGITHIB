@@ -35,7 +35,7 @@ export class CoreClose {
     });
   }
   // beside the face, on the side of it that has the shell behind; chosen once a shot (it follows a head that moves a little)
-  face(a, { dist = 2.5, fov = 34, up = 0.12, off: only = null } = {}) {
+  face(a, { dist = 2.5, fov = 34, up = 0.12, off: only = null, side = 0.45 } = {}) {
     let sel = null;
     return () => {
       const H = this.head(a);
@@ -46,7 +46,7 @@ export class CoreClose {
           let ok = true;
           for (let k = 0.7; k <= d + 0.01 && ok; k += 0.3) ok = !solidAt(this.game, H.x + x * k, H.y + up, H.z + z * k, 0.3);
           if (ok && this.crowd(H.x + x * d, H.z + z * d, H, [a])) ok = false;
-          const cost = (ok ? 0 : 5) - 0.7 * ((x + z) / Math.SQRT2) + 0.45 * Math.abs(off) + (dist - d);
+          const cost = (ok ? 0 : 5) - 0.7 * ((x + z) / Math.SQRT2) + side * Math.abs(off) + (dist - d);
           if (cost < best) { best = cost; sel = { x, z, d }; }
         }
       }
