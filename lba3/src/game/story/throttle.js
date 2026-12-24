@@ -31,6 +31,7 @@ import { ChapterBase } from './base.js';
 import { t } from '../i18n.js';
 import { buildOrenPresence, buildGovernor, GOV_TOP } from '../orenpresence.js';
 import { shelterFrame } from './shelters.js';
+import { CRITIC } from '../critic2412.js';
 import { playJourney } from '../travelfilm.js';
 import { cyl, torus, MAT } from '../props.js';
 import { compose } from '../kit.js';
@@ -215,8 +216,10 @@ export class Throttle extends ChapterBase {
       }
       // (Gilbert: by the door until the B-7 is on; then at its lever, his hand on it)
       case 'gilbert': return f.th_lever ? at(RISER.f + 0.5, RISER.s + 0.12, FORT.ry + Math.PI) : at(2.6, 0.3, FORT.ry);
-      case 'tim': return at(2.3, 1.7, FORT.ry - 0.6);
-      case 'lulu': return at(2.0, 2.6, FORT.ry - 0.9);
+      // (CRITIC-2412 T2: once Zoé is back with the B-7 the work is at the riser, and the two of them stood at his back, a knot
+      //  of people with the lever inside it: they watch from two steps off)
+      case 'tim': return CRITIC && f.th_zoeDone ? at(4.0, -0.9, FORT.ry + Math.PI - 0.7) : at(2.3, 1.7, FORT.ry - 0.6);
+      case 'lulu': return CRITIC && f.th_zoeDone ? at(4.5, -0.1, FORT.ry + Math.PI - 0.5) : at(2.0, 2.6, FORT.ry - 0.9);
       // (Zoé: at home until her part; played during it; at the shelter after she has brought the B-7)
       case 'zoe': return f.th_zoeDone ? at(1.6, 0.9, FORT.ry + 0.4) : f.th_zoeGo ? null : R.house?.npcSpots?.zoe ?? undefined;
       case 'arthur': return R.house?.npcSpots?.arthur ?? undefined;
