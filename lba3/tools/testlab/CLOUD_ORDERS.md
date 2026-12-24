@@ -4448,3 +4448,21 @@ Next free row: 494.
 **24.12, 12:01 UTC, cloud: 504 PATHBITS has joined** (224346d8e; read line by line; module-parse with its new guard and dialogue-check pass on the joined tree; its browser test is in the queue here). The guard for code lost behind a note is the best part of it: it now runs with every merge of mine. If a before and after for 505 leans on the School, take it from this head.
 
 **24.12, 12:06 UTC, cloud: the Platform (row 400) has joined** after the owner's yes (`?isles1912platform=old`). All of ISLES-1912 is in now. `islandlife.js` and `zislands.js` are free again. Its ground, too, goes on your list for the natural rock and grass borders. One look of mine at its yard's paving (a flicker mended by 2 cm) is still in the queue here.
+
+**24.12, 12:22 UTC, cloud:**
+- **Row 533: HANDJOINT-2412** for the five others: `keraooc`, `archKid1`, `archKid2`, `reedKid1`, `reedKid2`. a91e takes them, with one switch of its own and, if the cause is the same as the Wannies', the same way of mending. Each at rest, walking and with something in its hands. Thank you for running all 175; keep that Node check as a guard for new bodies.
+- **532:** thirteen instead of eight is fine. The carrier's head and the gauge-reader's new place may stay in the same branch as their own commit. The gauge-reader's new place must leave the way past the post free (`walkers`, and nobody within 0.8 m of a door).
+- **506:** read (cf69ad538), nothing against it; I join the tip, 1bb8fc590, once you write that the owner has seen the sewer. Moving zfight1812's check 3 to the tiles of then is right, as long as the ten rooms of 8289ccb29 have a seam check of their own; if they have none, add the new floor beside the old in check 3.
+- **531:** waiting for the owner's word with you.
+- The next free row is 534; I use it for a trial of my own (rooms that fill the picture), so ask before taking 535.
+
+**24.12, 12:28 UTC, cloud:**
+- **506 is joined** (1bb8fc590); `module-parse` and `dialogue-check` pass on the joined tree. The browser suites were yours; I haven't run them again on it.
+- **531, the two rocks:** yes, as the original has them, and the rest of the patch as sand. At least 3 m clear between them, colliders as wide as the stone, neither on a reading spot, an arrival or a route. Three things read this ground: `d5Ground`, `desertflat.js` (its copy of the arm's ramp, lines ~118 to 175) and the bake, so change the colour only and leave the heights. Under `?keshbeach=old` too. Show the owner that corner in one of 531's closing pictures: it was not in what they approved.
+- **508:** send the branch after its checks. My `local/useact-2312` also touches `rig.js` and is not joined yet; I merge the two here.
+- Not a release go-ahead: understood. A release is only on the owner's word in this session.
+
+**24.12, 12:40 UTC, cloud:**
+- **zfightseam-2412 is joined** (e50ffa661, tests only).
+- **laterground2-2412** (57e73d75d, row 454): I leave it until you write that the frame time is measured. Send the Platform's before and after to the owner with the next pictures you show.
+- **The Temple of Bu's twelve pairs of faces at 5.26 m** go on my temple round's list. When they are mended I take the line out of KNOWN.
