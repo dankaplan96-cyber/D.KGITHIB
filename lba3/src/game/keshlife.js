@@ -35,6 +35,7 @@ import { AWNING317, capGeo, capH, site } from './fittings.js';   // (AWNING-317:
 // (DESERT-1812 D0: the cool room, Lumi, the sail, the screens and the board are desert1812/kesh.js's; the drift and the
 //  yacht's routes desert1812/paths.js's; the names here as before)
 import { COOL, LUMI, SAIL, SCREENS, BOARD } from './desert1812/kesh.js';
+import { KB2412 } from './keshbeach2412.js';   // (KESHBEACH-2412: the café's stall where the east heap stood)
 import { DRIFT, YACHT_ROUTES } from './desert1812/paths.js';
 import { D3 } from './desert1812/extras.js';   // (DESERT-1812 D3: Hesk's poles cut; ?desert1812=old)
 import { FINISH2112 } from './finish2112.js';   // (FINISH-2112: the cool room stair's cheek and head wall; ?finish2112=old)
@@ -275,7 +276,7 @@ export function buildKesh({ group, col, H, W, updaters, ox, oz }) {
     col({ type: 'box', x: sx, z: sz, hw: 0.72, hd: 0.25, top: gy + 0.95, noStand: true, seeThrough: true });
     out.shelf = { x: sx, z: sz };
     // spoil heaps either side (Kesh dug the door out), a shovel, planks of shoring
-    for (const [hx, hz, r, hh] of [[X0 - 0.9, Z1 + 1.6, 1.3, 0.8], [X1 + 2.1, Z1 + 1.3, 1.0, 0.65]]) {
+    for (const [hx, hz, r, hh] of [[X0 - 0.9, Z1 + 1.6, 1.3, 0.8], ...(KB2412 ? [] : [[X1 + 2.1, Z1 + 1.3, 1.0, 0.65]])]) {
       B.add(new THREE.SphereGeometry(r, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, hh / r, 0.8), sandM, hx, H(hx, hz) - 0.08, hz, 0, 0.4, 0);
       col({ type: 'cyl', x: hx, z: hz, r: r * 0.85, top: H(hx, hz) + hh, noStand: true });
     }

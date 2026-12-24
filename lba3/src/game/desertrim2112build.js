@@ -51,14 +51,18 @@ function cover() {
 }
 
 let rockMat = null;
+// (DESERTBLEND-2212: the cliff's own drawing, larger and at under half its contrast: the shapes carry the big calm faces, not the paint)
+export const RING_TILE = TILE * 1.6, RING_TINT = [1.09, 1.14, 1.02];
+export function ringRock() {
+  if (rockMat) return rockMat;
+  const cliff = tm('cliff', { vc: true, rough: 0.95 }), im = cliff.map.image; rockMat = cliff.clone(); rockMat.name = 'rimRock';
+  rockMat.map = ctex('rimRock', 256, 256, (x, S) => { x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, S, S); const d = x.getImageData(0, 0, S, S), a = d.data, m = [0, 0, 0]; for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) m[k] += a[i + k] / (S * S); for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) a[i + k] = m[k] + (a[i + k] - m[k]) * 0.42; x.putImageData(d, 0, 0); });
+  return rockMat;
+}
 export function buildRim({ R, B, col, H, physics }) {
   if (!RIM) return;
-  const cliff = tm('cliff', { vc: true, rough: 0.95 }), rocks = blendRing(H, TILE * 1.6, [1.09, 1.14, 1.02]);
-  if (rocks && !rockMat) {   // (DESERTBLEND-2212: the cliff's own drawing, larger and at under half its contrast: the shapes carry the big calm faces, not the paint)
-    const im = cliff.map.image; rockMat = cliff.clone(); rockMat.name = 'rimRock';
-    rockMat.map = ctex('rimRock', 256, 256, (x, S) => { x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, S, S); const d = x.getImageData(0, 0, S, S), a = d.data, m = [0, 0, 0]; for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) m[k] += a[i + k] / (S * S); for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) a[i + k] = m[k] + (a[i + k] - m[k]) * 0.42; x.putImageData(d, 0, 0); });
-  }
-  if (rocks) B.add(rocks, rockMat); else B.add(crags(H), cliff);
+  const cliff = tm('cliff', { vc: true, rough: 0.95 }), rocks = blendRing(H, RING_TILE, RING_TINT);
+  if (rocks) B.add(rocks, ringRock()); else B.add(crags(H), cliff);
   const solids = cover().map(offDeck);
   for (const c of solids) col({ type: 'cyl', x: c.x, z: c.z, r: c.r, top: H(c.x, c.z) + 1.4, seeThrough: true, block: true });
   for (const s of SLOTS) col({ type: 'box', x: (s.x0 + s.x1) / 2, z: (s.z0 + s.z1) / 2, hw: (s.x1 - s.x0) / 2, hd: (s.z1 - s.z0) / 2, rot: 0, top: DECK ? DK.top + 0.9 : 1.1, seeThrough: true, block: true, ...(DECK ? { noStand: true } : {}) });

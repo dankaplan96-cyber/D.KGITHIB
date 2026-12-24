@@ -62,21 +62,22 @@ const r1 = await ev(() => { const G = game, h = G.hero, out = {};
   G.enterRoom('desert', { ...dp.L(...PIER), a: Math.PI / 2 }, true); G.step(0.5); P.settle(); window.__dp1R = G.rooms.desert;
   const D5PIER = !!G.rooms.desert.d5, START = D5PIER ? [-86.0, -6.0] : [-104, 4];
   if (PIER[0] !== START[0]) { G.enterRoom('desert', { ...dp.L(...START), a: Math.PI / 2 }, true); G.step(0.5); P.settle(); }
-  out.square = dp.go(-77.0, 2.2);
+  const KB = !!G.rooms.desert.keshbeach;   // (KESHBEACH-2412: the beach before the bar and the lane's end; the ridge stands where the quay street lay)
+  out.square = dp.go(-77.0, KB ? 0.6 : 2.2);
   const R = dp.R(), F = R.dp1.fountain; out.fountain = dp.read(F.x + 2.0, F.z + 0.6, 'fountain');
   const cafe = R.dp1Reads.find((q) => q.id === 'cafe'); out.cafe = dp.read(cafe.x, cafe.z, 'cafe');
   const baz = R.dp1Reads.find((q) => q.id === 'bazaar'); out.bazaar = dp.read(baz.x, baz.z, 'bazaar');
-  out.arch = dp.go(-71.0, 3.6);
+  out.arch = KB ? dp.go(-60.0, 1.0) : dp.go(-71.0, 3.6);
   const bd = R.baldino.door; out.baldino = dp.go(bd.x - 3400 + Math.sin(bd.ry) * 1.4, bd.z + Math.cos(bd.ry) * 1.4);
   out.back = D5PIER ? dp.go(-86.0, -6.0) : dp.go(-102, 4);
   return out; });
-check('1a from the pier up the quay street to the harbour square, walked', r1.square.r === 'arrived', r1.square);
+check('1a from the pier over the beach to the café and the bar, walked', r1.square.r === 'arrived', r1.square);
 check('1b the fountain read in the square: dry while the pump is seized', r1.fountain.r !== 'go:stuck' && /dry/i.test(r1.fountain.said), r1.fountain);
 check('1c the café and the bazaar read: the drought on their slates', /NO WATER/.test(r1.cafe.said) && /WAITING/.test(r1.bazaar.said), { cafe: r1.cafe, bazaar: r1.bazaar });
-check("1d on under the arch to Baldino's door in Kesh's plaza, and back down to the pier", r1.arch.r === 'arrived' && r1.baldino.r === 'arrived' && r1.back.r === 'arrived', { arch: r1.arch, baldino: r1.baldino, back: r1.back });
+check("1d on up to the lane's end and to Baldino's door in Kesh's plaza, and back down to the pier", r1.arch.r === 'arrived' && r1.baldino.r === 'arrived' && r1.back.r === 'arrived', { arch: r1.arch, baldino: r1.baldino, back: r1.back });
 
 const r2 = await ev(() => { const G = game, out = {}, R = dp.R(), D = R.dp1;
-  out.square = dp.go(-78.0, 3.0);
+  out.square = R.keshbeach ? dp.go(-78.0, 0.6) : dp.go(-78.0, 3.0);
   if (D.route) {   // (CRATER-1912: the dunes, the flight, the south gate, the floor, the graves, the inner gate, the lane)
     const [a, b, c, d, ...rest] = D.route.map((q) => [q.x - 3400, q.z]);
     out.stepsTop = dp.go(...a, { tol: 0.8, maxT: 400 }); out.stepsFoot = dp.go(...b, { tol: 0.6 }); out.eastGate = dp.go(...c, { tol: 0.6 }); dp.go(...d, { tol: 0.6 });

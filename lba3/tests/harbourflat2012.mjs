@@ -68,6 +68,13 @@ async function session(q) {
       const parts = Object.fromEntries(Object.entries(groups).map(([k, g]) => [k, g.length >= 3 ? fit(g).plane : 0]));
       areas.push({ kind, id: A.id, n: pts.length, ramp: !lvl, curved: !!A.curved, spread: all.spread, plane: Math.max(...Object.values(parts)), parts: A.part ? parts : undefined, res, worst, mean: all.mean });
     }
+    // (KESHBEACH-2412: LBA2 has no street there: the beach before the bar level, and the sand's rise to the lane's end one
+    //  plane, each on its design)
+    const KB = await import('./src/game/keshbeach2412.js');
+    if (KB.KB2412) for (const [id, x0, x1, z0, z1, y] of [['kesh beach', -78, -68, -2, 1, () => KB.KB_BEACH], ['kesh rise', -65, -61.5, -0.9, 1.6, (x) => KB.KB_EDGE.y - 0.4 * (KB.KB_EDGE.x - x)]]) {
+      const pts = []; for (let x = x0; x <= x1 + 1e-6; x += 0.5) for (let z = z0; z <= z1 + 1e-6; z += 0.5) pts.push([x, z, H(x, z)]);
+      const all = fit(pts); areas.push({ kind: 'paved', id, n: pts.length, ramp: id === 'kesh rise', spread: all.spread, plane: all.plane, res: +Math.max(...pts.map(([x, z, h]) => Math.abs(h - y(x)))).toFixed(3), mean: all.mean });   // (held to the paving's 0.05 m)
+    } else
     // the quay street: along its line, 1 m in from its paved width's edges, its dry part; each straight piece one plane
     { const R = F.STREET_RAMP, pts = [], K = R.knots;
       const S = (await import('./src/game/desert1812/kesh.js')).STREET, L = F.STREET_LEN, ux = (S.bx - S.ax) / L, uz = (S.bz - S.az) / L;

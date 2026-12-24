@@ -20,6 +20,7 @@ import { BALDINO } from './desert73.js';
 // (DESERT-1812 D0: the square, the street, the kerb, the hatch and the washing line are desert1812/kesh.js's; the second
 //  graves and the cemetery's apron desert1812/crater.js's; the names here as before)
 import { SQUARE as SQUARE1, STREET, KERB, HATCH, WASH } from './desert1812/kesh.js';
+import { KB2412 } from './keshbeach2412.js';   // (KESHBEACH-2412: no quay street nor its kerb)
 import { GRAVES2, CEMETERY_DUNE, D4, C19 } from './desert1812/crater.js';
 export { KERB, HATCH, GRAVES2, WASH };
 import './text/desertpolish4.js';
@@ -46,7 +47,7 @@ export function dp4Warm(x, z) {
   if (!DP4) return 0;
   const sq = 1 - smoothstep(0, 0.8, Math.max(SQUARE.x0 - x, x - SQUARE.x1, SQUARE.z0 - z, z - SQUARE.z1));
   let st = 0;
-  if (x < KERB.x + 0.15 && x > STREET.ax - 2) {
+  if (!KB2412 && x < KERB.x + 0.15 && x > STREET.ax - 2) {
     const t = segT(x, z, STREET), px = STREET.ax + t * (STREET.bx - STREET.ax), pz = STREET.az + t * (STREET.bz - STREET.az);
     st = smoothstep(2.8, 1.8, Math.hypot(x - px, z - pz)) * smoothstep(KERB.x + 0.15, KERB.x - 0.05, x);
   }
@@ -110,7 +111,7 @@ export function buildPolish4(C) {
 
   // ================================================================ the old town's boundary: a kerb of red stone under the arch
   // (flush with the paving, 4 cm proud: no step; Port Ludo's warm paving ends at it, Kesh's grey begins: dp4Warm)
-  { const { x, z0, z1 } = KERB, n = 8;
+  if (!KB2412) { const { x, z0, z1 } = KERB, n = 8;
     // (DESERTLEFT-2112: on the street's end, which climbs the way up at a third: each stone laid in the ground's slope
     //  under it, along the street (rz) and across it (rx), so it stands 4 cm proud along its whole width, not 9 cm at its
     //  low edge and a centimetre under the sand at its high one. ?desertleft2112=old(-kerb): level stones, as before)

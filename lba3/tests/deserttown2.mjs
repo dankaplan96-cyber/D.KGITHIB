@@ -84,12 +84,12 @@ const v = await S.ev(() => { const r = {}; const go = (id, from, pts) => { TT.pu
   go('plaza up to the lane, down to the beach', [-53, -20], [[-53, -17], [-53, -11], [-58, -12], [-64.5, -12]]);
   go('lane east, down to the low lane, up to the terrace and Baldino\'s door', [-53, -11], [[-45, -11], [-39.5, -11], [-39.5, -7], [-40, -3.5], [-43.6, -4]]);
   go('low lane north to the plaza', [-39.5, -11], [[-39.8, -16], [-40.5, -21]]);
-  go('lane south, under the arch, down the flight to the quay street', [-54, -11], [[-54, -2], [-57.5, 1.4], [-63.7, 0.85], [-68, 1.2]]);
+  go('lane south, past the town\'s sign, down the sand to the beach', [-54, -11], [[-54, -2], [-57.5, 1.4], [-63.7, 0.85], [-68, 1.2]]);
   go('lane round the lattice\'s south end to the terrace', [-54, 1], [[-54, 6], [-51.5, 8.2], [-46.6, 6.6]]);
   go('terrace, between the rocks, to the boy and his pebbles', [-42.5, -2.5], [[-46.3, 0.6], [-47, 2], [-48.4, 0.4]]);
   return r; });
 console.log('INFO walks, town', JSON.stringify(v));
-check('3 by the keys along every lane of the town\'s south half, to the plaza, the beach, the terrace and the quay street', Object.values(v).every((q) => q.r === 'arrived' && q.clear < 0.05), Object.fromEntries(Object.entries(v).filter(([, q]) => !(q.r === 'arrived' && q.clear < 0.05))));
+check('3 by the keys along every lane of the town\'s south half, to the plaza, the beach, the terrace and Kesh\'s beach', Object.values(v).every((q) => q.r === 'arrived' && q.clear < 0.05), Object.fromEntries(Object.entries(v).filter(([, q]) => !(q.r === 'arrived' && q.clear < 0.05))));
 check('4 the rocks and the bollards stand on the ground', m.solids.length >= 6 && m.solids.every((q) => q.foot < 0.05 && q.foot > -0.3), m.solids);
 // 4 the doors here: each house's room entered from before it and left again; the shut one answers
 const d = await S.ev(() => { const G = game, D = G.rooms.desert, o = TT.o, out = [], near = (q) => q.x - o.x > -68 && q.x - o.x < -34 && q.z - o.z > -48 && q.z - o.z < 8;

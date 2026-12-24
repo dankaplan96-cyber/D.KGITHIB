@@ -24,7 +24,7 @@ const SPOTS = JSON.parse(process.env.SPOTS || 'null') || [
   ['06-square', -49.0, -25.0, Math.PI],
   ['07-bazaar', -51.1, -31.2, Math.PI],
   ['08-cafe', -65.6, -1.6, Math.PI],
-  ['09-arch', -62.5, 0.9, Math.PI / 2],
+  ['09-lane-end', -62.5, 0.9, Math.PI / 2],
   ['10-baldino', -44.4, -4.0, -Math.PI / 2],
   ['11-lane', -56.0, -12.0, 0],
   ['12-oasis', -63.0, 47.0, -Math.PI / 2],

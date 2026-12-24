@@ -20,6 +20,7 @@ import { launch, open, menu, checker, quitAndKeep } from './lib/boot.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SCHOOL_YARD } from '../src/game/desert1812/crater.js';
+import { KB2412 } from '../src/game/keshbeach2412.js';
 const { check, done } = checker();
 const { browser, context, page } = await launch({ width: 960, height: 540 });
 const ev = (f, a) => page.evaluate(f, a);
@@ -176,7 +177,7 @@ async function area(label, group, want, place, min = 6, { mixed = false } = {}) 
 
 const DONE6 = { c6_started: true, c6_bridge: true, c6_lhar: true, c6_yorna: true, c6_heat: true, c6_thawed: true, c6_liftReady: true, c6_sword: true, c6_rope: true, c6_trip1: true, c6_trip2: true, c6_up: true, c6_done: true };
 const TRIP1 = { c6_started: true, c6_bridge: true, c6_lhar: true, c6_yorna: true, c6_heat: true, c6_thawed: true, c6_liftReady: true, c6_sword: true, c6_rope: true, c6_trip1: true };
-const TOWN = { room: 'desert', x: 3400 - 70, z: 3.4, a: Math.PI / 2 };   // (DESERT-POLISH-4: between the harbour square and Kesh, under the arch)
+const TOWN = { room: 'desert', x: 3400 - 70, z: KB2412 ? 0.6 : 3.4, a: Math.PI / 2 };   // (DESERT-POLISH-4: between the harbour square and Kesh, under the arch; KESHBEACH-2412: on the beach before the bar, the ridge stands at 3.4 now)
 const YARD = { room: 'desert', x: 3444, z: 3, a: 0 }, PLAZA = SCHOOL_YARD.x > 0 ? { room: 'desert', x: 3400 + SCHOOL_YARD.x, z: SCHOOL_YARD.z - 6.5, a: Math.PI } : { room: 'desert', x: 3343.5, z: -71.8, a: -1.5 }, LHAR = { room: 'hamalayi', x: 4290, z: 19.5, a: Math.PI }, CAMP = { room: 'hamalayi', x: 4346, z: -29.5, a: Math.PI };
 const run = (l) => !ONLY || ONLY.test(l);
 
