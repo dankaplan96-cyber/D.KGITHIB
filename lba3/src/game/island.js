@@ -51,6 +51,8 @@ import { parapet169 } from './build169.js';   // (BUILD-169: the passage's north
 import { ST1512 } from './stone1512.js';   // (STONE-1512: the promenade flight's sides in the walls' stone; ?stone1512=old)
 import { BUSY1812, B18, copeStones, COPE18 } from './busy1812.js';   // (BUSY-1812: the copings calm and straight; ?busy1812=old)
 import { FINISH2112 } from './finish2112.js';   // (FINISH-2112: the promenade flight's open side, a cheek wall; ?finish2112=old)
+import { GARBAGE2412 } from '../engine/garbage2412.js';   // (GARBAGE-2412: ?garbage=old)
+import { RopeTube } from './ropetube2412.js';
 import { sized } from '../engine/shapestore2312.js';   // (SHAPESTORE-2312: let go once their area is built; ?shapestore=old)
 
 // ================================================================== layout
@@ -1282,7 +1284,7 @@ function mooringLine(W, parent, bx = -77.7, bz = -2.5) {
   const L0 = parent.worldToLocal(bow.copy(bowLocal).applyMatrix4(boat.matrixWorld)).distanceTo(bitt) + 0.35;
   const line = { taut: 0 };
   const pts = Array.from({ length: 14 }, () => new THREE.Vector3());
-  let acc = 0;
+  let acc = 0, tube = null;
   const bittW = parent.localToWorld(bitt.clone());
   W.updaters.push((dt) => {
     acc += dt;
@@ -1301,6 +1303,13 @@ function mooringLine(W, parent, bx = -77.7, bz = -2.5) {
       const u = i / (pts.length - 1);
       pts[i].copy(bow).lerp(bitt, u);
       pts[i].y -= Math.sin(u * Math.PI) * sag;
+    }
+    // (GARBAGE-2412: the same numbers written straight into the rope's own buffers, no geometry made: ropetube2412.js)
+    if (rope && GARBAGE2412.on) {
+      const { position: p, normal: n } = rope.geometry.attributes;
+      (tube ??= new RopeTube(pts.length, 20, 0.022, 5)).write(pts, p.array, n.array);
+      p.needsUpdate = n.needsUpdate = true; rope.geometry.computeBoundingSphere();
+      return;
     }
     const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.022, 5, false);
     if (!rope) { rope = mesh(parent, geo, ropeMat, 0, 0, 0); rope.userData.keep = true; rope.visible = !line.hidden; return; }
