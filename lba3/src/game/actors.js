@@ -1129,7 +1129,7 @@ export class Hero extends Actor {
   // Sheathed (drawn nowhere) while he talks: a story or NPC conversation (game.say: state 'dialog') or a story
   // reveal camera beat before its hand-back. Only the drawn mesh is hidden; the equipped weapon and the wheel are
   // untouched, and the first play frame after the talk draws it again (SMALL-FIXES, FINDINGS row 17).
-  get sheathed() { const g = this.game, r = g.reveal; return g.state === 'dialog' || !!(r && r.on && !r.rel); }
+  get sheathed() { const g = this.game, r = g.reveal; return g.state === 'dialog' || (!!this.putAway && g.state !== 'play') || !!(r && r.on && !r.rel); }   // (putAway: the last dinner and its films, epilogue.js)
   syncSword() { if (this.hasSword || this.swordMesh) this.showSword(this.combat.weapon === 'sword'); }
   // the sword in the hand (only while it is the equipped weapon)
   showSword(on) {

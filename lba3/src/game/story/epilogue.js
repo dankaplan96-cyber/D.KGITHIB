@@ -13,6 +13,7 @@ import { playEnding, endingOn } from './ending.js';   // (#13: the ending film b
 import { Ch17Entry } from './ch17entry.js';   // (CH17-ENTRY: the flicker and the flare after the film, the envoy, the ferry; ?ch1718=old none)
 import { c18Verdict } from '../ch1718.js';   // (CH18-TRIAL: the verdict, for the cell's journal line; CH18-FEST: the cell's talk and Baldino's line by it)
 import { buildEmbassyView, buildIslandScaffold } from '../embassy17.js';   // (CH17-COUNCIL: and the island's own embassy in scaffolding until the landing)   // (CH17-ENTRY: the embassy in scaffolding, seen from Citadel's harbour, chapter 9 on)
+const DINNERHANDS = typeof location === 'undefined' || !/[?&]dinnerhands=old\b/.test(location.search);   // (DINNERHANDS-2412: handsEmpty below)
 
 // CH18-FEST: Baldino on Vesk, by the verdict (pulled clear at the core before it: the notes from his cell, as before)
 function baldinoKey(f) {
@@ -113,6 +114,7 @@ export class Epilogue extends ChapterBase {
   // nothing (the save is the dinner's, above: a save from before the film loads into free play as it always did)
   film(done) {
     if (!endingOn() || this.game.cine) { done(); return; }
+    this.handsEmpty(true);
     this.ending = playEnding(this, () => { this.ending = null; this.filmed = true; done(); });
     this.ending.start();
   }
@@ -123,6 +125,9 @@ export class Epilogue extends ChapterBase {
   // the Cold Flask's spray on the chapter's hot things (tools.js spray → Story.coldHit)
   pendingTalk(id) { return this.c17.c19.pendingTalk(id); }
   coldHit(o) { return this.on() && this.c17.c19.coldHit(o); }
+  // DINNERHANDS-2412: from the ending film to the end card nothing is in his hand, whatever he had chosen: update() above stops
+  // with the dinner, and the film showed him at the table with the sword drawn. Keep Exploring gives it back (afterEnding), and so does any play (Hero.sheathed).
+  handsEmpty(on) { const h = this.game.hero; h.putAway = on && DINNERHANDS; h.syncSword?.(); this.game.weapons?.updateHeld?.(); }
   sheathe() { const m = this.game.hero.swordMesh; if (m) m.visible = false; }
   update(dt) {
     if (this.on() && !this.f.ep_dinner) this.sheathe(); this.c17.update(dt);
@@ -148,6 +153,7 @@ export class Epilogue extends ChapterBase {
     g.audio.setMood?.('ending');
   }
   afterEnding() {
+    this.handsEmpty(false);
     this.f.ep_free = true;
     this.c17.fest.afterCard();   // (CH18-FEST: after the verdict's end card, the island's music again)
     // (after the film the three stood at the table under the card: Zoé and Arthur go back to their places for free play)
