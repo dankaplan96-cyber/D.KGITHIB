@@ -23,6 +23,7 @@
 // straps out of the shirt, no teeth where the waistcoat went into it on the shoulders, its front edge straight up to them.
 // An apron's braces (Pippa's first): the shirt came out over them on the back when the arms turned in. And the strap across the chest of the
 // reed people's children (later) went into it halfway.
+// And the hooded Wannies (Garrick): the robe's collar and top came through the hood's cape in white shards.
 //
 // COLLAR. A ring of twelve squares whose lower edge lay in the shirt all round but in front: from the side and behind there was no collar,
 // and the neck stood in a hole. It lies on the shirt all round now, its upper edge along the neck, and over the straps.
@@ -55,6 +56,7 @@ export function people2412(P0, name, L, on = PEOPLE4) {
   if (on.straps && L.apron) braces(M);
   if (on.straps && L.race === 'reed') sling(M);
   if (on.collar && L.tunicTrim && !L.collar) collar(M);   // (over the straps)
+  if (on.collar && L.race === 'mole' && L.hood) cowl(M);
   if (on.tops && name !== 'arthur' && /quetch|bunny|child|undefined/.test(String(L.race))) tops(M);   // (against the straps and the collar too)
   if (on.caps && L.race === 'canal') caps(M);
   PEOPLE4.ms += performance.now() - t0;
@@ -270,6 +272,16 @@ function sling(M) {
   const [a, b] = ends.map((e) => e.slice(0, 3).map((x) => x / e[3])); let m = 0;
   for (let k = 2; k <= 20; k++) { const t = k / 20, q = a.map((x, i) => x + (b[i] - x) * t), z = far(cloth, q[0], q[1], 0, 0, 0, 1); if (z > 0) m = Math.max(m, (z + 0.003 - q[2]) / t); }
   if (m < 0.01) return; for (const v of foot) { const p = at(P, v); put(M, v, [p[0], p[1], p[2] + m]); } PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], sling: +m.toFixed(4) };
+}
+
+// ---- the hooded Wannies: the robe's own collar, a flat ring in the trim's colour, is still there under the hood's cape, 266 mm from the middle, and
+// the cape lies closer than that between its corners: white shards behind the ear and at the throat, more of them bent forward. The robe's top lies
+// just where the cape's does and came out at the hood's edge. Both go in by a fifth; the cape hides all of them
+function cowl(M) {
+  const { P, name, L } = M, tb = P.bones.indexOf('torso'), cloth = num(L.tunic), T = []; for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (P.si[v * 4] === tb && ink(P, v) !== cloth) T.push(v);
+  const ring = pieces(P, T).find((t) => t.length === 40 && (([a, b]) => b - a < 0.1)(span(P, t, 1)) && [0, 2].every((i) => (([a, b]) => a < -0.2 && b > 0.2)(span(P, t, i)))); if (!ring) return;
+  const y0 = span(P, ring, 1)[0] - 0.005, robe = inked(P, cloth), done = new Set(); let k = 0;
+  for (const t of [...ring, ...robe]) for (let v = t; v < t + 3; v++) { const p = at(P, v); if (p[1] < y0 || done.has(v)) continue; done.add(v); put(M, v, [p[0] * 0.8, p[1], p[2] * 0.8]); k++; } PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], cowl: k };
 }
 
 // ---- the collar: a ring of twelve squares, its lower edge inside the shirt all round but in front
