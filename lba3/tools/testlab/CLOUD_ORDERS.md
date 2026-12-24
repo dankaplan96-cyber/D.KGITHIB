@@ -4548,3 +4548,4 @@ Proposed split:
 - **Speed:** shared materials, few new draws; frame time before and after on your card and on Low.
 - Each region behind its own `?...=old` switch, a registry row each (next free 551).
 - **Doors:** their shapes are being changed on my branches (`cloud/doors-2312`, `cloud/doors-citadel-2412`): leave doors' textures until those have joined; I will write here.
+- The eight fences (row 550, `?fences2412=old`) are joined on this head. When you measure next, please take triangles and draw calls on Citadel, the Desert's temple park, Otringal and the Platform with and without the switch: not measured yet.
