@@ -220,6 +220,18 @@ their data is byte for byte the same.
 The houses' inner boxes (cast their shadow, never drawn) are not in the bake: it is given the lanes' and walls' own triangles, the
 solids of the physics beside them and the ground's heights, never a house's model. The houses' own shade is their model's.
 
+## The town again, after Kesh's beach end
+
+KESHBEACH-2412 (24.12) took the quay's flight and its join out of the lane's end and ran the border stones along it: `a block changed`
+in the town. All three areas were baked again in one run, on the head with WALLLINE-2312 in it. With `?keshbeach=old` the town is
+therefore plain, as with every old switch that moves its pieces.
+
+The harbour's needed it for an older fault: TEXROUND-2312 (a123afbe1) gave the quay's copings a course of long stones, each piece with
+its own place in the picture, and neither that change nor the bake after WALLLINE-2312 had both in it. The print counts places in the
+world, not in the picture, so it said nothing; at the copings' corners the laid triangles read the picture of the piece beside them.
+`desertao2212.mjs` (check 1, none smeared) has it. So: after a change of a baked piece's texture places, bake again too, and run
+that test.
+
 ## The bell's deck: no bake
 
 It was baked on 23.12 (a7b547ba4) and taken out again: at play distance one cannot tell it from the plain deck, and it cost 1,136

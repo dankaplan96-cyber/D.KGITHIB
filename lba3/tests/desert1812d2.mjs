@@ -9,7 +9,7 @@
 //      (Tarra's old house, (−50, 16)) lands before that house's door now (S36); each on the ground, clear
 //   4  ?desert1812=old: the houses' doors, the plaza, the fountain and the glider field as before
 //   5  desertpolish4's pieces at the new town: the hatch by the fountain (open and solid in the dry spell, shut after), the café's owner and the trader
-//      behind their counters, Baldino's letter box by his door, the kerb under the arch, the washing line off S35
+//      behind their counters, Baldino's letter box by his door, the lane's end on LBA2's line (the kerb: ?keshbeach=old), the washing line off S35
 //   6  the town's lamps, lattice, drying racks and the wire on their spots; each lamp's glass (lamp315) at its lamp, taken
 //      by lightlamps.js as a bulb
 // SERVE=1 answers this checkout.
@@ -19,6 +19,8 @@ import { LAMP as LAMP2112 } from '../src/game/desertbits2112.js';
 const LAMP = LAMP2112 && !/desertbits2112=old(-lamp)?\b(?!-)/.test(process.env.QUERY || '') ? 1 : 0;   // (DESERTBITS-2112: one more double street lamp, north of the harbour's apron)
 import { FINISH2112, QUAY2112 } from '../src/game/finish2112.js';
 import { DT2 as DT2112 } from '../src/game/deserttown2.js';
+import { KB2412, KB_EDGE } from '../src/game/keshbeach2412.js';
+const KB = KB2412 && !/(keshbeach|harbourflat|ferryquay2112|deserttown2|finish2112|desertpolish1|dp1fix|desertpolish4)=old\b/.test(process.env.QUERY || '');   // (KESHBEACH-2412: no kerb, no flight, no arch: the sand runs up to the lane's end)
 const FIN = FINISH2112 && !/finish2112=old\b/.test(process.env.QUERY || ''), DT2 = DT2112 && !/(deserttown2|harbourflat|ferryquay2112)=old\b/.test(process.env.QUERY || '');   // (DESERTTESTS2-2212)
 import { D5 } from '../src/game/desert1812/harbour.js';   // (DESERT-1812 D5: the pier, its head's lantern post and the landing at its end are gone; the landing is the inner quay's)
 const { check } = checker({ info: 'always' });
@@ -90,11 +92,15 @@ if (on(5)) {
   //  inside it, 2.5 m short of the arch; ?desertleft2112=old(-kerb): under the arch)
   // (DESERTTESTS2-2212: FINISH-2112 ended the paving further west, at QUAY2112.x0, and laid the flight from there up to
   //  the arch: the kerb is on the paving's new end, the flight fills the ground from it to the arch, no gap of 1 m)
+  // (KESHBEACH-2412: LBA2 has neither street nor kerb: the town's paving ends in one straight edge where the arch stood,
+  //  the sand before it; nothing to read there any more. ?keshbeach=old: the kerb)
   r.paveEnd = r.dl && FIN ? QUAY2112.x0 : r.paveEnd; r.flightTop = r.dl && FIN ? QUAY2112.x1 : null;
-  check(`5 Baldino's letter box by his door (${r.letterbox}, door ${r.baldinoDoor}); the kerb ${r.dl ? 'on the street\'s paving\'s end' : 'under the arch'} (x ${r.kerb}, the paving's end ${r.paveEnd}, the arch ${r.arch})`, !!r.letterbox && dist(r.letterbox, r.baldinoDoor) < 3.5 && (r.dl ? Math.abs(r.kerb - (r.paveEnd - 0.15)) < 0.01 && (FIN ? r.arch - r.flightTop < 1 : r.arch - r.kerb < 3) : r.kerb === r.arch), r);
+  if (KB) check(`5 Baldino's letter box by his door (${r.letterbox}, door ${r.baldinoDoor}); the lane's end (x ${KB_EDGE.x}) on LBA2's line, where the arch stood (${r.arch})`, !!r.letterbox && dist(r.letterbox, r.baldinoDoor) < 3.5 && Math.abs(KB_EDGE.x - r.arch) < 1, r);
+  else check(`5 Baldino's letter box by his door (${r.letterbox}, door ${r.baldinoDoor}); the kerb ${r.dl ? 'on the street\'s paving\'s end' : 'under the arch'} (x ${r.kerb}, the paving's end ${r.paveEnd}, the arch ${r.arch})`, !!r.letterbox && dist(r.letterbox, r.baldinoDoor) < 3.5 && (r.dl ? Math.abs(r.kerb - (r.paveEnd - 0.15)) < 0.01 && (FIN ? r.arch - r.flightTop < 1 : r.arch - r.kerb < 3) : r.kerb === r.arch), r);
   const rd = await ev(() => { const D = game.rooms.desert, back = TT.here(), use = (id) => { const q = D.reads.find((w) => w.id === id); if (!q) return null; const u = P.use(q.x, q.z, { near: 0.8, match: 1.5 }); P.settle(); return { r: u.r, id: u.target?.id, at: TT.here() }; };
     TT.put(-43.8, -3); const note = use('baldnote'); TT.put(-69, 0.8, Math.PI / 2); const kerb = use('kerb'); const up = TT.walk([[-61.5, 0.85], [-59.6, 0.85]]); TT.put(back.x, back.z); return { note, kerb, up }; });
-  check('5 by the keys: Baldino\'s letter box read from his terrace, the kerb read from the quay street, and on over it up to the arch', rd.note?.r === 'used' && rd.note.id === 'baldnote' && rd.kerb?.r === 'used' && rd.kerb.id === 'kerb' && rd.up.r === 'arrived', rd);
+  if (KB) check('5 by the keys: Baldino\'s letter box read from his terrace; no kerb to read on the beach; from it up the sand onto the lane\'s end', rd.note?.r === 'used' && rd.note.id === 'baldnote' && rd.kerb === null && rd.up.r === 'arrived' && rd.up.at.y > KB_EDGE.y - 0.02 && rd.up.at.y < KB_EDGE.y + 0.25, rd);
+  else check('5 by the keys: Baldino\'s letter box read from his terrace, the kerb read from the quay street, and on over it up to the arch', rd.note?.r === 'used' && rd.note.id === 'baldnote' && rd.kerb?.r === 'used' && rd.kerb.id === 'kerb' && rd.up.r === 'arrived', rd);
   const s = r.s35, inS35 = (p) => p && Math.abs(p[0] - s.x) < s.w / 2 + 0.3 && Math.abs(p[1] - s.z) < s.d / 2 + 0.3;
   check(`5 the washing line (${r.line}) and the washerwoman (${r.wash}) outside the flat house S35`, !inS35(r.line) && !inS35(r.wash), { line: r.line, wash: r.wash, s35: s });
 }
@@ -113,8 +119,8 @@ if (on(6)) {
     const n = (k) => K.pieces.filter((p) => p.name === k).length;
     const pieces = Object.fromEntries(['streetLampDouble', 'lanternPost', 'doorLantern', 'latticePanel', 'latticePillar', 'dryingRack', 'wireRun', 'warnSign'].map((k) => [k, n(k)]));
     return { pieces, lamps, far: lamps.filter((l) => l.d > 0.6), bulbs: lit.length, marked: lit.filter(Boolean).length }; });
-  check(`6 the pieces on their spots: ${JSON.stringify(r.pieces)}`, !r.none && r.pieces.streetLampDouble === 2 + LAMP && r.pieces.lanternPost === (D5 ? 8 : 9) && r.pieces.doorLantern === 3 && r.pieces.latticePanel === 12 && r.pieces.latticePillar === 7 && r.pieces.dryingRack === 2 && r.pieces.wireRun === 3 && r.pieces.warnSign === 2, r.pieces);
-  check(`6 each of the ${r.lamps?.length} lamps has its glass (lamp315) at its lamp spot, and lightlamps takes that glass as a bulb (${r.marked}/${r.bulbs} glass materials marked)`, r.lamps?.length === (D5 ? 15 : 16) + 2 * LAMP && !r.far.length && r.bulbs > 0 && r.marked === r.bulbs, { far: r.far, bulbs: r.bulbs, marked: r.marked });
+  check(`6 the pieces on their spots: ${JSON.stringify(r.pieces)}`, !r.none && r.pieces.streetLampDouble === 2 + LAMP && r.pieces.lanternPost === (D5 ? 8 : 9) - (KB ? 1 : 0) && r.pieces.doorLantern === 3 && r.pieces.latticePanel === 12 && r.pieces.latticePillar === 7 && r.pieces.dryingRack === 2 && r.pieces.wireRun === 3 && r.pieces.warnSign === 2, r.pieces);
+  check(`6 each of the ${r.lamps?.length} lamps has its glass (lamp315) at its lamp spot, and lightlamps takes that glass as a bulb (${r.marked}/${r.bulbs} glass materials marked)`, r.lamps?.length === (D5 ? 15 : 16) + 2 * LAMP - (KB ? 1 : 0) && !r.far.length && r.bulbs > 0 && r.marked === r.bulbs, { far: r.far, bulbs: r.bulbs, marked: r.marked });
 }
 // ---------------------------------------------------------------- 2 by the keys
 if (on(2)) {

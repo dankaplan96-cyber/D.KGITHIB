@@ -25,7 +25,7 @@ const GEO = new Map();
 function slot(name, kind, ao = null) {
   const key = ao ? null : name + '/' + kind; if (key && GEO.has(key)) return GEO.get(key);
   const base = BLEND_KIT.geometry(name, kind), S = BLEND_KIT.data()?.pieces?.[name]?.slots?.[kind]; if (!base || !S) return null;
-  const g = base.clone(), C = g.attributes.color, A = BLEND.ao ? bytes(ao || S.a) : null;
+  const g = base.clone(), C = g.attributes.color, A = BLEND.ao && (ao || S.a) ? bytes(ao || S.a) : null;
   if (A) for (let i = 0; i < C.count; i++) { const k = (A[i] || 107) / 255;   // (0: buried, blendRing)
     C.setXYZ(i, C.getX(i) * k, C.getY(i) * k, C.getZ(i) * k); }
   if (S.u) { const b = bytes(S.u), u = new Int16Array(b.buffer), U = new Float32Array(u.length); for (let i = 0; i < u.length; i++) U[i] = u[i] / 4096; g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); }
@@ -56,12 +56,14 @@ export function blendRing(H, tile, tint) {
   const g = laid(D, D.ring, H, tile, tint); g.userData.ring2212 = { tile, tint };   // (blendFar)
   return g;
 }
+// some of its stones by themselves (KESHBEACH-2412: the two on the old pier's ramp)
+export const blendStones = (list, H, tile, tint) => { const D = BLEND.rocks && BLEND_KIT.data(); return D?.ring ? laid(D, list, H, tile, tint) : null; };
 // (H null: a light part, whole: its foot stands in the ground)
 function laid(D, list, H, tile, tint) {
   const one = srgb1(D.shade1), P = [], N = [], U = [], C = [], m = new THREE.Matrix4(), nm = new THREE.Matrix3(), p = new THREE.Vector3(), n = new THREE.Vector3(), e = new THREE.Vector3(), f = new THREE.Vector3();
-  for (const [name, x, y, z, a, sx, sy, sz, ao] of list) {
+  for (const [name, x, y, z, a, sx, sy, sz, ao, lean = 0] of list) {
     const g = slot(name, 'stone', ao), hid = ao && bytes(ao), gp = g.attributes.position, gn = g.attributes.normal, gc = g.attributes.color, I = g.index;
-    m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, a, 0)), new THREE.Vector3(sx, sy, sz)); nm.getNormalMatrix(m);
+    m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(lean, a, 0)), new THREE.Vector3(sx, sy, sz)); nm.getNormalMatrix(m);
     const V = [], W = [], deep = [];
     for (let i = 0; i < gp.count; i++) { p.fromBufferAttribute(gp, i).applyMatrix4(m); n.fromBufferAttribute(gn, i).applyMatrix3(nm).normalize(); V.push([p.x, p.y, p.z]); W.push([n.x, n.y, n.z]); deep.push(!!H && p.y < H(p.x, p.z) - 0.1); }
     for (let i = 0; i < I.count; i += 3) {

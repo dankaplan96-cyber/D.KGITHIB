@@ -43,6 +43,7 @@ import { DBRK } from './desertbreak.js';
 // (DESERT-1812 D0: the square, the fountain, the café, the bazaar and the arch are desert1812/kesh.js's; the cemetery,
 //  its steps and the path to the School desert1812/crater.js's; the names here as before)
 import { SQUARE, FOUNTAIN, CAFE, BAZAAR, ARCH } from './desert1812/kesh.js';
+import { KB2412, KB_TABLE, KB_SIGN } from './keshbeach2412.js';   // (KESHBEACH-2412: the café's table in the open, a small sign for the arch)
 import { CEMETERY, STEPS_AT, CEMETERY_PATH, D4, HALL, hallAt, C19, CRATER_STONES, CRATER_GRAVES_READ, CRATER_FLIGHT } from './desert1812/crater.js';   // (CRATER-1912: C19, the crater as the original's: none of the cemetery's walls, rows, steps or path; its four stones, the flight's kerbs)
 export { SQUARE, FOUNTAIN, CAFE, BAZAAR, ARCH, CEMETERY };
 import * as THREE from 'three';
@@ -292,7 +293,11 @@ export function buildPolish1(C) {
     } else for (let i = 0; i < 6; i++) B.add(aw, i % 2 ? M.cream : M.red, K.x0 + (i + 0.5) * w / 6, g + 2.55, K.z1 + 0.8, -Math.PI / 2 - 0.3, 0, 0, w / 6, 1.7, 1);
     for (const s of [-1, 1]) { const px = cx + s * (w / 2 - 0.2), pz = K.z1 + 1.55; B.add(cyl(0.06, 0.06, 2.35, 6), M.dark, px, g + 1.17, pz); solid({ type: 'cyl', x: px, z: pz, r: 0.1, top: g + 2.3, seeThrough: true, noStand: true }); }
     // one table with two stools on the terrace, west of the fountain
-    { const tx = K.x0 + 0.95, tz = K.z1 + 1.35;
+    if (KB2412) {   // (KESHBEACH-2412: the table was half under the awning's post: now clear of it, west of the stall, its seats keshbeach2412build.js's)
+      const { x: tx, z: tz } = KB_TABLE, ty = H(tx, tz);
+      B.add(cyl(0.42, 0.42, 0.05, 12), M.plank, tx, ty + 0.62, tz); B.add(cyl(0.05, 0.08, 0.6, 6), M.dark, tx, ty + 0.3, tz);
+      solid({ type: 'cyl', x: tx, z: tz, r: 0.48, top: ty + 0.65, noStand: true });
+    } else { const tx = K.x0 + 0.95, tz = K.z1 + 1.35;
       B.add(cyl(0.42, 0.42, 0.05, 12), M.plank, tx, g + 0.74, tz); B.add(cyl(0.05, 0.08, 0.72, 6), M.dark, tx, g + 0.36, tz);
       for (const s of [-1, 1]) B.add(cyl(0.17, 0.15, 0.42, 8), M.wood, tx, g + 0.21, tz + s * 0.72);
       solid({ type: 'cyl', x: tx, z: tz, r: 0.48, top: g + 0.77, noStand: true });
@@ -375,7 +380,15 @@ export function buildPolish1(C) {
   }
   // the old arch over the street where the harbour ends and Kesh begins: KESH on its west face (read on the way up
   // from the pier), PORT LUDO on its east face (on the way down to it)
-  {
+  if (KB2412) {
+    // (KESHBEACH-2412: no arch: the original's lane ends on the sand in the open. The two names on a small board on a
+    //  post beside the lane's end: KESH to the beach, PORT LUDO to the town)
+    const { x, z } = KB_SIGN, g = H(x, z);
+    B.add(cyl(0.06, 0.07, 1.7, 6), M.dark, x, g + 0.6, z);
+    B.add(bbox(0.08, 0.36, 1.24, 0.01, 1), M.wood, x, g + 1.62, z);
+    solid({ type: 'cyl', x, z, r: 0.12, top: g + 1.8, seeThrough: true, noStand: true });
+    spots.push([x - 0.046, g + 1.62, z, -Math.PI / 2, 1.16, 1], [x + 0.046, g + 1.62, z, Math.PI / 2, 1.16, 0]);
+  } else {
     const A = ARCH, g = Math.min(H(A.x, A.z0), H(A.x, A.z1)), top = 4.0;
     for (const z of [A.z0, A.z1]) { const gz = H(A.x, z); B.add(bbox(0.7, top + g - gz + 0.4, 0.7, 0.06, 1.5), M.stone, A.x, (g + top + gz - 0.4) / 2, z); solid({ type: 'box', x: A.x, z, hw: 0.35, hd: 0.35, top: g + top }); }
     B.add(bbox(0.8, 0.55, A.z1 - A.z0 + 0.7, 0.06, 1.5), M.stone, A.x, g + top + 0.27, (A.z0 + A.z1) / 2);

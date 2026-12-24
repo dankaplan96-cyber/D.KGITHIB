@@ -1,6 +1,8 @@
 // DESERTLEFT-2112 (src/game/desertleft2112.js; docs/lba-maturity/DESERTLEFT-2112.md): the three faults DESERTWALK-2112
 // left on Desert Island. Short, chapter 4 (base-07-dig), the island built as in play (regions.buildAsync):
-//   1  kerb  the arch's red kerb lies on the quay street's paving's end (paved just west of it, sand just east of it,
+//   1  kerb  since KESHBEACH-2412 there is none (LBA2 has neither street nor kerb there): no paving, no tint, no read on its
+//            line, the sand walked over it up to the lane's end and back. With ?keshbeach=old (the ?desertleft2112=old-mud
+//            boot plays it, the kerb as this order left it) the arch's red kerb lies on the quay street's paving's end (paved just west of it, sand just east of it,
 //            across the paving's width there); its stones 2–6 cm proud at every point across them (a ray down onto
 //            each); the warm tint ends at it; its read says the same words; by the keys from the paving over it up the
 //            way and back
@@ -45,10 +47,10 @@ async function session(q, { walk = true } = {}) {
         for (const u of [-0.11, 0, 0.11]) { const x = k.x + u, g = H(x, z); ray.set(new THREE.Vector3(o.x + x, g + 0.5, o.z + z), down); ray.far = 0.75; const h = ray.intersectObjects(meshes, false)[0]; pr.push(h ? +(h.point.y - g).toFixed(3) : null); } }
       out.kerb.proud = [Math.min(...pr.map((v) => v ?? -1)), Math.max(...pr.map((v) => v ?? 9))];
       const rd = D.reads.find((q) => q.id === 'kerb'); out.kerb.read = rd ? [+(rd.x - o.x).toFixed(2), +(rd.z - o.z).toFixed(2)] : null;
-      if (walk && rd) {
-        put(k.x - 3.0, zm, Math.PI / 2);
-        const n = said.length, u = P.use(rd.x, rd.z, { near: 0.8, match: 2.0 }); P.settle(); out.kerb.use = { r: u.r, said: said.slice(n).join(' | ') };
-        put(k.x - 3.0, zm, Math.PI / 2); out.kerb.over = go([[k.x + 2.4, zm]]); out.kerb.back = go([[k.x - 3.0, zm]]);
+      if (walk) {
+        if (rd) { put(k.x - 3.0, zm, Math.PI / 2);
+          const n = said.length, u = P.use(rd.x, rd.z, { near: 0.8, match: 2.0 }); P.settle(); out.kerb.use = { r: u.r, said: said.slice(n).join(' | ') }; }
+        put(k.x - 3.0, zm, Math.PI / 2); out.kerb.over = go([[rd ? k.x + 2.4 : -60.2, zm]]); out.kerb.back = go([[k.x - 3.0, zm]]);
       }
     }
     // 2 the mud
@@ -81,8 +83,13 @@ async function session(q, { walk = true } = {}) {
 
 const now = await session('');
 console.log('INFO now', JSON.stringify(now));
-const k = now.kerb;
-check('1 kerb: on the street\'s paving\'s end: paved just west of it, sand just east of it', now.dl.kerb && k.paveW > 0.9 && k.paveE < 0.05, k);
+{ const k = now.kerb;
+  check('1 kerb: none on its line since KESHBEACH-2412: plain sand on both sides, no warm tint, no read', now.dl.kerb && k.paveW < 0.05 && k.paveE < 0.05 && k.warmW === 0 && k.warmE === 0 && !k.read && Math.abs(k.proud[0]) < 0.03 && Math.abs(k.proud[1]) < 0.03, k);
+  check('1 kerb: by the keys from the beach over its line up to the lane\'s end and back', k.over?.r === 'arrived' && Math.abs(k.over.at.y - 2.4) < 0.1 && k.back?.r === 'arrived', { over: k.over, back: k.back }); }
+const om = await session('&desertleft2112=old-mud&keshbeach=old');
+console.log('INFO old-mud', JSON.stringify(om));
+const k = om.kerb;
+check('1 kerb: on the street\'s paving\'s end: paved just west of it, sand just east of it', om.dl.kerb && k.paveW > 0.9 && k.paveE < 0.05, k);
 check('1 kerb: across the paving\'s width there (paved 0.3 m in from each of its ends, unpaved 0.4 m past them)', k.endsIn.every((v) => v > 0.5) && k.endsOut.every((v) => v < 0.5), { endsIn: k.endsIn, endsOut: k.endsOut });
 if (k.f2112 != null) check('1 kerb: at the quay flight\'s foot, where FINISH-2112 ends the level paving (its east edge on it)', Math.abs(k.x + 0.15 - k.f2112) < 0.02, { kerb: k.x, flightFoot: k.f2112, arch: k.arch });
 else check('1 kerb: 2.5 m short of the arch, on LBA2\'s line between the beach and the town', k.arch - k.x > 2 && k.arch - k.x < 3, { kerb: k.x, arch: k.arch });
@@ -96,13 +103,11 @@ check('2 mud: a calm vertex shading (spread 10–35 %, no flat colour)', m.vc &&
 check('2 mud: the story\'s colours as before (dry 9a7a52 at level 0.15 with its low puddle, wet 6a5a3a at 1 with the full water); its shader compiled', m.dry.col === '9a7a52' && m.dry.pond === true && m.wet.col === '6a5a3a' && m.wet.pond === true && m.program, { dry: m.dry, wet: m.wet, program: m.program });
 check('3 well: its base on the yard\'s ground (within 1 cm), its foot drawn there', now.dl.well && now.well && Math.abs(now.well.off) < 0.01 && now.well.foot != null && now.well.foot < 0.05, now.well);
 
-const old = await session('&desertleft2112=old', { walk: false });
+const old = await session('&desertleft2112=old&keshbeach=old', { walk: false });
 console.log('INFO old', JSON.stringify(old));
 check('4 ?desertleft2112=old: the kerb under the arch in the sand (no paving either side), its stones level on the slope; the flat shared mud; the well 7 cm up',
   !old.dl.kerb && !old.dl.mud && !old.dl.well && old.kerb.x === old.kerb.arch && old.kerb.paveW === 0 && old.kerb.proud[1] - old.kerb.proud[0] > 0.04
   && old.mud.shared && !old.mud.colour && Math.abs(old.well.off - 0.07) < 0.01,
   { kerb: old.kerb, mud: old.mud, well: old.well });
-const om = await session('&desertleft2112=old-mud', { walk: false });
-console.log('INFO old-mud', JSON.stringify(om));
 check('4 ?desertleft2112=old-mud: only the mud back (the kerb and the well as now)', om.dl.kerb && !om.dl.mud && om.dl.well && om.mud.shared && om.kerb.x === now.kerb.x && Math.abs(om.well.off) < 0.01, { dl: om.dl, mud: om.mud.shared, kerb: om.kerb.x, well: om.well });
 done();
