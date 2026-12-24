@@ -203,3 +203,23 @@ because of chapter 3, so an old kindness pays. The forms and stamps are good com
 | N4 | The archive is a large bare floor with six shelves and some crates (H3). | "The archive of the Project" should be a maze of paper; it is also easier to hide in. | Two more rows of shelves, a ladder, paper towers, half the floor. **M** | seen |
 | N5 | The three mills again: brake them in chapter 3, loosen them in chapter 9, with the same three throws. | Six throws at the same targets. | Skip it for those who freed them in chapter 3 (the game does this), and let Oku loosen two while he does one. **S** | played |
 | N6 | After the climax he gets a lesson at Baldino's bench: clip on, watch, clip off, ten lines. | The tension is gone in a minute. | Two lines at the bench, and learn the rest on Kell's box. **S** | played |
+
+### Chapter 10: The Throttle (the valve room, the shelter, the register, the B-7)
+Played at reading pace: 8.5 minutes for the script, 3.3 acting and 4.9 in talk, 61 lines, 350 metres. Pictures J1 to J4.
+
+**Strengths.** The knocking has a use at last: open a wheel *while* it kicks. **Oren, the voice that answers from the
+pipe** ("Sixty-one people in your two shelters. Nine are lying down. The floors tell me."), is the best entrance in the
+second half. Zoé finds the crate Vesk logged as returned. The part that can say no gives the player the game's whole question in one lever.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| T1 | From "Hold the B-7's lever" to the freighter there are sixteen lines in four voices, three of them over the radio, all beside one door. | The strong moment (a hand on the lever) is talked over. | Stop after Vesk's "You'll see what a frightened town does with sixty-one levers." Let Baldino call at the spaceport. **S** | played |
+| T2 | At the lever, seven people stand in a two-metre knot, with heads cut off at the lower edge (J2). | He can't see the lever or who is speaking. | Children and Bersimon two steps back; shoot from the lever's side. **S** | played at reading pace |
+| T3 | Bersimon stands beside a smoking shelter with forty people in it and explains the gust in three long lines. | The fire waits politely. | One line, then he does it himself; the rest after the fire. **S** | played |
+| T4 | The gust: puff, puff, done. The spell's lesson is two targets that can't be missed. | A new power needs one moment of thought. | The wrong side of the fan blows smoke back in. **S** | played |
+| T5 | The valve room again, "bleed a kick" three times at three wheels. | The three valves of chapter 2 with a rhythm. It works because the rhythm is new. | Keep it, but two are enough. **S** | played |
+| T6 | The office is so dark and far away that Zoé is a red speck beside the crates (J3). | Hauling the crate round is the discovery of the chapter. | A lamp over the crates and a nearer picture. **S** (rooms are being mended) | played |
+
+**Keep when merging:** Oren's first words; the crate turned to the wall; Gilbert's hand on the lever.
+**Repeat of an earlier one:** pipes and wheels (chapters 2, 4, 5, 8).
+**Close-ups:** Bersimon holds up well. Gilbert's and Twinsen's hands are mittens without fingers (J1, J4).
