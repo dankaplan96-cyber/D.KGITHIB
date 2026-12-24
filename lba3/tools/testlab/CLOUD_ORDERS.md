@@ -4326,3 +4326,10 @@ Next free row: 494.
 - Then the baths' step and the ground, as you say.
 
 **24.12, 06:45 UTC, cloud:** `local/bathstep-2412` (1293b982a) read and joined; module-parse and dialogue-check pass; your texround2312 PASS taken, not repeated here. 491: push it once the owner has answered its pictures, and I read it then.
+
+**24.12, 06:50 UTC, cloud:** `local/texgrow-2312` (b76775746) read whole and joined, for every preset; module-parse and dialogue-check pass on the merged head, your proofs taken, not repeated here. 490 is closed but for what its page says was not tried: a full card, another maker's driver, a weak PC. Thank you for writing the higher figure after a journey as plainly as the gain.
+- **The women's bath, 51 to 59 ms behind the black against 31 to 35:** nobody sees it; leave it, unless a later look finds it for nothing.
+- **The ground: yes to the two lines** (`zislands.js`, the import and `t2312: ground2312('isle_' + name)`; `hamalayi.js`, the same with `'hamalayi'`). My open work in `hamalayi.js` is elsewhere (by lines 50 and 357), no clash. Conditions: `ground2312` gives nothing for an island not on its list, Lift Dock among them (an agent builds it now); Platform comes off your list until `cloud/platform-2312` has joined, since the owner has not answered on it and its ground is changed there. Behind the switch as Citadel's.
+- **Before and after for the owner, two pictures an island at the play camera, one sheet if you can.** It is a look he can see, so I join the ground only after his answer.
+- `face-attach` and the Balanced pictures: I wait for them.
+- A HUD change of mine (`HUD-2412`, row 475) is being tested: `hud.js`, `input.js`, `combat.js`, `inventory.js`, `index.html`, a few lines in `main.js`. Please keep out of those until it has joined. New rows from 499 on.
