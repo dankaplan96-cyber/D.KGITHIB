@@ -8,8 +8,8 @@
 //   - INPUT, Athletic: a run and a jump at every railed edge: he stays inside the rail and can walk away from it;
 //   - INPUT (the harness's walk, by the keys): the board, the giver, the lift's front, the lever, round by the cargo deck
 //     and up the east stair to the lift again, the four workers' places; his feet on the floor;
-//   - old saves: every spot he could stand on before and can't now has an open spot beside it; Continue from one of them.
-// SERVE=1 answers this checkout. Three loads. Automated runtime only (SwiftShader).
+//   - old saves: every spot he could stand on before and can't now has an open spot beside it; Continue from one of them, and from two outside a rail.
+// SERVE=1 answers this checkout. Six loads. Automated runtime only (SwiftShader).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -58,8 +58,8 @@ const look = (page) => page.evaluate(async () => {
   const DECKS = [[-21.6, -9.5, 8.9, 18.9], [-9.57, 2.09, 9.89, 17.93], [2.07, 11.2, 11.89, 15.93], [7.13, 11.2, 9.13, 11.89], [5.14, 13.18, -2.5, 9.14], [-11.02, 3.36, -1.62, 8.26]], over = { n: 0, held: [], out: [] };
   const run = (a, t, jumps) => { h.angle = a; K.add('ArrowUp'); for (let i = 0; i < 30 * t; i++) { if (jumps.includes(i)) G.input.taps.add('Space'); G.step(1 / 30); if (G.state !== 'play') P.settle(); } K.delete('ArrowUp'); G.step(0.4); return [h.pos.x - o.x, h.pos.y, h.pos.z - o.z]; };
   P.tap('F2');
-  for (const [x0, x1, z0, z1] of DECKS) {
-    const at = []; for (let x = x0 + 1; x < x1; x += 2) at.push([x, z0 + 2, Math.PI], [x, z1 - 2, 0]); for (let z = z0 + 1; z < z1; z += 2) at.push([x0 + 2, z, -E], [x1 - 2, z, E]);
+  for (const [x0, x1, z0, z1, own] of [...DECKS, [0, 0, 0, 0, [14.2, 3.96, E]]]) {   // (own: the gangway, too narrow for the rest: out at its end)
+    const at = own ? [own] : []; if (!own) for (let x = x0 + 1; x < x1; x += 2) at.push([x, z0 + 2, Math.PI], [x, z1 - 2, 0]); if (!own) for (let z = z0 + 1; z < z1; z += 2) at.push([x0 + 2, z, -E], [x1 - 2, z, E]);
     for (const [x, z, a] of at) {
       const y = G.physics.groundAt(o.x + x, o.z + z, 7.2); if (!(y > 5 && y < 7) || G.physics.blockedAt(o.x + x, o.z + z, y, 0.4)) continue;
       h.pos.set(o.x + x, y, o.z + z); h.vy = 0; h.vel?.set(0, 0); h.onGround = true; G.step(0.15); const A = run(a, 1.8, [6, 36]); if (G.room?.id !== 'isle_liftdock' || h.pos.y < 5) { fell.push(['jump', x, z]); G.enterRoom('isle_liftdock', R.spawn, true); P.settle(); continue; }
@@ -67,13 +67,17 @@ const look = (page) => page.evaluate(async () => {
     }
   }
   P.tap('F1');
-  return { spots, solids, open, lanes, fell, cost, over };
+  const rails = (R.rails1912 || []).map(({ x, z, h, ux, uz }) => ({ x, z, h, ux, uz }));
+  return { rails, spots, solids, open, lanes, fell, cost, over };
 });
 const DECKS = [[-21.6, -9.5, 8.9, 18.9], [-9.57, 2.09, 9.89, 17.93], [2.07, 11.2, 11.89, 15.93], [5.14, 13.18, -2.5, 9.14], [-11.02, 3.36, -1.62, 8.26]];
 const TO = { x: 0.6, z: 1.9 };   // (the save: open deck before, a jar there now)
-let old, oldSave;
+let old, oldSave; const offSaves = [];
 { const { browser, page } = await load('&isles1912liftdock=old'); old = await look(page);
   oldSave = await page.evaluate((T) => { const G = game, o = G.rooms.isle_liftdock.group.position, h = G.hero; h.pos.set(o.x + T.x, G.physics.groundAt(o.x + T.x, o.z + T.z, 80), o.z + T.z); h.vy = 0; h.onGround = true; G.step(0.6); G.save(false); return localStorage.getItem('lba3_save_v1'); }, TO);
+  // (two saves made where a jump over a rail left him: outside the long deck's and the upper deck's)
+  for (const pick of [(q) => q[3] > 17.8, (q) => q[3] < 8.4 && q[2] < 3.4 && q[2] > -11.2]) { const q = old.over.held.find(pick); if (!q) continue;
+    offSaves.push([q[2], q[3], await page.evaluate(([, , x, z]) => { const G = game, o = G.rooms.isle_liftdock.group.position, h = G.hero; h.pos.set(o.x + x, G.physics.groundAt(o.x + x, o.z + z, 7.2), o.z + z); h.vy = 0; h.onGround = true; G.step(0.3); G.save(false); return localStorage.getItem('lba3_save_v1'); }, q)]); }
   await browser.close(); }
 const { browser, page } = await load('');
 const s = await look(page), D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -98,6 +102,10 @@ check(`INPUT, one held key: from the shuttle's pad to the long deck, between the
 console.log(`  a run and a jump at the rails, ${s.over.n} places: held on the far side ${s.over.held.length}; as before ${old.over.held.length} of ${old.over.n}`);
 check(`INPUT, Athletic: a run and a jump at the rails, ${s.over.n} places: he bumps against them and walks away again (before, held outside the rail at ${old.over.held.length} of ${old.over.n})`, s.over.n > 30 && !s.over.held.length && old.over.held.length > 5, s.over);
 check('he fell off nowhere on those walks and jumps, with and without the switch', !s.fell.length && !old.fell.length, [s.fell, old.fell]);
+
+// (as they are drawn: the original's goods stand up to 11% wider than their solids; a rail is 3 cm thick each way)
+const near = fresh.flatMap((c) => s.rails.map((q) => { let m = 99; const rr = (c.r || 0) * 1.12, hw = (c.hw || 0) * 1.12, hd = (c.hd || 0) * 1.12; for (let k = 0; k < 48; k++) { const a = k * Math.PI / 24, x = c.r ? c.x + Math.cos(a) * rr : c.x + [hw, -hw, hw, -hw][k % 4] * Math.cos(c.rot) + [hd, hd, -hd, -hd][k % 4] * Math.sin(c.rot), z = c.r ? c.z + Math.sin(a) * rr : c.z - [hw, -hw, hw, -hw][k % 4] * Math.sin(c.rot) + [hd, hd, -hd, -hd][k % 4] * Math.cos(c.rot); const t = (x - q.x) * q.ux + (z - q.z) * q.uz; if (Math.abs(t) <= q.h) m = Math.min(m, Math.abs((x - q.x) * -q.uz + (z - q.z) * q.ux)); } return [c.x, c.z, +(m - 0.03).toFixed(3)]; })).filter((q) => q[2] < 60).sort((a, b) => a[2] - b[2]);
+check(`none of what moved stands in a rail as it is drawn (the nearest ${near[0]?.[2]} m from one)`, s.rails.length > 20 && near[0]?.[2] > 0.01, near.slice(0, 4));
 
 // ---------------------------------------------------------------- the walk round
 const walk = await page.evaluate(() => {
@@ -126,5 +134,11 @@ check(`old saves: each of the ${shut.length} spots (a 0.25 m grid) that were ope
 await page.evaluate((v) => localStorage.setItem('lba3_save_v1', v), oldSave); await open(page, '?nocine'); await menu(page, 'continue');
 const woke = await page.evaluate(() => { P.settle(); const G = game, R = G.rooms.isle_liftdock, o = R.group.position, h = G.hero; G.step(0.5); const at = [+(h.pos.x - o.x).toFixed(2), +h.pos.y.toFixed(2), +(h.pos.z - o.z).toFixed(2)], room = G.room?.id, g = P.go(R.lift.front.x, R.lift.front.z, { tol: 0.6, maxT: 60 }); return { room, at, r: g.r }; });
 check('an old save made where a jar stands now: Continue wakes him on the open deck by the tower, and he walks (INPUT) to the lift', woke.room === 'isle_liftdock' && Math.hypot(woke.at[0] + 1, woke.at[2] - 1.9) < 0.5 && woke.at[1] > 6.6 && woke.r === 'arrived', woke);
+const offWoke = [];
+for (const [x, z, v] of offSaves) {
+  await page.evaluate((v) => localStorage.setItem('lba3_save_v1', v), v); await open(page, '?nocine'); await menu(page, 'continue');
+  offWoke.push(await page.evaluate(([x, z, hp]) => { P.settle(); const G = game, R = G.rooms.isle_liftdock, o = R.group.position, h = G.hero; G.step(0.5); const p = [h.pos.x - o.x, h.pos.z - o.z], at = [+p[0].toFixed(2), +h.pos.y.toFixed(2), +p[1].toFixed(2)], room = G.room?.id, life = h.hp, inside = !R.rails1912.some((q) => { const dx = p[0] - q.x, dz = p[1] - q.z; return Math.abs(dx * q.ux + dz * q.uz) < q.h && dx * q.nx + dz * q.nz > -0.45 && dx * q.nx + dz * q.nz < 1; }), g = P.go(R.lift.front.x, R.lift.front.z, { tol: 0.6, maxT: 60 }); return { from: [x, z], at, room, life, was: hp, inside, r: g.r, end: +h.pos.y.toFixed(2) }; }, [x, z, JSON.parse(v).hero.hp]));
+}
+check('two old saves made outside a rail (the long deck, the upper deck): Continue wakes him inside it, his life as it was, and he walks (INPUT) to the lift', offWoke.length === 2 && offWoke.every((w) => w.room === 'isle_liftdock' && w.inside && w.r === 'arrived' && w.life > 0 && (w.life === w.was)), offWoke);
 await browser.close();
 done();

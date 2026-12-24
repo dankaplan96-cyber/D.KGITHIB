@@ -23,9 +23,9 @@ export const NEW1912 = isle1912('liftdock');
 // The original's goods: [body, x, z, new x, z] (raw decor; done before CLUTTER-613's own moves, which
 // then don't find the second)
 const GOODS1912 = [
-  [21, 2.35, 7.6, 2.55, 6.1],    // the jar at the stair's head: against the crates beside it
+  [21, 2.35, 7.6, 2.52, 6.13],   // the jar at the stair's head: against the crates beside it
   [22, 0.75, 8.13, 0.6, 1.9],    // the jar by the rail (it stood half over the edge): into the gap in the crates by the tower
-  [22, 3.1, 1.82, 2.55, 1.82],   // the jar on the east rail's line, the rail through it: inside the rail
+  [22, 3.1, 1.82, 2.45, 1.82],   // the jar on the east rail's line, the rail through it: inside the rail
 ];
 // ours: [kind, x, z as dealt, new x, z, new heading]
 const MOVED1912 = [
