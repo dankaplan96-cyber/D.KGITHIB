@@ -90,4 +90,5 @@ export async function bytesOf(r, stop = null) {
   for (const p of parts) { out.set(p, at); at += p.length; }
   return out;
 }
-export const jsonOf = async (r, stop) => JSON.parse(new TextDecoder().decode(await bytesOf(r, stop)));
+// (a response without a body to read in pieces: whole, as before)
+export const jsonOf = async (r, stop) => (r.body?.getReader ? JSON.parse(new TextDecoder().decode(await bytesOf(r, stop))) : r.json().finally(() => beat()));

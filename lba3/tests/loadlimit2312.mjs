@@ -105,7 +105,7 @@ if (on(8)) {
   expectError(/startup failed \(download\)|no answer: assets\/poly\/twinsen\.json/, 'the box says what did not come');
   const G = await game('', /poly\/twinsen\.json/), { page } = G, at = () => page.evaluate(() => Math.round(performance.now()));
   await page.waitForFunction(() => /\d+ s — /.test(document.querySelector('#loading-step')?.textContent || ''), null, { timeout: 40000, polling: 100 }); const said = [await at(), await page.textContent('#loading-step')];
-  await page.waitForSelector('#boot-fail [data-act="boot-retry"]', { timeout: 60000 }); const box = [await at(), await page.textContent('#boot-fail p')];
+  await page.waitForSelector('#boot-fail [data-act="boot-retry"]', { timeout: 60000 }); const box = [await at(), await page.textContent('#boot-fail p')]; if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-box.png' });
   G.let(); await page.waitForFunction(() => !document.querySelector('#boot-fail'), null, { timeout: 90000, polling: 50 });
   const back = await page.evaluate(() => getComputedStyle(document.querySelector('#loading-step')).display !== 'none'), t = await G.title(); await G.browser.close();
   check('8 the seconds, then the box with Retry; his model comes: the game starts by itself', said[0] < 20000 && box[0] > 24000 && box[0] < 45000 && back && t > box[0], { said, box, title: t });
@@ -132,7 +132,8 @@ if (on(5)) {
   await page.goto(URL0 + '?splash', { waitUntil: 'commit' });
   const btn = await page.waitForSelector('#boot-retry button', { timeout: 15000 }).then(() => page.textContent('#boot-retry'), () => null);
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-retry.png' });
+  const clear = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return r('#boot-retry').top >= r('#load-title').bottom && r('#boot-retry').bottom <= r('#load-by').top; }).catch(() => false);   // (it lay on the title once)
   await browser.close();
-  check('5 the code itself does not come: its words and Retry', btn === "The game couldn't start. Retry, or reload the page.Retry", { btn });
+  check('5 the code itself does not come: its words and Retry', btn === "The game couldn't start. Retry, or reload the page.Retry" && clear, { btn, clear });
 }
 process.exit(done() ? 1 : 0);

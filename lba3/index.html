@@ -315,10 +315,10 @@
         if (!lim || !L || window.__mainUp || (row && !dead)) return;
         if (row) row.remove();
         row = document.createElement('div'); row.id = 'boot-retry'; row.setAttribute('role', 'alert');
-        row.style.cssText = 'position:absolute;left:50%;bottom:12%;transform:translateX(-50%);z-index:20;color:#fff;text-align:center;font-size:16px;line-height:1.45';
-        if (dead) { var p = document.createElement('p'); p.style.margin = '0 0 14px'; p.textContent = he ? 'המשחק לא הצליח לעלות. נסו שוב, או טענו את הדף מחדש.' : "The game couldn't start. Retry, or reload the page."; row.appendChild(p); }
+        row.style.cssText = 'position:relative;margin-top:14px;color:#fff;text-align:center;font-size:16px;line-height:1.45';   // (in the picture's own column, under the line it belongs to)
+        if (dead) { ['load-bar', 'loading-step'].forEach(function (id) { var x = document.getElementById(id); if (x) x.style.display = 'none'; }); var p = document.createElement('p'); p.style.margin = '0 0 12px'; p.textContent = he ? 'המשחק לא הצליח לעלות. נסו שוב, או טענו את הדף מחדש.' : "The game couldn't start. Retry, or reload the page."; row.appendChild(p); }
         var b = document.createElement('button'); b.textContent = he ? 'ניסיון חוזר' : 'Retry'; b.style.cssText = 'padding:8px 18px;font:inherit;font-weight:600;border-radius:8px;border:1px solid rgba(255,255,255,0.6);background:#1f3b57;color:#fff;cursor:pointer';
-        b.onclick = function () { location.reload(); }; row.appendChild(b); L.classList.add('art'); L.appendChild(row);
+        b.onclick = function () { location.reload(); }; row.appendChild(b); L.classList.add('art'); L.insertBefore(row, document.getElementById('load-by'));
       };
       var failed = false;
       addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT' && e.target.type === 'module' && !window.__mainUp) { failed = true; retry(true); } }, true);
