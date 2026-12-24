@@ -42,12 +42,12 @@ export function pumpPour(group, x, y, z, dx, dz, level) {
   const K = 18, sp = new Float32Array(K * 3), sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
   const splash = new THREE.Points(sg, new THREE.PointsMaterial({ color: '#f2fcff', size: 0.09, transparent: true, opacity: 0.9, depthWrite: false })); splash.frustumCulled = false; G.add(splash);
   let run = 0;
-  return { stream, ring: rings[0], group: G, update(dt, t, on) {
+  return { stream, ring: rings[0], group: G, update(dt, t, on, wet = true) {
     if (!on) { G.visible = false; run = 0; return; }
     G.visible = true; run = Math.min(1, run + dt / 0.5);   // (it comes out of the pipe and falls)
     const fall = Math.max(0.15, y - level()) * run; stream.scale.set(1, fall, 0.4 + 0.6 * run);
     map.offset.y = (map.offset.y - dt * 1.6) % 1;   // (the streaks run from the mouth down)
-    rings.forEach((r, i) => { const u = (t * 0.7 + i / 2) % 1; r.position.set(0, -fall + 0.03, reach); r.scale.setScalar(0.12 + 0.75 * u); r.visible = run >= 1 && u < 0.92; });
+    rings.forEach((r, i) => { const u = (t * 0.7 + i / 2) % 1; r.position.set(0, -fall + 0.03, reach); r.scale.setScalar(0.12 + 0.75 * u); r.visible = wet && run >= 1 && u < 0.92; });
     splash.visible = run >= 1;
     for (let k = 0; k < K; k++) { const u = (t * 1.7 + k * 0.381) % 1, a = k * 2.4, q = u * 0.34; sp[k * 3] = Math.cos(a) * q; sp[k * 3 + 1] = -fall + 0.02 + u * 0.75 - u * u * 0.8; sp[k * 3 + 2] = reach + Math.sin(a) * q; }
     sg.attributes.position.needsUpdate = true;

@@ -1404,7 +1404,7 @@ export function* buildDesertSteps(scene, physics) {
     if (POUR2412 && OD1) {
       stream.removeFromParent(); ring.removeFromParent();
       const pour = pumpPour(group, PIPE_OUT.x, top, PIPE_OUT.z, sx - PIPE_OUT.x, sz - PIPE_OUT.z, () => Math.max(pond.position.y, H(sx, sz)));
-      R.oasisPour = pour; updaters.push((dt, t) => pour.update(dt, t, !!R.pump?.running));
+      R.oasisPour = pour; updaters.push((dt, t) => pour.update(dt, t, !!R.pump?.running, R.oasis.level > 0.8));
     } else {
     R.oasisPour = { stream, ring };   // (for the test's draw count)
     updaters.push((dt, t) => {
