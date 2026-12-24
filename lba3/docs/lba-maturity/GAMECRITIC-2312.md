@@ -334,20 +334,25 @@ began. It is the right ending, and it lands.
 
 **Keep when merging:** knocking to her; the friends' voices; the choice about Vesk; two knocks in the kitchen; "Gilbert wants his refund".
 
-### Home and the epilogue (dinner, The End, free play)
-The dinner was played at the end of the last run, free play for a minute, the visits seen in the game's own test. Pictures P1, P2.
+### Home and the epilogue (dinner, the ending film, The End, free play)
+The ending film (70 seconds) watched from start to end, free play for a minute, the visits seen in the game's own test. Pictures P1 to P4.
 
-**Strengths.** Almost everybody has a new line, and nearly all are good: Baldino on Vesk's letters from the cell ("Two of
-the three were right. I hate that."), Dallan carrying water ("It will take a great many jars"), Doran sleeping for a
-week. "STATION READY" in Arthur's chalk that nobody has wiped off is a perfect small thing to find. The ending is kind without being sweet.
+**Strengths.** The film goes to the right places: the kitchen, Gilbert at a well with water, Doran, the bore, the lighthouse,
+and back to the kitchen ("So now can I go down there?" "No."). Then the lamp flickers and a flare goes up over a violet sea: a
+fine last picture that asks a question. Almost everybody has a new line afterwards, and nearly all are good: Baldino
+on Vesk's letters ("Two of the three were right. I hate that."), Dallan carrying water ("It will take a great many
+jars"). "STATION READY" in Arthur's chalk that nobody has wiped off is a perfect small thing to find.
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| D1 | **The last scene of the game: "Sit. Eat. Then tell us everything."** Twinsen stands by the front door, Arthur by a toy, the table is empty and Zoé is not in the picture (P1). | The picture a player takes with him is a floor. | One staged shot: three at the table, soup steaming, the tap running behind them. `chapter home`; the opening film already has this kitchen and these seats. **S to M**, and among the best money can buy | played |
-| D2 | After The End the goal is "See how everyone is doing", and the next line already speaks of a flare. | The end is undercut by the next job in the same second. | Free play first; the flare when he sleeps or comes home again. **S** | played |
-| D3 | The visits are lines only. | The world has changed, but its look hasn't. | Two things to see: goats back on the hill, children at the well with a full bucket. **S to M** | read, partly seen |
+| D1 | **At the dinner Twinsen holds a drawn sword** (P2), and lifts it when the lamp flickers. | The warmest picture of the game becomes a joke. | Empty his hands when the film starts (whatever weapon was chosen). **S** | seen; the save had the sword in hand |
+| D2 | Zoé says "Sit. Eat.", and nobody sits: three people stand round four empty chairs through the whole film. | The promise of the first chapter is this dinner. | Seat the three. The game has people who sit. **S to M** | seen |
+| D3 | "Welcome home", the last kind word, has a black hole behind Zoé where the room has no walls (P3). | It is her only close picture. | Turn the camera to the dresser side. **S** | seen |
+| D4 | The six lines before the film are spoken from the front door, across a whole house, with Zoé out of the picture (P1). Then the film starts the dinner again. | Two endings, and the first is the weak one. | Move the best two lines ("I am back for dinner. Just not that one.") into the film and drop the rest. **S** | played |
+| D5 | The visits in free play are lines only. | The world has changed, but its look hasn't. | Two things to see: goats back on the hill, children at the well with a full bucket. **S to M** | read, partly seen |
 
-**Keep when merging:** the refund; "Two of the three were right. I hate that."; the chalk; dinner, once it is a dinner.
+**Keep when merging:** the refund; "Two of the three were right. I hate that."; the chalk; the flare.
+*(An earlier version of this page said that there is no dinner scene. That was wrong: I had skipped the film.)*
 
 ### Chapter 17: The Joint Council (Principal Island: the pipe, the book, the stall, the survey)
 Seen through the game's own four tests (which use the real keys for talks and devices, and jump between places), with my
