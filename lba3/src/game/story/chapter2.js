@@ -38,6 +38,7 @@ import { FLOW613E, DIAL_WORDS } from '../hint613.js';
 import { DIALS613, dialFaceCanvas, windowCanvas, logRowCanvas, drawLogPage } from '../dials613.js';   // (DIALS-613: the lamp room readable; ?dials613=old)
 import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';   // (CLOSEUP-613: the dials enlarged)
 import { t } from '../i18n.js';   // (FLOW-613 wave 6: the lamp room's own Hint)
+import { GOALLESS } from '../goalless2412.js';
 const CAMSCENE = typeof location === 'undefined' || !/[?&]camscene613=old\b/.test(location.search);   // (CAMSCENE-613: Baldino walks up to talk after the descent)
 const VESKWATCH = typeof location === 'undefined' || !/[?&]veskwatch613=old\b/.test(location.search);   // (VESKWATCH-613: Twinsen watches Vesk go down)
 // CONSOLE-1212 (the owner's play 12.12, the end of chapter 3): the console scene was said by people who were not there —
@@ -579,7 +580,7 @@ export class Chapter2 extends ChapterBase {
       parts: () => (this.dials ||= [1, 2, 0]).map((v, i) => ({ value: v, ring: rings[i], num: i + 1 })),
       face: (ring) => dialFaceCanvas(ring),
       turn: (i) => { const d = this.turnDial(i), gl = P207 ? this.p207Turned(true) : null; return ['zoe', gl || 'c2_dial_' + DIAL[d[i]]]; },   // (CLOSEUP-613 wave 1: Zoé's glint line as the caption: a talk started under the open screen left it up over play)
-      clues: () => (LOG613 ? (this.p207Marks() >= 3 ? SOLUTION.map((v, i) => ({ canvas: (this._lg613rows ||= SOLUTION.map((s, j) => logRowCanvas(s, j + 1)))[i], text: ['lg613_clue', { n: i + 1, sym: t(DIAL_WORDS[v]) }] })) : []) : P207 ? (R?.keeperMarks || []).filter((m) => (f.p207_marks || 0) & (1 << m.i)).sort((a, b) => a.i - b.i).map((m) => ({ canvas: windowCanvas(SOLUTION[m.i], 128, 160), text: ['cu613_clue', { n: m.i + 1, sym: t(DIAL_WORDS[SOLUTION[m.i]]) }] })) : []),
+      clues: () => (GOALLESS ? [] : LOG613 ? (this.p207Marks() >= 3 ? SOLUTION.map((v, i) => ({ canvas: (this._lg613rows ||= SOLUTION.map((s, j) => logRowCanvas(s, j + 1)))[i], text: ['lg613_clue', { n: i + 1, sym: t(DIAL_WORDS[v]) }] })) : []) : P207 ? (R?.keeperMarks || []).filter((m) => (f.p207_marks || 0) & (1 << m.i)).sort((a, b) => a.i - b.i).map((m) => ({ canvas: windowCanvas(SOLUTION[m.i], 128, 160), text: ['cu613_clue', { n: m.i + 1, sym: t(DIAL_WORDS[SOLUTION[m.i]]) }] })) : []),
       ready: () => (this.dials || [1, 2, 0]).every((v, i) => v === SOLUTION[i]),
       action: { label: 'cu613_broadcast', run: () => ((this.dials || [1, 2, 0]).every((v, i) => v === SOLUTION[i]) ? this.broadcast() : this.micWrong()) },
       offer: fromMic,   // (CLOSEUP-613 wave 1: opened at the microphone, Broadcast is there from the start)

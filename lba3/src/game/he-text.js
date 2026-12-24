@@ -671,6 +671,23 @@ Object.assign(STR.he, {
   wk_od_soup: 'מרק טוב. אל תגיד למגס, היא תהיה בלתי נסבלת.',
 });
 
+// ---- he/bigchapters2412.js
+// Hebrew for ../bigchapters2412.js (HE-TEXT): same keys, same placeholders.
+
+Object.assign(STR.he, {
+  bc_1: 'מים חמים',
+  bc_2: 'העולם נושם',
+  bc_3: 'שלושה מתוך עשרה',
+  bc_4: 'מה שבלסטרה ידעה',
+  bc_5: 'ההתעוררות',
+  bc_6: 'שני עולמות, שולחן אחד',
+  bc_exp_start: 'המערכה המורחבת: התחלה בפרק 4',
+  bc_exp_written: 'פרק 4 נשמר במשבצת {n}. צריך לטעון אותו כדי לשחק.',
+  bc_c19_obj: 'מים חמים בנמל',
+  bc_c19_s_next: 'לשאול את אמני הכבשן של קש על החותמת שלהם (עוד לא כאן)',
+  bc_h19_next_place: 'קש נמצאת באי המדבר. החלק הזה של הסיפור עוד לא כאן.',
+});
+
 // ---- he/bu70.js
 // Hebrew for ../bu70.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of entries
 // in a list. A key missing here shows the English. No night or evening words.
@@ -3962,6 +3979,15 @@ Object.assign(STR.he, {
   en_zoe_3: 'ברוך הבא הביתה.',
 });
 
+// ---- he/errands2412.js
+// Hebrew for ../errands2412.js (HE-TEXT): same keys, same placeholders.
+
+Object.assign(STR.he, {
+  er_zoe_pad: 'רגע. יש קול ברדיו של משטח הקרן!',
+  er_j_radio: 'שיחה נכנסה ברדיו של משטח הקרן. ארתור תיקן את המכשיר הישן של סבא ומצא בו את בלדינו, שהתקשר מזיליך. הוא צריך אותי ואת כדור הקסם, ולדורן כבר יש את קוד ההפעלה של הספינה של הפרויקט.',
+  er_j_form: 'לאמה היה טופס טיסה שחיכה לי בדלפק. חתמתי, היא החתימה, ואף אחד לא ביקש לראות אותו.',
+});
+
 // ---- he/esmer202.js
 // Hebrew for ../esmer202.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys.
 
@@ -4688,6 +4714,25 @@ Object.assign(STR.he, {
   fr_j_tuffo: 'טאפו: המעורר מזמזם מתחת לאדמה.',
   fr_j_dig: 'לחפור איפה שהרמזים נפגשים.',
   fr_j_give: 'להראות את המעורר הגדול למנהל העבודה מוט.',
+});
+
+// ---- he/goalless2412.js
+// Hebrew for ../goalless2412.js (HE-TEXT): same keys, same placeholders.
+
+Object.assign(STR.he, {
+  gl_ct_room: 'צינור אחד יותר מדי. מי מהם לוקח את המים?',
+  gl_p_up: 'לסובב את הגלגל העליון', gl_p_lo: 'לסובב את הגלגל התחתון',
+  gl_ct_up: 'הצינור העליון',
+  gl_ct_lo: 'הצינור התחתון',
+  gl_ct_dir: 'בכיכר יש מים ובבתים אין. משהו בחדר הזה לוקח אותם בדרך.',
+  gl_ct_pl1: 'התרשים על הקיר מראה איך עברו הצינורות כשבנו את החדר.',
+  gl_ct_pl2: 'בתרשים יש שני צינורות, ובחדר יש שלושה. כדאי להניח יד על כל אחד.',
+  gl_ct_pl3: 'ללכת אחרי צינור הנחושת אל מאחורי עמוד הלבנים: שני גלגלים אדומים, אחד על הקו של הכיכר ואחד על הקו של הבתים.',
+  gl_ct_sol: 'לסובב את הגלגל שעל הצינור התחתון, הקו של הבתים ({k}).',
+  gl_zt_lift: 'להעלות את עגלת המים במעלית המאגר',
+  gl_ps_trip1: 'להעלות את טאשי ואת דאווה בכננת',
+  gl_ps_trip2: 'להעלות את יורנה, את פים ואת נורבו הזקן בכננת',
+  gl_wk_rota: 'לא לתת לידית להתקרר',
 });
 
 // ---- he/gpuhint297.js
@@ -7157,6 +7202,19 @@ Object.assign(STR.he, {
   nw_j_held: 'בכל תחנה חבר לקח את הידית כשעזבתי: אירסה, מירה, זואי, אילקה ודאלן, יורנה ופים.',
 });
 
+// ---- he/nettwo2412.js
+// Hebrew for ../nettwo2412.js (HE-TEXT): same keys, same placeholders.
+
+Object.assign(STR.he, {
+  nt_bal_split: 'למירה, לאוקו ולזואי כבר יש ממסרים. הם יתקשרו כשהממסרים יידלקו. נשארו שניים בשבילך: הקידוח, והכיפה של ספה.',
+  nt_tw_two: 'אז שניים שלי. איך אני מגיע לשם?',
+  nt_mira: 'גם אצלי המחט סופרת ארבע. הילד ספר נכון. והממסר שלך דולק, שני סימנים בכל מד. אף אחד לא מסובב את השסתומים שלי חוץ ממני.',
+  nt_oku: 'הממסר של בלדינו על הטחנה הישנה, והכנפיים שלה מזינות אותו. אם הרוח תיפול, אסובב אותה ביד.',
+  nt_zoe: 'המגדלור על הערוץ, והמחט עומדת במקום. אף אחד לא נוגע בחוגות האלה עד שתסיים.',
+  nt_obj: 'להציב שני ממסרים: בקידוח ובכיפה',
+  nt_j_held: 'מירה, אוקו וזואי הדליקו את הממסרים שלהם בעצמם והתקשרו. בקידוח ובכיפה חבר לקח את הידית כשעזבתי: אילקה ודאלן, יורנה ופים.',
+});
+
 // ---- he/npcs179.js
 // Hebrew for ../npcs179.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of entries
 // in a list. A key missing here shows the English. Action prompts are infinitives (P92).
@@ -8309,6 +8367,9 @@ Object.assign(STR.he, {
   su_dev_pad_h: 'הרמזים מראים את כפתורי הגיימפד. תפריט: {k}',
   su_mv_classic_h: 'שליטת טנק: למעלה הולך קדימה, ימינה ושמאלה מסובבים אותו.',
   su_mv_modern_h: 'הוא הולך לכיוון שדוחפים.',
+  su_mv_classic_p: 'כמו בשני המשחקים הראשונים: למעלה הולך קדימה, ימינה ושמאלה מסובבים אותו.',
+  su_mv_modern_p: 'כמו ברוב המשחקים היום: הוא הולך לכיוון שלוחצים.',
+  su_pick: 'כדי להתחיל, לבחור אחת מהשתיים.',
   su_move_keys: 'תנועה: {k}', su_move_touch: 'תנועה: הסטיק למטה משמאל.',
   su_cam_follow_h: 'המצלמה נשארת מאחורי טווינסן.',
   su_cam_lba_h: 'זווית מצלמה קבועה לכל מקום, כמו ב־LBA2.',

@@ -52,7 +52,7 @@ const muralTex = (i) => canvasTex(256, 320, (x, W, H) => {
 // WAVE6 second round: the Wannies' carving under the prophecy (story/liftbelow.js reads it). Four scenes in one band,
 // ochre stone with the figures cut dark: the miners at the seam by lamplight; the gas that spits fire, caught in a
 // miner's glove; the line of Wannies carrying gems up their own incline; a Wannie hand over the mine's mouth.
-const friezeTex = () => canvasTex(1024, 160, (x, W, H) => {
+export const friezeTex = () => canvasTex(1024, 160, (x, W, H) => {
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#c8a070'); g.addColorStop(1, '#a8804e');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.strokeStyle = '#5a3a1e'; x.lineWidth = 8; x.strokeRect(4, 4, W - 8, H - 8);

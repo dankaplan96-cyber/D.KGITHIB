@@ -30,6 +30,9 @@
 // Who stands where after: in the hall until Twinsen leaves it (_keep); then Vesk by the verdict: repair at the water
 // counter with the readings and the guard; partial by the envoy's office door; prison in his cell on Zeelich (the
 // epilogue's own place). The audience goes home. Nothing is timed; every change saves; a save at any step loads to it.
+import { storyChoice } from '../choice2412.js';   // (CHOICE-2412, row 530)
+import { pleaShots } from '../choiceshots2412.js';
+import { BIG, bigCard, pageTitle } from '../bigchapters2412.js';
 import { t } from '../i18n.js';
 import { VOICES } from '../../engine/voice.js';
 import { P68 } from '../principal68.js';
@@ -200,7 +203,7 @@ export class Ch18Trial {
     if (p) { H.pos.set(p.x, H.pos.y, p.z); H.prevPos?.copy?.(H.pos); H.angle = p.a; H.sync?.(); }
     S.refreshCast(); g.updateObjective(); g.save(false);
     const n = S.number('core');
-    g.hud.chapterCard(n ? t('chapter_n', { n: n + 2 }) : '', t('c18_title'));
+    if (BIG) bigCard(g, 'c18'); else g.hud.chapterCard(n ? t('chapter_n', { n: n + 2 }) : '', t('c18_title'));
     // (the first line waits for the card, as chapter 17's council: Story.holdForCard)
     const held = [], own = Object.prototype.hasOwnProperty.call(g, 'say') ? g.say : null;
     g.say = (...a) => { held.push(a); };
@@ -325,12 +328,11 @@ export class Ch18Trial {
   pleaMenu() {
     const g = this.game, f = this.f;
     const items = [{ key: 'c18_opt_defend', id: 'defend' }, { key: 'c18_opt_accuse', id: 'accuse' }, { key: 'c18_opt_repair', id: 'repair' }];
-    g.setState('shop');
-    g.hud.openMenu('c18_plea', items, (it) => {
+    storyChoice(g, { title: 'c18_plea', items, shots: () => pleaShots(g, this), onPick: (it) => {
       g.setState('play');
       if (!f.c18_plea) { f.c18_plea = it.id; g.updateObjective(); g.save(false); }
       this._busy = false; this.verdict();
-    }, () => { g.setState('play'); this._busy = false; });
+    }, onClose: () => { g.setState('play'); this._busy = false; } });
   }
   verdict() {
     const f = this.f, plea = f.c18_plea;
@@ -398,7 +400,7 @@ export class Ch18Trial {
       if (f.c18_done) lines.push({ key: this.verdictKey(), done: true }, ...this.c17.fest.journal());   // (CH18-FEST: the celebration)
     }
     const n = this.story.number('core');
-    return [{ title: (n ? n + 2 + '. ' : '') + t('c18_title'), lines, where: whereOf('p68') }];
+    return [{ title: BIG ? pageTitle('c18', this.f) : (n ? n + 2 + '. ' : '') + t('c18_title'), lines, where: whereOf('p68') }];
   }
   hintKey() {
     const f = this.f;

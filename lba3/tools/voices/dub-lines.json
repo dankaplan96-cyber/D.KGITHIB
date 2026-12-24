@@ -8990,6 +8990,12 @@
   {"key": "mq_crowd_laugh", "ch": "pass", "since": "2312"},
   {"key": "mq_crowd_cheer", "ch": "pass", "since": "2312"},
   {"key": "mq_door_locked", "ch": "pass", "since": "2312"},
-  {"key": "mq_door_won", "ch": "pass", "since": "2312"}
+  {"key": "mq_door_won", "ch": "pass", "since": "2312"},
+  {"key": "er_zoe_pad", "ch": "project", "since": "2412"},
+  {"key": "nt_bal_split", "ch": "network", "since": "2412"},
+  {"key": "nt_tw_two", "ch": "network", "since": "2412"},
+  {"key": "nt_mira", "ch": "network", "since": "2412"},
+  {"key": "nt_oku", "ch": "network", "since": "2412"},
+  {"key": "nt_zoe", "ch": "network", "since": "2412"}
  ]
 }

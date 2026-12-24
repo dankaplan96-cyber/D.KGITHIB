@@ -87,6 +87,7 @@ const holdSkip = async () => {
 };
 // the state the opening must leave, however it ended
 const endState = () => ev(() => {
+  for (let i = 0; i < 200 && game.state === 'cutscene' && !game.cine; i++) game.frame(1 / 30, false);   // (BIGCH-2412: the first chapter's card)
   const G = game, f = G.flags, zoe = G.npcs.find((n) => n.def.id === 'zoe'), ar = G.npcs.find((n) => n.def.id === 'arthur');
   const home = G.world.houses[0]; // (OPENING-TUT: Zoé back from next door, in the yard a few steps from Twinsen's door)
   const save = JSON.parse(localStorage.getItem('lba3_save_v1') || 'null');
@@ -556,6 +557,7 @@ check('the cupboard gives the ball and the door lets him out', took.ball && took
   await p2.click('#title [data-act="new"]', { timeout: 180000 });
   const pre = await e2(() => { for (let i = 0; i < 30; i++) game.step(0.1); return { screen: game.screen, state: game.state, cine: !!game.cine }; });
   check('SETUP-248: a fresh profile without the harness\'s skip: New Game shows the Quick Setup first, no film under it (3 s)', due === 1 && pre.screen === 'setup' && (pre.state === 'title' || pre.state === 'loading') && !pre.cine, { due, pre });
+  await p2.click('#setup [data-su="controls"] [data-v="classic"]', { timeout: 60000 });   // (CTRLPICK-2412: no movement is lit beforehand)
   await p2.click('#setup [data-act="su_start"]', { timeout: 60000 });
   await p2.waitForFunction(() => game.cine && game.cine.state === 'run', null, { timeout: +(process.env.BOOT_MS || 240000) }).catch(() => {});
   const post = await e2(() => ({ cine: !!game.cine, run: game.cine?.state, t: +(game.cine?.t ?? -1).toFixed(2), screen: game.screen, state: game.state }));

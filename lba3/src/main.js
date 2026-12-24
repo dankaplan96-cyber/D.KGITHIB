@@ -133,6 +133,7 @@ import { stage as itemStage } from './game/itemlook.js';
 import { warmHud } from './game/hudwarm.js';   // (FIGHTLABEL-2312: the weapon's label painted once while the game loads)
 import { warmStage } from './engine/stagewarm.js';   // (STUTTER-2212: the item viewer made ready while the game loads)
 import { Story, ORDER, OLD_ORDER, EXP_KEYS, chapterNumber } from './game/story/index.js';
+import { BIG, bigNumber, partTitle, partOf } from './game/bigchapters2412.js';
 import { LOADLIMIT, MOST_MS, untilQuiet, watchStart, sayFrom } from './game/loadlimit2312.js';   // (LOADLIMIT-2312, row 462: a limit on every loading picture; ?loadlimit=old)
 import { CONTPEOPLE, FRAMES as CONT_FRAMES, lateModels, latePeople, paintSeen, PicKeys } from './game/contpeople2312.js';   // (CONTPEOPLE-2312: Continue on Principal Island: its people under the picture; no key under it)
 import { castReady, readyCast } from './game/story/ballastra.js';   // (EXP-2: the Ballastra cast's models, on demand)
@@ -1758,7 +1759,7 @@ class Game {
       R.resetCut?.();   // (CUT-RESTORE: a room's cut-away, a porch's fade, start from where he lands: lba1room.js, zeelich.js)
       R.lights.forEach((l) => { l.intensity = l.userData.base; });
       this.world.root.visible = false;
-      if (R.outdoor) { this.env.setInterior(false); this.env.setRegion(R.env); } else { this.env.setRegion(null); this.env.setInterior(true, R.indoor); }   // (ROOM-LIGHT: a room lit by its own lamps dims the daylight fill, R.indoor)
+      if (R.outdoor) { this.env.setInterior(false); this.env.setRegion(R.env); } else { this.env.setRegion(null); this.env.setInterior(true, R.indoor); if (R.void) this.env.scene.background = R.void; }   // (ROOM-LIGHT: a room lit by its own lamps dims the daylight fill, R.indoor)
       this.renderer.setGrade?.(R.grade, R.gradeTint);   // (WA-13 follow-up: an area's own palette)
       // (a story exit may name only the room, { room }: then the room's own spawn — never a position without x/z)
       if (spawn?.still && this.trans) this.trans.still = true;   // (BUNKDOOR-2212: no walk on from this landing)
@@ -2474,6 +2475,7 @@ class Game {
           //  kept. Quick Setup's cards have no Auto chip: a card picked there is a choice by hand too)
           const s = this.settings, k = AUTO_OF[seg.dataset.setting];
           if (b.dataset.v === 'auto') { s[k] = 'on'; this._ctrlDev = null; } else { s[seg.dataset.setting] = b.dataset.v; s[k] = 'off'; }
+          if (k === 'moveAuto' && b.closest('#setup')) this.setup248?.picked(b.dataset.v);   // (CTRLPICK-2412)
           syncAutoFlags(s);   // (the escape's one switch follows the flags)
         } else {
           this.settings[seg.dataset.setting] = b.dataset.v;
@@ -2846,7 +2848,7 @@ class Game {
     const from = this.expFrom, data = from != null && n && n !== from ? expandedStart(slotInfo(from)?.raw) : null;
     let r = 'fail';
     if (data) r = store.put(slotKey(n), this.stamp(data));
-    this.slotMsg = r === 'ok' ? t('exp_written', { n }) : t(r === 'quota' ? 'slot_full' : 'slot_fail');
+    this.slotMsg = r === 'ok' ? t(BIG ? 'bc_exp_written' : 'exp_written', { n }) : t(r === 'quota' ? 'slot_full' : 'slot_fail');
     this.slotMsgBad = r !== 'ok';
     if (r !== 'ok') this.audio.play('deny');
     this.expFrom = null;
@@ -2893,7 +2895,8 @@ class Game {
     else if (!s) txt.append(mk('span', 'slot-ch', t('slot_bad')));
     else {
       const key = s.flags.chapterKey, num = chapterNumber(key, s.flags);
-      txt.append(mk('span', 'slot-ch', (num ? t('chapter_n', { n: num }) + ' · ' : '') + t('chapter_' + key)));
+      const part = BIG ? partOf(key, s.flags) : key, no = BIG ? bigNumber(part, s.flags) : num;   // (BIGCH-2412)
+      txt.append(mk('span', 'slot-ch', (no ? t('chapter_n', { n: no }) + ' · ' : '') + (BIG ? partTitle(part) : t('chapter_' + key))));
       const meta = [placeName(s.room)];
       if (Number.isFinite(s.played)) meta.push(playedText(s.played));
       if (I.at) meta.push(new Date(I.at).toLocaleString(getLang() === 'he' ? 'he-IL' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
@@ -2921,8 +2924,8 @@ class Game {
       if (load && I?.s?.flags?.exp_base) {
         const xr = document.createElement('div'), x = document.createElement('button');
         xr.className = 'slot-row slot-exp-row';
-        x.className = 'slot-exp'; x.dataset.act = 'slotexp'; x.dataset.slot = n; x.textContent = t('exp_start');
-        x.setAttribute('aria-label', t('exp_start') + ', ' + (n ? t('slot_n', { n }) : t('slot_auto')));
+        x.className = 'slot-exp'; x.dataset.act = 'slotexp'; x.dataset.slot = n; x.textContent = t(BIG ? 'bc_exp_start' : 'exp_start');
+        x.setAttribute('aria-label', t(BIG ? 'bc_exp_start' : 'exp_start') + ', ' + (n ? t('slot_n', { n }) : t('slot_auto')));
         xr.append(x);
         list.append(xr);
       }

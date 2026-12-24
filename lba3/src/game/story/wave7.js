@@ -37,6 +37,8 @@
 //   w7m_unclamp, w7m_hoist, w7m_lift, w7m_done, w7m_piAfter, w7m_timAfter, w7m_osAfter, w7m_home (delivered in the
 //   ending: to Pippa's stall); w7d_paid (asked the wrong way once), w7d_need, w7d_dallan, w7d_up, w7d_luAfter, w7d_daAfter.
 //   A lift or shutter moving is not saved: a load stands each where its flags put it.
+import { sceneMenu } from '../choice2412.js';   // (CHOICE-2412, row 530)
+import { liftShots, leverShots, crateShots, lumiShots } from '../choiceshots2412.js';
 import { t } from '../i18n.js';
 import { whereOf } from '../journal613.js';   // (JOURNAL-613: where each section takes place)
 import { ChapterBase } from './base.js';
@@ -238,7 +240,7 @@ export class Wave7 extends ChapterBase {
     items.push({ key: 'w7m_m_swing', id: 'swing' });
     if (f.w7m_hoist) items.push({ key: 'w7m_m_back', id: 'back' });
     items.push({ key: 'w7m_m_leave', id: 'leave' });
-    g.openMenu('w7m_m_lift', items, (o) => {
+    sceneMenu(g, 'w7m_m_lift', items, () => liftShots(g, LIFT, !!f.w7m_hoist), (o) => {
       if (o.id === 'leave') return;
       if (o.id === 'hoist') { this.runLift(LIFT.rest, LIFT.up, LIFT.tUp, () => { f.w7m_hoist = true; this.chain([['hero', 'w7m_up']], () => g.save(false)); }); return; }
       if (o.id === 'back') { this.runLift(LIFT.up, LIFT.rest, LIFT.tUp, () => { f.w7m_hoist = false; this.chain([['hero', 'w7m_lowered_back']], () => g.save(false)); }); return; }
@@ -260,7 +262,7 @@ export class Wave7 extends ChapterBase {
   }
   leverMenu() {
     const g = this.game, f = this.f, S = W7.store;
-    g.openMenu('w7m_m_lever', [{ key: 'w7m_m_out', id: 'out' }, { key: 'w7m_m_in', id: 'in' }, { key: 'w7m_m_leave', id: 'leave' }], (o) => {
+    sceneMenu(g, 'w7m_m_lever', [{ key: 'w7m_m_out', id: 'out' }, { key: 'w7m_m_in', id: 'in' }, { key: 'w7m_m_leave', id: 'leave' }], () => leverShots(g), (o) => {
       if (o.id === 'leave') return;
       g.hero.act?.('use', 0.8, null, 0.3);
       if (o.id === 'in') {
@@ -337,7 +339,7 @@ export class Wave7 extends ChapterBase {
   }
   claimMenu() {
     const g = this.game, f = this.f;
-    g.openMenu('w7m_m_what', [{ key: 'w7m_m_drill', id: 'drill' }, { key: 'w7m_m_blank', id: 'blank' }, { key: 'w7m_m_oil', id: 'oil' }, { key: 'w7m_m_later', id: 'later' }], (o) => {
+    sceneMenu(g, 'w7m_m_what', [{ key: 'w7m_m_drill', id: 'drill' }, { key: 'w7m_m_blank', id: 'blank' }, { key: 'w7m_m_oil', id: 'oil' }, { key: 'w7m_m_later', id: 'later' }], () => crateShots(g, this.speaker('osk')), (o) => {
       if (o.id === 'later') return;
       if (o.id !== 'blank') { f.w7m_wrong = (f.w7m_wrong || 0) + 1; this.chain([['osk', 'w7m_os_wrong']], () => g.save(false)); return; }
       this.chain([['osk', 'w7m_os_right'], ['osk', 'w7m_os_2']], () => { f.w7m_claim = true; g.save(false); });
@@ -362,7 +364,7 @@ export class Wave7 extends ChapterBase {
     npc.engage?.();
     this.chain([['weaver', 'w7d_lu_0']], () => {
       npc.release?.();
-      g.openMenu('w7d_m_ask', [{ key: 'w7d_m_pay', id: 'pay' }, { key: 'w7d_m_need', id: 'need' }, { key: 'w7d_m_leave', id: 'leave' }], (o) => {
+      sceneMenu(g, 'w7d_m_ask', [{ key: 'w7d_m_pay', id: 'pay' }, { key: 'w7d_m_need', id: 'need' }, { key: 'w7d_m_leave', id: 'leave' }], () => lumiShots(g, npc, this.speaker('dallan')), (o) => {
         if (o.id === 'leave') return;
         if (o.id === 'pay') { f.w7d_paid = true; this.chain([['weaver', 'w7d_lu_pay']], () => g.save(false)); return; }
         this.chain([['weaver', 'w7d_lu_need']], () => { f.w7d_need = true; g.save(false); });

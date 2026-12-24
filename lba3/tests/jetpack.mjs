@@ -8,6 +8,8 @@
 // room switch Hesk's glider and the Esmer shuttles use (their flights: their own tests); a hit, a death and a line of
 // dialogue mid-flight are injected the way an enemy or a story trigger causes them; invalid saves are written by hand.
 // SwiftShader numbers only (renderer.info, simulation time per frame): no GPU claim.
+// NETTWO-2412 (row 528): this suite plays the chapter's five stations (?nettwo=old, and every save from before it); the two-station way is
+// tests/nettwo2412.mjs's.
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import { fileURLToPath } from 'node:url';
 const { check, done } = checker();
@@ -89,7 +91,7 @@ async function reboot(trigger) {
   await page.evaluate(() => { game.testFreeze = true; });
   await page.addScriptTag({ path: fileURLToPath(new URL('./lib/player.js', import.meta.url)) });
 }
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?nocine&nettwo=old'); await menu(page, 'new');
 await helpers(); await said();
 iso('chapters 1–9 finished by their flags (as tests/chapter10.mjs): chapter 10 begins in Baldino\'s workshop');
 const c0 = await ev(() => { const G = game; P.settle();

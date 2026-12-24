@@ -137,6 +137,7 @@ class Beat {
     this.rig = game.camRig;
     this.room = opts.room ?? game.room?.id ?? null;
     this.inSecs = opts.in ?? 2.2;
+    this.set = opts.set ?? null;   // (NEARWALLS-2412: { at(lens), off() }: the room's near walls while the lens is among its people)
     this.on = true;
     this.t = 0;                // seconds the camera has been updated under the beat
     this.w = 0;                // weight of the beat's framing over the play camera
@@ -178,6 +179,7 @@ class Beat {
   end() {
     if (!this.on) return;
     this.on = false;
+    this.set?.off();
     this.restore();
     // (a test wrapper laid over ours would call ours: which now passes straight through)
     if (this.rig.update === this.hook) this.rig.update = this.orig;
@@ -211,7 +213,7 @@ class Beat {
       this.w = this.rel.w0 * (1 - smooth(this.rel.t / this.rel.secs));
       if (this.rel.t >= this.rel.secs) { this.G.ok = false; this.end(); return; }
     } else this.w = smooth(this.t / this.inSecs);
-    if (!this.fn || this.w <= 0) return;
+    if (!this.fn || this.w <= 0) { this.set?.off(); return; }
 
     let f;
     try { f = this.fn({ t: this.t }); } catch (e) { console.error('reveal beat framing failed', e); this.release(0.4); return; }
@@ -227,6 +229,7 @@ class Beat {
     const near = rig.near0 ?? cam.near;
     if (Math.abs(cam.fov - fov) > 1e-4 || cam.near !== near) { cam.fov = fov; cam.near = near; cam.updateProjectionMatrix(); }
     rig.look.copy(M.look);
+    this.set?.at(cam.position);
   }
 }
 
