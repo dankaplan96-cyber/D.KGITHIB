@@ -88,6 +88,8 @@ const LIP = 0.15;                 // the most a bank's lip may stand over a brid
 
 const SOLID_N = ['x', 'z', 'hw', 'hd', 'r', 'ri', 'rot', 'top', 'bottom', 'cos', 'sin', 'bound', 'camR', 'pushX'];   // (GARBAGE-2412: a solid's numbers)
 const NONE = Object.freeze([]);   // (PERF-CPU: near()'s answer for an empty cell)
+const _lq = new Float64Array(3);   // (GARBAGE-2412: lineOfSight's x, z and the ground's height there)
+const _gq = new Float64Array(4);   // (GARBAGE-2412: _ground's x, z, y and answer)
 const _pushOut = { x: 0, z: 0 };   // (GC-STREET: _push's answer)
 
 export class Physics {
@@ -205,7 +207,42 @@ export class Physics {
   groundInfo(x, z, y = Infinity) { const h = this._ground(x, z, y); return { h, brick: this._brick }; }
   // (GC-STREET) groundInfo's height, with whether a brick gives it in this._brick (read at once): groundAt, move and steepAt
   // ask it without the object groundInfo returns
+  // (GARBAGE-2412: a thin cover, as Terrain.heightAt's: the three arguments and the answer in one array, no objects)
   _ground(x, z, y) {
+    if (!GARBAGE2412.on || typeof y !== 'number') return this._groundOld(x, z, y);
+    _gq[0] = x; _gq[1] = z; _gq[2] = y; this._groundQ(_gq);
+    return _gq[3];
+  }
+  // _groundOld of q[0], q[1], q[2] into q[3]: the same tests in the same order, _inside written out (dx.. a box's own axes)
+  _groundQ(q) {
+    const x = q[0], z = q[1], y = q[2], up = y + STEP_UP, L = this.near(x, z);
+    let g = this.terrain.heightAt(x, z), brick = false, sw = false;
+    for (let i = 0; i < L.length; i++) { const c = L[i];
+      if (c.noStand) continue;   // (`enabled` last, below: a filler works it out from its two solids at each asking)
+      const top = c.top, on = top <= up && top > g, stair = c.stair && !sw && STAIRBACK613 && top > up && c.bottom < y + 1.7;
+      if (!stair && !on) continue;
+      const dx = x - c.x, dz = z - c.z;
+      let a, b = 0, A, B = Infinity, hole = false;   // (inside with the margin r: a < A + r and b < B + r, and not in a ring's hole)
+      if (c.type === 'cyl') { a = Math.hypot(dx, dz); A = c.r; hole = c.ri > 0; }
+      else { a = Math.abs(dx * c.cos - dz * c.sin); b = Math.abs(dx * c.sin + dz * c.cos); A = c.hw; B = c.hd; }
+      const r = c.rockToe && !STUCK285_OLD ? 0.001 : -0.05, st = stair && a < A && b < B && !(hole && a <= c.ri), br = on && a < A + r && b < B + r && !(hole && a <= c.ri - r);
+      if (!(st || br) || !c.enabled) continue;
+      if (st) sw = true;
+      if (br) { g = top; brick = true; }
+    }
+    if (!brick && (g < WATER_FLOOR || (Number.isFinite(y) && g < y - (NOTCH_OLD ? 0.6 : STEP_UP)))) {
+      for (let i = 0; i < L.length; i++) { const c = L[i];
+        if (c.noStand || !(c.top <= up && c.top > g)) continue;
+        const dx = x - c.x, dz = z - c.z;
+        if (c.type === 'cyl') { const d = Math.hypot(dx, dz); if (!(d < c.r + 0.06 && !(c.ri > 0 && d <= c.ri - 0.06))) continue; }
+        else if (!(Math.abs(dx * c.cos - dz * c.sin) < c.hw + 0.06 && Math.abs(dx * c.sin + dz * c.cos) < c.hd + 0.06)) continue;
+        if (c.enabled) { g = c.top; brick = true; }
+      }
+    }
+    this._brick = brick; this._stairWall = sw;
+    q[3] = g;
+  }
+  _groundOld(x, z, y) {
     let g = this.terrain.heightAt(x, z), brick = false, sw = false;
     for (let ni = 0, NL = this.near(x, z); ni < NL.length; ni++) { const c = NL[ni];
       if (!c.enabled || c.noStand) continue;
@@ -458,7 +495,14 @@ export class Physics {
       f.par = [a, b];
       const snap = [a, b].map((c) => [c, c.x, c.z, c.rot || 0, c.top, c.r, c.hw]);
       f.off = false;
-      Object.defineProperty(f, 'enabled', { configurable: true, get() { if (this.off) return false; for (const [c, x, z, rt, t, rr, hw] of snap) if (!c.enabled || c.x !== x || c.z !== z || (c.rot || 0) !== rt || c.top !== t || c.r !== rr || c.hw !== hw) return false; return true; } });
+      // (GARBAGE-2412: the two solids' numbers read by their index: the loop's iterators were garbage at each asking, and a
+      //  filler is asked for by every query of its cell)
+      if (GARBAGE2412.on) Object.defineProperty(f, 'enabled', { configurable: true, get() {
+        if (this.off) return false;
+        for (let i = 0; i < 2; i++) { const s = snap[i], c = s[0]; if (!c.enabled || c.x !== s[1] || c.z !== s[2] || (c.rot || 0) !== s[3] || c.top !== s[4] || c.r !== s[5] || c.hw !== s[6]) return false; }
+        return true;
+      } });
+      else Object.defineProperty(f, 'enabled', { configurable: true, get() { if (this.off) return false; for (const [c, x, z, rt, t, rr, hw] of snap) if (!c.enabled || c.x !== x || c.z !== z || (c.rot || 0) !== rt || c.top !== t || c.r !== rr || c.hw !== hw) return false; return true; } });
       return f;
     };
     // a slot between a and b narrower than him (the tips `all` at its mouths): filled along its length, so a drop into it
@@ -718,6 +762,23 @@ export class Physics {
     const d = Math.hypot(bx - ax, bz - az);
     if (d <= margin) return false;
     const n = Math.ceil((d - margin) / 0.1), k = (d - margin) / d;
+    // (GARBAGE-2412: ballFenceAt's own tests written out: each point's x, z, y and r handed over were four new objects)
+    if (GARBAGE2412.on) {
+      if (F && !F.length) return false;
+      const C = this.cell; let ci = NaN, cj = NaN, L = F;
+      for (let i = 1; i <= n; i++) {
+        const t = (i / n) * k, x = ax + (bx - ax) * t, z = az + (bz - az) * t, y = ay + (by - ay) * t;
+        if (!F) { const ix = Math.floor(x / C), iz = Math.floor(z / C); if (ix !== ci || iz !== cj) { ci = ix; cj = iz; L = this.grid.get(this._key(ix, iz)) || NONE; } }
+        for (let f = 0; f < L.length; f++) { const c = L[f];
+          if (!F && (!c.seeThrough || c.noBall) || !(c.top > y - r && c.bottom < y + r)) continue;
+          const dx = x - c.x, dz = z - c.z;
+          if (c.type === 'cyl') { const q = Math.hypot(dx, dz); if (!(q < c.r + r && !(c.ri > 0 && q <= c.ri - r))) continue; }
+          else { const lx = dx * c.cos - dz * c.sin, lz = dx * c.sin + dz * c.cos; if (!(Math.abs(lx) < c.hw + r && Math.abs(lz) < c.hd + r)) continue; }
+          if (F ? c._cells.includes(this._key(Math.floor(x / C), Math.floor(z / C))) : c.enabled) return true;
+        }
+      }
+      return false;
+    }
     for (let i = 1; i <= n; i++) {
       const t = (i / n) * k;
       if (this.ballFenceAt(ax + (bx - ax) * t, az + (bz - az) * t, ay + (by - ay) * t, r, F)) return true;
@@ -921,6 +982,26 @@ export class Physics {
   lineOfSight(ax, ay, az, bx, by, bz) {
     const d = Math.hypot(bx - ax, bz - az);
     const n = Math.ceil(d / 0.25); // fine enough not to step over a thin wall
+    // (GARBAGE-2412: the same tests at the same points; the ground asked through heightQ's one array, the cell's list looked
+    //  up when the line comes into another cell, _inside written out: ~10 000 decimal numbers a frame of aiming were objects)
+    if (GARBAGE2412.on && this.terrain.heightQ) {
+      const T = this.terrain, C = this.cell;
+      let ci = NaN, cj = NaN, L = NONE;
+      for (let i = 1; i < n; i++) {
+        const t = i / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t, y = ay + (by - ay) * t;
+        _lq[0] = x; _lq[1] = z; T.heightQ(_lq);
+        if (_lq[2] > y) return false;
+        const ix = Math.floor(x / C), iz = Math.floor(z / C);
+        if (ix !== ci || iz !== cj) { ci = ix; cj = iz; L = this.grid.get(this._key(ix, iz)) || NONE; }
+        for (let k = 0; k < L.length; k++) { const c = L[k];
+          if (c.seeThrough || !(c.top > y && c.bottom < y) || !c.enabled) continue;
+          const dx = x - c.x, dz = z - c.z;
+          if (c.type === 'cyl') { const q = Math.hypot(dx, dz); if (q < c.r && !(c.ri > 0 && q <= c.ri)) return false; }
+          else if (Math.abs(dx * c.cos - dz * c.sin) < c.hw && Math.abs(dx * c.sin + dz * c.cos) < c.hd) return false;
+        }
+      }
+      return true;
+    }
     for (let i = 1; i < n; i++) {
       const t = i / n;
       const x = ax + (bx - ax) * t, z = az + (bz - az) * t, y = ay + (by - ay) * t;
