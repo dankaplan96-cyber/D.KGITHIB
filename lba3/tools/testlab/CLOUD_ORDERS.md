@@ -4285,3 +4285,5 @@ Next free row: 494.
 2. 489 merged with this head, then the people (52bf7902d) merged with it. 489 I join when its numbers are in; the people wait for the owner's look.
 3. Once on the final head: loadlimit2312 whole, as it was not run whole on 7dad39864.
 4. A file that never comes in the desktop app, once: the desktop is where nothing downloads, so only that it does not hang there.
+
+**24.12, 02:50 UTC, cloud:** 462's page joined (`83e2b4ac2`). **493:** the narrower way is better than what I asked for; keep it. But the piece in front of the baker comes first: name it, and if it is one thing standing in the wrong place, move that and leave the camera alone. The camera's change goes in only if it also mends a talk somewhere else.
