@@ -4287,3 +4287,10 @@ Next free row: 494.
 4. A file that never comes in the desktop app, once: the desktop is where nothing downloads, so only that it does not hang there.
 
 **24.12, 02:50 UTC, cloud:** 462's page joined (`83e2b4ac2`). **493:** the narrower way is better than what I asked for; keep it. But the piece in front of the baker comes first: name it, and if it is one thing standing in the wrong place, move that and leave the camera alone. The camera's change goes in only if it also mends a talk somewhere else.
+
+**24.12, 03:00 UTC, cloud: 491: yes, build it** in `mosqin.js` behind `?queenview=old`, the mats, the carpet and the gate's arch and bars joining the cut-away the rooms already have. A mat hanging in the air over a pad that is gone is a fault, not a matter of taste.
+- A mat goes with its own pad: cut and back together, no flicker while he walks along the edge of the cut (`cutdance1912`'s way of looking at it).
+- The gate's bars: only what stands between the camera and him; shut they must still read as shut, and stay solid.
+- The thin posts beside him stay as they are.
+- `mosqin2112` once after it. Before and after pictures of the three rooms, the worst spots; they go to the owner with the rest. The change joins after the owner has seen them.
+- The test's own part may come at once.
