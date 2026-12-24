@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import { esmerShuttle } from './shuttle.js';
 import { buildGlider } from './valveroom.js';
 import { ISLES, BOARD_NAME, hasIsland } from './zislands.js';
+import { LOADLIMIT } from './loadlimit2312.js';   // (row 462: ?loadlimit=old)
 import { DESERT, DESERT_DOCK } from './desert.js';
 import { DOCK, FERRY_STOP, D5, FERRY_D5 } from './desert1812/harbour.js';   // (DESERT-1812 D0: the island's ferry and glider points from their places)
 import { GLIDER, GLIDER_LINE } from './desert1812/glider.js';
@@ -179,7 +180,7 @@ export function buildTravel(game) {
   // (EXP-2: Float Harbor's pad on Ballastra, the freighter's stop; its region is built when he first lands there)
   if (P68) pt('p68_pier', { region: 'p68', mode: 'ferry', x: P68_PIER.x, z: P68_PIER.z, r: 3.4, landing: { ...P68_PIER.landing }, name: 'tr_p68_pier' });   // (#68: Port-Belooga's pier)
   pt('ballastra_port', { region: 'ballastra', mode: 'ship', x: HARBOR_PAD.x, z: HARBOR_PAD.z, r: 6.4, landing: { ...HARBOR_PAD.landing }, name: 'tr_ballastra_port' });
-  for (const n of ISLES) if (hasIsland(n)) later(pt('isle_' + n, { region: 'isle_' + n, mode: 'shuttle', r: 5.0, name: 'isle_' + n }));
+  for (const n of ISLES) if (LOADLIMIT || hasIsland(n)) later(pt('isle_' + n, { region: 'isle_' + n, mode: 'shuttle', r: 5.0, name: 'isle_' + n }));
   for (const id of ['desert', 'hamalayi', 'zeelich', ...ISLES.map((n) => 'isle_' + n)]) if (G.regions?.built(id)) travelRegion(G, id);
 
   // ---- the routes and their gates

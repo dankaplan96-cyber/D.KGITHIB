@@ -7,6 +7,7 @@ Object.assign(STR.en, {
   room_bu_ship: 'Temple of Bù, the ship hall',
   room_bu_craft: 'Temple of Bù, the old craft',
   room_bu_well: 'Temple of Bù, under the well',
+  room_bu_cata: 'Temple of Bù, the catacombs', room_bu_old: 'Temple of Bù, the old room',   // (ROOMNAMES-2312: a room without a name showed its id)
 
   // outdoors (story/desertlife.js reads)
   dl_bu_parkgate: 'TEMPLE OF BÙ · THE WAY IN, carved over the arch. The tours started here once. Steps go down into the cool.',

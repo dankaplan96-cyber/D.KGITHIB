@@ -3,6 +3,7 @@ import { STR } from '../i18n.js';
 import '../he-text.js';
 
 Object.assign(STR.en, {
+  room_wardcave: 'The ward-stone cave',   // (ROOMNAMES-2312: a room without a name showed its id)
   wc_jets: "The old jets still work. I'd need a ward to walk through that.",
   wc_saw: 'Rusted solid. It nearly had my sleeve, last time.',
   wc_stone: 'The ward-stone. I learned the spell here once, and left this behind.',

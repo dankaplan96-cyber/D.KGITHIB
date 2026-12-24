@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { stepMat as calmStep, textures } from '../engine/textures.js';
 import { ST1412, TONE1412 } from './stone1412.js';   // (STONE-1412: the climb's walls in the town's wall stone)   // (P139a: ?fortstairs=calm)
 import { buildLba1Room, hasLba1Room } from './lba1room.js';
+import { LOADLIMIT } from './loadlimit2312.js';   // (row 462: ?loadlimit=old)
 import { Kit, M as cachedMat } from './props.js';
 import { streetDist } from './town.js';
 import { mat as rigMat } from '../engine/rig.js';
@@ -842,7 +843,7 @@ export function buildLba1Places(scene, physics) {
 }
 // LAZY-REGIONS (src/game/regions.js): the asylum's two doors stand on Citadel (built with it); the asylum, and the
 // temple's maze and halls together, are built the first time they are needed
-export function buildLba1Door(scene, physics) { if (hasLba1Room('asylum') && !DOOR) { DOOR = asylumDoor(scene, physics); asylumSteps(scene, physics); FRONT = buildAsylumFront(scene, physics); } }
+export function buildLba1Door(scene, physics) { if ((LOADLIMIT || hasLba1Room('asylum')) && !DOOR) { DOOR = asylumDoor(scene, physics); asylumSteps(scene, physics); FRONT = buildAsylumFront(scene, physics); } }
 export function buildLba1Asylum(scene, physics) {
   const A = LBA1_AT, out = {};
   if (hasLba1Room('asylum')) {

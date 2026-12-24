@@ -36,7 +36,7 @@ const REC = ([v, set]) => {
     const L = document.querySelector('#loading'); let up = false;
     new MutationObserver(() => {
       const c = L.classList, gone = c.contains('leave') || c.contains('hidden');
-      if (!up && c.contains('whole') && !gone) { up = true; window.__rec.push({ what: 'up', ...window.__now() }); } else if (up && gone) { up = false; window.__rec.push({ what: 'gone', ...window.__now() }); }
+      if (!up && c.contains('whole') && !gone) { up = true; window.__rec.push({ what: 'up', ...window.__now() }); if (window.__awayAtUp) { window.__awayAtUp = false; window.__tab(true); } } else if (up && gone) { up = false; window.__rec.push({ what: 'gone', ...window.__now() }); }
     }).observe(L, { attributes: true, attributeFilter: ['class'] });
   });
 };
@@ -92,7 +92,7 @@ check('2 ?contpeople=old: the held key moves him', O.held.state !== 'play' || O.
 // ---- 4: the tab in the background
 {
   const G = await game('', mid), { page } = G;
-  await G.press(); await page.evaluate(() => __tab(true));
+  await page.evaluate(() => { window.__awayAtUp = true; }); await G.press();   // (away as the picture comes up: asked for from here it came after the load was in, one frame before the picture left)
   await G.seen('applied'); await sleep(8000);
   const away = await page.evaluate(() => ({ ...__now(), gone: __rec.some((r) => r.what === 'gone') }));
   await page.evaluate(() => { __rec.push({ what: 'back', ...__now() }); __tab(false); });
