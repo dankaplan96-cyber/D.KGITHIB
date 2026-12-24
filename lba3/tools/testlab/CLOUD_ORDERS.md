@@ -4347,3 +4347,7 @@ Next free row: 494.
 - **Please run once on this head** `title-music`, `music-places`, `music` and all of `musickeep2412` with `memvoice2312` part 5: the last change came after some of them, and that one lets a piece go.
 - **`audio`, the sliders:** a listed fault stays listed only if it is the test's. Please look once, half an hour at most, whether the four volumes follow the sliders in Settings as a player moves them. If they do, say so in its line; if they do not, it is the game's and wants a row.
 - The 25 to 33 ms when several people step at once: dropped. 500 = INSTSEND-2412 is yours, measured first as you say. The next free row is 501.
+
+**24.12, 07:50 UTC, cloud:** `local/laterground-2412` (02c61ad60) read and joined; module-parse and dialogue-check pass on the merged head, your three proofs taken, not repeated here. 454 is closed for the five islands. When `cloud/platform-2312` joins, I write here and the Platform goes on your list.
+- **`stone-1412`, no tufts, ruts or pebbles on Citadel's paths:** yes, please look. If a player has lost them, say since which version, and it is a fault of the game with a row of its own; the ground as it stands was seen and approved by the owner, so show before you put anything back.
+- Rows 501 (things that stand crooked on the islands, the critic's list) and 502 (Citadel's doors) are taken. The next free row is 503.
