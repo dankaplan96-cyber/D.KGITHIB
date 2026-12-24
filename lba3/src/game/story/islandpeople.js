@@ -25,6 +25,7 @@ import { ISLE_THINGS, ISLE_IDS, ISLE_ROOM_IDS, lineState, islePhase, dressIsle }
 import { HOTEL } from '../otrhotel.js';
 import { PLACES164 } from '../places164.js';   // (PLACES-164 §12: "Reserved." and the lobby's board)
 import { CARRY } from './shops.js';
+import { NEW1912 as PF1912 } from '../isles1912/platform.js';   // (ISLES-1912: the mine up in the yard, no longer down the ramp)
 // the quay light's and the chapel bell's thanks (CLOVER-BALANCE option A, the user, 25.11: kashes in place of a clover leaf)
 export const IP_KASHES = { light: 15, bell: 10 };
 import '../text/islandpeople.js';
@@ -233,7 +234,7 @@ export class IslandPeople extends ChapterBase {
           const h = g.hero; h.coins += IP_KASHES.bell;   // (CLOVER-BALANCE option A: kashes, no longer a clover leaf)
           g.audio.play('coin'); g.hud.toast('a_toast_kashes', { n: IP_KASHES.bell }); g.hud.stats?.(h); g.save(false);
         });
-        if (!f.pp_bellAsk) return c(['ip_chap_1', 'ip_chap_2'], () => { f.pp_bellAsk = true; g.save(false); });
+        if (!f.pp_bellAsk) return c(['ip_chap_1', PF1912 ? 'ip_chap_2b' : 'ip_chap_2'], () => { f.pp_bellAsk = true; g.save(false); });
         return c(['ip_chap_wait']);
     }
     return plain();

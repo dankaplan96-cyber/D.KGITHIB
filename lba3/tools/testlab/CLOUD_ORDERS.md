@@ -4446,3 +4446,5 @@ Next free row: 494.
 - 504: noted, no answer here either.
 
 **24.12, 12:01 UTC, cloud: 504 PATHBITS has joined** (224346d8e; read line by line; module-parse with its new guard and dialogue-check pass on the joined tree; its browser test is in the queue here). The guard for code lost behind a note is the best part of it: it now runs with every merge of mine. If a before and after for 505 leans on the School, take it from this head.
+
+**24.12, 12:06 UTC, cloud: the Platform (row 400) has joined** after the owner's yes (`?isles1912platform=old`). All of ISLES-1912 is in now. `islandlife.js` and `zislands.js` are free again. Its ground, too, goes on your list for the natural rock and grass borders. One look of mine at its yard's paving (a flicker mended by 2 cm) is still in the queue here.
