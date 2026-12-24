@@ -18,10 +18,13 @@
 // They go along the head and in behind the ear, or into the hair.
 // STRAPS. Of the fourteen places along a bright waistcoat's strap the two topmost were joined straight through the shoulder, and the
 // shirt came through. All fourteen go over it now.
+//
+// COLLAR. A ring of twelve squares whose lower edge lay in the shirt all round but in front: from the side and behind there was no collar,
+// and the neck stood in a hole. It lies on the shirt all round now, its upper edge along the neck, and over the straps.
 import { hair2312 } from './shape2312.js';
 import { sub, cross, norm, smooth, at, key, aoKey } from './sleeve2312.js';
 const Q = typeof location === 'undefined' ? '' : (/[?&]people4=([^&#]*)/.exec(location.search || '') || [])[1] || '', off = (p) => new RegExp(`(^|,)old(-${p})?(,|$)`).test(Q);
-export const PEOPLE4 = { nape: !off('nape'), fringe: !off('fringe'), spikes: !off('spikes'), plaits: !off('plaits'), glasses: !off('glasses'), straps: !off('straps'), stats: {}, ms: 0 };
+export const PEOPLE4 = { nape: !off('nape'), fringe: !off('fringe'), spikes: !off('spikes'), plaits: !off('plaits'), glasses: !off('glasses'), straps: !off('straps'), collar: !off('collar'), stats: {}, ms: 0 };
 if (typeof window !== 'undefined') window.__people4 = PEOPLE4;
 const PAIR = new Set(['twinsen', 'twinsen_fig', 'zoe']);
 
@@ -34,6 +37,7 @@ export function people2412(P0, name, L, on = PEOPLE4) {
   if (on.plaits && L.hairStyle === 'pigtails') plaits(M);
   if (on.glasses && L.glasses) glasses(M);
   if (on.straps && L.vest) straps(M);
+  if (on.collar && L.tunicTrim && !L.collar) collar(M);   // (over the straps)
   PEOPLE4.ms += performance.now() - t0;
   return M.P;
 }
@@ -214,4 +218,32 @@ function straps(M) {
     for (const { t, g } of F) g.forEach((q, i) => put(M, t + i, q.p)); round(M, T); n++;
   }
   if (n) PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], straps: n };
+}
+
+// ---- the collar: a ring of twelve squares, its lower edge inside the shirt all round but in front
+function collar(M) {
+  const { P, name, L } = M, tb = P.bones.indexOf('torso'), T = pieces(P, inked(P, num(L.tunicTrim))).find((t) => (t.length === 24 || t.length === 28) && P.si[t[0] * 4] === tb && (([a, b]) => b - a > 0.035 && b - a < 0.048)(span(P, t, 1)) && span(P, t, 0)[1] < 0.17); if (!T) return;
+  const [y0, y1] = span(P, T, 1), own = new Set(T), G = new Map(), U = [], X = span(P, T, 0)[1] + 0.03;
+  for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (Math.max(P.pos[v * 3 + 1], P.pos[v * 3 + 4], P.pos[v * 3 + 7]) > y0 - 0.06 && Math.min(Math.abs(P.pos[v * 3]), Math.abs(P.pos[v * 3 + 3]), Math.abs(P.pos[v * 3 + 6])) < X && !own.has(v) && onBody(P, v, tb)) U.push(v);
+  const cloth = solid(P, U); let f; for (const t of T) for (let v = t; v < t + 3; v++) { const p = at(P, v), k = key(p), a = P.aoMap?.get(aoKey(p)); if (a !== undefined) f = Math.max(f ?? 0, a); if (!G.has(k)) G.set(k, { p, up: p[1] > (y0 + y1) / 2 }); }
+  const A = [...G.values()], top = A.filter((g) => g.up), z = (Math.min(...top.map((g) => g.p[2])) + Math.max(...top.map((g) => g.p[2]))) / 2, turn = (p) => Math.atan2(p[0], p[2] - z), nb = P.bones.indexOf('neck'), neck = [];
+  for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (P.si[v * 4] === nb && !own.has(v) && Math.max(P.pos[v * 3 + 1], P.pos[v * 3 + 4], P.pos[v * 3 + 7]) > y1 && Math.min(P.pos[v * 3 + 1], P.pos[v * 3 + 4], P.pos[v * 3 + 7]) < y1 + 0.03) neck.push(v);
+  // (its upper edge up along the neck; the lower one, narrower at the sides and behind, down on the shirt)
+  const N = solid(P, neck), over = (x, w) => { const h = out(cloth, [x, y0 - 0.1, w], [0, 1, 0]); return h === undefined ? -1 : y0 - 0.1 + h; }, hem = Math.max(...top.map((g) => over(g.p[0], g.p[2])));
+  for (const g of A) { g.a = turn(g.p); g.d = norm([Math.sin(g.a) * (g.up ? 0.1 : 0.5), 1, Math.cos(g.a) * (g.up ? 0.1 : 0.5)]); g.r = g.r0 = Math.hypot(g.p[0], g.p[2] - z); g.to = (r, y) => { g.r = r; g.q = [Math.sin(g.a) * r, y, z + Math.cos(g.a) * r]; }; }
+  const Y = Math.max(y1, hem) + 0.007, ring = [...top].sort((a, b) => a.a - b.a), foot = [];
+  // (how much the neck leans; its foot as wide as it is up at the edge)
+  const ends = [[0, 0, 0], [0, 0, 0]]; for (const t of neck) for (let v = t; v < t + 3; v++) { const e = ends[+(P.pos[v * 3 + 1] > y1 + 0.03)]; e[0]++; e[1] += P.pos[v * 3 + 1]; e[2] += P.pos[v * 3 + 2]; }
+  const [ea, eb] = ends.map((e) => [e[1] / e[0], e[2] / e[0]]), lean = ends[0][0] && ends[1][0] ? (eb[1] - ea[1]) / (eb[0] - ea[0]) : 0;
+  for (const t of neck) for (let v = t; v < t + 3; v++) { const p = at(P, v); if (p[1] < y1 + 0.03) { p[2] += Math.max(0, Y - p[1]) * lean; foot.push([turn(p), Math.hypot(p[0], p[2] - z)]); } }
+  for (const g of top) { const d = [Math.sin(g.a), 0, Math.cos(g.a)]; g.to((out(N, [0, Y, z], d) ?? g.r) + 0.003 + 0.004 * Math.abs(d[2]), Y); }
+  // (twelve sides round the ten of the neck: out until none of its edges stands outside the collar)
+  for (let pass = 0; pass < 3; pass++) for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], turnB = b.a + (i === ring.length - 1 ? 2 * Math.PI : 0);
+    for (const [q, w] of foot) for (const e of [q, q + 2 * Math.PI]) { if (e < a.a || e > turnB) continue; const r = (a.r * b.r * Math.sin(turnB - a.a)) / (a.r * Math.sin(e - a.a) + b.r * Math.sin(turnB - e)), k = (w + 0.003) / r; if (k > 1) for (const g of [a, b]) g.to(g.r * k, Y); } }
+  for (const g of A) if (!g.up) { const e = top.reduce((b, c) => (Math.abs(c.a - g.a) < Math.abs(b.a - g.a) ? c : b)), r = Math.max(e.r0 + (g.r0 - e.r0) * (1 - 0.4 * smooth(0.5, 1.2, Math.abs(g.a))), e.r + 0.008); g.to(r, 0); g.q[1] = Math.max(g.p[1], Y - 0.05 + 0.02 * smooth(0.5, 1.2, Math.abs(g.a)), over(g.q[0], g.q[2]) + 0.003); }
+  for (const g of A) g.p = g.q;
+  const F = T.map((t) => ({ t, g: [t, t + 1, t + 2].map((v) => G.get(key(at(P, v)))) })); clear(F.map((q) => q.g), cloth, 0.003, 4);
+  for (const { t, g } of F) g.forEach((q, i) => put(M, t + i, q.p, f)); round(M, T); PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], collar: T.length };
+  // (the neck's foot, a hand under the shirt, came out through a slim one's back: up to just under the collar's edge, along its lean)
+  for (let v = 0, n = P.pos.length / 3; v < n; v++) if (P.si[v * 4] === nb) { const [x, y, w] = at(P, v), up = y1 - 0.012 - y; if (up > 0) put(M, v, [x, y + up, w + up * lean]); }
 }
