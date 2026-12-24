@@ -24,6 +24,7 @@
 // left as it was), and while anything else renders the shadow map (warm-ups: the area is not on show then).
 import * as THREE from 'three';
 import { MW } from './drawcull.js';
+import { GARBAGE2412 } from './garbage2412.js';   // (GARBAGE-2412: ?garbage=old)
 
 const SOFT300 = !(typeof location !== 'undefined' && /[?&]shadow300=old\b/.test(location.search));   // (ZEE-300)
 const MARGIN = 64, SLICES = 3, SLICES_MAX = 8, LAYER = 31, MAX_MAP = 2048, MAX_DEPTH_SHIFT = 20;
@@ -68,9 +69,20 @@ const trisOf = (o) => {
 // own culling hides non-casters only) is left out, as three's walk would; the area's shadow batches, shown only for the
 // shadow pass (shadowcull.js), are added where the pass may draw them. Without this frame's list: the whole scene.
 const _up = new Map();
+// every parent from p up to the scene is shown (a chain that ends elsewhere: no)
+const shownTo = (p, scene) => { for (; p !== null; p = p.parent) { if (p === scene) return true; if (p.visible !== true) return false; } return false; };
 const NO_LAYERS = { test: () => false };
 function walkRoot(scene, extra) {
   if (!MW.walk || !MW.ok || MW.castersF !== MW.frame || scene.__visF !== MW.frame) return scene;
+  // (GARBAGE-2412: no Map of the parents' answers: emptied twice a frame and filled again, it put ~2 KB a frame straight into
+  //  the old memory. The casters come in walk order, so a neighbour's parent answers for most; the others climb their chain)
+  if (GARBAGE2412.on) {
+    const R = (MW._root ??= { visible: true, layers: NO_LAYERS, children: [] }), L = R.children, C = MW.casters; let n = 0, lp = null, lv = false;
+    for (let i = 0; i < C.length; i++) { const o = C[i], p = o.parent; if (p !== lp) { lp = p; lv = shownTo(p, scene); } if (lv) L[n++] = o; }
+    if (extra) for (const o of extra) { const p = o.parent; if (p !== lp) { lp = p; lv = shownTo(p, scene); } if (lv) L[n++] = o; }
+    L.length = n;
+    return R;
+  }
   const up = (p) => { if (p === null) return false; if (p === scene) return true; let v = _up.get(p); if (v === undefined) _up.set(p, (v = p.visible === true && up(p.parent))); return v; };
   _up.clear();
   const R = (MW._root ??= { visible: true, layers: NO_LAYERS, children: [] }), L = R.children; L.length = 0;
@@ -108,6 +120,7 @@ export class ShadowCache {
   keep(t) { if (!this.spare) this.spare = t; else if (!this.spare2 && this.pool2 !== false) this.spare2 = t; else t.dispose(); }   // (pool2 false: one spare, as before)
   dispose() { for (const c of [this.cache, this.next]) c?.target.dispose(); this.spare?.dispose(); this.spare2?.dispose(); this.cache = this.next = this.spare = this.spare2 = null; }
 
+  walkRoot(scene, extra) { return walkRoot(scene, extra); }   // (what the pass would walk now: tests/garbage2412.mjs)
   // the static casters on show now: the area's shadow batches and the extra (tree) batches under its root
   statics(A) {
     const shown = (o) => { for (let p = o; p; p = p.parent) if (!p.visible && p !== o) return false; return true; };
