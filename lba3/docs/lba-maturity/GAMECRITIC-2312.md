@@ -240,10 +240,32 @@ four. They are still safe" is the most chilling line in the game.** Glazed tile,
 | B2 | The same grey paving runs through the harbour, the gardens and the upper terrace. | Three districts can't be told apart. | Float Harbor: planks. Gardens: earth and tile. Arches: the stone. **M** | seen |
 | B3 | Five long steps in a row are "turn, read what the water does now". Each change of a gate brings a line in brackets like "(The water: gardens steady, kiln steady, sea a trickle...)". | He reads the puzzle and doesn't see it. | Let the three channels show it: high, low, dry. Speak only at the first change and at the answer. **M** | played |
 | B4 | At the lift, the wooden posts and a large green block stand in front of the speakers (L3). | The best puzzle of the island ends behind a crate. | Start the talk's picture from the sea side. **S** | played at reading pace |
-| B5 | The harbour's crane man is called Tull. So are Zeelich's corporal and a miner. | He will think it is the same person. | The source already calls him Hobb: use that. **S** | seen, read |
+| B5 | The harbour's crane man is called Tull. So are Zeelich's corporal and a miner. | He will think it is the same person. | One new name for him (not Hobb: there is a Hob already). `src/game/text/ballastra.js` line 16. **S** | seen, read |
 | B6 | The story's huge news (304 people asleep) comes in the middle of a job at a wheel, and the next goal is silt on a door. | The new purpose of the game passes without a pause. | Two seconds of silence, the water falling outside, and one look at the row of dark windows. **S to M** | played |
 | B7 | The pump room is chain, wheel, pawl, wheel again: four acts with one thing each. | It is a list, not a puzzle. | Cut the pawl; the chain alone says "someone chose not to open it". **S** | played |
 
 **Keep when merging:** the boat lift; sharing the water; Oren and the three hundred and four; Dunn's door.
 **Repeat of an earlier one:** gates and wheels again, but with a new thought (sharing). Of all the water jobs, this is the one to keep.
 **Close-ups:** Tessa and Ferro read well by silhouette; Twinsen's raised hands are stumps (L2).
+
+### Chapter 12: The House of Balances (Fennick, the test rig, the Cradle Hall)
+Played from a test save by the game's own scripted player at reading pace: about 17 minutes, 7 acting and 10 reading,
+1700 words. Pictures M1 to M4.
+
+**Strengths.** **Waking Jory is the best scene in the game.** He holds the lever and his arm gives out, on purpose.
+Then he unties a bell that was forbidden, the row comes down, and the hour passes from hand to hand. "Wen? You got old."
+"You got lazy." It says what the whole story is about, and the player *does* it. Oren is right and wrong at once.
+Fennick is a seller with a real reason ("I knew forty kiln families would eat"). The rig, where each neighbour says what
+the water should be, is a fair little puzzle with a funny wrong answer.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| H1 | Jory opens his eyes, and the picture is still the whole hall from the far corner; he is a few pixels (M1). | The one face the player has worked for can't be seen. | A close picture of the lid, then of the two of them. If only one room gets a camera, this one. **S to M** | played |
+| H2 | The hall has eleven cradles. The number said is 304. | The size of the loss isn't felt. | A dark arch behind, with rows of small green lamps going back. **S** | seen |
+| H3 | At the lever, percentages and names count up in the goal line ("Warm J-17: 32%"). | A progress bar on the tenderest moment. | The lamp's glow and Jory's colour show it. The goal: "Keep the lever warm". **S** | played |
+| H4 | Between the figures and the Cradle Hall come five minutes at the rig: ask three, set three, open, drain, set again, open twice. | "Again. Once is luck" is a good line, but the second opening shows nothing new. | Keep the wrong answer, and drop the second run. **S** | played |
+| H5 | Fennick's House and the Speaking Steps scene together are 45 lines in which he reads a book and a card. | A long sitting before the good part. | Baldino's radio call and Tessa's reply tell the same news: keep one. **S** | played |
+| H6 | The House of Balances is a bare floor with a counter, one shelf and three crates (M3). | "They sold every coil on this island": where are they? | Stacks of coils with SUNBRIDGE labels to the ceiling; they make the point without a line. **S to M** | seen |
+
+**Keep when merging:** the lever that slips from his hand; the bell; the hands; "You got old".
+**The epilogue remembers it** ("Nobody's taught us the new coins"), which is exactly right.
