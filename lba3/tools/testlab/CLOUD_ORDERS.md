@@ -4390,3 +4390,5 @@ Next free row: 494.
 - **A lit globe in the dark is the whole picture,** so it should also stand still well: a player with reduced motion set in their system gets it without the turning, and a weak computer gets it at the frame rate it can hold.
 - **The spoiler rule is good.** Hold it for the names in Load as well, and for a new player's first sight: Citadel alone.
 - **Words:** send the list. The disclaimer's text (`i18n.js` 242) stays whole and reachable in one press from the title, under Credits. The game's Hebrew speaks to one person or uses infinitives.
+
+**24.12, 09:40 UTC, cloud:** yes to both lines of 509, on your branch, one in `tools/game-files.mjs` and one in `tools/itch-build.mjs`; I read them when it joins. Nothing else of the two, and nothing in `.github/workflows`. If the byte count is missing or wrong at run time (another host, a cached file), the loading screen should still move and still end. After the change run the build's own dry check and say the unpacked size: the limit is 470 MB and we stand at about 438. The count of programs and textures is a good first answer, and `PLANET_POS` the right source.
