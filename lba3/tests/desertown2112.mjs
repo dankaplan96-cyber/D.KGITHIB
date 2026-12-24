@@ -18,7 +18,8 @@ const save = (name) => JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/'
 async function session(q) {
   const { browser, page } = await launch();
   const ev = (f, a) => page.evaluate(f, a);
-  await open(page, '?nocine' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), save('base-07-dig.save.json')); await open(page, '?nocine' + q); await menu(page, 'continue');
+  // (mergedrop=old: a merged piece's picture is read from its vertices' layer, which MERGEDROP-2312 lets go of)
+  await open(page, '?nocine&mergedrop=old' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), save('base-07-dig.save.json')); await open(page, '?nocine&mergedrop=old' + q); await menu(page, 'continue');
   await ev(async () => { P.settle(); await game.regions?.ensure?.('desert', 'test');
     const G = game, D = G.rooms.desert, o = D.group.position;
     window.TT = {

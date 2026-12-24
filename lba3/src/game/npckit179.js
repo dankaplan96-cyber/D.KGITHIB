@@ -102,7 +102,13 @@ const pin = (m, x, y, out) => {
 };
 const PIECES = {
   // Zed's straw hat: a low crown and a wide frayed brim, a red band
-  strawHat: { bone: 'head', build: (m) => { const s = Math.min(m.w, m.d), p = hatAt(m, s * 0.1); return [
+  // (CHARROUND-2312: on Dunya's thick hair it stood like on a shelf. There the crown takes the hair in, the brim a hand lower on it
+  // and a little back, tipped as the hair falls; as many triangles)
+  strawHat: { bone: 'head', build: (m) => { const s = Math.min(m.w, m.d); if (m.bob) { const q = hatAt(m, s * 0.2), t = -0.06, up = (y) => M4(q.x, q.y + s * y * Math.cos(t), q.z + s * (y * Math.sin(t) - 0.06), t); return [
+    part(cyl(s * 0.375, s * 0.43, s * 0.22, 12), '#e8cf7a', up(0.11)),
+    part(cyl(s * 0.63, s * 0.65, s * 0.025, 16), '#dcbf62', up(0.01)),
+    part(cyl(s * 0.433, s * 0.433, s * 0.05, 12), '#b8402a', up(0.045)),
+  ]; } const p = hatAt(m, s * 0.1); return [
     part(cyl(s * 0.26, s * 0.3, s * 0.2, 12), '#e8cf7a', M4(p.x, p.y + s * 0.1, p.z)),
     part(cyl(s * 0.56, s * 0.58, s * 0.025, 16), '#dcbf62', M4(p.x, p.y + s * 0.01, p.z)),
     part(cyl(s * 0.305, s * 0.305, s * 0.05, 12), '#b8402a', M4(p.x, p.y + s * 0.04, p.z)),
@@ -273,7 +279,7 @@ const BONE = (rig, b) => (b === 'hand' ? rig.j?.armR?.hand : b === 'handL' ? rig
 // put a person's pieces on their rig (once); returns the meshes added
 export function attachKit(rig, kit, key = '') {
   if (!rig || !kit?.length) return [];
-  const m = measure(rig), byBone = new Map();
+  const m = measure(rig), byBone = new Map(); m.bob = /^lharWoman_d/.test(key);   // (a thick cap of hair: Dunya's, twins2312.js)
   // (one mesh a bone: pieces whose bones are the same one are merged, a Sphero's glasses with its satchel on its body)
   for (const name of kit) { const P = PIECES[name]; if (!P) continue; const b = BONE(rig, P.bone); if (!b) continue; if (!byBone.has(b)) byBone.set(b, []); byBone.get(b).push(name); }
   const out = [];

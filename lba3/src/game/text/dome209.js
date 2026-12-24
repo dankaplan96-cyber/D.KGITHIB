@@ -4,6 +4,7 @@ import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
 
 Object.assign(STR.en, {
+  room_dome209in: 'The slate islet\'s shrine',   // (ROOMNAMES-2312: a room without a name showed its id)
   df_dome: 'Citadel: the slate islet',
   dome_tw_seen: 'From the air I saw a landing ring on the slate islet off the harbour. Nobody gets up there on foot.',
   dome_tw_door: 'No handle, no keyhole. Only the crystal.',

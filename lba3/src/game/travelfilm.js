@@ -33,6 +33,7 @@ import { mergeStatic } from '../engine/merge.js';
 import { esmerShuttle } from './shuttle.js';
 import { buildShipCabin } from './shipcabin.js';
 import { createCharacter } from './characters.js';
+import { CLOTH2312 } from './cloth2312.js';
 import { buildGlider } from './valveroom.js';
 import { LANE } from './lanegate.js';
 
@@ -141,6 +142,7 @@ function endCraft(C) {
 // It never stands anywhere outside a film, so no collider; its ground paths (p.cart: in, ending at the stand; out, legs
 // that may back out first) keep to the streets, and a resident frozen on one by the film is hidden for it.
 const CART_DRIVER = { tunic: '#2f6f74', tunicTrim: '#1f4f54', pants: '#24545a' };
+if (CLOTH2312.on && CLOTH2312.later) CLOTH2312.worn.add(CART_DRIVER);   // (CHARROUND-2312: the driver's dyed teal is cloth, not brass; the list's own switch, ?charround2312=old-laterbrass)
 function stageCart(g, p) {
   const Ct = g.world?.laneGate?.cart, st = p.cart?.stand;
   if (!Ct || !st) return null;

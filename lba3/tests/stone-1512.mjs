@@ -50,7 +50,7 @@ async function run(old) {
   const out = await ev(async (ISLES) => {
     const G = game, W = G.world, PH = W.physics;
     for (const id of ISLES) { try { G.regions?.ensure?.(id, 'stone1512'); } catch { /* the region is left out */ } }
-    const keyOf = (root) => { let k = null; root?.traverse?.((o) => { if (!k && o.name === 'terrain' && o.material?.customProgramCacheKey) k = o.material.customProgramCacheKey(); }); return k; };
+    const keyOf = (root) => { let k = null; root?.traverse?.((o) => { if (!k && o.name === 'terrain' && o.material?.customProgramCacheKey) k = o.material.customProgramCacheKey().replace(/-t2312e?(?=-|$)/, ''); }); return k; };   // (TEXROUND-2312's ground adds its own end to the key: not this test's)
     const r = { colliders: PH.colliders.length, keys: { citadel: keyOf(W.terrain?.mesh) }, relief: {}, heights: {} };
     for (const id of ISLES) {
       const R = G.rooms[id]; if (!R) continue;
@@ -111,7 +111,7 @@ console.log('NEW', JSON.stringify({ ...N, heights: undefined, cols: undefined })
 check('KEYS Citadel\'s terrain on STONE-1512\'s program new, STONE-1412\'s old', /-g1512-g1412$/.test(N.keys.citadel || '') && /-g1412$/.test(O.keys.citadel || '') && !/g1512/.test(O.keys.citadel || ''), { new: N.keys.citadel, old: O.keys.citadel });
 const SKIP = ['desert', 'hamalayi'];   // (their ground is sand and snow: left on the plain splat, stone1512.js)
 const touched = Object.keys(N.keys).filter((k) => k !== 'citadel' && !SKIP.includes(k) && N.keys[k]);
-check('KEYS every isle\'s and Principal Island\'s splat terrain on STONE-1512\'s program new, none of it old', touched.length >= 8 && touched.every((k) => /-g1512-g1412$/.test(N.keys[k]) && !/g1[45]12/.test(O.keys[k] || '')), Object.fromEntries(touched.map((k) => [k, [N.keys[k], O.keys[k]]])));
+check('KEYS every isle\'s and Principal Island\'s splat terrain on STONE-1512\'s program new, none of it old', touched.length >= 8 && touched.every((k) => /-g1512-g1412(-e168)?$/.test(N.keys[k]) && !/g1[45]12/.test(O.keys[k] || '')), Object.fromEntries(touched.map((k) => [k, [N.keys[k], O.keys[k]]])));
 check('KEYS the desert and the Hamalayi unchanged (the same program key, old and new; no relief)', SKIP.every((k) => N.keys[k] && N.keys[k] === O.keys[k] && !N.relief[k]), Object.fromEntries(SKIP.map((k) => [k, [N.keys[k], O.keys[k], N.relief[k]]])));
 // RELIEF
 const rel = Object.entries(N.relief).filter(([, v]) => v && v.lips + v.pebbles + v.tufts > 0);

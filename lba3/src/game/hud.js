@@ -18,6 +18,7 @@ import './text/wswitch.js';   // (WEAPON-SWITCH: the pill's key hint)
 import './text/modes.js';   // (BEHAVIOUR-MODES: the mode caption)
 import { narrOf } from '../engine/voice.js';   // (NAMETAG-1812: a sign the Dino-Fly reads in Twinsen's box shows no name)
 import { FLOW613A } from './hint613.js';   // (FLOW-613 wave 1b: the arrow and the panel's timed return off)
+import { HUD2412, quickToast } from './quickbar2412.js';
 import { HUD310 } from './hud310.js';   // (HUD-310: the goal panel over dark rooms: css/style.css body.hud310)
 import { UI613, UI613B, saysAlready } from './ui613.js';   // (UI-613: nothing said twice, nothing overlapping: ui613.js)
 
@@ -284,6 +285,11 @@ export class HUD {
     }
     if (this._alt !== altTxt) { this._alt = altTxt; const A = el.querySelector('.alt'); if (GL.list.length) A.innerHTML = GL.fill(altTxt.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch])); else A.textContent = altTxt; }
     this.weaponStrip(el, h, showing && !!nx);
+    // (HUD-2412: the key that changes what he holds stays on the pill; '' in the old look, by its css)
+    if (HUD2412) {
+      const dev = g.input?.lastDevice, cap = nx && dev !== 'touch' && !this.lba ? keyHtml(g.input, 'swap') : '';
+      if (this._cap !== cap) { this._cap = cap; let ce = el.querySelector('.cap'); if (!ce) { ce = document.createElement('span'); ce.className = 'cap'; el.appendChild(ce); } ce.innerHTML = cap; }
+    }
     if (el.style.getPropertyValue('--hold') !== (held > 0 ? held.toFixed(2) : '')) el.style.setProperty('--hold', held > 0 ? held.toFixed(2) : '');
     const r = el.querySelector('.ready');
     const ballOut = h.hasBall && !g.ball.ready;
@@ -565,6 +571,7 @@ export class HUD {
   }
 
   toast(key, vars, ms = 2300) {
+    [key, vars] = quickToast(this, key, vars);   // (HUD-2412: how a spell or an item is used: its own key)
     // {e} in any message is the talk / use key in use (UI-PASS); CONTROLS-157: a key given as kref(a) is drawn as the
     // pad's button on a pad, and named again if the device in use changes while the toast is up
     const tw = { key, vars: { e: new KeyRef(this, 'interact'), ...vars } };
@@ -864,7 +871,7 @@ export class HUD {
     //  after an arrival took a fixed 2.5 ms of every frame for 1–4 s (5.5 ms with the minimap's own 3 ms slice on top), which a
     //  frame already bound by the processor (the laptop on battery) paid in full; it now takes longer to finish there)
     if (!this._in) { const B = this._base(region); if (!B.done) { const t0 = performance.now(); B.step(g.spareMs ? g.spareMs(2.5) : 2.5); g._bgMs = (g._bgMs || 0) + performance.now() - t0; } }
-    if (!this.lba && !this.el.classList.contains('hidden') && !(UI613B && g.touch)) this.drawMinimap();   // (UI-613 part 2: no minimap on touch, css)
+    if (!this.lba && g.settings?.minimap !== 'off' && !this.el.classList.contains('hidden') && !(UI613B && g.touch)) this.drawMinimap();   // (UI-613 part 2: no minimap on touch, css)
   }
 
   // where he is for the maps: the region, and his place on its map (indoors: the door he went in by)

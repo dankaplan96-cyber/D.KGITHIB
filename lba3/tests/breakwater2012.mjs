@@ -15,10 +15,11 @@ import { GREEN_LH } from '../src/game/desert1812/harbour.js';
 const { check } = checker({ info: 'always' });
 const save = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07-dig.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 
+// (mergedrop=old: which picture a merged piece wears is read from its vertices' layer, which MERGEDROP-2312 lets go of)
 async function session(q) {
   const { browser, page } = await launch();
   const ev = (f, a) => page.evaluate(f, a);
-  await open(page, '?nocine' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), save); await open(page, '?nocine' + q); await menu(page, 'continue');
+  await open(page, '?nocine&mergedrop=old' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), save); await open(page, '?nocine&mergedrop=old' + q); await menu(page, 'continue');
   const m = await ev(async () => {
     P.settle(); await game.regions?.ensure?.('desert', 'test');
     const G = game, D = G.rooms.desert, o = D.group.position, THREE = await import('three'), T = (await import('./src/engine/textures.js')).textures();
