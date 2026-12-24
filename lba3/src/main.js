@@ -134,7 +134,7 @@ import { Setup248, SETUP248_FIRST } from './game/setup248.js';   // (SETUP-248: 
 import { MENU296, buildSettings296, quickSetup296, migrateSettings, syncAutoFlags, camReturnRow, AUTO_OF, DEVICE_PAIR, qualityAutoLine } from './game/menu296.js';   // (MENU-296: one Settings page; ?menu296=old the game before it)
 import { FoundObject } from './game/found.js';
 import { stage as itemStage } from './game/itemlook.js';
-import { warmHud } from './game/hudwarm.js';   // (FIGHTLABEL-2312: the weapon's label painted once while the game loads)
+import { warmHud, wholeHud } from './game/hudwarm.js';   // (FIGHTLABEL-2312: the weapon's label painted once while the game loads)
 import { warmStage } from './engine/stagewarm.js';   // (STUTTER-2212: the item viewer made ready while the game loads)
 import { Story, ORDER, OLD_ORDER, EXP_KEYS, chapterNumber } from './game/story/index.js';
 import { BIG, bigNumber, partTitle, partOf } from './game/bigchapters2412.js';
@@ -1029,7 +1029,7 @@ class Game {
     await nextPaint(); lap('paint');
     this.audio.prepare?.();
     warmStage(itemStage, () => this.state === 'loading' || this.state === 'title').then((r) => { this.loadTimes.itemStage = r; }, () => { /* made on its first use, as before */ });   // (STUTTER-2212: not waited for; never in play or a film)
-    warmHud(() => [this.hud.weaponCopy(WEAPONS.map((w) => this.hud.wpIcon({ magicLevel: 1 }, w))), this.hud.selectorCopy()], ([el]) => el.querySelector('.name')).then((r) => { this.loadTimes.hudWarm = r; }, () => { /* drawn first where it is first shown, as before */ });   // (FIGHTLABEL-2312)
+    warmHud(() => [this.hud.weaponCopy(WEAPONS.map((w) => this.hud.wpIcon({ magicLevel: 1 }, w))), this.hud.selectorCopy(), window.__globe2412 && wholeHud(this.hud.el)], ([el]) => el.querySelector('.name')).then((r) => { this.loadTimes.hudWarm = r; }, () => { /* drawn first where it is first shown, as before */ });   // (FIGHTLABEL-2312; TITLE-2412: and the whole play display)
     // (P156: and the title's track decoded on it now, from the bytes fetched as the page started: ready before the title)
     this.titleMusic = this.audio.music?.preload?.(this.audio._pre) || Promise.resolve(null);
     lap('audioContext');
@@ -2243,7 +2243,7 @@ class Game {
     // AUTO-QUALITY: the title's calibration and any commit knobs take effect as play starts (the first frames wait for
     // their programs: warmGraphics)
     if (this.autoQ?.start()) this.warmGraphics();
-    this.title2412?.end();   // (TITLE-2412: the globe's own memory given back)
+    this.title2412?.end(); $('#hudwarm')?.remove();   // (TITLE-2412: the globe's own memory given back; a copy never painted, a window behind others, does not stay into play)
     this.audio.init();
     this.hideScreens();
     this.hud.show(true);
