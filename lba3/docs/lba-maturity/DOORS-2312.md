@@ -143,3 +143,16 @@ Far doorways left as they were:
 
 Near ones left: the house's front door (its own daylight and step), the School foyer's (its own passage goes on behind it), the Hacienda
 court's street gate (barred).
+
+Checked (automated runtime only, SwiftShader; the node test needs no browser):
+
+- `tests/fardoors2312.mjs`: PASS, 156 rooms and Desert Island itself. It found nothing of the fault below at first, because it did not build
+  the island; it does now.
+- `tests/doors2312.mjs`: PASS, the temple's ways in and back by the keys (T08 too), the steel doors, the exits as `?doors=old`.
+- `tests/templedoors1912.mjs`: first run FAIL, a real fault: the passage behind the Esmer base's round door stopped the whole island from
+  building. Mended; every check PASS in two short runs (the test takes longer than the five minutes a browser turn may take).
+- The cutaway's comparison (tests/cutdance1912.mjs's own walk and limits): upper hall 25 changes against 260, lower hall 9 against 125; cells
+  flipped near him 505 against 1,430 and 227 against 942; nothing hidden.
+- Pictures before and after: six rooms, one by night, seven ways outside, five ways inside. Not walked by a person.
+
+Left at the monster cave: the slope cuts the jambs' feet to points. Broken rock at their feet was tried and looked worse.
