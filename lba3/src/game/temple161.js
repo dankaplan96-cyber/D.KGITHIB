@@ -833,12 +833,19 @@ function gridRoom(B, room, o = {}) {
     // rubble across a way (shut until the story opens it): a group to hide, a brick to switch off
     plug(i, j, hw, hd, y, tall = false) {
       const g = new THREE.Group(); B.group.add(g); const yy = y ?? Y(i, j); g.position.set(X(i), yy, Z(j));
-      const rough = MAT.rubble('slate');
-      for (let n = 0; n < 7; n++) { const m = new THREE.Mesh(rbox(0.5 + (n % 3) * 0.14, 0.35 + (n % 2) * 0.22, 0.5, 0.08), rough); m.position.set(((n % 3) - 1) * hw * 0.6, 0.2 + Math.floor(n / 3) * 0.3, ((n % 2) - 0.5) * hd); m.rotation.y = n * 0.7; m.castShadow = m.receiveShadow = true; g.add(m); }
-      for (let n = 0; n < 3; n++) { const m = new THREE.Mesh(rbox(hw * 2, 0.06, 0.3, 0.01), MAT.planks('honey')); m.position.set(0, 0.62, (n - 1) * hd * 0.6); m.rotation.y = 0.08 * (n - 1); g.add(m); }
-      // (GUARDIAN-2312: `tall`, stones over the planks as well, and solid as high as they are seen and more: he jumped the
-      //  low heap under the guardian's arch, and was past him without a fight)
-      if (tall) for (let n = 0; n < 8; n++) { const q = n < 5 ? 0 : 1, m = new THREE.Mesh(rbox(0.56 + (n % 3) * 0.12, 0.44 + (n % 2) * 0.12, 0.6, 0.08), rough); m.position.set(q ? (n - 6) * hw * 0.5 : (n - 2) * hw * 0.42, 0.98 + q * 0.46 + (n % 2) * 0.08, ((n % 2) - 0.5) * hd * 0.5); m.rotation.set(0.06 * (n % 3 - 1), n * 0.9, 0.09 * (n % 2 ? 1 : -1)); m.castShadow = m.receiveShadow = true; g.add(m); }
+      if (tall) {
+        // (GUARDIAN-2312: the arch's own blocks, fallen across the whole way and piled over a man's head: he jumped the low
+        //  heap, and was past the guardian without a fight. As wide and as high as it is solid, and light enough to be seen)
+        const put = (m, w, h, d, x, y, z, ry, rz = 0) => { const o = new THREE.Mesh(rbox(w, h, d, 0.06), MAT.stone(m, 1)); o.position.set(x * hw, y, z * hd); o.rotation.set(0, ry, rz); o.castShadow = o.receiveShadow = true; g.add(o); };
+        put('sand', 1.1, 0.78, 1.0, -0.6, 0.38, -0.1, 0.08); put('grey', 0.74, 0.7, 0.9, 0.12, 0.34, 0.2, -0.16); put('sand', 0.98, 0.84, 1.0, 0.7, 0.41, -0.05, 0.12);
+        put('grey', 0.86, 0.62, 0.86, -0.7, 1.06, 0, -0.14, 0.05); put('sand', 1.04, 0.7, 0.9, 0.06, 1.06, 0.05, 0.1, -0.06); put('sand', 0.72, 0.6, 0.84, 0.76, 1.1, 0, -0.08, 0.04);
+        put('sand', 1.2, 0.56, 0.8, -0.42, 1.68, 0, 0.1, 0.09); put('grey', 0.94, 0.6, 0.8, 0.52, 1.7, 0, -0.12, -0.07); put('sand', 0.8, 0.5, 0.7, 0.02, 2.2, 0, 0.3, 0.12);
+        put('sand', 0.46, 0.36, 0.42, -0.3, 0.17, 1.2, 0.6); put('grey', 0.36, 0.28, 0.36, 0.42, 0.13, 1.35, 1.1);
+      } else {
+        const rough = MAT.rubble('slate');
+        for (let n = 0; n < 7; n++) { const m = new THREE.Mesh(rbox(0.5 + (n % 3) * 0.14, 0.35 + (n % 2) * 0.22, 0.5, 0.08), rough); m.position.set(((n % 3) - 1) * hw * 0.6, 0.2 + Math.floor(n / 3) * 0.3, ((n % 2) - 0.5) * hd); m.rotation.y = n * 0.7; m.castShadow = m.receiveShadow = true; g.add(m); }
+        for (let n = 0; n < 3; n++) { const m = new THREE.Mesh(rbox(hw * 2, 0.06, 0.3, 0.01), MAT.planks('honey')); m.position.set(0, 0.62, (n - 1) * hd * 0.6); m.rotation.y = 0.08 * (n - 1); g.add(m); }
+      }
       const c = B.col(X(i), Z(j), hw, hd, yy + (tall ? 2.7 : 1.0), { noStand: true });
       return { g, c, set(shut) { g.visible = !!shut; c.enabled = !!shut; } };
     },
