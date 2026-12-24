@@ -17,6 +17,7 @@ Object.assign(STR.en, {
   q24_p190_how_conch: 'Conch: {q} blows it',
   q24_p190_how_lantern: 'Lantern: {q} lights it in dark places',
   q24_p190_how_penguin: 'Penguin: {q} sets one down, on level, open ground',
+  q24_far: 'Nobody close enough for the lightning',
   q24_touch: '{n}: tap it at the bottom of the screen',
   q24_card: 'In play, {q} uses it at once.', q24_card_touch: 'In play, tap it at the bottom of the screen.',
   ct_quick: 'Spells and items: lightning, wind, protection, conch, lantern, penguin',

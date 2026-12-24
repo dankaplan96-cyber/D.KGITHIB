@@ -9,6 +9,7 @@
 // SHOTS=dir: pictures (wide, Hebrew, a phone held sideways and upright). Automated runtime only (SwiftShader). SERVE=1.
 import fs from 'node:fs';
 import { launch, open, menu, checker } from './lib/boot.mjs';
+import { serveLocal } from './lib/serve.mjs';
 const { check, done } = checker({ info: 'always' });
 const SHOTS = process.env.SHOTS; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const save = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-11-town.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((k) => k.name === 'lba3_save_v1').value;
@@ -46,13 +47,20 @@ await ev(() => {
 });
 const none = await ev(() => ({ any: document.querySelector('#quickbar').classList.contains('any'), q: Q() }));
 check('nothing learned yet: no row at all', !none.any && Object.values(none.q).every((x) => x === null), none);
-const got = await ev(() => { const a = game.hero.arms; a.lightning = true; game.step(0.1); const one = Q(), news = document.querySelector('.qslot[data-q=lightning]').classList.contains('new'); Object.assign(a, { wind: true, protect: true, conch: true, lantern: true, penguins: 2 }); game.step(0.1); return { one, news, all: Q() }; });
+// (this save knows the lightning already: forgotten here, so that learning it is news)
+const got = await ev(() => { const a = game.hero.arms; game.quick.had = new Set(); a.lightning = true; game.step(0.1); const one = Q(), news = document.querySelector('.qslot[data-q=lightning]').classList.contains('new'); Object.assign(a, { wind: true, protect: true, conch: true, lantern: true, penguins: 2 }); game.step(0.1); return { one, news, all: Q() }; });
 check('lightning learned: its place alone, marked as new, named 5', got.one.lightning?.k === '5' && got.one.wind === null && got.news, got.one);
 check('all six: the keys 5 6 7 8 9 0, the penguins counted', Object.values(got.all).map((x) => x?.k).join('') === '567890' && got.all.penguin.n === '2' && got.all.conch.n === '', got.all);
 await snap(page, 'wide');
 
-const c5 = await ev(() => { const h = game.hero, r = { a: S() }; const f0 = game.weapons.stats.fired; P.tap('Digit5', 0.1); r.b = S(); r.fired = game.weapons.stats.fired - f0; r.anim = h.rig.action ?? h.rig.over ?? null; P.tap('Digit5', 0.05); r.again = game.weapons.stats.fired - f0; game.step(1.3); r.c = S(); return r; });
-check('5: lightning cast, the ball still in his hand, recharging; again at once: nothing', c5.fired === 1 && c5.again === 1 && c5.b.w === 'ball' && c5.b.q.lightning.cool && !c5.c.q.lightning.cool, c5);
+const c5n = await ev(() => { const h = game.hero, m = h.mp; P.tap('Digit5', 0.1); const r = { paid: m - h.mp, toast: toasts(), cool: Q().lightning.cool }; game.step(3); return r; });
+check('5 with nobody in reach: nothing spent, and it is said', c5n.paid === 0 && !c5n.cool && /close enough/.test(c5n.toast), c5n);
+// (a mite put before him, taken away after)
+const c5 = await ev(async () => { const { createEnemy } = await import('./src/game/enemies.js'); const h = game.hero, e = createEnemy(game, { id: 'mite_hud', kind: 'mite', x: h.pos.x, z: h.pos.z + 3, hp: 9 }); game.enemies.push(e);
+  const was = h.invuln; h.angle = 0; h.invuln = 99; h.combat.lastAim = { x: 0, z: 1 };
+  const f0 = game.weapons.stats.fired, m = h.mp, r = { id: e.id }; P.tap('Digit5', 0.1); r.paid = m - h.mp; r.fired = game.weapons.stats.fired - f0; r.w = h.combat.weapon; r.cool = Q().lightning.cool; r.n = Q().lightning.n;
+  P.tap('Digit5', 0.05); r.again = m - h.mp; game.step(1.3); r.coolEnd = Q().lightning.cool; e.setPresent?.(false); game.enemies.splice(game.enemies.indexOf(e), 1); h.invuln = was; h.mp = h.mpMax; h.combat.equip('ball', true); game.step(0.2); return r; });
+check('5: the lightning strikes, 3 magic, the ball still in his hand, recharging; again at once: nothing', c5.paid === 3 && c5.fired === 1 && c5.again === 3 && c5.w === 'ball' && c5.cool && !c5.coolEnd && c5.n === '3', c5);
 const c6 = await ev(() => { const r = {}, n0 = game.wind.stats.casts + game.wind.stats.puffs; P.tap('Digit6', 0.2); r.n = game.wind.stats.casts + game.wind.stats.puffs - n0; r.b = S(); game.step(1.3); return r; });
 check('6: the wind, the ball still in his hand', c6.n === 1 && c6.b.w === 'ball', c6);
 const mid = await ev(() => { const h = game.hero, n0 = game.weapons.stats.fired; P.tap('KeyF', 0.05); const busy = h.combat.busy; for (let i = 0; i < 40 && h.combat.busy; i++) game.step(1 / 60); P.tap('Digit6', 0.1); return { busy, n: game.weapons.stats.fired - n0 }; });
@@ -63,7 +71,8 @@ const c8 = await ev(() => { game.step(1); P.tap('Digit8', 0.2); const q = Q().co
 check('8: the conch blown, recharging', c8.l && c8.q.cool && c8.q.on, c8);
 const c9 = await ev(() => { P.tap('Digit9', 0.2); const a = game.hero.arms.lanternOn, q = Q().lantern.on; P.tap('Digit9', 0.2); return { a, q, b: game.hero.arms.lanternOn }; });
 check('9: the lantern lit and out', c9.a && c9.q && !c9.b, c9);
-const c0 = await ev(() => { game.step(1); P.tap('Digit0', 0.3); const q = Q().penguin; const r = { left: game.hero.arms.penguins, out: !!game.gadgets.penguin, q, toast: toasts() }; game.step(8.5); return r; });
+// (he stands by a stall: turned until the ground ahead is level and open, as a player would)
+const c0 = await ev(() => { game.step(1); const h = game.hero, F = game.physics; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, X = Math.sin(a), Z = Math.cos(a), x = h.pos.x + X * 0.9, z = h.pos.z + Z * 0.9, y = F.groundAt(x, z, h.pos.y + 0.6); if (Math.abs(y - h.pos.y) < 0.2 && !F.blockedAt(x, z, y, 0.4) && !F.blockedAt(x + X * 0.8, z + Z * 0.8, y, 0.4)) { h.angle = a; break; } } P.tap('Digit0', 0.3); const q = Q().penguin; const r = { left: game.hero.arms.penguins, out: !!game.gadgets.penguin, q, toast: toasts() }; game.step(8.5); return r; });
 check('0: a penguin set down, one left', c0.left === 1 && c0.out && c0.q.n === '1' && c0.q.on, c0);
 const poor = await ev(() => { const h = game.hero, n0 = game.weapons.stats.fired; h.mp = 1; game.step(0.1); const q = Q(); P.tap('Digit5', 0.15); const r = { q: q.lightning, n: game.weapons.stats.fired - n0, toast: toasts() }; h.mp = h.mpMax; game.step(0.1); return r; });
 check('no magic: the place is dim with 0, a press says why', poor.q.out && poor.q.n === '0' && poor.n === 0 && poor.toast.length > 0, poor);
@@ -99,7 +108,7 @@ await snap(page, 'pad');
 await ev(() => { PAD.buttons[7] = { pressed: false }; game.step(0.2); });
 check('a pad: the d-pad alone picks behaviours, the places show no button until RT is held', pad.dev === 'pad' && pad.caps0 === '' && pad.beh0 === 'normal' && pad.beh1 === 'athletic', pad);
 check('RT held: the places name ↑ → ↓ ← X Y; ↑ casts, shuts the wheel, changes neither behaviour nor weapon; X is the lantern, no blow', pad.open && pad.caps.every((k) => k) && pad.shut && pad.still && pad.n === 1 && pad.beh === 'athletic' && pad.w === 'ball' && pad.lant && !pad.move, pad);
-await ev(() => { navigator.getGamepads = () => []; P.tap('F1', 0.2); });
+await ev(() => { navigator.getGamepads = () => []; game.input.lastDevice = 'kbd'; P.tap('F1', 0.2); });
 
 // ---------------------------------------------------------------- the pill, Hebrew, the key page, the clean screen
 const pill = await ev(() => { game.step(3); const w = document.querySelector('#weapon'), a = w.getBoundingClientRect(), b = document.querySelector('#quickbar').getBoundingClientRect(); return { cap: w.querySelector('.cap').textContent, name: w.querySelector('.name').textContent, op: getComputedStyle(w).opacity, apart: a.left - b.right }; });
@@ -114,7 +123,7 @@ await browser.close();
 
 if (SHOTS) for (const [n, w, h] of [['phone-side', 844, 390], ['phone-up', 390, 844]]) {
   const L = await launch({ width: 960, height: 540 }); const ctx = await L.browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }); await ctx.addInitScript(() => { window.__setup248 = 'skip'; });
-  const p = await ctx.newPage(); await open(p, '?nocine'); await p.evaluate((v) => localStorage.setItem('lba3_save_v1', v), save); await open(p, '?nocine'); await menu(p, 'continue');
+  if (process.env.SERVE) await serveLocal(ctx); const p = await ctx.newPage(); await open(p, '?nocine'); await p.evaluate((v) => localStorage.setItem('lba3_save_v1', v), save); await open(p, '?nocine'); await menu(p, 'continue');
   await p.evaluate(() => { const G = game; P.settle();  Object.assign(G.hero.arms, { lightning: true, wind: true, protect: true, conch: true, lantern: true, penguins: 2 }); G.input.lastDevice = 'touch'; document.querySelector('#touch').classList.remove('hidden'); G.step(5); });
   await snap(p, n); await L.browser.close();
 }

@@ -68,8 +68,8 @@ body.hud2412 .ctr svg { width: 19px; height: 19px; }
 body.hud2412 #weapon { height: 44px; padding: 0 14px 0 12px; border: 0; border-right: 3px solid var(--accent); border-radius: 12px 4px 4px 12px; background: rgba(8, 16, 26, 0.68); font-size: 15px; font-weight: 600; }
 body.hud2412 #weapon .ico { font-size: 22px; width: 26px; }
 body.hud2412 #weapon .cap kbd { margin: 0; font-size: 12px; min-width: 20px; padding: 0 5px; }
-body.hud2412 #weapon .strip, body.hud2412 #weapon .alt { position: absolute; right: 0; bottom: calc(100% + 10px); height: 26px; margin: 0; padding: 0 7px; border: 0; border-radius: 8px; background-color: rgba(8, 16, 26, 0.68); white-space: nowrap; }
-body.hud2412 #weapon .alt { bottom: calc(100% + 40px); display: flex; align-items: center; opacity: 0.92; }
+body.hud2412 #weapon .strip, body.hud2412 #weapon .alt { position: absolute; right: 0; bottom: calc(100% + 10px); height: 26px; margin: 0; padding: 0 7px; border: 0; border-radius: 8px; background-color: rgba(8, 16, 26, 0.68); white-space: nowrap; line-height: 26px; }
+body.hud2412 #weapon .alt { bottom: calc(100% + 40px); display: block; opacity: 0.92; }
 body.hud2412 #weapon .alt:empty { display: none; }
 body.hud2412 #minimap { bottom: 142px; }
 body.hud2412:not(.ui613b) #modecap, body.hud2412:not(.hud-lba) #modecap { bottom: 16px; }
@@ -199,7 +199,9 @@ export class QuickBar {
       const short = g.weapons.short(id);
       if (short) { g.hud.toast(short); return no('deny'); }
       if (C.shotCool > KEEP) return no('notReady');
-      C.quickCast(id, KEEP); this.mark(i, 'hit');
+      this.mark(i, 'hit');
+      // (the lightning with nobody in reach spends nothing: the place shakes and it is said, so that the press isn't lost on him)
+      C.quickCast(id, KEEP, () => { this.mark(i, 'no'); if (id === 'lightning') g.hud.toast('q24_far'); });
       return true;
     }
     if (id === 'protect' && g.gadgets.protectT > WARD_AGAIN) return no('notReady');
