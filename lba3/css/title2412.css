@@ -9,7 +9,15 @@
 .t2412 :is(#load-art, #load-title, #load-bar, #load-by) { display: none !important; }
 .t2412 #loading-step { position: absolute; visibility: hidden; }
 #g24 { position: absolute; inset: 0; z-index: 1; overflow: hidden; background: #03060d; color: var(--ink24); }
-#g24 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#g24 canvas { position: absolute; display: block; }
+#g24 .g24-sky { inset: 0; width: 100%; height: 100%; }
+/* the lights on the ring (globe2412.js, lights): each turns about the ball's middle */
+#g24 > i { position: absolute; width: 0; height: 0; will-change: transform; } #g24 > i b { position: absolute; border-radius: 50%; }
+#g24 .g24-head b { background: radial-gradient(circle closest-side, #fff 0, #9beeff 25%, rgba(127, 230, 255, 0) 100%); animation: g24pulse 0.817s ease-in-out infinite alternate; }
+#g24 .g24-run b { background: #dffaff; opacity: 0.55; }
+#g24:not(.wait) .g24-tail, #g24.wait .g24-run, #g24.few .g24-run { display: none; }
+@keyframes g24pulse { from { transform: scale(0.6875); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { #g24 .g24-head b { animation: none; transform: scale(0.84); } #g24 .g24-run, #g24.wait .g24-head { display: none; } }
 #g24 .g24-col { position: absolute; top: var(--g24-top); bottom: calc(44px * var(--g24-u)); right: var(--g24-right); width: var(--g24-wide); display: flex; flex-direction: column; text-align: right; }
 #g24 .g24-step { margin: calc(52px * var(--g24-u)) 0 0; padding-right: calc(98px * var(--g24-u)); font-size: calc(20px * var(--g24-u)); line-height: calc(28px * var(--g24-u)); color: var(--dim24); max-width: none; min-height: calc(28px * var(--g24-u)); }
 #g24.one .g24-step { padding-right: calc(72px * var(--g24-u)); }   /* (one digit) */
