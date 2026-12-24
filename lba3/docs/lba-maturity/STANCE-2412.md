@@ -57,3 +57,11 @@ line in `src/game/workhands.js` (`workHands()`, where every person's rig passes)
   and 0.139 ms on busier runs, so it is measured again with nothing else running: `COST=1 node tests/stance2412.mjs`.
 
 Stairs are proven by the numbers only (check 3); the pictures show a slope. The bench picture shows people beside it, not on its edge.
+
+## Afterwards: sitting down out of a walk (24.12.2026)
+
+`solidnpc.mjs` found it on the finished commit. The swing also turns the panels round the upright axis, which the old way never
+does, so nothing turned them back when a person sat down, knelt or worked: all 48 skirts tried in Node stayed askew after a turning
+walk. On the benches Ume's cloth went 2 cm into the seat, Felix and Tilde sat 2.7 cm over it instead of 0.8. Now the panels
+turn back within about a third of a second once the swing ends. The test had only sat people down from standing still; check 11
+does it out of a turning walk (285 tries, all as before; on the file before the cure it fails). The benches: 0.8 cm again, all three.

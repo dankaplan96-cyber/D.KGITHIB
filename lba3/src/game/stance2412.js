@@ -62,11 +62,17 @@ function out(C, th, kn, back) {
 }
 const W2 = 85, DAMP = 5.5;   // the cloth's swing: 1.5 a second, gone in about half a second
 class Quiet {
-  constructor(rig, C) { this.C = C; this.f = 0; this.b = 0; this.l = 0; this.r = 0; this.t = 0; this.vf = 0; this.vb = 0; this.vl = 0; this.vr = 0; this.vt = 0; this.sp = 0; this.yaw = null; this.on = false; this.way = null; this.tz = 0; this.k = 0; const j = rig.j; this.own = { L: j.armL?.hand?.children.length || 0, R: j.armR?.hand?.children.length || 0 }; }
+  constructor(rig, C) { this.C = C; this.f = 0; this.b = 0; this.l = 0; this.r = 0; this.t = 0; this.vf = 0; this.vb = 0; this.vl = 0; this.vr = 0; this.vt = 0; this.sp = 0; this.yaw = null; this.on = false; this.back = false; this.way = null; this.tz = 0; this.k = 0; const j = rig.j; this.own = { L: j.armL?.hand?.children.length || 0, R: j.armR?.hand?.children.length || 0 }; }
   // the panels of the skirt; false: as before (rig.js does it)
   swing(rig, a, speed, dt) {
     const C = this.C, S = rig.j.skirt;
-    if (!C || !MOVES.has(a)) { this.on = false; return false; }
+    if (!C) return false;
+    if (!MOVES.has(a)) {   // (rig.js sets no panel's turn round y, only this swing does: it goes back here, or who sits down out of a turn sits on a skirt askew)
+      this.on = false;
+      if (this.back) { const k = Math.exp(-14 * dt); let m = 0; for (const p of [S.F, S.B, S.L, S.R]) { p.rotation.y *= k; m = Math.max(m, Math.abs(p.rotation.y)); } if (m < 1e-3) { S.F.rotation.y = S.B.rotation.y = S.L.rotation.y = S.R.rotation.y = 0; this.back = false; } }
+      return false;
+    }
+    this.back = true;
     if (!this.on) { this.on = true; this.f = S.F.rotation.x; this.b = S.B.rotation.x; this.l = S.L.rotation.x; this.r = S.R.rotation.x; this.t = 0; this.vf = this.vb = this.vl = this.vr = this.vt = 0; this.sp = speed; this.yaw = null; }
     const j = rig.j, tL = j.legL.hip.rotation.x, tR = j.legR.hip.rotation.x, kL = Math.max(0, j.legL.knee.rotation.x), kR = Math.max(0, j.legR.knee.rotation.x);
     const fL = out(C, tL, kL, false), fR = out(C, tR, kR, false), bL = out(C, tL, kL, true), bR = out(C, tR, kR, true);
