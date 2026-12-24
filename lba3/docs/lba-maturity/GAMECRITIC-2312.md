@@ -333,3 +333,18 @@ began. It is the right ending, and it lands.
 | X7 | "Knock twice" and "Lift in the rest after her two" use one rule in five places, and it is learned well. | Not a fault: **keep it**. | | played |
 
 **Keep when merging:** knocking to her; the friends' voices; the choice about Vesk; two knocks in the kitchen; "Gilbert wants his refund".
+
+### Home and the epilogue (dinner, The End, free play)
+The dinner was played at the end of the last run, free play for a minute, the visits seen in the game's own test. Pictures P1, P2.
+
+**Strengths.** Almost everybody has a new line, and nearly all are good: Baldino on Vesk's letters from the cell ("Two of
+the three were right. I hate that."), Dallan carrying water ("It will take a great many jars"), Doran sleeping for a
+week. "STATION READY" in Arthur's chalk that nobody has wiped off is a perfect small thing to find. The ending is kind without being sweet.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| D1 | **The last scene of the game: "Sit. Eat. Then tell us everything."** Twinsen stands by the front door, Arthur by a toy, the table is empty and Zoé is not in the picture (P1). | The picture a player takes with him is a floor. | One staged shot: three at the table, soup steaming, the tap running behind them. `chapter home`; the opening film already has this kitchen and these seats. **S to M**, and among the best money can buy | played |
+| D2 | After The End the goal is "See how everyone is doing", and the next line already speaks of a flare. | The end is undercut by the next job in the same second. | Free play first; the flare when he sleeps or comes home again. **S** | played |
+| D3 | The visits are lines only. | The world has changed, but its look hasn't. | Two things to see: goats back on the hill, children at the well with a full bucket. **S to M** | read, partly seen |
+
+**Keep when merging:** the refund; "Two of the three were right. I hate that."; the chalk; dinner, once it is a dinner.
