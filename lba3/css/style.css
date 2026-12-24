@@ -680,6 +680,8 @@ body.hud-lba #weapon.show { opacity: 1; }
 #cine-sub.show { opacity: 1; }
 #cine-sub b { font-weight: 700; margin-inline-end: 0.35em; }
 /* LBA3-RUN: the opening's history lines over the notebook's pale pages: centred low, on a dark band (cinematic.js caps' cls) */
+/* CRITIC-2412 O5: the opening's "Twelve years after..." is what a new player has to know: as large as the place's name */
+#cine-cap.place > div + div { font-size: clamp(1.25rem, 3vw, 2rem) !important; opacity: 1 !important; }
 #cine-cap.recap { left: 50% !important; bottom: max(9vh, 56px) !important; transform: translateX(-50%); width: max-content; max-width: min(38em, calc(100vw - 32px));
   text-align: center; padding: 0.35em 0.95em; border-radius: 6px; background: rgba(22, 15, 8, 0.66); }
 #cine-cap.recap > div { font-size: clamp(1.05rem, 2.3vw, 1.45rem) !important; font-weight: 600 !important; letter-spacing: 0.01em !important; }

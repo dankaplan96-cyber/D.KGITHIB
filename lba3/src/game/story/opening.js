@@ -1786,7 +1786,7 @@ export function playOpening(story, cut = openingCut()) {
   //  them so each one reads as new); then where and when over his face, twelve years on)
   // (P127: the four lines are Arthur's narration now, subtitles with his name (above); "FunFrock is dead…", the user's
   //  pick 23.11 under the second line, stays a caption in the notebook's look, just over his line while he reads it)
-  const caps = C188 ? [{ t: 15.7 + (CK.F0 || 0), d: 5.4, text: t('op_cap_place'), sub: t('op_cap_time') }] : NBCUT ? [
+  const caps = C188 ? [{ t: 15.7 + (CK.F0 || 0), d: CRITIC ? 6.4 : 5.4, text: t('op_cap_place'), sub: t('op_cap_time'), cls: CRITIC ? 'place' : '' }] : NBCUT ? [
     { t: 4.0, d: 3.8, text: t('op_cap_lore_sub'), cls: 'recap recap-over' },
     { t: 13.65, d: 3.2, text: t('op_cap_place'), sub: t('op_cap_time') },
   ] : [{ t: 1.6, d: 5.0, text: t('op_cap_place'), sub: t('op_cap_time') }, { t: 7.0, d: 6.8, text: t('op_cap_lore'), sub: t('op_cap_lore_sub') }];
