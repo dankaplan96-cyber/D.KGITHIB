@@ -471,17 +471,17 @@ export class Chapter1 extends ChapterBase {
     if (W.stones.every((s) => s.settled)) this._stonesHeard = true;
   }
 
-  // STONELOOK-2412: the target is hit: the stair of stones seen from the side as it rises, the eye going up it to the
-  // valve, then back to Twinsen for one line. E cuts it short. False: nowhere to see it from, the play camera stays.
+  // STONELOOK-2412: the target is hit: the stair of stones seen whole from the side as it rises, up to the
+  // valve, then back to Twinsen for one line. E cuts it short. False: not now, the play camera stays.
   stonesShot(after) {
     const g = this.game, W = g.world, h = g.hero;
     if (!STONELOOK || g.room || g.state !== 'play' || !W.stones?.length) return false;
-    const shot = this.stonesFraming(); if (!shot) return false;
-    let tt = 0, up = false;
+    const v = W.valves.find((q) => q.id === 'cliff'); if (!v || v.open) return false;   // (open already: he found his own way up)
+    const at = (x, y, z) => new THREE.Vector3(x, y, z), shot = { pos: at(-84, 17.5, -21), look: at(-62.5, 12, -31) };   // (from the sea's side, one still picture: Twinsen at the foot, the whole stair, the wheel at its top)
+    let tt = 0;
     g.setState('cutscene'); g.camRig.override = shot; g.camRig.snap();
     g.cutscene = (dt) => {
       tt += dt;
-      if (!up && tt >= 1.1) { up = true; shot.look.copy(shot.top); }
       h.rig.play('idle'); h.rig.update(dt, 0); h.sync();
       const I = g.input;
       if (tt >= 5.0 || (tt >= 0.9 && (I.pressed('interact') || I.pressed('action') || I.pressed('click')))) {
@@ -494,26 +494,6 @@ export class Chapter1 extends ChapterBase {
     g.cutLive = g.cutscene;
     return true;
   }
-  // the place round the stair from which most of its stones and the valve are seen, nothing of the cliff between
-  stonesFraming() {
-    const g = this.game, P = g.physics, L = g.world.stones, v = g.world.valves.find((q) => q.id === 'cliff'); if (!v || v.open) return null;   // (his valve open already: he found his own way up)
-    const pts = L.map((q) => ({ x: q.grp.position.x, y: q.top + 0.2, z: q.grp.position.z })); pts.push({ x: v.x, y: v.y + 0.3, z: v.z });
-    const n = pts.length, c = pts.reduce((a, q) => ({ x: a.x + q.x / n, y: a.y + q.y / n, z: a.z + q.z / n }), { x: 0, y: 0, z: 0 });
-    let best = null, most = 0;
-    for (const d of [15, 19]) for (const up of [5, 9]) for (let k = 0; k < 16; k++) {
-      const a = k * Math.PI / 8, x = c.x + Math.sin(a) * d, z = c.z + Math.cos(a) * d, y = c.y + up;
-      if (P.groundAt(x, z) > y - 1) continue;
-      let seen = 0;
-      for (const q of pts) { let ok = true; for (let i = 1; i < 14 && ok; i++) { const t = i / 14, gy = P.groundAt(x + (q.x - x) * t, z + (q.z - z) * t); if (gy > y + (q.y - y) * t) ok = false; } if (ok) seen += q === pts[n - 1] ? 3 : 1; }
-      // (the open width of the stair, foot to valve, across the picture: from its end it is one stone behind the other)
-      const wide = Math.abs((pts[n - 1].x - pts[0].x) * Math.cos(a) - (pts[n - 1].z - pts[0].z) * Math.sin(a)) / 20;
-      const sc = seen + wide * 5; if (sc > most) { most = sc; best = { x, y, z, seen }; }
-    }
-    if (!best || best.seen < n * 0.6) return null;
-    const at = (q, k) => new THREE.Vector3(q.x + (c.x - q.x) * k, q.y + (c.y - q.y) * k, q.z + (c.z - q.z) * k);
-    return { pos: new THREE.Vector3(best.x, best.y, best.z), look: at(pts[0], 0.45), top: at(pts[n - 1], 0.45), seen: best.seen };
-  }
-
   // all three valves open: the water comes back to the well — hot. G1-QUEST #4: a short cut to the square shows it (it
   // was only told, over the last valve's view): the pipes knock, the well gurgles and steams, the heat posts light up;
   // the narration comes over that shot, then back to Twinsen for his line. E cuts the shot short; the narration waits.
