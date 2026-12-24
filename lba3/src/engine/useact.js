@@ -70,7 +70,7 @@ export function usePose(T, U, t) {
       aL = -0.98 + w * 0.07; aR = -0.98 - w * 0.07; eL = -1.12 - w * 0.1; eR = -1.12 + w * 0.1; tx = 0.16; tz = w * 0.012; hx = 0.24; out = -0.02; lL = -0.18; lR = 0.14; kL = 0.2; kR = 0.12; break;
     }
     case 'push':     // the palms on it, the back leg straight, the whole body into it
-      aL = aR = m(-1.28, -1.46, go); eL = eR = m(-1.15, -0.28, go); tx = m(0.16, 0.44, go); hx = m(0, -0.16, go); hy = m(0.92, 0.87, go); lL = m(-0.3, -0.5, go); lR = m(0.24, 0.46, go); kL = m(0.34, 0.62, go); kR = m(0.2, 0.06, go); break;
+      aL = aR = m(-1.28, -1.46, go); eL = eR = m(-1.15, -0.28, go); tx = m(0.1, 0.24, go); hx = m(0, -0.1, go); hy = m(0.92, 0.87, go); lL = m(-0.3, -0.5, go); lR = m(0.24, 0.5, go); kL = m(0.34, 0.62, go); kR = m(0.2, 0.06, go); break;
     default: {       // a small job for both hands
       const w = Math.sin(t * 9);
       aL = -1.02 + w * 0.08; aR = -1.02 - w * 0.08; eL = -0.82 + w * 0.08; eR = -0.82 - w * 0.08; tx = 0.17; ty = w * 0.03; hx = 0.16;
