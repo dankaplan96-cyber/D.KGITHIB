@@ -15,7 +15,7 @@
 //      Check: no case's head past a surface by more than CLIP m once the pose is in, unless ?gar613=old has it as deep
 //      (BASE: a ?gar613=old SWEEP_OUT; default tests/gar613-known.json, ?gar613=old's states 0 and 2, 7.12) or the layer
 //      did not move that head; none deeper on the way in; nothing stood down that old has working.
-// Env: OLD=1 runs with ?gar613=old (the old behaviour: the checks report what was); HEAD613B=old: ?head613b=old; HEADSPREAD=old: ?headspread=old; GAR=0 skips A; SWEEP=0 skips B; STATES=0,1 (no-air's
+// Env: OLD=1 runs with ?gar613=old (the old behaviour: the checks report what was); HEAD613B=old: ?head613b=old; HEADSPREAD=old: ?headspread=old; QS=&molearm=old: any other switch; GAR=0 skips A; SWEEP=0 skips B; STATES=0,1 (no-air's
 // state indices; default 0,2: the dry town and the water back, Citadel); AREAS=… (areas built; default none beyond
 // Citadel: ALL=1 builds every area, as no-air); ONLY=<regexp on state/scene/who>; SHOTS=dir: close-ups of Garrick
 // (and SWEEP_SHOTS=<regexp on who@stop>: of those sweep cases); PROBE=who:stop[:state]: any resident, as Garrick.
@@ -26,7 +26,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 const { check, done } = checker({ info: 'always' });
 const OLD = !!process.env.OLD, Q = (OLD ? '&gar613=old' : '') + (process.env.HEAD613 === 'old' ? '&head613=old' : '')
-  + (process.env.HEAD613B === 'old' ? '&head613b=old' : '') + (process.env.HEADSPREAD === 'old' ? '&headspread=old' : '');   // (HEADSPREAD=old: ?headspread=old, HEAD-SPREAD's stops off)   // (HEAD613=old: ?head613=old, the stops as GAR-613 left them; HEAD613B=old: ?head613b=old, the props as HEAD-613 part 1 left them)
+  + (process.env.HEAD613B === 'old' ? '&head613b=old' : '') + (process.env.HEADSPREAD === 'old' ? '&headspread=old' : '') + (process.env.QS || '');   // (HEADSPREAD=old: ?headspread=old, HEAD-SPREAD's stops off)   // (HEAD613=old: ?head613=old, the stops as GAR-613 left them; HEAD613B=old: ?head613b=old, the props as HEAD-613 part 1 left them)
 const CLIP = +(process.env.CLIP || 0.02);
 const SHOTS = process.env.SHOTS; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const measure = (name, info) => console.log('MEASURE ' + name, JSON.stringify(info));
@@ -177,7 +177,7 @@ for (const [id, state, want] of process.env.GAR === '0' ? [] : STOPS) {
         const work = id === 'gar_tap' ? 'reach' : 'kneelWork';
         check(`${id}: spoken to mid-work, he talks, the head let down, the ${want} put away (${JSON.stringify(I.during)})`, I.during.anim === 'talk' && I.during.u < 0.02 && !I.during.prop, I.during);
         check(`${id}: as he straightens to talk the face is never thrown back (its pitch no higher than at work + 0.15 rad, nor above 0.45 rad: ${I.maxPitch} at work ${I.workPitch})`, I.maxPitch <= Math.max(I.workPitch + 0.15, 0.45), { maxPitch: I.maxPitch, workPitch: I.workPitch });
-        check(`${id}: let go, back to the work: the head up again, the ${want} in hand (${JSON.stringify(I.after)})`, I.after.anim === work && !I.after.standFor && I.after.u > 0.3 && I.after.prop === want, I.after);
+        check(`${id}: let go, back to the work: the head up again, the ${want} in hand (${JSON.stringify(I.after)})`, I.after.anim === work && !I.after.standFor && (I.after.u > 0.3 || r.lift === 0) && I.after.prop === want, I.after);   // (MOLEARM-2412: beside the fountain he works with the head as it hangs, nothing to raise)
         check(`${id}: nothing of the head in the thing through the talk and back (${(I.clip * 100).toFixed(1)} cm)`, I.clip <= CLIP, I);
       }
       if (want === 'wateringCan') check('gar_tap: the can hangs (its base under its grip) with its top at or under the spout (1.12 m) and over the basin\'s foot', r.propAt && r.propAt.base < r.propAt.grip && r.propAt.grip <= 1.2 && r.propAt.base > 0.4, r.propAt);
@@ -374,7 +374,9 @@ if (SWEEP) {
       const worse = [...N.values()].filter((c) => c.clip > CLIP && c.clip > (B.get(key(c))?.clip ?? 0) + 0.01 && (c.lift > 0 || c.clipAt?.u > 0));   // (a head the layer did not move: the run's own noise, not this)
       check('sweep: no case\'s head deeper on the way in than with ?gar613=old', worse.length === 0, worse.map((c) => `${line(c)} (old ${((B.get(key(c))?.clip ?? 0) * 100).toFixed(1)})`));
       const st = (L) => new Set(L.filter((c) => c.stood && !c.listed).map((c) => `${c.who}@${c.stop}`)), sn = st(cases), so = st(base);
-      const more = [...sn].filter((k) => !so.has(k));
+      // (a stop named since the base was kept is not a new case where the same person, at the same place, at the same work
+      //  already stood there: Tobb's tobb_coil, 10.12, is his tobb_stall with a coil of rope)
+      const more = [...sn].filter((k) => !so.has(k) && !cases.some((c) => `${c.who}@${c.stop}` === k && base.some((b) => b.stood && b.who === c.who && b.anim === c.anim && Math.hypot(b.x - c.x, b.z - c.z) < 0.3)));
       check(`sweep: nothing stood down that ?gar613=old has working (old ${so.size}, now ${sn.size})`, more.length === 0, more);
       for (const k of [...B.keys()]) if (!N.has(k)) B.delete(k);   // (only the cases this run posed: STATES, ONLY)
       const fixed = [...B.values()].filter((c) => c.clip > CLIP && N.get(key(c)).clip <= CLIP).map((c) => `${c.who}@${c.stop}`);
