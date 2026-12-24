@@ -61,13 +61,13 @@ const LEFT = [
   // by design: what the measure reads as wrong is meant
   // (WORLD-SENSE P233: the jukebox's 'back' entry went: the user asked for it against a wall, tavern.js; it is now)
   ['otrbar', 'back', 'aquarium', 'by design: LBA2\'s Otringal bar has it in the middle, by the booths (otrbar.js)', [4.6, 1.6]],
-  ['control', 'inside', 'console_', 'by design: three consoles joined into one curved bank (their side wings meet)', []],
+  ['control', 'inside', 'console_', 'by design: three consoles joined into one curved bank (their side wings meet)', [[-3.15, -2.42], [-0.05, -2.42]]],
   ['tavern', 'inside', 'counter', 'by design: the L-shaped bar, two counters meeting at the corner', [-4, 0.68]],
   ['otrbar', 'inside', 'counter', 'by design: the L-shaped bar, two counters meeting at the corner', [-3.12, 5.65]],
-  ['c3core', 'float', 'custom', 'by design: the receivers\' brass cages round the floating crystals, on their arms (underground.js)', []],
+  ['c3core', 'float', 'custom', 'by design: the receivers\' brass cages round the floating crystals, on their arms (underground.js)', [[-8.73, 5.58], [-9.41, -1.67], [1.34, -9.74]]],
   ['c3core', 'sunk', 'custom', 'by design: a pylon standing in the floor\'s ring channel (underground.js)', [8.07, 6.14]],
   ['c3shaft', 'float', 'rockWallRun', 'not a piece: the shaft\'s rock wall, rising from the shaft\'s floor 6 m down', [9.05, -5.36]],
-  ['asylum', 'float', 'custom', 'not measured: LBA1\'s floors are cells (lba1room.js), not recorded parts: the boiler and the stove grate stand on them', []],
+  ['asylum', 'float', 'custom', 'not measured: LBA1\'s floors are cells (lba1room.js), not recorded parts: the boiler and the stove grate stand on them', [[-18.64, 18.21], [-16.07, 20.78]]],
   ['otrbar', 'float', 'railing', 'not measured: the gallery\'s railing stands on the gallery\'s edge, its floor not under its middle', [-8.23, -2.95]],
   // POLISH-SWEEP (the desktop, 20.11; docs/lba-maturity/POLISH-SWEEP.md): looked at in the game camera and left
   ['citadel', 'inside', 'decorate', "by design: the house's supply joint (TUT-MYSTERY, hometap.js) hidden behind the near barrel until the ball knocks it aside", [-47.98, 74.95]],

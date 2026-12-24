@@ -2146,7 +2146,7 @@ function buildIsland0(scene, physics, name, L, at) {
   if (STRAIGHT && name === 'mosquibee') {
     placeTag('bridgeRail');
     const pl = A.decor.filter((o) => o.shape === 'slab' && o.x > -10.5 && o.x < 10.6 && Math.abs(o.z - 28.25) < 0.4 && o.y > 9).sort((a, b) => a.x - b.x).map((o) => ({ x: o.x, z: o.z, w: o.sz, top: o.y + Math.max(0.12, o.sy) }));
-    bridgeRails({ B, bbox, cyl, plankM, col }, pl, [-9.3, -7.75]);
+    bridgeRails({ B, bbox, cyl, plankM, col }, pl, [-9.3, -7.75], MOSQSTEPS);
   }
   placeTag(null);
   // (WORLD-167z: each pile roped to its nearest, a mooring line sagging between their heads)

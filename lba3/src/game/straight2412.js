@@ -66,10 +66,11 @@ export function drawPart2412(what, o, y0, K) {
 
 // Mosquibee's plank bridge: a handrail down each side, a post at every second plank (and at both ends), open where the
 // steps come up to it (gap: local x from, to; on the side toward -z). decks: its planks [{x, z, top, w}], west to east
-export function bridgeRails(K, planks, gap) {
+export function bridgeRails(K, planks, gap, eastOpen = false) {
   const { B, bbox, cyl, plankM, col } = K, H = 0.98;
   for (const side of [-1, 1]) {
     const posts = planks.filter((p, i) => i % 2 === 0 || i === planks.length - 1).map((p) => ({ x: p.x, y: p.top, z: p.z + side * (p.w / 2 - 0.09) }));
+    if (side > 0 && eastOpen) posts.pop();   // (?mosqlift=old: the plank steps leave the bridge there)
     if (side < 0 && gap) {   // (a post at each jamb of the opening)
       const at = (x) => { const q = planks.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a)); return { x, y: q.top, z: q.z + side * (q.w / 2 - 0.09) }; };
       for (let i = posts.length - 1; i >= 0; i--) if (posts[i].x > gap[0] - 0.3 && posts[i].x < gap[1] + 0.3) posts.splice(i, 1);
