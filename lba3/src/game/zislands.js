@@ -2324,8 +2324,9 @@ function buildIsland0(scene, physics, name, L, at) {
   let rails = 0;
   if (A.floors) {
     const onStair = (x, z) => A.floors.some((f) => f.stair && x >= f.x0 && x <= f.x1 && z >= f.z0 && z <= f.z1);
-    const rail = (ax, az, bx, bz, y) => {
+    const rail = (ax, az, bx, bz, y, nx = 0, nz = 0) => {
       EP.railRun(B, ax, az, bx, bz, y);
+      S.overRail1912?.({ ax, az, bx, bz, y, nx, nz, onStair, col, R });   // (ISLES-1912, the Lift Dock: no jump over a rail)
       const len = Math.hypot(bx - ax, bz - az);
       col({ type: 'box', x: (ax + bx) / 2, z: (az + bz) / 2, hw: len / 2 + 0.08, hd: 0.12, rot: Math.atan2(-(bz - az), bx - ax), top: y + 1.0, bottom: y - 1.2, noStand: true, seeThrough: true });
       rails++;
@@ -2353,7 +2354,7 @@ function buildIsland0(scene, physics, name, L, at) {
       for (const [ax, az, bx, bz, nx2, nz2] of [[f.x0, f.z0, f.x1, f.z0, 0, -1], [f.x0, f.z1, f.x1, f.z1, 0, 1], [f.x0, f.z0, f.x0, f.z1, -1, 0], [f.x1, f.z0, f.x1, f.z1, 1, 0]]) {
         const len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / 0.5));
         let runStart = -1;
-        const flush = (endI) => { if (runStart < 0) return; const t0 = runStart / n, t1 = endI / n; if ((t1 - t0) * len > 0.4) rail(ax + (bx - ax) * t0 - nx2 * 0.12, az + (bz - az) * t0 - nz2 * 0.12, ax + (bx - ax) * t1 - nx2 * 0.12, az + (bz - az) * t1 - nz2 * 0.12, f.top); runStart = -1; };
+        const flush = (endI) => { if (runStart < 0) return; const t0 = runStart / n, t1 = endI / n; if ((t1 - t0) * len > 0.4) rail(ax + (bx - ax) * t0 - nx2 * 0.12, az + (bz - az) * t0 - nz2 * 0.12, ax + (bx - ax) * t1 - nx2 * 0.12, az + (bz - az) * t1 - nz2 * 0.12, f.top, nx2, nz2); runStart = -1; };
         for (let i = 0; i <= n; i++) {
           const px = ax + ((bx - ax) * i) / n, pz = az + ((bz - az) * i) / n, qx = px + nx2 * 0.35, qz = pz + nz2 * 0.35;
           const other = A.floorAt(qx, qz), open = !onStair(qx, qz) && (other == null || Math.abs(other - f.top) > 0.6);

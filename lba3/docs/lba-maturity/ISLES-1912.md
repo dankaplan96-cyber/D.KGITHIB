@@ -466,6 +466,68 @@ is built.
 Outside the repo, for the owner (the play camera, 2x, `?isles1912undergas=old` against the new): the channel, the door, the
 east crossing, the yard and the basin as pairs; the crossing to the door and one wide view from the east shore.
 
+## The Lift Dock
+
+24.12.2026, in the cloud (SwiftShader), branch `cloud/liftdock-2312`. Switch: `?isles1912=old` or
+`?isles1912liftdock=old` give the Lift Dock as before (`src/game/isles1912/liftdock.js` `NEW1912`). All places are
+island-local metres (x, z); world = (4210, 1800) + local. Little was wrong, so little is changed: no new object, no new
+text, no new room.
+
+### The original's door
+
+Read as Under Celebration's, scene 120, the island's only outdoor scene (fitted on the lift tower, object 0 at (-3.83, 3.33)).
+
+| zone | the original's | ours |
+|---|---|---|
+| to scene 98 (the Platform) | (-3.86, 6.10), 6.0 x 0.9 m, on the upper deck (6.74 m), across the front of the lift | the lift's front, `R.lift.front` (-3.83, 6.13): 0.04 m off |
+
+It is the scene's only way out. So the "missing door" S98 of the 19.12 audit is the lift itself, and it is there. **No shut
+door was added** (the approved list had one): it would stand across the working lift.
+
+**The second airship** of the approved list was not added. The original's object list has one ship there, body 31 at
+(20.24, 3.93), the one we draw as the barge; its neighbour, body 35, is a flat pad. The render of the original that would
+show it did not come out in the cloud.
+
+### What a player stumbled over, and what is done
+
+| what | before | now |
+|---|---|---|
+| the head of the east stair (ours): two of the original's jars and a small crate shut it | with one key held up the stair, 0 of 8 starting points reach the lift's deck | 8 of 8: the jars stand by the crates beside it |
+| our crates and barrels stood in the middle of the long deck, on the way to the cargo deck | one held key: 0 of 15 | 12 of 15; the other three stop at the goods along the rails |
+| a run and a jump at a rail (Athletic) took him over it, down on the deck's edge outside. A held key then moved him neither way; only another jump did | held there at 50 of 68 places | 0 of 70: he bumps against an unseen stop above the rail (`overRail1912`, as over the harbour's rails). The ball and the camera pass. The same stop is over the five stacks of crates, which stand by rails now: one who jumped on one sank in and was held against the rail. 475 runs and jumps at every piece of goods: held at none |
+| a jar on the upper deck's east edge, the rail through it | 0.4 m over the edge | inside the rail |
+| a jar by the lift, in the leg of its frame | 19 cm into it | with the other jars; every solid of the island was compared with every other: no other such pair |
+| a lamp a step before the east stair's foot | in the way | beside it |
+
+What moved, after the island's pieces are dealt (`settle1912`), so every other piece is where it was: five stacks of crates,
+two groups of barrels and the lamp (`MOVED1912`), and four of the original's jars (`GOODS1912`). The four workers' places
+go with their goods (`islandlife.js`); the lift's operator stands between the two ways over the long deck.
+
+Kept: the shuttle, the board, the arrival, the lift, its lever, the crane, the signpost, the giver.
+
+### The giver
+
+(-3.90, 11.10), on the deck, reached on foot from the pad. "Within 2 m of where its person stands" does not hold and is not
+forced: every worker's place is kept 3.6 m from a giver on purpose (PEOPLE-1: a hop beside one was taken for a talk).
+
+### Old saves
+
+A save made where one of the goods stands now, or outside a rail, wakes on open deck beside it (`saneSpot1912`).
+
+### Seen, not changed
+
+- The rails are the same on every island with decks; the jump over them was tried and mended here only.
+- The gangway toward the ship ends at a rail, as before. The big crate on the link leaves about 2 m beside it.
+
+### Cost (one frame from the arrival, SwiftShader)
+
+69 draw calls and 198,088 triangles, the same as before.
+
+### Pictures
+
+Outside the repo, for the owner (the play camera, 2x, before and after): the long deck, the cargo deck, the east stair's foot
+and head, from the lift, the pad.
+
 ## The I0 compare after the merge
 
 `tests/isles1912i0.mjs` now also dumps the far-side story spots on each island (`story/depth.js` `FARS`, exported for
@@ -573,3 +635,20 @@ that visit the island were not run (the owner, 23.12: only the suites of what ch
 | `wave5` `ONLY=S` (the seam) | PASS 6/6 |
 | `arsenal` (the old mine) | PASS 34/34 |
 | `module-parse`, `dialogue-check` | PASS |
+
+The Lift Dock, 24.12.2026: cloud container, headless Chromium on SwiftShader, `SERVE=1 node tests/<x>.mjs`, one browser at a
+time. Automated runtime only (SwiftShader). Base: `f5caee623`, the branch before any game code of it.
+
+| test | result |
+|---|---|
+| `isles1912liftdock` (switch both ways; what moved and nothing else; nothing in another solid or over an edge; INPUT: one held key from many starting points, a jump at every rail, the walk round, the workers' places; feet on the floor; old saves, three of them through Continue) | PASS 16/16 |
+| `isles1912i0` against the base (`I0REF`, recorded on it; `I0CHANGED` with `liftdock`) | PASS 41/41: the six others as they were, all seven with `?isles1912=old`. With `I0NOW=&isles1912liftdock=old`: PASS 44/44 |
+| `wave6-mine` `ONLY=B`, `C`, `E` (the lever, the key, the ride down with its brake, the ride back up) | PASS 8/8, 4/4, 10/10 |
+| `wave6-mine` `ONLY=B`, `C` with `QUERY=isles1912liftdock=old` | PASS 8/8, 4/4 |
+| `wave6-mine` `ONLY=A` (the Platform) | 4 PASS, 1 FAIL: Mother Pudd's line; on the way to her he reads a sign; the same FAIL on the base |
+| `island-people` | 64 PASS, 1 FAIL: the Platform's Father Umber (KNOWN-FAULTS.md); the same FAIL on the base. There the errand went through all the same, here it did not. Not from this branch: tried on its own, with and without the switch, the test's walk stops both ways at the barrels before the old mine (32, -8), the road that `cloud/platform-2312` opens; the Lift Dock's 6 PASS |
+| `world167z` | PASS 25/25 |
+| `zislands` | PASS 13/13 (it needs more than 590 s here) |
+| `module-parse`, `dialogue-check` | PASS |
+
+Not run: `wave6-mine` `ONLY=D` (the seam's inside), `feedback-guard`, `overlaps`, `slidetraps`.
