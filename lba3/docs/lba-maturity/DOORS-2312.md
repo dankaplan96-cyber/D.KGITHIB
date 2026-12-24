@@ -156,3 +156,26 @@ Checked (automated runtime only, SwiftShader; the node test needs no browser):
 - Pictures before and after: six rooms, one by night, seven ways outside, five ways inside. Not walked by a person.
 
 Left at the monster cave: the slope cuts the jambs' feet to points. Broken rock at their feet was tried and looked worse.
+
+## The Citadel (24.12)
+
+The list only: nothing below is built, the owner chooses. Outside as the game is today (`?doors=old`); inside as the branch is, so the ways the
+shared repair already gave their ground count as good. Sheets: `citadel-today-1.jpg` to `citadel-today-3.jpg`. Ranked by how much they bother the eye.
+
+| # | the passage | grade | what is wrong | cause |
+|---|---|---|---|---|
+| C1 | the Weather Wizard's tent, outside | rebuild | a flat black hole between two gold cones; the sign's words run off its board | `wizards.js` buildTentOutside: a dark slab on the cloth, three-sided cones for curtains |
+| C2 | the workers' hostel, the back way, outside | rebuild | a flat black sheet; red side posts of two heights, no beam, no floor | `lba1places.js` asylumDoor: a dark sheet |
+| C3 | the spider cave's mouth, outside | rebuild | a black hole in the rock; the camera is pressed close there by the fort's wall | `rooms161m.js` buildMouth: the passage is in the branch already, still to be looked at here |
+| C4 | the spider cave, the way out | rebuild | nothing shows where it is | as the monster cave's was: daylight on the floor (`nearWay`) |
+| C5 | the fort tunnel, the way out to the north | rebuild | a white slit | `keyrooms.js` buildKcTunnel: two of the wall's ribs stand inside the doorway |
+| C6 | the tent, the way out | rebuild | an arch with the low wall running on under it | `rooms161d.js` buildTent161: its own walls, no gap |
+| C7 | the sewer, the ways to the tent and to the treasure room | rebuild | flat dark blue behind the arch and behind the bars | `sewers.js`: a flat sheet |
+| C8 | the globe room, the way back to the sewer | small fix | a narrow gap; the floor drawn past it is too dark to see | `fardoors2312.js`: the sewer's floor tone |
+| C9 | the Water Office, the way out | small fix | two posts, then black | `rooms161b.js`: its own walls, the gap not registered |
+| C10 | the tavern, outside | small fix | the awning covers the upper half of the door | the awning hangs across the door |
+| C11 | the pump room, outside | small fix | a plain plank with no frame, the only one of its kind in town | `pumproom.js` |
+| C12 | the spaceport terminal, both sides | small fix | a window with a sill: reads as a ticket booth | `spaceport.js`: no handle, the glass too low and wide |
+| | outside: the town's shops, office and school, Twinsen's house and the neighbours', the hostel's front, the round cave, the street's hatch, the well, the trapdoor in the fort's yard. Inside: the ways out of ten rooms, the cellar stair, the tavern's cellar door, the lift below the baggage hall, the terminal's two ways, the bottom of the well | good | | |
+
+Not looked at: the hostel's two ways from inside, the hatch on the terrace, the fort's barred north mouth, the shrine on the west islet.

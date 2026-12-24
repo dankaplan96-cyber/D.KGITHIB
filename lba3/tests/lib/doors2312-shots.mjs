@@ -69,10 +69,10 @@ if (MODE === 'rooms') for (const id of ROOMS) {
     }
   } catch (e) { console.log('FAILED', id, String(e.message).split('\n')[0]); }
 }
-if (MODE === 'spots') for (const s of JSON.parse(fs.readFileSync(ARG, 'utf8'))) {
+if (MODE === 'spots') for (const s of ARG.endsWith('.js') ? await ev(fs.readFileSync(ARG, 'utf8')) : JSON.parse(fs.readFileSync(ARG, 'utf8'))) {   // (a .js file: an expression the page answers with such a list)
   try {
     await go(s.room);
-    const res = await ev(async ([s]) => { const G = game; if (s.cell) { const m = await import('/src/game/temple161plan.js'); Object.assign(s, m.cellWorld(s.room, ...s.cell)); if (s.from) s.want = { ...m.cellWorld(s.room, ...s.from), free: true }; } openAll(G.room, !s.shut); const f = s.want || s, y = s.y ?? G.physics.groundAt(f.x, f.z, 99); const out = stand(s.x, s.z, y, s.want); if (s.mid) { G.room.steel.setOpen(true); for (let q = 0; q < s.mid; q++) G.frame(0.1, false); G.renderer.render(); } return { ...out, at: [+s.x.toFixed(1), +s.z.toFixed(1)] }; }, [s]);
+    const res = await ev(async ([s]) => { const G = game; if (s.cell) { const m = await import('/src/game/temple161plan.js'); Object.assign(s, m.cellWorld(s.room, ...s.cell)); if (s.from) s.want = { ...m.cellWorld(s.room, ...s.from), free: true }; } if (G.room) openAll(G.room, !s.shut); const f = s.want || s, y = s.y ?? G.physics.groundAt(f.x, f.z, 99); const out = stand(s.x, s.z, y, s.want); if (s.mid) { G.room.steel.setOpen(true); for (let q = 0; q < s.mid; q++) G.frame(0.1, false); G.renderer.render(); } return { ...out, at: [+s.x.toFixed(1), +s.z.toFixed(1)] }; }, [s]);
     await take({ name: s.name, place: s.room, to: s.to || '', side: s.side || 'inside' }, res);
   } catch (e) { console.log('FAILED', s.name, String(e.message).split('\n')[0]); }
 }
