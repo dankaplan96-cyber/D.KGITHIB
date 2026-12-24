@@ -2474,6 +2474,7 @@ class Game {
           //  kept. Quick Setup's cards have no Auto chip: a card picked there is a choice by hand too)
           const s = this.settings, k = AUTO_OF[seg.dataset.setting];
           if (b.dataset.v === 'auto') { s[k] = 'on'; this._ctrlDev = null; } else { s[seg.dataset.setting] = b.dataset.v; s[k] = 'off'; }
+          if (k === 'moveAuto' && b.closest('#setup')) this.setup248?.picked(b.dataset.v);   // (CTRLPICK-2412)
           syncAutoFlags(s);   // (the escape's one switch follows the flags)
         } else {
           this.settings[seg.dataset.setting] = b.dataset.v;

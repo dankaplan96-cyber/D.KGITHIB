@@ -25,6 +25,7 @@ import * as THREE from 'three';
 import { revealBeat } from './revealcam.js';
 import { handTo } from './reach.js';
 import '../text/passline.js';
+import { MITETOAST } from '../mitetoast2412.js';
 
 const FIRST = ['lhar1', 'lhar2'], SECOND = ['yorna', 'pim', 'lhar3'];
 const REST = ['lh_tam', 'lh_grum'];   // (storylife.js: the last of Lhar, up once the brake holds)
@@ -191,7 +192,7 @@ export class PassThread {
       case 'ps_gauge': ch.chain([['hero', 'ps_gauge']]); return true;
       case 'ps_winch': {
         if (!f.c6_rope && f.c6_sword) { ch.chain([['hero', 'c6_rope_frozen']]); return true; }
-        if (f.c6_trip1 && ch.mitesLeft() > 0) { ch.chain([['hero', 'c6_trip_wait']]); return true; }
+        if (f.c6_trip1 && ch.mitesLeft() > 0) { if (MITETOAST) g.hud.toast('c6_trip_wait', null, 2600); else ch.chain([['hero', 'c6_trip_wait']]); return true; }
         const trip = f.c6_trip1 ? 2 : 1;
         if (this.boarded !== trip) { this.board(trip); return true; }
         this.busy = true;
@@ -282,7 +283,8 @@ export class PassThread {
       this.endRun();
       if (R.trip === 1) {
         f.c6_trip1 = true; f.ps_trip1 = true; this.story.refreshCast({ walk: true });
-        this.ch.chain([['hero', 'c6_mites']], () => { this.busy = false; g.updateObjective(); g.save(false); });
+        const go = () => { this.busy = false; g.updateObjective(); g.save(false); };
+        if (MITETOAST) { g.hud.toast('c6_mites', null, 3600); go(); } else this.ch.chain([['hero', 'c6_mites']], go);
       } else {
         f.c6_trip2 = true; f.ps_trip2 = true; this.story.refreshCast({ walk: true });
         this.ch.chain([['yorna', 'ps_yorna_top']], () => { this.busy = false; g.updateObjective(); g.save(false); });
