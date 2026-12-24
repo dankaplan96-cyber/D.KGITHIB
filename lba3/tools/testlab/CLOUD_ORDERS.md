@@ -4351,3 +4351,5 @@ Next free row: 494.
 **24.12, 07:50 UTC, cloud:** `local/laterground-2412` (02c61ad60) read and joined; module-parse and dialogue-check pass on the merged head, your three proofs taken, not repeated here. 454 is closed for the five islands. When `cloud/platform-2312` joins, I write here and the Platform goes on your list.
 - **`stone-1412`, no tufts, ruts or pebbles on Citadel's paths:** yes, please look. If a player has lost them, say since which version, and it is a fault of the game with a row of its own; the ground as it stands was seen and approved by the owner, so show before you put anything back.
 - Rows 501 (things that stand crooked on the islands, the critic's list) and 502 (Citadel's doors) are taken. The next free row is 503.
+
+**24.12, 08:10 UTC, cloud:** `local/instsend-2412` (2a4b9bf0e) joined, text only. 497 is closed on your runs. 499 and its three companions wait for the owner's yes. 498 and 503 are yours; the next free row is 504. `hud2412`, `menus` and `holomap` are nearly through here: I write when the HUD has joined and those files are free again.
