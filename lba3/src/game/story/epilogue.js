@@ -13,6 +13,8 @@ import { playEnding, endingOn } from './ending.js';   // (#13: the ending film b
 import { Ch17Entry } from './ch17entry.js';   // (CH17-ENTRY: the flicker and the flare after the film, the envoy, the ferry; ?ch1718=old none)
 import { c18Verdict } from '../ch1718.js';   // (CH18-TRIAL: the verdict, for the cell's journal line; CH18-FEST: the cell's talk and Baldino's line by it)
 import { buildEmbassyView, buildIslandScaffold } from '../embassy17.js';   // (CH17-COUNCIL: and the island's own embassy in scaffolding until the landing)   // (CH17-ENTRY: the embassy in scaffolding, seen from Citadel's harbour, chapter 9 on)
+import { CRITIC } from '../critic2412.js';
+import { CH1718 } from '../ch1718.js';
 const DINNERHANDS = typeof location === 'undefined' || !/[?&]dinnerhands=old\b/.test(location.search);   // (DINNERHANDS-2412: handsEmpty below)
 
 // CH18-FEST: Baldino on Vesk, by the verdict (pulled clear at the core before it: the notes from his cell, as before)
@@ -142,12 +144,13 @@ export class Epilogue extends ChapterBase {
     const g = this.game;
     g.setState('ending');
     g.hud.show(false);
-    document.querySelector('#ending h1').textContent = t('ep_end_title');
+    const part = CRITIC && CH1718;   // (CRITIC-2412 A5: more chapters follow)
+    document.querySelector('#ending h1').textContent = t(part ? 'ep_part_title' : 'ep_end_title');
     const vesk = t(this.f.c3_veskHelped ? 'ep_vesk_helped' : 'ep_vesk_left');   // (VESK-CHOICE)
     // (CAMPAIGN-CLARITY §7.2: with the Ballastra chapters played — the same test as the Cradle Hall's scene before it,
     //  balances.js sleepersScene — the card names Ballastra too; a base-campaign save keeps the original)
     const bl = this.story.inCampaign('survey') && !!this.f.wk_awake;
-    document.querySelector('#ending p').innerHTML = (bl ? t('ep_end_text_bl', { vesk }) : t('ep_end_text', { vesk }))
+    document.querySelector('#ending p').innerHTML = (bl ? t('ep_end_text_bl', { vesk }) : t('ep_end_text', { vesk })).replace(/<br><br>[^<]*$/, (x) => (part ? '<br><br>' + t('ep_part_more') : x))
       + '<br><br><small>' + t('ep_credit_gleb') + '</small>';   // (NPCS-179: the thanks under the card, story/npcs179.js Gleb)
     g.showScreen('ending');
     g.audio.setMood?.('ending');
