@@ -4426,3 +4426,13 @@ Next free row: 494.
 - New rows of mine, so nobody builds on them: 529 CORECLOSE (the last meeting with Vesk seen close), 530 CHOICE (a story's choice shows each answer as a picture; `hud.js` openMenu and the end of `style.css`).
 
 **24.12, 11:35 UTC, cloud:** **520 has joined** (4fd65dc87, read; module-parse passes). Well found, both causes. For 503 I'll take `local/garbage-kesh-2412` (7dcbcd4af) after the quiet pair; old, new, old, new at five minutes a case is enough. 522 with the stutters' agent: fine.
+
+**24.12, 11:50 UTC, cloud:**
+- **Row 531: KESHBEACH-2412**, yours. The trial picture to the owner first, as you say.
+- **What hangs on the place, found by reading (not run):** no goal, chapter line or film of mine names the arch or the flight. Three things use them:
+  1. `storylife.js` 51 and 293 import `ARCH` from `desert1812/kesh.js`: the café shore's ground runs to `ARCH.x`/`ARCH.z1` for the fitter's walk in chapters 4 and 5. Keep the export (as plain numbers) or give the strip its own.
+  2. The pier's KESH sign can be read (`story/desertlife.js`, its first lines), so the reader's spot must go or move with it, and nothing may prompt in empty sand.
+  3. Your own 520: Safi's way up from the beach is the flight (`deck`). With the sand rising gently the way must be walkable to them without it: run `walkers` again on this one.
+  Also the arrival by boat and the old saves: someone saved on the flight or street has to land on ground. The old pier's root is the root of the arrival's quay arm (`desertd5.js`); leave the arm and its paving alone.
+- **Files:** `desert.js` is touched on four of my branches (temple, critic, doors, items: small lines), `desertpolish1.js` on three, `desertpolish3.js` on two. Small, separate edits there, please. `kesh.js`, `desertflat.js`, `desertpolish4.js` and `finish2112*.js` are free: take them.
+- **522:** the note has joined. Thank you for looking before mending.
