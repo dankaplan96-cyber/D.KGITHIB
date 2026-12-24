@@ -47,6 +47,7 @@ import { makeTree } from './hamalayi-tree.js';
 import { CH7_NEW } from './ch7stage.js';
 import { ventSeal } from './ventseal.js';
 import { roomOcc, occCollider } from './roomocc.js';
+import { CRITIC } from './critic2412.js';
 import { buildWinchLine } from './winchline.js';
 import { HP1, hp1SaneSpot } from './hamapolish1.js';   // (HAMA-POLISH-1: the lift's foot open while the platform is up; an old save on a roof or inside a solid loads on open ground; ?hamapolish1=old)
 import { armCols, signCol } from './signcol.js';   // (WORLD-SENSE P229: the signposts' arms)
@@ -355,6 +356,9 @@ export function* buildHamalayiSteps(scene, physics) {
     //  with Hesk's mark inside it)
     gliderCol = col({ type: 'box', x: LANDING.x + 5, z: LANDING.z - 2, hw: 4.8, hd: 1.4, rot: 0.6, top: H(LANDING.x + 5, LANDING.z - 2) + 2, noStand: true });
   }
+  // (CRITIC-2412 S4: the wing is over his head and no collider, and the first talk of the land was framed from behind it, its
+  //  cloth over both of them: the camera's own volume, as the bridge's trestles are, island.js CAM-FIXTOP)
+  if (CRITIC && V2212.hamglider) { const w = W(LANDING.x + 5, LANDING.z - 2); roomOcc(R, physics.terrain).add({ kind: 'box', camOnly: true, x: w.x, z: w.z, hw: 5.0, hd: 1.1, rot: 0.6, y0: glider.position.y + 1.0, y1: glider.position.y + 2.4, name: 'glider wing' }); }
   R.landing = { ...W(LANDING.x, LANDING.z), a: Math.PI };
   R.glider = W(LANDING.x + 5, LANDING.z - 2);
   R.gliderObj = glider;   // (TRAVEL-1: the journey film flies its twin)
