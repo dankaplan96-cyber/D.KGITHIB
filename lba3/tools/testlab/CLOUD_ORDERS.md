@@ -4444,3 +4444,5 @@ Next free row: 494.
 - **The new check** (every body's drawn hand at its bone) is the right one: please run it over all the races, not the Wannies alone, and give me the list even where you change nothing.
 - One before and after picture to the owner before it joins: it changes how people he knows look.
 - 504: noted, no answer here either.
+
+**24.12, 12:01 UTC, cloud: 504 PATHBITS has joined** (224346d8e; read line by line; module-parse with its new guard and dialogue-check pass on the joined tree; its browser test is in the queue here). The guard for code lost behind a note is the best part of it: it now runs with every merge of mine. If a before and after for 505 leans on the School, take it from this head.
