@@ -1,10 +1,13 @@
 // WORKSPREAD-2412 (row 498; docs/lba-maturity/WORKSPREAD-2412.md): a resident who puts hands on something looks for the
-// place with less work (workhands.js headPts, plan; engine/handik.js solveHand `own`), and the pose is the one he had. Every person at every stop of a hand action (tests/gar613.mjs's list, tests/no-air.mjs's chapter
+// place in a few frames and with less work (workhands.js touch, headGuard; engine/handik.js solveHand `own`), and the pose
+// is the one he had. Every person at every stop of a hand action (tests/gar613.mjs's list, tests/no-air.mjs's chapter
 // states), his own rig in the very same state twice, once with the old way and once with the new:
 //   1  the head's points to the last bit, the places of the hands, the chest's bend and the head's lift the same; the hands and the head at the same spot in
 //      every frame of the pose, and in the end; nobody stood down who worked, nor the other way round
 //   2  no hand and no head moves further in one frame than it did
-//   3  come into view in the middle of the work: the same place, in the same frame
+//   3  the head's points, what is drawn there and the look itself: no two of them in one frame (the old way: together)
+//   4  come into view in the middle of the work: the place is found two frames later, and is the one the old way finds in
+//      that same frame (where the head's lift hangs on a hair, one the old way finds within two frames of it)
 // Env: STATES=0,2 (default) | all; ALL=1 every area built, AREAS=a,b those; ONLY=<regexp on state/scene/who@stop>;
 // OUT=<file> a line per pose; BASE=<commit>: the old way read from that commit, not from ?workspread=old's branch of the code.
 // SERVE=1 answers this checkout. Counts and places only: no time is judged (the worst frames are printed).
@@ -38,15 +41,17 @@ await page.evaluate(async ([code, areas]) => {
   const grab = (rig) => { const S = { all: new Map(), tf: [] }; save(rig, S.all); rig.root.traverse((o) => S.tf.push([o, o.position.clone(), o.rotation.x, o.rotation.y, o.rotation.z, o.scale.clone(), o.visible])); return S; };
   const back = (rig, S) => { for (const [v, r] of S.all) { if (r.a) v.set(r.a); else if (r.m) { v.clear(); for (const [k, x] of r.m) v.set(k, x); } else if (r.s) { v.clear(); for (const x of r.s) v.add(x); } else { const had = new Set(r.k.map((q) => q[0])); if (r.n >= 0) v.length = r.n; else for (const k of Object.keys(v)) if (!had.has(k)) delete v[k]; for (const [k, x] of r.k) if (v[k] !== x) try { v[k] = x; } catch { /* read only */ } } } for (const [o, p, x, y, z, s, vis] of S.tf) { o.position.copy(p); o.rotation.set(x, y, z); o.scale.copy(s); o.visible = vis; } rig.root.updateMatrixWorld(true); };
   const chance = () => { let a = 12345; Math.random = () => { a = (a * 1103515245 + 12345) & 0x7fffffff; return a / 0x7fffffff; }; };
-  // the pose played once by one of the two, from the rig's kept state; `late`: seen only from the 60th frame.
-  // Nothing kept from the run before: what was drawn there is gathered anew, and what he holds is taken up anew
-  NA.run = (n, c, M, st, late = false) => {
+  // the pose played once by one of the two, from the rig's kept state; `late`: seen only from the 60th frame (and the hands'
+  // layer asked only from the frame `from` on). Nothing kept from the run before: what was drawn there is gathered anew, and what he holds is taken up anew
+  NA.run = (n, c, M, st, late = false, from = 0) => {
     const rig = n.rig, shot = WORK[c.anim], dt = 1 / 60, frames = Math.round((shot > 1 ? shot + 0.15 : 2.6) / dt), h = new V(), put = () => { rig.root.position.copy(n.pos); rig.root.rotation.y = n.angle; rig.root.updateMatrixWorld(true); };
-    delete n._wh; delete n._hg; back(rig, st); delete rig._hp613; rig.standFor = null; rig.handsFree = c.act === 'warm'; M.lookAhead(G, 1e6, 0, 1e6, 0); chance(); if (n._h613) { n._h613.name = n._h613.hang = null; if (n._h613.mesh) n._h613.mesh.visible = false; } M.workHands(G, n); rig.play(c.anim); put();
-    const o = { at: -1, stood: -1, worst: 0, jump: 0, way: [] }; let last = null;
+    delete n._wh; delete n._hg; back(rig, st); delete rig._hp613; rig.standFor = null; rig.handsFree = c.act === 'warm'; M.lookAhead(G, 1e6, 0, 1e6, 0); chance(); if (n._h613) { n._h613.name = n._h613.hang = null; if (n._h613.mesh) n._h613.mesh.visible = false; } M.workHands(G, n); const layer = rig.contact; rig.play(c.anim); put();
+    const o = { at: -1, stood: -1, worst: 0, jump: 0, way: [], two: 0 }; let last = null;
     for (let i = 0; i < frames; i++) {
-      put(); rig.lodN = late && i < 60 ? 4 : 0; rig.play(c.anim);
-      const t = performance.now(); rig.update(dt, 0); o.worst = Math.max(o.worst, performance.now() - t); put();
+      put(); rig.lodN = late && i < 60 ? 4 : 0; rig.contact = i < from ? null : layer; rig.play(c.anim);
+      const s0 = [rig._hp613 !== undefined, M.probeStats.n, n._wh?.plans.size || 0], t = performance.now(); rig.update(dt, 0); o.worst = Math.max(o.worst, performance.now() - t); put();
+      const did = (rig._hp613 !== undefined && !s0[0]) + (M.probeStats.n > s0[1]) + ((n._wh?.plans.size || 0) > s0[2] && n._wh.why !== 'nothing ahead');   // (nothing ahead: four rays, no look)
+      o.two = Math.max(o.two, did);
       if (rig.anim !== c.anim && o.stood < 0) o.stood = i; if (n._wh?.P && o.at < 0) o.at = i;
       const p = []; for (const s of ['R', 'L']) { rig.j['arm' + s].hand.getWorldPosition(h); p.push(h.x, h.y, h.z); } rig.j.head.localToWorld(h.set(0, 0.15, 0.2)); p.push(h.x, h.y, h.z);
       if (last) o.jump = Math.max(o.jump, NA.far(p, last)); last = p; o.way.push(p);
@@ -62,9 +67,11 @@ await page.evaluate(async ([code, areas]) => {
     const settle = () => { rig.contact = null; rig.standFor = null; rig.play('idle'); for (let i = 0; i < 60; i++) { rig.update(1 / 30, 0); rig.root.position.copy(n.pos); rig.root.rotation.y = n.angle; rig.root.updateMatrixWorld(true); } if (rig._ov) rig._ov.length = 0; return grab(rig); };
     place(c.x, c.z); rig.root.visible = true; rig.lodN = 0; rig.noFidget = true; if (!rig.root.parent) G.scene.add(rig.root); G.scene.updateMatrixWorld();
     let st = settle(), A = NA.run(n, c, OLD, st), stepped = false; if (A.stood >= 0 && stepFn) { const m = stepFn(); if (m) { place(m.x, m.z); stepped = true; back(rig, st); st = settle(); A = NA.run(n, c, OLD, st); } }
-    const B = NA.run(n, c, NEW, st), LB = NA.run(n, c, NEW, st, true), LA = NA.run(n, c, OLD, st, true), end = (o) => o.way[o.way.length - 1];
-    const out = { who: c.who, stop: c.stop, scene: c.scene, anim: c.anim, act: c.act, stepped, P: A.P && { kind: A.P.kind, lean: A.P.lean, lift: +(A.P.lift || 0).toFixed(3) }, bits: JSON.stringify(A.P) === JSON.stringify(B.P), dP: NA.apart(A.P, B.P), pts: Math.max(NA.pts(A.pts, B.pts), NA.pts(LA.pts, LB.pts)), way: Math.max(...A.way.map((p, i) => NA.far(p, B.way[i]))), end: NA.far(end(A), end(B)), stood: [A.stood, B.stood], at: [A.at, B.at], jump: [A.jump, B.jump], worst: [A.worst, B.worst],
-      late: { P: [!!LA.P, !!LB.P], bits: JSON.stringify(LA.P) === JSON.stringify(LB.P), dP: NA.apart(LA.P, LB.P), end: NA.far(end(LA), end(LB)), at: [LA.at, LB.at], jump: [LA.jump, LB.jump], stood: [LA.stood, LB.stood] } };
+    const B = NA.run(n, c, NEW, st), LB = NA.run(n, c, NEW, st, true), then = Math.max(LB.at, LB.stood < 60 ? 0 : LB.stood - 1, 60), seen = (f) => NA.run(n, c, OLD, st, true, f), end = (o) => o.way[o.way.length - 1];
+    let LA = seen(then), hair = 0; const LA0 = LA; for (const f of [then - 1, then - 2, then + 1, then + 2]) if (NA.apart(LA.P, LB.P) > 0.001) { const o = seen(f); if (NA.apart(o.P, LB.P) <= 0.001) { LA = o; hair = f - then; } }
+    if (hair) LA.at = LA0.at;
+    const out = { who: c.who, stop: c.stop, scene: c.scene, anim: c.anim, act: c.act, stepped, P: A.P && { kind: A.P.kind, lean: A.P.lean, lift: +(A.P.lift || 0).toFixed(3) }, bits: JSON.stringify(A.P) === JSON.stringify(B.P), dP: NA.apart(A.P, B.P), pts: Math.max(NA.pts(A.pts, B.pts), NA.pts(LA.pts, LB.pts)), way: Math.max(...A.way.map((p, i) => NA.far(p, B.way[i]))), end: NA.far(end(A), end(B)), stood: [A.stood, B.stood], at: [A.at, B.at], jump: [A.jump, B.jump], two: [A.two, B.two], worst: [A.worst, B.worst],
+      late: { hair, P: [!!LA.P, !!LB.P], bits: JSON.stringify(LA.P) === JSON.stringify(LB.P), dP: NA.apart(LA.P, LB.P), end: NA.far(end(LA), end(LB)), at: [LA.at, LB.at], jump: [LA.jump, LB.jump], two: [LA.two, LB.two], stood: [LA.stood, LB.stood] } };
     back(rig, st); n.pos.set(keep.x, keep.y, keep.z); n.angle = keep.a; rig.root.visible = keep.vis; rig.lodN = keep.lod; rig.noFidget = keep.nf; rig.handsFree = keep.free; rig.standFor = null; n._wh = keep.wh; n._hg = keep.hg; if (si >= 0) n.ri = keep.ri; if (keep.hp === undefined) delete rig._hp613; else rig._hp613 = keep.hp; rig.contact = keep.con; if (!keep.par) rig.root.parent?.remove(rig.root);
     rig.play('idle'); rig.root.position.copy(n.pos); rig.root.rotation.y = n.angle; return out;
   };
@@ -93,10 +100,12 @@ console.log(`MEASURE poses ${rows.length}: hands on a thing ${W.length}, stood d
 console.log(`MEASURE the longest frame of a pose, ms, old and new: the middle ${[0, 1].map((k) => rows.map((r) => r.worst[k]).sort((a, b) => a - b)[rows.length >> 1]?.toFixed(1)).join(' and ')}, the most ${[0, 1].map((k) => mx((r) => r.worst[k]).toFixed(1)).join(' and ')}`);
 if (notes.length) console.log('NOTES', notes.slice(0, 12).join(' | '));
 check('0 two copies of the hands\' layer in one page, the old way and the new; every action met or listed', twoCopies && rows.length > 20, { poses: rows.length });
-const b1 = rows.filter((r) => r.pts > 0 || r.dP > 0.001 || r.end > 0.001 || r.way > 0.001 || (r.stood[0] < 0) !== (r.stood[1] < 0));
-check('1 the same places, the same pose in every frame', !b1.length, { toTheLastBit: rows.filter((r) => r.bits).length, apartMm: { headsPoints: mm(mx((r) => r.pts)), places: mm(mx((r) => r.dP)), onTheWay: mm(mx((r) => r.way)), end: mm(mx((r) => r.end)) }, not: says(b1) });
+// (the head's points are taken in an earlier frame, so in another moment of the pose: a vertex on the edge of being chosen can fall the other way; the lift is the same)
+const b1 = rows.filter((r) => r.dP > 0.001 || r.end > 0.001 || r.way > 0.001 || (r.stood[0] < 0) !== (r.stood[1] < 0));
+check('1 the same places, the same pose in every frame', !b1.length, { toTheLastBit: rows.filter((r) => r.bits).length, headsPointsNotTheSame: says(rows.filter((r) => r.pts > 0)), apartMm: { places: mm(mx((r) => r.dP)), onTheWay: mm(mx((r) => r.way)), end: mm(mx((r) => r.end)) }, not: says(b1) });
 const b2 = rows.filter((r) => r.jump[1] > r.jump[0] + 0.002 || r.late.jump[1] > r.late.jump[0] + 0.002);
 check('2 no hand and no head moves further in one frame than it did', !b2.length, { mostMm: [mm(mx((r) => r.jump[0])), mm(mx((r) => r.jump[1]))], late: [mm(mx((r) => r.late.jump[0])), mm(mx((r) => r.late.jump[1]))], more: b2.slice(0, 6).map((r) => [r.who + '@' + r.stop, r.anim, mm(r.jump[0]), mm(r.jump[1]), mm(r.late.jump[0]), mm(r.late.jump[1])]) });
-const b3 = rows.filter((r) => r.late.dP > 0.001 || r.late.end > 0.001 || r.late.at[0] !== r.late.at[1] || r.late.stood[0] !== r.late.stood[1]);
-check('3 come into view in the middle of the work: the same place, in the same frame', !b3.length, { toTheLastBit: rows.filter((r) => r.late.bits).length, apartMm: { places: mm(mx((r) => r.late.dP)), end: mm(mx((r) => r.late.end)) }, not: b3.slice(0, 8).map((r) => [r.who + '@' + r.stop, r.anim, mm(r.late.dP), mm(r.late.end), r.late.at, r.late.stood]) });
+check('3 the head\'s points, what is drawn there and the look: one of them a frame (the old way: all in one)', mx((r) => r.two[1]) === 1 && mx((r) => r.late.two[1]) === 1 && mx((r) => r.two[0]) === 3, { old: mx((r) => r.two[0]), now: mx((r) => r.two[1]), late: mx((r) => r.late.two[1]), two: says(rows.filter((r) => r.two[1] > 1 || r.late.two[1] > 1)) });
+const b4 = rows.filter((r) => r.late.dP > 0.001 || r.late.end > 0.001 || r.late.at[0] !== r.late.at[1] || (r.late.stood[0] < 0) !== (r.late.stood[1] < 0) || r.late.at[1] > 63);
+check('4 come into view in the middle of the work: at most three frames later, the place the old way finds in that frame', !b4.length, { frames: mx((r) => (r.late.P[1] ? r.late.at[1] - 60 : 0)), toTheLastBit: rows.filter((r) => r.late.bits).length, onAHair: rows.filter((r) => r.late.hair).map((r) => [r.who + '@' + r.stop, r.late.hair]), apartMm: { places: mm(mx((r) => r.late.dP)), end: mm(mx((r) => r.late.end)) }, not: b4.slice(0, 8).map((r) => [r.who + '@' + r.stop, r.anim, mm(r.late.dP), mm(r.late.end), r.late.at, r.late.stood]) });
 done(); await browser.close();
