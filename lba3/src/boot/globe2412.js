@@ -126,7 +126,9 @@ function core() {
     go(now) { if (!this.on || !this.L) return; const q = this.value(now); this.count(q); if (this.dirty || this.v.a || this.litOf(q) !== this.lit || (!this.full && Math.min(q, 0.92) - this.q0 > 0.0012 && now - this.at0 >= GROW_MS)) this.draw(now); this.dirty = 0; }
     tell(m, now) { if (m.size) this.size(...m.size); if ('still' in m) this.still = m.still; if (m.data) { Object.assign(this.data, m.data); this.dirty = 1; } if (m.where) this.where(m.where.at, m.where.seen, m.where.turn, m.where.from, now); if (m.bar) this.bar(m.bar[0], m.bar[1], now); if (m.reset != null) { this.p = { from: m.reset, to: m.reset, at: now, ms: 1 }; this.dirty = 1; } if ('on' in m) { this.on = m.on; this.dirty = 1; } if ('bare' in m) { this.bare = m.bare; this.dirty = 1; } if ('full' in m) { this.full = m.full; this.dirty = 1; } }
   }
-  return { layout, viewOf, llOf, contours, relief, stepOf, ring, part, eased, Picture, LEAN, D, TAN, NUM };
+  // an error in the drawing: once more, without the islands' ground; a second one: no picture at all (`gone`). The loading goes on
+  const guard = (P, f, gone) => { try { return f(); } catch (e) { if (P.bad) gone(e); else { P.bad = true; P.data = {}; P.paths = {}; P.back = null; P.skyDone = false; P.dirty = 1; for (const g of [P.sky, P.g, P.num]) g.reset?.(); } return false; } };
+  return { layout, viewOf, llOf, contours, relief, stepOf, ring, part, eased, guard, Picture, LEAN, D, TAN, NUM };
 }
 const CORE = core();
 
@@ -168,6 +170,8 @@ function unpack(j) {
   const out = {}; for (const [id, d] of Object.entries(j.places)) { const b = atob(d.h), n1 = d.n + 1, H = new Float32Array(n1 * n1); let k = 0, i = 0; while (i < b.length) { const sea = b.charCodeAt(i) | (b.charCodeAt(i + 1) << 8), land = b.charCodeAt(i + 2) | (b.charCodeAt(i + 3) << 8); i += 4; H.fill(-1, k, k + sea); k += sea; let v = 0; for (let q = 0; q < land; q++) { v = (v + b.charCodeAt(i++)) & 255; H[k++] = 0.4 + (v / 255) * d.top; } } H.fill(-1, k); out[id] = { n: d.n, s: d.s, top: d.top, H }; } return out;
 }
 
+// nothing of the star map: the loading screen and the title as before (?title2412=old)
+const asBefore = () => { document.querySelector('#g24')?.remove(); document.documentElement.classList.remove('t2412', 'g24-phone', 'g24-tall'); window.__globe2412 = null; };
 const start = () => {
   const root = document.documentElement, $ = (s) => document.querySelector(s), box = $('#loading'); if (!box) return null;
   root.classList.add('t2412');
@@ -178,25 +182,28 @@ const start = () => {
   // the painter: a worker, or this page's own frames
   let post = null, worker = null; const last = {};
   const tell = (m) => { for (const k in m) if (k !== 'bar' && k !== 'reset') last[k] = k === 'data' ? { ...last.data, ...m.data } : m[k]; post?.(m); };
-  const here = () => { const P = new CORE.Picture(cvs(), PLACES, BALL); post = (m) => P.tell(m, performance.now()); let at = 0; const loop = () => { const t = performance.now(); if (t - at > 28 && P.due(t)) { at = t; P.go(t); } requestAnimationFrame(loop); }; requestAnimationFrame(loop); post({ ...last, ...(barNow ? { bar: barNow } : {}) }); };
+  // it can't be drawn: the loading goes on without it. Before the title is made both screens are as before, later the name and the step stay
+  let gone = false; const give = (e) => { if (gone) return; gone = true; console.warn('the loading globe is left out', e?.message || e); worker?.terminate(); worker = post = null; if (!window.__globe2412?.titled) return asBefore(); for (const x of [...Object.values(cvs()), tail, run, head]) x?.remove(); };
+  const here = () => { const P = new CORE.Picture(cvs(), PLACES, BALL); post = (m) => CORE.guard(P, () => P.tell(m, performance.now()), give); let at = 0; const loop = () => { if (gone) return; const t = performance.now(); if (t - at > 28 && CORE.guard(P, () => P.due(t), give)) { at = t; CORE.guard(P, () => P.go(t), give); } requestAnimationFrame(loop); }; requestAnimationFrame(loop); post({ ...last, ...(barNow ? { bar: barNow } : {}) }); };
   let barNow = null;
   try {
     if (/[?&]g24page\b/.test(Q) || typeof Worker !== 'function' || !cvs().sky.transferControlToOffscreen) throw 0;
     const src = `const C = (${core})(); let P = null; const raf = self.requestAnimationFrame ? (f) => self.requestAnimationFrame(f) : (f) => setTimeout(f, 16);
-      const loop = () => { setTimeout(loop, 28); if (!P || !P.due(performance.now())) return; raf(() => P.go(performance.now())); };
-      onmessage = (e) => { const m = e.data; if (m.canvas) { P = new C.Picture(m.canvas, m.places, m.ball); if (m.font) try { const f = new FontFace('Rubik', 'url(' + m.font + ')', { weight: '300 900' }); f.load().then(() => { self.fonts.add(f); P.dirty = 1; }, () => {}); } catch {} loop(); postMessage('up'); } if (P) P.tell(m, performance.now()); };`;
+      const gone = (e) => { P = null; postMessage('bad ' + (e && e.message || e)); }, safe = (f) => P && C.guard(P, f, gone);
+      const loop = () => { setTimeout(loop, 28); if (safe(() => P.due(performance.now()))) raf(() => safe(() => P.go(performance.now()))); };
+      onmessage = (e) => { const m = e.data; if (m.canvas) { P = new C.Picture(m.canvas, m.places, m.ball); if (m.font) try { const f = new FontFace('Rubik', 'url(' + m.font + ')', { weight: '300 900' }); f.load().then(() => { self.fonts.add(f); P.dirty = 1; }, () => {}); } catch {} loop(); postMessage('up'); } safe(() => P.tell(m, performance.now())); };`;
     worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
     const off = {}; for (const [k, c] of Object.entries(cvs())) off[k] = c.transferControlToOffscreen(); worker.postMessage({ canvas: off, places: PLACES, ball: BALL, font: new URL('assets/fonts/rubik-latin.woff2', location.href).href }, Object.values(off)); post = (m) => worker.postMessage(m);
-    let up = false; worker.onmessage = () => { up = true; }; worker.onerror = (e) => { console.warn('the loading globe on the page itself', e.message || e); if (up) return; worker.terminate(); worker = null; for (const c of Object.values(cvs())) { const n = document.createElement('canvas'); n.className = c.className; n.style.cssText = c.style.cssText; c.replaceWith(n); } here(); };
+    let up = false; worker.onmessage = (e) => { up = true; if (/^bad/.test(e.data)) give(e.data); }; worker.onerror = (e) => { console.warn('the loading globe on the page itself', e.message || e); if (up) return; worker.terminate(); worker = null; for (const c of Object.values(cvs())) { const n = document.createElement('canvas'); n.className = c.className; n.style.cssText = c.style.cssText; c.replaceWith(n); } try { here(); } catch (x) { give(x); } };
   } catch { here(); }
-  const size = () => { const W = innerWidth, H = innerHeight, now = [W, H, devicePixelRatio].join(); if (now === sized) return base(); sized = now; const L = CORE.layout(W, H), s = root.style;   // (the same window: nothing set anew, a load begins with this)
+  const size = () => { if (gone) return; const W = innerWidth, H = innerHeight, now = [W, H, devicePixelRatio].join(); if (now === sized) return base(); sized = now; const L = CORE.layout(W, H), s = root.style;   // (the same window: nothing set anew, a load begins with this)
     for (const [k, v] of [['u', L.u], ['right', L.right + 'px'], ['wide', L.wide + 'px'], ['top', L.top + 'px']]) s.setProperty('--g24-' + k, v); root.classList.toggle('g24-phone', L.phone); root.classList.toggle('g24-tall', L.tall); const pr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.1e6 / (W * H))), C = cvs(), p = CORE.part(L, pr), px = (e, o) => { for (const k in o) e.style[k] = o[k] + 'px'; }; tell({ size: [W, H, pr] });   // (never more dots than a 1080p screen's: the lines are drawn by the processor)
     px(C.map, { left: p[0] / pr, top: p[1] / pr, width: p[2] / pr, height: p[3] / pr }); px(C.num, { left: W - L.right - (CORE.NUM[0] - 2) * L.u, width: CORE.NUM[0] * L.u, height: CORE.NUM[1] * L.u }); unit = L.u;
     const { k, R } = CORE.ring(L), z = Math.max(0.8, k), S = 16 * z, d = 2.4 * z; for (const e of [tail, run, head]) px(e, { left: L.cx, top: L.cy }); px(head.firstChild, { left: -S, top: -R - 5 * k - S, width: 2 * S, height: 2 * S }); px(run.firstChild, { left: -d, top: -R - 5 * k - d, width: 2 * d, height: 2 * d });
     { let m = ''; for (let j = 0; j < 16; j++) { const a = (-j / 72) * 6.28318, s = Math.sin(a), c = -Math.cos(a), l = 7 * k, o = R + 8 * k; m += `<path d="M${(o + s * R).toFixed(1)} ${(o + c * R).toFixed(1)}L${(o + s * (R + l)).toFixed(1)} ${(o + c * (R + l)).toFixed(1)}" opacity="${(1 - j / 16).toFixed(2)}"/>`; } const o = (R + 8 * k).toFixed(1); tail.innerHTML = `<svg style="position:absolute;left:-${o}px;top:-${o}px" width="${(R + 8 * k + 4).toFixed(1)}" height="${o}" fill="none" stroke="#7fe6ff" stroke-width="${(2.6 * z).toFixed(2)}">${m}</svg>`; }
     base(); }; let unit = 1, sized = '';
   // (the percentage is drawn with the picture, so it counts on while the page is busy; it stands on the step's first line)
-  const base = () => { const r = stepEl.getBoundingClientRect(); if (r.height) lay.querySelector('.g24-num').style.top = r.top + parseFloat(getComputedStyle(stepEl).lineHeight || 24) * 0.78 - CORE.NUM[2] * unit + 'px'; };
+  const base = () => { if (gone) return; const r = stepEl.getBoundingClientRect(); if (r.height) lay.querySelector('.g24-num').style.top = r.top + parseFloat(getComputedStyle(stepEl).lineHeight || 24) * 0.78 - CORE.NUM[2] * unit + 'px'; };
   let asked = 0; const sizeSoon = () => { cancelAnimationFrame(asked); asked = requestAnimationFrame(size); };
   addEventListener('resize', sizeSoon); document.fonts?.ready?.then(base, () => {});
   still.addEventListener?.('change', () => tell({ still: still.matches })); tell({ still: still.matches }); size();
@@ -214,7 +221,7 @@ const start = () => {
   // moves even while a step takes long), and with no steps to count one that goes round with a tail. Moved by the browser itself
   let P0 = { from: 0, to: 0, at: 0, ms: 1 }, moving = []; const turned360 = (q) => `rotate(${(q * 360).toFixed(2)}deg)`;
   const lights = (off) => {
-    for (const a of moving) a.cancel(); moving = []; if (off || !head.animate) return; const go = (e, k, o) => moving.push(e.animate(k, o)), round = [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], now = performance.now();
+    for (const a of moving) a.cancel(); moving = []; if (off || gone || !head.animate) return; const go = (e, k, o) => moving.push(e.animate(k, o)), round = [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], now = performance.now();
     if (lay.classList.contains('wait')) { if (!still.matches) { go(head, round, { duration: 2400, iterations: Infinity }); go(tail, round, { duration: 2400, iterations: Infinity, easing: 'steps(72)' }); } return; }
     const at = CORE.eased(P0, now), left = Math.max(1, P0.at + P0.ms - now), K = []; for (let i = 0; i <= 12; i++) K.push({ transform: turned360(CORE.eased(P0, now + (left * i) / 12)) }); go(head, K, { duration: left, fill: 'forwards' });
     const far = P0.ms < 2000 ? P0.to : at; if (!still.matches && far > 0.02) { go(run, [{ transform: 'rotate(0deg)' }, { transform: turned360(far) }], { duration: 5000, iterations: Infinity }); moving.at(-1).currentTime = now % 5000; } lay.classList.toggle('few', far <= 0.02);
@@ -226,10 +233,10 @@ const start = () => {
   if (fill) { new MutationObserver(bar).observe(fill, { attributes: true, attributeFilter: ['style'] }); bar(); }
   if (step) { new MutationObserver(say).observe(step, { attributes: true, attributeFilter: ['style'], childList: true, characterData: true, subtree: true }); say(); }
   // on screen, or not: not drawn while nobody sees it. From the loading screen to the title the lines clear off the solid globe
-  if (box.classList.contains('art')) turn(); let shown = !box.classList.contains('hidden'); const seen = () => { if (box.classList.contains('art')) turn(); const now = !box.classList.contains('hidden'); if (now === shown) return; shown = now; if (now) { lay.classList.remove('out'); if (lay.parentNode !== box) box.insertBefore(lay, box.firstChild); api.later = true; bar(); tell({ on: true, bare: false, full: true }); sizeSoon(); }
-    else if ($('#title:not(.hidden)')) { document.body.appendChild(lay); lay.classList.add('out'); tell({ bare: true }); setTimeout(() => { if (shown || lay.parentNode === box) return; box.insertBefore(lay, box.firstChild); lay.classList.remove('out'); tell({ on: false }); lights(true); }, still.matches ? 60 : 900); } else { tell({ on: false }); lights(true); } };
+  if (box.classList.contains('art')) turn(); let shown = !box.classList.contains('hidden'); const seen = () => { if (gone) return; if (box.classList.contains('art')) turn(); const now = !box.classList.contains('hidden'); if (now === shown) return; shown = now; if (now) { lay.classList.remove('out'); if (lay.parentNode !== box) box.insertBefore(lay, box.firstChild); api.later = true; bar(); tell({ on: true, bare: false, full: true }); sizeSoon(); }
+    else if ($('#title:not(.hidden)')) { document.body.appendChild(lay); lay.classList.add('out'); tell({ bare: true }); setTimeout(() => { if (shown || lay.parentNode !== document.body) return; box.insertBefore(lay, box.firstChild); lay.classList.remove('out'); tell({ on: false }); lights(true); }, still.matches ? 60 : 900); } else { tell({ on: false }); lights(true); } };
   new MutationObserver(seen).observe(box, { attributes: true, attributeFilter: ['class'] });
-  return api;
+  return gone ? null : api;
 };
-const globe = OLD || typeof document === 'undefined' ? null : start();
+let globe = null; if (!OLD && typeof document !== 'undefined') try { globe = start(); } catch (e) { console.warn('the loading globe is left out', e); asBefore(); }
 if (typeof window !== 'undefined') window.__globe2412 = globe;

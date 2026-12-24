@@ -5,11 +5,12 @@
 //      no place he has not reached; the whole menu in view; Credits, Back; Continue: the map again, then play, and the
 //      globe's memory given back
 //   C  `?title2412=old`: both screens as before
-//      SERVE=1 node tests/title2412.mjs            (ONLY=A,B,C)
+//   D  an error in the globe: the title and its menu come all the same, over the town; one in the loading globe: both screens as before
+//      SERVE=1 node tests/title2412.mjs            (ONLY=A,B,C,D)
 import fs from 'node:fs';
 import { launch, open, checker, done, watch, URL0 } from './lib/boot.mjs';
 import { serveLocal } from './lib/serve.mjs';
-const { check } = checker(), ONLY = (process.env.ONLY || 'A,B,C').split(',');
+const { check } = checker(), ONLY = (process.env.ONLY || 'A,B,C,D').split(',');
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07-dig.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((k) => k.name === 'lba3_save_v1').value;
 const LATER = /zeelich|otringal|knartas|mosquibee|celebration|ballastra|hamalayi|undergas/i;
 const rows = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s + ' .menu button')].filter((b) => b.offsetParent).map((b) => { const r = b.getBoundingClientRect(); return { act: b.dataset.act, h: Math.round(r.height), in: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, sel: b.classList.contains('sel') }; }), sel);
@@ -61,6 +62,21 @@ if (ONLY.includes('C')) {
   const o = await page.evaluate(() => ({ cls: document.documentElement.classList.contains('t2412'), logo: getComputedStyle(document.querySelector('#title .logo')).display, acts: [...document.querySelectorAll('#title .menu button')].map((b) => b.dataset.act).join(), small: document.querySelectorAll('#title .disclaimer').length, credits: !!document.querySelector('#credits'), calls: game.renderer.renderer.info.render.calls, made: !!game.title2412?.S }));
   check('C: old: the bar, the name and the pictures of the loading screen, no globe', l === 'block,block,block|false', l);
   check('C: old: the title as before, over the town', !o.cls && o.logo !== 'none' && o.acts === 'continue,loadgame,new,settings,controls,exitapp' && o.small === 2 && !o.credits && !o.made, o);
+  await browser.close();
+}
+
+// D. an error in the globe (put into the served file) never stops the start, the title or the loading
+if (ONLY.includes('D')) for (const [name, file, a, b] of [
+  ['the title\'s globe can\'t be made', 'src/game/title2412.js', 'async prepare(rest) {', "async prepare(rest) { throw new Error('put in by the test');"],
+  ['the title\'s globe breaks while it is shown', 'src/game/title2412.js', 'draw(dt) {', "draw(dt) { if (performance.now() - this.since > 3600) throw new Error('put in by the test');"],
+  ['the loading globe can\'t be drawn', 'src/boot/globe2412.js', '    go(now) {', "    go(now) { throw new Error('put in by the test');"]]) {
+  const { browser, page } = await launch({ width: 960, height: 540 }), src = fs.readFileSync(file, 'utf8'), put = src.split(a).length === 2; await page.route((u) => u.pathname.endsWith('/' + file), (r) => r.fulfill({ body: src.replace(a, () => b), contentType: 'text/javascript' }));
+  await page.addInitScript(() => { window.__setup248 = 'skip'; }); await page.goto(URL0 + '?nocine'); const came = await page.waitForFunction(() => window.game?.screen === 'title', null, { timeout: 240000 }).then(() => page.waitForTimeout(5000)).then(() => true, () => false);
+  const o = await page.evaluate(() => ({ box: ['#boot-retry', '#boot-fail'].some((q) => document.querySelector(q)?.offsetParent), globe: !!game.title2412?.S, calls: game.renderer.renderer.info.render.calls, own: document.documentElement.className, bar: getComputedStyle(document.querySelector('#load-bar')).display, lay: !!document.querySelector('#g24') })), r = await rows(page, '#title');
+  if (process.env.PIC) await page.screenshot({ path: process.env.PIC + name.replace(/\W+/g, '-') + '.jpg', type: 'jpeg', quality: 85 });
+  await page.keyboard.press('ArrowDown'); await page.waitForTimeout(150); await page.keyboard.press('Enter'); const works = await up(page, 'settings');
+  check(`D: ${name}: the title comes, its menu works, the town behind it`, put && came && !o.box && !o.globe && o.calls > 40 && r[0]?.act === 'new' && r.every((x) => x.in) && works, [put, came, o, r.length, works]);
+  if (file.includes('boot')) check('D: then both screens are as before', !o.own.includes('t2412') && o.bar === 'block' && !o.lay, o);
   await browser.close();
 }
 done();

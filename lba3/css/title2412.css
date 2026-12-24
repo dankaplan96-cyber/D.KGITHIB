@@ -64,6 +64,8 @@
 #title.he .g24-fan { direction: rtl; }
 
 .t2412 body #title #ver { right: auto !important; left: 12px; position: absolute !important; color: var(--dim24); }
+.t2412.g24-town #title { background: linear-gradient(to left, rgba(3, 6, 13, 0.86), rgba(3, 6, 13, 0.72) 26%, rgba(3, 6, 13, 0) 62%); }   /* (the globe can't be drawn: the menu over the town, readable) */
+.g24-tall.t2412.g24-town #title { background: linear-gradient(to top, rgba(3, 6, 13, 0.86) 40%, rgba(3, 6, 13, 0) 78%); }
 .g24-tall.t2412 #title { padding-bottom: 34px; }   /* (upright: the fan line above the version, not on it) */
 /* a phone on its side: every line still 44 px for a finger */
 .g24-phone.t2412 #title .menu { margin-top: calc(2px * var(--g24-u)); }

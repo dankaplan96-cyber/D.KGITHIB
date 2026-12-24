@@ -1035,7 +1035,7 @@ class Game {
         this.drawPart(this.world.root, new Set(kids.slice(Math.floor((c * kids.length) / K), Math.floor(((c + 1) * kids.length) / K))));
         lap('firstDraws');
       } }
-    await (this.title2412 = new Title2412(this)).prepare(async () => { lap('title2412'); await nextPaint(); lap('paint'); }); lap('title2412');   // (TITLE-2412: the globe, its programs and first draw)
+    try { await (this.title2412 = new Title2412(this)).prepare(async () => { lap('title2412'); await nextPaint(); lap('paint'); }); } catch (e) { if (this.title2412) this.title2412.fail(e); else console.warn('the title without its globe', e); } lap('title2412');   // (TITLE-2412: the globe, its programs and first draw; an error in it never stops the start)
     await step('Almost there…', 0.99, 'firstFrame', 3000);
     // (STABILIZATION: the title's first frame itself, under the loading screen — its people, its detail tiles, its shadow
     //  batches for the title's focus and the static shadow cache's first build, its first draws — not only a render of

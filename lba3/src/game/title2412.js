@@ -24,6 +24,7 @@ export class Title2412 {
 
   // ---- the page: the name, the menu's look (css/title2412.css), the Credits page
   page() {
+    this.B.titled = true;
     const T = document.querySelector('#title'), menu = T.querySelector('.menu'), quit = menu.querySelector('[data-act="exitapp"]'), key = (tag, k, cls = '') => { const e = document.createElement(tag); e.dataset.i18n = k; e.textContent = t(k); if (cls) e.className = cls; return e; };
     const name = document.createElement('div'); name.className = 'g24-n'; T.insertBefore(name, T.firstChild); this.name = name;
     const c = key('button', 't24_credits', 'g24-small'); c.dataset.act = 'credits'; menu.insertBefore(c, quit);
@@ -40,7 +41,7 @@ export class Title2412 {
   // (under the loading screen, a part a frame: `rest` lets it paint between. A start that goes straight into play has no title: skipped)
   async prepare(rest) {
     if (rest && this.B?.boot && this.B.boot !== 'title') return;
-    if (!this.B || this.making) return; this.making = true; await this.B.data;   // (the islands did not come: each a dotted ring)
+    if (!this.B || this.making) return; this.making = true; await Promise.race([this.B.data, new Promise((r) => setTimeout(r, 4000))]);   // (the islands did not come: each a dotted ring)
     const M = this.B, H = M.heights || {}, w = M.reached(M.newestSave()), C = this.B.CORE, ball = M.PLACES[w.at][0]; this.at = w.at; this.ballId = ball;
     const S = (this.S = new THREE.Scene()), pal = COL[ball], raw = (o) => new THREE.ShaderMaterial({ toneMapped: false, ...o }), uSun = { value: new THREE.Vector3(-0.75, 0.42, 0.5).normalize() }, col = (c) => ({ value: new THREE.Vector3(...c) });
     const lean = new THREE.Group(), globe = (this.globe = new THREE.Group()); S.add(lean); lean.add(globe); this.lean = lean;
@@ -73,8 +74,13 @@ export class Title2412 {
     this.C = new THREE.PerspectiveCamera(18.6, 16 / 9, 0.1, 200); this.C.position.set(0, 0, C.D);
     this.view = C.viewOf(w.at, M.PLACES);
     this.Q = new THREE.Scene(); this.Qm = raw({ depthTest: false, depthWrite: false, uniforms: { m: { value: null } }, vertexShader: 'varying vec2 q; void main(){ q = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'varying vec2 q; uniform sampler2D m; void main(){ gl_FragColor = vec4(texture2D(m, q).rgb, 1.); }' }); const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.Qm); quad.frustumCulled = false; this.Q.add(quad);
-    await rest?.(); this.draw(0); this.ready = true;   // (its programs and first draws, under the loading screen)
+    await rest?.(); this.draw(0); this.refused(); this.ready = true;   // (its programs and first draws, under the loading screen)
   }
+  // a shader the driver refuses is no error in three.js, only a black picture: made one here
+  refused() { const R = this.G.renderer.renderer, gl = R.getContext(), L = new Set(); if (gl.isContextLost()) return; for (const S of [this.S, this.Q]) S.traverse((o) => { const p = o.material && R.properties.get(o.material).currentProgram?.program; if (p) L.add(p); }); for (const p of L) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('a shader refused: ' + (gl.getProgramInfoLog(p) || '').slice(0, 200)); }
+  // an error in the globe never stops the start or the title: it is given back, and the menu stands over the town as it did before
+  fail(e) { console.warn('the title without its globe', e?.message || e); this.failed = this.making = true; this.end(); if (this.B) document.documentElement.classList.add('g24-town'); }
+  paint(dt) { try { this.draw(dt); } catch (e) { this.fail(e); } }
   // an island: its ground raised out of the ball, its height lines and its coast drawn in the shader
   island(d, [up, ea, no], span, tint, uSun, raw) {
     const C = this.B.CORE, N = d.n, n1 = N + 1, H = d.H, rise = C.relief(d, span), id = new Int32Array(n1 * n1).fill(-1), pos = [], hh = [], ix = [], land = (i, j) => i >= 0 && j >= 0 && i <= N && j <= N && H[j * n1 + i] > 0;
@@ -102,12 +108,12 @@ export class Title2412 {
 
   // ---- the title's frame (main.js frame, on the title and until play). true: the town behind is not needed, and the frame is done
   frame(dt, render) {
-    const G = this.G; if (!this.ready) { if (this.B && G.screen === 'title' && !this.making && !G.preparing) this.prepare(); return false; } if (G.preparing) return false;
+    const G = this.G; if (this.failed) { if (this.B) this.words(); return false; } if (!this.ready) { if (this.B && G.screen === 'title' && !this.making && !G.preparing) this.prepare().catch((e) => this.fail(e)); return false; } if (G.preparing) return false;
     if (G.screen === 'title') this.open = true; if (!this.open) return false;
     this.words();
     if (this.town(dt)) { this.towns++; return false; }
     G.menuNav(); G.late?.step(); G.audio?.setStorm?.(0, 0, 0);
-    if (render && (G.state === 'title' || G.state === 'loading')) { const t0 = performance.now(); this.draw(dt); G._draws++; G._renderMs = performance.now() - t0; }
+    if (render && (G.state === 'title' || G.state === 'loading')) { const t0 = performance.now(); this.paint(dt); G._draws++; G._renderMs = performance.now() - t0; }
     return true;
   }
   // is the town behind still wanted? For the title's first three seconds, while this computer is measured on it (a first start), and for a moment after a change
@@ -120,12 +126,12 @@ export class Title2412 {
     return now < this.keepTill;
   }
   // over the town, while it is still drawn (main.js, after its own drawing)
-  over(dt) { const G = this.G; if (this.ready && this.open && (G.state === 'title' || G.state === 'loading')) this.draw(dt); }
+  over(dt) { const G = this.G; if (this.ready && this.open && (G.state === 'title' || G.state === 'loading')) this.paint(dt); }
 
   // ---- a load: its picture turns to where it goes
-  loads(s) { if (!this.B) return; const w = this.B.reached(s); this.B.where(w.at, w.seen, true, this.from()); }
-  goes(id, s) { if (!this.B) return; const w = this.B.reached(s), at = this.B.placeOf(id); w.seen.add(at); this.B.where(at, w.seen, true); }
+  loads(s) { if (this.B) try { const w = this.B.reached(s); this.B.where(w.at, w.seen, true, this.from()); } catch (e) { console.warn('the load\'s globe', e); } }
+  goes(id, s) { if (this.B) try { const w = this.B.reached(s), at = this.B.placeOf(id); w.seen.add(at); this.B.where(at, w.seen, true); } catch (e) { console.warn('the journey\'s globe', e); } }
   from() { return this.S && this.open ? { t: this.globe.rotation.y, x: this.view.x } : null; }   // (as the title's ball stands now: the lines come in where it is)
   // play: everything of the title goes
-  end() { if (!this.S) return; for (const S of [this.S, this.Q]) S.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); this.rt?.dispose(); this.S = this.Q = this.rt = null; this.ready = false; }
+  end() { this.ready = false; for (const S of [this.S, this.Q]) S?.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); this.rt?.dispose(); this.S = this.Q = this.rt = null; }
 }
