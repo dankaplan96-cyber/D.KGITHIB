@@ -1582,6 +1582,7 @@ export class Rig {
           if (this.fidget === 5) { headX = -0.42 * k; headY = Math.sin(ft * 1.4) * 0.25 * k; torsoX = -0.04 * k; } // a glance at the sky
         } else this.fidget = 0;
       }
+      if (this.quiet && a === 'idle' && !this.guard) { hipsY += this.quiet.stand(this, T); torsoZ += this.quiet.tz; }   // (STANCE-2412)
       if (a === 'talk' && this.talkStyle === 'baldino') {
         // Baldino's own talk (ANIM.HQR 718, keys every 0.4 s, a 3.2 s loop): fists on his hips for four keys while
         // the ears flap twice, a beat with the arms down, both arms flung wide, then both forward with a nod
@@ -2093,7 +2094,7 @@ export class Rig {
     if (fk) this._plant(dt, a);
 
     // tunic panels follow the legs with a little drag (cloth follow-through)
-    if (j.skirt) {
+    if (j.skirt && !(this.quiet && this.quiet.swing(this, a, speed, dt))) {   // (STANCE-2412)
       const lL = j.legL.hip.rotation.x, lR = j.legR.hip.rotation.x;
       this.skirtLag = damp(this.skirtLag, Math.min(speed, 7) * 0.035 + this.lean * 0.6, 4, dt);
       const sp2 = 10;
