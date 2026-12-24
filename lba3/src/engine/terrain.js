@@ -839,7 +839,7 @@ export class Terrain {
   // (physics, the scatter, the sea's foam) are as they were. Returns how many were hidden.
   hideTris(ids) {
     if (!ids?.length || !this.mesh) return 0;
-    let n = 0;
+    let n = 0; const H = this.hidden ??= new Set(); for (const id of ids) H.add(id);   // (tests/lib/sweep.js: no ground is drawn there)
     for (const c of this.mesh.children) {
       if (c.userData.tile) {
         const [ti, tj, i1, j1] = c.userData.tile, ix = c.geometry.index;
