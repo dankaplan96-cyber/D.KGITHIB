@@ -91,6 +91,7 @@ import { buildTown2, dt2H } from './deserttown2build.js';
 import { rimGround, rimSplat, rimColor, rimClear, rimSaneSpot } from './desertrim2112.js';   // (DESERTRIM-2112: the north-west plain's rock ring and earth; ?desertrim2112=old)
 import { bitsGround, bitsSaneSpot } from './desertbits2112.js';   // (DESERTBITS-2112: the bell deck, the lamp, the School's coffins; ?desertbits2112=old)
 import { buildRim } from './desertrim2112build.js';
+import { POUR2412, pumpPour } from './fix2412.js';   // (POUR-2412: the pump's stream from the moment it runs; ?pour2412=old)
 import { blendPalm, blendFar, BLEND } from './desertblend2212.js';   // (DESERTBLEND-2212: rocks and palms from Blender; ?desertblend2212=old)
 import { hacGround, hacVisY, hacSplat, hacColor, hacClear, hacSaneSpot } from './deserthac2112.js';   // (DESERTHAC-2112: the Hacienda's apron, courtyard and arched windows; ?deserthac2112=old)
 import { buildHac } from './deserthac2112build.js';
@@ -1400,6 +1401,11 @@ export function* buildDesertSteps(scene, physics) {
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.3, 20), wm);
     ring.rotation.x = -Math.PI / 2; ring.position.set(sx, low + 0.03, sz); group.add(ring);
     stream.visible = ring.visible = false;
+    if (POUR2412 && OD1) {
+      stream.removeFromParent(); ring.removeFromParent();
+      const pour = pumpPour(group, PIPE_OUT.x, top, PIPE_OUT.z, sx - PIPE_OUT.x, sz - PIPE_OUT.z, () => Math.max(pond.position.y, H(sx, sz)));
+      R.oasisPour = pour; updaters.push((dt, t) => pour.update(dt, t, !!R.pump?.running));
+    } else {
     R.oasisPour = { stream, ring };   // (for the test's draw count)
     updaters.push((dt, t) => {
       const on = !!R.pump?.running && R.oasis.level > 0.8;
@@ -1407,6 +1413,7 @@ export function* buildDesertSteps(scene, physics) {
       if (!on) return;
       const u = (t * 0.9) % 1; ring.scale.setScalar(0.6 + 1.6 * u); wm.opacity = 0.75 - 0.25 * u;
     });
+    }
   }
 
   // ================================================================ the wind-pump (three seized gears)

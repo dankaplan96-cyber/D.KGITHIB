@@ -90,7 +90,7 @@ export function boatParts() {
   box(0, 1.47, -3.55, 1.3, 0.16, 1.1, '#8a5a3a'); box(-0.32, 1.565, -3.55, 0.6, 0.05, 0.98, '#a9774c'); box(0.32, 1.565, -3.55, 0.6, 0.05, 0.98, '#a9774c'); box(0, 1.61, -3.55, 1.34, 0.05, 0.09, KEEL);
   // the mast's stays: to the stem and to each rail
   const M0 = [0, 6.2, 2.3];
-  for (const to of [[0, 2.44, 4.98], [2.72, 2.17, 1.7], [-2.72, 2.17, 1.7]]) {
+  for (const to of [[0, 2.44, 4.98], [2.62, 1.9, 3.0], [-2.62, 1.9, 3.0]]) {
     const d = new THREE.Vector3(to[0] - M0[0], to[1] - M0[1], to[2] - M0[2]), l = d.length(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
     box((to[0] + M0[0]) / 2, (to[1] + M0[1]) / 2, (to[2] + M0[2]) / 2, 0.035, l, 0.035, '#8b7a59', new THREE.Euler().setFromQuaternion(q));
   }

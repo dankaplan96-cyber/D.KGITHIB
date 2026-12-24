@@ -26,6 +26,7 @@
 import * as THREE from 'three';
 import { crystalGem, linkedCore, asShell } from './crystallook.js';
 import { LAMP } from './desertbits2112.js';
+import { PALM2412 } from './fix2412.js';
 import { tm, pm, ctex, bbox, cyl, lathe, tube, cached, frame, scaleUV, TILE } from './kit.js';
 import { fitAdd } from './worldfit.js';
 import { PATHBITS } from './stone1412.js';   // (PATHBITS-2412: the School's face, lost behind a comment)
@@ -489,6 +490,11 @@ export function buildOldPlaces(C) {
   for (const [x, z, ry] of [[-33.4, -44.9, 0], [-35.5, -45.1, 0], [-37.7, -45.3, 0], [-39.8, -45.5, 0], [-42.0, -45.7, 0], [-48.3, -46.2, 0], [-50.5, -46.4, 0], [-32.2, -43.6, Math.PI / 2]]) if (!(WALLLINE && KESH_LIGHTS)) lowWall(x, z, 2.12, ry);   // (WALLLINE-2312: the lattice's own foot is the wall)
   if (!(DLT2112.pillar && KESH_LIGHTS && DESERT1812K_KIT.data()?.pieces?.streetLampDouble)) hornedPillar(-43.0, -41.3, 0, 4.25);   // (DESERTLAST-2112: the original's double street lamp stands there, keshd2.js; ?desertlast2112=old-pillar: both)
   C.palm(-46.9, -36.3, 1.1, 2.6);
+  if (PALM2412 && KESH_LIGHTS) {   // (PALM-2412, the owner on v251: it grew straight out of the paving: a square of earth in a kerb of stone round its foot)
+    const px = -46.9, pz = -36.3, y = C.H(px, pz), k = tm('stone', { color: '#d8ccb4' });
+    C.B.add(bbox(1.5, 0.06, 1.5, 0.01, 1), pm('#7d5c3c', 0.98), px, y + 0.005, pz);
+    for (const s of [-1, 1]) { C.B.add(bbox(1.9, 0.14, 0.2, 0.03, 1), k, px, y + 0.01, pz + s * 0.85); C.B.add(bbox(0.2, 0.14, 1.5, 0.03, 1), k, px + s * 0.85, y + 0.01, pz); }
+  }
   // (P65-2 OVERLAP-SWEEP: the hand cart 4.9 m north-west of where it stood across the dune's flank, one wheel 46 cm in
   //  the sand and the other 83 cm over it: here the ground under both wheels is level (1 cm), under its bed within 16 cm;
   //  set on its wheels' ground; the wheels against the bed's back edge, 10 cm behind it they held nothing up)

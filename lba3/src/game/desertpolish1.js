@@ -42,7 +42,8 @@ export const SCHOOL_PRACTICE_AT = { x: 5720, z: 0 };
 import { DBRK } from './desertbreak.js';
 // (DESERT-1812 D0: the square, the fountain, the café, the bazaar and the arch are desert1812/kesh.js's; the cemetery,
 //  its steps and the path to the School desert1812/crater.js's; the names here as before)
-import { SQUARE, FOUNTAIN, CAFE, BAZAAR, ARCH } from './desert1812/kesh.js';
+import { SQUARE, FOUNTAIN, CAFE, BAZAAR, BAZAAR24, ARCH } from './desert1812/kesh.js';
+import { buildBazaar } from './bazaar2412.js';   // (BAZAAR-2412; ?bazaar2412=old)
 import { KB2412, KB_TABLE, KB_SIGN } from './keshbeach2412.js';   // (KESHBEACH-2412: the café's table in the open, a small sign for the arch)
 import { CEMETERY, STEPS_AT, CEMETERY_PATH, D4, HALL, hallAt, C19, CRATER_STONES, CRATER_GRAVES_READ, CRATER_FLIGHT } from './desert1812/crater.js';   // (CRATER-1912: C19, the crater as the original's: none of the cemetery's walls, rows, steps or path; its four stones, the flight's kerbs)
 export { SQUARE, FOUNTAIN, CAFE, BAZAAR, ARCH, CEMETERY };
@@ -321,9 +322,10 @@ export function buildPolish1(C) {
     reads.push({ id: 'cafe', ...W(cx + 0.3, K.z1 + 0.7), r: 1.2 });
     R.dp1Cafe = { keeper: W(cx, K.z0 + 1.2), front: W(cx + 0.3, K.z1 + 0.9) };
   }
+  if (BAZAAR24) buildBazaar({ R, B, W, M, Z: BAZAAR, g: BAZAAR.y ?? y0, group, solid, solids, occBox, near, fade: DBRK ? C.awningFade : null, spots, reads });
   // the bazaar: two stalls against the sand banked on the cool room, shaded, their goods on trestles: pump parts (since
   // the pump seized everyone wants spares), and pots
-  {
+  else {
     const Z = BAZAAR, g = Z.y ?? y0, n = 2, sw = (Z.x1 - Z.x0) / n, d = Z.z1 - Z.z0;
     B.add(bbox(Z.x1 - Z.x0, 2.2, 0.25, 0.04, 2), M.plaster, (Z.x0 + Z.x1) / 2, g + 1.0, Z.z0 + 0.12);   // the back wall
     for (let i = 0; i <= n; i++) B.add(cyl(0.07, 0.07, 2.45, 6), M.dark, Z.x0 + i * sw, g + 1.22, Z.z1 - 0.1);

@@ -92,7 +92,9 @@ export const SQUARE = D2 ? { x0: -54.5, x1: -43.5, z0: -33.0, z1: -23.0, y: 1.85
 export const FOUNTAIN = D2 ? { x: -49.05, z: -28.47, r: 1.3 } : { x: -78.6, z: -1.3, r: 1.3 };
 // (KESHBEACH-2412: 1.2 m further west: it stood 0.2 m from the bar's front, over half of it; now a way between them)
 export const CAFE = D2 ? { x0: KB2412 ? -68.7 : -67.5, x1: KB2412 ? -65.0 : -63.8, z0: -6.2, z1: -3.4, y: 0.3 } : { x0: -82.6, x1: -78.9, z0: -6.4, z1: -3.6 };
-export const BAZAAR = D2 ? { x0: -52.6, x1: -49.6, z0: -35.2, z1: -32.8, alone: true } : { x0: -78.5, x1: -75.5, z0: -6.4, z1: -4.0 };
+// (BAZAAR-2412, the owner on v251: too small for its elephant: one stall of 4.6 by 3.3 m, bazaar2412.js; ?bazaar2412=old)
+export const BAZAAR24 = D2 && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('bazaar2412') !== 'old'; } catch { return true; } })();
+export const BAZAAR = BAZAAR24 ? { x0: -53.4, x1: -48.8, z0: -36.1, z1: -32.8, alone: true } : D2 ? { x0: -52.6, x1: -49.6, z0: -35.2, z1: -32.8, alone: true } : { x0: -78.5, x1: -75.5, z0: -6.4, z1: -4.0 };
 export const ARCH = D2 ? { x: -60.5, z0: -1.6, z1: 3.4 } : { x: -74.5, z0: 0.0, z1: 7.2 };
 // the quay street from the pier to the plaza (desert.js keshPave, desertpolish4.js), the kerb under the arch, the
 // fitter's hatch by the fountain (it moves with it), the washing line by Old Hanna's lodging (HOUSES[4])
@@ -148,16 +150,18 @@ export const HANNA = D2 ? { x: -59.8, z: -24.6 } : HOUSES[4];
 // posts at the plaza's four corners, the oasis's edge, the pier's head and where the paths leave the town (the arch up
 // from the beach, the School's path north, the pass south to the oasis): each off the paths, the doors and the stairs.
 // ?desert1812=old: none
+// (SPARE-2412, the owner on v251: the wire and the skull signs needless, two posts too many by the double lamp; fix2412.js)
+const SPARE = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('spare2412') !== 'old'; } catch { return true; } })();
 export const KESH_LIGHTS = D2 ? {
   street: [[-49.81, -21.02, -0.09, 1.85], [-42.99, -41.26, Math.PI - 0.09, 1.85], ...(LAMP ? [[-67.03, -90.63, Math.PI - 0.09, 1.3]] : [])],                       // streetLampDouble (32)
   doors: [{ house: 4, u: -2.37 }, { house: 0, u: -1.6 }, { s36: true }],   // doorLantern: u along the front from the door (clear of the awnings and windows)
-  posts: [[-63.2, -23.2], [-63.0, -44.0], [-39.6, -22.8], [-40.2, -44.2],                                 // lanternPost: the plaza's corners
-    [-65.4, 47.6], ...(D5 ? [] : [[-89.0, 7.4]]), ...(KB2412 ? [] : [[-63.6, 2.9]]), [-43.4, -46.9], [-43.4, 5.6]],               // the oasis's edge, the pier's head (D5: no pier, no post), the paths out
+  posts: [[-63.2, -23.2], [-63.0, -44.0], [-39.6, -22.8], ...(SPARE ? [] : [[-40.2, -44.2]]),                                 // lanternPost: the plaza's corners
+    [-65.4, 47.6], ...(D5 ? [] : [[-89.0, 7.4]]), ...(KB2412 ? [] : [[-63.6, 2.9]]), ...(SPARE ? [] : [[-43.4, -46.9]]), [-43.4, 5.6]],               // the oasis's edge, the pier's head (D5: no pier, no post), the paths out
   panels: [[-50.84, -0.63, Math.PI / 2, 3.84], [-51.03, 1.57, Math.PI / 2, 3.84], [-51.22, 3.74, Math.PI / 2, 3.84], [-51.42, 5.94, Math.PI / 2, 3.84],   // latticePanel (31): the terrace's west edge
     [-32.24, -43.56, Math.PI / 2, 1.85], [-33.38, -44.93, 0, 1.85], [-35.5, -45.12, 0, 1.85], [-37.7, -45.31, 0, 1.85], [-39.82, -45.5, 0, 1.85],     // the north edge
     [-42.02, -45.69, 0, 1.85], [-48.32, -46.24, 0, 1.85], [-50.52, -46.43, 0, 1.85]],
   pillars: [[-32.12, -44.82, 0, 1.85]],                                                                     // latticePillar (44)
   racks: [[-52.14, -30.03, -1.66, 1.85], [-41.39, -49.72, 3.05, 0.35]],                                     // dryingRack (36)
-  wire: [[-40.69, 20.81, Math.PI / 2, 2.27], [-45.07, 31.6, Math.PI / 2, 2.06], [-23.82, 34.32, 0, 1.71]],    // wireRun (16/17): the coil, its posts along z or x
-  signs: [[-44.62, 26.48, -1.66, 2.84], [-18.77, 25.63, 1.48, 4.3]],                                        // warnSign (15), facing as the original's
+  wire: SPARE ? [] : [[-40.69, 20.81, Math.PI / 2, 2.27], [-45.07, 31.6, Math.PI / 2, 2.06], [-23.82, 34.32, 0, 1.71]],    // wireRun (16/17): the coil, its posts along z or x
+  signs: SPARE ? [] : [[-44.62, 26.48, -1.66, 2.84], [-18.77, 25.63, 1.48, 4.3]],                                        // warnSign (15), facing as the original's
 } : null;

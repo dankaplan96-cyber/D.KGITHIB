@@ -10,6 +10,7 @@
 // What stands where, how high, and every collider are the builders' own, as before: only what is drawn changes.
 import * as THREE from 'three';
 import { makeKit } from './kitpack.js';
+import { PALM2412, palmTrunkOut } from './fix2412.js';   // (PALM-2412: the trunks turned outward; ?palm2412=old)
 import { mergeGeos, BATCH, LodBatch, LOD_BATCHES, LOD_DETAIL } from './kit.js';
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').getAll('desertblend2212').flatMap((v) => v.split(',')); } catch { return []; } })();
@@ -25,7 +26,8 @@ const GEO = new Map();
 function slot(name, kind, ao = null) {
   const key = ao ? null : name + '/' + kind; if (key && GEO.has(key)) return GEO.get(key);
   const base = BLEND_KIT.geometry(name, kind), S = BLEND_KIT.data()?.pieces?.[name]?.slots?.[kind]; if (!base || !S) return null;
-  const g = base.clone(), C = g.attributes.color, A = BLEND.ao && (ao || S.a) ? bytes(ao || S.a) : null;
+  const g = base.clone(), C = g.attributes.color, out = PALM2412 && kind === 'wood' && name.startsWith('palm'), A = !out && BLEND.ao && (ao || S.a) ? bytes(ao || S.a) : null;
+  if (out) palmTrunkOut(g);
   if (A) for (let i = 0; i < C.count; i++) { const k = (A[i] || 107) / 255;   // (0: buried, blendRing)
     C.setXYZ(i, C.getX(i) * k, C.getY(i) * k, C.getZ(i) * k); }
   if (S.u) { const b = bytes(S.u), u = new Int16Array(b.buffer), U = new Float32Array(u.length); for (let i = 0; i < u.length; i++) U[i] = u[i] / 4096; g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); }
