@@ -58,6 +58,7 @@
 import * as THREE from 'three';
 import { clamp, lerp, smoothstep, damp, dampAngle, angleDiff, noise2 } from './math.js';
 import { EYE } from './occlude.js';
+import { GARBAGE2412 } from './garbage2412.js';   // (GARBAGE-2412: ?garbage=old)
 import { PAD_R3, PAD_ENTER, PAD_L3, PAD_LEAP, PAD_OVER, PAD_RETURN } from './padcam2312.js';
 
 // LIFTCAM-244 (P244, the user on a pad at Citadel's cargo lift: "when the lift finishes, the screen jumps"). A ride's
@@ -474,6 +475,11 @@ function segDist(x, z, ax, az, bx, bz) {
   return Math.hypot(x - ax - ux * t, z - az - uz * t);
 }
 const _segCols = [], _segVols = [], _segSeen = new Set();
+// GARBAGE-2412: what a list has already looked at, by a number on the thing (`_seg`) instead of in _segSeen: that one Set,
+// emptied and filled for each sight line, put 12 KB a frame straight into the old memory. The mark is these two lists' own
+// (`_cam` is the other queries', which may be under way round a call to them), each list takes the next number, and the
+// counter is one for the page, so a second copy of this module (a test's own) can never repeat one on the same solids
+const SEG = (globalThis.__segMarks ??= { n: 0 });
 const _pass = [[0, false], [0, true]], SOLID_PASS = (gap) => { _pass[0][0] = gap; _pass[1][0] = gap + CH_PIPE; return _pass; };
 const RIM5 = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]], GAP4 = [[-1, -1], [1, -1], [-1, 1], [1, 1]], GAP11 = [[0, 0, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0], [0, -1, 0], [0.7, 0, 0.7], [0.7, 0, -0.7], [-0.7, 0, 0.7], [-0.7, 0, -0.7]];
 
@@ -1265,13 +1271,14 @@ export class CameraRig {
     // them —, each point's own test as before)
     if (occ) {
       const g2 = gap + CH_PIPE, vs = _segVols;
-      vs.length = 0; _segSeen.clear();
+      const mark = GARBAGE2412.on ? ++SEG.n : 0;
+      vs.length = 0; if (!mark) _segSeen.clear();
       for (let gi = 0; gi < 4; gi++) {
         const L = vnear(occ, p.x + GAP4[gi][0] * g2, p.z + GAP4[gi][1] * g2);
         for (let vi = 0; vi < L.length; vi++) {
           const v = L[vi];
-          if (_segSeen.has(v)) continue;
-          _segSeen.add(v);
+          if (mark) { if (v._seg === mark) continue; v._seg = mark; }
+          else { if (_segSeen.has(v)) continue; _segSeen.add(v); }
           if (v.y0 <= p.y + g2 && v.top >= p.y - g2) vs.push(v);
         }
       }
@@ -1367,7 +1374,8 @@ export class CameraRig {
     if (i1 <= i0) return;
     const ka = i0 / n, kb = (i1 - 1) / n, ya = p.y + dy * ka, yb = p.y + dy * kb, ylo = Math.min(ya, yb), yhi = Math.max(ya, yb);
     const ax = p.x + dx * ka, az = p.z + dz * ka, bx = p.x + dx * kb, bz = p.z + dz * kb;
-    _segSeen.clear();
+    const mark = GARBAGE2412.on ? ++SEG.n : 0;
+    if (!mark) _segSeen.clear();
     let pi = NaN, pj = NaN, vi = NaN, vj = NaN;
     for (let i = i0; i < i1; i++) {
       const k = i / n, x = p.x + dx * k, z = p.z + dz * k;
@@ -1378,8 +1386,8 @@ export class CameraRig {
           const L = P.near(x, z);
           for (let li = 0; li < L.length; li++) {
             const c = L[li];
-            if (_segSeen.has(c)) continue;
-            _segSeen.add(c);
+            if (mark) { if (c._seg === mark) continue; c._seg = mark; }
+            else { if (_segSeen.has(c)) continue; _segSeen.add(c); }
             if (c.top > ylo && c.bottom < yhi && segDist(c.x, c.z, ax, az, bx, bz) <= (c.type === 'cyl' ? Math.max(c.r, c.sight?.r ?? 0) : Math.hypot(c.hw, c.hd)) + 1e-6) _segCols.push(c);
           }
         }
@@ -1391,14 +1399,17 @@ export class CameraRig {
           const L = vnear(occ, x, z);
           for (let li = 0; li < L.length; li++) {
             const v = L[li];
-            if (_segSeen.has(v)) continue;
-            _segSeen.add(v);
+            if (mark) { if (v._seg === mark) continue; v._seg = mark; }
+            else { if (_segSeen.has(v)) continue; _segSeen.add(v); }
             if (v.top >= ylo && v.y0 <= yhi && segDist(v.x, v.z, ax, az, bx, bz) <= (v.kind === 'rev' ? v.R : Math.hypot(v.hw, v.hd)) + 1e-6) _segVols.push(v);
           }
         }
       }
     }
   }
+
+  // (the two lists as the last gathering left them: tests/garbage2412.mjs compares the old way's with the new one's)
+  get segLists() { return [_segCols, _segVols]; }
 
   // (is the line from p to (tx, ty, tz) clear? the end left out: what is right there; `tall`: only what stands higher
   // than that counts — CAM-ROOFEDGE)

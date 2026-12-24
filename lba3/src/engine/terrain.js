@@ -5,6 +5,7 @@ import { dlHook } from './depthlook.js';
 import { farTex } from './textures.js';
 import { BUSY1812, B18 } from '../game/busy1812.js';
 import { texround } from './texround2312.js';
+import { GARBAGE2412, boxOnce } from './garbage2412.js';
 
 // SHADE-COST: the terrain shader's switches. The game runs with the defaults; the others exist for the benchmark's GPU
 // lines (benchgpu.js: each prices one of them on the laptop) and the probes' pixel A/B. A change compiles another program
@@ -394,6 +395,7 @@ ${G15 ? `            dt = uDirtMean + (dt - uDirtMean) * (1.0 - uG15Patch.w);   
   return R;
 }
 
+const _hq = new Float64Array(3);   // (GARBAGE-2412: heightAt's x, z and answer)
 const G1412U = { value: 1 };   // (STONE-1512: the detail's switch, shared: world.js setDetail reaches every island's terrain through it)
 export class Terrain {
   // squares (HEADING-LOAD-2): > 0 draws the tiles' cells in squares of that many cells a side, all in one BatchedMesh
@@ -424,6 +426,7 @@ export class Terrain {
     // the grid is centred on cx, cz (its corner at x0, z0)
     this.cx = cx; this.cz = cz; this.x0 = cx - size / 2; this.z0 = cz - size / 2;
     this.step = size / segs;
+    boxOnce(this, ['x0', 'z0', 'step', 'half']);
     const n = segs + 1;
     this.heights = new Float32Array(n * n);
     for (let j = 0; j < n; j++) {
@@ -444,9 +447,38 @@ export class Terrain {
 
   // Outdoor regions far from Citadel (Desert Island, …) bring their own heightfield as a patch: inside its
   // square the patch answers every height query (gameplay and physics), outside it this terrain does.
-  addPatch(t, cx, cz) { (this.patches ||= []).push({ t, cx, cz }); }
+  addPatch(t, cx, cz) { (this.patches ||= []).push(boxOnce({ t, cx, cz }, ['cx', 'cz'])); }
 
+  // (GARBAGE-2412: a thin cover over heightQ, small enough for the optimiser to write into its callers: neither the two
+  //  arguments nor the answer then become objects. It was the largest single source of garbage in the walk and the fight)
   heightAt(x, z) {
+    if (!GARBAGE2412.on) return this.heightOld(x, z);
+    _hq[0] = x; _hq[1] = z; this.heightQ(_hq);
+    return _hq[2];
+  }
+  // heightAt of q[0], q[1] into q[2] (on a patch, q[0] and q[1] become its own)
+  heightQ(q) {
+    const L = this.patches;
+    if (L) for (let k = 0, x = q[0], z = q[1]; k < L.length; k++) { const p = L[k], t = p.t, lx = x - p.cx, lz = z - p.cz;
+      if (!(lx > -t.half && lx < t.half && lz > -t.half && lz < t.half)) continue;
+      if (t.heightAt !== HEIGHT_AT || t.patches) { q[2] = t.heightAt(lx, lz); return; }   // (a stand-in with a height of its own; none nested today)
+      q[0] = lx; q[1] = lz; t._own(q); return;
+    }
+    this._own(q);
+  }
+  // this terrain's own height there, no patch asked
+  _own(q) {
+    const gx = (q[0] - this.x0) / this.step, gz = (q[1] - this.z0) / this.step, i = Math.floor(gx), j = Math.floor(gz), fx = gx - i, fz = gz - j, n = this.segs;
+    if (i >= 0 && j >= 0 && i < n && j < n) {
+      const H = this.heights, a = j * (n + 1) + i, b = a + n + 1;
+      if (fx + fz < 1) { const h = H[a]; q[2] = h + (H[a + 1] - h) * fx + (H[b] - h) * fz; }
+      else { const h = H[b + 1]; q[2] = h + (H[b] - h) * (1 - fx) + (H[a + 1] - h) * (1 - fz); }
+      return;
+    }
+    const h00 = this._h(i, j), h10 = this._h(i + 1, j), h01 = this._h(i, j + 1), h11 = this._h(i + 1, j + 1);
+    q[2] = fx + fz < 1 ? h00 + (h10 - h00) * fx + (h01 - h00) * fz : h11 + (h01 - h11) * (1 - fx) + (h10 - h11) * (1 - fz);
+  }
+  heightOld(x, z) {
     if (this.patches) for (let k = 0, L = this.patches; k < L.length; k++) { const p = L[k];   // (PERF-CPU: no iterator: called thousands of times a frame)
       const lx = x - p.cx, lz = z - p.cz;
       if (lx > -p.t.half && lx < p.t.half && lz > -p.t.half && lz < p.t.half) return p.t.heightAt(lx, lz);
@@ -942,3 +974,4 @@ export class Terrain {
     return tex;
   }
 }
+const HEIGHT_AT = Terrain.prototype.heightAt;   // (GARBAGE-2412: heightQ, whether a patch answers in the plain way)

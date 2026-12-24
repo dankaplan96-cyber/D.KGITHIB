@@ -15,6 +15,7 @@
 // The mesh's own frustum test (three's sphere, drawcull.js's BoxCull) is turned off: both run before the refill, with
 // the last render's content, and either could hide the mesh for a frame just as a square came into view.
 import * as THREE from 'three';
+import { GARBAGE2412 } from './garbage2412.js';   // (GARBAGE-2412: ?garbage=old)
 
 export const VIEW_INST = { on: true, refills: 0 };
 const LIST = [];
@@ -84,7 +85,9 @@ function fill(E, all) {
   if (all) { A.set(E.M); if (Cc && E.C) Cc.set(E.C); k = E.n; E.show.fill(1); }
   else for (let i = 0; i < E.n; i++) {
     if (!E.show[E.sq[i]]) continue;
-    A.set(E.M.subarray(i * 16, i * 16 + 16), k * 16); if (Cc && E.C) Cc.set(E.C.subarray(i * 3, i * 3 + 3), k * 3);
+    // (GARBAGE-2412: number by number, no subarray object for each instance)
+    if (GARBAGE2412.on) { const M = E.M, C = E.C; for (let q = 0, a = i * 16, b = k * 16; q < 16; q++) A[b + q] = M[a + q]; if (Cc && C) for (let q = 0, a = i * 3, b = k * 3; q < 3; q++) Cc[b + q] = C[a + q]; }
+    else { A.set(E.M.subarray(i * 16, i * 16 + 16), k * 16); if (Cc && E.C) Cc.set(E.C.subarray(i * 3, i * 3 + 3), k * 3); }
     k++;
   }
   E.all = all || k === E.n;

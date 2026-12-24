@@ -18,6 +18,7 @@
 // person's model is drawn with smoothed shading normals (lodGeometry below): the facets of cheeks, jaws and hands shade
 // round. The same triangles and buffers, the same program and draw calls; the play camera never shows it.
 import * as THREE from 'three';
+import { GARBAGE2412 } from '../engine/garbage2412.js';   // (GARBAGE-2412: ?garbage=old)
 import { fullExtras } from '../engine/quality294.js';   // (QUALITY-294: Balanced keeps High's grain: a few operations on the characters' pixels)
 
 const Q = typeof location !== 'undefined' ? location.search : '';
@@ -228,11 +229,15 @@ const _p = new THREE.Vector3();
 // geometry for whoever the camera holds large (taller than CLOSE_IN of the frame; back under CLOSE_OUT). `now`: every
 // build at once (the shots tool, which draws single frames)
 const CLOSE_IN = 0.34, CLOSE_OUT = 0.27;
+let _quiet = 0;
 export function frame(G, forceTalk = false, now = false) {
   if (!C168.on || !G) return;
   const R = G.renderer;
   C168.grain.value = R && !R.retro && (R.knobs ? !!R.knobs.bloom : fullExtras(R.quality)) ? 1 : 0;
   const talk = forceTalk || G.state === 'dialog' || G.state === 'cinematic' || !!G.cutscene || (G.camRig?.why?.talk ?? 0) > 0;
+  // (GARBAGE-2412: no talk and nobody drawn close: nothing to change, so the people are not asked for. A weak reference that is
+  //  read is noted by the browser until the frame ends: 20 KB a frame for the town. Every 64th frame looks, for those gone)
+  if (GARBAGE2412.on && !talk && !C168.force && !C168.stats.inUse && ++_quiet & 63) { C168.stats.cached = LOD.size; return; }
   const cam = G.camera, P11 = cam?.projectionMatrix?.elements[5] || 2;
   let inUse = 0;
   for (let i = PEOPLE.length - 1; i >= 0; i--) {

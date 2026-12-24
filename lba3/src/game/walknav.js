@@ -22,6 +22,7 @@
 // (src/game/walkers.js, Walkers indoor).
 import { WATER_FLOOR } from '../engine/physics.js';
 import { streetDist } from './town.js';
+import { GARBAGE2412 } from '../engine/garbage2412.js';
 import { SOFTCAST612B } from './sweep612.js';   // (SUITE-SWEEP-612b: the smoothed route keeps the raw route's room round the story's people)
 
 const CELL = 0.5, SAFE_R = 0.42, HUG_R = 0.95, MIN_GROUND = 0.35, MAX_SLOPE = 0.7, MAX_STEP = 0.5;
@@ -36,6 +37,66 @@ export const KESHWALK = (() => { try { return new URLSearchParams(globalThis.loc
 const MAX_CELLS = KESHWALK ? 20000 : 9000;
 const K = (ix, iz) => (ix + 8192) * 16384 + (iz + 8192);
 
+// GARBAGE-2412: a search's own lists, used again by the next search. Each route made three Maps, a Set and two lists that
+// grew by doubling over several frames (~45 KB a frame in the walk, the grown tables into the old memory), and every cost
+// put into a Map was a new object. Here one table by the cell's key (open addressing: the slot holds the key, the cost,
+// the key before it, closed or not, the cell) and the open list as two number arrays. The same keys, costs and
+// comparisons in the same order: the same cells opened, the same route. (stamp: a slot of an earlier search is empty)
+const NOKEY = -2147483648;
+const dist = (a, b) => Math.sqrt(a * a + b * b);   // (engine/fastmath.js's Math.hypot, short enough to be written into the loop)
+class Search {
+  constructor() { this.stamp = 0; this.n = 0; this.hn = 0; this._size(1024); this.F = new Float64Array(512); this.H = new Int32Array(512); }
+  _size(cap) {
+    this.cap = cap; this.mask = cap - 1;
+    this.st = new Int32Array(cap); this.key = new Int32Array(cap); this.prev = new Int32Array(cap); this.shut = new Uint8Array(cap);
+    this.g = new Float64Array(cap); this.cell = new Array(cap).fill(null);
+  }
+  begin() { this.stamp++; this.n = 0; this.hn = 0; }
+  // the key's slot, or -1
+  find(k) {
+    const S = this.st, Q = this.key, m = this.mask, s = this.stamp;
+    for (let i = Math.imul(k, 0x9E3779B1) >>> 7 & m; ; i = i + 1 & m) { if (S[i] !== s) return -1; if (Q[i] === k) return i; }
+  }
+  // the key's slot, made when there is none (cost: none yet)
+  slot(k) {
+    if (this.n * 2 >= this.cap) this._grow();
+    const S = this.st, Q = this.key, m = this.mask, s = this.stamp;
+    let i = Math.imul(k, 0x9E3779B1) >>> 7 & m;
+    for (; S[i] === s; i = i + 1 & m) if (Q[i] === k) return i;
+    S[i] = s; Q[i] = k; this.prev[i] = NOKEY; this.shut[i] = 0; this.g[i] = 1e18; this.cell[i] = null; this.n++;
+    return i;
+  }
+  _grow() {
+    const { cap, st, key, prev, shut, g, cell, stamp } = this;
+    this._size(cap * 2); this.n = 0;
+    for (let i = 0; i < cap; i++) if (st[i] === stamp) { const j = this.slot(key[i]); this.prev[j] = prev[i]; this.shut[j] = shut[i]; this.g[j] = g[i]; this.cell[j] = cell[i]; }
+  }
+  // the open list, WalkNav._push and _pop's own heap (the cost of the entry to push stands in the slot i)
+  push(i) {
+    if (this.hn === this.F.length) { const F = new Float64Array(this.hn * 2), H = new Int32Array(this.hn * 2); F.set(this.F); H.set(this.H); this.F = F; this.H = H; }
+    this.H[this.hn++] = this.key[i];
+  }
+  up() {
+    const F = this.F, H = this.H; let i = this.hn - 1;
+    while (i > 0) { const p = (i - 1) >> 1; if (F[p] <= F[i]) break; const t = F[p]; F[p] = F[i]; F[i] = t; const u = H[p]; H[p] = H[i]; H[i] = u; i = p; }
+  }
+  pop() {
+    const F = this.F, H = this.H, top = H[0], n = --this.hn;
+    if (n) {
+      F[0] = F[n]; H[0] = H[n];
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1, r = l + 1; let m = i;
+        if (l < n && F[l] < F[m]) m = l;
+        if (r < n && F[r] < F[m]) m = r;
+        if (m === i) break;
+        const t = F[m]; F[m] = F[i]; F[i] = t; const u = H[m]; H[m] = H[i]; H[i] = u; i = m;
+      }
+    }
+    return top;
+  }
+}
+
 export class WalkNav {
   constructor(game, { cell = CELL, safeR = SAFE_R, hugR = HUG_R, lowR = 0.5 } = {}) {
     this.game = game;
@@ -44,6 +105,7 @@ export class WalkNav {
     this.cells = new Map();     // key → {ok, h, c}
     this.cache = new Map();     // 'x,z>x,z' → pts
     this.jobs = [];
+    this.spareS = [];           // (GARBAGE-2412: the lists of searches done, for the next: Search)
     this.keepOut = [];          // [{x, z, r}] doorways and the like: never planned through (cost, not a wall, near their edge)
     this.pathDist = null;       // (x, z) → metres to the nearest footpath (world.js)
     this.stats = { cellsMade: 0, expanded: 0, jobs: 0 };
@@ -191,16 +253,25 @@ export class WalkNav {
   request(from, to, { key = null, prio = 0, avoid = null } = {}) {
     const ck = (key || this.key(from, to)) + '#' + this.sig;
     const hit = avoid?.length ? null : this.cache.get(ck);
-    const job = { from: { x: from.x, z: from.z }, to: { x: to.x, z: to.z }, ck, done: false, ok: false, pts: null, prio, openF: null, openK: null, best: null, prev: null, closed: null, node: null, s: null, g: null, n: 0, closestD: null, closestK: undefined, cancelled: false, avoid: avoid?.length ? avoid : null };
+    const job = { from: { x: from.x, z: from.z }, to: { x: to.x, z: to.z }, ck, done: false, ok: false, pts: null, prio, openF: null, openK: null, best: null, prev: null, closed: null, node: null, s: null, g: null, n: 0, closestD: null, closestK: undefined, S: null, cancelled: false, avoid: avoid?.length ? avoid : null };
     if (hit) { job.done = true; job.ok = hit.ok; job.pts = hit.pts; job.cached = true; return job; }
     this.jobs.push(job);
     this.stats.jobs++;
     return job;
   }
   cancel(job) { if (job) job.cancelled = true; }
+  // (GARBAGE-2412: a finished or a dropped job's lists go back for the next one)
+  _giveBack(job) { const S = job.S; if (S) { job.S = null; if (this.spareS.length < 3) this.spareS.push(S); } }
   _begin(job) {
     const s = this.nearest(job.from.x, job.from.z, 5), g = this.nearest(job.to.x, job.to.z, 5);
     if (!s || !g) { job.done = true; job.ok = false; job.pts = null; return; }
+    if (GARBAGE2412.on) {
+      const S = job.S = this.spareS.pop() || new Search();
+      S.begin(); job.s = s; job.g = g;
+      const i = S.slot(K(Math.round(s.x / this.cell), Math.round(s.z / this.cell)));
+      S.g[i] = 0; S.cell[i] = s; S.push(i); S.F[S.hn - 1] = this._h(s, g); S.up();
+      return;
+    }
     job.s = s; job.g = g; job.openF = []; job.openK = []; job.best = new Map(); job.prev = new Map(); job.closed = new Set();
     const k0 = K(Math.round(s.x / this.cell), Math.round(s.z / this.cell));
     job.best.set(k0, 0); job.node = new Map([[k0, s]]);
@@ -234,8 +305,9 @@ export class WalkNav {
   // run a job for up to `n` expansions; true when it finished
   _run(job, n) {
     if (job.done) return true;
-    if (!job.openF) this._begin(job);
+    if (!job.openF && !job.S) this._begin(job);
     if (job.done) return true;
+    if (job.S) return this._runS(job, n);
     const openF = job.openF, openK = job.openK, best = job.best, prev = job.prev, closed = job.closed, node = job.node, g = job.g;
     const gk = K(Math.round(g.x / this.cell), Math.round(g.z / this.cell));
     for (let it = 0; it < n; it++) {
@@ -270,10 +342,47 @@ export class WalkNav {
     }
     return false;
   }
+  // (GARBAGE-2412: _run's loop over a Search, line for line)
+  _runS(job, n) {
+    const S = job.S, g = job.g, gk = K(Math.round(g.x / this.cell), Math.round(g.z / this.cell));
+    for (let it = 0; it < n; it++) {
+      if (!S.hn) { job.done = true; job.ok = false; this._finish(job, job.closestK); return true; }
+      const k = S.pop(), at = S.find(k);
+      if (S.shut[at]) continue;
+      S.shut[at] = 1;
+      const c = S.cell[at];
+      job.n++; this.stats.expanded++;
+      const dg = dist(c.x - g.x, c.z - g.z);
+      if (job.closestD == null || dg < job.closestD) { job.closestD = dg; job.closestK = k; }
+      if (k === gk || dg < 0.3) { job.done = true; job.ok = true; this._finish(job, k); return true; }
+      if (job.n > MAX_CELLS) { job.done = true; job.ok = false; this._finish(job, job.closestK); return true; }
+      const cx = Math.round(c.x / this.cell), cz = Math.round(c.z / this.cell), gc = S.g[at];
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+        if (!dx && !dz) continue;
+        const nb = this.info(cx + dx, cz + dz);
+        if (!nb.ok || Math.abs(nb.h - c.h) > MAX_STEP) continue;
+        if (dx && dz && (!this.info(cx + dx, cz).ok || !this.info(cx, cz + dz).ok)) continue;   // (no cutting a corner)
+        const nk = K(cx + dx, cz + dz), was = S.find(nk);
+        if (was >= 0 && S.shut[was]) continue;
+        let sm = 0;
+        for (let si = 0, L = this.soft; si < L.length; si++) { const s = L[si], sd = dist(nb.x - s.x, nb.z - s.z); if (sd < 2.4) sm += (2.4 - sd) * 1.5; }
+        if (job.avoid) for (let ai = 0, A = job.avoid; ai < A.length; ai++) { const a = A[ai]; if (dist(nb.x - a.x, nb.z - a.z) < a.r) sm += 24; }
+        const cb = this.costBox;
+        if (cb && nb.x > cb[0] && nb.x < cb[1] && nb.z > cb[2] && nb.z < cb[3]) for (let ai = 0, A = this.costOut; ai < A.length; ai++) { const a = A[ai]; if (dist(nb.x - a.x, nb.z - a.z) < a.r) sm += 24; }
+        const ng = gc + dist(dx, dz) * this.cell * (c.c + nb.c + sm) * 0.5;
+        if (ng >= (was >= 0 ? S.g[was] : 1e18)) continue;
+        const i = was >= 0 ? was : S.slot(nk);
+        S.g[i] = ng; S.prev[i] = k; S.cell[i] = nb;
+        S.push(i); S.F[S.hn - 1] = ng + dist(nb.x - g.x, nb.z - g.z) * 1.15; S.up();   // (_h)
+      }
+    }
+    return false;
+  }
   _finish(job, endK) {
-    const prev = job.prev, node = job.node, raw = [];
+    const prev = job.prev, node = job.node, raw = [], S = job.S;
+    if (S) { for (let i = endK == null ? -1 : S.find(endK); i >= 0; i = S.prev[i] === NOKEY ? -1 : S.find(S.prev[i])) raw.push(S.cell[i]); this._giveBack(job); }
     // (GC-STREET: the route's cells themselves, not copies of their x, z, h: cells are never changed once made)
-    for (let k = endK; k != null; k = prev.get(k)) raw.push(node.get(k));
+    else for (let k = endK; k != null; k = prev.get(k)) raw.push(node.get(k));
     raw.reverse();
     // the exact start and end the caller asked for are walkable by contract (a stop's slot), keep them as the ends
     const pts = [];
@@ -336,7 +445,7 @@ export class WalkNav {
     if (!J.length) return;
     // (GC-STREET: the finished and cancelled jobs dropped in place, in order, not by two new filtered arrays a frame)
     let w = 0;
-    for (let i = 0; i < J.length; i++) { const j = J[i]; if (!j.cancelled && !j.done) J[w++] = j; }
+    for (let i = 0; i < J.length; i++) { const j = J[i]; if (!j.cancelled && !j.done) J[w++] = j; else if (j.S) this._giveBack(j); }
     J.length = w;
     let left = budget;
     for (let i = 0; i < J.length; i++) { if (left <= 0) break; const j = J[i], before = j.n; this._run(j, left); left -= Math.max(1, j.n - before); }
