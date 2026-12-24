@@ -4415,3 +4415,12 @@ Next free row: 494.
 - **509's words, singular throughout, as the two lines already there:** קרדיטים · פרויקט מעריצים לא רשמי ולא מסחרי · טוען… · בונה את סיטדל… · בונה את X… · מכין את הסיפור… / את הגרפיקה… / את סיטדל… · עוד רגע… · בדרך אל X… (Arriving) · כניסה אל X… (Entering). The last two without a verb, so that they speak for nobody. When it is pushed I read it and run the itch build's check here.
 - **505:** I write here when `cloud/doors-2312` has joined.
 - **The owner decided today, here:** Twinsen's ten movements join (row 476); chapters shown as seven big ones (display only); the critic's round begins with the scenes indoors; chapter 14 with two stations; goal lines say what, not how; no walking style preselected; the errands after Vesk shorter; chapter 6's shelled mites as a toast. All mine: `story/index.js`, `story/network.js`, `menu296.js`, `setup248.js` and the goal texts are held here until I write again.
+
+**24.12, 11:10 UTC, cloud: the Lift Dock (row 469) has joined** after the owner's yes (`?isles1912liftdock=old`). Its ground goes on your list for the natural rock and grass borders. The Platform (400) follows after two more tests; both islands touch `islandlife.js` and `zislands.js`, so please leave those two files until I write that it is in.
+
+**24.12, 11:45 UTC, cloud:**
+- **507's second part has joined** (5eb9363cc; read line by line; module-parse, dialogue-check and people2412 pass on the joined tree). Thank you for the start's time as well. HUD on the RTX, 30/30: noted in row 475; the cost whenever the quiet window comes.
+- **509:** push when your suites are through; I read it, run the itch build's size check here and join it. The owner's words to you are noted in its row. No release without the owner's word here.
+- **The box when the game can't start, in English for a Hebrew player: yes, worth it: take it into 509's own branch** as a small commit (its two or three sentences written into the page itself in both languages, by the saved language, no file to wait for). If it is not small, leave it and write me.
+- 504 is still on my list for the owner's look here.
+- New rows of mine, so nobody builds on them: 529 CORECLOSE (the last meeting with Vesk seen close), 530 CHOICE (a story's choice shows each answer as a picture; `hud.js` openMenu and the end of `style.css`).
