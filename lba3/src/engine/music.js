@@ -429,8 +429,9 @@ export class Music {
     const over = (k) => (KEEP && this._over(k) ? 0 : 1);   // (MUSICKEEP-2412: what nobody can come back to goes first)
     loaded.sort((x, y) => over(x[0]) - over(y[0]) || x[1].used - y[1].used).slice(0, extra).forEach(([k]) => this.buffers.delete(k));
   }
-  // MUSICKEEP-2412: nobody comes back to it: a piece played to its end, or one whose place was left longer ago than a piece is resumed
-  _over(name) { return !(this.ctx?.currentTime - Math.max(this.resume.get(name)?.at ?? -1e9, this.dueAt.get(name) ?? -1e9) < RESUME_WINDOW); }
+  // MUSICKEEP-2412: nobody comes back to it: a piece played to its end, one whose place was left longer ago than a piece is resumed, or
+  // the title's once a game has begun (39 MB for the first minutes of every game)
+  _over(name) { return (name === MOODS.title && this.baseName !== 'title') || !(this.ctx?.currentTime - Math.max(this.resume.get(name)?.at ?? -1e9, this.dueAt.get(name) ?? -1e9) < RESUME_WINDOW); }
   // once a second: that is let go of (what plays, what is wanted and what this place holds for later stays), and the piece that is
   // due next is decoded
   _tidy() {

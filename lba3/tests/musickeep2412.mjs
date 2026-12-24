@@ -6,6 +6,7 @@
 //   3. indoors, two pieces played to their ends (a loop, then one with an ending): the next one starts on time, no gap;
 //   4. outdoors, a piece played to its end: the silence, then the next from its first bar, on time.
 //   5. a piece that is not there yet (its decoding held back 5 s at a crossing, 22 s at a loop's end indoors): the old one plays on.
+//   6. the size of the script memory: read once in a second of short frames, again at a long one, whose collection is still named.
 // Not a listening test. Parts by number (3 4), RATE=4 for a slowed page, ONLYNEW=1.
 import { launch, open, menu, checker } from './lib/boot.mjs';
 const { check, done } = checker({ info: 'always' });
@@ -75,6 +76,11 @@ for (const way of process.env.ONLYNEW ? ['new'] : ['new', 'old']) {
     let q = 9, stop = 0; const end = a.v.passEndT; for (let k = 0; k < 2000 && !a.v.stopping; k++) { q = Math.min(q, loud()); await W.sec(0.02); } stop = W.t(); const there = !!M.buffers.get('zeelich_b')?.buf, b = await W.voice('zeelich_b'); W.slow = 0;
     o.end = { wentOn: +(stop + 6 - end).toFixed(1), quietest: +q.toFixed(2), thereWhenItEnded: there, gap: b && +(b.start - stop - 6).toFixed(2) }; return o;
   });
+  if (on(6) && way === 'new') r.heap = await ev(() => {
+    const G = game; let reads = 0, v = 200 * 1048576; Object.defineProperty(performance, 'memory', { configurable: true, get() { reads++; return { usedJSHeapSize: v }; } });
+    G.heapFell(performance.now(), true); reads = 0; const o = {}, last = () => G.perf.buf.reduce((a, b) => (b.end >= a.end ? b : a));
+    const t0 = performance.now(); for (let i = 0; i < 30; i++) G.advance(1 / 60); o.short = reads; o.s = +((performance.now() - t0) / 1000).toFixed(1); v = 100 * 1048576; reads = 0; G.advance(0.05); o.long = reads; o.why = last().why || ''; G.advance(0.05); o.after = last().why || ''; delete performance.memory; return o;
+  });
   await browser.close();
 }
 const { new: N, old: O } = R; console.log(JSON.stringify(R));
@@ -94,4 +100,5 @@ if (N.late) {
   check('5. a crossing to a piece that needs 5 s: the old one plays on until it comes, never a silence', N.late.cross.came >= 5 && N.late.cross.quietest > 0.8, N.late.cross);
   check("5. a loop's end indoors, the next piece not there: it goes round on until it is, then the change as always", N.late.end.thereWhenItEnded && N.late.end.wentOn > 2 && N.late.end.quietest > 0.8 && Math.abs(N.late.end.gap) < 0.35, N.late.end);
 }
+if (N.heap) check('6. the size of the script memory: read at most once a second in short frames, again at a long one, and the collection is named there', N.heap.short <= 1 + N.heap.s && N.heap.long === 1 && /GC −100 MB/.test(N.heap.why) && !/GC/.test(N.heap.after), N.heap);
 await done();

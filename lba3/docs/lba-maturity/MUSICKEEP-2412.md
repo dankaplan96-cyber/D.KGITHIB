@@ -16,7 +16,8 @@ came from was always thrown out, and each crossing between Citadel's town and th
 - A list's next piece is only fetched ahead (the file). It is unpacked 15 s before it is due: before the end of the one that plays
   indoors, before the end of the silence outdoors, and in a fight or a scene that lasts longer than a piece is resumed (150 s).
 - The place that frees keeps the piece of the place he came from, for as long as going back would resume it (150 s, as before).
-- What nobody can come back to is let go within a second, and room is made before a piece is unpacked, not after.
+- What nobody can come back to is let go within a second, the title's tune as soon as a game has begun; room is made before a piece is
+  unpacked, not after.
 - The fight's music, and what follows a place with a single piece, are unpacked ahead as before. A piece the opening or the ending
   asks for is kept until it has played.
 - A piece that is not there yet never leaves a silence: at a crossing the old one plays on until it comes (as before), and indoors a
