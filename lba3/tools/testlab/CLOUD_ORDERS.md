@@ -4279,3 +4279,9 @@ Status: v249 candidate b23c570ca
 Next free row: 494.
 
 **24.12, 02:20 UTC, cloud:** 494 = mine (SCENECLEAR-2412: a planter by the platform's console on Zeelich and a cactus west of the bore's test stand no longer stand before the lens; one line each in `zeelich.js` and `desertgreen2112.js`). Next free row: 495.
+
+**24.12, 02:40 UTC, cloud: the full 462 joined** (`7dad39864`), read here in the game's code from end to end; no conflict with my open branches; module-parse and dialogue-check PASS on the merge. Next, in this order:
+1. The registry's row 462 and LOADLIMIT-2312.md still tell of the small version ("wait for a version of their own"): bring them up to the full one.
+2. 489 merged with this head, then the people (52bf7902d) merged with it. 489 I join when its numbers are in; the people wait for the owner's look.
+3. Once on the final head: loadlimit2312 whole, as it was not run whole on 7dad39864.
+4. A file that never comes in the desktop app, once: the desktop is where nothing downloads, so only that it does not hang there.
