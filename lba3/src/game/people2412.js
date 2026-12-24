@@ -21,10 +21,14 @@
 //
 // COLLAR. A ring of twelve squares whose lower edge lay in the shirt all round but in front: from the side and behind there was no collar,
 // and the neck stood in a hole. It lies on the shirt all round now, its upper edge along the neck, and over the straps.
+//
+// CAPS (the later chapters: the canal people, the dockers). Their caps, hats and hair are shells of seventeen columns round the head whose
+// last was never joined to the first: a slot down the front, a wedge of bald head through a cap and a bare stripe through the hair. The
+// two columns beside it meet in the middle now. And where the head came through the hair behind, the hair goes over it.
 import { hair2312 } from './shape2312.js';
-import { sub, cross, norm, smooth, at, key, keyAt, aoKey } from './sleeve2312.js';
+import { sub, cross, norm, smooth, at, key, keyAt, aoKey, corners } from './sleeve2312.js';
 const Q = typeof location === 'undefined' ? '' : (/[?&]people4=([^&#]*)/.exec(location.search || '') || [])[1] || '', off = (p) => new RegExp(`(^|,)old(-${p})?(,|$)`).test(Q);
-export const PEOPLE4 = { nape: !off('nape'), fringe: !off('fringe'), spikes: !off('spikes'), plaits: !off('plaits'), glasses: !off('glasses'), straps: !off('straps'), collar: !off('collar'), stats: {}, ms: 0 };
+export const PEOPLE4 = { nape: !off('nape'), fringe: !off('fringe'), spikes: !off('spikes'), plaits: !off('plaits'), glasses: !off('glasses'), straps: !off('straps'), collar: !off('collar'), caps: !off('caps'), stats: {}, ms: 0 };
 if (typeof window !== 'undefined') window.__people4 = PEOPLE4;
 const PAIR = new Set(['twinsen', 'twinsen_fig', 'zoe']);
 
@@ -38,6 +42,7 @@ export function people2412(P0, name, L, on = PEOPLE4) {
   if (on.glasses && L.glasses) glasses(M);
   if (on.straps && L.vest) straps(M);
   if (on.collar && L.tunicTrim && !L.collar) collar(M);   // (over the straps)
+  if (on.caps && L.race === 'canal') caps(M);
   PEOPLE4.ms += performance.now() - t0;
   return M.P;
 }
@@ -259,4 +264,31 @@ function collar(M) {
   for (const { t, g } of F) g.forEach((q, i) => put(M, t + i, q.p, f)); round(M, T); PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], collar: T.length };
   // (the neck's foot, a hand under the shirt, came out through a slim one's back: up to just under the collar's edge, along its lean)
   for (let v = 0, n = P.pos.length / 3; v < n; v++) if (P.si[v * 4] === nb) { const [x, y, w] = at(P, v), up = y1 - 0.012 - y; if (up > 0) put(M, v, [x, y + up, w + up * lean]); }
+}
+
+// ---- the caps, hats and hair of the canal people: [triangles of a shell, how sharp an edge stays one]
+const SHELL = { 176: 80, 112: 45, 80: 60 };
+function caps(M) {
+  const { P, name, L } = M, hb = P.bones.indexOf('head'), skin = num(L.skin), inks = [L.cap, L.sou, L.hair].map(num).filter((c) => c >= 0); let skull, joined = 0, over = 0;
+  for (const c of new Set(inks)) for (const t of pieces(P, inked(P, c).filter((v) => P.si[v * 4] === hb))) {
+    if (!SHELL[t.length]) continue;
+    // (its places; the slot's two sides by the edges only one triangle has)
+    const G = new Map(), g = (v) => { const p = at(P, v), k = key(p); let q = G.get(k); if (!q) G.set(k, (q = { p, was: p, k: G.size })); return q; }, F = t.map((v) => ({ t: v, g: [g(v), g(v + 1), g(v + 2)] })), E = new Map();
+    for (const f of F) for (let i = 0; i < 3; i++) { const a = f.g[i], b = f.g[(i + 1) % 3], k = a.k < b.k ? a.k * 512 + b.k : b.k * 512 + a.k; E.set(k, E.has(k) ? null : [a, b]); }
+    const X = span(P, t, 0)[1], slot = new Set(); for (const e of E.values()) if (e && Math.abs(e[0].p[1] - e[1].p[1]) > 0.004 && e.every((q) => Math.abs(q.p[0]) < X * 0.3)) for (const q of e) slot.add(q);
+    if (slot.size && t.length > 80) {   // (the short hair under a cap has its slot under the cap's edge)
+      // (row by row: the column beside the slot to the middle, the next one a little after it; both on the curve the four of them lay on)
+      const next = new Map(), dy = (a, b) => (b ? Math.abs(a.p[1] - b.p[1]) : Infinity); for (const f of F) for (const a of f.g) if (slot.has(a) && Math.abs(a.p[0]) > 1e-4) for (const b of f.g) if (!slot.has(b) && a.p[0] * b.p[0] > 0 && dy(a, b) < dy(a, next.get(a))) next.set(a, b);
+      for (const [a, b] of next) { const [x, y, z] = a.was, [u, v, w] = b.was, d = u * u - x * x, ky = (y - v) / d, kz = (z - w) / d, on = (q) => [q, y + ky * (x * x - q * q), z + kz * (x * x - q * q)]; a.p = on(0); b.p = on(u * 0.76); joined++; }
+    }
+    // (where the head comes through, out over it; not the lid's middle, which lies in the head under a cap; a cap or a hat stands well off it but where it was moved)
+    skull ??= solid(P, inked(P, skin).filter((v) => P.si[v * 4] === hb)); const [y0, y1] = span(P, t, 1), z = (span(P, t, 2)[0] + span(P, t, 2)[1]) / 2, sides = F.filter((f) => !f.g.some((q) => Math.abs(q.was[0]) < 1e-4) && (c === num(L.hair) || f.g.some((q) => q.p !== q.was))).map((f) => f.g);
+    for (const q of G.values()) { q.d = norm([q.p[0], Math.max(0, q.p[1] - (y0 + y1) / 2), q.p[2] - z]); q.from = q.p; }
+    clear(sides, skull, 0, 1); const through = [...G.values()].some((q) => q.p !== q.from); if (through) clear(sides, skull, 0.0025); for (const q of G.values()) if (q.p !== q.from) over++;
+    if (![...G.values()].some((q) => q.p !== q.was)) continue;
+    open(M); const old = M.P.nrm.slice(), idle = F.filter((f) => f.g.every((q) => q.p === q.was));
+    for (const f of F) f.g.forEach((q, i) => { if (q.p !== q.was) put(M, f.t + i, q.p); });
+    corners(M.P, t.map((v) => v / 3), c === num(L.hair) ? 60 : SHELL[t.length]); for (const f of idle) for (let i = f.t * 3; i < f.t * 3 + 9; i++) M.P.nrm[i] = old[i];
+  }
+  if (joined || over) PEOPLE4.stats[name] = { ...PEOPLE4.stats[name], caps: joined, over };
 }

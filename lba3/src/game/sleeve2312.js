@@ -168,7 +168,7 @@ export function hollowTone(c, P) {
 }
 
 // a normal for every corner of these triangles: the faces at the same place within `ang` degrees averaged (hands292.js)
-function corners(P, tris, ang) {
+export function corners(P, tris, ang) {
   const fn = new Map(), around = new Map(), lim = Math.cos((ang * Math.PI) / 180);
   for (const t of tris) {
     const n = cross(sub(at(P, t * 3 + 1), at(P, t * 3)), sub(at(P, t * 3 + 2), at(P, t * 3)));

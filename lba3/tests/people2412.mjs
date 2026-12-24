@@ -9,6 +9,8 @@
 //   P7  collar: all round the neck, close to it, no skin and no shirt over it
 //   P8  Twinsen and Zoé are not taken, nor Arthur; ?people4=old and its parts
 //   P9  what it takes at the start
+//   P10 caps: the canal people's caps, hats and hair closed in front, no head through them there or behind; nobody else taken
+// (the brows have the hair's colour: left out by their height; no ray goes exactly down a seam)
 //   node tests/people2412.mjs
 import { readFileSync, existsSync } from 'node:fs';
 import * as mod from 'node:module';
@@ -30,7 +32,7 @@ const POLY = {}; function made(n) {
   const L = LOOKS[n]; return childEyes(wear2312(fit2312(caps2312(sleeve2312(shape2312(eyes2312(j, n), n, L), n), n), n, L), n, POLY), n);
 }
 for (const n of ['farmerA', 'archivist_b']) POLY[n] = made(n);
-const PARTS = ['nape', 'fringe', 'spikes', 'plaits', 'glasses', 'straps', 'collar'], ON = Object.fromEntries(PARTS.map((p) => [p, true])), run = (P, n, p) => people2412(P, n, LOOKS[n], p ? { [p]: true } : ON);
+const PARTS = ['nape', 'fringe', 'spikes', 'plaits', 'glasses', 'straps', 'collar', 'caps'], ON = Object.fromEntries(PARTS.map((p) => [p, true])), run = (P, n, p) => people2412(P, n, LOOKS[n], p ? { [p]: true } : ON);
 const was = new Map(), now = new Map(), took = Object.fromEntries(PARTS.map((p) => [p, []]));
 for (const n of Object.keys(LOOKS)) { const P = made(n); if (!P) continue; was.set(n, P); }
 const tri = (P, ok) => { const T = []; for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (ok(v)) T.push({ v, c: ink(P, v), t: [at(P, v), at(P, v + 1), at(P, v + 2)] }); return T; };
@@ -43,7 +45,7 @@ for (const [n, P0] of was) {
   const kept = [P0.pos.slice(), P0.nrm.slice()], keys = new Set(P0.aoMap.keys()), P = run(P0, n); now.set(n, P); if (P === P0) continue;
   if (kept[0].some((x, i) => x !== P0.pos[i]) || kept[1].some((x, i) => x !== P0.nrm[i])) odd.push(n + ': the arrays it was given');
   for (const k in P0) if (k !== 'pos' && k !== 'nrm' && P[k] !== P0[k]) odd.push(n + '.' + k); if (P.pos.length !== P0.pos.length || P.nrm.length !== P0.nrm.length) odd.push(n + ' length');
-  const L = LOOKS[n], mine = new Set([L.hair, L.tunicTrim, L.vest, L.skin, L.fur].filter(Boolean).map(num)); mine.add(0x2a2a30);
+  const L = LOOKS[n], mine = new Set([L.hair, L.tunicTrim, L.vest, L.skin, L.fur, L.cap, L.sou].filter(Boolean).map(num)); mine.add(0x2a2a30);
   for (let v = 0; v < P.pos.length / 3; v++) { const a = at(P0, v), b = at(P, v), d = len(sub(a, b)); if (!d) continue; most = Math.max(most, d); if (!Number.isFinite(d) || !mine.has(ink(P, v))) odd.push(`${n} ${ink(P, v).toString(16)}`); if (keys.has(aoKey(a)) && !P.aoMap.has(aoKey(b))) lost.push(n); }
   for (let v = 0; v < P.nrm.length; v += 3) if ((P.nrm[v] !== P0.nrm[v] || P.nrm[v + 1] !== P0.nrm[v + 1]) && Math.abs(Math.hypot(P.nrm[v], P.nrm[v + 1], P.nrm[v + 2]) - 1) > 0.02) { odd.push(n + ' a normal'); break; }
 }
@@ -104,8 +106,18 @@ check('P7  a collar all round the neck, nothing over it', Co.length > 45 && !poo
 // P8
 const lead = [...was.keys()].filter((n) => /^(twinsen|zoe|arthur)/i.test(n)), T0 = was.get('lharMan'), W0 = was.get('worker'), U0 = was.get('lulu'), M0 = was.get('mira'), K0 = was.get('desertkid');
 check('P8  Twinsen, Zoé and Arthur as they were', lead.length > 2 && lead.every((n) => now.get(n) === was.get(n)), lead.join(' '));
-const sw = async (q) => { globalThis.location = { search: '?people4=' + q }; const m = await import('../src/game/people2412.js?' + q); return PARTS.map((p) => +m.PEOPLE4[p]).join('') + (m.people2412(T0, 'lharMan', LOOKS.lharMan) === T0 ? '=' : '') + (m.people2412(W0, 'worker', LOOKS.worker) === W0 ? '=' : ''); }, got = [await sw('old'), await sw('old-nape'), await sw('old-fringe,old-spikes'), await sw('old-collar'), await sw('')].join(' ');
-check('P8b ?people4=old, and a part', got === '0000000== 0111111 1001111 1111110 1111111' && [U0, M0, K0].every(Boolean), got);
+const sw = async (q) => { globalThis.location = { search: '?people4=' + q }; const m = await import('../src/game/people2412.js?' + q); return PARTS.map((p) => +m.PEOPLE4[p]).join('') + (m.people2412(T0, 'lharMan', LOOKS.lharMan) === T0 ? '=' : '') + (m.people2412(W0, 'worker', LOOKS.worker) === W0 ? '=' : ''); }, got = [await sw('old'), await sw('old-nape'), await sw('old-fringe,old-spikes'), await sw('old-collar'), await sw('old-caps'), await sw('')].join(' ');
+check('P8b ?people4=old, and a part', got === '00000000== 01111111 10011111 11111101 11111110 11111111' && [U0, M0, K0].every(Boolean), got);
+
+// P10: the head looked at all round, from a little below, level and from above, at every height from the edge of its hair (in front: of its cap) to near the top: skin met first
+function bare(P, n) {
+  const L = LOOKS[n], hb = P.bones.indexOf('head'), T = tri(P, (v) => P.si[v * 4] === hb), skin = num(L.skin), of = (h) => T.filter((q) => h && q.c === num(h)).flatMap((q) => q.t), hair = of(L.hair), cap = of(L.cap || L.sou), top = cap.length ? cap : hair, zs = hair.map((p) => p[2]), z = (Math.min(...zs) + Math.max(...zs)) / 2, high = Math.max(...top.map((p) => p[1]));
+  const front = Math.min(...top.filter((p) => p[2] > z + 0.07 && Math.abs(p[0]) < 0.07 && p[1] > P.eyes[0].pivot[1] + 0.075).map((p) => p[1])), back = Math.min(...hair.filter((p) => p[2] < z - 0.1 && Math.abs(p[0]) < 0.06).map((p) => p[1])); let a = 0, b = 0, all = 0;
+  for (let i = 0; i < 180; i++) { const az = ((i + 0.37) * 2 * Math.PI) / 180, w = Math.abs(i > 90 ? 180 - i : i) * 2, y0 = w < 20 ? front : w > 144 ? back : NaN; if (!(y0 > 0)) continue; for (let k = 0; k < 24; k++) for (const up of [-0.12, 0.05, 0.5]) { const y = y0 + 0.012 + (k / 23) * (high - y0 - 0.03) - Math.min(0, up) * 0.18, d = unit([-Math.sin(az), -up, -Math.cos(az)]), h = hit(T, [0 - d[0], y - d[1], z - d[2]], d); if (!h) continue; all++; if (h.c === skin) w < 20 ? a++ : b++; } }
+  return { a, b, all };
+}
+const Cp = took.caps.map((n) => [n, bare(was.get(n), n), bare(now.get(n), n)]);
+check('P10 no head through the canal people\'s caps and hair', Cp.length === 9 && Cp.every(([n, o, q]) => LOOKS[n].race === 'canal' && o.a + o.b > 0 && q.all > 1000 && !q.a && !q.b), Cp.map(([n, o, q]) => `${n} front ${o.a} -> ${q.a}, behind ${o.b} -> ${q.b}`).join('; '));
 
 // P9
 let ms = 1e9; const list = taken.filter((n) => !/^p68/.test(n)).slice(0, 43); for (let k = 0; k < 4; k++) { const t = performance.now(); for (const n of list) run(was.get(n), n); ms = Math.min(ms, performance.now() - t); }
