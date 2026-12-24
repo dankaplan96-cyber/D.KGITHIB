@@ -3934,6 +3934,7 @@ Object.assign(STR.he, {
 // shows the English.
 
 Object.assign(STR.he, {
+  room_dome209in: 'מקדש אי הצפחה',
   df_dome: 'סיטדל: אי הצפחה',
   dome_tw_seen: 'מהאוויר ראיתי טבעת נחיתה על אי הצפחה שמול הנמל. ברגל אף אחד לא מגיע לשם.',
   dome_tw_door: 'אין ידית, אין חור מנעול. רק הגביש.',
@@ -6599,6 +6600,7 @@ Object.assign(STR.he, {
 // in a list. A key missing here shows the English.
 
 Object.assign(STR.he, {
+  room_spidercave: 'מערת העכביש', room_monsterroom: 'מערת המפלצת',
   l165g_spider_name: 'הטוֹוה הזקנה',
   l165g_tw_spider: 'זה לא קורי עכביש. זה בית.',
   l165g_toast_legs: 'הרגליים הקדמיות שלה הודפות את הכדור. תפגע בה כשהיא מושכת את החוט בחזרה.',
@@ -8885,6 +8887,7 @@ Object.assign(STR.he, {
   room_bu_ship: 'מקדש בו, אולם הספינה',
   room_bu_craft: 'מקדש בו, כלי הטיס הישן',
   room_bu_well: 'מקדש בו, מתחת לבאר',
+  room_bu_cata: 'מקדש בו, הקטקומבות', room_bu_old: 'מקדש בו, החדר הישן',
 
   dl_bu_parkgate: 'מקדש בו · הכניסה, חרוט מעל הקשת. פעם הסיורים התחילו כאן. מדרגות יורדות אל הקריר.',
   dl_well_open: 'מישהו עקר את הקרשים. סולם חבלים משתלשל אל החושך.',
@@ -9743,6 +9746,7 @@ Object.assign(STR.he, {
 // Hebrew for ../wardcave2212.js (HE-TEXT): same keys.
 
 Object.assign(STR.he, {
+  room_wardcave: 'מערת אבן המגן',
   wc_jets: 'הסילונים הישנים עוד עובדים. בלי לחש הגנה אני לא עובר פה.',
   wc_saw: 'החליד לגמרי. בפעם הקודמת הוא כמעט תפס לי את השרוול.',
   wc_stone: 'אבן ההגנה. פעם למדתי כאן את הלחש, ואותה השארתי מאחור.',

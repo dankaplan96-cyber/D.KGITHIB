@@ -28,6 +28,7 @@
 import * as THREE from 'three';
 import { plain, texOnly, twinOf } from './merge.js';
 import { MW, walkCheckNote } from './drawcull.js';
+import { dropOnUpload } from './mergedrop2312.js';   // (MERGEDROP-2312, row 470: ?mergedrop=old)
 import { TEXARRAY, arrayable, layerOf, arrayTwinOf, keyOf, flushArraysSteps, NA613, arrayableLin, keyLin, arrayTwinNA } from './texarray.js';
 
 export const CELL = 48;
@@ -247,6 +248,7 @@ class PlaneSet {
   }
   grow() { const L = this.list, n = this.n; let c = this.keys.length * 2; this.mask = c - 1; this.keys = new Float64Array(c).fill(NaN); const K = this.keys; for (let j = 0; j < n; j++) { let i = this.slot(L[j]); while (K[i] === K[i]) i = (i + 1) & this.mask; K[i] = L[j]; } }
 }
+const RAYS = ['position', 'index'];   // (MERGEDROP-2312: what is read of a batch once it is on the card, rays above all; the rest is let go there)
 const keepOne = (C) => C.sortId !== undefined && C.list[0].fold?.ord !== C.list[0].o.material.id;
 class Area {
   // ARRIVAL-STEPS: `staged` — the build is a generator (this.gen) its owner runs in time-bounded slices (DrawBatch.slice),
@@ -736,6 +738,7 @@ class Area {
     geo.setIndex(new THREE.BufferAttribute(index, 1));
     const pd = out.position?.data;
     if (nv > 4096 && pd instanceof Float32Array && out.position.size === 3) yield* sphereSteps(geo, pd, nv); else geo.computeBoundingSphere();
+    dropOnUpload(geo, RAYS);
     const mesh = new THREE.Mesh(geo, C.material);
     mesh.castShadow = false; mesh.receiveShadow = C.receiveShadow; mesh.renderOrder = C.renderOrder;
     mesh.matrixAutoUpdate = false; mesh.name = 'drawBatch'; mesh.userData.drawBatch = true;
