@@ -7201,6 +7201,19 @@ Object.assign(STR.he, {
   nw_j_held: 'בכל תחנה חבר לקח את הידית כשעזבתי: אירסה, מירה, זואי, אילקה ודאלן, יורנה ופים.',
 });
 
+// ---- he/nettwo2412.js
+// Hebrew for ../nettwo2412.js (HE-TEXT): same keys, same placeholders.
+
+Object.assign(STR.he, {
+  nt_bal_split: 'למירה, לאוקו ולזואי כבר יש ממסרים. הם יתקשרו כשהממסרים יידלקו. נשארו שניים בשבילך: הקידוח, והכיפה של ספה.',
+  nt_tw_two: 'אז שניים שלי. איך אני מגיע לשם?',
+  nt_mira: 'גם אצלי המחט סופרת ארבע. הילד ספר נכון. והממסר שלך דולק, שני סימנים בכל מד. אף אחד לא מסובב את השסתומים שלי חוץ ממני.',
+  nt_oku: 'הממסר של בלדינו על הטחנה הישנה, והכנפיים שלה מזינות אותו. אם הרוח תיפול, אסובב אותה ביד.',
+  nt_zoe: 'המגדלור על הערוץ, והמחט עומדת במקום. אף אחד לא נוגע בחוגות האלה עד שתסיים.',
+  nt_obj: 'להציב שני ממסרים: בקידוח ובכיפה',
+  nt_j_held: 'מירה, אוקו וזואי הדליקו את הממסרים שלהם בעצמם והתקשרו. בקידוח ובכיפה חבר לקח את הידית כשעזבתי: אילקה ודאלן, יורנה ופים.',
+});
+
 // ---- he/npcs179.js
 // Hebrew for ../npcs179.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of entries
 // in a list. A key missing here shows the English. Action prompts are infinitives (P92).

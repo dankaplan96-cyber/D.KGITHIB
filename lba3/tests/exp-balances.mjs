@@ -3,6 +3,8 @@
 // and Continue at each handoff; then Tessa's B-8 at the network's valve-room station, the Cradle Hall before the end
 // card, and a legacy base-campaign (exp_base) save that must reach its original ending with none of it.
 // Team-only content (docs/lba-maturity/EXP-3.md). Automated runtime only: the bot knows every answer.
+// NETTWO-2412 (row 528): this suite plays the chapter's five stations (?nettwo=old, and every save from before it); the two-station way is
+// tests/nettwo2412.mjs's.
 import { launch, open, menu, checker } from './lib/boot.mjs';
 const { browser, page } = await launch({ width: 960, height: 540 });
 const { check, done } = checker({ info: 'always' });
@@ -35,7 +37,7 @@ const helpers = () => ev(() => {
     flags: (p) => Object.fromEntries(Object.entries(G.flags).filter(([k]) => k.startsWith(p))),
   };
 });
-const reload = async () => { await open(page, '?nocine'); await helpers(); await page.click('#btn-continue', { timeout: 180000 }); await ev(() => { game.step(0.05); P.settle(); for (let i = 0; i < 10; i++) game.step(0.1); P.settle(); }); };
+const reload = async () => { await open(page, '?nocine&nettwo=old'); await helpers(); await page.click('#btn-continue', { timeout: 180000 }); await ev(() => { game.step(0.05); P.settle(); for (let i = 0; i < 10; i++) game.step(0.1); P.settle(); }); };
 const saveQuit = async () => {
   await ev(() => { P.tap('Escape'); game.step(0.1); });
   await page.click('#pause [data-act="quit"]', { timeout: 60000 }).catch(async () => { await ev(() => game.act('quit')); });
@@ -47,7 +49,7 @@ const castIn = async (id = 'tessa') => { await page.waitForFunction((i) => game.
 const settleTo = (key) => ev((k) => { const G = game; for (let i = 0; i < 900 && G.flags.chapterKey !== k; i++) { G.step(0.1); if (G.state === 'dialog') P.settle(); } T.run(30); return T.view(); }, key);
 
 // ---------------------------------------------------------------- chapter 11 finished up to the Speaking Steps
-await open(page, '?nocine');
+await open(page, '?nocine&nettwo=old');
 await menu(page, 'new');
 await helpers();
 await ev((F) => {
@@ -282,7 +284,7 @@ check('after the dinner and before the end card: the Cradle Hall four days on (w
 check("the end card names Ballastra too (its lower row home, a sleeper wakes when the family asks), with Kesh and Lhar and Vesk's line", /Ballastra the lower row is home/.test(ep.card) && /Kesh has its oasis/.test(ep.card) && /Vesk waits/.test(ep.card) && !/[{]/.test(ep.card), ep.card);
 
 // ---------------------------------------------------------------- a legacy base-campaign save: the original ending
-await open(page, '?nocine');
+await open(page, '?nocine&nettwo=old');
 await menu(page, 'new');
 await helpers();
 const L = await ev((F) => {
