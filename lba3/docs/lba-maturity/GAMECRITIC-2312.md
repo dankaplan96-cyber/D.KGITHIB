@@ -376,3 +376,22 @@ list. "We live under the list." Vesk copying FunFrock's first half is a good dis
 **Keep when merging:** Tull's order; "We live under the list"; the striped awning; FunFrock's last line in the survey.
 **Repeats:** pipes, taps and gauges (C2); three witnesses again, as in chapters 8 and 9.
 **Look:** Principal Island is green, open and readable, with flags and a real ferry. The lawns are one flat green, and the houses' plaster has the same large bumps everywhere.
+
+### Chapter 18: The Judgement (the hearing, the last word, the market)
+Seen through the game's own tests at reading pace: the hearing about 3 minutes, the market about 2. Pictures R1 to R4.
+
+**Strengths.** **The best written talk scene in the game.** The twist is one missing line: Vesk's copy "stops one line early,
+at 'Not both.'" "I build on figures, not opinions." "It was the only line about people." Zoé testifies about the day the
+ships left. The player brings the three proofs in any order, and then his last word decides one of three verdicts, which
+the world keeps (letters from a cell, or "Readings at nine. Mira checks them at five past. We're getting along.").
+What he did in the core and in Ballastra changes who speaks. At the market the two worlds trade pickles and honey.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| A1 | The judgement of the villain is one picture, from the far corner, for the whole hearing (R1, R2). | About twenty-five lines, nobody's face. This scene lives only on faces. | First in the queue of rooms to get a talk camera, together with the Core (X1) and Jory (H1). **M** | seen at reading pace |
+| A2 | "Bring us someone who can speak": all three stand in the same room, three steps away. | The player's part is to press Talk three times. | Let him lay the thing on the table and choose the *page*: the survey's last line beside Vesk's. He finds the missing line himself. The close-up screens the game has can do this. **M**, the best single change to these two chapters | seen, read |
+| A3 | "The island has lit its lanterns", and it is broad day (R3, R4). | The celebration has no mood. | Evening light for this scene; the ending film has a violet evening already. **S** | seen |
+| A4 | The celebration is five people beside stalls with one line each. | It is the last scene of the big story. | One thing to do: taste the pickle, throw the ball at a tin, dance. LBA had such moments. **S to M** | seen |
+| A5 | "The End. Thanks for playing" comes after chapter 16 and again after chapter 18, and then chapter 19 begins. | Three endings; he doesn't know whether the game is over. | After 16: "End of Part One". The End only once, at the last chapter there is. **S**, words only | seen |
+
+**Keep when merging:** the missing line; the last word; Vesk's nine o'clock readings; the pickle. Chapters 17 and 18 are one chapter: "The Hearing".
