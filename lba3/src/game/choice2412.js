@@ -24,7 +24,9 @@ function take(g, shot) {
     S = shot(); if (!S) return null;
     if (S.getContext) return S;   // (drawn, not taken)
     cam.position.copy(S.pos); cam.lookAt(S.look ?? new Vector3()); cam.fov = S.fov ?? 38; cam.near = g.camRig.near0 ?? near; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-    R.render(); if (S.fresh) R.render();   // (fresh: something shown for the picture alone; the renderer takes a thing just shown up a frame late)
+    // (what is too small to be seen from the game's own lens is left out of the drawing: asked again from this one, a toy boat's
+    //  hull is there. fresh: a thing shown for the picture alone, drawn once first so that it knows its place)
+    if (S.fresh) R.render(); g.shadowCull?.update?.(g.room?.group || g.world.root, cam, S.look); R.render();
     const src = R.renderer.domElement, k = Math.min(src.width / W, src.height / H), sw = W * k, sh = H * k, c = document.createElement('canvas');
     c.width = W; c.height = H;
     const x = c.getContext('2d'); x.drawImage(src, (src.width - sw) / 2, (src.height - sh) / 2, sw, sh, 0, 0, W, H); S.over?.(x, W, H);

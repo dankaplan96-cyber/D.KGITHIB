@@ -59,9 +59,9 @@ export function pleaShots(g, T) {
   const v = T.epi.npc('vesk'), G1 = T.epi.npc('vc_guard'), h = g.hero, D = T.spot('veskD'), C = T.spot('veskR'); if (!v?.present || !D || !C) return null;
   const y = g.physics.groundAt(D.x, D.z, 0.3), side = Math.cos(D.a), fw = Math.sin(D.a);
   return {
-    // beside him, before the table
+    // beside him, before the table, half turned to him (seen from straight ahead his hair is all behind his head)
     defend: () => {
-      const u = all(pose(g, v, { ...D, y }), pose(g, h, { x: D.x - side * 0.95, z: D.z + fw * 0.95, a: D.a + 0.35, y, anim: 'talk' }));
+      const u = all(pose(g, v, { ...D, y }), pose(g, h, { x: D.x - side * 0.95, z: D.z + fw * 0.95, a: D.a + 0.8, y, anim: 'talk' }));
       return { ...from(g, V(D.x - side * 0.45, y + 1.45, D.z + fw * 0.45), { az: D.a + 0.3, dist: 3.1, up: 0.15, fov: 36 }), undo: u };
     },
     // against him: Vesk alone, close, a guard at his shoulder
@@ -191,7 +191,7 @@ export function lumiShots(g, n, dallan) {
   const who = dallan?.present && dallan.rig ? dallan : n;
   return {
     pay: () => ({ ...from(g, chest(who), { az: who.angle + 0.3, dist: 2.5, up: 0.1, fov: 34 }), undo: hide(g.hero.rig.root, g.hero.shadow) }),
-    // (she herself at her loom, over its top, the torn shade behind her; Dallan is the other answer)
-    need: () => { const p = chest(n), k = Sh.hook; return { ...from(g, V(p.x + (k.x - p.x) * 0.15, p.y + 0.3, p.z + (k.z - p.z) * 0.15), { az: n.angle + 0.3, dist: 3.3, up: 1.0, fov: 40 }), undo: hide(g.hero.rig.root, g.hero.shadow, ...(who !== n ? [who.rig.root, who.shadow] : [])) }; },
+    // (she herself at her loom, the torn shade's cloth out of the picture: from every side it lay over her face; Dallan is the other answer)
+    need: () => { const p = chest(n), k = Sh.hook; return { ...from(g, V(p.x + (k.x - p.x) * 0.15, p.y + 0.3, p.z + (k.z - p.z) * 0.15), { az: n.angle + 0.3, dist: 2.7, up: 0.4, fov: 38, r: 0.05 }), undo: hide(Sh.group, g.hero.rig.root, g.hero.shadow, ...(who !== n ? [who.rig.root, who.shadow] : [])) }; },
   };
 }
