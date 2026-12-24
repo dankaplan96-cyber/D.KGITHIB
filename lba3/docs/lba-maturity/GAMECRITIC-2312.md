@@ -348,3 +348,26 @@ week. "STATION READY" in Arthur's chalk that nobody has wiped off is a perfect s
 | D3 | The visits are lines only. | The world has changed, but its look hasn't. | Two things to see: goats back on the hill, children at the well with a full bucket. **S to M** | read, partly seen |
 
 **Keep when merging:** the refund; "Two of the three were right. I hate that."; the chalk; dinner, once it is a dinner.
+
+### Chapter 17: The Joint Council (Principal Island: the pipe, the book, the stall, the survey)
+Seen through the game's own four tests (which use the real keys for talks and devices, and jump between places), with my
+camera at reading pace. Not played in one go, so walking time isn't known. Pictures Q1 to Q4.
+
+**Strengths.** **The funniest chapter, and the comedy grows from character.** Merrow "catalogued the damage" FunFrock did
+to three books. **Corporal Tull has waited twelve years for a signed order** and frames it, or a quiet hand can take
+the key while he looks away: two honest ways. The three councils agree on something for the first time: his order.
+Brown or blue ends in stripes, "like a deckchair at the seaside". And under the jokes the theme goes on: who is on the
+list. "We live under the list." Vesk copying FunFrock's first half is a good discovery.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| C1 | After the great ending the next chapter is a cold room, a book and a stall. No danger, no enemy, no chase in the whole chapter. | The tension of sixteen chapters is gone, and nothing new takes its place. | One threat with a clock he can see: the shield flickers whenever the row draws heat, so each repair makes the lights at sea dim. Or one short chase after a thief of the key. **M** | read, seen |
+| C2 | Three breaks in a pipe, a junction with two wheels, then a cabinet with three taps and three gauges. | About the tenth and eleventh time for these. | Keep the missing length and the warm window panes. Make the cabinet open with the two halves alone; the taps add nothing after "Never both to one man". **S** | seen |
+| C3 | At the cabinet he works behind its back, as a blue ghost (Q2), or from almost straight above. | The find of the chapter happens on the hidden side. | Turn the cabinet to the open side. **S** | seen |
+| C4 | Three of the outdoor talks hide someone: Isolt behind Twinsen with the well's post in front (Q3), Grumm's hood over Ondine and Twinsen (Q4). | Good lines, no faces. | Stand Isolt on the lane's side of the well; Grumm one step back. **S** | seen |
+| C5 | The hall has five members round a curved table, always from the far corner. The game has a close shot (it is in the test's own pictures), but it did not come up at reading pace. | Same as N3. | Same mending as N3. | seen |
+| C6 | "The joint council sits until the room is warm": four errands start and end in this one hall, seven visits. | Back and forth to the same picture. | Let Mira walk out to the three families' doors, and hear the last one there. **S to M** | seen |
+
+**Keep when merging:** Tull's order; "We live under the list"; the striped awning; FunFrock's last line in the survey.
+**Repeats:** pipes, taps and gauges (C2); three witnesses again, as in chapters 8 and 9.
+**Look:** Principal Island is green, open and readable, with flags and a real ferry. The lawns are one flat green, and the houses' plaster has the same large bumps everywhere.
