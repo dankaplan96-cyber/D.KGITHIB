@@ -26,10 +26,11 @@ for (const k of [0.2, 0.5, 0.8]) { const th = Math.atan2(c, -s) + k * Math.PI / 
 for (const k of [0.1, 0.5, 0.9]) { const th = Math.atan2(-c, s) + (k - 0.5) * Math.PI; LINES.push([A[0] + s * 7.9, A[1] - c * 7.9, Math.cos(th), Math.sin(th), 2.35 / Math.max(Math.abs(Math.cos((k - 0.5) * Math.PI)), Math.abs(Math.sin((k - 0.5) * Math.PI))), 'pad']); }
 for (const k of [0.3, 0.7]) { const th = Math.atan2(-c, s) + k * Math.PI / 2; LINES.push([B[0] + c * 27.7, B[1] + s * 27.7, Math.cos(th), Math.sin(th), 2.45 / Math.max(Math.abs(Math.cos(k * Math.PI / 2)), Math.abs(Math.sin(k * Math.PI / 2))), 'arm end']); }
 
+// (mergedrop=old: which picture a merged piece wears is read from its vertices' layer, which MERGEDROP-2312 lets go of)
 async function session(q) {
   const { browser, page } = await launch();
   const ev = (fn, a) => page.evaluate(fn, a);
-  await open(page, '?nocine' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), save); await open(page, '?nocine' + q); await menu(page, 'continue');
+  await open(page, '?nocine&mergedrop=old' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), save); await open(page, '?nocine&mergedrop=old' + q); await menu(page, 'continue');
   const m = await ev(async ({ LINES, B, c, s }) => {
     P.settle(); await game.regions?.ensure?.('desert', 'test');
     const G = game, D = G.rooms.desert, o = D.group.position, THREE = await import('three'), T = (await import('./src/engine/textures.js')).textures();
