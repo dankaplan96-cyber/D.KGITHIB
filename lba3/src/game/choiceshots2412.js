@@ -186,7 +186,8 @@ export function lumiShots(g, n, dallan) {
   const Sh = W7.shade; if (!n?.present || !Sh) return null;
   const who = dallan?.present && dallan.rig ? dallan : n;
   return {
-    pay: () => ({ ...from(g, chest(who), { az: who.angle + 0.3, dist: 2.2, up: 0.1, fov: 34 }), undo: hide(g.hero.rig.root, g.hero.shadow) }),
-    need: () => { const p = chest(n), k = Sh.hook; return { ...from(g, V((p.x + k.x) / 2, p.y + 0.55, (p.z + k.z) / 2), { az: n.angle + 0.35, dist: 6.2, up: 0.9, fov: 42 }), undo: hide(g.hero.rig.root, g.hero.shadow) }; },
+    pay: () => ({ ...from(g, chest(who), { az: who.angle + 0.3, dist: 2.5, up: 0.1, fov: 34 }), undo: hide(g.hero.rig.root, g.hero.shadow) }),
+    // (she herself at her loom, over its top, the torn shade behind her; Dallan is the other answer)
+    need: () => { const p = chest(n), k = Sh.hook; return { ...from(g, V(p.x + (k.x - p.x) * 0.15, p.y + 0.3, p.z + (k.z - p.z) * 0.15), { az: n.angle + 0.3, dist: 3.3, up: 1.0, fov: 40 }), undo: hide(g.hero.rig.root, g.hero.shadow, ...(who !== n ? [who.rig.root, who.shadow] : [])) }; },
   };
 }
