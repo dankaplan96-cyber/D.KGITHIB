@@ -229,7 +229,7 @@ export const ISLE_PEOPLE = {
   //  two ways over the long deck; ?isles1912liftdock=old: as before)
   liftdock: { people: [
     { id: 'ld_op', char: 'keeper', tint: '#f0f6ff', color: '#a8c0e8', speed: 0.75, rounds: {
-      ord: [...(LD1912 ? [op('op_lift', -7.0, 13.3, 2.7, 'stand', [14, 20], { gest: ['sigh'] }), at('op_crates', 0.85, 10.6, 'browse', [6, 9], { d: 1.0, dir: 0 })] : [at('op_lift', -4.9, 12.1, 'stand', [14, 20], { d: 0.6, gest: ['sigh'] }), at('op_crates', -0.4, 13.6, 'browse', [6, 9], { d: 1.0 })])],
+      ord: [...(LD1912 ? [op('op_lift', -7.0, 13.3, 2.7, 'stand', [14, 20], { gest: ['sigh'] }), at('op_crates', 0.78, 10.62, 'browse', [6, 9], { d: 1.0, dir: 0 })] : [at('op_lift', -4.9, 12.1, 'stand', [14, 20], { d: 0.6, gest: ['sigh'] }), at('op_crates', -0.4, 13.6, 'browse', [6, 9], { d: 1.0 })])],
     } },
     { id: 'ld_crane', char: 'ztri1', tint: '#f6fff0', color: '#b8e0a0', speed: 0.85, rounds: {
       ord: [at('cr_dock', 9.4, 3.3, 'tend', [14, 20], { d: 2.0, dir: 0 }), ...(LD1912 ? [at('cr_crates', 8.21, 10.38, 'stand', [6, 9], { d: 1.7, dir: PI })] : [at('cr_crates', 7.6, 14.6, 'stand', [6, 9], { d: 1.2 })])],

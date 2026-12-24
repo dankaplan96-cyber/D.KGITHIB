@@ -30,7 +30,7 @@ const GOODS1912 = [
 // ours: [kind, x, z as dealt, new x, z, new heading]
 const MOVED1912 = [
   ['barrels', -11.9, 13.6, -10.05, 13.2, -Math.PI / 2], ['barrels', -6.4, 14.1, -6.55, 16.5, 1.88],
-  ['crates', -3.4, 13.1, -0.2, 17.2, 0], ['crates', -2.4, 16.1, -2.5, 17.1, Math.PI], ['crates', -0.4, 13.6, 0.85, 10.6, Math.PI],
+  ['crates', -3.4, 13.1, -0.2, 17.2, 0], ['crates', -2.4, 16.1, -2.5, 17.1, Math.PI], ['crates', -0.4, 13.6, 0.78, 10.62, Math.PI],
   ['crates', 3.6, 14.6, 3.7, 13.2, Math.PI], ['crates', 7.6, 14.6, 10.15, 15.3, Math.PI],
   ['cageLamp', 8.1, 7.6, 6.9, 8.75, Math.PI],   // (it stood a step before the east stair's foot)
 ];
@@ -43,9 +43,9 @@ const goods1912 = (L) => ({ ...L, decor: L.decor.map((o) => { const g = GOODS191
 // an old save made on what was open deck, where one of these stands now: out to the open deck beside it. Island-local
 // [x, z, reach, open x, z]; null: the spot is kept
 const SANE1912 = [
-  [2.55, 6.1, 1.0, 2.3, 7.4], [0.6, 1.9, 1.2, -1.0, 1.9], [2.55, 1.82, 1.0, -1.0, 1.9],
+  [2.52, 6.13, 1.0, 2.3, 7.4], [0.6, 1.9, 1.2, -1.0, 1.9], [2.45, 1.82, 1.3, -1.0, 1.9],
   [-10.3, 13.2, 1.1, -11.6, 12.4], [-6.4, 16.5, 1.2, -6.4, 15.0], [-7.4, 15.5, 0.5, -6.4, 15.0], [-0.2, 17.2, 1.2, -0.2, 15.9], [-2.5, 17.1, 1.55, -2.5, 15.5],
-  [0.85, 10.6, 1.4, 0.2, 12.1], [3.7, 12.9, 1.4, 3.7, 14.6], [10.15, 15.3, 1.3, 9.6, 13.9], [6.9, 8.75, 0.6, 7.6, 8.2],
+  [0.78, 10.62, 1.4, 0.2, 12.1], [3.7, 12.9, 1.4, 3.7, 14.6], [10.15, 15.3, 1.3, 9.6, 13.9], [6.9, 8.75, 0.6, 7.6, 8.2],
   [-8.35, 17.4, 0.6, -6.4, 15.0], [1.5, 17.5, 0.4, 0.8, 15.7],   // (between the rail and a crate of the original's)
 ];
 // The rails. A run and a jump took him over one and down on the deck's edge outside it, where a held key moved him neither
