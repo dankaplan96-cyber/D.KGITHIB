@@ -66,7 +66,7 @@ check('ו the ball on the chime by the second buttress: two charges break it (ev
 r = await ev(() => { const G = game, t = G.story.t163, T = t.T, tg = T.latchTarget;
   for (let i = 0; i < 60 * 8 && (!['kneel', 'hunt'].includes(t.guard.st) || G.state !== 'play'); i++) { G.step(1 / 60); if (G.state === 'dialog') P.settle(); }
   P.throwAt(tg.x, tg.z); for (let i = 0; i < 60 * 20 && !(t.guard.st === 'hold'); i++) { G.step(1 / 60); if (G.state === 'dialog') P.settle(); }
-  P.settle(); const A = T.archway; const go = P.go(A.x, A.z - 2.2, { tol: 0.7, maxT: 25, fight: false });
+  P.settle(); const A = T.archway; let go; for (let n = 0; n < 4; n++) { go = P.go(A.x, A.z - 2.2, { tol: 0.7, maxT: 25, fight: false }); if (go.r !== 'state:dialog') break; P.settle(); }
   return { guard: !!G.flags.t163_guard, st: t.guard.st, open: A.open, through: go.r, z: +(G.hero.pos.z - A.z).toFixed(2) }; });
 check('ו the ball on the latch: the ring opens, the guardian goes and holds the cracked arch; he walks under it', r.guard && r.st === 'hold' && r.open && r.through === 'arrived', r);
 

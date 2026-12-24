@@ -25,6 +25,7 @@ import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.
 import { glowSprite } from './interiors.js';
 import { CELL, TEMPLE163, TLEVER, MAZESHUT, NOLENS } from './temple161plan.js';
 import { TEMPLE163B, old163b, cata163b } from './temple163b.js';   // (phase 2: the end bells in the last room)
+const GUARDTALL = typeof location === 'undefined' || !/[?&]guardian=old\b/.test(location.search);   // (story/guardian2312.js GUARDIAN)
 export { TEMPLE163 };
 
 // ---------------------------------------------------------------- the places, in butemple's cells (i east, j south)
@@ -438,7 +439,7 @@ export function down163({ B, T, k, R, pieces }) {
     k.at(ax, ay, az, 0, () => { for (const s of [-1, 1]) { k.add(rbox(0.55, PH, 0.75, 0.05), MAT.stone('sand', 1), s * 1.55, PH / 2, 0); k.add(rbox(0.75, 0.22, 0.9, 0.03), MAT.stone('grey', 1), s * 1.55, PH - 0.11, 0); } });
     const lintel = k.pivot(ax, ay + PH - 0.25, az, 0);
     for (const s of [-1, 1]) { const m = new THREE.Mesh(rbox(1.75, 0.5, 0.8, 0.05), MAT.stone('sand', 1)); m.position.set(s * 0.86, 0, 0); m.rotation.z = s * 0.12; m.castShadow = true; lintel.add(m); }
-    const plug = T.plug(41.5, 44.6, 1.3, 0.7, ay);
+    const plug = T.plug(41.5, 44.6, 1.3, 0.7, ay, GUARDTALL);   // (GUARDIAN-2312: too high to jump over)
     out.archway = { lintel, plug, ...W(41.5, 45.8), y: ay, open: false, setOpen(b) { this.open = !!b; plug.set(!b); lintel.position.y = ay + (b ? PH + 0.2 : PH - 0.25); lintel.children.forEach((m, n) => { m.rotation.z = (n ? 1 : -1) * (b ? 0.02 : 0.12); }); } };
     out.archway.setOpen(false);
     out.dust.push({ ...W(41.5, 44.9), y: ay + PH + 0.4 }, { ...world(P.post), y: yC + 5.5 });
