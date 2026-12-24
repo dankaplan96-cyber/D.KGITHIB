@@ -61,6 +61,7 @@ import { move169, stairs169 } from './build169.js';   // (BUILD-169: buildings t
 import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812: a door's flight drawn as one built stair; ?stair1812=old)
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: no lamp in a gap narrower than him)
 import { ZPOLISH } from './zpolish.js';   // (WORLD-POLISH 12.12, Zeelich: ?zpolish=old)
+import { joinFences } from './fences2412.js';
 import { STRAIGHT, MOVED2412, part2412, drawPart2412, nudge2412, bridgeRails } from './straight2412.js';   // (STRAIGHT-2412: what hung in the air or stood in a wall; ?straight2412=old)
 import { W167 } from './world167.js';   // (WORLD-167z: the isles in order against the original's layout; ?world167=old)
 // ISLES-1912 I0 (docs/lba-maturity/ISLES-1912-I0.md): the seven LBA2 islands' style entries and helpers, one file per
@@ -1672,6 +1673,7 @@ function buildIsland0(scene, physics, name, L, at) {
   //  stand either side of our door, 0.51 m apart: drawn across the door and walked through, or shutting it once given a
   //  collider. A fence reaching into a door's way is cut back along its length to the way's edge (the yard keeps a
   //  1.5 m gate); one with less than 0.6 m left is left out)
+  R.fencesJoined = joinFences(name, A.decor);   // (FENCES-2412: lengths of one line or corner that fell short of each other)
   for (const o of A.decor) {
     if (o.shape !== 'fence') continue;
     for (const w of doorWays) {
@@ -2133,10 +2135,11 @@ function buildIsland0(scene, physics, name, L, at) {
           break;
         }
         // posts and two rails along its length
+        const yf = o.fenceY ?? y0, deep = o.fenceY ? 0.45 : 0;   // (FENCES-2412: laid at one level over paving that drops)
         const along = ex > ez, len = along ? ex : ez, n = Math.max(2, Math.round(len / 1.2) + 1), h = Math.min(o.sy, 1.3);
-        for (let q = 0; q < n; q++) { const u = -len / 2 + (q / (n - 1)) * len; B.add(cyl(0.06, 0.07, h, 6), plankM, o.x + (along ? u : 0), y0 + h / 2, o.z + (along ? 0 : u)); }
-        for (const ry of [h * 0.45, h * 0.9]) B.add(bbox(along ? len : 0.07, 0.08, along ? 0.07 : len, 0.02), plankM, o.x + (along ? 0 : jy(o)), y0 + ry + jy(o), o.z + (along ? jy(o) : 0));   // (WORLD-FIX: overlapping fences' rails off each other's planes)
-        small({ type: 'box', x: o.x, z: o.z, hw: Math.max(0.12, ex / 2), hd: Math.max(0.12, ez / 2), top: y0 + h, noStand: true });
+        for (let q = 0; q < n; q++) { const u = -len / 2 + (q / (n - 1)) * len; B.add(cyl(0.06, 0.07, h + deep, 6), plankM, o.x + (along ? u : 0), yf + (h - deep) / 2, o.z + (along ? 0 : u)); }
+        for (const ry of [h * 0.45, h * 0.9]) B.add(bbox(along ? len : 0.07, 0.08, along ? 0.07 : len, 0.02), plankM, o.x + (along ? 0 : jy(o)), yf + ry + jy(o), o.z + (along ? jy(o) : 0));   // (WORLD-FIX: overlapping fences' rails off each other's planes)
+        small({ type: 'box', x: o.x, z: o.z, hw: Math.max(0.12, ex / 2), hd: Math.max(0.12, ez / 2), top: yf + h, noStand: true });
         break;
       }
       case 'bush': bushes.push(o); if (!o.cut && Math.max(ex, ez) >= 0.5) small({ type: 'cyl', x: o.x, z: o.z, r: Math.min(ex, ez) * 0.35, top, noStand: true, seeThrough: true }); break;

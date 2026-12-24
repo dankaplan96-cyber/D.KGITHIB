@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { mergeStatic } from '../engine/merge.js';
 import { cached } from './kit.js';
+import { FENCES } from './fences2412.js';   // (FENCES-2412: the meadow's gate)
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613 part 6: `?clutter613=old`)
 import { BAKE68, VC68, treeGeo68, flowersGeo68, petalsGeo68, shadeKitPiece, blobs68 } from './bake68.js';   // (BAKE-68: the orchard's trees, petals, hives and contact shadows; `?bake68=old`)
 
@@ -173,7 +174,7 @@ export function conformPiece(p, pieceFn, yAt) {
 export const GREEN7B = [20, -30.5, 34, -19.5];   // (the bowling green's mown turf, x0 z0 x1 z1: principal68.js paints it)
 export function s7bGreenAt(x, z) { const [a, b, c, d] = GREEN7B, e = Math.max(a - x, x - c, b - z, z - d); return smooth(0.6, -1.0, e); }
 export function lawns7b(T) {
-  const { find, room, why, frame, kitP, bench, bed, fence, ladder, cart, box, put, ico, leaf, leaf2, CYL, CONE, C, gy, col, take, spot, add, rng, warn } = T, PI = Math.PI;
+  const { MS, find, room, why, frame, kitP, bench, bed, fence, ladder, cart, box, put, ico, leaf, leaf2, CYL, CONE, C, gy, col, take, spot, add, rng, warn } = T, PI = Math.PI;
   // a low clipped hedge along a line, as stage 3's (principal68s3.js hedge: a rounded green block, soft tufts along its top,
   // solid, not stood on) but lighter: a block of up to 2 m with its top edges rounded (no bevel round every edge, the foot
   // in the grass), three tufts on it. About 100 triangles for 2 m against stage 3's 420.
@@ -267,9 +268,19 @@ export function lawns7b(T) {
     for (const [x, z] of [[104, -41], [110, -40], [116, -41.5], [103.5, -34], [109.5, -33], [115.5, -34.5], [106, -27], [112.5, -26.5]]) {
       const q = find('hay cock', x + (r() - 0.5), z + (r() - 0.5), 0.9, { quiet: true, stop: 1.4 }, 1.5); if (q) { cock(q[0], q[1], 0.95 + r() * 0.2); n++; } }
     if (n < 6) warn.push(`hay meadow: only ${n} hay cocks found room`);
+    // (FENCES-2412: the gap is the way through to the hay: a gate, its two posts stouter and capped, its leaf standing open into
+    //  the meadow; bare, it read as a fence broken off)
+    const meadowGate = (gx, gz) => {
+      for (const s of [-1, 1]) { const z = gz + s * 1.2, y = gy(gx, z); box(MS.plankDark, gx, y + 0.58, z, 0.17, 1.3, 0.17, 0); box(MS.planks, gx, y + 1.26, z, 0.24, 0.07, 0.24, 0); }
+      const z = gz + 1.2, L = 2.1, ry = -0.2, x1 = gx + Math.cos(ry) * L, z1 = z - Math.sin(ry) * L, ya = gy(gx, z), yb = gy(x1, z1), rz = Math.atan2(yb - ya, L), cx = (gx + x1) / 2, cz = (z + z1) / 2, cy = (ya + yb) / 2;
+      for (const h of [0.3, 0.62, 0.94]) box(MS.planks, cx, cy + h, cz, L, 0.09, 0.05, ry, { rz });
+      for (const t of [0.07, 0.97]) box(MS.plankDark, gx + (x1 - gx) * t, ya + (yb - ya) * t + 0.62, z + (z1 - z) * t, 0.08, 0.78, 0.07, ry);
+      box(MS.planks, cx, cy + 0.62, cz, Math.hypot(L - 0.2, 0.64), 0.07, 0.045, ry, { rz: rz + Math.atan2(0.64, L - 0.2) });
+      col({ type: 'box', x: cx, z: cz, hw: L / 2, hd: 0.08, rot: ry, top: Math.max(ya, yb) + 1.0, noStand: true });
+    };
     // a rail fence along the meadow's west side, toward the crops (a gap in its middle); a hand cart of hay; a rake
     { const fx = 99, za = -45, zb = -24, zg = -34.5; let ok = true; for (let z = za; z <= zb; z += 1.5) if (!room(fx, z, 0.3, { stop: 0.8 })) ok = false;
-      if (ok) { fence(fx, za, fx, zg - 1.2); fence(fx, zg + 1.2, fx, zb); add('meadow fence'); for (let z = za; z <= zb; z += 1.5) take(fx, z, 0.35); } else warn.push('meadow fence: no room along x 99'); }
+      if (ok) { fence(fx, za, fx, zg - 1.2); fence(fx, zg + 1.2, fx, zb); add('meadow fence'); if (FENCES) meadowGate(fx, zg); for (let z = za; z <= zb; z += 1.5) take(fx, z, 0.35); } else warn.push('meadow fence: no room along x 99'); }
     let p = find('hay cart', 103, -30.5, 1.3, {}, 2.5);
     if (p) { cart(p[0], p[1], 0.9, 'crates'); const y = gy(p[0], p[1]), a = frame(p[0], p[1], 0.9);
       for (const [lx, lz, s] of [[0, -0.1, 1], [0.05, 0.35, 0.8], [-0.05, -0.4, 0.75]]) { const [hx, hz] = a(lx, lz); put(DOME, HAY, hx, y + 0.62, hz, 0.9, { sx: 0.34 * s, sy: 0.32 * s, sz: 0.5 * s }); }

@@ -6,6 +6,7 @@
 // Kit rules (docs/ART_KIT.md): bevelled edges, real thickness, painted
 // textures with world-scaled UVs, sculpted geometry for organic shapes,
 // instancing/merging for repeated parts, a collider for every solid thing.
+import { FENCES } from './fences2412.js';
 import { CIT2212 } from './finishcit2212.js';
 import { CP2 } from './citadelpolish2.js';
 import { W167T, pipeCrossing167 } from './world167t.js';   // (WORLD-167t: the main's crossing of the depot's east fence; ?world167=old)
@@ -3881,7 +3882,18 @@ function buildOriginalProps(W, root, r) {
       put(rails, at[0], at[1], ry, 6);
       if (at[0] > PROM.xo && at[0] < PROM.x1 && at[1] > PROM.z0 && at[1] < PROM.z1) (W.promRails ||= []).push({ x: at[0], z: at[1], ry, len: 6 });   // (C66: promEdge)
     }
-    for (const [x, z, f] of PROPS.pickets) { const ry = f * Q, at = fit(x, z, ry, 1.7, 0.15, -9); if (at) put(pickets, at[0], at[1], ry, 1.7); }
+    // (FENCES-2412: each piece was turned away by the end of the one before it and set down half a metre off: the run is laid as one
+    //  line instead, a post at its ends and corners)
+    const runPosts = [];
+    if (FENCES) for (const line of PROPS.picketRuns) {
+      for (let k = 0; k + 1 < line.length; k++) {
+        const [ax, az] = line[k], [bx, bz] = line[k + 1], L = Math.hypot(bx - ax, bz - az), m = Math.round(L / 1.7), ry = Math.atan2(-(bz - az), bx - ax);
+        for (let i = 0; i < m; i++) { const t = (i + 0.5) / m, x = ax + (bx - ax) * t, z = az + (bz - az) * t; put(pickets, x, z, ry, 1.7); for (const u of [-0.85, 0, 0.85]) placed.push({ x: x + Math.cos(ry) * u, z: z - Math.sin(ry) * u, r: 0.15 }); }
+      }
+      for (const [x, z] of line) runPosts.push({ x, y: W.H(x, z) - 0.05, z, ry: 0 });
+    }
+    if (runPosts.length) instances(grp, cached('picketpost', () => compose([[bbox(0.13, 1.08, 0.13, 0.01, 1), 0, 0.54, 0], [bbox(0.19, 0.06, 0.19, 0.01, 1), 0, 1.1, 0]])), pm('#f2eadc', 0.8), runPosts);
+    if (!FENCES) for (const [x, z, f] of PROPS.pickets) { const ry = f * Q, at = fit(x, z, ry, 1.7, 0.15, -9); if (at) put(pickets, at[0], at[1], ry, 1.7); }
     instances(grp, rail, pm('#2a9a8a', 0.4, { metalness: 0.5 }), rails);
     instances(grp, picket, pm('#f2eadc', 0.8), pickets);
   }
