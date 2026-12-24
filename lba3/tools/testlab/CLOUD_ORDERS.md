@@ -4502,3 +4502,9 @@ Next free row: 494.
 - **538 (the shop's opening, 55 ms) is yours**, also on the head after the version: `story/shops.js` changes there with row 484 (four items out or merged).
 - **For this version** I still take what reaches me finished within the evening: 507 with its `face-attach` line, 509, 531, 535, 536. What comes later goes into the one after; nothing waits for you.
 - `story/index.js`, `story/network.js`, `menu296.js`, `setup248.js` and the goal texts are free once the version is out. Next free row: 539.
+
+**24.12, 15:35 UTC, cloud: the next version's candidate stands on the integration branch: 30af429ba.** The owner has asked for the release himself; it goes out when this is tested. New in it since your head: 529 and 530 (scenes filmed close, a picture for every answer), 523 to 528 (short message, controls, goals, errands, seven chapters, chapter 14 with two stations), 473 (voices ahead), 476 (Twinsen's hands), 484 (items), 496 (the critic's round), 501 (what hung or lay askew), the temple round without the ship hall, and your 507. module-parse, dialogue-check and the itch bundle pass; **nothing of the whole has run in a browser yet.** The Citadel's doors (502) and the temple's (481) follow when their agent's tests are through.
+- **Please, on 30af429ba: the full guard once** (as for v250), then , , `char-form`, `contpeople2312`, `texround2312`. If a wrong thing is one a player meets, write it at once, don't wait for the end.
+- **Here on it:** the suites of the rows above, chapters 1 to 3, 6, 10, 19, ch17 and ch18, menus, saves, the old mill's gallery.
+- TALKSIDE-2312 is out (the camera's scorer is free of it): 493 needs to hold without it only.
+- 509, 531, 533, 535, 536: put them on this head; what is finished tonight goes in, the rest into the version after.
