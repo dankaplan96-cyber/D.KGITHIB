@@ -1,4 +1,4 @@
-// CHILDEYES-2412 (registry row 499; `?childeyes=old`: as loaded; `old-eyes`, `old-collar`: that part only). Skin that came out where it is
+// CHILDEYES-2412 (registry row 499; `?childeyes=old`: as loaded; `old-eyes`, `old-collar`, `old-baldino`: that part only). Skin that came out where it is
 // meant to be covered, on the models as loaded (characters.js round2312, the last step): no triangle, bone, material, draw or byte added, no file
 // in assets/poly changed, every normal, colour and weight as it was. Twinsen and Zoé are not in the list.
 //
@@ -9,13 +9,15 @@
 // height it blinks about, stays): from wide open to shut no skin comes through it. Its outline, its iris, the blink, the glance: as they were.
 // COLLAR. The collar is a ring whose foot lies inside the shirt; at the very back of the neck its foot came out through it, a dark tooth
 // under the nape. That one corner goes 4 mm in.
+// BALDINO. The same fault, large: two corners of his head stood up to 16 mm in front of his eyes, whose white was seen only as a rim round
+// the dark. They go 10 and 20 mm back, the eye 2 mm forward; the white is seen whole. A part of its own: his look changes (the owner's to say).
 // TEMPLE. The same on Kesa's head and the desert child's: a corner of the temple stood up over the edge of the headcloth.
 const Q = typeof location === 'undefined' ? '' : (/[?&]childeyes=([^&#]*)/.exec(location.search || '') || [])[1] || '', off = (p) => new RegExp(`(^|,)old(-${p})?(,|$)`).test(Q);
-export const CHILDEYES = { eyes: !off('eyes'), collar: !off('collar'), stats: {}, ms: 0 };
+export const CHILDEYES = { eyes: !off('eyes'), collar: !off('collar'), baldino: !off('baldino'), stats: {}, ms: 0 };
 if (typeof window !== 'undefined') window.__childeyes = CHILDEYES;
 
 // [the corner in the file, on the +x side (its mirror goes with it)], [the way out of the head there: x, z], m back, m the eye comes forward, the models
-const MAN = [0.52, 0.854], FRANCO = [0.379, 0.925], REED = [0.46, 0.888], REEDIN = [0.16, 0.987], ARCH = [0.66, 0.751], NAPE = [0, -1], TEMPLE = [0.97, 0.243];
+const MAN = [0.52, 0.854], FRANCO = [0.379, 0.925], REED = [0.46, 0.888], REEDIN = [0.16, 0.987], ARCH = [0.66, 0.751], NAPE = [0, -1], TEMPLE = [0.97, 0.243], BALDINO = [0.765, 0.644];
 export const SPOTS = {
   eyes: [
     [[0.1057, 1.5692, 0.1373], MAN, 0.002, 0.002, 'tim tim_c lulu lulu_b lulu_c lulu_d desertkid desertkid_b desertkid_c p68Lio'],
@@ -52,9 +54,13 @@ export const SPOTS = {
     [[0.1728, 1.945, 0.0425], TEMPLE, 0.005, 0, 'lharWoman_c'],
     [[0.1728, 1.5972, 0.0425], TEMPLE, 0.005, 0, 'desertkid_c'],
   ],
+  baldino: [
+    [[0.23203, 1.48444, 0.34446], BALDINO, 0.01, 0.002, 'baldino'],
+    [[0.27185, 1.48444, 0.294], BALDINO, 0.02, 0, 'baldino'],
+  ],
 };
 const BY = new Map();
-for (const part of ['eyes', 'collar']) if (CHILDEYES[part]) for (const s of SPOTS[part]) for (const n of s[4].split(' ')) { if (!BY.has(n)) BY.set(n, []); BY.get(n).push(s); }
+for (const part of ['eyes', 'collar', 'baldino']) if (CHILDEYES[part]) for (const s of SPOTS[part]) for (const n of s[4].split(' ')) { if (!BY.has(n)) BY.set(n, []); BY.get(n).push(s); }
 
 // One model, its other steps done. Returns a new one (the arrays it was given untouched), or the same if it is not in the list.
 export function childEyes(P0, name, spots = BY.get(name)) {
