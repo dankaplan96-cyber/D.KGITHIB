@@ -114,6 +114,7 @@ export class Physics {
     c.enabled ??= true;
     if (c.brink) this.brinks = (this.brinks || 0) + 1;   // (SMALLFIX-27B: an isle's edge over the clouds; Hero.brinkFace asks only when there are some)
     c._cam = 0;   // (GC-STREET: the camera's per-query mark, camera.js _stamp)
+    c._seg = 0;   // (GARBAGE-2412: its lists' own mark, camera.js SEG)
     if (c.type === 'box') {
       c.cos = Math.cos(c.rot || 0);
       c.sin = Math.sin(c.rot || 0);
