@@ -1943,7 +1943,10 @@ function buildIsland0(scene, physics, name, L, at) {
           occCollider(roomOcc(R, physics.terrain), c, { name: 'gatehouse slab' }).walkUnder = passUnder;
           break;
         }
-        B.add(bbox(ex, t, ez, 0.04, 2), o.shape === 'deck' ? deckM : stoneM, o.x, top - t / 2 + jy(o), o.z);
+        // (the Platform's paving by the yard lay in the ground's own plane and flickered: 2 cm over it where they meet)
+        let up = jy(o);
+        if (name === 'platform' && o.shape === 'slab') { let n = 0; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (Math.abs(top + up - gy(o.x + a * ex * 0.22, o.z + b * ez * 0.22)) < 0.015) n++; if (n > 3) up += 0.02; }
+        B.add(bbox(ex, t, ez, 0.04, 2), o.shape === 'deck' ? deckM : stoneM, o.x, top - t / 2 + up, o.z);
         // posts down to the ground (or into the clouds) under a deck that stands clear of it
         const g = tgy(o.x, o.z);
         if (A.floorAt && o.shape === 'deck') {   // (the Lift Dock: timber stilts every few metres, down into the clouds)
