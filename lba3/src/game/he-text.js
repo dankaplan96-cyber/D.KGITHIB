@@ -9518,6 +9518,14 @@ Object.assign(STR.he, {
   th_j_vesk: 'וסק על הקו: תחנה שיכולה להגיד לא תגיד לא. זואי אמרה לו שהאנשים במקלט יכולים לפתוח לעצמם את המים.',
 });
 
+// ---- he/title2412.js
+// Hebrew for ../title2412.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders.
+
+Object.assign(STR.he, {
+  t24_credits: 'קרדיטים',
+  t24_fan: 'פרויקט מעריצים לא רשמי ולא מסחרי',
+});
+
 // ---- he/towncart.js
 // Hebrew for ../towncart.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.

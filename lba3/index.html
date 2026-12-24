@@ -21,6 +21,10 @@
     add('preload', window.LBA_BAKE_PACK || window.LBA_BAKE_URL || 'assets/bake.bin', 'fetch'); })();</script>
   <link rel="stylesheet" href="assets/fonts/rubik.css">
   <link rel="stylesheet" href="css/style.css">
+  <!-- TITLE-2412 (row 509): the star map of the loading screen and the title (src/boot/globe2412.js, src/game/title2412.js); its
+       styles hold only under :root.t2412. `?title2412=old`: both screens as before -->
+  <link rel="stylesheet" href="css/title2412.css">
+  <script>if (!/[?&]title2412=old\b/.test(location.search)) { document.documentElement.classList.add('t2412'); (function (l) { l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = 'assets/globe2412.json'; document.head.appendChild(l); })(document.createElement('link')); }</script>
   <script type="importmap">
     { "imports": { "three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
   </script>
@@ -327,13 +331,35 @@
         if (lim && failed) return;
         var L = document.getElementById('loading'), st = document.getElementById('loading-step'), f = document.getElementById('load-fill');
         if (!L || L.classList.contains('hidden')) return;
-        if (!L.classList.contains('art')) { L.classList.add('art'); if (f) { f.style.transition = 'transform 90s cubic-bezier(.1,.6,.3,1)'; f.style.transform = 'scaleX(0.22)'; } }
+        if (!L.classList.contains('art')) { L.classList.add('art'); if (f && !(window.__code24 && window.__code24.of)) { f.style.transition = 'transform 90s cubic-bezier(.1,.6,.3,1)'; f.style.transform = 'scaleX(0.22)'; } }
         var s = Math.round((Date.now() - t0) / 1000) + 3;
         if (st) st.textContent = (he ? 'מוריד את המשחק…' : 'Downloading the game…') + (s >= (lim ? 10 : 12) ? (he ? ' ' + s + ' שנ׳ — בחיבור איטי זה יכול לקחת כמה דקות' : ' ' + s + ' s — on a slow connection this can take a few minutes') : '');
         if (s >= 180) retry(false);
         setTimeout(tick, 1000);
       }, 2600);
     })();
+  </script>
+  <!-- TITLE-2412: the globe first; then the game's code. On itch the code is one large file, and its page asks for it through
+       code24(its bytes) (tools/itch-build.mjs): the file is read as it comes and the bar moves by what has come, 0 to 22 %;
+       then it is run from the browser's cache, as before. Read before, no size, a copy that is not kept, or anything
+       that goes wrong: run at once, as before, and the globe moves all the same -->
+  <script type="module" src="src/boot/globe2412.js"></script>
+  <script>
+    window.code24 = function (of) {
+      var src = 'src/main.js', done = false, C = {}, run = function () { if (done) return; done = true; C.ran = performance.now(); var s = document.createElement('script'); s.type = 'module'; s.src = src; document.body.appendChild(s); };
+      var me = new URL(src, location.href).href + ' ' + of, had = null; try { had = localStorage.getItem('g24_code'); } catch (e) {}   // (this very file was read to its end here before: the cache has it)
+      if (!of || had === me || !document.documentElement.classList.contains('t2412') || !window.ReadableStream || !window.AbortController) return run();
+      var stop = new AbortController(), got = 0, shown = 0, f = document.getElementById('load-fill');
+      fetch(src, { signal: stop.signal }).then(function (r) {
+        if (!r.ok || !r.body || /no-store|no-cache|max-age=0\b/.test(r.headers.get('cache-control') || '')) { run(); stop.abort(); return; }
+        C.of = of; window.__code24 = C; var from = r.body.getReader();
+        return (function next() { return from.read().then(function (x) {
+          if (x.done || done) { if (x.done) try { localStorage.setItem('g24_code', me); } catch (e) {} return run(); }
+          var now = performance.now(); got += x.value.length; C.got = got;
+          if (f && now - shown > 120) { shown = now; f.style.transition = 'transform 200ms linear'; f.style.transform = 'scaleX(' + (0.005 + 0.215 * Math.min(1, got / of)).toFixed(4) + ')'; }
+          return next(); }); })();
+      }).catch(run);
+    };
   </script>
   <script type="module" src="src/main.js"></script>
 </body>

@@ -139,6 +139,7 @@ import { castReady, readyCast } from './game/story/ballastra.js';   // (EXP-2: t
 import { MAGIC_STEPS } from './game/story/magic.js';
 import { QUICK, covers } from './game/contquick2412.js';   // (CONTQUICK-2412: nothing moved or drawn behind a load's picture; ?contquick2412=old)
 import { LateLine } from './game/latepeople2412.js';   // (CONTQUICK-2412: people whose models come late, a few a frame)
+import { Title2412 } from './game/title2412.js';   // (TITLE-2412: the title as the star map)
 import { CRYSTAL_WORLD, CRYSTAL_TOTAL, crystalsIn } from './game/crystals.js';
 import { t, setLang, getLang, hintLine, spoken } from './game/i18n.js';
 import { metaFor } from './game/text/voicemeta.js';   // (FACE-1: a line's intention, as its voice has it)
@@ -175,7 +176,7 @@ const THUMB_WORKER = `onmessage = async (e) => {
 };`;
 const SLOT_SCREENS = new Set(['savegame', 'loadgame', 'slotconfirm', 'expslot']);
 // the screens opened from another one: Back (Esc, a pad's B) returns to it (UI-PASS)
-const CHILD_SCREENS = new Set(['settings', 'controls', 'confirmnew', ...SLOT_SCREENS]);
+const CHILD_SCREENS = new Set(['settings', 'controls', 'confirmnew', 'credits', ...SLOT_SCREENS]);
 // the states that count as play time (not the title, the pause menus, game over or the ending screen)
 const PLAYED = new Set(['play', 'dialog', 'shop', 'inventory', 'map', 'cutscene', 'cinematic', 'cinematicEnd', 'found']);
 // an enemy in one of these states, near him, is a fight in progress: no manual save then
@@ -1034,6 +1035,7 @@ class Game {
         this.drawPart(this.world.root, new Set(kids.slice(Math.floor((c * kids.length) / K), Math.floor(((c + 1) * kids.length) / K))));
         lap('firstDraws');
       } }
+    await (this.title2412 = new Title2412(this)).prepare(async () => { lap('title2412'); await nextPaint(); lap('paint'); }); lap('title2412');   // (TITLE-2412: the globe, its programs and first draw)
     await step('Almost there…', 0.99, 'firstFrame', 3000);
     // (STABILIZATION: the title's first frame itself, under the loading screen — its people, its detail tiles, its shadow
     //  batches for the title's focus and the static shadow cache's first build, its first draws — not only a render of
@@ -1269,7 +1271,7 @@ class Game {
   // player where he was (the card says so, then the screen clears on the old scene)
   arrive(T) {
     T.building = true; T.hold = true; T.holdT = performance.now();
-    const card = (T.card = new ArriveCard(arriveText(T.need[0])));
+    const card = (T.card = new ArriveCard(arriveText(T.need[0]))); this.title2412?.goes(T.need[0], { room: this.room?.id, flags: this.flags });
     this.regions.buildAsync(T.need, 'enter', async (i, n, gid, est) => { card.step(i, n, est); await nextPaint(); })
       .then(() => { T.built = true; T.long = true; })
       .catch((e) => { console.warn('area build failed', e); T.failed = true; card.fail(`${placeName(T.need[0])} could not be loaded. You stay here.`); })
@@ -2167,7 +2169,7 @@ class Game {
     const cast = !!s?.flags && !s.flags.exp_base && ORDER.indexOf(s.flags.chapterKey) >= ORDER.indexOf('ballastra') && !castReady();
     // (STUTTER-2212: the picture first, painted, whatever the load then has to do; gone with the first frame of play)
     if (LOADPIC && s && !this.testFreeze && !ready) {
-      const build = this.regions.missing(this.saveAreas(s)).length > 0 || cast, pic = new ArriveCard('Loading…', true, true);
+      const build = this.regions.missing(this.saveAreas(s)).length > 0 || cast, pic = new ArriveCard('Loading…', true, true); this.title2412?.loads(s);
       const late = lateModels(s), keys = CONTPEOPLE ? (this.picKeys = new PicKeys()) : null;   // (CONTPEOPLE-2312)
       this._loadingAreas = true; if (build) this._loadBuilt613 = true;   // (PERF-RESEARCH-613, as below)
       this.loadPic = QUICK.title ? pic : null;   // (CONTQUICK-2412: until the save is applied, _loadingAreas; the first frames of play are drawn under it as before)
@@ -2227,6 +2229,7 @@ class Game {
     // AUTO-QUALITY: the title's calibration and any commit knobs take effect as play starts (the first frames wait for
     // their programs: warmGraphics)
     if (this.autoQ?.start()) this.warmGraphics();
+    this.title2412?.end();   // (TITLE-2412: the globe's own memory given back)
     this.audio.init();
     this.hideScreens();
     this.hud.show(true);
@@ -2649,7 +2652,7 @@ class Game {
         if (store.get(SAVE_KEY)) store.set(SAVE_KEY + '_before_new', store.get(SAVE_KEY));
         if (this.dirty) this.reloadInto('new'); else this.startNew();
         break;
-      case 'settings': case 'controls': this.openChild(a); break;
+      case 'settings': case 'controls': case 'credits': this.openChild(a); break;
       case 'su_open': case 'su_start': case 'su_defaults': this.setup248.act(a); break;   // (SETUP-248)
       // INVENTORY-CALM: the pause menu's Journal: the inventory window on its Journal tab; it shuts back to this menu
       case 'journal': if (this.state !== 'pause' || !this.hero) break; this.hideScreens(); this.setState('inventory'); this.inventory.show(true, { tab: 'journal', from: 'pause' }); this.input.clearEdges?.(); break;
@@ -4554,7 +4557,7 @@ class Game {
       this.camRig.update(dt, this.hero.pos, this.hero.angle, false, null);
       this.occluders(dt);
     } else switch (this.state) {
-      case 'title': case 'loading': this.titleCamera(dt); this.menuNav(); break;
+      case 'title': case 'loading': if (this.title2412?.frame(dt, render)) return; this.titleCamera(dt); this.menuNav(); break;   // (TITLE-2412: the globe, and the town not drawn once nothing needs it)
       case 'play': if (LATE_POLYS.length && !this.cine) this.rebodyLate(); this.updatePlay(dt); break;
       case 'dialog':
         if (input.pressed('pause')) { this.pause(); break; }   // (P172: the menu over a talk; Resume returns to it)
@@ -4655,6 +4658,7 @@ class Game {
       const t0 = performance.now();
       C168.frame(this);   // (CHARS-168: High's grain; the close-up geometry in a dialogue or a cinematic; off, nothing)
       this.renderer.render(); this._draws++;   // (whenDrawn)
+      this.title2412?.over(dt);   // (TITLE-2412: over the town, while this computer is measured on it)
       this.behMenu.render(this.renderer.renderer, dt);
       this._renderMs = performance.now() - t0;
     }
@@ -5133,7 +5137,7 @@ const COPY613 = !/[?&]copy613=old\b/.test(location.search);   // (the results' C
 // for with the page, as before.
 const LOAD613DL = typeof location === 'undefined' || !/[?&]load613=old\b/.test(location.search);
 const slides613 = () => {
-  if (!LOAD613DL) return;
+  if (!LOAD613DL || window.__globe2412) return;   // (TITLE-2412: the star map shows none of them)
   for (const s of document.querySelectorAll('#load-art .sl[data-bg613]')) {
     const bg = s.getAttribute('data-bg613'), url = /url\(["']?([^"')]+)["']?\)/.exec(bg)?.[1];
     s.removeAttribute('data-bg613');

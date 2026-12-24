@@ -120,6 +120,7 @@ if (bakeBack.length !== bakeBin.length || !bakeBack.every((v, i) => v === bakeBi
 writeFileSync(join(OUT, 'assets/bake.pack'), bakePack); n++; bytes += bakePack.length;
 // the pilot is English only (the user, 27.11): the language row hidden, the game held to English
 html = html.replace('<head>', `<head><script>window.LBA_EN_ONLY = true; window.LBA_BAKE_PACK = 'assets/bake.pack';</script><style>.set-row[data-hint=lang]{display:none !important}</style>`);
+put(join(ROOT, 'src/boot/globe2412.js'), 'src/boot/globe2412.js'); html = html.replace('<script type="module" src="src/main.js"></script>', `<script>code24(${statSync(join(OUT, 'src/main.js')).size});</script>`);   // (TITLE-2412: the loading globe's own file; the code asked for with its size, so the bar goes by what has come)
 writeFileSync(join(OUT, 'index.html'), html); n++;
 put(join(ROOT, 'THIRD-PARTY-NOTICES.txt'), 'THIRD-PARTY-NOTICES.txt');
 bytes += Buffer.byteLength(html);
