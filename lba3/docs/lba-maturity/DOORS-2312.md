@@ -159,7 +159,7 @@ Left at the monster cave: the slope cuts the jambs' feet to points. Broken rock 
 
 ## The Citadel (24.12)
 
-The list only: nothing below is built, the owner chooses. Outside as the game is today (`?doors=old`); inside as the branch is, so the ways the
+Listed on `cloud/doors-2312`, built on `cloud/doors-citadel-2412` (what was built: below the list). Outside as the game is today (`?doors=old`); inside as the branch is, so the ways the
 shared repair already gave their ground count as good. Sheets: `citadel-today-1.jpg` to `citadel-today-3.jpg`. Ranked by how much they bother the eye.
 
 | # | the passage | grade | what is wrong | cause |
@@ -170,12 +170,28 @@ shared repair already gave their ground count as good. Sheets: `citadel-today-1.
 | C4 | the spider cave, the way out | rebuild | nothing shows where it is | as the monster cave's was: daylight on the floor (`nearWay`) |
 | C5 | the fort tunnel, the way out to the north | rebuild | a white slit | `keyrooms.js` buildKcTunnel: two of the wall's ribs stand inside the doorway |
 | C6 | the tent, the way out | rebuild | an arch with the low wall running on under it | `rooms161d.js` buildTent161: its own walls, no gap |
-| C7 | the sewer, the ways to the tent and to the treasure room | rebuild | flat dark blue behind the arch and behind the bars | `sewers.js`: a flat sheet |
-| C8 | the globe room, the way back to the sewer | small fix | a narrow gap; the floor drawn past it is too dark to see | `fardoors2312.js`: the sewer's floor tone |
+| C7 | the sewer, the ways to the tent and to the treasure room | rebuild | flat dark blue behind the arch and behind the bars | `rooms161j.js`: the blue wash behind the hall's walls stood 0.3 m behind both openings |
+| C8 | the globe room, the way back to the sewer | small fix | a narrow gap; the floor drawn past it is too dark to see | `rooms161b.js` planRoom: the gap was not registered, and the sewer's floor tone in `fardoors2312.js` |
 | C9 | the Water Office, the way out | small fix | two posts, then black | `rooms161b.js`: its own walls, the gap not registered |
 | C10 | the tavern, outside | small fix | the awning covers the upper half of the door | the awning hangs across the door |
 | C11 | the pump room, outside | small fix | a plain plank with no frame, the only one of its kind in town | `pumproom.js` |
 | C12 | the spaceport terminal, both sides | small fix | a window with a sill: reads as a ticket booth | `spaceport.js`: no handle, the glass too low and wide |
 | | outside: the town's shops, office and school, Twinsen's house and the neighbours', the hostel's front, the round cave, the street's hatch, the well, the trapdoor in the fort's yard. Inside: the ways out of ten rooms, the cellar stair, the tavern's cellar door, the lift below the baggage hall, the terminal's two ways, the bottom of the well | good | | |
+
+### What was built (24.12, registry row 502, `?doorscit=old`)
+
+New pieces in `src/game/doorscit2412.js`: a case of dressed stone, a plank leaf with straps and a ring, a step, a cloth opening, stone in lamplight.
+
+- C1: an opening in the canvas with a gold band and two hangings drawn aside to their ties; within, the cloth and boards of the tent's way in, in lamplight. The sign's words fit its board. The black triangle at its foot was the canvas itself, coming through the slab.
+- C2: a stone arch with a middle stone, planks, two straps, a ring, a step. The painted-out emblem is smaller, over the arch.
+- C3: no change of its own; the passage from the first round.
+- C4, C6, C8, C9: what lies past the way out is drawn and the day (or the sewer's lamps) falls in over the sill. C8 and C9 were one fault: rooms laid out by `planRoom` never told the builder about the gaps in their near walls.
+- C5: the two ribs in the doorway are one now, and it stands beside the door, opposite the other.
+- C7: the blue sheet is cut out behind both openings. Behind it the passage to the treasure room, its two candles (they had stood behind the sheet, unseen) and the stair, two treads longer, in lamplight.
+- C10: the awning is 4.6 m wide, not 6.6: it covers the windows and ends 11 cm before the door's stone. Same cloth, same two posts; the east one stands 2 m further west. The tavern's sign hangs beside the door now, not past the canvas.
+- C11: stone sides and a lintel; the sign hangs on the lintel. Nothing else.
+- C12: two leaves down to the deck, a small pane high in each, a raised panel, kick plates, two upright pulls. The wall's stone foot had run across the door's bottom.
+
+The same with and without the switch (node): the exits, arrivals, colliders and floors of all 156 rooms; the ways in outside and 956 of the island's 957 colliders (the other is the awning's post). Cost: 5 rooms with one or two draws more and up to 430 triangles; the island 3 meshes and 5349 triangles more, counting both sides of the terminal.
 
 Not looked at: the hostel's two ways from inside, the hatch on the terrace, the fort's barred north mouth, the shrine on the west islet.
