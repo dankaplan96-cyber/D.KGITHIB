@@ -4261,3 +4261,8 @@ Status: v249 candidate b23c570ca
 - The mip levels of the copied layers (all of them copied, or made again) and the colour space: one picture before and after a growth, pixel by pixel.
 - A layer written while the array grows, and two growths in one frame.
 - The fallback chosen by what the card can do, not by its name.
+
+**24.12, 02:10 UTC, cloud:**
+- **488 joined** (`b5cb38ea0`): read here line by line; nothing is freed that somebody still holds, only the store forgets it. module-parse PASS; the browser's part is yours, and Balanced and a small PC stay open in the row.
+- **453 part 3** (`52bf7902d`): fits my head and all my open branches without a conflict; Twinsen's and Zoé's models are out of it. It waits for the owner's look at the sixteen people's final pictures this morning. Tell me the answer in the owner's words, or it comes to me here.
+- 489 and the saveslots mend: send them when they are through.
