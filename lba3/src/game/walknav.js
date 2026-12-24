@@ -25,6 +25,15 @@ import { streetDist } from './town.js';
 import { SOFTCAST612B } from './sweep612.js';   // (SUITE-SWEEP-612b: the smoothed route keeps the raw route's room round the story's people)
 
 const CELL = 0.5, SAFE_R = 0.42, HUG_R = 0.95, MIN_GROUND = 0.35, MAX_SLOPE = 0.7, MAX_STEP = 0.5;
+// KESHWALK-2412 (FEEDBACK-REGISTRY row 520; ?keshwalk=old as before): Kesh's three residents (Safi, Tamu, Bashir,
+// walkrounds.js) had no route for nine of their eleven legs and stood where they were. (a) A search gave up at 9,000 cells:
+// since the oasis lies on the south shore (DESERT-1812 D1) a leg to it is 71–127 m of way and opens up to 14,600. It goes
+// on to 20,000 now: `step`'s cells a frame are the same, a long leg is only planned over more frames (122 for the longest),
+// once. The other areas' longest found leg opens 8,000, so no other route changes. (b) The quay flight (FINISH-2112,
+// finish2112desert.js), the one way from the beach at the cool room up into the town, is walked ground (`deck`) to them:
+// its eight steps read as low bricks to go round
+export const KESHWALK = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('keshwalk') !== 'old'; } catch { return true; } })();
+const MAX_CELLS = KESHWALK ? 20000 : 9000;
 const K = (ix, iz) => (ix + 8192) * 16384 + (iz + 8192);
 
 export class WalkNav {
@@ -239,7 +248,7 @@ export class WalkNav {
       const dg = Math.hypot(c.x - g.x, c.z - g.z);
       if (job.closestD == null || dg < job.closestD) { job.closestD = dg; job.closestK = k; }
       if (k === gk || dg < 0.3) { job.done = true; job.ok = true; this._finish(job, k); return true; }
-      if (job.n > 9000) { job.done = true; job.ok = false; this._finish(job, job.closestK); return true; }
+      if (job.n > MAX_CELLS) { job.done = true; job.ok = false; this._finish(job, job.closestK); return true; }
       const cx = Math.round(c.x / this.cell), cz = Math.round(c.z / this.cell), gc = best.get(k);
       for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
         if (!dx && !dz) continue;

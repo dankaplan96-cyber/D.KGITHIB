@@ -20,7 +20,7 @@ import { buildLighthouse, LH_STEPS, LH_STEP_W, LH_ANNEX, LH_CHEEK } from './ligh
 import { buildStatue } from './statue.js';
 import { buildCliffRocks, stoneColumnGeometry, plateauStonesGeometry, ROCKS_OLD, rockFootColliders } from './cliffs.js';
 import { setLod, LOD_DETAIL, setLodDetail, BATCH, LodBatch, mergeGeos } from './kit.js';
-import { ST1412, KEY154, EDGELIP } from './stone1412.js';   // (STONE-1412: ORDER-154's ground relief; ?stone1412=old: none)
+import { ST1412, KEY154, EDGELIP, PATHBITS } from './stone1412.js';   // (STONE-1412: ORDER-154's ground relief; ?stone1412=old: none)
 import { ST1512, tones1512 } from './stone1512.js';   // (STONE-1512: Citadel's gaps and the new ground's tones; ?stone1512=old)
 import { placeRocks157 } from './rocks157world.js';   // (ROCKS-157: ORDER-157's rocks by the paths; an experiment, off: ?rocks157=1)
 import { RD1612, rockDepth, rockFoot, setRockDetail } from './rockdepth.js';   // (ROCKDEPTH-1612: the cliff rocks' texture and depth; ?rockdepth=old)
@@ -1781,17 +1781,17 @@ export function* buildWorldSteps(parentScene) {
 
   // STONE-1412 (the owner, 14.12: "the grass and the earth look too flat"; stone1412.js): ORDER-154's ground pieces where
   // the eye is: a lip of turf over the earth (pathEdge) wherever a path's earth meets the grass, found on the ground as
-  // drawn (the splat's earth share across the path, both sides), now and then a tuft clump on the grass behind it; cart
-  // ruts on the depot's cart road; pebble scatters on the paths' earth. Each kind one geometry on the kits' shared vertex-colour
+  // drawn (the splat's earth share across the path, both sides), now and then a tuft clump on the grass behind it;
+  // pebble scatters on the paths' earth (PATHBITS-2412: no lip and no cart ruts any more). Each kind one geometry on the kits' shared vertex-colour
   // material, in the small pools as the grass (one draw per kind near Twinsen, its tiles only within the small-detail
   // distance), none on Low. No collider: all of it is lower than a step. Its own random stream (the island's draws are
   // unchanged); kept off everything the grass keeps off. W.ground1412: what was placed.
-  if (ST1412) {
+  if (ST1412 && (PATHBITS || !EDGELIP)) {
     const t1412 = performance.now();
     const g154 = (name) => geo613(KEY154, name, { count: false });
     // (the lip alone: R6 keeps the routes' edges calm, so the kit's grass fringe over the path is left out; a clump of a
     //  low and a tall tuft stands on the grass behind the lip instead, 2.2 m and more from the path's line, as R6 asks)
-    const geoEdge = g154('pathEdge'), geoRuts = g154('cartRuts'), geoPeb = g154('pebblesA');
+    const geoEdge = EDGELIP ? null : g154('pathEdge'), geoPeb = g154('pebblesA');
     const geoTuft = (() => { const a = g154('grassTuftLow'), b = g154('grassTuftTall'); return a && b ? mergeGeos([[a, new THREE.Matrix4()], [b, new THREE.Matrix4().makeRotationY(2.1).setPosition(0.22, 0, -0.12)]], true) : null; })();
     // FLICKER-F1, the owner's photo of 16.12 (the grass bed by the wall): the kit's tufts showed black blades at their foot
     // and inside the clump. On the grass's double-sided material a blade seen from its back had its normal turned away
@@ -1823,7 +1823,7 @@ export function* buildWorldSteps(parentScene) {
       m.setPosition(_P.set(cx, H(cx, cz) + 0.004, cz));
       return { x: cx, z: cz, h: H(cx, cz) + 0.08, s: Math.max(1, L / len), ry: 0, m };
     };
-    const edges = [], ruts = [], pebs = [], tufts = [], why = { edge: 0, noEdge: 0, kept: 0, ruts: 0, pebbles: 0, tufts: 0 };
+    const edges = [], pebs = [], tufts = [], why = { edge: 0, noEdge: 0, kept: 0, pebbles: 0, tufts: 0 };
     for (const P of PATHS) for (let i = 0; i < P.length - 1; i++) {
       const [ax, az] = P[i], [bx, bz] = P[i + 1], L = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / L, tz = (bz - az) / L, nx = -tz, nz = tx;
       // the edge's offset from the path's line at u m along, on side sd: earth inside, grass outside, a clean step between
@@ -1844,7 +1844,7 @@ export function* buildWorldSteps(parentScene) {
         const ex0 = ax + tx * (u - 0.75) + nx * sd * oA, ez0 = az + tz * (u - 0.75) + nz * sd * oA, ex1 = ax + tx * (u + 0.75) + nx * sd * oB, ez1 = az + tz * (u + 0.75) + nz * sd * oB;
         const [qx, qz, rx, rz] = sd > 0 ? [ex1, ez1, ex0, ez0] : [ex0, ez0, ex1, ez1];
         if (!clear((qx + rx) / 2, (qz + rz) / 2, 0.45) || !clear(qx, qz, 0.2) || !clear(rx, rz, 0.2)) { why.kept++; continue; }
-        edges.push(lay(qx, qz, rx, rz, 1.5, 0.3));
+        if (!EDGELIP) edges.push(lay(qx, qz, rx, rz, 1.5, 0.3));
         // (now and then a clump on the grass behind it)
         if (R14() < 0.45) { const k = 0.6 + R14() * 0.9, w = (R14() - 0.5) * 1.2, ox = -nx * sd, oz = -nz * sd, x = (qx + rx) / 2 - ox * k + tx * w, z = (qz + rz) / 2 - oz * k + tz * w, a = R14() * 6.28;
           if (pathDist(x, z) >= 2.2 && earth(x, z) >= 0 && earth(x, z) < 0.2 && clear(x, z, 0.3)) tufts.push(lay(x - Math.cos(a) * 0.2, z - Math.sin(a) * 0.2, x + Math.cos(a) * 0.2, z + Math.sin(a) * 0.2, 0.4, 0.25, 0.85 + R14() * 0.4)); }
@@ -1856,27 +1856,21 @@ export function* buildWorldSteps(parentScene) {
         pebs.push(lay(x - Math.cos(a) * 0.2, z - Math.sin(a) * 0.2, x + Math.cos(a) * 0.2, z + Math.sin(a) * 0.2, 0.4, 0.2));
       }
     }
-    // the cart road through the depot (PATHS[2], the carts' way to the Wizard's lane): two ruts down its middle, in runs
-    { const P = PATHS[2];
-      for (let i = 0; i < P.length - 1; i++) {
-        const [ax, az] = P[i], [bx, bz] = P[i + 1], L = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / L, tz = (bz - az) / L, nx = -tz, nz = tx;
-        for (let u = 1.2; u + 1 <= L - 0.8; u += 2) {
-          const x0 = ax + tx * (u - 1), z0 = az + tz * (u - 1), x1 = ax + tx * (u + 1), z1 = az + tz * (u + 1), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-          if ([[x0, z0], [x1, z1], [cx + nx * 0.8, cz + nz * 0.8], [cx - nx * 0.8, cz - nz * 0.8]].some(([x, z]) => earth(x, z) < 0.65) || !clear(cx, cz, 0.9)) continue;
-          ruts.push(lay(x0, z0, x1, z1, 2, 0.8, 0.55));   // (the berms half height: 8 cm, under a walker's ankle)
-        }
-      } }
     // (STONE-1412: placed after OVERLAP-SWEEP's filters ran on the grass: these keep off the same places by `clear`)
     // (the grass's own material, with a white instance colour: the pools share the grass pool's program, none more. Its
     //  sway moves a vertex by its height above the piece's origin (max(position.y, 0)), so the tufts sway with the grass;
-    //  a lip, a rut or a stone is moved down in its geometry until no vertex is above its origin, and its matrix up by as
+    //  a lip or a stone is moved down in its geometry until no vertex is above its origin, and its matrix up by as
     //  much: it stands where it stood, and holds still)
     const white1412 = (c) => c.setRGB(1, 1, 1), mat1412 = grassMat, _T = new THREE.Matrix4();
     const still = (geo, list) => { if (!geo) return geo; geo.computeBoundingBox(); const top = Math.max(0, geo.boundingBox.max.y);
       for (const t of list) t.m.multiply(_T.makeTranslation(0, top, 0));
       return geo.clone().translate(0, -top, 0); };
     const put = (geo, list) => { if (!geo || !list.length) return 0; for (const im of mkInst(geo, mat1412, list, false, white1412, null, true)) im.userData.g1412 = true; return list.length; };
-    why.edge = EDGELIP ? 0 : put(still(geoEdge, edges), edges);   // (EDGELIP-1612: no lip) why.ruts = put(still(geoRuts, ruts), ruts); why.pebbles = put(still(geoPeb, pebs), pebs); why.tufts = put(geoTuft, tufts);
+    if (!EDGELIP) why.edge = put(still(geoEdge, edges), edges);   // (EDGELIP-1612: no lip)
+    if (PATHBITS) {   // (three left out: something solid has come to their places since 14.12)
+      const open = (L) => L.filter((t) => ![[-42.6, 70.9], [-52.8, 70.1], [-48, 66.1]].some(([x, z]) => Math.hypot(t.x - x, t.z - z) < 0.6));
+      const peb = open(pebs); why.pebbles = put(still(geoPeb, peb), peb); why.tufts = put(geoTuft, open(tufts));
+    }
     why.ms = +(performance.now() - t1412).toFixed(1);   // (its build time, for the cost table)
     W.ground1412 = why;
   }

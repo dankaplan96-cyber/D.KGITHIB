@@ -1100,7 +1100,7 @@ function planIsland(name, L, A, debug = false) {
     if (p) { const it = near('signpost', p.x + 2.2, p.z + 1.0, 0, { boards: null }, 1.6); if (it) it.o = { boards: boards(it) }; }
   };
   if (S.dress) S.dress(api);
-  S.settle1912?.(items);   // (ISLES-1912: Under Celebration's pump engine moved and the second one cut, once every piece is dealt)
+  S.settle1912?.(items, pois);   // (ISLES-1912: Under Celebration's pump engine moved and the second one cut, once every piece is dealt; the Platform's mine and lift, with their sights)
   // (SIGNS-613: one litter bin, not two side by side. The street rules put a bin beside a bin (the fill's pair, 1.7 m:
   //  Otringal, twice Under Celebration) or one at each end of a bench (Celebration, 3.8 m). Of two bins within BIN_GAP the
   //  later one is taken out here, after everything is placed: its ground stays reserved, so no other piece moves.
@@ -2657,6 +2657,8 @@ function buildIsland0(scene, physics, name, L, at) {
   // ZEELICH-1 item 5: the Wannies' island's handles (world coordinates): where the lift sets him down, the mine's mouth,
   // the chapel's door, the ore crates by the lift's foot, and six people's places
   if (name === 'platform') {
+    // (ISLES-1912: an old save where the mine, the lift or their goods stand now: main.js applySave)
+    if (PLATFORM.NEW1912) R.saneSpot = (at) => { const q = PLATFORM.saneSpot1912(at.x - ox, at.z - oz); return q && { ...at, x: ox + q.x, z: oz + q.z }; };
     const find = (k) => plan.items.find((it) => it.kind === k), W2 = (x, z, a = 0) => ({ x: ox + x, z: oz + z, a });
     const fr = (it, d, side = 0) => { const fx = Math.sin(it.ry), fz = Math.cos(it.ry); return [it.x + fx * d + fz * side, it.z + fz * d - fx * side]; };
     const m = find('mineMouth'), lf = find('liftTower');
@@ -2665,7 +2667,7 @@ function buildIsland0(scene, physics, name, L, at) {
       liftBottom: lb ? W2(lb[0], lb[1], lf.ry) : null,
       mine: mf ? W2(mf[0], mf[1], m.ry + Math.PI) : null,
       chapelDoor: W2(32.7, 27.0, -Math.PI / 2),   // (on the terrace before the door; its stair climbs from the east)
-      crates: lf ? W2(...fr(lf, 0.5, 3.2)) : null,
+      crates: lf ? W2(...fr(lf, PLATFORM.NEW1912 ? 4.0 : 0.5, PLATFORM.NEW1912 ? 0.3 : 3.2)) : null,
       npcSpots: {
         miner1: m ? W2(...fr(m, 4.4, -1.6), m.ry) : null, miner2: m ? W2(...fr(m, 3.8, 2.2), m.ry + 2.6) : null,
         foreman: W2(29.2, -25.0, Math.PI), villager1: W2(27.3, 7.6, Math.PI), villager2: W2(40.7, 14.5, Math.PI / 2), chaplain: W2(36.6, 28.0, Math.PI / 2),

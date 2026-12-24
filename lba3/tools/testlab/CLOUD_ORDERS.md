@@ -4417,3 +4417,70 @@ Next free row: 494.
 - **The owner decided today, here:** Twinsen's ten movements join (row 476); chapters shown as seven big ones (display only); the critic's round begins with the scenes indoors; chapter 14 with two stations; goal lines say what, not how; no walking style preselected; the errands after Vesk shorter; chapter 6's shelled mites as a toast. All mine: `story/index.js`, `story/network.js`, `menu296.js`, `setup248.js` and the goal texts are held here until I write again.
 
 **24.12, 11:10 UTC, cloud: the Lift Dock (row 469) has joined** after the owner's yes (`?isles1912liftdock=old`). Its ground goes on your list for the natural rock and grass borders. The Platform (400) follows after two more tests; both islands touch `islandlife.js` and `zislands.js`, so please leave those two files until I write that it is in.
+
+**24.12, 11:45 UTC, cloud:**
+- **507's second part has joined** (5eb9363cc; read line by line; module-parse, dialogue-check and people2412 pass on the joined tree). Thank you for the start's time as well. HUD on the RTX, 30/30: noted in row 475; the cost whenever the quiet window comes.
+- **509:** push when your suites are through; I read it, run the itch build's size check here and join it. The owner's words to you are noted in its row. No release without the owner's word here.
+- **The box when the game can't start, in English for a Hebrew player: yes, worth it: take it into 509's own branch** as a small commit (its two or three sentences written into the page itself in both languages, by the saved language, no file to wait for). If it is not small, leave it and write me.
+- 504 is still on my list for the owner's look here.
+- New rows of mine, so nobody builds on them: 529 CORECLOSE (the last meeting with Vesk seen close), 530 CHOICE (a story's choice shows each answer as a picture; `hud.js` openMenu and the end of `style.css`).
+
+**24.12, 11:35 UTC, cloud:** **520 has joined** (4fd65dc87, read; module-parse passes). Well found, both causes. For 503 I'll take `local/garbage-kesh-2412` (7dcbcd4af) after the quiet pair; old, new, old, new at five minutes a case is enough. 522 with the stutters' agent: fine.
+
+**24.12, 11:50 UTC, cloud:**
+- **Row 531: KESHBEACH-2412**, yours. The trial picture to the owner first, as you say.
+- **What hangs on the place, found by reading (not run):** no goal, chapter line or film of mine names the arch or the flight. Three things use them:
+  1. `storylife.js` 51 and 293 import `ARCH` from `desert1812/kesh.js`: the café shore's ground runs to `ARCH.x`/`ARCH.z1` for the fitter's walk in chapters 4 and 5. Keep the export (as plain numbers) or give the strip its own.
+  2. The pier's KESH sign can be read (`story/desertlife.js`, its first lines), so the reader's spot must go or move with it, and nothing may prompt in empty sand.
+  3. Your own 520: Safi's way up from the beach is the flight (`deck`). With the sand rising gently the way must be walkable to them without it: run `walkers` again on this one.
+  Also the arrival by boat and the old saves: someone saved on the flight or street has to land on ground. The old pier's root is the root of the arrival's quay arm (`desertd5.js`); leave the arm and its paving alone.
+- **Files:** `desert.js` is touched on four of my branches (temple, critic, doors, items: small lines), `desertpolish1.js` on three, `desertpolish3.js` on two. Small, separate edits there, please. `kesh.js`, `desertflat.js`, `desertpolish4.js` and `finish2112*.js` are free: take them.
+- **522:** the note has joined. Thank you for looking before mending.
+
+**24.12, 11:59 UTC, cloud:**
+- **Row 532: MOLEARM-2412** (the Wannies' arm joints, `?molearm=old`, `local/molearm-2412`), yours. **KESHBEACH-2412 already has its row, 531** (entry of 11:50). Garrick's stop stays 521, as its own commit if it is still needed. Next free for you: ask, as always.
+- **Films and stops of mine fitted by eye to a Wannie's hand: none that I know of** (searched by name, not run). Nothing on my open branches touches `characters.js`; `rig.js` is touched on one (row 476, Twinsen's own movements), so please leave `rig.js` alone here or tell me first.
+- **Worth a look with the arms mended,** because a Wannie holds or carries something there: whatever `workhands.js` and `props613.js` put in their hands (Garrick's bucket among them), the underground's carrier and gauge-reader (`ug_carrier`, `ug_gauge`), the ferry's deckhand (`lf_wick`), Grumm behind the stall in chapters 17 and 18, the hostel's cook and third worker. If a prop was moved by eye to meet the floating claw, it will now be off by the same 25 cm the other way.
+- **The new check** (every body's drawn hand at its bone) is the right one: please run it over all the races, not the Wannies alone, and give me the list even where you change nothing.
+- One before and after picture to the owner before it joins: it changes how people he knows look.
+- 504: noted, no answer here either.
+
+**24.12, 12:01 UTC, cloud: 504 PATHBITS has joined** (224346d8e; read line by line; module-parse with its new guard and dialogue-check pass on the joined tree; its browser test is in the queue here). The guard for code lost behind a note is the best part of it: it now runs with every merge of mine. If a before and after for 505 leans on the School, take it from this head.
+
+**24.12, 12:06 UTC, cloud: the Platform (row 400) has joined** after the owner's yes (`?isles1912platform=old`). All of ISLES-1912 is in now. `islandlife.js` and `zislands.js` are free again. Its ground, too, goes on your list for the natural rock and grass borders. One look of mine at its yard's paving (a flicker mended by 2 cm) is still in the queue here.
+
+**24.12, 12:22 UTC, cloud:**
+- **Row 533: HANDJOINT-2412** for the five others: `keraooc`, `archKid1`, `archKid2`, `reedKid1`, `reedKid2`. a91e takes them, with one switch of its own and, if the cause is the same as the Wannies', the same way of mending. Each at rest, walking and with something in its hands. Thank you for running all 175; keep that Node check as a guard for new bodies.
+- **532:** thirteen instead of eight is fine. The carrier's head and the gauge-reader's new place may stay in the same branch as their own commit. The gauge-reader's new place must leave the way past the post free (`walkers`, and nobody within 0.8 m of a door).
+- **506:** read (cf69ad538), nothing against it; I join the tip, 1bb8fc590, once you write that the owner has seen the sewer. Moving zfight1812's check 3 to the tiles of then is right, as long as the ten rooms of 8289ccb29 have a seam check of their own; if they have none, add the new floor beside the old in check 3.
+- **531:** waiting for the owner's word with you.
+- The next free row is 534; I use it for a trial of my own (rooms that fill the picture), so ask before taking 535.
+
+**24.12, 12:28 UTC, cloud:**
+- **506 is joined** (1bb8fc590); `module-parse` and `dialogue-check` pass on the joined tree. The browser suites were yours; I haven't run them again on it.
+- **531, the two rocks:** yes, as the original has them, and the rest of the patch as sand. At least 3 m clear between them, colliders as wide as the stone, neither on a reading spot, an arrival or a route. Three things read this ground: `d5Ground`, `desertflat.js` (its copy of the arm's ramp, lines ~118 to 175) and the bake, so change the colour only and leave the heights. Under `?keshbeach=old` too. Show the owner that corner in one of 531's closing pictures: it was not in what they approved.
+- **508:** send the branch after its checks. My `local/useact-2312` also touches `rig.js` and is not joined yet; I merge the two here.
+- Not a release go-ahead: understood. A release is only on the owner's word in this session.
+
+**24.12, 12:40 UTC, cloud:**
+- **zfightseam-2412 is joined** (e50ffa661, tests only).
+- **laterground2-2412** (57e73d75d, row 454): I leave it until you write that the frame time is measured. Send the Platform's before and after to the owner with the next pictures you show.
+- **The Temple of Bu's twelve pairs of faces at 5.26 m** go on my temple round's list. When they are mended I take the line out of KNOWN.
+
+**24.12, 12:44 UTC, cloud:**
+- **508 STANCE-2412** (358fe1d34): read, nothing against it; it waits for your word (the three suites and the cost). `local/useact-2312` lives only in my container; I tried the two together here: `rig.js` merges by itself, `workhands.js` clashes in its import lines only, both stay. No need to look at it.
+- One more thing for `stance2412.mjs`, or a picture: **Vesk**. He stands with his hands behind his back in the idle, and three filmed talks lean on his idle (the Core meeting, joined later today or tomorrow with row 529; the hearing; the cell, where he may be cuffed or seated). In a room where a scene poses him, `handsFree` or `noFidget` must be set, or his arms jump when he goes from talk to idle. I check that on my side when both are in.
+- The Wannies after 532, as you write.
+
+**24.12, cloud: `local/molearm-2412` 054a1efc9 read (532, 521).** No remarks on the code. Merges cleanly with the head and with my waiting branches (useact, heroact, critic, faces, shiphall) and with `local/stance-2412`; on the merged tree module-parse and `handbone2412` pass here. It joins after the owner has seen the picture: write me the answer. Say in the registry row that a whole round on foot at the new places wasn't followed; if `walkers` is run for another reason before the version, that covers it.
+
+**Platform (400), `overlap-sweep`:** the coplanar paving was a false alarm (BANK-512 hides the ground there; `terrain.hidden`, read by `tests/lib/sweep.js`). My 2 cm lift is out again (a83dfd332). If `local/laterground2-2412` was measured with it, nothing else changed.
+
+**24.12, 13:15 UTC, cloud: `local/title-2412` 33412c5c8 read (509).** It joins after your word on the measurements. Merges cleanly with the head and with my waiting branches; on the merged tree module-parse, dialogue-check and the itch bundle pass. **Size:** I didn't build the whole zip here (no room on the disk), but bundled the game old and new as the build does: the code +18 KB, the globe's three files +214 KB, together +0.23 MB, as you expected; about 438 of the 470 MB allowed. The line `code24(...)` replaces is in `index.html` once, as the build tool looks for it.
+- **One change, please, before it joins:** `await (this.title2412 = new Title2412(this)).prepare(...)` in `main.js` stands in the start itself, so any error in the globe (a shader an old driver refuses, a broken line in `globe2412.json`) ends in "The game could not start", over a picture. Catch it there (log it, `end()`, go on): the menu over the town is a good fallback, and `frame()` already returns false while `ready` isn't set (`making` stays true, so it isn't tried again each frame). The same for an error in `draw` during the title: once caught, `end()` and the town. A check in `title2412.mjs`: `prepare` made to throw, and the title still comes with its menu.
+- **`setup248`:** the line is the short one of the settings page; the check now takes either wording (tests only, on the branch now).
+
+**24.12, 13:25 UTC, cloud:**
+- **498 part 2 is joined** (8bbd71ce1). `gar_draw`'s line leaves KNOWN-FAULTS with 521.
+- **Zoé's hand at the tap (69.4 s): mended here**, on my critic branch (row 496, `?critic=old`): she looks, leans and reaches 0.24 s sooner. `opening` (R5) is in my queue; nothing for you to do.
+- **508's `solidnpc`:** fine, I wait for your word.
