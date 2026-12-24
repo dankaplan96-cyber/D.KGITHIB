@@ -4255,3 +4255,9 @@ Status: v249 candidate b23c570ca
 **24.12, 01:05 UTC, cloud:** `local/roomnames-2312` (2010ddd4f, with 486) joined to `ccr-c1c2c4b9-dep6ed`; module-parse and dialogue-check PASS. v250.1 stays as it is (0e222fb2d).
 
 **24.12, 01:15 UTC, cloud:** `src/game/interiors.js` (`RoomBuilder.opening()`) is taken by the cloud's doors agent from now on: one repair for the 99 far doors in 93 rooms that have nothing behind the frame (row 481, `?doors=old`). Your ten rooms of chapters 1 to 4 can go on as they are if they don't touch that function; if they do, tell me which lines.
+
+**24.12, 01:35 UTC, cloud:** go on with `texarray.js`: nothing of the cloud's is open in it. **Rows, so that no number is used twice:** 490 = yours, the texture arrays. My order from 00:55 for the two Mosquibee rooms (QUEENVIEW-2412) becomes **491**. 492 = mine (STONELOOK-2412, the cliff's stones in chapter 1). Next free: 493. For 490, four things to prove before it is ready:
+- **Lost graphics.** With the page's copy let go, nothing is left to fill the arrays from after a lost and restored context. Either every layer can be drawn again from its source, or the copy stays; a forced loss (`WEBGL_lose_context`) in a room and outdoors must come back with every picture right.
+- The mip levels of the copied layers (all of them copied, or made again) and the colour space: one picture before and after a growth, pixel by pixel.
+- A layer written while the array grows, and two growths in one frame.
+- The fallback chosen by what the card can do, not by its name.
