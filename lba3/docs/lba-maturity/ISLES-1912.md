@@ -494,7 +494,7 @@ show it did not come out in the cloud.
 |---|---|---|
 | the head of the east stair (ours): two of the original's jars and a small crate shut it | with one key held up the stair, 0 of 8 starting points reach the lift's deck | 8 of 8: the jars stand by the crates beside it |
 | our crates and barrels stood in the middle of the long deck, on the way to the cargo deck | one held key: 0 of 15 | 12 of 15; the other three stop at the goods along the rails |
-| a run and a jump at a rail (Athletic) took him over it, down on the deck's edge outside. A held key then moved him neither way; only another jump did | held there at 49 of 67 places | 0 of 69: he bumps against an unseen stop above the rail (`overRail1912`, as over the harbour's rails). The ball and the camera pass |
+| a run and a jump at a rail (Athletic) took him over it, down on the deck's edge outside. A held key then moved him neither way; only another jump did | held there at 50 of 68 places | 0 of 70: he bumps against an unseen stop above the rail (`overRail1912`, as over the harbour's rails). The ball and the camera pass. The same stop is over the five stacks of crates, which stand by rails now: one who jumped on one sank in and was held against the rail. 475 runs and jumps at every piece of goods: held at none |
 | a jar on the upper deck's east edge, the rail through it | 0.4 m over the edge | inside the rail |
 | a jar by the lift, in the leg of its frame | 19 cm into it | with the other jars; every solid of the island was compared with every other: no other such pair |
 | a lamp a step before the east stair's foot | in the way | beside it |
@@ -641,7 +641,7 @@ time. Automated runtime only (SwiftShader). Base: `f5caee623`, the branch before
 
 | test | result |
 |---|---|
-| `isles1912liftdock` (switch both ways; what moved and nothing else; nothing in another solid or over an edge; INPUT: one held key from many starting points, a jump at every rail, the walk round, the workers' places; feet on the floor; old saves) | PASS 14/14 |
+| `isles1912liftdock` (switch both ways; what moved and nothing else; nothing in another solid or over an edge; INPUT: one held key from many starting points, a jump at every rail, the walk round, the workers' places; feet on the floor; old saves, three of them through Continue) | PASS 16/16 |
 | `isles1912i0` against the base (`I0REF`, recorded on it; `I0CHANGED` with `liftdock`) | PASS 41/41: the six others as they were, all seven with `?isles1912=old`. With `I0NOW=&isles1912liftdock=old`: PASS 44/44 |
 | `wave6-mine` `ONLY=B`, `C`, `E` (the lever, the key, the ride down with its brake, the ride back up) | PASS 8/8, 4/4, 10/10 |
 | `wave6-mine` `ONLY=B`, `C` with `QUERY=isles1912liftdock=old` | PASS 8/8, 4/4 |
