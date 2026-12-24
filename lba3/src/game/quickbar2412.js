@@ -10,7 +10,7 @@
 //  - on a pad: hold the weapon wheel's button (RT); the places take the d-pad ↑ → ↓ ←, X and Y. A use shuts the wheel.
 //  - the four behaviours show for a moment when one is switched (hud.js modeCap); the small map is a choice in Settings.
 // `?hud2412=old`: the interface, the settings and the keys as before.
-import { t } from './i18n.js';
+import { t, getLang } from './i18n.js';
 import './text/hud2412.js';
 import { keyFor, keyLabel } from '../engine/input.js';
 import { keyHtml } from './padglyph.js';
@@ -221,17 +221,18 @@ export class QuickBar {
     const g = this.game, I = g.input, dev = I.lastDevice, held = dev === 'pad' && I.down('weapons') && !this.shut, now = QUICK.filter((id) => this.has(id));
     this.any = now.length > 0;
     if (this._any !== this.any) { this._any = this.any; this.el.classList.toggle('any', this.any); }
-    const capKey = dev + held + (I.style?.() || '') + (dev === 'pad' ? '' : QUICK.map((_, i) => keyFor('q' + (i + 1))).join());
+    const capKey = getLang() + dev + held + (I.style?.() || '') + (dev === 'pad' ? '' : QUICK.map((_, i) => keyFor('q' + (i + 1))).join());
     if (this._cap !== capKey) {
       this._cap = capKey;
       this.lead.innerHTML = dev === 'pad' ? keyHtml(I, 'weapons') : '';
+      for (const s of this.slots) { const nm = t('it_' + s.id); s.b.title = nm; s.b.setAttribute('aria-label', nm); }
       this.slots.forEach((s, i) => { const c = keyFor('q' + (i + 1)); s.k.innerHTML = dev === 'pad' ? (held ? keyHtml(I, PAD_ACT[i]) : '') : dev === 'touch' || !c ? '' : `<kbd>${keyLabel(c)}</kbd>`; });
     }
     for (const s of this.slots) {
       const own = now.includes(s.id), W = s.was;
       if (W.own !== own) {
         W.own = own; s.b.classList.toggle('none', !own);
-        if (own) { const nm = t('it_' + s.id); s.b.title = nm; s.b.setAttribute('aria-label', nm); if (this.had && !this.had.has(s.id)) this.mark(this.slots.indexOf(s), 'new'); }
+        if (own && this.had && !this.had.has(s.id)) this.mark(this.slots.indexOf(s), 'new');
       }
       if (!own) continue;
       const left = this.left(s.id), k = Math.ceil(Math.max(0, Math.min(1, this.cool(s.id))) * 20) * 5, on = this.live(s.id);
