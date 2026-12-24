@@ -105,8 +105,8 @@ const walk = await page.evaluate(async ({ SHUT }) => {
   for (const q of stops) if (/^(pfo_crates|pfo_lift|m1_mine|m1_crates|m2_mine|m2_barrel)$/.test(q.id) && q.x != null) go('stop ' + q.id, q.x, q.z, 1.0);
   const e = R.shutDoors.find((q) => q.id === SHUT);
   // (up the hill's bank as a player gets up it: Athletic, a run and a jump, straight at it from the foot; its walk-up is steep,
-  //  the same with the switch off)
-  if (e) { go('hill foot', o.x - 16.5, o.z - 37.6, 0.5); P.tap('F2'); h.angle = -Math.PI / 2; G.input.keys.add('ArrowUp'); for (let i = 0; i < 30 * 8 && h.pos.y < 6.2; i++) { if (i % 20 === 10) G.input.taps.add('Space'); G.step(1 / 30); } G.input.keys.delete('ArrowUp'); P.tap('F1'); G.step(1.5); leg('up the bank', h.pos.y >= 6.2 ? 'up' : 'not up');
+  //  the same with the switch off; on until he is off the very rim: 5 cm there decided whether the walker slid back down)
+  if (e) { go('hill foot', o.x - 16.5, o.z - 37.6, 0.5); P.tap('F2'); h.angle = -Math.PI / 2; G.input.keys.add('ArrowUp'); for (let i = 0; i < 30 * 8 && (h.pos.y < 6.2 || h.pos.x > o.x - 22.5); i++) { if (i % 20 === 10) G.input.taps.add('Space'); G.step(1 / 30); } G.input.keys.delete('ArrowUp'); P.tap('F1'); G.step(1.5); leg('up the bank', h.pos.y >= 6.2 ? 'up' : 'not up');
     go('shut door', e.sill.x + Math.sin(e.ry ?? 0) * 1.0, e.sill.z + Math.cos(e.ry ?? 0) * 1.0, 0.6); const v = P.use(e.x, e.z, { kind: 'ihshut', near: 1.0 }); P.settle(); leg('shut door opened', v.r); }
   const d = G.story.doors().find((q) => q.room === 'wm_gallery');
   if (d) { go('mine again', M.x, M.z, 0.8); const t = P.through(d.x, d.z); P.settle(); G.step(0.5); const room = G.room?.id; const x = G.room?.exits?.find((q) => q.to === 'wm-out') || G.room?.exits?.[0]; if (x) { P.through(x.x, x.z); P.settle(); G.step(0.3); } leg('through the mine', t.r, { inside: room, out: G.room?.id, fromMouth: here() ? +Math.hypot(h.pos.x - M.x, h.pos.z - M.z).toFixed(2) : null }); }
