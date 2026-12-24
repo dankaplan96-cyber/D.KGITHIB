@@ -105,6 +105,28 @@ when the mills stop, and says so. Talks outdoors are filmed well.
 | Z9 | The console scene starts with a gate lamp in the lens (B13), and three lines are spoken from behind the barrier (B14). | It is the turn of the story: the shaft is sealed. | A fixed camera over the console, from the street side. **S** | played at reading pace |
 | Z10 | From the shield to the desert there are 26 lines with one short walk between them. Then two days of travel pass in one sentence. | It is the longest stretch without a decision so far. | Cut the console talk by half (Arthur's radio line is the strong one) and show the ferry at sea for five seconds. **S** | played |
 
+
+### Chapter 4: The Dig (Kesh, the research post, the School of Magic, the dig)
+Played at reading pace, up to two of the three seals (my script did not hit the third; the temple is being rebuilt
+and was left out): 18 minutes acting, about 5 in talk, 2000 metres. Pictures I1 to I4.
+
+**Strengths.** **Dallan's test stand is the best scene so far.** Dallan takes Twinsen for the new technician, so he
+runs the enemy's own drill and sees the ground answer three, a rest, three. He proves the story's secret with his own
+hands, while Vesk explains it away over the wire. The sandstorm as cover for the break-in is good, and so is Doran
+asleep on the rope, a real use for Discreet. Kesh is warm, and Tarra, Hesk and Ilka each have a voice.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| G1 | He stands at the dig's gate with the code in his hand, and is sent to the School for a pearl, by ferry to Citadel for the spell, and back by ferry. | The story stops at its most exciting door. | Let Hougo teach the lightning himself, or let Bersimon be in his study that day. Keep the tent for later visits. **M** | played |
+| G2 | Health went from 11 to 2 between the post and the gate, and the goal then sends him travelling. | A new player arrives at the mites almost dead. | A place to rest at Ilka's camp (tea, a cot) after the notebook. **S** | played by a script; needs people |
+| G3 | (I2) A cactus stands in front of Twinsen in the pictures of the drill test. | It hides the best scene. | Move it 3 m. **S** | played |
+| G4 | The way to the post, the School and the camp goes over the same bare sand and grey rock, and the rock has cut edges. | Four walks look alike. | One landmark per road: flags, a wreck, a well. **M** | seen |
+| G5 | (I3) The School's entrance hall is a very large dim floor with nothing in it. | The first sight of a school of magic is a car park. | Pupils, one working wonder in the middle, or half the size. **M** | seen |
+| G6 | At the bottom of the dig, close to the pillars, he slides to the lower edge of the picture and black pillar tops cover the floor (I4). | He has to find the front of five discs while he can hardly see himself. | Raise the camera inside the ring, or fade a pillar that is nearer than he is. **S** | played |
+| G7 | "My mast rope snapped: fetch one", after "my pump is stuck: mend it". Two favours before the story moves. | The same shape twice in ten minutes; the pump is the good one. | Hesk sails at once, because Tarra asked. Doran's rope becomes a side job with a prize. **S** | played |
+
+**Keep when merging:** the pump that starts to run and wets the oasis; the notebook taken in the storm; Dallan's test stand.
+
 ### Chapter 5: Steam (Kesh, the condenser hall, the vent)
 Played at reading pace: 7.5 minutes for the script, 5 acting and 2.3 in talk, 33 lines, 680 metres.
 
