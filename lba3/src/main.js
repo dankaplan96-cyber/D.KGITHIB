@@ -4083,8 +4083,9 @@ class Game {
       this.audio.play('rumble');
       this.camRig.shake(0.8);
       // (the stones are seen and heard rising; the hint says how to climb them, with the player's keys)
-      this._jumpHintT = 1.2;   // (game time: a pause holds it, updatePlay shows it — G1-QUEST #21)
+      const hint = () => { this._jumpHintT = 1.2; };   // (game time: a pause holds it, updatePlay shows it — G1-QUEST #21)
       this.save(false);
+      if (!this.story.cur?.stonesShot?.(hint)) hint();   // (STONELOOK-2412: a look at them first)
     }
   }
 

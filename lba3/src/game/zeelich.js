@@ -29,6 +29,7 @@
 //
 // Heights the story may need: walking level Y0 = 6.0, platform deck DECK = 6.42 (both world y), cloud sea
 // R.cloudY = -3. Mill brakes are 3.0 m above the ground; the old mill's balcony (R.millTop.y) is 8.75 m up.
+import { SCENECLEAR } from './desertgreen2112.js';   // (SCENECLEAR-2412)
 import { placeTag } from '../engine/placetag.js';
 import { warmFade } from '../engine/warmup.js';
 import { skyTinted } from '../engine/lightsky.js';
@@ -1862,6 +1863,7 @@ export function* buildZeelichSteps(scene, physics) {
     planters.forEach(([x, z], i) => {
       placeTag('planter');
       { const kind = Math.floor(r() * 3); for (let k = 0; k < (kind === 0 ? 4 : 1); k++) r(); }   // (the old plants' draws: the island's random stream unchanged after them)
+      if (SCENECLEAR && x === 33 && z < 0) { placeTag(null); return; }   // (SCENECLEAR-2412: 1.9 m from the platform's console, it hid Twinsen and Baldino at the stop, chapter 9's turn; left out)
       if (i % 2 === 0) frondTree(new Place(B, x, Y0, z, (i * 0.9) % 1.6), { h: 3.1, s: 1.2, seed: i });
       else {
         B.add(pot, tm('stone', { color: '#d6d2cc' }), x, Y0, z, 0, Math.PI / 8, 0);

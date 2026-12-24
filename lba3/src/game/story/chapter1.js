@@ -33,6 +33,9 @@ import { P206 } from '../puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: Mira 
 import '../text/puzzles206.js';
 const VALVE613 = typeof location === 'undefined' || !/[?&]valve613=old\b/.test(location.search);   // (VALVE-613: he walks up to a valve's wheel before he turns it)
 const VALVE_HAND = 1.05, VALVE_STAND = 0.85;   // m from the wheel's middle: within reach of it / where he stands to turn it
+// (STONELOOK-2412, ?stonelook=old: a tester reached the cliff's valve without knowing how. The ledges west of the target can
+//  be jumped up without it, so nothing said that the stones are the way: a short look at them as they rise, up to the valve)
+const STONELOOK = typeof location === 'undefined' || !/[?&]stonelook=old\b/.test(location.search);
 const SHIP_HULL = 3.0;   // (the ship's hull radius on the spaceport's pad, spaceport.js hullAt)
 
 const V = POI.village;
@@ -465,6 +468,49 @@ export class Chapter1 extends ChapterBase {
       if (s.t >= 1.4 && !s.settled) { s.settled = true; if (i % 2 === 1 || i === last) A.play('thump'); }
     }
     if (W.stones.every((s) => s.settled)) this._stonesHeard = true;
+  }
+
+  // STONELOOK-2412: the target is hit: the stair of stones seen from the side as it rises, the eye going up it to the
+  // valve, then back to Twinsen for one line. E cuts it short. False: nowhere to see it from, the play camera stays.
+  stonesShot(after) {
+    const g = this.game, W = g.world, h = g.hero;
+    if (!STONELOOK || g.room || g.state !== 'play' || !W.stones?.length) return false;
+    const shot = this.stonesFraming(); if (!shot) return false;
+    let tt = 0, up = false;
+    g.setState('cutscene'); g.camRig.override = shot; g.camRig.snap();
+    g.cutscene = (dt) => {
+      tt += dt;
+      if (!up && tt >= 1.1) { up = true; shot.look.copy(shot.top); }
+      h.rig.play('idle'); h.rig.update(dt, 0); h.sync();
+      const I = g.input;
+      if (tt >= 5.0 || (tt >= 0.9 && (I.pressed('interact') || I.pressed('action') || I.pressed('click')))) {
+        g.cutscene = null; g.cutLive = null;
+        if (g.camRig.override === shot) { g.camRig.override = null; g.camRig.snap(); }
+        g.setState('play');
+        this.chain([['hero', 'c1_tw_stones']], after);
+      }
+    };
+    g.cutLive = g.cutscene;
+    return true;
+  }
+  // the place round the stair from which most of its stones and the valve are seen, nothing of the cliff between
+  stonesFraming() {
+    const g = this.game, P = g.physics, L = g.world.stones, v = g.world.valves.find((q) => q.id === 'cliff'); if (!v || v.open) return null;   // (his valve open already: he found his own way up)
+    const pts = L.map((q) => ({ x: q.grp.position.x, y: q.top + 0.2, z: q.grp.position.z })); pts.push({ x: v.x, y: v.y + 0.3, z: v.z });
+    const n = pts.length, c = pts.reduce((a, q) => ({ x: a.x + q.x / n, y: a.y + q.y / n, z: a.z + q.z / n }), { x: 0, y: 0, z: 0 });
+    let best = null, most = 0;
+    for (const d of [15, 19]) for (const up of [5, 9]) for (let k = 0; k < 16; k++) {
+      const a = k * Math.PI / 8, x = c.x + Math.sin(a) * d, z = c.z + Math.cos(a) * d, y = c.y + up;
+      if (P.groundAt(x, z) > y - 1) continue;
+      let seen = 0;
+      for (const q of pts) { let ok = true; for (let i = 1; i < 14 && ok; i++) { const t = i / 14, gy = P.groundAt(x + (q.x - x) * t, z + (q.z - z) * t); if (gy > y + (q.y - y) * t) ok = false; } if (ok) seen += q === pts[n - 1] ? 3 : 1; }
+      // (the open width of the stair, foot to valve, across the picture: from its end it is one stone behind the other)
+      const wide = Math.abs((pts[n - 1].x - pts[0].x) * Math.cos(a) - (pts[n - 1].z - pts[0].z) * Math.sin(a)) / 20;
+      const sc = seen + wide * 5; if (sc > most) { most = sc; best = { x, y, z, seen }; }
+    }
+    if (!best || best.seen < n * 0.6) return null;
+    const at = (q, k) => new THREE.Vector3(q.x + (c.x - q.x) * k, q.y + (c.y - q.y) * k, q.z + (c.z - q.z) * k);
+    return { pos: new THREE.Vector3(best.x, best.y, best.z), look: at(pts[0], 0.45), top: at(pts[n - 1], 0.45), seen: best.seen };
   }
 
   // all three valves open: the water comes back to the well — hot. G1-QUEST #4: a short cut to the square shows it (it
