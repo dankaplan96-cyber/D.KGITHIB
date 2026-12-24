@@ -366,7 +366,7 @@ list. "We live under the list." Vesk copying FunFrock's first half is a good dis
 | C3 | At the cabinet he works behind its back, as a blue ghost (Q2), or from almost straight above. | The find of the chapter happens on the hidden side. | Turn the cabinet to the open side. **S** | seen |
 | C4 | Three of the outdoor talks hide someone: Isolt behind Twinsen with the well's post in front (Q3), Grumm's hood over Ondine and Twinsen (Q4). | Good lines, no faces. | Stand Isolt on the lane's side of the well; Grumm one step back. **S** | seen |
 | C5 | The hall has five members round a curved table, always from the far corner. The game has a close shot (it is in the test's own pictures), but it did not come up at reading pace. | Same as N3. | Same mending as N3. | seen |
-| C6 | "The joint council sits until the room is warm": four errands start and end in this one hall, seven visits. | Back and forth to the same picture. | Let Mira walk out to the three families' doors, and hear the last one there. **S to M** | seen |
+| C6 | "The joint council sits until the room is warm": four errands start and end in this one hall, up to seven visits. | Back and forth to the same picture. | Let Mira walk out to the three families' doors, and hear the last one there. **S to M** | seen |
 
 **Keep when merging:** Tull's order; "We live under the list"; the striped awning; FunFrock's last line in the survey.
 **Repeats:** pipes, taps and gauges (C2); three witnesses again, as in chapters 8 and 9.
