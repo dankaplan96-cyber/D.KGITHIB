@@ -39,7 +39,7 @@ middle of the second half, where a good story asks for patience.
 6. Long sittings: three or four times he hears 25 to 45 lines with hardly a step between (Z10, N1, T1, H5).
 7. Errands stop the story when it is at its hottest (P9, G1, G7, L4, E2).
 8. Goals that say the answer (the table in section 3, for the owner).
-9. Text of 12 pixels, and the same instruction in three places at once (U1, U2).
+9. Small text at the normal size, and the same instruction in three places at once (U1, U2).
 10. Rooms use less than half the screen, and people in them are forty pixels tall (U6, W8, K4, Z7).
 
 **What to do first.** Modern controls as the default, today. Then the Core's four close pictures, taken the way Sendell's
@@ -58,7 +58,7 @@ image. The film goes from sea to harbour to drill to kitchen without a cut that 
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| O1 | Quick Setup has **Classic** (tank turning) already chosen (A2). | Most itch players have never used tank controls. "He walks badly" is decided in the first minute. | Preselect Modern; keep Classic one click away, named "as in LBA2". Setup screen and its defaults. **S** | seen, every time · known in part (95) |
+| O1 | Quick Setup has **Classic** (tank turning) already chosen (A2). | Most itch players have never used tank controls. "He walks badly" is decided in the first minute. | Preselect Modern; keep Classic one click away, named "as in LBA2". Today the rule is "keyboard: Classic, gamepad: Modern" (the Auto choice in `src/game/menu296.js` and `setup248.js`): make the keyboard Modern too. **S** | seen, every time · known in part (95) |
 | O2 | The title has two credits that disagree: English voices "made with ElevenLabs", then "generated with Piper". Both are tiny and pale over a busy town (A1). | It is the first text he meets. It looks unfinished, and one of the two is wrong. | One true line, moved to a Credits button; a darker band behind the menu. **S** | seen · new, mended since |
 | O3 | A mast stands in front of SUNBRIDGE on the banner, and a lamp in front of sleeping Doran (A3). | This shot introduces the Project's name. | Move the camera 1.5 m to the side. `opening` film. **S** | seen · new |
 | O4 | Close-ups of Arthur and Zoé are against a bare beige wall. | The rest of the kitchen is rich, so the empty wall stands out. | Turn the camera to the dresser, or hang two pictures. **S** | seen · new |
@@ -569,15 +569,17 @@ and 16; the valve room in 1 and 2, 8, 10, 14 and 19. Chapter 16 has a right to t
 are 9 and 14.
 
 ### Interface
-Good: quiet, hides by itself, one accent colour, the same boxes everywhere, keys drawn as keys.
+Pictures W1 to W4. Good: quiet, hides by itself, one accent colour, the same boxes everywhere, keys drawn as keys. The pause menu, the bag and the
+settings are clear and handsome, every setting explains itself, and all of them fit a phone's size (W4). The map shows doors he has used.
 
 | # | What the player sees | Why it matters | Fix |
 |---|---|---|---|
-| U1 | Text about 12 px high at 1280×720; "Next" about 11, grey on glass. | The itch window is often smaller. A laptop player can't read it. | 16 px at 720p as the default, with a size setting for goal, prompt and subtitles. **S** |
+| U1 | At the normal size the goal's text is about 12 px high at 1280×720, grey on glass (W1). | The itch window is often smaller. There is a Text Size setting (Normal, Large, Extra large), but who can't read rarely goes looking for it. | Make today's Large the normal on windows under 900 px high. **S** |
 | U2 | One instruction three times at once: tip, goal, step. | He stops reading all three. | One line. The tip only after 20 s without progress. **S** |
 | U3 | "Inspect" at the bottom centre, far from the thing. | Of two things side by side he can't tell which. | The word above the thing, with its name: "Turn the red cock". **M** |
-| U4 | Behaviour and the thing in his hand aren't shown. | He throws when he means to strike; he walks when he could run. | My view on the coming HUD: four things only: health, magic, behaviour, the thing in hand. One key held opens a ring for spells and items, and time stands still. |
+| U4 | The behaviour shows for a moment when he changes it, and then goes; the thing in his hand is not shown at rest. | He throws when he means to strike; he walks when he could run. | My view on the coming HUD: four things only: health, magic, behaviour, the thing in hand. One key held opens a ring for spells and items, and time stands still. |
 | U5 | In Classic, W speaks and searches, A and D turn the view, Shift opens the bag. | Everybody's left hand goes to WASD. | At the first W, A, S or D in Classic, ask once: "Walk with these keys?" **S** |
+| U7 | The map has about thirty small door and dot marks on one island, without names; only five places are named (W3). | The one mark he needs is among them. | Names appear when the pointer is near; dots only when zoomed in. **S** |
 | U6 | Small rooms leave about 60 % of the picture black. | Rooms look like icons. | The room fills the height of the screen in play too, not only in talks. **S to M** |
 
 ### Look
@@ -618,7 +620,7 @@ the place shows it.** "Hint" keeps the full answer for anyone who asks.
    the hearing (A1), the councils (N3). M altogether.
 3. **The network: two stations instead of five** (Y1), and a glimpse of each friend at the handle when all five hold (Y5). M, mostly cutting.
 4. **The first boss** (K1, K3): a clear tell, a glow on the third crystal, a line that names the trick after the second failure. S, then watch two new players.
-5. **Text at 16 px, and one instruction at a time** (U1, U2). S.
+5. **Larger text without asking for it, and one instruction at a time** (U1, U2). S.
 6. **Rooms that fill the screen while he plays** (U6, W8, K4, Z7), with something else than black outside the walls. M.
 7. **Cut the long sittings by a third**: Z10, N1, T1, H5, and the lines before the last dinner (D4). S each; no new words needed.
 8. **Drop repeated jobs:** two of the three mills (Z5), the mills again (N5), the second reading (H4), one wheel (T5), the taps (C2). S each.
