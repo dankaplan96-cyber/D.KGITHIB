@@ -614,8 +614,8 @@ settings are clear and handsome, every setting explains itself, and all of them 
 Best: Citadel's square, Irsa's street, Lhar, the machinery hall, Sendell's chamber, the hive, the baths of Kesh, the hotel in Otringal, the ending film. Weakest: large floors with one
 tile (the house, the School's hall, the archive, the spaceport's hall, the Water Gardens), bare cliffs and lawns with cut
 edges, and grey skies on Zeelich and at Lhar.
-**Models from near:** worst are the hands. Twinsen's are stumps in his talk poses (I1, J4, L2), and he is in every close picture; then
-Gilbert's (J1). After hands: Yorna's bulk, framed without her head (O4), and Twinsen's cape, a flat blue wall seen from behind in
+**Models from near:** worst are the hands. Twinsen's are stumps in his talk poses (pictures I1, J4, L2), and he is in every close picture; then
+Gilbert's (picture J1). After hands: Yorna's bulk, framed without her head (picture O4), and Twinsen's cape, a flat blue wall seen from behind in
 every second talk. Bersimon, Tessa, Ferro, Vesk and Dallan hold up well.
 
 ### Names and things
