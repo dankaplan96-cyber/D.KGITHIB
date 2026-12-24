@@ -118,10 +118,10 @@ export function rampAt(x, z) { let k = 0; for (const p of PATHS) { const d = dis
 //  wall in 2 m teeth along the terrain's grid, and the railing ran on its straight line out over the sea. The hill's
 //  height now eases in over the last 2-3 m of the coast (hillEdge), and the railing's sea side follows the brink (fenceSea))
 const coast1 = (x, z) => -3 + 4 * smoothstep(1.06, 0.94, Math.hypot(x / (96 * K), z / (72 * K)) + 0.035 * Math.sin(x * 0.11 / K + 1) * Math.cos(z * 0.13 / K));
-const hillEdge = (h) => smoothstep(0, 0.6, h);
+const hillEdge = (h) => smoothstep(0, 0.92, h);
 function fenceSea() {   // from the west side's north end round to the east side: [x, z] points on the hill's full height
   const { FX0, FX1, FZ0 } = FENCE68, out = [];
-  const ok = (x, z) => { for (let q = 0; q < 12; q++) if (coast1(x + Math.sin(q * Math.PI / 6) * 1.9, z + Math.cos(q * Math.PI / 6) * 1.9) < 0.6) return false; return true; };   // (1.9 m in from where it starts to fall: the terrain's 2 m grid)
+  const ok = (x, z) => { for (let q = 0; q < 12; q++) if (coast1(x + Math.sin(q * Math.PI / 6) * 1.9, z + Math.cos(q * Math.PI / 6) * 1.9) < (x > 69 && x < 78 ? 0.6 : 0.92)) return false; return true; };   // (1.9 m in from where it starts to fall: the terrain's 2 m grid; behind the headquarters' corner tower a little nearer the brink, so he can walk between)
   for (let k = 0; k <= 16; k++) { const x = FX0 + (FX1 - FX0) * k / 16; let z = -50; while (z > FZ0 && ok(x, z - 0.1)) z -= 0.1; out.push([x, +Math.max(FZ0, z).toFixed(2)]); }
   return out;
 }

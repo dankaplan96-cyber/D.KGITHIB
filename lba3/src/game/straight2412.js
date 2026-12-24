@@ -52,7 +52,7 @@ export function drawPart2412(what, o, y0, K) {
       for (const s of [-1, 1]) B.add(bbox(ex, 0.18, 0.03, 0.01, 1), EP.archTiles(), o.x, y0 + o.sy * 0.31, o.z + s * (ez / 2 + 0.01));
       B.add(cyl(0.015, 0.015, 0.34, 6), brass, o.x, y0 - 0.17, o.z); B.add(cyl(0.16, 0.12, 0.3, 8), K.glowM, o.x, y0 - 0.48, o.z); B.add(cyl(0.04, 0.2, 0.1, 8), brass, o.x, y0 - 0.29, o.z); break;
     case 'column': B.add(cyl(0.11, 0.13, o.sy, 10), brass, o.x, y0 + o.sy / 2, o.z); for (const y of [y0 + 0.06, top - 0.07]) B.add(cyl(0.19, 0.19, 0.14, 10), brass, o.x, y, o.z);
-      small({ type: 'cyl', x: o.x, z: o.z, r: 0.16, top, noStand: true }); break;
+      K.col({ type: 'cyl', x: o.x, z: o.z, r: 0.18, top, bottom: y0 - 0.05, noStand: true }); break;
     case 'dome': { const w = Math.min(ex, ez) * 0.94; box(w, 0.26, w, stoneM, y0); EP.domeStack(new EP.Place(B, o.x, y0, o.z, 0), { base: 0.26, h: 2.5, R: w * 0.46, domeM: dome, drum: false }); break; }
     case 'banner': {   // (hung from an arm on the lamp post beside it: the arm, the cloth between two rods, a fringe)
       const [px, pz] = [-31.5, 36.2], ya = y0 + o.sy, dx = o.x - px, dz = o.z - pz, L = Math.hypot(dx, dz) + 0.5, ry = Math.atan2(-dz, dx);
