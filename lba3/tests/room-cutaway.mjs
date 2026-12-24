@@ -3,7 +3,8 @@
 //   - LBA2's cut-away rooms (interiors.js RoomBuilder shell: two far walls standing, the near ones low rims; no ceiling)
 //     and LBA1's lids (lba1room.js: the asylum's ceilings and beams cut while he is under them or they stand on his
 //     sight line): from the room camera, at every 0.6 m of floor he can stand on, two rays (chest, head) to him; a spot
-//     is hidden when both meet the room's own geometry first. Each room sampled: at most 1% of its spots hidden;
+//     is hidden when both meet the room's own geometry first. Each room sampled: at most 1% of its spots hidden. The
+//     hive's rooms (mosqin.js) cut theirs in the shader, the meshes stay whole: what its rule leaves undrawn is no wall;
 //   - a new visit starts from the room's own state: an asylum lid cut over him, he leaves and comes back in elsewhere:
 //     on the first frame that lid stands again (no lid left cut from last time); the colliders are the same whether a
 //     lid is cut or not (a cut never removes a wall he walks against);
@@ -30,6 +31,7 @@ await ev(async () => {
   P.settle(); const G = game, ci = G.story.chapters.findIndex((c) => c.key === 'steam');
   Object.assign(G.flags, { prologueDone: true, intro: true, chapter: ci, chapterKey: 'steam' }); G.hero.hasBall = true; G.story.refreshCast?.(); P.settle();
   const T = (window.T3 = await import(location.origin + '/vendor/three/build/three.module.min.js'));
+  const { mqCut } = await import(location.origin + '/src/game/mosqin.js');
   // the room's own meshes in the way from `from` to `to` (every layer: a piece drawn in a draw batch keeps its original
   // out of layer 0; the batches themselves, sprites, hidden pieces and clear glass are not walls)
   const rc = new T.Raycaster(); rc.layers.enableAll();
@@ -42,6 +44,7 @@ await ev(async () => {
       if (!vis) continue;
       const m = Array.isArray(o.material) ? o.material[0] : o.material;
       if ((m?.transparent && m.opacity < 0.6) || m?.colorWrite === false) continue;
+      if (R.mqCut && m?.userData?.noBatch && mqCut(R, x.point)) continue;   // (the hive's cut-away: not drawn there)
       return true;
     }
     return false;
@@ -63,6 +66,7 @@ for (const id of rooms) {
       if (!Number.isFinite(gy) || gy < y0 - 1.5 || PH.blockedAt(x, z, gy + 0.3, 0.35)) continue;   // (not down a hole: the tavern cellar's drops him into the sewer)
       h.pos.set(x, gy, z); h.vy = 0; h.onGround = true;
       G.camRig.snap(); G.camRig.update(1 / 60, h.pos, h.angle, false, null); R.updateLids?.(h, 1); cam.updateMatrixWorld();
+      if (R.mqCut) { R.mqCut.uMqH.value.set(x, gy, z, 1); R.mqCut.uMqC.value.copy(cam.position); }   // (as the room's updater does each frame)
       spots++;
       if ([0.95, 1.5].every((hy) => window.blocked(R, cam.position.clone(), new T.Vector3(x, gy + hy, z)))) { hidden++; if (where.length < 4) where.push([+(x - R.center.x).toFixed(1), +(z - R.center.z).toFixed(1)]); }
     }
