@@ -61,14 +61,53 @@ what he can walk on: 87,000 points over the seven rooms give the same floor heig
   lit by where it leads: daylight falling in, dim, or steps going up.
 - **B. The cutaway sliced the doorway with the wall** (T07, T16, T17, T19, T21). *Now:* a near doorway is two low piers that
   always stand, a clear gap, a threshold and the floor (or steps) going on past the wall. The frame over them is cut in one piece
-  with its wall. A whole tall frame there would stand between the camera and Twinsen.
+  with its wall. A whole tall frame there would stand between the camera and Twinsen. T16 is not a way (the story keeps it shut), so it is a
+  channel of water under the wall with a low padlocked gate.
 - **C. The steel doors** (T09, T10, T13). The leaves vanished, and a painted wall stood right behind the opening. *Now:* the leaves
   sink into a slot in the floor, the way is shut until they are down, and behind them is a dark passage. On the lower hall's side the doors
   are low while their wall is cut, so they no longer hide him.
 - **D. Holes and stairs that did not show** (T01, T05, T08, T12). *Now:* real shafts and steps in place of black squares. T08 and T12
   had a second cause: the cutaway knew walls only beside the hall's largest floor, so the raised blocks round the east floor and the
-  snakes' court were never cut, and hid the stair and the hatch. A second large floor now counts too.
+  snakes' court were never cut, and hid the stair and the hatch. A second large floor now counts too. The scaffold in the upper hall
+  stood in front of the stair's foot (T05): it is about 3 cells further off.
 - **E. T22**, a flat white disc for the open hatch. *Now:* a plank lid when shut; when open the ladder goes on up, with a soft light.
 
 Not here: **T15** (the craft's hatch) and **T18** (the crystal door, the owner's white rectangle) are fixed in the ship and craft
 round, on another branch. **T27, T28, T29**: the maze is closed by the owner's decision, so its doors go.
+
+### Before and after, the temple
+
+Five sheets, 18 of the ways, the same spots and camera in both: `temple-after-1.jpg` to `temple-after-5.jpg`. Every pair looked at.
+Cost, new against `?doors=old`, 36 pictures: 2 to 10 more draws in most, 24 in the one that looks at the water gate and the steel
+doors at once; triangles 25,000 to 40,000 fewer in most lower-hall pictures, up to 9,000 more in most others.
+Nothing is merged before the owner has answered.
+
+## Desert Island
+
+20 doors outside, 36 ways inside its rooms, the game at `aab0f7f5c`. Sheets: `desert-today-1.jpg` to `desert-today-3.jpg`. Ranked by how much they
+bother the eye, those met most often first. Nothing here is changed yet: the owner chooses.
+
+| # | the passage | grade | what is wrong |
+|---|---|---|---|
+| D1 | far doors of nine rooms to the open air: Keshar 0, 1 and 3, post cabins 0 to 2, the office S28, the pupils' dormitory, the Esmer base's round door | rebuild | a good frame with a black hole in it, in daytime, beside a window full of sky. Outside the same door has a wooden leaf standing open; inside it has none |
+| D2 | far doors into another room (7): Hacienda to court, court to both baths, the School's foyer to the school, the school to the practice hall, the Esmer base to the lobby and to the dormitory | rebuild | the same black hole, though the room behind is lit |
+| D3 | the monster cave's mouth | rebuild | a square black hole on the rock; the stones round it end in the air |
+| D4 | the Temple of Bù's door in the park | rebuild | a flat brown sheet in the middle of a grand front |
+| D5 | the ward cave's mouth | rebuild | a flat dark sheet; the water stops at it |
+| D6 | the Esmer base's round door, outside | rebuild | a round lid, and behind it a flat brown sheet |
+| D7 | the School of Magic's crypt door | rebuild | a flat dark sheet with a crystal floating on it |
+| D8 | the Esmer hangar to the lobby | rebuild | a bare black rectangle in the rock, no frame |
+| D9 | the Esmer dormitory to the base | rebuild | no doorway to see at all |
+| D10 | the Esmer lobby to the base | rebuild | a gap in the rim, no post, no sill |
+| D11 | the monster cave's way out | rebuild | nothing shows where it is |
+| D12 | the ward cave's way out | rebuild | nothing shows where it is |
+| D13 | the Esmer hangar's hatch, outside | small fix | a flat brown sheet at the bottom of the pit |
+| D14 | post cabins 0, 1 and 2, outside | small fix | the door cannot be made out: dark on dark under the awning, behind the derrick or the cabin's own roof |
+| D15 | the office S28, outside | small fix | a dark leaf in a dark frame |
+| D16 | near doors of the rooms (11) | small fix | two low posts and a sill, one family, clear enough; but the floor stops at the sill, so the way reads as a balcony |
+| | the houses' doors outside (S40, Hacienda, Keshar 0 to 4), the low barred door, the well, the bath's lift, the lobby's lift, the hangar's hatch from inside | good | |
+
+Causes: **D1 and D2 are one drawing**, `RoomBuilder.opening()` in `src/game/interiors.js`: a frame, a sill, and nothing behind unless a room
+asks for a leaf or a view. About 75 doors in 40 files use it, all over the game, so one repair there reaches every island. D16 is a second
+shared drawing (`shellOf()` in `rooms161.js`, `rooms161c.js`, `rooms161d.js`). D3 to D7 and D13 are each their own drawing, all with the same
+fault: a flat dark plane. D8 to D12 have no doorway drawn.
