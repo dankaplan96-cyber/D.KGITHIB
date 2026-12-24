@@ -4277,3 +4277,5 @@ Status: v249 candidate b23c570ca
 - The camera must not start to swing between two heights during a talk: the height is chosen when the shot is, and kept for that shot. Proof: the baker's talk twenty times before and after, sight lines cut per run, and TALKVIEW of all chapters no worse.
 - If no height is clear, today's shot stays.
 Next free row: 494.
+
+**24.12, 02:20 UTC, cloud:** 494 = mine (SCENECLEAR-2412: a planter by the platform's console on Zeelich and a cactus west of the bore's test stand no longer stand before the lens; one line each in `zeelich.js` and `desertgreen2112.js`). Next free row: 495.
