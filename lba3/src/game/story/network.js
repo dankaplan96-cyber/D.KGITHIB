@@ -35,6 +35,7 @@ import { gaugeCanvas } from '../closeup613w3.js';
 import { dialFaceCanvas } from '../dials613.js';
 import { NETTWO, BY_RADIO } from '../nettwo2412.js';   // (NETTWO-2412: two stations his, three by radio; ?nettwo=old: five)
 import { PLACES164 } from '../places164.js';   // (PLACES-164 §5: Arthur's slip of Zoé's marks; the signal by the dials)
+import { CRITIC } from '../critic2412.js';
 // GUARDWALK-2212 (row 430): Dallan's guard at the bore walks all the way back to his cabin, also when the clone and the sentry
 // fall first and the station is done meanwhile (he was gone from one frame to the next). ?guardwalk2212=old: as before
 const GUARDWALK = typeof location === 'undefined' || !/[?&]guardwalk2212=old\b/.test(location.search);
@@ -809,7 +810,7 @@ export class Network extends ChapterBase {
     // one is. ?flow613=old: OBJ-HEAD-613's nearest station in the headline
     if (FLOW613) {
       const a = (ok, key) => `<span class="s any ${ok ? 'ok' : ''}">◆ ${t(key)}</span>`;
-      return this.goal('c10_obj_stations', { n }) + a(!!f.c10_mill, 'c10_sub_mill') + a(!!f.c10_valves, 'c10_sub_valves') + this.thread.subIrsa() + this.b8.sub() + a(!!f.c10_light, this.thread.line('c10_sub_light')) + a(!!f.c10_bore, 'c10_sub_bore') + a(!!f.c10_dome, 'c10_sub_dome') + ((n === 0 && this.region() === 'zeelich' ? this.sub(false, 'c10_sub_fly') : '') + (this.story.df?.objSub(this) || '')).replace(/class="s /g, 'class="s any '); // FLOW-613: the trailing travel/optional rows are never the HUD's 'Next'
+      return this.goal('c10_obj_stations', { n }) + a(!!f.c10_mill, 'c10_sub_mill') + a(!!f.c10_valves, 'c10_sub_valves') + (this.thread.subIrsa() + this.b8.sub()).replace(/class="s /g, CRITIC ? 'class="s any ' : 'class="s ') + a(!!f.c10_light, this.thread.line('c10_sub_light')) + a(!!f.c10_bore, 'c10_sub_bore') + a(!!f.c10_dome, 'c10_sub_dome') + ((n === 0 && this.region() === 'zeelich' ? this.sub(false, 'c10_sub_fly') : '') + (this.story.df?.objSub(this) || '')).replace(/class="s /g, 'class="s any '); // FLOW-613: the trailing travel/optional rows are never the HUD's 'Next'
     }
     const near = this.oh ? this.nearest() : null;
     if (near) {

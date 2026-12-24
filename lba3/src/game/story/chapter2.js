@@ -28,6 +28,7 @@ import { P207 } from '../puzzles207.js';   // (PUZZLES-207, ?puzzles207=1: Baldi
 import '../text/puzzles207.js';
 import '../text/dials613.js';   // (DIALS-613, CLOSEUP-613)
 import { revealBeat, twoShot, solidAt } from './revealcam.js';
+import { CRITIC } from '../critic2412.js';
 import { LiftThread } from './zeelift.js';
 import { SWEEP35 } from '../sweep35.js';   // (SWEEP-35: Zoé's segment resumes after a Continue; ?sweep35=old)
 import { PLACES164 } from '../places164.js';   // (PLACES-164 §6: the mills' work line, story/millwork.js; §5: each dial set right steadies part of the signal)
@@ -211,11 +212,20 @@ export class Chapter2 extends ChapterBase {
     //  lies laid up there, U-1 The Last Ferry: its own rule, story/ferry.js, says whether it is seen)
     Z.ferry?.setVisible?.(!!this.story.ferry?.open);
     this.story.refreshCast({ walk: true });
+    // (CRITIC-2412 Z1: the words tell of a pink sky and islands on a sea of clouds, and the picture was the gate's wall: it
+    //  is taken from the gate's side, over him to the ship and the clouds, and comes round with Doran's first word)
+    const look = CRITIC ? revealBeat(g, { room: g.room?.id ?? null, in: 0.05 }) : null;
+    if (look) {
+      const h = g.hero, sx = Math.sin(h.angle), cz = Math.cos(h.angle), y = h.pos.y;
+      let d = 4.2; while (d > 2 && solidAt(g, h.pos.x + sx * d + cz, y + 2, h.pos.z + cz * d - sx, 0.4)) d -= 0.3;
+      look.show(({ t }) => ({ pos: new THREE.Vector3(h.pos.x + sx * d + cz, y + 2.1 + Math.min(t, 8) * 0.06, h.pos.z + cz * d - sx), look: new THREE.Vector3(h.pos.x - sx * 6 - cz * 0.6, y + 1.5, h.pos.z - cz * 6 + sx * 0.6), fov: 52 }), 0.05);
+    }
     this.chain([['narrator', 'c2_arrive'], ['doran', 'c2_doran_1'], ['hero', this.lift.on ? 'zt_tw_arrive' : 'c2_tw_arrive']], () => {
+      look?.release(1.2);
       this.f.c2_started = true;
       this.story.refreshCast({ walk: true });
       this.confiscate();
-    });
+    }, (i) => { if (i === 1) look?.release(1.2); });
   }
   // the setback: the project's guard meets the ship and takes the evacuation plan (it ends up in the depot)
   confiscate() {

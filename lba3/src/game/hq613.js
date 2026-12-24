@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { Batch, pm, bbox, cached } from './kit.js';
 import { RoomBuilder } from './interiors.js';
 import { CH1718 } from './ch1718.js';
+import { CRITIC } from './critic2412.js';
 import { press17 } from './evidence17.js';   // (CH17-EVIDENCE: FunFrock's records press by the right-hand wall; ?ch1718=old none)
 
 export const HQ613 = typeof location === 'undefined' || !/[?&]hq613=old\b/.test(location.search);
@@ -81,9 +82,11 @@ export function hqRoom(scene, physics, C) {
   const day = pm('#e6eef4', 0.5, { emissive: '#cfe0ee', emissiveIntensity: 1.6 });
   B.box(0.02, 1.3, 0.22, day, x0 + 0.012, 2.0, -1.6, 0, false); B.box(0.06, 1.5, 0.08, skirt, x0 + 0.03, 2.0, -1.76, 0, false); B.box(0.06, 1.5, 0.08, skirt, x0 + 0.03, 2.0, -1.44, 0, false);
   B.box(1.3, 0.006, 0.3, pm('#7b776e', 0.95, { emissive: '#aab4ba', emissiveIntensity: 0.12 }), x0 + 1.15, 0.004, -1.6, 0, false);   // where it falls on the floor
-  B.box(0.05, 0.1, 1.7, woodL, x0 + 0.04, 1.55, 1.0, 0, false); B.box(0.05, 0.1, 1.7, woodL, x0 + 0.04, 0.75, 1.0, 0, false);
-  for (let i = 0; i < 5; i++) B.box(0.1, 0.04, 0.04, iron, x0 + 0.09, 1.6, 0.3 + i * 0.35, 0, false);
-  { const cx = x0 + 0.52, cz = 1.0;
+  // (CRITIC-2412 C3: the press and the cot have changed sides, the low one now by the wall that is not drawn; no rack)
+  const swap = CRITIC && CH1718, cotX = swap ? W / 2 - 0.52 : x0 + 0.52;
+  if (!swap) { B.box(0.05, 0.1, 1.7, woodL, x0 + 0.04, 1.55, 1.0, 0, false); B.box(0.05, 0.1, 1.7, woodL, x0 + 0.04, 0.75, 1.0, 0, false);
+    for (let i = 0; i < 5; i++) B.box(0.1, 0.04, 0.04, iron, x0 + 0.09, 1.6, 0.3 + i * 0.35, 0, false); }
+  { const cx = cotX, cz = 1.0;
     B.box(0.84, 0.1, 1.9, iron, cx, 0.36, cz); for (const [a, b] of [[-0.38, -0.9], [0.38, -0.9], [-0.38, 0.9], [0.38, 0.9]]) B.box(0.05, 0.36, 0.05, iron, cx + a, 0.18, cz + b, 0, false);
     B.box(0.8, 0.1, 1.84, cloth, cx, 0.46, cz); B.box(0.6, 0.1, 0.3, pm('#c8c2b2', 0.98), cx, 0.55, cz - 0.7, 0, false); B.box(0.78, 0.07, 0.5, pm('#5a5e52', 0.98), cx, 0.545, cz + 0.6, 0, false);
     B.col(cx, cz, 0.44, 0.97, 0.56, { noStand: true }); }
@@ -93,11 +96,11 @@ export function hqRoom(scene, physics, C) {
     B.box(0.36, 0.2, 0.01, dust, cx - 0.4, 0.34, cz, Math.PI / 2 + 0.06, false);
     B.col(cx, cz + 0.42, 0.45, 0.85, 1.1, { noStand: true }); }
   // dust: a grey film on the cot's blanket and the crates' tops (the desk's is above)
-  B.box(0.7, 0.006, 0.9, dust, x0 + 0.52, 0.513, 0.95, 0, false); B.box(0.5, 0.006, 0.5, dust, W / 2 - 0.7, 1.103, z0 + 0.75, 0.3, false);
+  B.box(0.7, 0.006, 0.9, dust, cotX, 0.513, 0.95, 0, false); B.box(0.5, 0.006, 0.5, dust, W / 2 - 0.7, 1.103, z0 + 0.75, 0.3, false);
   B.light('#dbe6f2', 1.5, 9, x0 + 1.0, 2.2, -1.6); B.light('#ffe6c4', 0.85, 10, 1.0, 2.8, 0.8);
   R.hq613 = {
     drawer: { ...B.world(dx + 0.45, dz + 0.85) },
-    looks: [{ ...B.world(2.35, z0 + 0.8), r: 1.25, key: 'board' }, { ...B.world(x0 + 1.35, 1.0), r: 1.2, key: 'cot' }],
+    looks: [{ ...B.world(2.35, z0 + 0.8), r: 1.25, key: 'board' }, { ...B.world(cotX + (swap ? -0.83 : 0.83), 1.0), r: 1.2, key: 'cot' }],
     setDrawer(open) { drawer.position.z = dz + 0.41 + (open ? 0.3 : 0); },
   };
   if (CH1718) press17(B, R);   // (CH17-EVIDENCE: the press and its pressure puzzle; one collider)

@@ -32,6 +32,7 @@ import '../text/ch1.js';
 import { P206 } from '../puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: Mira passes on only the saying; three old targets)
 import '../text/puzzles206.js';
 import { ERRANDS } from '../errands2412.js';   // (ERRANDS-2412: Baldino's call at the pad, Doran waiting with the ship)
+import { easyFirst } from '../critic2412.js';
 const VALVE613 = typeof location === 'undefined' || !/[?&]valve613=old\b/.test(location.search);   // (VALVE-613: he walks up to a valve's wheel before he turns it)
 const VALVE_HAND = 1.05, VALVE_STAND = 0.85;   // m from the wheel's middle: within reach of it / where he stands to turn it
 // (STONELOOK-2412, ?stonelook=old: a tester reached the cliff's valve without knowing how. The ledges west of the target can
@@ -1138,7 +1139,7 @@ export class Chapter1 extends ChapterBase {
     if (f.c1_zoeStart) return f.c1_plan ? this.goal('c1_obj_zoe_out') : this.goal('c1_obj_zoe');
     if (f.c1_needZoe) return this.goal('c1_obj_meetzoe');
     if (f.c1_water) return this.line.objective() || this.goal('c1_obj_station');
-    if (f.c1_task) return this.goal('c1_obj_valves') + valves.map((v) => this.sub(v.open, P206 && v.id === 'cliff' ? 'p206_valve_cliff' : 'c1_valve_' + v.id)).join('');
+    if (f.c1_task) return this.goal('c1_obj_valves') + easyFirst(valves).map((v) => this.sub(v.open, P206 && v.id === 'cliff' ? 'p206_valve_cliff' : 'c1_valve_' + v.id)).join('');
     if (!f.c1_home) return this.goal('c1_obj_home1');
     return this.goal('c1_obj_harbour');
   }

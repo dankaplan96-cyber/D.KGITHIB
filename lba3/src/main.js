@@ -10,7 +10,8 @@ import { LS } from './engine/lightspec.js';   // (LIGHTING-SPEC: ?light=new; off
 import { C168 } from './game/chars168.js';   // (CHARS-168: ?chars168=new; off, nothing)
 import { fitRoomDepth, restoreRoomDepth } from './engine/roomdepth.js';   // (FLICKER-142)   // (DEPTH-LOOK: ?depth= candidates, off by default)
 import { loadBake } from './engine/sculpt.js';
-import { preloadCharacters, LATE_POLYS } from './game/characters.js';
+import { preloadCharacters, LATE_POLYS, LOOKS } from './game/characters.js';
+import { CRITIC } from './game/critic2412.js';
 import { Environment } from './engine/environment.js';
 import { W260 } from './engine/water260.js';   // (WATER-260, ?water260=1 only)
 import { Weather, weatherEnabled } from './game/weather.js';
@@ -748,6 +749,8 @@ class Game {
     //  that face; where a face is: its head's middle, its scale, for someone seated or asleep the way it keeps facing, and
     //  the way it faces now)
     this.camRig.speaker = () => (this.state !== 'dialog' || !this.speaker ? null : this.speaker === this.hero ? 'hero' : this.speaker.pos || null);
+    // (CRITIC-2412 L3: how much wider than a man: a Grobo's ears and belly hid whoever spoke behind Yorna at the winch)
+    const wide = (a) => (CRITIC && LOOKS[a?.def?.char]?.race === 'grobo' ? 1.7 : 1);
     this.camRig.faceOf = (p) => {
       let a = p === this.hero.pos ? this.hero : null;
       if (!a) for (const n of this.talkers || []) if (n.pos === p) { a = n; break; }
@@ -755,7 +758,7 @@ class Game {
       if (!hd) return null;
       const v = hd.getWorldPosition(new THREE.Vector3()), s = a.rig.root.scale.y || 1;
       // (FACE-3: home, the way an NPC's placement faces: someone serving from a booth faces its hatch — camera.js _booth)
-      return { x: v.x, y: v.y + 0.05 * s, z: v.z, s, yaw: a !== this.hero && (a.pinY != null || a.forceAnim === 'doze') ? a.angle : null, now: a.angle, home: a !== this.hero ? (a.targetAngle ?? a.def?.angle ?? null) : null };
+      return { x: v.x, y: v.y + 0.05 * s, z: v.z, s, w: wide(a), yaw: a !== this.hero && (a.pinY != null || a.forceAnim === 'doze') ? a.angle : null, now: a.angle, home: a !== this.hero ? (a.targetAngle ?? a.def?.angle ?? null) : null };
     };
     // (FACE-3: the meshes drawn within r m of (x, z), rMin..rMax m round, none of a character's, none hidden or see-through:
     //  the favoured two-shot's search asks them besides the colliders — the yard sign's board stands on no collider of its
@@ -802,7 +805,7 @@ class Game {
     // (CAM-CROWD, PLAYTHROUGH PT-8: the people standing round a dialogue, not in it — its two-shot keeps them out of the way)
     this.camRig.crowd = () => {
       const h = this.hero.pos, out = [];
-      for (const n of this.npcs) if (n.present && n.pos && !this.talkers?.has(n) && Math.hypot(n.pos.x - h.x, n.pos.z - h.z) < 16) out.push({ x: n.pos.x, y: n.pos.y, z: n.pos.z, r: Math.max(0.55, (n.bodyR || n.radius || 0.4) + 0.15), s: n.rig?.root?.scale?.y || 1 });
+      for (const n of this.npcs) if (n.present && n.pos && !this.talkers?.has(n) && Math.hypot(n.pos.x - h.x, n.pos.z - h.z) < 16) out.push({ x: n.pos.x, y: n.pos.y, z: n.pos.z, r: Math.max(0.55, (n.bodyR || n.radius || 0.4) + 0.15) * (wide(n) > 1 ? 1.35 : 1), s: n.rig?.root?.scale?.y || 1 });
       // (VISUAL-266: the pets too — the garden's Dino-Fly lying by a talk with Baldino, his neck across the two-shot)
       if (TALK266 && !this.room) for (const p of this.world?.pets || []) if (p.crowd && Math.hypot(p.x - h.x, p.z - h.z) < 16) out.push(...p.crowd());
       return out;

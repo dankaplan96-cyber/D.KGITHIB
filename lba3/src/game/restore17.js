@@ -13,6 +13,7 @@
 // draw near the old grounds. The list: one draw in the hall, hidden until written. No light, no texture, nothing
 // animated. The stall's footprint, the same for both states: a box, two round ends and the four posts (CH17-GAP).
 // Evidence: automated runtime only (SwiftShader).
+import { CRITIC } from './critic2412.js';
 import * as THREE from 'three';
 import { mergeGeos, VC } from './kit.js';
 import { STALL_SPREAD, awningFade } from './awningfade.js';   // (STALL-SPREAD, row 355: below, at the stall; ?stallspread=old none of it)
@@ -128,7 +129,7 @@ export function stall17({ group, col, gy, ox, oz, updaters = null }) {
     front: W(0, -1.25),
     spots: {
       // before: the two who disagree, in front of it, half turned to each other; after: behind the counter, facing out
-      before: { p68_hessa: W(-0.85, -1.55, face(-0.85, -1.55, 0.85, -1.35)), zmole1: W(0.85, -1.55, face(0.85, -1.55, -0.85, -1.35)) },
+      before: { p68_hessa: W(-0.85, -1.55, face(-0.85, -1.55, 0.85, -1.35)), zmole1: CRITIC ? W(1.7, -1.05, face(1.7, -1.05, -0.4, -1.9)) : W(0.85, -1.55, face(0.85, -1.55, -0.85, -1.35)) },   // (CRITIC-2412 C4: by the counter's end: his hood stood over the other two)
       after: { p68_hessa: W(-0.6, 0.95, Math.PI), zmole1: W(0.6, 0.95, Math.PI) },
     },
     set({ on = false, built = false, pick = 'a' } = {}) {

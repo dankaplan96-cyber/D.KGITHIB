@@ -65,6 +65,8 @@ const TW = {
   // dusk, the blue hour (the user: "twilight … a real, longer, beautiful phase"): the second sun just gone, its glow low
   // on the horizon going from orange to rose, the zenith a deep blue, the first stars, the lamps coming on
   dusk: S({ tint: '#7a6c96', m: 1, sun1: { col: '#ffb898', k: 0.45 }, sun2: { az: [-0.25, 1], el: -1.5, col: '#ff5a2a', k: 0, r: 4.6 }, d1: 0, zen: '#18245c', hor: '#c8707a', scat: ['#ff7040', 0.8], cloud: '#8a5a7a', hemi: '#8a84c4', ground: '#30283c', hemiK: 0.98, sea: [0.5, 0.42, 0.6], fogK: 0.86, stars: 0.35, moon: 0.4, lamps: 2.1, glow: 1.4, shadow: 0.7 }),
+  // eve (CRITIC-2412 A3; pinned only, never in the day's round): dusk's sky over a lighter ground, for a feast that must be seen
+  eve: S({ tint: '#84749e', m: 1, sun1: { col: '#ffb898', k: 0.75 }, sun2: { az: [-0.25, 1], el: -1.5, col: '#ff5a2a', k: 0, r: 4.6 }, d1: 0, zen: '#18245c', hor: '#c8707a', scat: ['#ff7040', 0.8], cloud: '#8a5a7a', hemi: '#8a84c4', ground: '#6a5a70', hemiK: 2.1, sea: [0.5, 0.42, 0.6], fogK: 0.86, stars: 0.35, moon: 0.4, lamps: 2.1, glow: 1.4, shadow: 0.7 }),
   dawn: S({ tint: '#c8b0c0', m: 0.7, sun1: { col: '#ffd0c0', k: 0.7 }, sun2: { az: [0.62, -0.78], el: 1.6, col: '#ff8a70', k: 0.45, r: 3.4 }, d1: 0.6, zen: '#2a3878', hor: '#e09c9a', scat: ['#ffa090', 0.75], cloud: '#eaa8b2', hemi: '#9a9ad0', ground: '#3a3446', hemiK: 0.84, sea: [0.72, 0.66, 0.82], fogK: 0.78, stars: 0.25, moon: 0.35, lamps: 1.5, glow: 0.6 }),
 };
 // Zeelich (one sun): its lavender day gets a dome (it had none: a flat fog-coloured background); a rose sunset with the
