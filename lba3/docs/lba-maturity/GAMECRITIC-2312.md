@@ -2,6 +2,10 @@
 
 *Work in progress: chapters are added as they are played.*
 
+*Correction of 24.12: my first runs used a switch that also turns off the journey films and the close camera scenes. I played
+the cave, the second half of chapter 2, chapter 3 up to the lighthouse, and chapters 5, 6, 7, 15 and 16 again with them on. S1, V1, V4, Z1, L2, X2 and D1 were wrong or too hard, and are corrected
+or withdrawn in place. The other camera findings of those chapters stand. The console scene in chapter 3 (Z9) and chapters 8 to 14 were not checked again; they have few such scenes.*
+
 How to read this. **Played** = done with real inputs by a scripted player. **Seen** = judged from a picture.
 **Read** = from the source only. Picture numbers (A5, B3...) are in `critic-2312/`. Sizes: S = an hour, M = a day,
 L = more. The cloud draws in software, so nothing here is about speed.
@@ -99,7 +103,7 @@ when the mills stop, and says so. Talks outdoors are filmed well.
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| Z1 | The first sight of a new planet is a wall with a door (B5). The text speaks of a pink sky and islands on cotton wool. | It should be the picture he remembers. | Two shots before the wall: the ship over the clouds, then the town from the pad's rail. **S to M** | seen |
+| Z1 | *Corrected: the arrival has a film,* and it is good: the ship before a violet planet, then over the clouds, then down on the pad. After it the first picture he plays in is a wall with a door (B5), and the narrator speaks of a pink sky and islands. | The lovely view stops where the play begins. | Start the talk facing the clouds, not the gate. **S** | seen with films on |
 | Z2 | The sky is pale grey-white, and the ground is the same grey gravel in every street. | The lovely houses stand in fog. | A warmer sky as the text says; paving in the streets, gravel only at the edges. **M** | seen |
 | Z3 | The lift job names each act: hook the chain, ring the bell, back down, the switch, step on, push the cart. | Six orders in a row. He obeys and never solves. | One goal, "Get the water cart up". Kell's lines already hold the clues. Steps only in the journal. **S** | played |
 | Z4 | At the top of the old mill the cog is taken behind the turning sail, and on the climb the deck fills the view (B9, B10). | The best view on the island and the chapter's prize are both hidden. | A fixed camera from the town side for the last landing. **S** | played |
@@ -142,7 +146,7 @@ changes sides because Twinsen quotes his own words back to him, which is good wr
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| S1 | The glider goes from the hangar floor straight to the snow, already landed (C1, C2). The launch is one line of text. | This is the chapter's big moment, and it is skipped. | Ten seconds of film: the roof, the wind, the dunes below. Later perhaps a short steered glide. **M** | played |
+| S1 | *Corrected: there is a film.* The glider leaves the desert and comes in over the pines, about five seconds in all, with the pilot unseen. | A pretty picture, but short for the bravest thing he has done so far. | One more shot, of the two of them in the glider with the dunes below. **M**, not urgent | seen with films on |
 | S2 | The vent opens and two plumes rise "far to the south", but the picture shows Twinsen, a bush and a cliff (C3). | The reward for the whole chapter is told, not seen. | Turn the camera to the plumes for three seconds. **S** | played |
 | S3 | A bush covers half of Twinsen in all of Dallan's talk (C4). | The best talk of the chapter. | Move the bush 2 m. **S** | played at reading pace |
 | S4 | In the landing talk the glider's wing hides Hesk and Twinsen (C5). | First picture of a new land. | Turn the glider a quarter, or stand Hesk at its nose. **S** | played |
@@ -161,7 +165,7 @@ right humour. The village and the monastery look good (D1, D2).
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
 | L1 | The goal says "watch the gauge by the winch, crank only on green" before Tashi and Dawa have said a word about the kicks. | The rule is given away, and then the talk explains it again. | Goal: "Winch Tashi and Dawa up". The gauge and the talk are enough. **S** | played |
-| L2 | The wizard stands with his back to the camera in the middle of every winch picture (D3). | He covers the platform, which is what matters. | Send him to the right of the crates after the ward. **S** | played |
+| L2 | *Withdrawn in the main: with the camera scenes on, the winch pictures are good,* and the platform is seen all the way up. The wizard is still in front in the first one. | | Send him to the right of the crates after the ward. **S** | seen with films on |
 | L3 | Yorna is so large that her head or belly covers whoever else speaks (D4, D5). | Tashi's warning and the goodbye with Pim are lost behind her. | In talks of three or more, stand her at the back; or give the camera search her real width. **S to M** | played at reading pace |
 | L4 | Yorna, station, Pim, icefall, Pim, station, Yorna: six walks for one fuse. | It is the third "first do me a favour" in three chapters (rope, jar, kite). | Let Pim follow him to the icefall, and hand over the fuse there. **S** | played |
 | L5 | The cliff behind the lift is one flat dark sheet. | It is the backdrop of the whole second half. | Ledges with snow, icicles, a little colour change. **M** | seen |
@@ -178,10 +182,10 @@ Tashi answers the signal with his belt buckle. Two suns and turning mirrors make
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| V1 | Sendell speaks to him for the first time, in the same far corner shot as the rest of the room (E1). | The great meeting of the middle of the game looks like any other line. | Dim the room, bring the camera to the crystal and his face, let the light move with her words. **M** | played at reading pace |
+| V1 | *Corrected:* the camera does come nearer for Sendell's first words, but it is one picture of Twinsen's back and a lamp-sized crystal for eight lines (E1 shows it without the camera scene). | The later meeting (chapter 15) shows how good this can be: his face in profile, her light filling the room. | Use the same picture here: from the side, his face lit by her. **S** | seen with films on |
 | V2 | The dome is a square stone room with no dome and no sky (E1). | The outside promises an observatory. | A round wall or a ring of ribs, an open slit, a star floor. **M** | seen |
 | V3 | "Below, Citadel is not the island Twinsen left", while the picture shows a bare plateau, a sign and a windsock (E3). | The turn to the evacuation is told, not shown. | One wide shot of the ships and the queue on the bridge. **S** | played |
-| V4 | The second glider flight is skipped too, like the first (S1). | Two flights, none seen. | One short film with two endings serves both. **M** | played |
+| V4 | *Withdrawn: the second flight has its film too* (the monastery, then Citadel from the sea). | | | seen with films on |
 | V5 | Six lines of radio are spoken over his back at the vent (E2). | Arthur's fear is the emotional point. | Cut to Twinsen's face for "WE'RE not on it!". **S** | played |
 
 **Keep when merging:** the telescope that points down; Sendell; "That's where we keep the goats now."
@@ -324,8 +328,8 @@ began. It is the right ending, and it lands.
 
 | # | What the player sees | Why it matters | Fix | How sure |
 |---|---|---|---|---|
-| X1 | The whole last meeting with Vesk is filmed from above the dome. He and Twinsen are twenty pixels tall for 24 lines, the coil bursting included (N1, N2). | The face-to-face the story has built since chapter 2 has no faces. | Four close pictures: Vesk at the console, the coil, the drag from the sparks, the guards. This is worth more than any other camera job left. **M** | played at reading pace |
-| X2 | Sendell's chamber: twelve lines from one far picture (N3). | The oldest friend from LBA returns, and we never see her. | Two shots: she fills the light, and him looking up. **S to M** | played |
+| X1 | (Checked again with every film and camera scene on: true.) The whole last meeting with Vesk is filmed from above the dome. He and Twinsen are twenty pixels tall for 24 lines, the coil bursting included (N1, N2). | The face-to-face the story has built since chapter 2 has no faces. | Four close pictures: Vesk at the console, the coil, the drag from the sparks, the guards. This is worth more than any other camera job left. **M** | played at reading pace |
+| X2 | *Withdrawn: this is one of the best pictures in the game.* The camera comes down beside him, his face in profile, her light filling the chamber. (N3 shows the room before the camera moves.) | **Use it as the model for the Core (X1), Jory (H1) and the hearing (A1).** | | seen with films on |
 | X3 | After a fall at the stepping stones he stands behind a big lit crystal, seen only as a blue ghost, with the ledges up hidden too (N4). | He is lost in a pit in the dark, and the way out can't be seen. | Fade that crystal, or move the ledges to the camera's side. One lamp at the first ledge. **S** | seen; the fall was my script's |
 | X4 | "Set a relay where it sees both doors" hangs under every goal in three halls. | One more errand through the best halls, and its use is not felt: the fight's radio needs it only in words. | One relay, in the machinery hall, where the puzzle is good. **S** | played |
 | X5 | In the fight three of the five radio jobs stop the action for a box with a wheel or dials. | The guardian waits while he turns dials. | Let the fight go on at half speed, or make the dials' answer one knock at the right beat. **M**; needs people | played |
