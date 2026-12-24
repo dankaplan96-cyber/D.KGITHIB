@@ -2533,8 +2533,10 @@ const LEFT = new Set(), leave = (names) => { for (const n of names) if (!POLY[n]
 // and named in LATE_POLYS: the game builds every person wearing the stand-in for it again, in the model (Game
 // rebodyLate). Twinsen's own model is not rebuilt on him (his equipment): his file has three more tries at startup.
 export const LATE_POLYS = [];
+let STEPPED = false;   // (the start has given its models their steps)
 function lateModel(n, j, pre) {
   if (POLY[n]) return;
+  if (pre && LOADLIMIT && !STEPPED) { POLY[n] = j; return; }   // (LOADLIMIT-2312: here while the start still waits for another: it takes its steps with them, once)
   const ao = aoMapOf(j);
   if (pre) {
     if (n !== 'twinsen' && (LOOK.size || ZOE_HAIR !== 'old')) j = lookModel(n, j, POLY.twinsen);
@@ -2583,6 +2585,7 @@ export async function preloadCharacters() {
     if (LOADLIMIT) { let d = null; await untilQuiet(jsonRetry(`assets/poly/twinsen-sleeve${sv}.json`).then((j) => { d = j; })); if (d) POLY.twinsen = applyPolyDelta(POLY.twinsen, d); }   // (row 462)
     else try { const r = await fetch(`assets/poly/twinsen-sleeve${sv}.json`); if (r.ok) POLY.twinsen = applyPolyDelta(POLY.twinsen, await r.json()); } catch { /* the default sleeve */ }
   }
+  STEPPED = true;
   const tw = POLY.twinsen;
   const ao = Object.fromEntries(names.map((n) => [n, aoMapOf(POLY[n])]));   // (CHARS-SOFT 3: from the files as loaded, before the looks' model steps)
   if (LOOK.size || ZOE_HAIR !== 'old') for (const n of names) if (POLY[n]) POLY[n] = lookModel(n, POLY[n], tw);
