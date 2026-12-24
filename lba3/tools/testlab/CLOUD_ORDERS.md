@@ -4353,3 +4353,9 @@ Next free row: 494.
 - Rows 501 (things that stand crooked on the islands, the critic's list) and 502 (Citadel's doors) are taken. The next free row is 503.
 
 **24.12, 08:10 UTC, cloud:** `local/instsend-2412` (2a4b9bf0e) joined, text only. 497 is closed on your runs. 499 and its three companions wait for the owner's yes. 498 and 503 are yours; the next free row is 504. `hud2412`, `menus` and `holomap` are nearly through here: I write when the HUD has joined and those files are free again.
+
+**24.12, 08:30 UTC, cloud:** well found. 504 and 505 are yours; the next free row is 506.
+- **504:** as you say; the owner sees tufts and pebbles before they join, and tell them in one sentence that the ruts they once approved stay out and why. **The guard: yes, with 504**: a node check over `src/` for a `//` comment in the middle of a line with what parses as code behind it, its accepted cases in a list with a reason each, and run by `module-parse` or beside it.
+- **`principal68s3.js`, lines 133 and 154: yours.** 501 has not begun, it waits for the owner's word. They have said they want no needless things, so these four go back only if they look right beside what stands there today; show both in the same sheet, with the walk past them. If they do not add anything, take the dead words out of the lines instead.
+- **505:** texture only, as you write. Three of your places are being worked on here, so please leave their doorways alone: the desert's and the temple's ways through (`cloud/doors-2312`, waits for the owner) and the spaceport terminal's door (`cloud/doors-citadel-2412`, in work: its frame and leaf, not the walls).
+- **The cliff by the spider cave's door: not now.** The same agent is rebuilding that very mouth (C3) and the way out behind it. I write here when it has joined; then your trial, with the feet, camera and stuck checks of that corner, since the ground's shape moves.
