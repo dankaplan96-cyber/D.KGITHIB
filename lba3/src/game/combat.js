@@ -382,7 +382,7 @@ export class HeroCombat {
   iframes() { const D = COMBAT.dodge; const t = D.dur - this.dodgeT; return this.dodgeT > 0 && t >= D.iStart && t <= D.iEnd; }
   // drop everything: dialogue, pause, scene change, load
   reset() {
-    this.buf.clear(); this.ballAgain = null; this.move = null; this.dodgeT = 0; this.dodgeCool = 0; this.throwing = null; this.holding = null; this.holdT = 0; this.pulseT = 0; this.combo = 0; this.comboT = 0;
+    this.buf.clear(); this.ballAgain = null; this.quick = null; this.move = null; this.dodgeT = 0; this.dodgeCool = 0; this.throwing = null; this.holding = null; this.holdT = 0; this.pulseT = 0; this.combo = 0; this.comboT = 0;
     const h = this.hero; if (h.rig.atk) h.rig.atk = null;
     // (a throw cut short never plays on: no whip or follow-through of a ball that was not thrown)
     h.rig.over = null; h.rig.chargeFull = false;
@@ -518,6 +518,13 @@ export class HeroCombat {
       else this.notReady();
     }
     if (this.throwing) return out;
+    // (HUD-2412: a spell cast from its place on the screen, quickbar2412.js: aimed, paid for and cooled as with the attack key,
+    //  what he holds stays in his hand)
+    if (this.quick && this.holding !== 'heavy') {
+      const q = this.quick;
+      if (g.time > q.t || !this.has(q.w)) this.quick = null;
+      else if (this.shotCool <= 0) { this.quick = null; this.shoot(q.w, mAim); return out; }
+    }
     // the attack button with what is equipped (PAD-1412: on the pad, with the ball in hand, the fists)
     const w = this.meleeOf();
     if (w === 'sword' && attackDown && this.holding === 'heavy') {
@@ -542,8 +549,7 @@ export class HeroCombat {
         // the blowgun, the laser pistol, the lightning spell (weapons.js): a short planted shot
         this.buf.take('attack', this.now);
         if (this.shotCool > 0) { if (input.pressed('attack')) this.notReady(); }
-        else if (g.weapons?.fire(w, mAim)) { const D = g.weapons.def(w); this.shotCool = D.cool; this.pulseT = D.lock; this.pulseAnim = g.weapons.castAnim(w); }
-        else this.notReady();
+        else this.shoot(w, mAim);
       } else if (TOOLS.has(w)) {
         // Arthur's pocket set (a squeal), Bram's pump lance (a jet), Ilka's fork (a note), the Esmer line (a cast), the heat
         // flask (a blast): tools.js keeps their cooldowns, the tank and the heat
@@ -559,6 +565,14 @@ export class HeroCombat {
     }
     return out;
   }
+
+  shoot(w, aim) {
+    const W = this.g.weapons;
+    if (!W?.fire(w, aim)) { this.notReady(); return false; }
+    const D = W.def(w); this.shotCool = D.cool; this.pulseT = D.lock; this.pulseAnim = W.castAnim(w);
+    return true;
+  }
+  quickCast(w, keep) { this.quick = { w, t: this.g.time + keep }; }
 
   canDodge() {
     if (this.dodgeCool > 0 || !this.hero.onGround) return false;

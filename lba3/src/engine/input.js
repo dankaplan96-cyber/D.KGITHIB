@@ -26,6 +26,8 @@ const KEYMAP = {
   swap: ['KeyR'],
   weapons: ['KeyX'],
   tswitch: ['KeyT'],
+  // (HUD-2412, game/quickbar2412.js: the six places for spells and items)
+  q1: ['Digit5'], q2: ['Digit6'], q3: ['Digit7'], q4: ['Digit8'], q5: ['Digit9'], q6: ['Digit0'],
 };
 
 // Rebinding: an action's first key can be replaced (the arrows / F-keys alternatives stay)
