@@ -3,6 +3,7 @@
 import { STR } from '../../i18n.js';
 
 Object.assign(STR.he, {
+  room_spidercave: 'מערת העכביש', room_monsterroom: 'מערת המפלצת',
   l165g_spider_name: 'הטוֹוה הזקנה',
   l165g_tw_spider: 'זה לא קורי עכביש. זה בית.',
   l165g_toast_legs: 'הרגליים הקדמיות שלה הודפות את הכדור. תפגע בה כשהיא מושכת את החוט בחזרה.',

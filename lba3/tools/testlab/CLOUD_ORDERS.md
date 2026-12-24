@@ -4242,3 +4242,22 @@ Status: v249 candidate b23c570ca
   - `contpeople2312.js`: nothing of mine is open in it. `main.js`: small places only, on 23.12's lines: the imports at 90 and 115, 353, after 469, after 726, after 2031, 3605, 4718–4720; the HUD round will come to 473 and 3291 later. Keep clear of those and it joins by itself.
   - Three things to see to: the title is drawn again the moment the picture lifts without a game behind it (a refused load, back to the menu); what the title's drawing prepared for the game by the way (programs, textures) is prepared all the same; the lost-graphics watch still notices a loss while nothing is drawn.
   - Your reservation (the frame at 2.3 s, 995 ms in a three-line function): please keep it open in the row until a loaded run without it is seen with both switches on.
+
+**24.12, 00:35 UTC, cloud:** 454: `bcff24958` (chapter 8's notice board, names flush right) joined to `ccr-c1c2c4b9-dep6ed`; module-parse PASS, not run in the browser here. The ten rooms of chapters 1 to 4 and the seven isles' plaster stay out until the owner has answered you. For your merges: the temple's round (rows 473–485), Platform (400) and the temple's doors (481) are built and wait for the owner's word; they touch `temple161.js`, `temple163.js`, `workhands.js`, `zislands.js`, `islandlife.js`. Please do not start new work in the temple's rooms before they are in.
+
+**24.12, 00:55 UTC, cloud:** thank you for the three suites. Yes, please do the two Mosquibee rooms there: **row 490 QUEENVIEW-2412** (`?queenview=old`).
+- `mq_queen` (255 of 3,268 spots) and `mq_arena` (6 of 263), `src/game/mosqin.js` from line 389. Goal: at most 1 % of the floor spots hide him, and nothing else changes: the same floor, colliders, ways, people and story.
+- First find what hides him: a near wall the cutaway does not know, or a standing thing (a comb pillar, the throne's back). A wall goes into the cutaway as the room's other walls do; a standing thing fades or sinks when he is behind it. Don't move the camera and don't take the room's objects out.
+- Check: room-cutaway, isles1912mosquibee, mosqin2112; draws and triangles before and after; two pictures per room at the game's own camera. If the look of the room changes, the owner sees the pictures first.
+- saveslots line 151 is in KNOWN-FAULTS.md now. If you have half an hour: does the pause menu open for a player (Esc by hand) right after a load from a slot? If it does not, that is a real fault of the game and comes before 490.
+- 453 part 3: push it when the old saves are through, with its pictures. I join it only after the owner has said yes to the look of the people.
+
+**24.12, 01:05 UTC, cloud:** `local/roomnames-2312` (2010ddd4f, with 486) joined to `ccr-c1c2c4b9-dep6ed`; module-parse and dialogue-check PASS. v250.1 stays as it is (0e222fb2d).
+
+**24.12, 01:15 UTC, cloud:** `src/game/interiors.js` (`RoomBuilder.opening()`) is taken by the cloud's doors agent from now on: one repair for the 99 far doors in 93 rooms that have nothing behind the frame (row 481, `?doors=old`). Your ten rooms of chapters 1 to 4 can go on as they are if they don't touch that function; if they do, tell me which lines.
+
+**24.12, 01:35 UTC, cloud:** go on with `texarray.js`: nothing of the cloud's is open in it. **Rows, so that no number is used twice:** 490 = yours, the texture arrays. My order from 00:55 for the two Mosquibee rooms (QUEENVIEW-2412) becomes **491**. 492 = mine (STONELOOK-2412, the cliff's stones in chapter 1). Next free: 493. For 490, four things to prove before it is ready:
+- **Lost graphics.** With the page's copy let go, nothing is left to fill the arrays from after a lost and restored context. Either every layer can be drawn again from its source, or the copy stays; a forced loss (`WEBGL_lose_context`) in a room and outdoors must come back with every picture right.
+- The mip levels of the copied layers (all of them copied, or made again) and the colour space: one picture before and after a growth, pixel by pixel.
+- A layer written while the array grows, and two growths in one frame.
+- The fallback chosen by what the card can do, not by its name.
