@@ -1,7 +1,8 @@
 # PLACES-2512: things that stand in an odd place, and fences he walks through
 
 The owner, 25.12: check the fences that were left (registry row 550), and lamps or things standing in an odd place, in
-the middle of a path or a corridor. **Checked and listed only; nothing is changed in the game.**
+the middle of a path or a corridor. Listed first; then the owner's "yes" to all 12, and
+they are mended (below). One switch, on by default: `?places2512=old` is the game before it.
 
 ## How
 
@@ -21,7 +22,7 @@ the middle of a path or a corridor. **Checked and listed only; nothing is change
 | 2 | Knartas, the flag fences (2272.4, 1788 to 1790; 2233.8, 1765 to 1767) and lengths by the harbour steps (2204 to 2207, 1781) | he walks through | by keys at the first two; by the physics' step at the steps |
 | 3 | Ballastra, the rails on both sides of the quay's stair (3006.5 and 3009.8, -2989.2) | he walks through, onto the steps | by keys |
 | 4 | Celebration, the lamp between the house and the tower (2886.3, 1800.9) | in the middle of the way | 1.48 m and 1.68 m free beside it |
-| 5 | Desert Island, two bare poles on the quay behind the house (3337, -20.6 and -16.4) | in the middle of the way, holding nothing | 2.19 m and 1.69 m free |
+| 5 | Desert Island, two bare poles on the quay behind the house (3337, -20.6 and -16.4) | in the middle of the way. It is a washing line by Old Hanna's lodging; its cord was too thin to see | 2.19 m and 1.69 m free |
 | 6 | Citadel, the rock before the little jetty (-86.0, 92.3) | on the path's line, at the jetty's foot | 1.26 m across |
 | 7 | Otringal, a flower tub on the bare cliff (1899.8, 1878.3) | alone on a slope, nobody's; one side 24 cm in the air | place-scan |
 | 8 | Esmer hangar (13407, 3.2) | a sheet standing on its corner, leaning on nothing | |
@@ -33,6 +34,25 @@ the middle of a path or a corridor. **Checked and listed only; nothing is change
 Cause of 1 and 2: `zislands.js`, `small()`: a small thing beside a steep cell gets no collider, because a slide was once
 held against one. A terrace's edge is always beside a steep cell. A mend must keep the slide free from below and must not
 shut the Platform house's door (3906.9, 1757.2; SMALLFIX-27-11).
+
+## Mended
+
+| # | Now |
+|---|---|
+| 1, 2 | the railings are solid beside a steep cell too, from their own foot up, on Otringal and Knartas only (`places2512.js` railSolid) |
+| 3 | the two rails are solid |
+| 4 | the lamp stands at the tower's foot |
+| 5 | the line is 1 m nearer the quay's wall, its cord thicker with pegs on it; the washerwoman's marks go with it |
+| 6 | no boulder at the jetty's foot |
+| 7 | no tub on the cliff |
+| 8 | the hull panel leans on the crates, as it was meant to |
+| 9 | the chairs face the table |
+| 10 | the lamp stands at the wall, by the plant and the map |
+| 11 | the candle stands at the south wall, the cupboard at the north wall |
+| 12 | the two stands behind the masters' table are at the back wall; the lantern is at the yard's west wall; the sacks are beside the deliveries |
+
+`tests/places2512.mjs`: he walks at 11 railings by keys and is held; the ten ways are clear. `OLD=1` finds every fault
+as it was.
 
 ## Looked at and left
 
