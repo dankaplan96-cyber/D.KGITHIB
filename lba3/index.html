@@ -24,6 +24,9 @@
   <!-- TITLE-2412 (row 509): the star map of the loading screen and the title (src/boot/globe2412.js, src/game/title2412.js); its
        styles hold only under :root.t2412. `?title2412=old`: both screens as before -->
   <link rel="stylesheet" href="css/title2412.css">
+  <!-- MENUS-2512 (row 551): the menus in the title's style. `?menus2512=old`: as before -->
+  <link rel="stylesheet" href="css/menus2512.css">
+  <script>if (!/[?&]menus2512=old\b/.test(location.search)) document.documentElement.classList.add('m2512');</script>
   <script>if (!/[?&]title2412=old\b/.test(location.search)) { document.documentElement.classList.add('t2412'); (function (l) { l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = 'assets/globe2412.json'; document.head.appendChild(l); })(document.createElement('link')); }</script>
   <script type="importmap">
     { "imports": { "three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
