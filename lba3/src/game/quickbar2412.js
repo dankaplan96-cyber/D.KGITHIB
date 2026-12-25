@@ -104,7 +104,7 @@ const BETWEEN_BAR = `
 .qslot .qi, .qslot .qi svg { width: 24px !important; height: 24px !important; }
 .qslot .qk { left: 2px; top: 1px; } .qslot .qk kbd { min-width: 0; padding: 0; font-size: 10px; border: 0; background: none; box-shadow: none; color: #fff; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
 /* (a pad's signs, up while RT is held, over the places: inside them they hid the pictures) */
-.qslot .qk:has(kbd.pg) { left: 50%; top: -23px; transform: translateX(-50%); } .qslot .qk kbd.pg { font-size: 19px; }
+.qslot .qk:has(kbd.pg) { left: 50%; top: -31px; transform: translateX(-50%); } .qslot .qk kbd.pg { font-size: 19px; }
 .qslot .qn { font-size: 11px; right: 3px; bottom: 1px; }
 .qslot .qc { border-radius: 9px; }
 .qslot.on { border-color: var(--accent); box-shadow: 0 0 8px rgba(255, 207, 74, 0.4); }
