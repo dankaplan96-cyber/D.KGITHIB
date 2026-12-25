@@ -4598,3 +4598,5 @@ Dan, 25.12: "give the local agent a task, with the graphics card and Blender, to
 **Checks, short ones, after each group:** `faces2412`, `people2412`, `cast-rounds`, `island-people`; a new small one: no hair, ear, beard or hand piece more than 5 mm from what it belongs to, in every movement; the triangles of every person before and after. Frame time on the RTX once at the end, in the Citadel square; on the Acer only if Dan has it free.
 
 **Joining:** nothing goes into the game's main branch before Dan has seen that group's pictures and said yes. Write here when a group is ready; I join it and it goes into the next version. The next free row is 557.
+
+- 25.12, from the cloud: `cloud/places-2512` has joined the head (row 550: railings on Otringal, Knartas and Ballastra hold him, twelve things moved out of ways; `?places2512=old`), for the version after v252.
