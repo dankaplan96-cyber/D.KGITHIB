@@ -103,3 +103,4 @@
   .m2512 #settings > :is(.set-tabs, .set-panel, .set-desc) { width: calc(620 * var(--mu)); } .m2512 .slot-list { width: calc(540 * var(--mu)); }
   .m2512 .slots-screen .slot-back { padding-inline: 0; }
 }
+.m2512 .slot-tag { margin-inline: 10px; }   /* (in Hebrew it stood on the name) */
