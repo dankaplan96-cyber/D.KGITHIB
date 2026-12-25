@@ -90,6 +90,7 @@ body.hud2412 #weapon .cap kbd { margin: 0; font-size: 11px; min-width: 18px; pad
 body.hud2412 #weapon .alt { position: absolute; right: 4px; bottom: calc(100% + 8px); white-space: nowrap; opacity: 0.95; text-shadow: 0 1px 2px #000, 0 0 3px #000; } body.hud2412 #weapon .alt:empty { display: none; }
 body.hud2412 #minimap { bottom: 86px; }
 /* the behaviours: the old row, small, the name on the one in use */
+body.hud2412 #hud.busy #behaviour, body.hud2412:has(.screen:not(.hidden)) #behaviour { visibility: hidden; }   /* (over the Holomap, in a talk, in the menus: aside, as the rest) */
 body.hud2412:not(.beh-cross) #behaviour { gap: 5px; align-items: flex-end; }
 body.hud2412:not(.beh-cross) .beh { width: 40px; height: 40px; box-sizing: border-box; padding: 0; border-width: 1px; border-radius: 10px; opacity: 0.72; display: flex; align-items: center; justify-content: center; }
 body.hud2412:not(.beh-cross) .beh .ico { width: 24px; height: 24px; margin: 0; } body.hud2412:not(.beh-cross) .beh .lbl { display: none; }
