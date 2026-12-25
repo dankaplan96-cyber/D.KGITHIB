@@ -1,5 +1,5 @@
 // DOORS-2412 (registry row 502, src/game/doorscit2412.js): the Citadel's twelve redrawn ways, walked by the keys (the
-// player harness). Each way from about 2.6 m before it: in, on the next place's floor and still there a second later, out
+// player harness). Each way from about 2.6 m before it (or from where he arrives, where the level ground ends sooner): in, on the next place's floor and still there a second later, out
 // again by the same way, on the ground he came from; then the same once more (the place built already).
 //   A  from the island: the tent, the hostel's back way, the spider cave, the tavern, the pump house, both doors of the
 //      spaceport, the Water Office, the fort's passage
@@ -17,6 +17,8 @@ await ev(() => {
   // (someone speaks to him on the way: heard out, then on)
   window.walk = (e) => { let r; for (let n = 0; n < 5; n++) { r = P.through(e.x, e.z).r; if (r !== 'state:dialog') break; P.settle(); } P.settle(); return r; };
   window.wait = () => { for (let n = 0; n < 60; n++) G.step(1 / 60); P.settle(); };
+  // (walked in good health, in play: a fall or a blow on the way is a failure of its own, not only the one that ends the game)
+  window.well = () => ({ state: G.state, hp: G.hero.hp });
   window.near = (l, x, z) => l.sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
 });
 const good = (o, room, to) => !!o.a && [o.a, o.b].every((t) => t.in.room === to && t.in.on && t.stays && t.out.room === room && t.out.on);
@@ -27,12 +29,15 @@ if (ONLY.includes('A')) for (const [name, room, k] of [['C1 the tent', 'wtent', 
     if (k === 'back') { const q = outs.find((x) => x.e.to === 'asylum-out').q; ds = [near(ds, q.x, q.z)]; }
     const d = ds[k === 'back' ? 0 : k]; if (!d) return { none: S.doors().filter((x) => (x.region || 'citadel') === 'citadel').map((x) => x.room) };
     const q = outs.map((x) => x.q).sort((a, b) => Math.hypot(a.x - d.x, a.z - d.z) - Math.hypot(b.x - d.x, b.z - d.z))[0], m = Math.hypot(q.x - d.x, q.z - d.z) || 1;
-    const far = [2.6, 2.2, 1.9].map((t) => ({ x: d.x + (q.x - d.x) / m * t, z: d.z + (q.z - d.z) / m * t })).find((p) => { const y = G.physics.groundAt(p.x, p.z, G.physics.groundAt(q.x, q.z, 99) + 1); return !G.physics.blockedAt(p.x, p.z, y + 0.3, 0.3); }) || q;
-    if (G.room) G.exitRoom(far, true, true); else { G.hero.pos.set(far.x, G.physics.groundAt(far.x, far.z, 99), far.z); } G.step(0.3); P.settle(); o.from = here();
+    // (on the arrival spot's own level, the ground round it too: 2.6 m before the fort's passage is past the cliff's edge. Set
+    //  down there he fell, was put back on that same spot, his last safe one, and fell again until the game was over: DOORS-2512)
+    const y0 = G.physics.groundAt(q.x, q.z, 99), level = (x, z) => Math.abs(G.physics.groundAt(x, z, y0 + 1) - y0) < 0.6;
+    const far = [2.6, 2.2, 1.9].map((t) => ({ x: d.x + (q.x - d.x) / m * t, z: d.z + (q.z - d.z) / m * t })).find((p) => [[0, 0], [0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]].every(([x, z]) => level(p.x + x, p.z + z)) && !G.physics.blockedAt(p.x, p.z, G.physics.groundAt(p.x, p.z, y0 + 1) + 0.3, 0.3)) || q;
+    if (G.room) G.exitRoom(far, true, true); else { G.hero.pos.set(far.x, G.physics.groundAt(far.x, far.z, 99), far.z); } G.step(0.3); P.settle(); o.from = here(); o.well = [well()];
     for (const t of ['a', 'b']) { const w = o[t] = {}; w.r = walk(d); w.in = here(); wait(); w.stays = here().room === w.in.room; if (w.in.room !== room) return o;
-      const e = near((G.room.exits || []).filter((x) => x.to), G.hero.pos.x, G.hero.pos.z); w.r2 = walk(e); w.out = here(); w.off = +Math.hypot(w.out.at[0] - d.x, w.out.at[1] - d.z).toFixed(1); wait(); }
+      const e = near((G.room.exits || []).filter((x) => x.to), G.hero.pos.x, G.hero.pos.z); w.r2 = walk(e); w.out = here(); w.off = +Math.hypot(w.out.at[0] - d.x, w.out.at[1] - d.z).toFixed(1); wait(); o.well.push(well()); }
     return o; }, [room, k]);
-  check(`${name}: in and out by the keys, twice`, good(r, 'citadel', room), r);
+  check(`${name}: in and out by the keys, twice, unhurt`, good(r, 'citadel', room) && r.well.every((w) => w.state === 'play' && w.hp >= r.well[0].hp), r);
 }
 if (ONLY.includes('B')) for (const [name, room, to] of [['C7 the sewer to the treasure room', 'sewer', 'sewervault'], ['C7 the sewer\'s stair to the tent', 'sewer', 'wtent'], ['C8 the globe\'s room and back', 'sewer', 'sewerglobe']]) {
   const r = await ev(([room, to]) => { const G = game, o = {}; for (const id of [room, to]) G.regions.ensure(id, 'doorswalk'); G.story.regionBuilt?.([room, to]); G.story.sewers?.applyRooms?.();
