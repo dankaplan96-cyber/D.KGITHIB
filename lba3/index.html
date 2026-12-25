@@ -26,7 +26,8 @@
   <link rel="stylesheet" href="css/title2412.css">
   <!-- MENUS-2512 (row 551): the menus in the title's style. `?menus2512=old`: as before -->
   <link rel="stylesheet" href="css/menus2512.css">
-  <script>if (!/[?&]menus2512=old\b/.test(location.search)) document.documentElement.classList.add('m2512');</script>
+  <script>if (!/[?&]menus2512=old\b/.test(location.search)) document.documentElement.classList.add('m2512');
+    if (!/[?&](inv|menus)2512=old\b/.test(location.search)) document.documentElement.classList.add('i2512');   /* INV-2512 (row 552): the inventory and the journal too */</script>
   <script>if (!/[?&]title2412=old\b/.test(location.search)) { document.documentElement.classList.add('t2412'); (function (l) { l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = 'assets/globe2412.json'; document.head.appendChild(l); })(document.createElement('link')); }</script>
   <script type="importmap">
     { "imports": { "three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }

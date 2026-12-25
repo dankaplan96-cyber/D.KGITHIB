@@ -105,3 +105,44 @@
 }
 .m2512 .slot-tag { margin-inline: 10px; }   /* (in Hebrew it stood on the name) */
 .m2512 #controls .ct-tune .seg button { flex: 1 1 auto; padding-inline: 4px; }   /* (Hebrew's long choices clear of the chosen one) */
+
+/* ---- INV-2512 (row 552; Dan, 25.12): the inventory and the journal in the same style. Colours, letters and place only: their
+   boxes keep their sizes (the pages are measured by them). `?inv2512=old`: as before */
+.i2512 #inventory { font-family: Rubik, system-ui, sans-serif; color: var(--ink25); background: rgba(3, 6, 13, 0.8); }
+.i2512 .inv-panel { border: 0; background: none; box-shadow: none; } .i2512 .inv-panel::before, .i2512 .inv-panel::after { content: none; }
+@media (min-width: 900px) and (min-height: 481px) {
+  .i2512 #inventory { justify-content: flex-end; padding-right: calc(var(--right25) - 26px); box-sizing: border-box; background: linear-gradient(to left, rgba(3, 6, 13, 0.96), rgba(3, 6, 13, 0.92) 66%, rgba(3, 6, 13, 0.5) 82%, rgba(3, 6, 13, 0.12)); }
+}
+.i2512 .inv-tabs button { border: 0; background: none; color: var(--dim25); font-weight: 500; letter-spacing: normal; text-transform: none; font-size: 22px; padding: 4px 14px 7px; text-shadow: none; }
+.i2512 .inv-tabs button:first-child { padding-inline-start: 0; }
+.i2512 .inv-tabs button:is(:hover, :focus-visible) { color: var(--ink25); }
+.i2512 .inv-tabs button[aria-selected="true"] { color: var(--ink25); background: linear-gradient(var(--hot25), var(--hot25)) bottom / 100% 3px no-repeat; box-shadow: none; }
+.i2512 .inv-ctr { border-color: transparent; background: none; font-weight: 500; text-shadow: none; } .i2512 .inv-ctr:hover { border-color: var(--line25); }
+.i2512 :is(.inv-ctr, .inv-item).sel { border-color: var(--hot25); border-radius: 8px; background: rgba(255, 210, 138, 0.16); box-shadow: none; }
+.i2512 .inv-big { background: radial-gradient(circle at 50% 48%, rgba(120, 210, 240, 0.2), rgba(120, 210, 240, 0) 68%); }
+.i2512 .inv-item { border-color: var(--line25); border-radius: 8px; background: rgba(155, 210, 230, 0.07); } .i2512 .inv-item:hover:not(.sel) { border-color: var(--dim25); }
+.i2512 .inv-free { border-color: rgba(155, 210, 230, 0.08); border-radius: 8px; background: none; }
+.i2512 .inv-item em { border-radius: 4px; color: var(--hot25); font-weight: 600; text-shadow: none; background: rgba(3, 6, 13, 0.8); }
+.i2512 .inv-panel h3.inv-name { color: var(--ink25); font-weight: 500; } .i2512 .inv-name span { color: var(--hot25); font-weight: 500; }
+.i2512 :is(.inv-desc, .inv-hint, .inv-pager, .inv-empty) { color: var(--dim25); }
+.i2512 :is(.inv-close, .inv-more, .inv-use, .inv-pager button) { border-color: transparent; border-radius: 6px; background: none; color: var(--ink25); font-weight: 500; text-shadow: none; }
+.i2512 .inv-use { color: #10202c; background: var(--hot25); }
+.i2512 :is(.inv-close, .inv-more, .inv-pager button:not(:disabled)):is(:hover, :focus-visible) { background: rgba(155, 210, 230, 0.14); border-color: transparent; }
+.i2512 .inv-use:is(:hover, :focus-visible) { background: #ffe0ae; border-color: transparent; }
+.i2512 .inv-now { background: none; border-color: var(--hot25); } .i2512 .inv-now small { color: var(--hot25); font-weight: 500; }
+.i2512 .inv-obj b { color: var(--ink25); font-weight: 500; } .i2512 .inv-obj .s { color: var(--dim25); }
+.i2512 .inv-panel .inv-lines h3 { color: var(--hot25); font-weight: 500; }
+.i2512 .inv-secs button { border-color: transparent; color: var(--dim25); } .i2512 .inv-secs button:is(:hover, :focus-visible) { border-color: transparent; color: var(--ink25); background: rgba(155, 210, 230, 0.1); }
+.i2512 .inv-secs button.sel { color: var(--ink25); font-weight: 500; border-color: transparent; border-inline-start-color: var(--hot25); background: linear-gradient(to right, rgba(255, 210, 138, 0.2), rgba(255, 210, 138, 0.05)); }
+.i2512 .inv-big { border-color: transparent; } .i2512 .inv-big::before, .i2512 .inv-big::after { content: none; }
+.i2512 body:has(#inventory:not(.hidden)) :is(#hud, #hud *) { visibility: hidden !important; }
+.i2512 .jb-now .inv-obj .s { color: var(--ink25); } .i2512 .jb-now .inv-obj .s.ok, .i2512 :is(.jb-w, .jb-st, .jb-part.done, .jb-line) { color: var(--dim25); }
+.i2512 .jb-now .inv-obj .s:not(.ok)::before, .i2512 .jb-part:not(.done) .x::before, .i2512 .jb-chev { color: var(--hot25); }
+.i2512 :is(.jb-now .inv-obj .s.ok, .jb-part.done .x)::before, .i2512 .inv-fin { color: #8fd6b4; font-weight: 500; }
+.i2512 .jb-rows li.jb-div { color: var(--dim25); font-weight: 500; }
+.i2512 .jb-row { color: var(--ink25); } .i2512 :is(.jb-ch, .jb-task) .t { font-weight: 500; } .i2512 .jb-ch.cur .t { color: var(--hot25); }
+.i2512 .jb-row.fin { color: var(--dim25); } .i2512 .jb-row.fin .t { font-weight: 400; text-decoration-color: rgba(169, 201, 214, 0.5); }
+.i2512 .jb-row:is(:hover, :focus-visible) { border-color: transparent; background: rgba(155, 210, 230, 0.1); }
+.i2512 .jb-row.sel { color: var(--ink25); border-color: transparent; border-inline-start-color: var(--hot25); background: linear-gradient(to right, rgba(255, 210, 138, 0.2), rgba(255, 210, 138, 0.05)); }
+.i2512 #inventory .h613-btn { border: 1px solid var(--line25); border-radius: 6px; background: rgba(155, 210, 230, 0.08); color: var(--ink25); font-weight: 500; text-shadow: none; }
+.i2512 #inventory .h613-btn:is(:hover, :focus-visible) { border-color: var(--hot25); } .i2512 #inventory .h613-btn.h613-sol { border-color: var(--hot25); color: var(--hot25); }
