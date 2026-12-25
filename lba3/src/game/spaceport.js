@@ -24,6 +24,7 @@
 //     board {x,z, read {x,z}} (the departures board on the west face; where it is read from the bridge), kiosk
 //     {x,z,ry} (on the shore), airside(x,z) (on the deck past the terminal?), saneSpot(at) (a spot of an older build
 //     inside the terminal's walls → before its door or its gate), group, ship (its Group) }
+import { DOORSCIT2412 } from './doorscit2412.js';
 import { CP2 } from './citadelpolish2.js';   // (CITADEL-POLISH-3: the deck's north-west lamp stands by the wall's end, its foot against the wall and 0.25 m from the rail; 0.4 m off the wall, 0.9 m short of the rail, it left a pocket that held him)
 import * as THREE from 'three';
 import * as P from './props.js';
@@ -259,7 +260,28 @@ export function buildSpaceport(root, physics, W) {
   add(cyl(0.05, 0.05, 0.8, 6), brass, tcx, Y + th + 2.6, tcz);
   // the doors: a blue leaf with a dark glass pane and a brass push bar, in a blue frame under a little canopy (it was
   // all pale glass over the white wall, which read as an empty frame: the user, "the door by the spaceship isn't drawn")
+  // (DOORS-2412: one leaf with a wide pane and a bar along its foot, the wall's plinth across the bottom of it: it read as a
+  //  window. Two leaves now, down to the deck before the plinth: a small pane high up in each, a raised panel under it, a
+  //  brass kick plate, and two upright brass pulls either side of the join)
   const door = (s) => {
+    if (DOORSCIT2412) {
+      pvFace(s, new THREE.BoxGeometry(1.52, 2.2, 0.12), '#1d3550', 0, 1.1, 0.07);
+      for (const e of [-1, 1]) {
+        const u = e * 0.375;
+        pvFace(s, rbox(0.72, 2.16, 0.08, 0.02), '#3f7fb0', u, 1.1, 0.13);
+        pvFace(s, new THREE.BoxGeometry(0.5, 0.72, 0.03), '#2f6a9a', u, 1.62, 0.17);
+        onFace(s, new THREE.BoxGeometry(0.4, 0.62, 0.02), glass, u, 1.62, 0.182);
+        pvFace(s, rbox(0.5, 0.66, 0.035, 0.03), '#5794c2', u, 0.74, 0.168);
+        onFace(s, new THREE.BoxGeometry(0.62, 0.17, 0.02), brass, u, 0.17, 0.175);
+        onFace(s, cyl(0.019, 0.019, 0.52, 8), brass, e * 0.075, 1.2, 0.235);
+        for (const y of [1.0, 1.4]) onFace(s, new THREE.BoxGeometry(0.028, 0.028, 0.07), brass, e * 0.075, y, 0.2);
+      }
+      onFace(s, new THREE.BoxGeometry(1.52, 0.03, 0.34), brass, 0, 0.015, 0.2);
+      pvFace(s, rbox(1.75, 0.12, 0.22, 0.03), '#2f6a9a', 0, 2.26, 0.1);
+      for (const e of [-1, 1]) pvFace(s, rbox(0.12, 2.26, 0.22, 0.03), '#2f6a9a', e * 0.82, 1.13, 0.1);
+      pvFace(s, rbox(2.3, 0.1, 1.1, 0.03), '#2f6a9a', 0, 2.62, 0.55, { rx: 0.08 });
+      return;
+    }
     pvFace(s, rbox(1.5, 2.2, 0.1, 0.02), '#3f7fb0', 0, 1.1, 0.05);
     pvFace(s, rbox(1.06, 1.1, 0.04, 0.01), '#1d3550', 0, 1.5, 0.11);
     onFace(s, rbox(1.0, 1.04, 0.02, 0.01), glass, 0, 1.5, 0.135);
