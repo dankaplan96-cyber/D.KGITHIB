@@ -9,6 +9,7 @@
 //    many casts his magic is good for or how many he carries. A click or a tap on it uses it too.
 //  - on a pad: hold the weapon wheel's button (RT); the places take the d-pad ↑ → ↓ ←, X and Y. A use shuts the wheel.
 //  - the four behaviours show for a moment when one is switched (hud.js modeCap); the small map is a choice in Settings.
+// (HUD-2512: v251's dark plates are gone: `?hud2412=first` draws them)
 // `?hud2412=old`: the interface, the settings and the keys as before.
 import { t, getLang } from './i18n.js';
 import './text/hud2412.js';
@@ -18,6 +19,7 @@ import { LIGHTNING_ICON, WIND_ICON } from './spellsunique.js';
 import { GADGET } from './gadgets.js';
 
 export const HUD2412 = typeof location === 'undefined' || !/[?&]hud2412=old\b/.test(location.search);
+export const LOOK = typeof location !== 'undefined' && /[?&]hud2412=first\b/.test(location.search) ? 'first' : 'between';
 export const QUICK = ['lightning', 'wind', 'protect', 'conch', 'lantern', 'penguin'];
 const SPELL = new Set(['lightning', 'wind']);
 const PAD_ACT = ['b1', 'b2', 'b3', 'b4', 'attack', 'ball'];   // (with the wheel's button held: ↑ → ↓ ← X Y)
@@ -51,12 +53,10 @@ const uri = (s) => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
 const HEART = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21 C4 15 2 11 2 7.8 C2 4.6 4.4 2.6 7 2.6 C9.2 2.6 11 3.8 12 5.8 C13 3.8 14.8 2.6 17 2.6 C19.6 2.6 22 4.6 22 7.8 C22 11 20 15 12 21 Z" fill="#ff5a68" stroke="#4a0a12" stroke-width="1.4"/></svg>';
 const STAR = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1.6 L14.6 9.4 L22.4 12 L14.6 14.6 L12 22.4 L9.4 14.6 L1.6 12 L9.4 9.4 Z" fill="#6cc0ff" stroke="#0c2c56" stroke-width="1.3"/></svg>';
 
-const CSS = `
+// v251's own look (?hud2412=first)
+const FIRST = `
 body.hud2412 #behaviour { display: none; }
-body.mm-off #minimap { display: none; }
 body.hud2412 #stats { gap: 7px; padding: 10px 14px 8px 38px; background: rgba(8, 16, 26, 0.6); border-left: 3px solid var(--accent); border-radius: 4px 12px 12px 4px; }
-/* (out of play it steps aside, as the prompt and what he holds do; in a talk it comes up for a moment when a value changes) */
-body.hud2412 #hud.busy #stats:not(.show), body.hud2412:has(.screen:not(.hidden)) #stats { visibility: hidden; }
 body.hud2412 #stats::before, body.hud2412 #stats::after { content: ''; position: absolute; left: 11px; width: 17px; height: 17px; background: center / contain no-repeat; }
 body.hud2412 #stats::before { top: 7px; background-image: ${uri(HEART)}; }
 body.hud2412 #stats::after { top: 26px; background-image: ${uri(STAR)}; }
@@ -73,6 +73,50 @@ body.hud2412 #weapon .alt { bottom: calc(100% + 40px); display: block; opacity: 
 body.hud2412 #weapon .alt:empty { display: none; }
 body.hud2412 #minimap { bottom: 142px; }
 body.hud2412:not(.ui613b) #modecap, body.hud2412:not(.hud-lba) #modecap { bottom: 16px; }
+`;
+// HUD-2512 (row 547; the owner on v251: "I did not like the new HUD; something closer to the one before, something in
+// between"): the look of the old HUD, smaller and without its names, with the six places beside it in the same dress
+const BETWEEN = `
+/* four quiet things in the corners, no dark plates: the bars and the counters stand free as they did */
+body.hud2412 #stats { padding-left: 22px; }
+body.hud2412 #stats::before, body.hud2412 #stats::after { content: ''; position: absolute; left: 0; width: 16px; height: 16px; background: center / contain no-repeat; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); }
+body.hud2412 #stats::before { top: 1px; background-image: ${uri(HEART)}; }
+body.hud2412 #stats::after { top: 22px; background-image: ${uri(STAR)}; }
+body.hud2412 .bar { width: min(210px, 38vw); height: 14px; box-sizing: content-box; }
+body.hud2412 #magicbar { height: 10px; }
+body.hud2412 .counters { margin-top: 3px; } body.hud2412 .counters #coins { order: -1; }
+/* what he holds: the old pill, its key at the end; the swap's words above it */
+body.hud2412 #weapon .cap kbd { margin: 0; font-size: 11px; min-width: 18px; padding: 0 4px; opacity: 0.85; }
+body.hud2412 #weapon .alt { position: absolute; right: 4px; bottom: calc(100% + 8px); white-space: nowrap; opacity: 0.95; text-shadow: 0 1px 2px #000, 0 0 3px #000; } body.hud2412 #weapon .alt:empty { display: none; }
+body.hud2412 #minimap { bottom: 86px; }
+/* the behaviours: the old row, small, the name on the one in use */
+body.hud2412:not(.beh-cross) #behaviour { gap: 5px; align-items: flex-end; }
+body.hud2412:not(.beh-cross) .beh { width: 40px; height: 40px; box-sizing: border-box; padding: 0; border-width: 1px; border-radius: 10px; opacity: 0.6; display: flex; align-items: center; justify-content: center; }
+body.hud2412:not(.beh-cross) .beh .ico { width: 24px; height: 24px; margin: 0; } body.hud2412:not(.beh-cross) .beh .lbl { display: none; }
+body.hud2412:not(.beh-cross) .beh .k { top: 1px; inset-inline-start: 3px; font-size: 9px; }
+body.hud2412:not(.beh-cross) .beh.on { opacity: 1; transform: none; box-shadow: 0 0 8px rgba(255, 207, 74, 0.35); }
+body.hud2412:not(.beh-cross) #modecap { bottom: 66px; }
+`;
+const BETWEEN_BAR = `
+/* the six places in the same small size: faint until one is used, at work, recharging, new, or a fight is on */
+#quickbar { bottom: 16px; gap: 5px; opacity: 0.66; transition: opacity 0.4s; } #quickbar.awake, #quickbar:hover { opacity: 1; transition: opacity 0.12s; }
+.qslot { width: 40px; height: 40px; border-width: 1px; border-color: var(--line); border-radius: 10px; background: var(--panel); }
+.qslot .qi, .qslot .qi svg { width: 24px !important; height: 24px !important; }
+.qslot .qk { left: 2px; top: 1px; } .qslot .qk kbd { min-width: 0; padding: 0; font-size: 9px; border: 0; background: none; box-shadow: none; color: #dfe8f4; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
+.qslot .qk kbd.pg { font-size: 14px; }
+.qslot .qn { font-size: 11px; right: 3px; bottom: 1px; }
+.qslot .qc { border-radius: 9px; }
+.qslot.on { border-color: var(--accent); box-shadow: 0 0 8px rgba(255, 207, 74, 0.4); }
+body.big-text .qslot .qn { font-size: 13px; } body.big-text .qslot .qk kbd { font-size: 11px; } body.big-text.hud2412 #weapon { font-size: 16px; }
+@media (max-width: 760px) { body.hud2412 #behaviour { display: none; } body.hud2412:not(.beh-cross) #modecap { bottom: 66px; } }
+@media (pointer: coarse) { body.hud2412 #behaviour { display: none; } #quickbar { opacity: 0.85; } .qslot { width: 44px; height: 44px; } }
+@media (pointer: coarse) and (max-width: 640px) { .qslot { width: 42px; height: 42px; } }
+`;
+
+const CSS = `
+body.mm-off #minimap { display: none; }
+/* (out of play it steps aside, as the prompt and what he holds do; in a talk it comes up for a moment when a value changes) */
+body.hud2412 #hud.busy #stats:not(.show), body.hud2412:has(.screen:not(.hidden)) #stats { visibility: hidden; }
 #quickbar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: none; align-items: center; gap: 6px; direction: ltr; }
 body.hud2412 #quickbar.any { display: flex; }
 #hud.busy #quickbar, body.found-on #quickbar { opacity: 0; pointer-events: none; }
@@ -132,7 +176,7 @@ export class QuickBar {
       else if (seg) { for (const v of ['modern', 'lba']) seg.querySelector(`[data-v="${v}"]`).dataset.i18n = 'hud24_' + v; seg.prepend(seg.querySelector('[data-v="modern"]')); }
     }
     if (!HUD2412 || typeof document === 'undefined') return;
-    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    const st = document.createElement('style'); st.textContent = LOOK === 'first' ? FIRST + CSS : BETWEEN + CSS + BETWEEN_BAR; document.head.appendChild(st);
     const el = this.el = document.createElement('div'); el.id = 'quickbar';
     this.lead = document.createElement('span'); this.lead.className = 'lead'; el.appendChild(this.lead);
     this.slots = QUICK.map((id, i) => {
@@ -220,7 +264,7 @@ export class QuickBar {
     if (ok) g.dirty = true;
     return !!ok;
   }
-  mark(i, cls) { const b = this.slots?.[i]?.b; if (!b) return; b.classList.remove('hit', 'no', 'new'); void b.offsetWidth; b.classList.add(cls); }
+  mark(i, cls) { const b = this.slots?.[i]?.b; if (!b) return; this.wake = this.game.time + (cls === 'new' ? 6 : 2.5); b.classList.remove('hit', 'no', 'new'); void b.offsetWidth; b.classList.add(cls); }
 
   // each step of play, after the panel's own values: written only where something changed
   draw() {
@@ -251,8 +295,12 @@ export class QuickBar {
       if (W.k !== k) { W.k = k; s.b.classList.toggle('cool', k > 0); s.b.style.setProperty('--k', k + '%'); }
       if (W.on !== on) { W.on = on; s.b.classList.toggle('on', on); }
     }
+    // (HUD-2512: faint while nothing happens)
+    const C2 = g.hero.combat, now = g.time;
+    if (held || C2?.busy || g.targeting?.lock || g.combat > 0.3 || this.slots.some((s) => s.was.own && (s.was.k > 0 || s.was.on))) this.wake = now + 2.5;
+    const up = now < (this.wake || 0); if (this._up !== up) { this._up = up; this.el.classList.toggle('awake', up); }
     this.had ||= new Set(); for (const s of this.slots) if (s.was.own) this.had.add(s.id);
   }
   // another save, a new game: what he has now is no news
-  reset() { this.had = null; this.pend = null; this.shut = false; }
+  reset() { this.wake = 0; this.had = null; this.pend = null; this.shut = false; }
 }
