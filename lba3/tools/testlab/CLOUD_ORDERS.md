@@ -4572,3 +4572,10 @@ Dan, with a photo of the Citadel's market from behind: all the hair in the game 
 - **What it should be:** one closed shape that sits on the skull with a clear hairline, and a few large cut locks in the direction it grows; low poly as the game is, two or three tones of one colour, no balls, no single strands. The person must stay recognisable: same colour, same cut, same age.
 - **Limits:** no more triangles than the head has now, no new material, the same bones; hats, hoods and ears still fit; nothing pokes through in the talk, walk and sit movements. A `?hair2512=old` switch. The rabbits' ears are row 549, not this one.
 - Order: after 541 and 536, before the texture round (548). The next free row is 555.
+
+### 25.12: SOFTBODY-2512 (row 555), for the local agent, in one round with the hair (554)
+Dan: "in general the characters still have lines that are too sharp, on the body and on the face". Luis (tester, 23.12): good from far away, rough close up, the hands weird.
+- **Find the cause for each kind of line before changing anything**, at the talk camera: (a) hard shading over an edge that should be round (normals), (b) an outline with corners (shoulders, sleeves, hips, cheeks, chin, the back of the head), (c) a hard line of colour between skin and cloth, or a dark baked shade at a seam, (d) the join of two pieces (neck, wrist, belt), (e) fingers and hands.
+- **What stays sharp:** what is sharp in life: a collar, a belt, a hem, a buckle, a beak. It stays low poly, as Dan wants it: softer, not smooth like plastic.
+- **How:** first normals and the baked shade (free); then move the points there are; new triangles only on the outline (shoulder, cheek, hand) and paid for elsewhere on the same person: no person heavier than now. Same bones, no thicker bodies, no new material. Twinsen's and Zoé's hair is not touched; whether their bodies and faces need it: show, don't change.
+- **Sample:** the same 4 people as the hair's sample, face, body and hands, before and after, at the play camera and in a talk; hair and body in one picture, so that Dan answers once. The rest only after his yes. Switch `?soft2512=old`. The next free row is 556.
