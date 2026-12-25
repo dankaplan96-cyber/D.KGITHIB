@@ -61,6 +61,7 @@ import { MAT, rbox, slab, plane, cyl, sphere, lathe, torus, canvasTex, bench, ca
 import { hanging, sackPile } from './roomdress.js';
 import { wears, doorSill } from './roomkinds2312.js';   // (TEXROUND-2312: each kind of place its own wall and floor)
 import { RoomBuilder, glowSprite } from './interiors.js';
+import { PLACES } from './places2512.js';   // (PLACES-2512; ?places2512=old)
 
 export const R161E = {
   schoolfoyer: SCHOOL1912
@@ -782,7 +783,7 @@ export function buildSchool161(scene, physics, K) {
   // (NOTCH-613: the star chest stood 0.69 m off the back wall: a slot narrower than him behind it, held at both its ends
   //  (5607.5, -11.9; 5608.9, -11.9). Against the wall now. ?notch613=old)
   B.put(X(55.5), Z(3) + 0.33, 0, (kk) => starChest(kk), { y: DS });
-  for (const [lx, lz] of [[52, 5], [59.5, 5], [53, 10], [58, 10]]) B.put(X(lx), Z(lz), 0, (kk) => candleStand(kk, iron), { y: DS });
+  for (const [lx, lz] of [[52, 5], [59.5, 5], [53, 10], [58, 10]]) B.put(X(lx), PLACES && lz === 5 ? Z(3) + 0.4 : Z(lz), 0, (kk) => candleStand(kk, iron), { y: DS });
   B.put(X(45.5), Z(8.7), 0, (kk) => candleStand(kk, iron), { y: WK });
   // (ROOMS-161e: the masters' table on the dais, where the dining hall's high table stood: four chairs behind it facing
   //  the hall, the term's registers, candles; off the pyramid's head and the way round to the star chest)
@@ -879,7 +880,7 @@ function yard(B, { PY, x0, z0, x1, z1, iron, rockM }) {
   put(-8.2, 10.4, -0.15, (kk) => tarpStack(kk, 2.6, 2.0, 1.1, '#5a6a62'));
   put(-14.6, 13.8, 0.2, (kk) => tarpStack(kk, 2.3, 1.9, 0.95, '#7a6a4a'));
   put(-14.4, 7.4, 0.15, (kk) => slateStack(kk));
-  put(-9.6, 6.9, 0.4, (kk) => sackPile(kk, { seed: 9 }));
+  put(...(PLACES ? [-9.2, 3.9] : [-9.6, 6.9]), 0.4, (kk) => sackPile(kk, { seed: 9 }));   // (PLACES-2512: beside the deliveries, not alone in the yard's middle)
   put(-3.9, 12.2, -0.3, (kk) => sackPile(kk, { seed: 12 }));
   put(-6.4, 5.4, 0.45, (kk) => handcart(kk));
   for (const [x, z, s] of [[-5.2, 15.9, 0.7], [-11.2, 16.0, 0.65], [-2.0, 5.2, 0.6]]) put(x, z, 0.3, (kk) => crate(kk, s, { pal: 'honey' }));
@@ -888,7 +889,7 @@ function yard(B, { PY, x0, z0, x1, z1, iron, rockM }) {
   put(-8.4, 15.7, 0.2, (kk) => { for (let i = 0; i < 14; i++) { const a = i * 2.39, r = (i % 5) * 0.2, s = 0.62 - (i % 5) * 0.07; kk.add(stoneG(i), rockM[i % 3], Math.cos(a) * r * 1.4, (i % 5 === 0 ? 0.42 : 0.18) + (4 - i % 5) * 0.04, Math.sin(a) * r * 0.8, a, { sx: s * 1.2, sy: s * 0.7, sz: s }); } return { hw: 1.1, hd: 0.7, top: 0.8 }; });
   put(-13.0, 1.4, 0.1, (kk) => { for (let i = 0; i < 6; i++) kk.add(rbox(2.4, 0.06, 0.26, 0.01), MAT.wood(i % 2 ? 'honey' : 'pale'), 0, 0.12 + i * 0.065, (i % 3 - 1) * 0.27); for (const x of [-0.9, 0, 0.9]) kk.add(rbox(0.1, 0.09, 0.9, 0.01), MAT.wood('dark'), x, 0.045, 0); return { hw: 1.2, hd: 0.45, top: 0.5 }; });
   // its lamps: four lantern posts, two lights over it
-  for (const [x, z] of [[-6.6, 1.8], [-15.4, 4.9], [-12.6, 10.6], [-6.0, 14.2]]) put(x, z, 0, (kk) => lanternPost(kk, iron));
+  for (const [x, z] of [[-6.6, 1.8], PLACES ? [x0 + 0.6, 4.9] : [-15.4, 4.9], [-12.6, 10.6], [-6.0, 14.2]]) put(x, z, 0, (kk) => lanternPost(kk, iron));
   B.light('#ffd8a0', 4.5, 14, -10.5, PY + 3.4, 1.8); B.light('#ffd8a0', 4.5, 14, -9.5, PY + 3.4, 12.2);
 }
 // FIXES-1712d (review 2): the hall's south third was an empty grey floor between the door and the walkway's stair. Twelve

@@ -78,6 +78,7 @@ import { MOSQ812 } from './isles1912/mosquibee.js';   // (MOSQ-812, moved there)
 import { warmFade } from '../engine/warmup.js';
 import { LOADLIMIT, layout } from './fetchretry.js';   // (LOADLIMIT-2312, row 462: ?loadlimit=old)
 import { paving1912 } from './isles1912/otringal-paving.js';   // (ISLES-1912 I1a: Otringal's town paving)
+import { railSolid, place2512 } from './places2512.js';   // (PLACES-2512; ?places2512=old)
 // (#17: a batch that keeps nothing: esmerBuilding asked where a house's door would be, nothing drawn)
 const NO_BATCH = { add() { return this; }, addM() { return this; } };
 
@@ -1728,7 +1729,9 @@ function buildIsland0(scene, physics, name, L, at) {
     //  walked through those lying at a slope's edge (Oldwatch, Celebration, the Platform); a slide held against one is
     //  SLIDE-RESCUE's (actors.js), as against any rock. Other small things there keep none: a fence drawn across the
     //  Platform house's door (3906.9, 1757.2), walked through, closed the door to him when it was given one)
-    const small = (c) => { if (onSteep && shape !== 'rock' && shape !== 'block') return; const c1 = c.bottom == null && y0 - gy(o.x, o.z) > 1.2 ? { ...c, bottom: y0 - 0.05 } : c; col(onSteep ? { ...c1, block: true } : c1); };
+    // (PLACES-2512: but Otringal's and Knartas's railings: he walked through them and fell off the terrace)
+    const rail = railSolid(name, o);
+    const small = (c) => { if (onSteep && rail) { col({ ...c, bottom: y0 - 0.1, block: true }); return; } if (onSteep && shape !== 'rock' && shape !== 'block') return; const c1 = c.bottom == null && y0 - gy(o.x, o.z) > 1.2 ? { ...c, bottom: y0 - 0.05 } : c; col(onSteep ? { ...c1, block: true } : c1); };
     const shape = o.shape === 'house' && o.sy > 3 && landFrac(o) < 0.35 ? 'hulk'
       : o.shape === 'house' && G && o.x - ex / 2 < G.x1 && o.x + ex / 2 > G.x0 && o.z - ez / 2 < G.z0 && o.z + ez / 2 > G.z1 ? 'gate' : o.shape;
     // (STRAIGHT-2412: a part of one built thing of the original's, drawn as that thing or left out. A rock's or a bush's
@@ -2333,6 +2336,7 @@ function buildIsland0(scene, physics, name, L, at) {
       if (s) { R.place325[s.how]++; R.place325.list.push({ kind: it.kind, how: s.how, from: [+(ox + it.x).toFixed(2), +(oz + it.z).toFixed(2)], to: [+(ox + s.x).toFixed(2), +(oz + s.z).toFixed(2)] }); it.x = +s.x.toFixed(2); it.z = +s.z.toFixed(2); it.ry = s.ry; }
     }
     nudge2412(name, it);
+    if (!place2512(name, it)) { R.leftOut.push({ shape: it.kind, x: +(ox + it.x).toFixed(2), z: +(oz + it.z).toFixed(2), why: 'alone on a bare cliff (PLACES-2512)' }); continue; }
     const P = new EP.Place(B, it.x, groundUnder(it.x, it.z, Math.min(1.2, (fr.r ?? Math.max(fr.hw, fr.hd)) * 0.6)), it.z, it.ry);
     f(P, it.o || {});
     for (const c of P.cols) col(c);

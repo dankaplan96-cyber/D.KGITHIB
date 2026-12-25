@@ -41,6 +41,7 @@ import { BRIDGE } from './spaceport.js';
 import { HATCHES } from './sewers.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_STAIR, PROM_WALLS, PLAZA, flatClear, LAWN, lawnClear, V143_EAST, PROM_EDGE, PIPE_METER } from './citadel-layout.js';
 import { sandCue, SAND_PRE } from './sandcue.js';   // (PLACES-164 §4: sand off a stone's rim before it rises)
+import { jettyStone } from './places2512.js';   // (PLACES-2512; ?places2512=old)
 const STEAM613 = typeof location === 'undefined' || !/[?&]steam613=old\b/.test(location.search);   // (STEAM-613: no bush over Bram's stop-cock)
 
 // the town's twelve-years-on places (townlife.js) keep the island's scatter out: an instance there is shrunk to
@@ -1944,7 +1945,7 @@ export function* buildWorldSteps(parentScene) {
   //  for Twinsen, closed the yard's path west past him into a dead-end pocket)
   // (STUCK-320: and a house wall by Twinsen's width and a margin, WALL_OPEN: a boulder 0.36 m off a house's corner at
   //  (-65.9, 15.3) left a 20° wedge he was held in, by the chapter 2 start; ?stuck320=old: 0.2 m, as it was)
-  for (const r of rocks) if (blockDist(r.x, r.z, false) < r.s * 1.1 + (STUCK320_OLD ? 0.2 : WALL_OPEN) || gridPaveDist(r.x, r.z) < r.s * 1.1 || flatClear(r.x, r.z, r.s * 1.1) || fenceDist(r.x, r.z) < r.s * 1.1 + 0.3 || doorLane(r.x, r.z, r.s * 1.1) || isletClear(r.x, r.z) || newPathDist(r.x, r.z) < 2.5 || inNewHouse(r.x, r.z, r.s * 1.1 + 0.3) || keepClearNew(r.x, r.z, r.s * 1.1) || (r.h > 1.2 && isletSteep(r.x, r.z, 0.55)) || climbClear(r.x, r.z, r.s * 1.1) || benchRoom(r.x, r.z, r.s * 1.1) || dinoLane(r.x, r.z, r.s * 1.1)) r.s = 1e-4;
+  for (const r of rocks) if (jettyStone(r.x, r.z) || blockDist(r.x, r.z, false) < r.s * 1.1 + (STUCK320_OLD ? 0.2 : WALL_OPEN) || gridPaveDist(r.x, r.z) < r.s * 1.1 || flatClear(r.x, r.z, r.s * 1.1) || fenceDist(r.x, r.z) < r.s * 1.1 + 0.3 || doorLane(r.x, r.z, r.s * 1.1) || isletClear(r.x, r.z) || newPathDist(r.x, r.z) < 2.5 || inNewHouse(r.x, r.z, r.s * 1.1 + 0.3) || keepClearNew(r.x, r.z, r.s * 1.1) || (r.h > 1.2 && isletSteep(r.x, r.z, 0.55)) || climbClear(r.x, r.z, r.s * 1.1) || benchRoom(r.x, r.z, r.s * 1.1) || dinoLane(r.x, r.z, r.s * 1.1)) r.s = 1e-4;
   const rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
   for (let v = 0; v < 3; v++) mkInst(rockGeometry(v + 1), rockMat, rocks.filter((r, i) => i % 3 === v), true, (c) => c.setRGB(1, 1, 1).multiplyScalar(0.9 + rand() * 0.15), rockGeometry(v + 1, 1));
   if (BATCH.on) batchFor(rockMat).build();

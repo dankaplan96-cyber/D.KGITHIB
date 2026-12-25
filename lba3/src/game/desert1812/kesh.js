@@ -22,6 +22,7 @@ import { LAMP } from '../desertbits2112.js';   // (DESERTBITS-2112: the lamp nor
 import { DL2112 } from '../desertleft2112.js';   // (DESERTLEFT-2112: the arch's kerb; plain data, no imports)
 import { KB2412 } from '../keshbeach2412.js';   // (KESHBEACH-2412: no street, kerb, flight, arch nor lamp on the beach; no imports)
 import { FINISH2112, QUAY2112 } from '../finish2112.js';   // (FINISH-2112: the quay street's paving ends at the flight's foot; no imports)
+import { PLACES } from '../places2512.js';   // (PLACES-2512; ?places2512=old)
 export const KESH_D2 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desert1812') !== 'old'; } catch { return true; } })();
 const D2 = KESH_D2;
 
@@ -112,7 +113,8 @@ export const KERB = D2 ? (DL2112.kerb ? FINISH2112 ? kerbF(QUAY2112.x0 - 0.15) :
 // (D2, the integration's feedback-guard, chapter 5: the open hatch's solid 0.2 m from the fountain's rim, a pocket he
 //  wedged in at (-50.0, -27.1): on the new square 1.3 m clear of the rim, a walk between them)
 export const HATCH = D2 ? { x: FOUNTAIN.x - 2.9, z: FOUNTAIN.z + 2.2 } : { x: FOUNTAIN.x - 2.1, z: FOUNTAIN.z + 1.4 };
-export const WASH = D2 ? { ax: -63.0, az: -20.6, bx: -63.0, bz: -16.4 } : { ax: -60.4, az: -20.6, bx: -60.4, bz: -16.4 };
+// (PLACES-2512: the line ran down the middle of the quay behind the house: by the quay's wall, the way beside the house free)
+export const WASH = D2 ? { ax: PLACES ? -64.0 : -63.0, az: -20.6, bx: PLACES ? -64.0 : -63.0, bz: -16.4 } : { ax: -60.4, az: -20.6, bx: -60.4, bz: -16.4 };
 
 // ------------------------------------------------------------------ the people's marks (desert.js R.npcSpots) {x, z, a}
 // Tarra before her house (HOUSES[2]), the boy out of Baldino's, Brosk behind the stall's counter; Hesk by the yacht

@@ -25,6 +25,7 @@ import { GRAVES2, CEMETERY_DUNE, D4, C19 } from './desert1812/crater.js';
 export { KERB, HATCH, GRAVES2, WASH };
 import './text/desertpolish4.js';
 import { DL2112 } from './desertleft2112.js';   // (DESERTLEFT-2112: the kerb laid in the ramp's slope)
+import { PLACES } from './places2512.js';   // (PLACES-2512; ?places2512=old)
 
 // (on only over DESERT-POLISH-1 and its breaker's pass, as desertpolish1.js's own copy: the square, the arch and the café
 //  it furnishes are theirs; ?desertpolish1=old or ?dp1fix=old turns this off too)
@@ -171,7 +172,9 @@ export function buildPolish4(C) {
     const { ax, az, bx, bz } = WASH, top = 1.85, g = own('dp4 sheets');
     const ga = gLow(ax, az, 0.1), gb = gLow(bx, bz, 0.1);
     for (const [x, z, gg] of [[ax, az, ga], [bx, bz, gb]]) { rod(B, [x, gg - 0.3, z], [x, gg + top + 0.15, z], 0.05, M.dark, 6); solid({ type: 'cyl', x, z, r: 0.12, top: gg + top, noStand: true, seeThrough: true }); }
-    rod(B, [ax, ga + top, az], [bx, gb + top, bz], 0.008, M.paper, 4);
+    rod(B, [ax, ga + top, az], [bx, gb + top, bz], PLACES ? 0.02 : 0.008, M.paper, 4);
+    // (PLACES-2512: a line that is seen, its pegs left on it: bare, the two poles read as poles for nothing)
+    if (PLACES) for (const t of [0.12, 0.17, 0.4, 0.46, 0.72, 0.88]) B.add(cached('dp4-peg', () => bbox(0.03, 0.13, 0.03, 0.005, 1)), M.wood, ax + (bx - ax) * t, ga + (gb - ga) * t + top - 0.02, az + (bz - az) * t);
     const L = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az) + Math.PI / 2, cols = ['#f2ead6', '#d8e4ea', '#e8c8a8'];
     for (let i = 0; i < 3; i++) { const t = (i + 0.5) / 3, x = ax + (bx - ax) * t, z = az + (bz - az) * t, y = ga + (gb - ga) * t + top - 0.5;
       mesh(g, cached('dp4-sheet', () => new THREE.PlaneGeometry(1, 1, 3, 2)), new THREE.MeshStandardMaterial({ color: cols[i], roughness: 0.95, side: THREE.DoubleSide }), x, y, z, 0, ry + (i - 1) * 0.06, 0).scale.set(L / 3 - 0.15, 0.95, 1); }

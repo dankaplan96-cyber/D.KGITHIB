@@ -69,6 +69,7 @@ import { BPOLISH } from './bpolish.js';   // (DOORS-613: the drawn doors that sa
 import { CRITIC } from '../critic2412.js';
 import { roomOcc } from '../roomocc.js';
 import { STALL_SPREAD } from '../awningfade.js';   // (STALL-SPREAD, row 355: the customs hatch's shelf)
+import { PLACES } from '../places2512.js';   // (PLACES-2512; ?places2512=old)
 
 export { BALLASTRA };
 export const HARBOR_AT = BALLASTRA_AT.ballastra;
@@ -235,7 +236,7 @@ export function* buildBallastraSteps(scene, physics) {
   rail(3.1, 6.2, 3.1, WALK.z0, QY, { kind: 'iron' }); rail(3.1, WALK.z1, 3.1, 12, QY, { kind: 'iron' });
   rail(-6.6, WALK.z0 - 0.05, -4, WALK.z0 - 0.05, FL, { kind: 'timber', collide: false }); rail(-6.6, WALK.z1 + 0.05, -4, WALK.z1 + 0.05, FL, { kind: 'timber', collide: false });
   rail(3.0, 12.05, 6.5, 12.05, QY, { kind: 'iron' }); rail(9.5, 12.05, 10.0, 12.05, QY, { kind: 'iron' });
-  rail(6.5, 9.6, 6.5, 12, QY, { kind: 'iron', collide: false }); rail(9.5, 9.6, 9.5, 12, QY, { kind: 'iron', collide: false });
+  rail(6.5, 9.6, 6.5, 12, QY, { kind: 'iron', collide: PLACES }); rail(9.5, 9.6, 9.5, 12, QY, { kind: 'iron', collide: PLACES });   // (PLACES-2512: solid)
   rail(ROW.x0 + 0.2, ROW.z1 - 0.05, ROW.x1, ROW.z1 - 0.05, FL, { kind: 'rope', every: 2.2 });
   rail(-3.0, ROW.z0 + 0.05, 3.0, ROW.z0 + 0.05, FL, { kind: 'rope', every: 2.0 });
   for (const x of [GANG.x0 + 0.05, GANG.x1 - 0.05]) rail(x, GANG.z0, x, GANG.z1, FL, { kind: 'rope', every: 2.4 });

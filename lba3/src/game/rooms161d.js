@@ -28,6 +28,7 @@ import { RoomBuilder, glowSprite } from './interiors.js';
 import { SCHOOL1912 } from './rooms161e.js';   // (SCHOOL-1912: the practice room opens on the study hall, at S33's door)
 import { basket, hanging, shelfGoods, sack, goodsShelf, boxStack } from './roomdress.js';
 import { wears, doorSill } from './roomkinds2312.js';   // (TEXROUND-2312: each kind of place its own wall and floor)
+import { PLACES } from './places2512.js';   // (PLACES-2512; ?places2512=old)
 
 export const R161D = {
   nbrhouse: { W: 11.3, D: 13.0, H: 3.4, door: { side: 'east', at: 0.1, w: 1.4 } },
@@ -1067,7 +1068,7 @@ export function buildTent161(scene, physics, K) {
   }, { y: Dd.h });
   papers(k, 1.8, Dd.h + 0.86, -1.3, 3, 4);
   B.put(3.4, -0.6, -0.8, (kk) => chair(kk, { pal: 'dark', cushion: '#2a3a6a' }), { y: Dd.h });
-  B.put(4.1, -3.0, 0, (kk) => { kk.add(rbox(0.9, 1.6, 0.45, 0.03), dark, 0, 0.8, 0); kk.add(rbox(0.8, 0.04, 0.4, 0.01), MAT.wood('honey'), 0, 0.6, 0.02); for (let i = 0; i < 4; i++) kk.add(cyl(0.05, 0.05, 0.4, 8), MAT.cloth('#efe2c0', '#d8c8a0'), -0.27 + i * 0.18, 0.67 + (i % 2) * 0.05, 0.1, 0, { rz: Math.PI / 2 }); return { hw: 0.45, hd: 0.23, top: 1.6 }; }, { y: Dd.h });
+  B.put(...(PLACES ? [5.75, -HZ + 0.27] : [4.1, -3.0]), 0, (kk) => { kk.add(rbox(0.9, 1.6, 0.45, 0.03), dark, 0, 0.8, 0); kk.add(rbox(0.8, 0.04, 0.4, 0.01), MAT.wood('honey'), 0, 0.6, 0.02); for (let i = 0; i < 4; i++) kk.add(cyl(0.05, 0.05, 0.4, 8), MAT.cloth('#efe2c0', '#d8c8a0'), -0.27 + i * 0.18, 0.67 + (i % 2) * 0.05, 0.1, 0, { rz: Math.PI / 2 }); return { hw: 0.45, hd: 0.23, top: 1.6 }; }, PLACES ? {} : { y: Dd.h });   // (PLACES-2512: the cupboard stood on the carpet's step, its back to nothing; the candle below, in the middle of the floor)
   // ---- the long table (S21's table, north–south through the middle-west): bottles, bowls, candles, benches both sides
   const TX = -2.2, TZ = 1.7;
   B.put(TX, TZ, Math.PI / 2, (kk) => { table(kk, { w: 4.4, d: 1.15, pal: 'dark' }); return { hw: 2.2, hd: 0.58, top: 0.8 }; });
@@ -1081,7 +1082,7 @@ export function buildTent161(scene, physics, K) {
   B.put(-5.2, HZ - 0.3, 0, (kk) => goodsShelf(kk, { w: 1.8, h: 2.0, d: 0.42, rows: 4, pal: 'dark', seed: 21 }));
   B.put(-HX + 0.3, 5.6, Math.PI / 2, (kk) => bookcase(kk, { w: 1.1, h: 2.0, pal: 'dark', seed: 17 }));
   B.put(-3.4, HZ - 0.4, 0, (kk) => chest(kk, { w: 1.0, d: 0.5, h: 0.48, pal: 'dark' }));
-  for (const [x, z] of [[-HX + 1.0, -2.8], [1.6, -HZ + 1.0], [-HX + 1.0, 2.6], [6.4, 3.2], [-0.4, 5.6], [6.4, -5.8]]) {
+  for (const [x, z] of [[-HX + 1.0, -2.8], [1.6, -HZ + 1.0], [-HX + 1.0, 2.6], [6.4, 3.2], PLACES ? [-0.4, HZ - 0.4] : [-0.4, 5.6], [6.4, -5.8]]) {
     k.add(cyl(0.04, 0.05, 1.5, 6), iron, x, 0.75, z); k.add(cyl(0.18, 0.12, 0.08, 8), iron, x, 0.06, z); k.add(cyl(0.12, 0.08, 0.06, 8), iron, x, 1.5, z);
     candle(k, x, 1.53, z); const sp = glowSprite('#ffd890', 0.7, 0.6); sp.position.set(x, 1.85, z); B.group.add(sp);
     B.ccol(x, z, 0.2, 1.6, { noStand: true });

@@ -42,6 +42,7 @@ import { W167T, mesaDrifts167 } from './world167t.js';   // (WORLD-167t: the top
 import { DESERTROOMS2112 } from './desertrooms2112.js';   // (DESERTROOMS-2112: the side rooms' daises decked, the dorm's fall of rock in stone)
 import { DLT2112, LAST_POSTS, shelfGround } from './desertlast2112.js';   // (DESERTLAST-2112: the climb's last two posts outside the way up; ?desertlast2112=old)
 import { climbRope } from './desertedge2112.js';   // (DESERTEDGE-2112: the climb's rope stops him; ?desertedge2112=old)
+import { PLACES } from './places2512.js';   // (PLACES-2512; ?places2512=old)
 
 
 export const E202 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('esmer202') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?esmer202=old)
@@ -750,7 +751,8 @@ function buildHangar(scene, physics) {
     B.col(cx, cz, 0.53, 0.53, 0.9, { rot: ry, noStand: true });
   }
   k.add(rbox(1.0, 0.85, 1.0, 0.03), mt.plank, 8.3, 1.3, 1.3, 0.2);
-  k.add(rbox(1.3, 0.05, 1.0, 0.02), mt.ivory, 7.0, 0.55, 3.2, 0.3, { rz: 1.2 }); B.col(7.0, 3.2, 0.35, 0.6, 1.1, { noStand: true });
+  if (PLACES) { k.add(rbox(1.3, 0.05, 1.0, 0.02), mt.ivory, 7.07, 0.565, 1.0, 0, { rz: 1.0 }); B.col(7.02, 1.0, 0.3, 0.5, 1.1, { noStand: true }); }   // (PLACES-2512: it stood on its corner by itself)
+  else { k.add(rbox(1.3, 0.05, 1.0, 0.02), mt.ivory, 7.0, 0.55, 3.2, 0.3, { rz: 1.2 }); B.col(7.0, 3.2, 0.35, 0.6, 1.1, { noStand: true }); }
   k.add(plane(1.8, 0.9), chalkMat(), LX + 0.05, 2.0, 4.0, Math.PI / 2);
   drift(B, mt, -2.0, 8.0, 2.2, 1.4, 0.16); drift(B, mt, 8.6, -4.0, 1.0, 2.0, 0.14);
   dropped(B, mt, -4.0, 4.5, 2.2);
