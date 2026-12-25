@@ -9,7 +9,7 @@ for (const [name, ua, q, block, locale] of [['an Android phone', A, '', true, 'h
   const c = await b.newContext({ userAgent: ua, locale, viewport: { width: 860, height: 390 }, hasTouch: !/^a computer/.test(name) }), p = await c.newPage(); const got = []; p.on('request', (r) => got.push(r.url()));
   await p.goto(U + q, { waitUntil: 'commit' }); await p.waitForTimeout(1500);
   const s = await p.evaluate(() => ({ line: document.body?.innerText || '', game: !!document.querySelector('#title') })), files = got.filter((u) => /\/(src|vendor|assets)\//.test(u)).length;
-  const ok = block ? !s.game && files < 10 /* (the browser's own look-ahead, cut off) */ && /computer|למחשב/.test(s.line) : s.game && files > 5; if (!ok) bad++;
+  const ok = block ? !s.game && files < 10 /* (the browser's own look-ahead, cut off) */ && /for a computer/.test(s.line) : s.game && files > 5; if (!ok) bad++;
   console.log(ok ? 'PASS' : 'FAIL', name, block ? 'gets the line, the game is not loaded' : 'opens the game', JSON.stringify({ files, game: s.game, line: block ? s.line.slice(0, 90) : undefined }));
   if (process.env.SHOT && block && locale === 'he-IL') await p.screenshot({ path: process.env.SHOT }); await c.close();
 }
