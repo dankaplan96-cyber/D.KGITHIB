@@ -146,3 +146,4 @@
 .i2512 .jb-row.sel { color: var(--ink25); border-color: transparent; border-inline-start-color: var(--hot25); background: linear-gradient(to right, rgba(255, 210, 138, 0.2), rgba(255, 210, 138, 0.05)); }
 .i2512 #inventory .h613-btn { border: 1px solid var(--line25); border-radius: 6px; background: rgba(155, 210, 230, 0.08); color: var(--ink25); font-weight: 500; text-shadow: none; }
 .i2512 #inventory .h613-btn:is(:hover, :focus-visible) { border-color: var(--hot25); } .i2512 #inventory .h613-btn.h613-sol { border-color: var(--hot25); color: var(--hot25); }
+@media (max-width: 899px), (max-height: 480px) { .i2512 .inv-tabs button { font-size: 14px; padding: 6px 10px 5px; } }   /* (a small window: the tabs as low as before, nothing spills) */
