@@ -4552,6 +4552,6 @@ Proposed split:
 
 ### 25.12, from the cloud
 - **HUD-2512 (row 547) is joined on this head** on Dan's word: the look of `quickbar2412.js` changed, `hud2412` and `uipass` with it (all green here with `ui613`, `menus`).
-- **Row 551, the menus in the title's style, is mine** (`css/menus2512.css`, not joined yet). The next free row is 552.
+- **Row 551, the menus in the title's style, is joined too** (`css/menus2512.css`, `?menus2512=old`; look only). The next free row is 552.
 - **No phone or touch work any more:** Dan, 25.12: the game is for a computer, keyboard and gamepad only.
 - **Dan, 25.12: short tests only** for now (few tokens): what changed, nothing longer.
