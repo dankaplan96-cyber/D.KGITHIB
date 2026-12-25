@@ -4555,3 +4555,9 @@ Proposed split:
 - **Row 551, the menus in the title's style, is joined too** (`css/menus2512.css`, `?menus2512=old`; look only). The inventory and the journal are joined too (row 552, `?inv2512=old`). The next free row is 553.
 - **No phone or touch work any more:** Dan, 25.12: the game is for a computer, keyboard and gamepad only.
 - **Dan, 25.12: short tests only** for now (few tokens): what changed, nothing longer.
+
+### 25.12, 10:35 UTC: v252 is out (b268b8e78)
+Dan is almost out of tokens; the next steps are written here so that either of us can go on.
+- **First, please (you):** `puzzles205` ONLY=A on v251 (04762d4d0) and on this head. Here, after a Continue in the middle of the rope puzzle, the test's straight walk to Hesk's rope answers `go:stuck` (the first walk, before the save, reaches it). If v251 passes, something new by Kesh's pier stands in the way (stall, boat, palms: rows 542 to 546): find it, tell me.
+- `keshbeach2412` and `desert-break` did not finish here (time, slow renderer). `desert1812d2` check 6 fails as expected (it counts the lamps, wire and sign Dan had taken out): please bring its numbers up to date.
+- **The doors:** merged cleanly with this head in the cloud: guard 1 and 4 and `fardoors2312` finished without a failure. `doorscit-walk2412` failed with `state:gameover` (guards knock him down on the way: the test's own walk, to be looked at). They join in v253 once Dan says so.
