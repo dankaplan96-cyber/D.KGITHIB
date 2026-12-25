@@ -91,7 +91,7 @@ body.hud2412 #weapon .alt { position: absolute; right: 4px; bottom: calc(100% + 
 body.hud2412 #minimap { bottom: 86px; }
 /* the behaviours: the old row, small, the name on the one in use */
 body.hud2412:not(.beh-cross) #behaviour { gap: 5px; align-items: flex-end; }
-body.hud2412:not(.beh-cross) .beh { width: 40px; height: 40px; box-sizing: border-box; padding: 0; border-width: 1px; border-radius: 10px; opacity: 0.6; display: flex; align-items: center; justify-content: center; }
+body.hud2412:not(.beh-cross) .beh { width: 40px; height: 40px; box-sizing: border-box; padding: 0; border-width: 1px; border-radius: 10px; opacity: 0.72; display: flex; align-items: center; justify-content: center; }
 body.hud2412:not(.beh-cross) .beh .ico { width: 24px; height: 24px; margin: 0; } body.hud2412:not(.beh-cross) .beh .lbl { display: none; }
 body.hud2412:not(.beh-cross) .beh .k { top: 1px; inset-inline-start: 3px; font-size: 9px; }
 body.hud2412:not(.beh-cross) .beh.on { opacity: 1; transform: none; box-shadow: 0 0 8px rgba(255, 207, 74, 0.35); }
@@ -99,10 +99,10 @@ body.hud2412:not(.beh-cross) #modecap { bottom: 66px; }
 `;
 const BETWEEN_BAR = `
 /* the six places in the same small size: faint until one is used, at work, recharging, new, or a fight is on */
-#quickbar { bottom: 16px; gap: 5px; opacity: 0.66; transition: opacity 0.4s; } #quickbar.awake, #quickbar:hover { opacity: 1; transition: opacity 0.12s; }
+#quickbar { bottom: 16px; gap: 5px; opacity: 0.8; transition: opacity 0.4s; } #quickbar.awake, #quickbar:hover { opacity: 1; transition: opacity 0.12s; }
 .qslot { width: 40px; height: 40px; border-width: 1px; border-color: var(--line); border-radius: 10px; background: var(--panel); }
 .qslot .qi, .qslot .qi svg { width: 24px !important; height: 24px !important; }
-.qslot .qk { left: 2px; top: 1px; } .qslot .qk kbd { min-width: 0; padding: 0; font-size: 9px; border: 0; background: none; box-shadow: none; color: #dfe8f4; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
+.qslot .qk { left: 2px; top: 1px; } .qslot .qk kbd { min-width: 0; padding: 0; font-size: 10px; border: 0; background: none; box-shadow: none; color: #fff; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
 .qslot .qk kbd.pg { font-size: 14px; }
 .qslot .qn { font-size: 11px; right: 3px; bottom: 1px; }
 .qslot .qc { border-radius: 9px; }
