@@ -53,7 +53,7 @@ check('lightning learned: its place alone, marked as new, named 5', got.one.ligh
 check('all six: the keys 5 6 7 8 9 0, the penguins counted', Object.values(got.all).map((x) => x?.k).join('') === '567890' && got.all.penguin.n === '2' && got.all.conch.n === '', got.all);
 await snap(page, 'wide');
 // HUD-2512 (row 547): nothing lies on anything else, on a wide and a small window; faint at rest, whole for a moment after a use
-const calm = await ev(() => { game.step(4); return !document.querySelector('#quickbar').classList.contains('awake'); });
+const calm = await ev(() => { game.step(7); return !document.querySelector('#quickbar').classList.contains('awake'); });
 for (const [w, hh] of [[1280, 720], [1024, 768], [1920, 1080]]) {
   await page.setViewportSize({ width: w, height: hh });
   const over = await ev(() => { document.querySelector('#weapon .alt').textContent; const L = ['#stats', '#behaviour', '#quickbar', '#weapon', '#minimap', '#objective.show', '#prompt.show'].map((s) => [s, document.querySelector(s)]).filter(([, e]) => e && getComputedStyle(e).display !== 'none').map(([s, e]) => [s, e.getBoundingClientRect()]), bad = []; for (const [a, p] of L) { if (p.left < 0 || p.top < 0 || p.right > innerWidth || p.bottom > innerHeight) bad.push(a + ' off the window'); for (const [b, q] of L) if (a < b && p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom) bad.push(a + ' on ' + b); } return bad; });
@@ -115,6 +115,8 @@ const pad = await ev(() => {
   set(7, true); G.step(0.2);
   return r; });
 await snap(page, 'pad');
+const signs = await ev(() => [...document.querySelectorAll('#quickbar .qslot')].filter((b) => { const k = b.querySelector('.qk').getBoundingClientRect(), i = b.querySelector('.qi').getBoundingClientRect(); return !k.height || k.bottom > i.top + 2; }).length);
+check('RT held: the pad\'s signs stand over the places, none on a picture', signs === 0, signs);
 await ev(() => { PAD.buttons[7] = { pressed: false }; game.step(0.2); });
 check('a pad: the d-pad alone picks behaviours, the places show no button until RT is held', pad.dev === 'pad' && pad.caps0 === '' && pad.beh0 === 'normal' && pad.beh1 === 'athletic', pad);
 check('RT held: the places name ↑ → ↓ ← X Y; ↑ casts, shuts the wheel, changes neither behaviour nor weapon; X is the lantern, no blow', pad.open && pad.caps.every((k) => k) && pad.shut && pad.still && pad.n === 1 && pad.beh === 'athletic' && pad.w === 'ball' && pad.lant && !pad.move, pad);
