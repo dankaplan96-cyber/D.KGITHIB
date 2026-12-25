@@ -104,3 +104,4 @@
   .m2512 .slots-screen .slot-back { padding-inline: 0; }
 }
 .m2512 .slot-tag { margin-inline: 10px; }   /* (in Hebrew it stood on the name) */
+.m2512 #controls .ct-tune .seg button { flex: 1 1 auto; padding-inline: 4px; }   /* (Hebrew's long choices clear of the chosen one) */
