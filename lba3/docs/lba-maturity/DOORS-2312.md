@@ -197,3 +197,13 @@ The same with and without the switch (node): the exits, arrivals, colliders and 
 Looked at in the second round and left as they are: the hostel's two ways from inside (steps down with a rail and a WAY OUT board; a doorway with a curtain), the hatch on the terrace, the shrine on the west islet. The fort's barred north mouth was seen only edge on: a player reaches it along the cliff and the camera never stands before it.
 
 Pictures: `citadel-after-1.jpg`, before and after from the same camera (SwiftShader).
+
+### On the head after v252 (25.12)
+
+Merged into a branch from the head e3e1e8992 without a conflict; not joined, that waits for the owner.
+
+- **`doorscit-walk2412` and its game over: the test's own start, not the guards and not the game.** 2.6 m before the fort's passage is past the cliff's edge. Set down there he fell, lost 2, was put back on that same spot (his last safe one) and fell again, five times over; every way after it then failed too. Someone who walks off that ledge falls once, loses 2 and stands on the ledge again, the same with and without the doors. The test starts on the arrival spot's own level now, and wants every way walked unhurt: 12 of 12.
+- Passed: `module-parse`, `doorscit2412`, `fardoors2312` (also `OLD=doorscit`), `doors2312` parts 1 and 2, the new half of `templedoors1912`, `temple163-ways`, `places2512`, `sewer-steps`, `feedback-guard` 1, 2 and 4 but for its MENU row.
+- The same with and without the doors: `door-levels` (5 sills, none of them the Citadel's), `spaceport-2` (its row about the hall's security pillars), and MENU, which reads the page's layout.
+- Not run to the end: `sewers-ways`, `doors2312` part 3 and the old half of `templedoors1912`.
+- How: the game itself run in node, without a browser: a page without layout, and for the pictures a software GL. So no real browser and no graphics card yet.
