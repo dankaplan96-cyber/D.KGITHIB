@@ -54,6 +54,10 @@ shut the Platform house's door (3906.9, 1757.2; SMALLFIX-27-11).
 `tests/places2512.mjs`: he walks at 11 railings by keys and is held; the ten ways are clear. `OLD=1` finds every fault
 as it was.
 
+The neighbours' suites (24): 20 pass. The other four (desert1812d2 6, life165g stepping off the line, stuck-sweep's seven
+wedges, place-scan) fail the same without this change. stuck-sweep: nobody trapped; five new narrow spots by Otringal's
+railings, each walked out of by keys from every side.
+
 ## Looked at and left
 
 The Citadel garden's four corner lamps (a set, 0.7 m off the garden's wall, 3.8 m free); signs that speak of the way (the
