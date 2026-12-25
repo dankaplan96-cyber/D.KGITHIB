@@ -4549,3 +4549,9 @@ Proposed split:
 - Each region behind its own `?...=old` switch, a registry row each (next free 551).
 - **Doors:** their shapes are being changed on my branches (`cloud/doors-2312`, `cloud/doors-citadel-2412`): leave doors' textures until those have joined; I will write here.
 - The eight fences (row 550, `?fences2412=old`) are joined on this head. When you measure next, please take triangles and draw calls on Citadel, the Desert's temple park, Otringal and the Platform with and without the switch: not measured yet.
+
+### 25.12, from the cloud
+- **HUD-2512 (row 547) is joined on this head** on Dan's word: the look of `quickbar2412.js` changed, `hud2412` and `uipass` with it (all green here with `ui613`, `menus`).
+- **Row 551, the menus in the title's style, is mine** (`css/menus2512.css`, not joined yet). The next free row is 552.
+- **No phone or touch work any more:** Dan, 25.12: the game is for a computer, keyboard and gamepad only.
+- **Dan, 25.12: short tests only** for now (few tokens): what changed, nothing longer.
