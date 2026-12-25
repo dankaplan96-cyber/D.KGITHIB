@@ -4562,3 +4562,12 @@ Dan is almost out of tokens; the next steps are written here so that either of u
 - `keshbeach2412` and `desert-break` did not finish here (time, slow renderer). `desert1812d2` check 6 fails as expected (it counts the lamps, wire and sign Dan had taken out): please bring its numbers up to date.
 - **The doors:** merged cleanly with this head in the cloud: guard 1 and 4 and `fardoors2312` finished without a failure. `doorscit-walk2412` failed with `state:gameover` (guards knock him down on the way: the test's own walk, to be looked at). They join in v253 once Dan says so.
 - **A phone no longer opens the game** (row 553, `nophone2512`): a test that opens it with a phone's user agent needs `?phone=on`. The next free row is 554.
+
+### 25.12: HAIR-2512 (row 554), for the local agent, when Dan's tokens are back
+Dan, with a photo of the Citadel's market from behind: all the hair in the game looks like lumps; go over all of it, **except Twinsen's and Zoé's, which are not to be touched**.
+- In his photo: a bald man in a red shirt whose ring of grey hair is a band with separate little balls stuck on it, and beside him a person in a light blue shirt whose brown hair at the back is a dark pointed leaf laid into the head, the skin showing all round it.
+- **First a list:** every head with hair (also moustaches, brows and the beards of row 541: one job, one style), from the front, the side and **the back**, at the play camera's distance and in a talk. Mark which are lumps, which float, which leave skin where hair should be.
+- **Then a sample of 4 heads** (these two, one long-haired, one bearded), before and after, sent to Dan. The rest only after his yes.
+- **What it should be:** one closed shape that sits on the skull with a clear hairline, and a few large cut locks in the direction it grows; low poly as the game is, two or three tones of one colour, no balls, no single strands. The person must stay recognisable: same colour, same cut, same age.
+- **Limits:** no more triangles than the head has now, no new material, the same bones; hats, hoods and ears still fit; nothing pokes through in the talk, walk and sit movements. A `?hair2512=old` switch. The rabbits' ears are row 549, not this one.
+- Order: after 541 and 536, before the texture round (548). The next free row is 555.
