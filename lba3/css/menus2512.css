@@ -1,0 +1,107 @@
+/* MENUS-2512 (row 551; the owner, 25.12: "the settings, the pause, new game, the saves and the rest in the style of the new
+   title screen"): the menus after TITLE-2412 (css/title2412.css): its night, its letters, its column at the right with the
+   game or the globe in sight beside it; no boxes; the chosen line has the name's two suns and a gold line, not the fire.
+   Look only: the pages, the keys and the order are as they were. Under :root.m2512, set in index.html; `?menus2512=old`: as before.
+   --mu: one unit, 1px at 1280 × 720 (as --g24-u) */
+:root.m2512 { --mu: clamp(0.62px, min(100vh / 720, 100vw / 1180), 2.4px); --ink25: #eaf8ff; --dim25: #a9c9d6; --hot25: #ffd28a; --line25: rgba(155, 210, 230, 0.2); --right25: calc(64 * var(--mu));
+  --suns25: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cg fill='%23ffd28a'%3E%3Ccircle cx='10' cy='11' r='8.6'/%3E%3Ccircle cx='21' cy='21' r='4.2'/%3E%3C/g%3E%3C/svg%3E"); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #benchres), .m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending) button { font-family: Rubik, system-ui, sans-serif; }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending) { color: var(--ink25); background: rgba(3, 6, 13, 0.84); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending) h1 { color: var(--ink25); font-weight: 500; font-size: max(24px, calc(38 * var(--mu))); line-height: 1.15; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending) p { color: var(--dim25); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+
+/* ---- the column at the right, the game in sight at the left (a wide window; a small one keeps the middle) */
+@media (min-width: 900px) and (min-height: 481px) {
+  .m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #gameover) { align-items: flex-end; text-align: right; padding-right: var(--right25); background: linear-gradient(to left, rgba(3, 6, 13, 0.95), rgba(3, 6, 13, 0.9) 52%, rgba(3, 6, 13, 0.45) 72%, rgba(3, 6, 13, 0.1)); }
+  .m2512 :is(#pause, #confirmnew, #slotconfirm, #gameover) { background: linear-gradient(to left, rgba(3, 6, 13, 0.93), rgba(3, 6, 13, 0.82) 32%, rgba(3, 6, 13, 0) 74%); }
+  .m2512 :is(#pause, #confirmnew, #gameover) > p, .m2512 #pause-objective { max-width: calc(470 * var(--mu)); }
+  .m2512 #slotconfirm > h1, .m2512 #confirmnew > h1 { max-width: calc(620 * var(--mu)); }
+  .m2512 #settings > :is(.set-tabs, .set-panel, .set-desc), .m2512 .slot-list { width: calc(660 * var(--mu)); max-width: 100%; }
+  .m2512 #settings > .menu, .m2512 .slots-screen .slot-back { align-self: flex-end; }
+}
+
+/* ---- a line of a menu: words, no box; the chosen one larger, with the two suns and the gold line */
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending) .menu button { border: 0; background: none; box-shadow: none; animation: none; transform: none; overflow: visible; color: var(--dim25); font-weight: 400; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); transition: color 0.12s; }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending) .menu button:hover { background: none; color: var(--ink25); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending) .menu button.sel { color: var(--ink25); font-weight: 500; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, #settings, #controls, #setup, #gameover, #ending) .menu > button, .m2512 .slots-screen .slot-back { display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 40px; padding: 4px 6px; font-size: max(16px, calc(22 * var(--mu))); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, #settings, #controls, #setup, #gameover, #ending) .menu > button.hidden, .m2512 #controls .padedit[disabled] { display: none; }
+.m2512 :is(#confirmnew, #slotconfirm, #settings, #controls, #setup) .menu { gap: 6px calc(34 * var(--mu)); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, #settings, #controls, #setup, #gameover, #ending) .menu > button.sel::before, .m2512 .slots-screen .slot-back.sel::before { content: ''; flex: none; width: 0.66em; height: 0.66em; margin-inline-end: 0.4em; background: var(--suns25) center / contain no-repeat; }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, #settings, #controls, #setup, #gameover, #ending) .menu > button.sel::after, .m2512 .slots-screen .slot-back.sel::after { content: ''; position: absolute; inset: auto 6px 2px 6px; width: auto; height: 2px; border-radius: 2px; background: var(--hot25); animation: none; opacity: 1; mix-blend-mode: normal; }
+/* the pause: the title's own list */
+.m2512 #pause .menu { gap: 0; align-items: flex-end; min-width: 0; }
+.m2512 #pause .menu > button { min-height: max(40px, calc(46 * var(--mu))); padding: 0; font-size: max(18px, calc(25 * var(--mu))); }
+.m2512 #pause .menu > button.sel { font-size: max(21px, calc(33 * var(--mu))); }
+.m2512 #pause .menu > button.sel::after { inset: auto 0 1px 0; height: 3px; }
+.m2512 #pause .menu .tools button { flex: none; font-size: 13px; padding: 4px 8px; } .m2512 #pause .menu .tools button.sel::after { content: none; } .m2512 #pause .menu .tools button.sel { color: var(--hot25); }
+@media (max-width: 899px), (max-height: 480px) { .m2512 #pause .menu { align-items: center; } }
+
+/* ---- the goal, a slot's card: a gold line at the side, no frame */
+.m2512 :is(#pause-objective, #slotconfirm .slot-card, #settings .set-panel, #setup .su-panel, #rebind, #padmap, #controls .ct-tune) { border: 0; background: none; }
+.m2512 :is(#pause-objective, #slotconfirm .slot-card, #settings .set-panel, #setup .su-panel, #rebind, #padmap)::before, .m2512 :is(#pause-objective, #slotconfirm .slot-card, #settings .set-panel, #setup .su-panel, #rebind, #padmap)::after { content: none; }
+.m2512 #pause-objective { padding: 2px 0; font-size: max(14px, calc(17 * var(--mu))); text-align: inherit; color: var(--dim25); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.m2512 #pause-objective b { color: var(--hot25); font-weight: 500; } .m2512 #pause-objective .s { color: var(--dim25); } .m2512 #pause-objective .s.ok { color: #8fd6b4; }
+.m2512 #slotconfirm .slot-card { padding: 0; }
+
+/* ---- Settings, Quick Setup, the controls' own rows: thin lines; the choice in gold */
+.m2512 .set-tabs button { border: 0; border-bottom: 1px solid var(--line25); background: none; color: var(--dim25); font-weight: 500; text-shadow: none; }
+.m2512 .set-tabs button:hover { color: var(--ink25); }
+.m2512 .set-tabs button[aria-selected="true"], .m2512 .set-tabs.sel button[aria-selected="true"] { color: var(--ink25); background: none; box-shadow: inset 0 -3px 0 var(--hot25); animation: none; }
+.m2512 .set-tabs.sel button[aria-selected="true"] { background: linear-gradient(to top, rgba(255, 210, 138, 0.22), rgba(255, 210, 138, 0)); }
+.m2512 :is(.set-row, .set-fold, .set-link, .set-group, #setup .su-row, #rebind .krow) { border-top-color: var(--line25); }
+.m2512 :is(.set-label, #setup .su-label, #rebind .kdesc) { color: var(--ink25); font-weight: 400; text-shadow: none; }
+.m2512 .set-fold { color: var(--dim25); text-shadow: none; } .m2512 .set-adv { background: none; } .m2512 .set-group { color: var(--hot25); font-weight: 500; }
+.m2512 :is(.set-row, .set-fold, #setup .su-row).sel { color: var(--ink25); background: linear-gradient(to right, rgba(255, 210, 138, 0.2), rgba(255, 210, 138, 0.05)); animation: none; }
+.m2512 :is(.set-row, .set-fold, #setup .su-row).sel .set-label, .m2512 #setup .su-row.sel .su-label { font-weight: 500; }
+/* (its mark: the gold line at the row's start, where the words begin) */
+.m2512 :is(.set-row, #setup .su-row).sel::before { inset: 0 auto 0 0; width: 3px; height: auto; border: 0; background: var(--hot25); }
+.m2512 :is([dir="rtl"], :root[lang="he"]) :is(.set-row, #setup .su-row).sel::before { inset: 0 auto 0 0; }
+.m2512 :is(.set-row, .set-fold, #setup .su-row).sel::after { content: none; }
+.m2512 .set-fold.sel { box-shadow: inset 3px 0 0 var(--hot25); }
+.m2512 :is(#settings, #controls, #setup) :is(.seg, .su-dev) button, .m2512 .set-go { border: 0; border-radius: 6px; background: none; color: var(--dim25); font-weight: 400; text-shadow: none; }
+.m2512 :is(#settings, #controls, #setup) :is(.seg, .su-dev) button:hover { color: var(--ink25); background: rgba(155, 210, 230, 0.12); }
+.m2512 :is(#settings, #controls, #setup) :is(.seg, .su-dev) button.on { background: var(--hot25); color: #10202c; font-weight: 600; text-shadow: none; }
+.m2512 .set-go { color: var(--hot25); padding-inline: 6px; }
+.m2512 #setup .cards button { border: 1px solid var(--line25); } .m2512 #setup .cards button.on { border-color: var(--hot25); }
+.m2512 :is(#settings, #controls .ct-tune) input[type=range], .m2512 :is(#settings, #controls .ct-tune) .set-row.sel input[type=range] { height: 6px; border: 0; border-radius: 3px; background: linear-gradient(var(--hot25), var(--hot25)) 0 0 / var(--v, 50%) 100% no-repeat, rgba(155, 210, 230, 0.25); }
+.m2512 :is(#settings, #controls .ct-tune) input[type=range]::-webkit-slider-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--ink25); }
+.m2512 :is(#settings, #controls .ct-tune) input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--ink25); }
+.m2512 .set-slider output { font-weight: 500; text-shadow: none; }
+.m2512 :is(#settings .set-desc, #controls .ct-desc, #setup p) { color: var(--dim25); }
+.m2512 #setup .su-row.su-corner { background: none; }
+
+/* ---- the keys */
+.m2512 #controls :is(.hint, .kpad) { color: var(--dim25); text-shadow: none; } .m2512 #controls .hint b { color: var(--hot25); font-weight: 500; }
+.m2512 #rebind :is(.keybtn, .kfix) { border: 1px solid var(--line25); border-radius: 6px; background: rgba(155, 210, 230, 0.08); color: var(--ink25); font-weight: 500; text-shadow: none; }
+.m2512 #rebind .kfix { color: var(--dim25); }
+.m2512 #rebind .keybtn:hover { border-color: var(--ink25); }
+.m2512 #rebind .keybtn.sel { border-color: var(--hot25); color: var(--ink25); background: rgba(255, 210, 138, 0.2); outline: 1px solid var(--hot25); outline-offset: 0; animation: none; text-shadow: none; }
+.m2512 #rebind .krow:has(.keybtn.sel) { background: linear-gradient(to right, rgba(255, 210, 138, 0.14), rgba(255, 210, 138, 0.03)); }
+.m2512 #rebind .keybtn.wait, .m2512 #rebind .keybtn.wait.sel { background: var(--hot25); color: #10202c; animation: bob 0.6s infinite alternate; }
+
+/* ---- the saves: a picture and its words; the chosen one lit from its side */
+.m2512 .slot-list { gap: calc(4 * var(--mu)); }
+.m2512 .menu .slot { border-radius: 8px !important; overflow: hidden !important; }
+.m2512 .slot-pic { border: 0; border-radius: 6px; background: rgba(155, 210, 230, 0.1); } .m2512 .slot-pic i { color: var(--dim25); font-weight: 500; }
+.m2512 .slot-name { color: var(--ink25); font-weight: 500; } .m2512 .slot-ch { color: var(--ink25); font-weight: 400; } .m2512 .slot-meta { color: var(--dim25); }
+.m2512 .slot-tag { color: #10202c; background: var(--hot25); border-radius: 4px; font-weight: 600; }
+.m2512 .slots-screen .menu .slot.sel { background: linear-gradient(to right, rgba(255, 210, 138, 0.24), rgba(255, 210, 138, 0.05)); box-shadow: inset 3px 0 0 var(--hot25); }
+.m2512 .slots-screen .menu .slot.sel::after, .m2512 .slots-screen .menu :is(.slot-del, .slot-exp).sel::after { content: none; }
+.m2512 .slots-screen .menu .slot-del, .m2512 .slots-screen .menu .slot-exp { font-weight: 400; }
+.m2512 .slots-screen .menu :is(.slot-del, .slot-exp).sel { color: var(--hot25); }
+.m2512 .menu-msg { color: var(--hot25); } .m2512 .menu-msg.bad { color: #ffb08a; }
+/* (the controls' rows of MENU-296, whose sheet comes later) */
+.m2512 #controls .ct-tune::before, .m2512 #controls .ct-tune::after { content: none; }
+.m2512 #controls .ct-tune .seg button { border: 0; border-radius: 6px; background: none; color: var(--dim25); font-weight: 400; text-shadow: none; }
+.m2512 #controls .ct-tune .seg button.on { background: var(--hot25); color: #10202c; font-weight: 600; }
+.m2512 #controls .ct-tune input[type=range]::-webkit-slider-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--ink25); }
+/* the play signs step aside: the goal is told in the pause, and the game's picture is seen clean */
+.m2512 body:has(:is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover):not(.hidden)) :is(#hud, #hud *) { visibility: hidden !important; }
+@media (min-width: 900px) and (min-height: 481px) {
+  .m2512 :is(#settings, #confirmnew, #slotconfirm, #gameover) > .menu { min-width: 0; justify-content: flex-end; align-self: flex-end; } .m2512 :is(#settings, #confirmnew, #slotconfirm, #gameover) > .menu > button { padding-inline: 0; } .m2512 :is(#settings, #confirmnew, #slotconfirm, #gameover) > .menu > button.sel::after { inset-inline: 0; }
+  .m2512 #settings > :is(.set-tabs, .set-panel, .set-desc) { width: calc(620 * var(--mu)); } .m2512 .slot-list { width: calc(540 * var(--mu)); }
+  .m2512 .slots-screen .slot-back { padding-inline: 0; }
+}
+.m2512 .slot-tag { margin-inline: 10px; }   /* (in Hebrew it stood on the name) */
+.m2512 #controls .ct-tune .seg button { flex: 1 1 auto; padding-inline: 4px; }   /* (Hebrew's long choices clear of the chosen one) */
