@@ -4579,3 +4579,22 @@ Dan: "in general the characters still have lines that are too sharp, on the body
 - **What stays sharp:** what is sharp in life: a collar, a belt, a hem, a buckle, a beak. It stays low poly, as Dan wants it: softer, not smooth like plastic.
 - **How:** first normals and the baked shade (free); then move the points there are; new triangles only on the outline (shoulder, cheek, hand) and paid for elsewhere on the same person: no person heavier than now. Same bones, no thicker bodies, no new material. Twinsen's and Zoé's hair is not touched; whether their bodies and faces need it: show, don't change.
 - **Sample:** the same 4 people as the hair's sample, face, body and hands, before and after, at the play camera and in a talk; hair and body in one picture, so that Dan answers once. The rest only after his yes. Switch `?soft2512=old`. The next free row is 556.
+
+### ORDER ALLPEOPLE-2512 (row 556): all the characters in the game, on the RTX, in Blender
+Dan, 25.12: "give the local agent a task, with the graphics card and Blender, to do fixes to all the characters in the game". **So the work itself is approved for everyone.** This order is the frame; the two above (554 hair, 555 sharp lines) say how it should look, and 541 (beards) and 549 (rabbits: ears off the head, black strips by the neck) belong to it. **It comes before the crowns (536) and the textures (548).**
+
+**Read first:** `docs/BLENDER_ASSET_WORKFLOW.md` (the rules and section A), `.claude/skills/blender-mesh`, `.claude/agents/lba-blender-character-and-prop-artist.md`, `tools/blender-bridge/README.md`. Branch `local/allpeople-2512` from the head of `ccr-c1c2c4b9-dep6ed`, a commit and a push after every group.
+
+**1. The list (first, short).** Every character in the game, from the game itself and not from the files only: name, model, places, how many wear the same head or body. A sheet on the RTX, same light: front, side, back, the face as in a talk. Mark for each: hair, beard, ears, face, neck, shoulders and sleeves, hands, joins; fine / small / bad. Shared parts first: one mended head or hand mends many people.
+
+**2. The first four, to Dan at once** (the girl with the floating plaits, the bald man with the grey balls, the one with the leaf of hair, one bearded), before and after, in the game. Do not wait idle: go on with the list and the shared parts; if he asks for a change of direction, it holds for everything after.
+
+**3. The groups, in the order a player meets them:** Citadel; Desert Island; the other islands of Twinsun; Zeelich and its islands; enemies, guards and bosses; animals and creatures; people of cutscenes and rooms only. After each group: one sheet before/after to Dan (at most 12 people a picture), a line for each on what was done.
+
+**4. For each character:** the source in `tools/blender/` is what changes (never only the exported file); mesh, normals, weights and baked shade in Blender; export; then in the game, standing, walking, sitting, talking, at the play camera and close.
+
+**Limits:** the person stays who they are (colours, clothes, age, height, the likeness to LBA); low poly; **no heavier than today, neither in triangles nor in body**; same bones and at most 4 weights; no new material; nothing from the original games' files. Twinsen's and Zoé's hair is not touched; their faces, bodies and hands: show Dan what you would do, change after his yes. One switch for all: `?people5=old`.
+
+**Checks, short ones, after each group:** `faces2412`, `people2412`, `cast-rounds`, `island-people`; a new small one: no hair, ear, beard or hand piece more than 5 mm from what it belongs to, in every movement; the triangles of every person before and after. Frame time on the RTX once at the end, in the Citadel square; on the Acer only if Dan has it free.
+
+**Joining:** nothing goes into the game's main branch before Dan has seen that group's pictures and said yes. Write here when a group is ready; I join it and it goes into the next version. The next free row is 557.
