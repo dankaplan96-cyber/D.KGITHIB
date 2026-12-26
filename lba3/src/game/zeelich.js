@@ -1940,7 +1940,7 @@ export function* buildZeelichSteps(scene, physics) {
         const s = Math.sin(doorPhi), c = Math.cos(doorPhi), at = (geo, mat, y, v) => MB.add(geo, mat, s * v, y, c * v, 0, doorPhi, 0);
         at(bbox(1.62, 0.7, 0.62, 0.03, 1.6), stoneM, 0.22, R0 + 0.16); at(bbox(1.8, 0.5, 0.42, 0.03, 1.6), stoneM, 0.04, R0 + 0.66);
         at(cached('dimilljamb', () => portalGeo({ w: 1.1, h: 2.2, horse: true }, 0.15, 0.3)), stoneM, 0.57, R0 - 0.2);
-        for (const [v, hw, hd, top] of [[R0 + 0.26, 0.81, 0.22, 0.57], [R0 + 0.66, 0.9, 0.23, 0.29]]) col({ type: 'box', x: m.x + s * v, z: m.z + c * v, hw, hd, rot: doorPhi, top: Y0 + top, stair: true });
+        for (const [v, hw, hd, top] of [[R0 + 0.26, 0.81, 0.22, 0.57], [R0 + 0.6, 0.9, 0.29, 0.29]]) col({ type: 'box', x: m.x + s * v, z: m.z + c * v, hw, hd, rot: doorPhi, top: Y0 + top, stair: true });
       }
       MB.add(fillGeo(op, 0.0, 0.06, 0.6), tm('planks', { color: '#a87858' }), Math.sin(doorPhi) * (rr - 0.04), 0.55, Math.cos(doorPhi) * (rr - 0.04), 0, doorPhi, 0);
       MB.add(frameGeo(op, 0.16, 0.12), tiles, Math.sin(doorPhi) * (rr - 0.02), 0.55, Math.cos(doorPhi) * (rr - 0.02), 0, doorPhi, 0);

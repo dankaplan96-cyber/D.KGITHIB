@@ -1906,6 +1906,7 @@ function buildIsland0(scene, physics, name, L, at) {
         //  where one of the original's shut doors stands on the wall: extraDoors1912 below)
         const up = DOORSISLES ? lowDoor(hopts) : 0;
         if (DOORSISLES) { hopts.h += up; hopts.wallH += up; hopts.door2612 = true; const sh = shutAt.filter((b) => b.o === o); if (sh.length) hopts.noWin = sh.map((b) => { const dx = b.f[0] ? 0 : b.a, dz = b.f[0] ? b.a : 0, c = Math.cos(P.ry), s = Math.sin(P.ry), lx = c * dx - s * dz, lz = s * dx + c * dz, n = sideOf(b.f); return [n, n === 'front' ? lx : n === 'back' ? -lx : n === 'left' ? lz : -lz]; }); }
+        if (DOORSISLES && name === 'mosquibee' && Math.round(o.x) === 26 && Math.round(o.z) === 15) hopts.awningP = 0;   // (DOORS-ISLES-2612: the cliff keeps the camera high over this door, and its awning hid all but its foot)
         let built = null, hutLeaf = null, sillOut = null;
         if (S.hut && KNARTAS_NEW && Math.min(ex, ez) >= 2.5 && Math.max(ex, ez) / Math.min(ex, ez) <= 2.2) {
           const dry = built = EP.esmerBuilding(new EP.Place(NO_BATCH, o.x, y0, o.z, P.ry), hopts), hid = `${name}-${o.x.toFixed(0)}-${o.z.toFixed(0)}`;

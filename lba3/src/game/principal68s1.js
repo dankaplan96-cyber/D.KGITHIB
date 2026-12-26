@@ -336,7 +336,7 @@ export function dressS1({ fenceSea = null, group, col, gy, QUAY, PIER, TAV, LOCK
       put(bbox(3.3, 0.14, 0.04, 0.01), MS.iron, x, sill + 2.65, F + 0.14, 0); put(bbox(0.12, 3.5, 0.05, 0.01), MS.iron, x, sill + 1.75, F + 0.15, 0);
       for (const s of [-1, 1]) put(cached('p68hqring', () => new THREE.TorusGeometry(0.16, 0.03, 6, 14)), MS.brass, x + s * 0.42, sill + 1.2, F + 0.2, 0);
       const zl = F + 1.25, g = Math.min(gy(x, zl + 1.6), gy(x - 2, zl + 1.6), gy(x + 2, zl + 1.6)), n = Math.max(2, Math.ceil((sill + 0.03 - g) / 0.22)), up = (sill + 0.03 - g) / n, run = 0.36;
-      const slab = (z0, z1, top) => { const b = g - 0.4; put(bbox(5.2, top - b, z1 - z0, 0.03, FT), MS.fort, x, (top + b) / 2, (z0 + z1) / 2); col({ type: 'box', x, z: (z0 + z1) / 2, hw: 2.6, hd: (z1 - z0) / 2, top, stair: true }); };
+      const slab = (z0, z1, top) => { const b = g - 0.4; put(bbox(5.2, top - b, z1 - z0, 0.03, FT), MS.fort, x, (top + b) / 2, (z0 + z1) / 2); col({ type: 'box', x, z: (z0 + z1) / 2 - 0.08, hw: 2.6, hd: (z1 - z0) / 2 + 0.08, top, stair: true }); };   // (each reaching 0.18 m under the next: a floor counts to 5 cm short of its edge, and in a seam he sank and was held)
       slab(F, zl, sill + 0.03); for (let i = 1; i < n; i++) slab(zl + (i - 1) * run - 0.02, zl + i * run, sill + 0.03 - i * up);
       const L = zl + (n - 1) * run - F;
       for (const s of [-1, 1]) { const b = g - 0.5, top = sill + 0.45, X = x + s * 2.85; put(bbox(0.5, top - b, L, 0.03, FT), MS.fortDark, X, (top + b) / 2, F + L / 2); put(bbox(0.62, 0.14, L + 0.12, 0.03, FT), MS.fort, X, top + 0.05, F + L / 2); col({ type: 'box', x: X, z: F + L / 2, hw: 0.31, hd: L / 2 + 0.06, top: top + 0.12, noStand: true, block: true }); }
