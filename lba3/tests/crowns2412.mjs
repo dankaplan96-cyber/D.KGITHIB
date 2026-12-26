@@ -4,7 +4,8 @@
 //      two others share an edge with more than before; its outline within 6 cm outside the old one, all round (what stood
 //      farther out before were branch tips and fruit), so the colliders and the camera's cores (world.js SIGHT) still fit
 //   B  only Citadel's planting takes them: vegetation.js gives the other islands their trees as before; pines and palms too
-//   C  in the game: all plants still one draw, one material without a texture; on Low, Balanced and High, by the well and
+//   C  in the game: all plants still one draw, one material with the plants' one picture (TEX-2612, src/game/green2612.js;
+//      none with ?tex2612=old); on Low, Balanced and High, by the well and
 //      behind the houses, no more triangles than the old shapes would have there
 //   D  ?crowns=old: the old shapes stand; the colliders and the camera's cores are the same with both
 // Automated runtime only: shapes and counts, no frame time. SERVE=1 node tests/crowns2412.mjs
@@ -33,10 +34,10 @@ const read = () => ev(async () => {
   const now = find('now'), old = find('old'), B = now || old, m = B?.mesh, counts = [];
   if (B) for (const q of ['low', 'balanced', 'high']) {
     G.settings.quality = q; G.settings.qualityAuto = false; G.settings.qualityChosenByHand = true; G.applySettings(); G.step(0.05);
-    for (const [name, x, z] of [['the well', -39, -13], ['behind the houses', -50, 16]]) { B.update({ x, z }); const c = [0, 0]; for (const I of B.inst) { const s = L[I.near || I.lo < 0 ? I.hi : I.lo]; c[0] += tri(s.old); c[1] += tri(s.now); } counts.push({ q, name, map: !!m.material.map, old: c[0], now: c[1] }); }
+    for (const [name, x, z] of [['the well', -39, -13], ['behind the houses', -50, 16]]) { B.update({ x, z }); const c = [0, 0]; for (const I of B.inst) { const s = L[I.near || I.lo < 0 ? I.hi : I.lo]; c[0] += tri(s.old); c[1] += tri(s.now); } counts.push({ q, name, map: m.material.map?.name || (m.material.map ? 'unnamed' : ''), old: c[0], now: c[1] }); }
   }
   const cyl = G.physics.colliders.filter((c) => c.type === 'cyl' && (c.sight || c.noStand && c.block)).map((c) => [c.x, c.z, c.r, c.camR, c.top, c.sight && [c.sight.r, c.sight.y0, c.sight.y1]].map((v) => JSON.stringify(v))).sort().join('\n');
-  return { on: C.CROWNS, stands: now ? 'now' : old ? 'old' : 'neither', plants: B?.inst.length, batches: K.LOD_BATCHES.filter((b) => b.mesh?.material === m?.material).length, shapes, counts, cyl, n: cyl.split('\n').length };
+  return { tex: (await import('./src/engine/tex2612.js')).TEX2612, on: C.CROWNS, stands: now ? 'now' : old ? 'old' : 'neither', plants: B?.inst.length, batches: K.LOD_BATCHES.filter((b) => b.mesh?.material === m?.material).length, shapes, counts, cyl, n: cyl.split('\n').length };
 });
 
 await open(page, '?nocine');
@@ -45,7 +46,7 @@ check('A twenty shapes: round, fruit, tall, bush, near and far', made.length ===
 check('A none has more triangles than before', made.every((s) => s.tri[1] <= s.tri[0]), made.map((s) => `${s.id} ${s.tri.join('→')}`));
 check('A no new hole, no worse edge, every number finite', made.every((s) => s.finite && s.holes[1][0] <= s.holes[0][0] && s.holes[1][1] <= s.holes[0][1]), made.filter((s) => s.holes[1].some(Boolean)).map((s) => [s.id, s.holes]));
 check('A within 6 cm outside the old outline, all round', made.every((s) => s.out <= 6), Object.fromEntries(made.map((s) => [s.id, s.out])));
-check('C the plants stand in one draw, in the new shapes, without a texture', N.on && N.stands === 'now' && N.batches === 1 && N.counts.every((c) => !c.map), { plants: N.plants, batches: N.batches });
+check(`C the plants stand in one draw, in the new shapes, ${N.tex ? "with the plants' one picture" : 'without a texture'}`, N.on && N.stands === 'now' && N.batches === 1 && N.counts.every((c) => (N.tex ? /green/.test(c.map) : !c.map)), { plants: N.plants, batches: N.batches, map: N.counts[0]?.map });
 check('C no more triangles on Low, Balanced or High', N.counts.length === 6 && N.counts.every((c) => c.now <= c.old), N.counts.map((c) => `${c.q}, ${c.name}: ${c.old}→${c.now}`));
 
 await open(page, '?nocine&crowns=old');
