@@ -27,7 +27,7 @@ const PLACES = [
   ['the cellar hatch on Zeelich', 'zeelich', W8 + '.leafAt', W8 + '.setOpen(1)', 0.4, 0.5, null],
   ['a hole the Francos dug', 'isle_knartas', `(async()=>{const m=${FW};m.clearHoles();const s=m.FW.seat;return m.digHole(G,s.x+2.6,s.z+2.2)})()`, '', 0.24, 0.24, 0],
   ['the park\'s old well', 'desert', '(()=>{const w=G.regions.ensure("desert").dp3.well;return {x:w.x,z:w.z,up:0.77}})()', 'G.regions.ensure("desert").dp3.setWellOpen(true)', 0.45, 0.45, 0],
-  ['the fitter\'s hatch in Kesh', 'desert', 'G.regions.ensure("desert").dp4.hatch', '{const o=[];G.scene.traverse(m=>{if(/^dp4 hatch/.test(m.name))o.push(m)});for(const m of o)m.visible=/open/.test(m.name)}', 0.36, 0.36, 0],
+  ['the fitter\'s hatch in Kesh', 'desert', '({x:3348.05,z:-26.27})', '{const o=[];G.scene.traverse(m=>{if(/^dp4 hatch/.test(m.name))o.push(m)});for(const m of o)m.visible=/open/.test(m.name)}', 0.36, 0.36, 0],
   ['the hoist\'s shaft in the temple', 'buhall', '({...G.room.t163b.hoistW,y:G.room.t163b.yT-0.18})', 'G.room.t163b.hoist.set(0,false)', 0.55, 0.75, 0],
   ['the drop in the tavern\'s cellar', 'tavcellar', "(()=>{const o=G.regions.centreOf('tavcellar');return {x:o.x-4.9,z:o.z+1,y:0}})()", '', 0.8, 0.8, 0],
 ];
@@ -70,14 +70,17 @@ check('open, the cover lies beside the opening, clear of its edge', r.gap >= 0.1
 always('open, the cover lies on the paving: it neither floats nor sinks', Math.abs(r.foot) < 0.06, r);
 const at = await ev(() => { const s = game.story.t163.side.slab; return { x: s.x, z: s.z }; });
 const use = () => ev(({ x, z }) => { const u = P.use(x, z, { kind: 't163b', maxT: 20 }); return { r: u.r, label: u.target?.label ?? u.target?.id, text: JSON.stringify(u.lines || '').slice(0, 300) }; }, at);
-r = await use(); const keyed = await ev(() => !!game.flags.t163_lxSeal);
+await ev(() => { const s = game.story.t163.side, c = s.chain; window.__said = []; s.chain = function (l, ...a) { window.__said.push(...l.map((q) => q[1])); return c.call(this, l, ...a); }; });
+r = await use(); await ev(() => { for (let i = 0; i < 90; i++) game.step(1 / 30); P.settle(); }); const words = await ev(async () => { const { t } = await import('/src/game/i18n.js'); return window.__said.map((k) => t(k)); }), keyed = await ev(() => !!game.flags.t163_lxSeal);
 always('the cover is looked at by its prompt (t163_lxSeal)', keyed, r);
-check('Twinsen calls it the Water Works\', no word of the Temple of Bù', /Water Works/i.test(r.text) || /cover/.test(r.text), r);
+check('Twinsen calls it the Water Works\', no word of the Temple of Bù', words.some((w) => /Water Works cover/.test(w)) && !words.some((w) => /Bù/.test(w)), words);
 r = await use();
 always('its prompt pushes it aside (t163_lxOpen)', await ev(() => !!game.flags.t163_lxOpen && game.story.t163.side.slab.open), r);
 // round it by keys: four points about it, then straight at it from four sides
-r = await ev(({ x, z }) => { const G = game, out = []; for (const [a, b] of [[-1.7, 0], [0, -1.6], [-1.2, 1.3], [-1.7, 0]]) { const g = P.go(x + a, z + b, { tol: 0.5, maxT: 20, fight: false }); out.push(g.r + ' ' + Math.hypot(G.hero.pos.x - x - a, G.hero.pos.z - z - b).toFixed(1)); } return out; }, at);
-always('he walks round it and is not caught', r.every((s) => +s.split(' ')[1] < 0.8), r);
+r = await ev(({ x, z }) => { const G = game, h = G.hero, ph = G.physics, out = { free: 0, stuck: [] }; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, px = x + Math.sin(a) * 1.35, pz = z + Math.cos(a) * 1.35;
+    if (ph.near(px, pz).some((c) => c.enabled !== false && (c.noStand || c.block) && ph._inside(c, px, pz, 0.43))) continue; out.free++;
+    h.pos.set(px, ph.groundAt(px, pz, h.pos.y + 1), pz); G.step(1 / 30); const g = P.go(x - 3.5, z + 2.5, { tol: 0.7, maxT: 25, fight: false }); if (Math.hypot(h.pos.x - x + 3.5, h.pos.z - z - 2.5) > 1.2) out.stuck.push([i, g.r, +(h.pos.x - x).toFixed(1), +(h.pos.z - z).toFixed(1)]); } return out; }, at);
+always('from every free spot about it he walks away and is not caught', r.free >= 5 && !r.stuck.length, r);
 r = await ev(({ x, z }) => { const G = game, h = G.hero, out = []; for (const a of [Math.PI / 2, 0, -Math.PI / 4]) { h.pos.set(x - Math.sin(a) * 1.7, G.physics.groundAt(x - Math.sin(a) * 1.7, z - Math.cos(a) * 1.7, h.pos.y + 1), z - Math.cos(a) * 1.7); h.angle = a; G.step(1 / 30); h.angle = a; G.input.keys.add('ArrowUp'); let m = 9; for (let i = 0; i < 60; i++) { G.step(1 / 30); m = Math.min(m, Math.hypot(h.pos.x - x, h.pos.z - z)); } G.input.keys.delete('ArrowUp'); G.step(0.1); out.push(+m.toFixed(2)); } return out; }, at);
 check('he does not walk on the air over the open shaft', r.every((d) => d > 0.4), r);
 r = await use(); const down = await ev(() => { for (let i = 0; i < 300 && (game.trans || game.room?.id !== 'sewer'); i++) game.step(1 / 30); return game.room?.id; });

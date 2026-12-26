@@ -272,7 +272,7 @@ export function buildWellWorks(B, R, { slate1, iron, rockTip }) {
   col(RC.wall - 0.4, RC.wall + 0.4, -7, -2.6, H);
   { const ck = WL.crack;   // (a dark split in the stone, low: the ticks' way out)
     // (HOLES-2512: a ragged split going into the wall; it was two black boards on its face. Its outline: [height, along the wall])
-    if (HOLES) { const O = opening(B.group, { pts: [[0.01, -0.36], [0.34, -0.3], [0.62, -0.17], [0.96, -0.1], [1.32, 0.1], [1.02, 0.14], [0.7, 0.27], [0.42, 0.24], [0.01, 0.38]], depth: 1.1, dark: 0.95, lift: 1.6, wall: 'slate', name: 'crack' }); O.g.position.set(ck.x - 0.045, 0, ck.z); O.g.rotation.z = Math.PI / 2; }
+    if (HOLES) { const O = opening(B.group, { pts: [[0.01, -0.36], [0.34, -0.3], [0.62, -0.17], [0.96, -0.1], [1.32, 0.1], [1.02, 0.14], [0.7, 0.27], [0.42, 0.24], [0.01, 0.38]], depth: 1.1, dark: 0.7, lift: 0.7, wall: 'slate', name: 'crack' }); O.g.position.set(ck.x - 0.045, 0, ck.z); O.g.rotation.z = Math.PI / 2; }
     else {
     k.add(rbox(0.04, 0.95, 0.8, 0.02), MAT.flat('#07090b', 0.9), ck.x - 0.01, 0.47, ck.z);
     k.add(rbox(0.05, 0.5, 0.3, 0.02), MAT.flat('#07090b', 0.9), ck.x - 0.01, 1.1, ck.z + 0.12, 0, { rx: 0.25 }); } }
