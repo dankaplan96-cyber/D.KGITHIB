@@ -16,7 +16,7 @@
 //   - THE FLAT CAP'S PEAK (npckit179.js) was a box. Now it is a curved peak, round in front and lower at the sides.
 import * as THREE from 'three';
 const S = typeof location === 'undefined' ? '' : location.search || '', Q = (/[?&]soft2512=([^&#]*)/.exec(S) || [])[1] || '', is = (p) => !/[?&]people5=old\b/.test(S) && !new RegExp(`(^|,)old(-${p})?(,|$)`).test(Q);   // (?people5=old: ALLPEOPLE-2512's master switch, row 556)
-export const SOFT2512 = { nose: is('nose'), brows: is('brows'), ears: is('ears'), snout: is('snout'), buttons: is('buttons'), seams: is('seams'), peak: is('peak'), hands: is('hands'), press: is('press'), stats: {} };
+export const SOFT2512 = { nose: is('nose'), brows: is('brows'), ears: is('ears'), snout: is('snout'), buttons: is('buttons'), seams: is('seams'), peak: is('peak'), hands: is('hands'), press: is('press'), visor: is('visor'), stats: {} };
 if (typeof window !== 'undefined') window.__soft2512 = SOFT2512;
 
 // H: people2412.js's own tools ({ put, pieces, solid, far, ink, span, round, norm, at })
@@ -27,6 +27,7 @@ export function soft2512(M, H) {
   if (SOFT2512.nose && M.L.nose === 'long') st.nose = nose(M, H, T);
   if (SOFT2512.brows) st.brows = brows(M, H, T) + tubes(M, H);
   if (M.L.race === 'bunny') { if (SOFT2512.ears) st.ears = ears(M, H, T); if (SOFT2512.snout) st.snout = snout(M, H, T); }
+  if (SOFT2512.visor && M.L.race === 'grobo') st.visor = visor(M, H, T);
   if (SOFT2512.seams && M.L.race !== 'sphero') st.seams = seams(M, H);
   if (SOFT2512.hands) st.hands = hands(M, H);
   if (SOFT2512.press) st.press = press(M, H);
@@ -177,6 +178,7 @@ function seams(M, H) {
 // fingers and a thumb of 48 (four rings of six, a point at each end). The palm was a mitten standing round the wrist like a cuff, the
 // fingers short stubs far apart under it. Now the palm grows out of the wrist, ends sooner and thinner, and the fingers are longer and
 // lie side by side. `levels`: the joints by their steps from one end.
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const RINGS = (I, n, from) => { const L = Array(n).fill(-1); L[from] = 0; for (let d = 0, more = true; more; d++) { more = false; for (const t of I) if (t.some((j) => L[j] === d)) for (const j of t) if (L[j] < 0) { L[j] = d + 1; more = true; } } const out = []; L.forEach((d, j) => (out[d] ??= []).push(j)); return out; };
 function hands(M, H) {
   const { P } = M; let done = 0;
@@ -206,6 +208,20 @@ function hands(M, H) {
     done++;
   }
   return done;
+}
+
+// ---- the Grobo guards' dark visor: a curved bar with square ends that stood 3 cm off the helmet. Its ends run to a round point on it
+function visor(M, H, T) {
+  const { P } = M, by = own(P, H, T), l = by.get(0x1a2830); if (!l) return 0; let n = 0;
+  const S = H.solid(P, T.filter((t) => H.ink(P, t) !== 0x1a2830));
+  for (const b of H.pieces(P, l)) {
+    if (b.length < 100) continue; const [x0, x1] = H.span(P, b, 0), [y0, y1] = H.span(P, b, 1), w = (x1 - x0) / 2, m = (y0 + y1) / 2; if (w < 3 * (y1 - m)) continue;
+    const G = new Map(); for (const t of b) for (let v = t; v < t + 3; v++) { const p = H.at(P, v), k = p.join(); if (!G.has(k)) {
+      const a = Math.min(1, Math.abs(p[0]) / w), f = smooth(0.5, 1, a), y = m + (p[1] - m) * Math.sqrt(Math.max(0.02, 1 - (0.96 * f) ** 2)), r = Math.hypot(p[0], p[2]), d = [p[0] / r, 0, p[2] / r], far = H.far(S, 0, y, 0, ...d); G.set(k, [d[0], y, d[2]].map((q, i) => (i === 1 ? q : q * (Number.isFinite(far) ? lerp(r, Math.min(r, far + 0.004), f) : r)))); }
+      H.put(M, v, G.get(k)); }
+    H.round(M, b); n++;
+  }
+  return n;
 }
 
 // ---- the pockets: drawn at one depth, they stood 12 to 35 mm off the cloth behind them, or cut into it. Each lies on it now (its flap on
