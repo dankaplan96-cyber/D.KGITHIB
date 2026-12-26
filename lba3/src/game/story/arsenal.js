@@ -206,7 +206,7 @@ export class Arsenal extends ChapterBase {
       const timber = MAT.wood('dark');
       // a mound of weathered rocks round the mouth (the island's own rock shapes), dark inside
       const rockM = MAT.flat('#b8a8c0', 0.92, { vertexColors: true, emissive: '#3a2030', emissiveIntensity: 0.35 });
-      for (const [rx, ry, rz, sx, sy, sz, rot, seed] of [[-1.85, 0, -0.5, 1.0, 2.6, 1.3, 0.4, 3], [1.85, 0, -0.4, 1.0, 2.4, 1.3, 2.1, 5], [0.05, 1.75, -0.95, 1.9, 1.0, 1.2, 1.2, 2], [0, -0.1, -2.0, 2.2, 2.6, 1.3, 0.2, 7]]) k.add(rockGeometry(seed), rockM, rx, ry, rz, 0, { sx, sy, sz, rx: rot * 0.05 });
+      for (const [rx, ry, rz, sx, sy, sz, rot, seed] of [[-1.85, 0, -0.5, 1.0, 2.6, 1.3, 0.4, 3], [1.85, 0, -0.4, 1.0, 2.4, 1.3, 2.1, 5], [0.05, DOORSISLES ? 2.2 : 1.75, -0.95, 1.9, 1.0, 1.2, 1.2, 2], [0, -0.1, -2.0, 2.2, 2.6, 1.3, 0.2, 7]]) k.add(rockGeometry(seed), rockM, rx, ry, rz, 0, { sx, sy, sz, rx: rot * 0.05 });
       // (DOORS-ISLES-2612: a flat black panel in the timbers. The drift itself now, one looks down it (waysin2312.js), 0.75 m in behind
       //  boarded sides, the crate and the glove before it; ?doorsisles=old: the panel)
       if (DOORSISLES) {

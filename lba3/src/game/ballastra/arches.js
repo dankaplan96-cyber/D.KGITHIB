@@ -713,6 +713,7 @@ export function* buildArchesSteps(scene, physics) {
   const doorCol = physics.add({ type: 'box', x: DX + ox, z: ROW_Z + ROW_D / 2 + oz, hw: 0.6, hd: 0.15, top: BOAT_STEP + 2.0, block: true });
   // behind it: dark, a few things left on the wet floor (seen when it opens)
   B.add(cached('blw2dunnin', () => compose([[bbox(1.6, 2.0, 0.05, 0.01), 0, 1.0, -1.2], [bbox(1.6, 0.05, 1.2, 0.01), 0, 0.02, -0.6]])), BM.dark(), DX, BOAT_STEP, ROW_Z + ROW_D / 2);
+  if (DOORSISLES) putWayIn(group, { w: 1.6, h: 2.3, wall: '#8a7c66', floor: '#6e6454', lamp: '#d8a060', depth: 3 }, DX, BOAT_STEP + 0.05, ROW_Z + ROW_D / 2 - 1.1);   // (DOORS-ISLES-2612: open, it was flat black: his hall behind it)
   yield;
 
   // ================================================================ the bell (moving parts): the bell, its clapper and tie, the horns, the cam

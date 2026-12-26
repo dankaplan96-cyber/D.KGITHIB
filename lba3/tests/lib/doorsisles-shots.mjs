@@ -30,7 +30,7 @@ await ev(([ch, flags]) => {
     out.sort((a, b) => b.w - a.w); return out;
   };
   window.shotAt = (d) => {
-    const h = G.hero, C0 = d.stand ? [{ x: d.stand[0], y: d.stand[1], z: d.stand[2], a: d.ry ?? Math.atan2(d.stand[0] - d.x, d.stand[2] - d.z) }] : frontOf(d); let p = null; if (!C0.length) return { ok: false };
+    const h = G.hero, C0 = d.stand ? [{ x: d.stand[0], y: d.stand[1], z: d.stand[2], a: d.ry ?? d.stand[3] ?? Math.atan2(d.stand[0] - d.x, d.stand[2] - d.z) }] : frontOf(d); let p = null; if (!C0.length) return { ok: false };
     for (const c of C0.slice(0, 12)) { p = c; h.pos.set(p.x, p.y, p.z); h.vy = 0; h.onGround = true; h.angle = p.a + Math.PI; G.doorCool = 1e9; for (let k = 0; k < 6; k++) G.frame(1 / 20, false); if (Math.hypot(h.pos.x - p.x, h.pos.z - p.z) < 0.4 && Math.abs(h.pos.y - p.y) < 0.3) break; }
     h.pos.set(p.x, p.y, p.z); h.vy = 0; h.onGround = true; h.angle = p.a + Math.PI; G.doorCool = 1e9; G.time += 5;
     G.camRig.snap(); G.room?.resetCut?.(); for (let k = 0; k < 40; k++) { G.doorCool = 1e9; G.frame(1 / 20, false); if (G.state === 'dialog') P.settle(); }
@@ -43,7 +43,7 @@ await ev(([ch, flags]) => {
     const o = d.front || [0, 4.5, 2.4]; C.position.set(d.x + Math.sin(a + o[0]) * o[1], y + o[2], d.z + Math.cos(a + o[0]) * o[1]); C.lookAt(d.x, y + 1.1, d.z); C.updateMatrixWorld(true); G.renderer.render(); C.position.copy(p0); C.quaternion.copy(q0); };
   window.zoomTo = (at, k) => { const C = G.camera, W = 640, H = 400; if (!at) C.clearViewOffset(); else { const w = W / k, h = H / k; C.setViewOffset(W, H, Math.max(0, Math.min(W - w, at[0] * W - w / 2)), Math.max(0, Math.min(H - h, at[1] * H - h / 2)), w, h); } C.updateProjectionMatrix(); G.renderer.render(); };
 }, [process.env.CH || 'evacuation', (process.env.FLAGS || '').split(',').filter(Boolean)]);
-const stood = {}; for (const f of (process.env.AT || '').split(',').filter(Boolean)) for (const l of fs.readFileSync(f, 'utf8').split('\n').filter(Boolean)) { const e = JSON.parse(l); if (e.ok) stood[`${e.reg}|${e.id}|${Math.round(e.x)}|${Math.round(e.z)}`] = e.hero; }
+const stood = {}; for (const f of (process.env.AT || '').split(',').filter(Boolean)) for (const l of fs.readFileSync(f, 'utf8').split('\n').filter(Boolean)) { const e = JSON.parse(l); if (e.ok) stood[`${e.reg}|${e.id}|${Math.round(e.x)}|${Math.round(e.z)}`] = [...e.hero, e.cam ? Math.atan2(e.cam[0] - e.hero[0], e.cam[2] - e.hero[2]) : null]; }   // (and the way he faced: from the camera behind him)
 const extra = process.env.EXTRA ? JSON.parse(fs.readFileSync(process.env.EXTRA, 'utf8')) : [];
 for (const reg of REGS.split(',')) {
   const list = await ev(async ([reg, extra]) => {

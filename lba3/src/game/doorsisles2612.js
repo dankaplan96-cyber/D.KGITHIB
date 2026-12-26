@@ -21,7 +21,7 @@ const topAt = (o, x) => {
 export const leafGeo = (o, { n = 5, th = 0.06, grow = 0.02, gone = null, tile = 0.9 } = {}) => cached('di-leaf' + JSON.stringify([o.w, o.h, !!o.arch, !!o.horse, n, th, grow, gone, tile]), () => {
   const W = o.w + 2 * grow, bw = W / n, parts = [];
   for (let i = 0; i < n; i++) {
-    const a = -W / 2 + i * bw + 0.006, b = a + bw - 0.012, cut = gone?.[i], s = new THREE.Shape();
+    const a = -W / 2 + i * bw + 0.002, b = a + bw - 0.004, cut = gone?.[i], s = new THREE.Shape();
     const top = (x) => Math.min(topAt(o, Math.max(-o.w / 2, Math.min(o.w / 2, x))) + grow, cut != null ? cut + 0.09 * Math.sin(x * 40) : Infinity);
     s.moveTo(a, 0); s.lineTo(b, 0); for (const k of o.arch || o.horse || cut != null ? [1, 0.5, 0] : [1, 0]) { const x = a + (b - a) * k; s.lineTo(x, Math.max(0.02, top(x))); } s.closePath();
     parts.push([boxUV(new THREE.ExtrudeGeometry(s, { depth: th - (i % 2) * 0.008, bevelEnabled: false }), tile)]);
