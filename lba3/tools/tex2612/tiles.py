@@ -79,14 +79,16 @@ def strata():   # a rock face: a few thick layers that bulge and hang over, brok
         Z = Z - .08 * D
     shoot(T, Z, 'strata', 1 + T.rnd(len(hs), -.1, .1)[k] + T.rnd(n, -.07, .07)[i], 512, sun=2.4, amb=.5, gain=.9)
 
-def chisel():   # a carved face: long shallow gouges side by side along x, each a lens that starts and ends in nothing; no joint, no step, no cell
-    T = Tile(2.4, 2.4, 1000, 77); X, Y = T.X, T.Y; Yw = Y + .05 * T.wave(X, Y, .3, .9, 8, 1, .6); Z = np.zeros_like(X); R = 13; h = T.H / R
-    for j in range(R):
-        x0 = T.R.uniform(0, T.W)
-        for q in range(3):
-            l, w, d, s = T.W / 3 * T.R.uniform(1.05, 1.5), h * T.R.uniform(.95, 1.35), T.R.uniform(.014, .03), T.R.uniform(-.05, .05); cx, cy = x0 + q * T.W / 3 + T.R.uniform(-.1, .1), (j + .5) * h + T.R.uniform(-.2, .2) * h
-            u = ((X - cx + T.W / 2) % T.W - T.W / 2) / (l / 2); v = ((Yw - cy - s * u * l / 2 + T.H / 2) % T.H - T.H / 2) / (w / 2); k = np.clip(1 - np.abs(u) ** 2.4, 0, 1); Z = np.minimum(Z, -d * np.sqrt(k) * np.clip(1 - v ** 2 / np.maximum(k, 1e-3), 0, 1) ** .8)
-    Z = Z + .014 * T.wave(X, Y, .3, .9, 10) + .001 * T.wave(X, Y, 8, 20, 30); shoot(T, Z, 'chisel', 1 + .05 * T.wave(X, Y, .4, 1.2, 8), 256, sun=2.4, amb=.6)
+def chisel():   # a carved face: short broad blows of a chisel, each a shallow hollow that comes in softly and stops blunt, turned and shifted against each other, plain worn places between; no row, no joint, no thin line
+    T = Tile(2.4, 2.4, 1000, 77); X, Y = T.X, T.Y; Z = np.zeros_like(X); plain = T.wave(X, Y, .4, .9, 7); nx, ny = 7, 12; P0 = np.random.default_rng(5)
+    pts = [((i + (.5 if j % 2 else 0) + P0.uniform(-.4, .4)) * T.W / nx, (j + P0.uniform(-.42, .42)) * T.H / ny) for j in range(ny) for i in range(nx)]; P0.shuffle(pts)
+    for cx, cy in pts:
+        ix, iy = T.mx + int(cx % T.W / T.W * T.nx), T.my + int(cy % T.H / T.H * T.ny)
+        if plain[iy, ix] > .8: continue   # (worn plain here)
+        l, w, d, a = P0.uniform(.26, .44), P0.uniform(.17, .27), P0.uniform(.014, .03), P0.normal(0, .42) + (math.pi if P0.uniform() < .4 else 0); ca, sa = math.cos(a), math.sin(a)
+        dx = (X - cx + T.W / 2) % T.W - T.W / 2; dy = (Y - cy + T.H / 2) % T.H - T.H / 2; u = (dx * ca + dy * sa) / l + .5; v = (-dx * sa + dy * ca) / (w / 2) * (1.15 - .3 * np.clip(u, 0, 1))
+        k = np.clip(u, 0, 1) ** .8 * (1 - smooth(.8, 1.0, u)); Z = np.minimum(Z, -d * k * np.clip(1 - v * v, 0, 1) - .004 * (k > 0) * smooth(.0, .3, np.clip(1 - v * v, 0, 1)) * k)
+    Z = Z + .012 * T.wave(X, Y, .4, 1.1, 10) + .0012 * T.wave(X, Y, 8, 20, 30); shoot(T, Z, 'chisel', 1 + .05 * T.wave(X, Y, .4, 1.2, 8), 256, sun=2.4, amb=.6, gain=1.6)
 
 def worn():   # a dressed stone after long weather: smooth, hollowed, a few chips and pits, two hair cracks; no joint
     T = Tile(2.4, 2.4, 1000, 21); X, Y = T.X, T.Y; Z = .016 * T.wave(X, Y, .4, 1.3, 10) + .0045 * T.wave(X, Y, 2, 5, 24) + .0012 * T.wave(X, Y, 10, 24, 30); tone = 1 + .09 * T.wave(X, Y, .4, 1.2, 8)

@@ -27,7 +27,7 @@ export function tile2612(name) {
   if (!TEX2612) return null;
   let t = TEXES.get(name); if (t) return t;
   const px = Math.min(FILES.get(name).px, low2612() ? 256 : 512), c = document.createElement('canvas'), x = (c.width = c.height = px, c.getContext('2d')); x.fillStyle = '#c5c5c5'; x.fillRect(0, 0, px, px);
-  t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.name = 'tex2612-' + name; t.userData.mean2612 = [MEAN, MEAN, MEAN]; TEXES.set(name, t);   // (its mean, known: terrain.js need not read the picture back)
+  t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.name = 'tex2612-' + name; t.userData.mean2612 = [MEAN, MEAN, MEAN]; if (name === 'chisel') t.userData.sheet = true; TEXES.set(name, t);   // (its mean, known: terrain.js need not read the picture back; the chisel's strokes follow each form: tex1712.js leaves them as laid)
   return t;
 }
 const picture = (url) => new Promise((ok, no) => { const im = new Image(), tm = setTimeout(() => no(new Error('late')), 20000); im.onload = () => { clearTimeout(tm); (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(im)); }; im.onerror = () => { clearTimeout(tm); no(new Error('not there')); }; im.src = url; });

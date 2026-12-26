@@ -2,7 +2,7 @@
 // where they were (row 504's approved face); here is only what lies on them: the chisel's strokes along each form (up the
 // nose, round the cheeks, along the brows), the soft shade where two forms meet, light on the worn edges, and three cracks.
 import * as THREE from 'three';
-import { TEX2612, lay2612, shade2612 } from '../engine/tex2612.js';
+import { TEX2612, lay2612, shade2612, clad2612 } from '../engine/tex2612.js';
 
 const M = 2.4;   // (the chisel tile: metres to its repeat; its strokes run along u)
 const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -26,7 +26,7 @@ export function maskCut(S, B, mat, f, g) {
     if (n === 'ridge') return lay2612(g0, (x, y, z) => [x / M, (y * 0.9 - z) / M + 0.3], (x, y, z, nx, ny, nz) => (Math.max(Math.abs(nx), Math.abs(ny), Math.abs(nz)) < 0.93 ? 1.16 : 1) * (ny < -0.5 ? 0.72 : 1));   // (along the brow; its worn edges paler)
     if (n === 'nose') return lay2612(g0, (x, y, z) => [y / M, (Math.abs(x) - Math.abs(z)) * 0.75 / M + 0.1], (x, y) => 0.86 + 0.22 * sm(1.1, -0.9, y));   // (up its length)
     if (n === 'tip') return lay2612(g0, (x, y, z) => [y / M, (x + z) / M], () => 1);
-    return lay2612(g0, (x, y, z) => [y / M, (x + z * Math.sign(x || 1)) / M], (x, y, z, nx, ny, nz) => (0.76 + 0.26 * sm(-1.4, 0.4, y)) * (Math.max(Math.abs(nx), Math.abs(ny), Math.abs(nz)) < 0.93 ? 1.1 : 1));   // the chin, down its sides
+    return shade2612(clad2612(g0, M), (x, y, z, nx, ny, nz) => (0.76 + 0.26 * sm(-1.4, 0.4, y)) * (Math.max(Math.abs(nx), Math.abs(ny), Math.abs(nz)) < 0.93 ? 1.1 : 1));   // the chin, across like the face
   };
   // the cracks: broken lines that open in the middle and close at both ends, each a dark wedge with a worn pale lip below
   const cracks = () => {
