@@ -50,7 +50,7 @@ const PAIR = new Set(['twinsen', 'twinsen_fig', 'zoe']);
 export function people2412(P0, name, L, on = PEOPLE4) {
   if (!L || !P0?.si || PAIR.has(name)) return P0;
   const t0 = performance.now(), M = { P0, P: P0, name, L };
-  if (on.nape && (NAPE[name] || nape2512(L))) nape(M); else if (on.nape && /^(bun|longtail|pigtails)$/.test(L.hairStyle) && !L.hat) slits(M);
+  if (on.nape && (NAPE[name] || name !== 'arthur' && nape2512(L))) nape(M); else if (on.nape && /^(bun|longtail|pigtails)$/.test(L.hairStyle) && !L.hat) slits(M);
   if (L.hairStyle === 'tuft' && !L.hat && !L.hardhat && !L.tuftSwept) { if (on.spikes) spikes(M); if (on.fringe) fringe(M); }
   if (on.plaits && L.hairStyle === 'pigtails') plaits(M);
   if (on.glasses && L.glasses) glasses(M);
@@ -133,19 +133,19 @@ const NAPE = { worker: [40, 11], lharMan_b: [40, 11], archivist_c: [40, 11], dal
 const LOW = [-0.104, -0.099, -0.094, -0.06, -0.03, -0.012], low = (a) => { const i = Math.min(4, Math.floor(a * 5)), t = a * 5 - i; return LOW[i] + (LOW[i + 1] - LOW[i]) * t; };
 function nape(M) {
   const { P0, L, name } = M, [count, cols] = NAPE[name] || nape2512(L), P = M.P, hair = pieces(P, inked(P, num(L.hair))).find((t) => t.length === count); if (!hair) return;
-  const T = hair.slice(0, count === 40 ? 40 : 72), band = count === 40, [y0, y1] = span(P, T.slice(0, 2 * (cols - 1)), 1), s = (y1 - y0) / 0.0623, hb = P.bones.indexOf('head'), skin = num(L.skin), S = [];
-  for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (ink(P, v) === skin && P.si[v * 4] === hb && Math.min(P.pos[v * 3 + 2], P.pos[v * 3 + 5], P.pos[v * 3 + 8]) < 0.03 && Math.max(P.pos[v * 3 + 1], P.pos[v * 3 + 4], P.pos[v * 3 + 7]) > y0 - 0.16 * s) S.push(v);
-  const head = solid(P, S), old = [...new Map(T.flatMap((t) => [t, t + 1, t + 2]).map((v) => [key(at(P, v)), at(P, v)])).values()].filter((p) => p[2] < -0.1 * s || Math.abs(p[0]) > 0.14 * s);
+  const T = hair.slice(0, count === 40 ? 40 : 72), band = count === 40, [y0, y1] = span(P, T.slice(0, 2 * (cols - 1)), 1), s = (y1 - y0) / 0.0623, hb = P.bones.indexOf('head'), skin = num(L.skin), S = [], lean = span(P, hair, 2)[0] + 0.2 * s, dz = lean > 0.04 * s ? lean : 0;   // (dz: a stooped head stands ahead of the body's middle)
+  for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (ink(P, v) === skin && P.si[v * 4] === hb && Math.min(P.pos[v * 3 + 2], P.pos[v * 3 + 5], P.pos[v * 3 + 8]) < 0.03 + dz && Math.max(P.pos[v * 3 + 1], P.pos[v * 3 + 4], P.pos[v * 3 + 7]) > y0 - 0.16 * s) S.push(v);
+  const head = solid(P, S), old = [...new Map(T.flatMap((t) => [t, t + 1, t + 2]).map((v) => [key(at(P, v)), at(P, v)])).values()].filter((p) => p[2] - dz < -0.1 * s || Math.abs(p[0]) > 0.14 * s);
   const G = new Map(), place = (r, i) => {
     const k = r * 32 + (band ? i : i % (cols - 1)); if (G.has(k)) return G.get(k);
     // (u: -1 at one temple, 0 at the nape, 1 at the other; a cap's columns begin and end behind, and its middle ones stay in the head)
     const half = (cols - 5) / 2, u = band ? (2 * i) / (cols - 1) - 1 : i <= half ? i / half : i >= cols - 1 - half ? (i - cols + 1) / half : null, a = Math.abs(u ?? 0), g = { ink: r };
-    if (u === null) { g.p = [(i - (cols - 1) / 2) * -0.06 * s, y0 + r * 0.06 * s, -0.02]; g.d = null; G.set(k, g); return g; }
-    const y = y0 + s * [low(a), 0.03 + 0.024 * a * a, 0.118 + (L.hat || L.hardhat ? 0.03 : 0)][r], th = u * [1.12 + 0.5 * (1 - a), 1.3, 1.42][r], d = [Math.sin(th), 0, -Math.cos(th)], o = [0, y, 0];
+    if (u === null) { g.p = [(i - (cols - 1) / 2) * -0.06 * s, y0 + r * 0.06 * s, dz - 0.02]; g.d = null; G.set(k, g); return g; }
+    const y = y0 + s * [low(a), 0.03 + 0.024 * a * a, 0.118 + (L.hat || L.hardhat ? 0.03 : 0)][r], th = u * [1.12 + 0.5 * (1 - a), 1.3, 1.42][r], d = [Math.sin(th), 0, -Math.cos(th)], o = [0, y, dz];
     g.d = d; g.p = o.map((q, j) => q + d[j] * ((out(head, o, d) ?? 0.17 * s) + s * [0.003, 0.011, band ? 0.004 : 0.011][r])); G.set(k, g); return g;
   };
   // (a cap's third row of squares, under the helmet: its upper corners stay where they are, but for one the skin came through)
-  const kept = new Map(), stay = (p) => { const k = key(p); if (!kept.has(k)) kept.set(k, { p, was: p, stay: true, d: Math.hypot(p[0], p[2]) > 0.1 * s ? norm([p[0], 0, p[2]]) : null }); return kept.get(k); };
+  const kept = new Map(), stay = (p) => { const k = key(p); if (!kept.has(k)) kept.set(k, { p, was: p, stay: true, d: Math.hypot(p[0], p[2] - dz) > 0.1 * s ? norm([p[0], 0, p[2] - dz]) : null }); return kept.get(k); };
   const F = [];   // (its triangles as cast_poly.py wrote them, two to a square)
   T.forEach((t, k) => { const q = k >> 1, r = Math.floor(q / (cols - 1)), i = q % (cols - 1), c = r < 2 ? [place(r + 1, i), place(r + 1, i + 1)] : [stay(at(P, t)), k & 1 ? null : stay(at(P, t + 1))]; c.push(place(r, i + 1), place(r, i)); F.push({ t, g: k & 1 ? [c[0], c[2], c[3]] : [c[0], c[1], c[2]] }); });
   clear(F.filter((f) => f.g.every((g) => g.d)).map((f) => f.g), head, 0.0025);

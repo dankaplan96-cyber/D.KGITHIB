@@ -11,12 +11,15 @@
 //   - each ball sits on the hair behind the ear, a little sunk into it;
 //   - each plait grows out of its ball (its top inside it) and hangs close behind the shoulders and the back.
 //
+// SHORT HAIR, TAILS AND BUNS (Amos, the farmers, the archivist, Tim, Oda …): the same cap, ending as high: a leaf laid on the skull. It
+// comes down to the nape too, by the same step. Arthur's hair is his own.
+//
 // THE BALD MEN'S RING (Gilbert; Carlo, Beshir and those who wear their heads). Gilbert's was a band with eight separate balls stuck on
 // it; the others' came to a point at the nape, a dark leaf laid into the head with the skin showing on both sides. Now it is a
 // horseshoe, from before one ear round the back to the other, down to the nape, its low edge level behind; and Gilbert's eight balls are
 // eight broad locks lying on it along the skull, each to its own tip.
 const Q = typeof location === 'undefined' ? '' : (/[?&]hair2512=([^&#]*)/.exec(location.search || '') || [])[1] || '';
-export const HAIR2512 = { on: !/(^|,)old(,|$)/.test(Q) && !(typeof location !== 'undefined' && /[?&]people5=old\b/.test(location.search || '')), plaits: !/(^|,)old-plaits(,|$)/.test(Q), ring: !/(^|,)old-ring(,|$)/.test(Q), stats: {} };
+export const HAIR2512 = { on: !/(^|,)old(,|$)/.test(Q) && !(typeof location !== 'undefined' && /[?&]people5=old\b/.test(location.search || '')), plaits: !/(^|,)old-plaits(,|$)/.test(Q), ring: !/(^|,)old-ring(,|$)/.test(Q), nape: !/(^|,)old-nape(,|$)/.test(Q), stats: {} };
 if (typeof window !== 'undefined') window.__hair2512 = HAIR2512;
 
 // the plaits' path, as people2412.js PLAIT gives it ([height, out, back, half its width] at the ribbon, where it is fullest, near
@@ -25,7 +28,7 @@ const PLAIT5 = [[1.562, 0.152, -0.150, 0.03], [1.38, 0.163, -0.138, 0.052], [1.0
 export const PLAITS2512 = () => (HAIR2512.on && HAIR2512.plaits ? PLAIT5 : null);
 
 // the heads whose hair comes down to the nape with people2412.js nape (as Dallan's does there): the triangles of the cap, its columns
-export const nape2512 = (L) => (HAIR2512.on && HAIR2512.plaits && L.hairStyle === 'pigtails' && !L.hat ? [108, 13] : null);
+export const nape2512 = (L) => (!HAIR2512.on || L.hat || L.hardhat || L.race && L.race !== 'quetch' ? null : L.hairStyle === 'pigtails' ? (HAIR2512.plaits ? [108, 13] : null) : HAIR2512.nape && /^(tuft|tail|longtail|bun)$/.test(L.hairStyle) ? [108, 13] : null);
 
 // H: people2412.js's own tools ({ open, put, pieces, inked, solid, far, num, ink, span, round, norm, clear })
 export function hair2512(M, H) {
