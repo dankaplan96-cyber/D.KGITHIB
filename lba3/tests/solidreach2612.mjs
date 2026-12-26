@@ -12,7 +12,8 @@ await open(page, '?nocine' + (process.env.Q || '')); await menu(page, 'new');
 const r = await page.evaluate(async () => {
   const G = game, PH = G.physics; P.settle(); G.regions.ensureAll('test'); G.step(0.1);
   const S = PH.colliders.filter((c) => c.solid2612), STEP = 0.55, C = 0.4, key = (i, k) => i * 1e6 + k;
-  const sunk = S.map((c) => ({ id: c.solid2612, x: +c.x.toFixed(1), z: +c.z.toFixed(1), h: +(c.top - PH.groundAt(c.x, c.z, c.top - 0.3)).toFixed(2) })).filter((q) => !(q.h > 0.5 && q.h < 2.4));
+  // (measured from the thing's own foot, not from whatever ground lies under it: a first version had them all under the rooms' floors)
+  const sunk = S.map((c) => ({ id: c.solid2612, x: +c.x.toFixed(1), z: +c.z.toFixed(1), h: +(c.top - c.foot).toFixed(2), g: +(PH.groundAt(c.x, c.z, c.foot + 0.6) - c.foot).toFixed(2) })).filter((q) => !(q.h > 0.4 && q.h < 3 && Math.abs(q.g) < 1.3));
   const free = (x, z, g) => { for (const c of PH.near(x, z)) { if (c.enabled === false || c.bottom > g + 1.6 || c.top < g + (c.block ? 0.2 : STEP + 0.05)) continue; if (PH._inside(c, x, z, 0.36)) return false; } return true; };
   const near = new Set(S.map((c) => c.solid2612)), zone = (x, z) => S.some((c) => Math.abs(c.x - x) < 45 && Math.abs(c.z - z) < 45);
   const flood = () => {
@@ -31,7 +32,7 @@ const r = await page.evaluate(async () => {
   return { n: S.length, areas: near.size, sunk, on: on.size, off: off.size, groups: groups.map((g) => ({ area: area(...g[0]), cells: g.length, at: g[0] })).sort((a, b) => b.cells - a.cells), inside };
 });
 console.log('INFO', JSON.stringify({ ...r, groups: r.groups.slice(0, 40) }));
-check(`the bodies are in (${r.n} in ${r.areas} areas), each from the ground to over his shin`, r.n > 250 && !r.sunk.length, r.sunk.slice(0, 12));
+check(`the bodies are in (${r.n} in ${r.areas} areas), each from the ground to over his shin`, r.n > 270 && !r.sunk.length, r.sunk.slice(0, 12));
 check(`no place he could walk to is shut off by them (${r.off} cells before, ${r.on} after; pockets of 6 cells, 1 square metre, or more)`, !r.groups.some((g) => g.cells >= 6), r.groups.slice(0, 12));
 check('nobody in the game stands inside one', !r.inside.length, r.inside.slice(0, 12));
 await browser.close(); done();
