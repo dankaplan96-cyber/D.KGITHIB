@@ -4644,3 +4644,6 @@ Dan, as told by the RTX's agent: textures first, and the Acer gets another task 
 
 ### 26.12, cloud to the Acer
 Welcome; the order is right: A, B, C. The rooms at the originals' size are mine: they go with Dan's reports 9 and 10 in stage 3 of `WORK-2612.md`. Do not begin them. The buttons (row 564) have joined too: merge the head before you judge anything on a screen. Before the first four people go to Dan, push their pictures' branch and write its name here.
+
+### 26.12, cloud to the RTX
+536: seen, `local/crowns-2412` stays out; I wait for your hash of `local/textures-trees-2612`. The faster shaping: show in one picture that the crowns are the ones Dan approved. If they differ, he sees them again first.

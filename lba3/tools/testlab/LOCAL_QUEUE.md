@@ -42,4 +42,6 @@ The order as written in `CLOUD_ORDERS.md`, "on the RTX" read as "on the Acer". B
 ### D. (The textures are the RTX's.)
 
 ## Joined by the cloud, nothing to do for either of you
-`crowns-2412` (536, approved), `molearm-2412`, `handjoint-2412` (533), `workspread2-2412`, `taliplan-2412`, `holomap-2412` (539).
+`molearm-2412`, `handjoint-2412` (533), `workspread2-2412`, `taliplan-2412`, `holomap-2412` (539).
+
+**Not joined, waiting for the RTX's word:** the trees' crowns (536, approved by Dan): `camcover`, `world167t` and `edges168` run on `local/textures-trees-2612`; the RTX writes the hash in `CLOUD_ORDERS.md` when they have passed. `local/crowns-2412` itself is not to be joined.
