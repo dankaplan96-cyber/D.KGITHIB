@@ -42,7 +42,7 @@ export function gameFiles() {
     files[p] = p;
     for (const m of readFileSync(join(ROOT, p), 'utf-8').matchAll(SPEC)) { const r = resolve(m[1], p); if (r) todo.push(r); }
   }
-  for (const p of [...list('css', /\.css$/), ...list('assets/fonts', /\.(css|woff2|txt)$/), ...list('assets/poly', /\.json$/), ...list('assets/lba1', /\.json$/), ...list('assets/lba2/islands', /\.json$/), ...list('assets/music', /\.mp3$/), 'assets/music/manifest.json', ...list('assets/voice', /\.(ogg|json)$/), ...list('assets/voice2', /\.(ogg|json)$/), ...voiceEl(),   // (P170: the real English voices, tools/voices/dub.mjs; VOICE-PACKS: as packs)
+  for (const p of [...list('css', /\.css$/), ...list('assets/fonts', /\.(css|woff2|txt)$/), ...list('assets/poly', /\.json$/), ...list('assets/tex2612', /\.webp$/), ...list('assets/lba1', /\.json$/), ...list('assets/lba2/islands', /\.json$/), ...list('assets/music', /\.mp3$/), 'assets/music/manifest.json', ...list('assets/voice', /\.(ogg|json)$/), ...list('assets/voice2', /\.(ogg|json)$/), ...voiceEl(),   // (P170: the real English voices, tools/voices/dub.mjs; VOICE-PACKS: as packs)
    // (RELEASE-AUDIT-v96 A-2: the Expressive banks; without them every desktop build fell back to Classic)
  'src/boot/globe2412.js', 'assets/globe2412.json',   // (TITLE-2412: the loading globe, loaded by the page itself)
  'assets/ui-load109-1.jpg', 'assets/ui-load109-2.jpg', 'assets/ui-load109-3.jpg', 'assets/ui-load109-4.jpg', 'assets/ui-load109-5.jpg']) files[p] = p;

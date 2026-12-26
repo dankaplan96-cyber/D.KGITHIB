@@ -20,6 +20,7 @@
 // geo613(n, name, { uv: true }) adds the box-projected UVs and de-indexes, for a batch whose neighbours are
 // non-indexed with UVs (props117.js's rule: same attribute layout, the same merge bucket).
 import * as THREE from 'three';
+import { tiles2612For } from '../engine/tex2612.js';
 import { loadProps130, props130Geometry } from './props130.js';
 import { loadProps131, props131Geometry } from './props131.js';
 import { loadProps132, props132Geometry } from './props132.js';
@@ -127,7 +128,7 @@ export function kitsFor613(gid) {
   if (gid === 'p68') return [135, KEY141];   // (VEHICLES-2212: Doran's old boat at the quay)
   return [135];   // (an interior's shop sign, a room's fingerpost: the kit is Citadel's, already here)
 }
-export const kits613For = (gid) => Promise.all(kitsFor613(gid).map((n) => load613(n, true)));
+export const kits613For = (gid) => Promise.all([...kitsFor613(gid).map((n) => load613(n, true)), tiles2612For(gid)]);   // (TEX-2612: and its material tiles)
 // KITWAIT-2312: the area's kits that are not here yet, read at once, the page standing still: only under the tests' fixed
 // stepping, which builds an area on the spot (regions.js buildGroup) and cannot wait for a promise. In play every way in
 // waits for them behind its card (buildAsync)
