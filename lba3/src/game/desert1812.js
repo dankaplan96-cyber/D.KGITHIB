@@ -10,6 +10,7 @@
 //     jamb (park170.js's corner; its swept flags and ramp retired), his spot outdoors (guide);
 //   - an old save standing inside the new stone: out onto the forecourt or the terrace (R.saneSpot, as DESERT-BREAK's).
 // `?desert1812=old`: none of this, and the island exactly as before.
+import { WAYSIN2312, putWayIn } from './waysin2312.js';   // (DOORS-2312: a passage to see into, no flat dark sheet)
 import * as THREE from 'three';
 import { pm, tm, bbox, cyl, lathe, cached } from './kit.js';
 import { kitMaterial } from './kitpack.js';
@@ -95,7 +96,8 @@ export function buildDesert1812(C) {
   for (const sg of [-1, 1]) box(sg < 0 ? -F.hw : F.ow, sg < 0 ? -F.ow : F.hw, y0 - 0.1, yT, front, front - F.od - 0.02, MS.body);   // the jambs
   box(-F.ow, F.ow, sillY + F.oh, yT, front, front - F.od - 0.02, MS.body);                     // over the opening
   box(-F.ow, F.ow, y0 - 0.1, sillY + 0.02, front, front - F.od, MS.sill);                      // the sill (over the first tread)
-  box(-F.ow, F.ow, sillY + 0.02, sillY + F.oh, front - F.od + 0.01, front - F.od - 0.03, MS.dark);   // the dark of the way down
+  if (WAYSIN2312) putWayIn(group, { w: F.ow * 2, h: F.oh - 0.02, wall: '#a58a70', floor: '#b8a27c', lamp: '#ffb060' }, SITE.x, sillY + 0.02, front - F.od + 0.012, 0);
+  else box(-F.ow, F.ow, sillY + 0.02, sillY + F.oh, front - F.od + 0.01, front - F.od - 0.03, MS.dark);   // the dark of the way down
   box(-F.ow - 0.42, F.ow + 0.42, sillY + F.oh, sillY + F.oh + 0.34, front + 0.14, front - 0.02, MS.pale);   // the lintel stone
   for (const sg of [-1, 1]) box(sg * F.ow + (sg < 0 ? -0.24 : 0), sg * F.ow + (sg < 0 ? 0 : 0.24), y0 - 0.05, sillY + F.oh, front + 0.06, front - 0.02, MS.pale);   // its jamb facings
   box(-F.hw - 0.06, F.hw + 0.06, yT - 0.02, yT + 0.06, front + 0.06, SITE.z - 4.62, MS.pale);   // the coping, at the terrace's edge level

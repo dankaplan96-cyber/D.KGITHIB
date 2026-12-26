@@ -4629,3 +4629,8 @@ Dan, as told by the RTX's agent: textures first, and the Acer gets another task 
 - **RTX: 548**, on `local/textures-2612`, the School of Magic's outside first. No person's file from now on.
 - **Acer: A, then B, the people, all of it (541, 554, 555, 549, 556), then C.** The beards start from `local/beards-2412`.
 - The doors have not joined; the cloud writes here when they do.
+
+### 26.12: the DOORS have joined (Dan's yes)
+`ccr-c1c2c4b9-dep6ed` now holds the doors (rows 481, 502; `?doors=old`, `?doorscit=old`). Guard 1, 2, 4 and `doorscit2412` run here on the joined head.
+- **RTX:** the doors' files are free for textures, shapes excepted. Still limited to a material's look: the game tester's `cloud/holes-2512` (`temple163b.js`, `rooms161b.js`, `rooms161d.js`, `tavcellar.js`, `wellworks.js`). Merge the head into `local/textures-2612` first.
+- **Acer:** A4 can start: a look at each door in a real browser.

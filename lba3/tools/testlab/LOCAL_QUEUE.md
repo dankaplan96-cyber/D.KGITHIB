@@ -21,14 +21,14 @@ One owner a task and a file. What is not in your column you do not touch; if you
 1. **548, textures, in Blender: the whole game.** First a sample to Dan: the School of Magic from outside (wall, door, rock, tree), before and after; then the Temple of Bù; then region by region. The low poly stays, and so do frame time and memory: measure both. A texture is made by us; nothing from the original games' files.
 2. In between, short: a last browser run each for `talksearch-2412` (537) and `shoppics-2412` (538); `titleprog-2612`. `title-2412` can be read and joined by the cloud as it is.
 
-**Where textures meet work that is still open:** the doors' branch touches `temple161.js`, `temple163.js`, `wizards.js`, `desert.js`, `town.js`, `interiors.js`, the `rooms161*.js`, `keyrooms.js`, `spaceport.js`, `waysin2312.js`; the game tester's `cloud/holes-2512` touches `temple163b.js`, `rooms161b.js`, `rooms161d.js`, `tavcellar.js`, `wellworks.js`. Until the cloud writes at the end of `CLOUD_ORDERS.md` that they have joined: in those files only the look of a material, no shape, and no door leaf.
+**Where textures meet work that is still open:** the doors joined on 26.12, their files are free. The game tester's `cloud/holes-2512` still touches `temple163b.js`, `rooms161b.js`, `rooms161d.js`, `tavcellar.js`, `wellworks.js`: there only the look of a material, no shape, until the cloud writes at the end of `CLOUD_ORDERS.md` that it has joined.
 
 ## The Acer's list, in this order
 ### A. First, short: what only a real card can tell (about one sitting)
 1. `puzzles205` ONLY=A on v251 (04762d4d0) and on the head: is Hesk's rope reached after a Continue in the middle of the puzzle? If v251 passes and the head does not: what stands in the way.
 2. `keshbeach2412`, `desert-break`; `desert1812d2` check 6 brought up to date with the lamps, wire and sign Dan had taken out.
 3. Frame time with and without `?fences2412=old` (Citadel, temple park, Otringal, Platform), and flicker (faces in one place): a slow turn of the camera at each.
-4. The doors, once the cloud writes that they have joined: guard 1, 2, 4, `doorscit2412`, and a look at each door in a real browser.
+4. The doors (joined 26.12): a look at each door in a real browser. The cloud runs guard 1, 2, 4 and `doorscit2412`.
 
 ### B. The people, in Blender: ORDER ALLPEOPLE-2512 (row 556), the large job
 The order as written in `CLOUD_ORDERS.md`, "on the RTX" read as "on the Acer". Begin from `local/beards-2412`: built for everybody, Dan has approved only Ker'aooc's beard; pictures in the game and the body suites are still to do. First the list, then **four people to Dan, before and after, in the game:** the girl with the floating plaits, the bald man with the grey balls, the one with the leaf of hair, the rabbit scholar (549). Then group by group; each group joins after his yes. The hands joined in 533 are the start for 555's.

@@ -23,6 +23,7 @@
 // Every building is registered (worldfit.js fitAdd) and every figure kept as a spot, so tools/worldscore.mjs can
 // match them to the original's landmarks (tools/worldscore/landmarks.json). All geometry goes into the island's one
 // draw batch per material (desert.js B), so the island's draw calls grow only by the few new materials.
+import { WAYSIN2312, putWayIn } from './waysin2312.js';   // (DOORS-2312: a passage to see into, no flat dark sheet)
 import * as THREE from 'three';
 import { crystalGem, linkedCore, asShell } from './crystallook.js';
 import { LAMP } from './desertbits2112.js';
@@ -572,8 +573,11 @@ export function buildOldPlaces(C) {
     B.add(bbox(1.6, 2.3, 0.4, 0.04, 1), M.dark, dx, g + 1.15, dz, 0, S.ry, 0);
     B.add(bbox(2.0, 0.26, 0.5, 0, 1), M.stone, dx, g + 2.42, dz, 0, S.ry, 0);
     for (const s2 of [-1, 1]) { const [jx, jz] = f(s2 * 0.92, 1.4); B.add(bbox(0.26, 2.4, 0.46, 0, 1), M.stone, jx, g + 1.2, jz, 0, S.ry, 0); }
-    { const [lx, lz] = f(0, 1.5); B.add(bbox(1.5, 2.2, 0.08, 0, TILE.planks), M.darkWood, lx, g + 1.1, lz, 0, S.ry, 0); }
-    { const [sx, sz] = f(0, SWEEP318 ? 1.56 + FACE : 1.56); B.add(cached('w80d-star', () => new THREE.CircleGeometry(0.22, 5)), pm('#bff4ff', 0.4, { emissive: '#40a0d0', emissiveIntensity: 1.0 }), sx, g + 1.75, sz, 0, S.ry, 0); }
+    // (DOORS-2312: the leaf stood 2 cm inside the dark reveal, so a flat brown sheet was all that showed: the School's own
+    //  lamplit passage now, and the star on the lintel, not afloat in the doorway)
+    if (WAYSIN2312) { const [lx, lz] = f(0, 1.57); putWayIn(C.group, { w: 1.6, h: 2.3, wall: '#a29a8a', floor: '#aca597', lamp: '#ffc27a' }, lx, g + 0.02, lz, S.ry); }
+    else { const [lx, lz] = f(0, 1.5); B.add(bbox(1.5, 2.2, 0.08, 0, TILE.planks), M.darkWood, lx, g + 1.1, lz, 0, S.ry, 0); }
+    { const [sx, sz] = f(0, WAYSIN2312 ? 1.625 : SWEEP318 ? 1.56 + FACE : 1.56); B.add(cached('w80d-star', () => new THREE.CircleGeometry(0.22, 5)), pm('#bff4ff', 0.4, { emissive: '#40a0d0', emissiveIntensity: 1.0 }), sx, g + (WAYSIN2312 ? 2.42 : 1.75), sz, 0, S.ry, 0, ...(WAYSIN2312 ? [0.75, 0.75, 1] : [])); }
     // (P113's door sweep, tests/door-levels.mjs: the step's top stood 0.17 m over the door's foot, the leaf's lowest 17 cm
     //  inside it; its top now 2 cm over the door's foot and the ground before it)
     { const [px, pz] = f(0, 2.1); B.add(bbox(2.6, 0.3, 1.4, 0.06, 1.5), M.stone, px, g - 0.13, pz, 0, S.ry, 0); col({ type: 'box', x: px, z: pz, hw: 1.3, hd: 0.7, rot: S.ry, top: g + 0.02 }); }

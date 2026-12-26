@@ -5,6 +5,7 @@
 // potted plants, fenced gardens and lamps.
 import { CIT2212 } from './finishcit2212.js';
 import { CP2 } from './citadelpolish2.js';
+import { DOORSCIT2412 } from './doorscit2412.js';
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: `?clutter613=old`)
 import * as THREE from 'three';
 import { gemGeo, linkedCore, asShell } from './crystallook.js';
@@ -117,7 +118,7 @@ const HOUSES = [
   //  face west onto the open grass, its south side wall now toward the hatch. The scatter still reads it unturned: world.js)
   { id: 'pink', x: -28.5, z: 21.6, ry: -Math.PI / 2, w: 6.0, d: 5, h: 3.0, door: { x: 0.0 }, wall: 'plaster', tint: '#f8dcd2', roof: 'roof', shutters: '#8f4fc1', beams: true,
     windows: [{ side: 'front', x: -1.65 }, { side: 'left', x: 0.3 }] },   // (WORLD-FIX: the window's open shutter lay on the door's surround at −1.2)
-  { id: 'south', x: -48.2, z: 23.3, ry: 0, w: 9.0, d: 6.2, h: 3.2, door: { x: 2.1 }, wall: 'stone', awning: '#e58aa0', awningW: 6.6, awningX: 0, roof: 'planks', pitch: 0.38, shutters: '#d8a13b', chimney: false,
+  { id: 'south', x: -48.2, z: 23.3, ry: 0, w: 9.0, d: 6.2, h: 3.2, door: { x: 2.1 }, wall: 'stone', awning: '#e58aa0', awningW: DOORSCIT2412 ? 4.6 : 6.6, awningX: DOORSCIT2412 ? -1.0 : 0, roof: 'planks', pitch: 0.38, shutters: '#d8a13b', chimney: false,
     windows: [{ side: 'front', x: -0.6 }, { side: 'front', x: -2.8, w: 0.6 }, { side: 'right', x: 0 }] },   // (WORLD-FIX: at 1.2 the window ran under the door's surround)
   { id: 'nbr', x: -33.6, z: 75.3, ry: Math.PI / 2, w: 5.6, d: 5.0, h: 3.0, door: { x: 0.0, w: 1.6, h: 2.4, arch: false, carved: true }, doorColor: '#7c4f2c', wall: 'rubbleHouse', tint: '#fff4e8', roof: 'thatch', shutters: '#3f9a6a', chimney: false,
     windows: [{ side: 'front', x: -1.65, w: 0.65 }, { side: 'left', x: 0 }] },   // (WORLD-FIX: a 0.8 m window at −1.5 opened its shutter onto the wide carved door's surround; between the surround and the corner quoins there is room for 0.65 m)

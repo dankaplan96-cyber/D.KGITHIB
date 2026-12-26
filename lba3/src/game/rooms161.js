@@ -30,6 +30,7 @@
 //   buildHacienda161(scene, physics, reg) → { hc_court, hc_wbath, hc_mbath, hc_secret }   (regions.js group 'hacienda161')
 //   reg[id] = { looks [{x, z, r, key, at}], npcSpots, placed, … }: story/ihomes.js offers the looks, places the keeper
 //   HC_PLAN: each room's frame and doors in its own (local) metres, for the tests
+import { nearGap } from './fardoors2312.js';   // (DOORS-2312: the floor and the day past a near door)
 import * as THREE from 'three';
 import { RoomBuilder } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex, table, chair, counter, barrel, crate, pottedPlant,
@@ -80,6 +81,7 @@ function shellOf(B, { W, D, H, t = 0.4, floor, body, dado = MAT.paint(DADO, 0.55
   }
   // the near doors: a stone sill and two short posts with caps, so the gap reads as a way out
   const sill = doorSill(B.room.id);
+  for (const g of south) nearGap(B, g.at, D / 2 + t, 0, g.w); for (const g of east) nearGap(B, W / 2 + t, g.at, Math.PI / 2, g.w);
   for (const g of south) { k.add(rbox(g.w + 0.1, 0.04, t + 0.1, 0.01), sill, g.at, 0.012, D / 2 + t / 2); for (const s of [-1, 1]) { k.add(rbox(0.32, 0.95, t + 0.06, 0.04), body, g.at + s * (g.w / 2 + 0.16), 0.475, D / 2 + t / 2); k.add(rbox(0.4, 0.1, t + 0.14, 0.04), cap, g.at + s * (g.w / 2 + 0.16), 0.99, D / 2 + t / 2); } }
   for (const g of east) { k.add(rbox(t + 0.1, 0.04, g.w + 0.1, 0.01), sill, W / 2 + t / 2, 0.012, g.at); for (const s of [-1, 1]) { k.add(rbox(t + 0.06, 0.95, 0.32, 0.04), body, W / 2 + t / 2, 0.475, g.at + s * (g.w / 2 + 0.16)); k.add(rbox(t + 0.14, 0.1, 0.4, 0.04), cap, W / 2 + t / 2, 0.996, g.at + s * (g.w / 2 + 0.16)); } }
 }
