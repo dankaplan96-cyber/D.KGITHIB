@@ -10,7 +10,7 @@
 //   bu-wall-a, -b, bu-slab-a, -b   the front's blocks and slabs: each of the kit's stones takes a whole one
 // `?tex2612=old` (engine/tex2612.js): none of it, as before. `?dusk2612=0.6`: the halls' light, 0 to 1 (below).
 import * as THREE from 'three';
-import { TEX2612, add2612, area2612, tile2612, mat2612 } from '../engine/tex2612.js';
+import { TEX2612, add2612, area2612, tile2612, mat2612, up2612 } from '../engine/tex2612.js';
 import { Batch } from './kit.js';
 import { TEX } from './props.js';
 
@@ -32,7 +32,7 @@ const C = (hex, k = 1) => new THREE.Color(hex).multiplyScalar(k), LIT = 1 - 0.68
 const WALL = C('#858c99', LIT), FLOOR = C('#b3a68e', LIT), PLINTH = C('#7a7f8a', LIT), POST = C('#c3ab82'), GREY = C('#8d8a86', LIT);
 // the floor's four squares of the tile, how often each is laid: whole slabs most, the cracked one seldom
 const LAID = [[0, 0], [0, 0], [0, 0], [2, 0], [2, 0], [2, 0], [0, 2], [0, 2], [2, 2]];
-const STONE = new Set(['buhall']);   // (the halls cut in stone; bu_craft is metal and keeps its plates)
+const STONE = new Set(['buhall', 'butemple']);   // (the halls cut in stone; bu_craft is metal and keeps its plates)
 const MARK = (m, k) => { m = m.clone(); m.userData = { ...m.userData, bu26: k }; return m; };
 
 export function bu2612(room, o, B, G) {
@@ -52,8 +52,14 @@ function stones(k) {
     const old = !mat.map || mat.userData.bu26 ? null : mat.map === TEX.stone('sand') ? POST : mat.map === TEX.stone('grey') ? GREY : null;
     if (mat.userData.bu26 !== 'cut' && !old) continue;
     for (const e of list) e.geo = dressed(e.geo, e.s);
-    if (old) { const m = MARK(mat2612('bu-pale', '#' + old.getHexString(), 0.9), 'cut'); k.buckets.delete(mat); k.buckets.set(m, list); }
+    if (old) { const m = mat2612('bu-pale', '#' + old.getHexString(), 0.9), had = k.buckets.get(m); k.buckets.delete(mat); k.buckets.set(m, had ? had.concat(list) : list); }   // (the shelf's own material, not a copy: the draw batches join it)
   }
+  // the plinths and the corner stones differ by their colour alone: one draw, the colour in the vertices
+  const cut = [...k.buckets].filter(([m]) => m.userData.bu26 === 'cut' && !m.userData.t161Mode && !m.vertexColors);
+  if (cut.length < 2) return;
+  const white = up2612('#ffffff'), all = [], one = cut[0][0];
+  for (const [m, list] of cut) { const c = m.color.clone(); c.r /= white.r; c.g /= white.g; c.b /= white.b; for (const e of list) { e.c = c; all.push(e); } k.buckets.delete(m); }
+  one.color.copy(white); one.vertexColors = true; one.needsUpdate = true; k.buckets.set(one, all);
 }
 const DRESSED = new Map();
 function dressed(geo, [sx, sy, sz]) {
