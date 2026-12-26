@@ -36,7 +36,7 @@
   <link rel="stylesheet" href="css/title2412.css">
   <!-- MENUS-2512 (row 551): the menus in the title's style. `?menus2512=old`: as before -->
   <link rel="stylesheet" href="css/menus2512.css">
-  <script>if (!/[?&]menus2512=old\b/.test(location.search)) document.documentElement.classList.add('m2512');
+  <script>if (!/[?&]menus2512=old\b/.test(location.search)) document.documentElement.classList.add('m2512', ...(/[?&]buttons2612=old\b/.test(location.search) ? [] : ['b2612']));
     if (!/[?&](inv|menus)2512=old\b/.test(location.search)) document.documentElement.classList.add('i2512');   /* INV-2512 (row 552): the inventory and the journal too */</script>
   <script>if (!/[?&]title2412=old\b/.test(location.search)) { document.documentElement.classList.add('t2412'); (function (l) { l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = 'assets/globe2412.json'; document.head.appendChild(l); })(document.createElement('link')); }</script>
   <script type="importmap">
@@ -337,7 +337,7 @@
         row = document.createElement('div'); row.id = 'boot-retry'; row.setAttribute('role', 'alert');
         row.style.cssText = 'position:relative;margin-top:14px;color:#fff;text-align:center;font-size:16px;line-height:1.45';   // (in the picture's own column, under the line it belongs to)
         if (dead) { ['load-bar', 'loading-step'].forEach(function (id) { var x = document.getElementById(id); if (x) x.style.display = 'none'; }); var p = document.createElement('p'); p.style.margin = '0 0 12px'; if (he) p.dir = 'rtl'; p.textContent = he ? window.__bootHe.boot_fail : "The game couldn't start. Retry, or reload the page."; row.appendChild(p); }
-        var b = document.createElement('button'); b.textContent = he ? window.__bootHe.boot_retry : 'Retry'; b.style.cssText = 'padding:8px 18px;font:inherit;font-weight:600;border-radius:8px;border:1px solid rgba(255,255,255,0.6);background:#1f3b57;color:#fff;cursor:pointer';
+        var b = document.createElement('button'); b.textContent = he ? window.__bootHe.boot_retry : 'Retry'; b.style.cssText = 'padding:6px 4px;margin:0 8px;font:inherit;font-weight:500;border:0;border-bottom:3px solid #ffd28a;background:none;color:#eaf8ff;cursor:pointer';
         b.onclick = function () { location.reload(); }; row.appendChild(b); L.classList.add('art'); L.insertBefore(row, document.getElementById('load-by'));
       };
       var failed = false;

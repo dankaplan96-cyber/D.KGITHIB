@@ -35,6 +35,7 @@ import { drawShip, SHIP_AT, SHIP_SOLID, OLDSHIP_KIT, OLDSHIP } from './oldship23
 import { wears } from './roomkinds2312.js';   // (TEXROUND-2312)
 import { planGrid, reach, CELL, LAYER, T161_AT, T161_GRID, TDOORS, TPIT, T161_SPOT } from './temple161plan.js';
 import { friezeTex, reliefTex } from './temple.js';
+import { DOORS2312, SHAFTS2312, CARVE2312, doors2312 } from './doors2312.js';   // (DOORS-2312, ?doors=old: the ways through)
 import { paintRoomBoard, lathe2 } from './bu70.js';
 import './text/temple161.js';
 import { TEMPLE163, down163, buildCata163, buildOld163 } from './temple163.js';   // (TEMPLE-163, ?temple163=old: the last tour)
@@ -377,9 +378,19 @@ function gridRoom(B, room, o = {}) {
     sizes.push(n);
   }
   const mainC = sizes.indexOf(Math.max(...sizes));
-  const nearMain = (i, j, r) => { let m = -1; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const x = i + a, z = j + b; if (isF(x, z) && comp[z * NI + x] === mainC) m = Math.max(m, H[z][x] * LAYER); } return m; };
+  // (DOORS-2312: a second large floor he walks, the lower hall's east floor with the snakes' court, counts as the main one
+  //  does: the raised blocks round it were taken for floors, never cut, and hid the court's stair and the hatch)
+  const walked = (c) => c === mainC || (DOORS2312 && sizes[c] >= 200);
+  const nearMain = (i, j, r) => { let m = -1; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const x = i + a, z = j + b; if (isF(x, z) && walked(comp[z * NI + x])) m = Math.max(m, H[z][x] * LAYER); } return m; };
   const tall = new Uint8Array(NI * NJ);
-  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) if (isF(i, j) && comp[j * NI + i] !== mainC) { const m = nearMain(i, j, 2); if (m >= 0 && H[j][i] * LAYER > m + 1.2) tall[j * NI + i] = 1; }
+  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) if (isF(i, j) && !walked(comp[j * NI + i])) { const m = nearMain(i, j, 2); if (m >= 0 && H[j][i] * LAYER > m + 1.2) tall[j * NI + i] = 1; }
+  // (and a raised block standing over such a second floor is one wall top all along it, not only within two cells of that
+  //  floor: the rest of it was taken for a floor, the rock round it cut KNEE over that, 3.9 m over the hatch's corner)
+  if (DOORS2312) {
+    const block = new Set(), second = (i, j) => { for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if (isF(i + a, j + b)) { const c = comp[(j + b) * NI + i + a]; if (c !== mainC && walked(c)) return true; } return false; };
+    for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) if (tall[j * NI + i] && second(i, j)) block.add(comp[j * NI + i]);
+    if (block.size) for (let n = 0; n < NI * NJ; n++) if (block.has(comp[n])) tall[n] = 1;
+  }
   const isD = (i, j) => i >= 0 && j >= 0 && i < NI && j < NJ && (v(i, j) < 0 || isW(i, j));
   const cuts = (i, j) => isD(i, j) || (i >= 0 && j >= 0 && i < NI && j < NJ && tall[j * NI + i] === 1);
   // each wall's low height: KNEE over the highest floor (not a wall top) beside it; spread to the cells far from one
@@ -559,7 +570,7 @@ function gridRoom(B, room, o = {}) {
     // (and every cell wholly in front of the space, its i + j past the space's nearest cell's by 2 or more: the masses
     //  in the picture's foreground, beside the line of sight, which stand in front of no floor of his)
     let far = -1; for (let n = 0; n < NI * NJ; n++) if (halls.def[n] === r) far = Math.max(far, n % NI + ((n / NI) | 0));
-    for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) { const i0 = Math.max(0, i - CUT_K), j0 = Math.max(0, j - CUT_K); if (i + j >= far + 2 || S[(j + 1) * W1 + i + 1] - S[j0 * W1 + i + 1] - S[(j + 1) * W1 + i0] + S[j0 * W1 + i0] > 0) m[j * NI + i] = 1; }
+    for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) { const i0 = Math.max(0, i - CUT_K), j0 = Math.max(0, j - CUT_K); if (DOORS2312 && (i === 0 || j === 0)) continue; /* (the plan's north and west edge stands before no floor but a doorway's own) */ if (i + j >= far + 2 || S[(j + 1) * W1 + i + 1] - S[j0 * W1 + i + 1] - S[(j + 1) * W1 + i0] + S[j0 * W1 + i0] > 0) m[j * NI + i] = 1; }
     masks.set(r, m); return m;
   };
   // the state: cur (his space), tgt (each cell to be cut), cs (how far each is, 0 … 1)
@@ -615,7 +626,8 @@ function gridRoom(B, room, o = {}) {
   };
   // a cell's top (and its cut low top) at a point on it: its slope's, or flat
   const slopeAt = (S, n, i, j, x, z, flat) => { const s = S.get(n); if (!s) return flat; const t = Math.min(1, Math.max(0, s[0] ? (z - Z(j)) / CELL : (x - X(i)) / CELL)); return s[1] + (s[2] - s[1]) * t; };
-  const capLo = (i, j) => { const s = capS.get(j * NI + i); return s ? Math.min(s[1], s[2]) : cap(i, j); };
+  const CARVE = DOORS2312 ? CARVE2312(room, NI) : null;   // (DOORS-2312: the cells a passage or a shaft stands in place of)
+  const capLo = (i, j) => { if (CARVE?.has(j * NI + i)) return -1; const s = capS.get(j * NI + i); return s ? Math.min(s[1], s[2]) : cap(i, j); };
   // the floors and the masonry drawn as one surface over the grid (no faces inside, none on top of another: the
   // cutaway's back faces are the solid's own insides): the tops (floors, the masonry's stone caps), and the sides down
   // to the lower neighbour (the masonry's: brick under a cap course; the wall tops' brick; the floors' own stone)
@@ -642,14 +654,14 @@ function gridRoom(B, room, o = {}) {
     const at3 = (p, y) => [p[0], y, p[1]];
     // the tops, a quad a cell (each knows its cell)
     for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
-      if (!(isF(i, j) || (isD(i, j) && cap(i, j) >= 0))) continue;
+      if (!(isF(i, j) || (isD(i, j) && cap(i, j) >= 0)) || CARVE?.has(j * NI + i)) continue;
       const y = hgt(i, j), x0 = X(i), x1 = X(i + 1), z0 = Z(j), z1 = Z(j + 1);
       if (chamAt(i, j)) { const g = chamGeo(i, j); tri(M.cap, [at3(g.Wc, y), at3(g.P, y), at3(g.Q, y)], i, j); tri(M.floor, [at3(g.F, g.nh), at3(g.P, g.nh), at3(g.Q, g.nh)], i, j); continue; }
       const T4 = (x, z) => topAt(i, j, x, z);
       quad(isF(i, j) ? M.floor : isDeep(i, j) ? M.rock : M.cap, [[x0, T4(x0, z0), z0], [x1, T4(x1, z0), z0], [x1, T4(x1, z1), z1], [x0, T4(x0, z1), z1]], [0, 1, 0], i, j, slopeN(capS, i, j));
     }
     for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
-      const own = isF(i, j) || (isD(i, j) && cap(i, j) >= 0); if (!own) continue;
+      const own = isF(i, j) || (isD(i, j) && cap(i, j) >= 0); if (!own || CARVE?.has(j * NI + i)) continue;
       const h = hgt(i, j), D = isD(i, j), dp = isDeep(i, j), side = dp ? M.rock : D || tall[j * NI + i] ? M.wall : M.floor;
       const g = chamAt(i, j) ? chamGeo(i, j) : null, skip = (a, b) => g && ((a === g.sx && !b) || (!a && b === g.sz));
       if (g) {   // the diagonal face
@@ -1003,6 +1015,8 @@ function gridRoom(B, room, o = {}) {
       }
     },
   });
+  if (DOORS2312) doors2312({ B, k, R, T, M, cutM, room, post: o.post || stoneCap, tint: o.tint, capLo, H, NI, NJ, lamps });   // (its own T.portal and T.steel)
+
   // the lights: a few lamps, each frame moved to the lamp spots nearest him (a big room lit where he is)
   const LN = o.lights ?? 6, lights = [];
   for (let n = 0; n < LN; n++) lights.push(B.light('#ffb070', o.li ?? 6, o.ld ?? 13, 0, -60, 0));
@@ -1204,7 +1218,7 @@ function buildUpper(scene, physics) {
   T.near(45.5, 23.0, (i, j) => T.sign(i, j, 0, 'RIDE CLOSED', '#c8302a', '#f4eadc'), 3);
   T.near(16.5, 18.0, (i, j) => T.sign(i, j, Math.PI / 2, 'BU-70 DIG', '#e8762a', '#2a1a10'), 3);
   T.near(56.5, 13.0, (i, j) => T.crates(i, j, 3, true), 3, 2);
-  T.near(14.5, 24.0, (i, j) => T.scaffold(i, j, 0), 4, 2);
+  T.near(...(DOORS2312 ? [12.5, 27.5] : [14.5, 24.0]), (i, j) => T.scaffold(i, j, 0), 4, 2);   // (it stood between the camera and the stair's foot)
   T.near(30.0, 9.0, (i, j) => T.scaffold(i, j, Math.PI / 2, 2.4, 1.2, 3.6), 4, 2);
   for (const [i, j] of [[50.5, 12.5], [37.5, 12.5], [27.5, 19.5], [18.5, 21.5], [8.5, 40.5], [8.5, 52.5], [33.5, 42.5]]) T.near(i, j, (a, b) => T.worklamp(a, b, (a + b) % 3), 3);
   if (TEMPLE163B) up163b({ B, T, k, R });   // (TEMPLE-163 phase 2: the staff hoist's head, The Broken Cart)
@@ -1241,9 +1255,9 @@ function buildDown(scene, physics) {
   // the stair down to the maze (lba1places.js bumaze), in the snakes' court by the altar
   {
     const i = 40.5, j = 54.5, y = Y(i, j);
-    k.add(rbox(1.9, 0.12, 1.9, 0.03), MAT.flat('#0a0a10'), X(i), y + 0.02, Z(j));
-    for (let n = 0; n < 4; n++) k.add(rbox(1.5, 0.08, 0.32, 0.02), MAT.stone('slate', 1), X(i), y + 0.05 - n * 0.02, Z(j) - 0.6 + n * 0.36);
-    for (const s of [-1, 1]) { k.add(rbox(0.25, 0.5, 2.1, 0.04), MAT.rubble('slate'), X(i) + s * 1.05, y + 0.25, Z(j)); B.col(X(i) + s * 1.05, Z(j), 0.13, 1.05, y + 0.5, { noStand: true }); }
+    if (!SHAFTS2312) k.add(rbox(1.9, 0.12, 1.9, 0.03), MAT.flat('#0a0a10'), X(i), y + 0.02, Z(j));   // (DOORS-2312: a real stairwell, doors2312.js)
+    if (!SHAFTS2312) for (let n = 0; n < 4; n++) k.add(rbox(1.5, 0.08, 0.32, 0.02), MAT.stone('slate', 1), X(i), y + 0.05 - n * 0.02, Z(j) - 0.6 + n * 0.36);
+    for (const s of [-1, 1]) { if (!SHAFTS2312) k.add(rbox(0.25, 0.5, 2.1, 0.04), MAT.rubble('slate'), X(i) + s * 1.05, y + 0.25, Z(j)); B.col(X(i) + s * 1.05, Z(j), 0.13, 1.05, y + 0.5, { noStand: true }); }
     // (TEMPLE-163: the stair leads down to the tour's old last room first, the maze beyond it; the maze's way back
     //  still comes up here)
     T.exit(i, j + 0.4, 0.7, { room: TEMPLE163 ? 'bu_old' : 'bumaze' });
@@ -1336,7 +1350,7 @@ function buildShipHall(scene, physics) {
   // (ORDER-162: the cloud keeps the Hacienda's side shut for now; no door here until that is decided)
   T.portal(25.95, 39.5, -Math.PI / 2, 2.0, 2.4);
   k.add(rbox(1.6, 0.05, 2.0, 0.02), MAT.flat('#1c4650', 0.12), X(25.2), Y(25.5, 39.5) + 0.03, Z(39.5));
-  T.at(25.6, 39.5, -Math.PI / 2, (kk) => { for (let n = 0; n < 8; n++) kk.add(cyl(0.03, 0.03, 2.4, 6), MAT.iron(), -0.88 + n * 0.25, 1.2, 0); for (const yy of [0.4, 1.3, 2.2]) kk.add(rbox(2.0, 0.08, 0.06, 0.01), MAT.iron(), 0, yy, 0.02); kk.add(rbox(0.14, 0.18, 0.08, 0.01), MAT.brass(), 0.1, 1.2, 0.06); });
+  if (!DOORS2312) T.at(25.6, 39.5, -Math.PI / 2, (kk) => { for (let n = 0; n < 8; n++) kk.add(cyl(0.03, 0.03, 2.4, 6), MAT.iron(), -0.88 + n * 0.25, 1.2, 0); for (const yy of [0.4, 1.3, 2.2]) kk.add(rbox(2.0, 0.08, 0.06, 0.01), MAT.iron(), 0, yy, 0.02); kk.add(rbox(0.14, 0.18, 0.08, 0.01), MAT.brass(), 0.1, 1.2, 0.06); });
   T.box(25.6, 39.5, 0.12, 1.0, 2.4); T.reserve(25.5, 39.5, 1);
   T.read('bu161_water', 24.0, 40.8, 1.0);
   // the Esmers' old transport on its pad (in: bu_craft): our own hull, a hatch on its east, a ramp down
@@ -1461,7 +1475,7 @@ function buildWell(scene, physics) {
   R.entries = {};
   T.read('bu161_rope', 2.6, 1.6, 0.9);
   // the pit in the middle (LBA2's only way on: down into the upper temple)
-  k.add(new THREE.BoxGeometry(3 * CELL - 0.05, 0.02, 3 * CELL - 0.05), MAT.flat('#050407', 1), X(4.5), Y(4.5, 4.5) + 0.01, Z(4.5));
+  if (!DOORS2312) k.add(new THREE.BoxGeometry(3 * CELL - 0.05, 0.02, 3 * CELL - 0.05), MAT.flat('#050407', 1), X(4.5), Y(4.5, 4.5) + 0.01, Z(4.5));
   R.exits.push({ ...T.W(4.5, 4.5), r: 1.0, room: 'buhall' });
   T.read('bu161_pit', 4.5, 2.4, 0.9);
   // spikes round the shaft, the mushroom figures and the kash pots in the corners

@@ -734,7 +734,7 @@ export function buildTemple161(scene, physics, K) {
   const floor = MAT.tiles('#3e4044', '#34363a', '#22242a', false, 3);
   const LX = -W / 2, RX = W / 2, BZ = -D / 2, FZ = D / 2, DOORZ = P.door.at, SEALZ = -5.6;
   B.shell({ floor, slab: MAT.rubble('slate'), body: g, low: g, rail: dark, cap: g, H, t, dado: 1.2, rimH: 0.55, rimMat: g, W, D,
-    left: [{ at: DOORZ, w: 1.6, h: 2.6, y0: UH, kind: 'door', frame: g }] });
+    left: [{ at: DOORZ, w: 1.6, h: 2.6, y0: UH, kind: 'door', frame: g, dressed: true }] });   // (dressed: its frame is dressDoor's, below)
   R.exits.push({ x: B.cx + LX + 0.45, z: B.cz + DOORZ, r: 0.8, to: 'celtemple-out' });
   R.spawn = { x: B.cx + LX + 1.4, z: B.cz + DOORZ, a: Math.PI / 2 };
   // a carved band under the wall's cap, pilasters dividing the far walls into bays

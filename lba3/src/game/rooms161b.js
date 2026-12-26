@@ -22,6 +22,8 @@
 //   office161Rounds(HOUSE_ROUNDS, ROUND_FLOORS): Gilbert's and Mira's rounds on the larger plan (roomlife.js)
 import * as THREE from 'three';
 import { RoomBuilder, blueRocks, glowSprite } from './interiors.js';
+import { DOORSCIT2412 } from './doorscit2412.js';
+import { nearGap } from './fardoors2312.js';
 import { ROOMS161, joist, lampRose, lampJoists } from './rooms161.js';   // (ROOMS-161 fixes 17.12: the hanging lamps' joists)
 import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, canvasTex, softMat } from './props.js';
 import { wears, doorSill } from './roomkinds2312.js';   // (TEXROUND-2312)
@@ -130,6 +132,7 @@ function planRoom(B, { OX, OZ, H, t = 0.4, floor, slab, wall, rim = 0.45 }) {
     // a door through a rim: a sill and two capped posts, so the gap reads as the way out
     for (const g of gaps) {
       const [x, z] = side === 's' ? L(g.at, c) : L(c, g.at);
+      if (DOORSCIT2412) nearGap(B, side === 's' ? x : x + t / 2, side === 's' ? z + t / 2 : z, side === 's' ? 0 : Math.PI / 2, g.w);   // (DOORS-2412: what lies past it)
       const along = side === 's' ? [1, 0] : [0, 1];
       k.add(rbox(side === 's' ? g.w + 0.1 : t + 0.1, 0.04, side === 's' ? t + 0.1 : g.w + 0.1, 0.01), doorSill(B.room.id), x, 0.012, z);
       for (const s of [-1, 1]) {

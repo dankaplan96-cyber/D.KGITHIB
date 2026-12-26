@@ -4976,7 +4976,7 @@ function startupFailed(e, stage = e?.stage || 'start') {
   const msg = document.createElement('p'); msg.style.margin = '0 0 14px';
   msg.textContent = say(gfx ? 'boot_fail_gfx' : 'boot_fail');
   const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap';
-  const btn = (key, fn) => { const b = document.createElement('button'); b.textContent = say(key); b.style.cssText = 'padding:8px 18px;font:inherit;font-weight:600;border-radius:8px;border:1px solid rgba(255,255,255,0.6);background:#1f3b57;color:#fff;cursor:pointer'; b.addEventListener('click', fn); row.appendChild(b); return b; };
+  const btn = (key, fn) => { const b = document.createElement('button'); b.textContent = say(key); b.style.cssText = 'padding:6px 4px;margin:0 8px;font:inherit;font-weight:500;border:0;border-bottom:3px solid #ffd28a;background:none;color:#eaf8ff;cursor:pointer'; b.addEventListener('click', fn); row.appendChild(b); return b; };
   btn('boot_retry', () => { const u = new URL(location.href); u.searchParams.delete('failstart'); location.replace(u.toString()); }).dataset.act = 'boot-retry';
   // the details always shown in a box to select (FULL-TEST 20.11: the clipboard's promise can hang without an answer, and
   // the click then showed nothing); copied as well where the browser allows it
