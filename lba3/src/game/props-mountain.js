@@ -6,7 +6,7 @@
 // calls). Toy-like LBA2 forms: rubble walls on a plinth, thick slate roofs with snow on them, painted shutters.
 import * as THREE from 'three';
 import { rng } from '../engine/math.js';
-import { textures } from '../engine/textures.js';
+import { textures, wallNormal2612 } from '../engine/textures.js';
 import { MAT, M, TEX, rbox, cyl, lathe, sphere, torus, plane, pipe, slab, tinted, paintVC, canvasTex, Kit } from './props.js';
 import { panelGeo, frameGeo, cyl as kitCyl } from './kit.js';
 import { SWEEP318, FACE } from '../engine/sweep318.js';
@@ -16,7 +16,7 @@ import { AWNING317, site, blockGeo } from './fittings.js';   // (AWNING-317: the
 const GC = new Map();
 const cached = (key, make) => { let g = GC.get(key); if (!g) { g = make(); GC.set(key, g); } return g; };
 const r2 = (v) => Math.round(v * 100) / 100;
-const std = (o, tile = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...o }); m.userData.tile = tile; Object.assign(m.userData, extra); return m; };
+const std = (o, tile = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...o }); m.userData.tile = tile; Object.assign(m.userData, extra); return wallNormal2612(m); };
 
 // ================================================================ materials (one each, shared by every area)
 const goldTiles = () => cached('goldTex', () => {

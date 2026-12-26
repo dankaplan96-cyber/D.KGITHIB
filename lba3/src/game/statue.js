@@ -15,7 +15,7 @@
 // stone and moss each one draw batch (engine/drawbatch.js).
 import * as THREE from 'three';
 import { createCharacter } from './characters.js';
-import { textures } from '../engine/textures.js';
+import { textures, wallNormal2612 } from '../engine/textures.js';
 import { fbm } from '../engine/math.js';
 import { occOf } from '../engine/occlude.js';
 
@@ -145,7 +145,7 @@ export function buildStatue(scene, W, x, z, ry) {
   const g = W.H(x, z), grp = new THREE.Group(); grp.name = 'statue'; grp.position.set(x, g, z); grp.rotation.y = ry; scene.add(grp);
   grp.updateMatrixWorld(true);
   const TX = textures(), stoneMap = TX.stone.clone(); stoneMap.needsUpdate = true; stoneMap.wrapS = stoneMap.wrapT = THREE.RepeatWrapping;
-  const stone = new THREE.MeshStandardMaterial({ map: stoneMap, color: '#d9d2c4', roughness: 0.92 });
+  const stone = wallNormal2612(new THREE.MeshStandardMaterial({ map: stoneMap, color: '#d9d2c4', roughness: 0.92 }));
   const moss = new THREE.MeshStandardMaterial({ color: '#5f7e3c', roughness: 1 });
   const box = (w, h, d, m, y, ox = 0, oz = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(ox, y, oz); b.castShadow = b.receiveShadow = true; grp.add(b); return b; };
   // the plinth (1.6 × 2.4 m in the original): a broad lower step, the die, a moulded cap

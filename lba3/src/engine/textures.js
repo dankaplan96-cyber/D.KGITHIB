@@ -8,6 +8,7 @@ import { DL, nameWorldTextures, nameWorldTexture } from './depthlook.js';
 import { CRAWL322 } from './crawl322.js';
 import { texround } from './texround2312.js';   // (TEXROUND-2312)
 import { BUSY1812, B18, calmCliff } from '../game/busy1812.js';
+import { TEX2612 } from './tex2612.js';
 
 function canvas(size) {
   const c = document.createElement('canvas');
@@ -894,6 +895,9 @@ export function withWallNormal(m) {
   }
   return m;
 }
+// (TEX-2612, row 548: the four places that made a wall's material without it: the Hamalayi's stonework, the asylum climb, the
+//  square's statue and the town's low walls; `?tex2612=old`: as they were. tests/wallnormals2612.mjs finds the next one)
+export const wallNormal2612 = (m) => (TEX2612 ? withWallNormal(m) : m);
 // (tests, pictures: the height and normal canvases of a wall texture)
 export function wallNormalCanvas(name, ao = false) { const t = normalTexture(name); return t ? (ao ? NORM_AO[name] : t).source.data : null; }
 

@@ -12,7 +12,7 @@ import { gemGeo, linkedCore, asShell } from './crystallook.js';
 import { buildHouse } from './architecture.js';
 import { mergeStatic } from '../engine/merge.js';
 import { occOf } from '../engine/occlude.js';
-import { textures, keyJSON } from '../engine/textures.js';
+import { textures, keyJSON, wallNormal2612 } from '../engine/textures.js';
 import { sculptRigid } from '../engine/sculpt.js';
 import { rng, distToSegment, smoothstep } from '../engine/math.js';
 import { PROPS } from './citadel-layout.js';
@@ -226,7 +226,7 @@ function mat(color, rough = 0.85, extra = {}) {
 }
 function texMat(name, rx = 1, ry = 1, color = '#ffffff') {
   const k = name + rx + ry + color;
-  if (!M.has(k)) { const t = textures()[name].clone(); t.needsUpdate = true; t.repeat.set(rx, ry); M.set(k, new THREE.MeshStandardMaterial({ map: t, color, roughness: 0.9 })); }
+  if (!M.has(k)) { const t = textures()[name].clone(); t.needsUpdate = true; t.repeat.set(rx, ry); M.set(k, wallNormal2612(new THREE.MeshStandardMaterial({ map: t, color, roughness: 0.9 }))); }
   return M.get(k);
 }
 function put(parent, geo, material, x, y, z, ry = 0, cast = true) {

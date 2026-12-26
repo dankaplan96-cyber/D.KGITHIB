@@ -16,7 +16,7 @@
 //            after it are merged into it: one optional room, one chest)
 // Doors and exits are open in every chapter (src/game/story/index.js via lba1Doors / lba1Exit).
 import * as THREE from 'three';
-import { stepMat as calmStep, textures } from '../engine/textures.js';
+import { stepMat as calmStep, textures, wallNormal2612 } from '../engine/textures.js';
 import { ST1412, TONE1412 } from './stone1412.js';   // (STONE-1412: the climb's walls in the town's wall stone)   // (P139a: ?fortstairs=calm)
 import { buildLba1Room, hasLba1Room } from './lba1room.js';
 import { LOADLIMIT } from './loadlimit2312.js';   // (row 462: ?loadlimit=old)
@@ -826,7 +826,7 @@ function asylumSteps(scene, physics) {
   const k = new Kit(g);
   // (STONE-1412: the climb's cheeks and retaining walls in the town's one wall stone, the promenade's, lifted in shade
   //  as it is, not the near-black grey blocks; ?stone1412=old)
-  const wall = ST1412 ? cachedMat('climbWall1412', () => { const t = textures().fortStone, m = new THREE.MeshStandardMaterial({ map: t, color: TONE1412.wall, roughness: 0.88, emissive: TONE1412.wallShade, emissiveMap: t }); m.userData.tile = 3.2; return m; }) : MAT.stone('grey', 2);
+  const wall = ST1412 ? cachedMat('climbWall1412', () => { const t = textures().fortStone, m = new THREE.MeshStandardMaterial({ map: t, color: TONE1412.wall, roughness: 0.88, emissive: TONE1412.wallShade, emissiveMap: t }); m.userData.tile = 3.2; return wallNormal2612(m); }) : MAT.stone('grey', 2);
   const pave = cachedMat('climbPave2212', () => { const m = new THREE.MeshStandardMaterial({ map: textures().cobble, color: TONE1412.deck, roughness: 0.88 }); m.userData.tile = 4; return m; });   // (the terrain's own paving, at its size: busy1812.js paveS)
   const M0 = MAT.plaster('#e2dccf');
   const course = cachedMat('climbCourse2212', () => new THREE.MeshStandardMaterial({ map: M0.map, color: '#9f9c9d', roughness: 0.9, emissive: TONE1412.wallShade, emissiveMap: M0.map, emissiveIntensity: 0.32 })); course.userData.tile = 2;   // (the coping's dressed stone in the wall's tone: no texture of its own; its map is far paler than the wall's, so a third of the wall's lift: with all of it the course glowed at dusk and at night)
