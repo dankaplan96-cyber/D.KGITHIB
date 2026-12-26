@@ -19,6 +19,7 @@
 import { P68 } from '../principal68.js';
 import { CH1718 } from '../ch1718.js';
 import { FLOW613 } from '../hint613.js';
+import { FETCH2612 } from '../fetch2612.js';
 import '../text/ch17heat.js';
 import { openCloseup, CLOSEUP_W2 } from '../closeup613.js';   // (CLOSEUP-613 wave 2: the junction's two wheels enlarged; ?closeup613w2=old: a prompt each)
 import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
@@ -191,7 +192,7 @@ export class Ch17Heat {
     if (!this.on()) return e.sub(false, 'c17_obj_heat');
     if (this.done) return e.sub(!!this.f.c17_heat_told, this.f.c17_heat_told ? 'c17_obj_heat_ok' : 'c17_obj_heat_tell');
     const n = this.stepOf();
-    return e.sub(false, n === 1 ? 'c17_obj_heat' : n === 2 ? 'c17_obj_heat2' : 'c17_obj_heat3');
+    return e.sub(false, n === 1 ? 'c17_obj_heat' : n === 2 ? 'c17_obj_heat2' : FETCH2612 ? (this.f.c17_hsec ? 'fe_c17_fit' : 'fe_c17_find') : 'c17_obj_heat3');
   }
   // where the star stands: the first break not mended (the length first, while it is not in his pocket); after, the hall
   target() {

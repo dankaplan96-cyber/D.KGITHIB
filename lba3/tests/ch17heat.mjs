@@ -141,7 +141,7 @@ const resumed = await ev(() => { const L = T.L(); T.run(1); return { f: T.flags(
 is('a save made at the junction, dammed, loads to the same: the joint mended, both wheels shut, the heat at the junction', { L2, ...resumed }, (v) => v.L2.state === 'play' && v.f.h === 2 && v.f.h1 && v.f.hv === 0 && v.mended && !v.broken && v.st.reach === 2 && v.front[0] > 60 && v.front[1] === 0 && /junction/.test(v.obj));
 const b2 = await ev(() => { const S = T.L().sites, it = T.stand(S.harbour, S.harbourAt), said = T.press(); T.run(4); const L = T.L(); return { it, said, f: T.flags(), st: L.state(), needle: +L.meshes.needle.rotation.x.toFixed(2), obj: T.obj(), stars: T.stars(), len: { x: S.length.x, z: S.length.z }, hint: T.hint() }; });
 is('the harbour wheel opened, the vent shut: on its way (a line), c17_heat 3, the front runs on toward the row', b2, (v) => v.it?.kind === 'c17h_harb' && v.said.includes('c17_ht_2') && v.f.hv === 2 && v.f.h === 3 && v.st.reach === 3 && v.st.front[1] > 25 && Math.abs(v.needle) < 0.2);
-is('step 3: the missing length, the star on it where it lies; the Hint\'s tiers for it', b2, (v) => /length of pipe is missing/.test(v.obj) && T_near(v.stars, v.len) && v.hint?.id === 'c17heat:3' && /quay/.test(v.hint.place) && /fit/.test(v.hint.sol));
+is('step 3: the missing length, the star on it where it lies; the Hint\'s tiers for it', b2, (v) => /length of pipe is missing|missing length of pipe on the quay/.test(v.obj) && T_near(v.stars, v.len) && v.hint?.id === 'c17heat:3' && /quay/.test(v.hint.place) && /fit/.test(v.hint.sol));
 await camJ(); await ev(() => T.run(0.6)); await camJ();
 await shot('break2-after.jpg');
 

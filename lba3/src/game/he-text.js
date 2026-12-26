@@ -4181,6 +4181,21 @@ Object.assign(STR.he, {
   it_ft_p68: 'כרטיס מעבורת: האי הראשי', itd_ft_p68: 'מעבר אחד מנמל סיטדל לפורט־בלוגה. תן אותו לסיפונאי ליד הכבש.',
 });
 
+// ---- he/fetch2612.js
+// Hebrew for ../fetch2612.js (HE-TEXT): same keys, same placeholders.
+
+Object.assign(STR.he, {
+  fe_c5_ask: 'לבקש מברוסק את חפירה, בדוכן שלו בכפר קש',
+  fe_c5_cool: 'למלא את הכד של ברוסק במים קרים בנווה המדבר',
+  fe_c5_water: 'למלא את הכד של ברוסק במים בנווה המדבר',
+  fe_c5_swap: 'להביא את הכד המלא לברוסק: תמורתו הוא נותן את האת',
+  fe_c5_dig: 'לחפור את החול מהדלת',
+  fe_c6_pim: 'לבקש נתיך מפים, בלהאר',
+  fe_c6_swap: 'להביא את העפיפון לפים, שנותן תמורתו את הנתיך',
+  fe_c17_find: 'שורת הנמל: למצוא על הרציף את קטע הצינור החסר',
+  fe_c17_fit: 'שורת הנמל: להתקין את קטע הצינור ברווח',
+});
+
 // ---- he/fix195.js
 // Hebrew for ../fix195.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.

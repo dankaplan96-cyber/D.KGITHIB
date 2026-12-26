@@ -17,6 +17,7 @@ import { PassThread } from './passline.js';
 import { HP1 } from '../hamapolish1.js';   // (HAMA-POLISH-1: the trips' headlines name their riders; `?hamapolish1=old`)
 import { FLOW613C, FLOW1512 } from '../hint613.js';   // (FLOW-613 wave 3; wave 7, FLOW-1512: the winch's trips and the upper brake)
 import { MITETOAST } from '../mitetoast2412.js';
+import { FETCH2612 } from '../fetch2612.js';
 
 const FIRST = ['lhar1', 'lhar2'], SECOND = ['yorna', 'pim', 'lhar3'];
 
@@ -315,6 +316,8 @@ export class Pass extends ChapterBase {
     if (f.c6_liftReady) return f.c6_sword && !f.c6_rope ? this.goal('c6_obj_rope') : this.goal(HP1 ? 'hp_c6_trip1' : 'c6_obj_trip1');
     if (f.c6_thawed) return this.goal('c6_obj_tell');
     if (f.c6_heat) return this.goal('c6_obj_thaw');
+    // (FETCH-2612: who has the fuse, and what for)
+    if (FETCH2612 && f.c6_yorna && f.c6_needFuse && !f.c6_fuse) return this.goal('c6_obj_heat') + (f.c6_kiteAsk ? this.sub(!!f.c6_kite, 'c6_sub_kite') + this.sub(false, 'fe_c6_swap') : this.sub(false, 'fe_c6_pim'));
     if (f.c6_yorna) return this.goal('c6_obj_heat') + (f.c6_needFuse ? this.sub(!!f.c6_fuse, 'c6_sub_fuse') + (f.c6_kiteAsk ? this.sub(!!f.c6_kite, 'c6_sub_kite') : '') : '');
     if (f.c6_lhar) return this.goal('c6_obj_yorna');
     if (f.c6_bridge) return this.goal('c6_obj_lhar');

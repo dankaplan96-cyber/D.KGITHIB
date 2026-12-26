@@ -17,6 +17,7 @@ import '../text/ch5.js';
 import '../text/stuck190.js';
 import { storyJourney } from '../travelfilm.js';
 import { TestThread } from './digtest.js';
+import { FETCH2612 } from '../fetch2612.js';
 import { alongPoint } from './edgereach.js';
 import { FLOW1612 } from '../hint613.js';
 import { P205 } from '../puzzles205.js';   // (PUZZLES-205, ?puzzles205=1: Brosk wants cool water; the pond is warm from underneath)
@@ -534,6 +535,9 @@ export class Steam extends ChapterBase {
     if (f.c5_relief) return this.goal('c5_obj_out');
     if (f.c5_routed) return this.test.objective5() || this.goal('c5_obj_relief');   // (CAMPAIGN-4: the heat line, the log)
     if (f.c5_dug) return this.goal('c5_obj_valves') + this.sub(!!f.c5_diagram, 'c5_sub_diagram');
+    // (FETCH-2612: Brosk first, then his water, then back to him: the jar is his, and nobody has it before he gave it)
+    if (FETCH2612 && f.c5_shovel) return this.goal('c5_obj_hall') + this.sub(false, 'fe_c5_dig');
+    if (FETCH2612 && (f.c5_needShovel || f.c5_jar)) return this.goal('c5_obj_hall') + (!f.c5_jar ? this.sub(false, 'fe_c5_ask') : this.sub(!!f.c5_water, this.coolAsked() ? 'fe_c5_cool' : 'fe_c5_water') + this.sub(false, 'fe_c5_swap'));
     if (f.c5_needShovel || f.c5_jar) return this.goal('c5_obj_hall') + this.sub(!!f.c5_water, P205 ? 'p205_sub_water' : 'c5_sub_water') + this.sub(!!f.c5_shovel, 'c5_sub_shovel');
     return this.goal('c5_obj_hall');
   }
