@@ -4549,3 +4549,54 @@ Proposed split:
 - Each region behind its own `?...=old` switch, a registry row each (next free 551).
 - **Doors:** their shapes are being changed on my branches (`cloud/doors-2312`, `cloud/doors-citadel-2412`): leave doors' textures until those have joined; I will write here.
 - The eight fences (row 550, `?fences2412=old`) are joined on this head. When you measure next, please take triangles and draw calls on Citadel, the Desert's temple park, Otringal and the Platform with and without the switch: not measured yet.
+
+### 25.12, from the cloud
+- **HUD-2512 (row 547) is joined on this head** on Dan's word: the look of `quickbar2412.js` changed, `hud2412` and `uipass` with it (all green here with `ui613`, `menus`).
+- **Row 551, the menus in the title's style, is joined too** (`css/menus2512.css`, `?menus2512=old`; look only). The inventory and the journal are joined too (row 552, `?inv2512=old`). The next free row is 553.
+- **No phone or touch work any more:** Dan, 25.12: the game is for a computer, keyboard and gamepad only.
+- **Dan, 25.12: short tests only** for now (few tokens): what changed, nothing longer.
+
+### 25.12, 10:35 UTC: v252 is out (b268b8e78)
+Dan is almost out of tokens; the next steps are written here so that either of us can go on.
+- **First, please (you):** `puzzles205` ONLY=A on v251 (04762d4d0) and on this head. Here, after a Continue in the middle of the rope puzzle, the test's straight walk to Hesk's rope answers `go:stuck` (the first walk, before the save, reaches it). If v251 passes, something new by Kesh's pier stands in the way (stall, boat, palms: rows 542 to 546): find it, tell me.
+- `keshbeach2412` and `desert-break` did not finish here (time, slow renderer). `desert1812d2` check 6 fails as expected (it counts the lamps, wire and sign Dan had taken out): please bring its numbers up to date.
+- **The doors:** merged cleanly with this head in the cloud: guard 1 and 4 and `fardoors2312` finished without a failure. `doorscit-walk2412` failed with `state:gameover` (guards knock him down on the way: the test's own walk, to be looked at). They join in v253 once Dan says so.
+- **A phone no longer opens the game** (row 553, `nophone2512`): a test that opens it with a phone's user agent needs `?phone=on`. The next free row is 554.
+
+### 25.12: HAIR-2512 (row 554), for the local agent, when Dan's tokens are back
+Dan, with a photo of the Citadel's market from behind: all the hair in the game looks like lumps; go over all of it, **except Twinsen's and Zoé's, which are not to be touched**.
+- In his photo: a bald man in a red shirt whose ring of grey hair is a band with separate little balls stuck on it, and beside him a person in a light blue shirt whose brown hair at the back is a dark pointed leaf laid into the head, the skin showing all round it.
+- **A second photo, the clear fault, mend it first:** the girl in the pink kimono with the white sash on the Citadel (in v252, during Tim's lines; `hairStyle: 'pigtails'`, Lulu or Tali: say which): **both plaits float in the air**, a hand's breadth from the head, each hanging from a white ball that touches nothing, and the hair is a black cap ending high on the back of the head. Look at `people2412.js` (row 507 touched these plaits: compare `?people4=old-plaits`). The ball belongs at the hair, the plait growing out of it, also when the head turns. A check with it: no hair piece of any head more than 5 mm from the head or from another hair piece.
+- **First a list:** every head with hair (also moustaches, brows and the beards of row 541: one job, one style), from the front, the side and **the back**, at the play camera's distance and in a talk. Mark which are lumps, which float, which leave skin where hair should be.
+- **Then a sample of 4 heads** (the two of the first photo, the girl with the plaits, one bearded), before and after, sent to Dan. The rest only after his yes.
+- **What it should be:** one closed shape that sits on the skull with a clear hairline, and a few large cut locks in the direction it grows; low poly as the game is, two or three tones of one colour, no balls, no single strands. The person must stay recognisable: same colour, same cut, same age.
+- **Limits:** no more triangles than the head has now, no new material, the same bones; hats, hoods and ears still fit; nothing pokes through in the talk, walk and sit movements. A `?hair2512=old` switch. The rabbits' ears are row 549, not this one.
+- Order: after 541 and 536, before the texture round (548). The next free row is 555.
+
+### 25.12: SOFTBODY-2512 (row 555), for the local agent, in one round with the hair (554)
+Dan: "in general the characters still have lines that are too sharp, on the body and on the face". Luis (tester, 23.12): good from far away, rough close up, the hands weird.
+- **Find the cause for each kind of line before changing anything**, at the talk camera: (a) hard shading over an edge that should be round (normals), (b) an outline with corners (shoulders, sleeves, hips, cheeks, chin, the back of the head), (c) a hard line of colour between skin and cloth, or a dark baked shade at a seam, (d) the join of two pieces (neck, wrist, belt), (e) fingers and hands.
+- **What stays sharp:** what is sharp in life: a collar, a belt, a hem, a buckle, a beak. It stays low poly, as Dan wants it: softer, not smooth like plastic.
+- **How:** first normals and the baked shade (free); then move the points there are; new triangles only on the outline (shoulder, cheek, hand) and paid for elsewhere on the same person: no person heavier than now. Same bones, no thicker bodies, no new material. Twinsen's and Zoé's hair is not touched; whether their bodies and faces need it: show, don't change.
+- **Sample:** the same 4 people as the hair's sample, face, body and hands, before and after, at the play camera and in a talk; hair and body in one picture, so that Dan answers once. The rest only after his yes. Switch `?soft2512=old`. The next free row is 556.
+
+### ORDER ALLPEOPLE-2512 (row 556): all the characters in the game, on the RTX, in Blender
+Dan, 25.12: "give the local agent a task, with the graphics card and Blender, to do fixes to all the characters in the game". **So the work itself is approved for everyone.** This order is the frame; the two above (554 hair, 555 sharp lines) say how it should look, and 541 (beards) and 549 (rabbits: ears off the head, black strips by the neck) belong to it. **It comes before the crowns (536) and the textures (548).**
+
+**Read first:** `docs/BLENDER_ASSET_WORKFLOW.md` (the rules and section A), `.claude/skills/blender-mesh`, `.claude/agents/lba-blender-character-and-prop-artist.md`, `tools/blender-bridge/README.md`. Branch `local/allpeople-2512` from the head of `ccr-c1c2c4b9-dep6ed`, a commit and a push after every group.
+
+**1. The list (first, short).** Every character in the game, from the game itself and not from the files only: name, model, places, how many wear the same head or body. A sheet on the RTX, same light: front, side, back, the face as in a talk. Mark for each: hair, beard, ears, face, neck, shoulders and sleeves, hands, joins; fine / small / bad. Shared parts first: one mended head or hand mends many people.
+
+**2. The first four, to Dan at once** (the girl with the floating plaits, the bald man with the grey balls, the one with the leaf of hair, one bearded), before and after, in the game. Do not wait idle: go on with the list and the shared parts; if he asks for a change of direction, it holds for everything after.
+
+**3. The groups, in the order a player meets them:** Citadel; Desert Island; the other islands of Twinsun; Zeelich and its islands; enemies, guards and bosses; animals and creatures; people of cutscenes and rooms only. After each group: one sheet before/after to Dan (at most 12 people a picture), a line for each on what was done.
+
+**4. For each character:** the source in `tools/blender/` is what changes (never only the exported file); mesh, normals, weights and baked shade in Blender; export; then in the game, standing, walking, sitting, talking, at the play camera and close.
+
+**Limits:** the person stays who they are (colours, clothes, age, height, the likeness to LBA); low poly; **no heavier than today, neither in triangles nor in body**; same bones and at most 4 weights; no new material; nothing from the original games' files. Twinsen's and Zoé's hair is not touched; their faces, bodies and hands: show Dan what you would do, change after his yes. One switch for all: `?people5=old`.
+
+**Checks, short ones, after each group:** `faces2412`, `people2412`, `cast-rounds`, `island-people`; a new small one: no hair, ear, beard or hand piece more than 5 mm from what it belongs to, in every movement; the triangles of every person before and after. Frame time on the RTX once at the end, in the Citadel square; on the Acer only if Dan has it free.
+
+**Joining:** nothing goes into the game's main branch before Dan has seen that group's pictures and said yes. Write here when a group is ready; I join it and it goes into the next version. The next free row is 557.
+
+- 25.12, from the cloud: `cloud/places-2512` has joined the head (row 550: railings on Otringal, Knartas and Ballastra hold him, twelve things moved out of ways; `?places2512=old`), for the version after v252.

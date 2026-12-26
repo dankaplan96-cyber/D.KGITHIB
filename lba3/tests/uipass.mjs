@@ -217,6 +217,8 @@ const dp = await ev(() => {
     const box = r('#behaviour'), others = {}; for (const s of ['#stats', '#minimap', '#modecap', '#weapon', '#pausebtn']) others[s] = hit(box, r(s));
     return { cross: bar.classList.contains('cross'), arms: ['normal', 'athletic', 'aggressive', 'discreet'].map((b) => arms[b]).join(), lit: bar.querySelector('.beh.on')?.dataset.b, lbl, box, hits: Object.keys(others).filter((k) => others[k]) }; };
   // (HUD-2412 shows a caption in place of the row and the cross: they are judged as ?hud2412=old draws them)
+  // (HUD-2512's small row grows to the old size by .beh's 0.15 s transition: measured with none)
+  const still = document.createElement('style'); still.textContent = '.beh { transition: none !important; }'; document.head.appendChild(still);
   const as2412 = G.quick.style; G.quick.style = () => document.body.classList.remove('hud2412', 'mm-off');
   h.show(true); G.settings.hud = 'lba'; G.applySettings(); G.settings.hud = 'modern'; G.applySettings(); h.forceStats = true; h.stats(G.hero); h.objT = 60;
   const out = {};
@@ -226,7 +228,7 @@ const dp = await ev(() => {
   G.settings.lang = 'he'; G.applySettings(); G.hero.setBehaviour('aggressive'); h.modeCap('aggressive'); G.step(0.3); out.he = grab();
   G.settings.lang = lang0; G.applySettings();
   kbd(); out.back = grab(); pad(); out.again = grab().cross; kbd();
-  G.hero.setBehaviour('normal'); G.quick.style = as2412; G.settings.hud = hud0; G.applySettings(); as2412.call(G.quick, G.settings); h.forceStats = false; h.objT = 0; if (vis0) h.show(false); G.step(0.05);
+  still.remove(); G.hero.setBehaviour('normal'); G.quick.style = as2412; G.settings.hud = hud0; G.applySettings(); as2412.call(G.quick, G.settings); h.forceStats = false; h.objT = 0; if (vis0) h.show(false); G.step(0.05);
   return out;
 });
 const ARMS = 'du,dr,dd,dl';
