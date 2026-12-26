@@ -62,7 +62,7 @@ export function people2412(P0, name, L, on = PEOPLE4) {
   if (on.tops && name !== 'arthur' && /quetch|bunny|child|undefined/.test(String(L.race))) tops(M);   // (against the straps and the collar too)
   if (on.caps && L.race === 'canal') caps(M);
   hair2512(M, { open, put, pieces, inked, solid, far, num, ink, span, round, norm, clear });
-  soft2512(M, { put, pieces, solid, far, ink, span, round, norm, at });
+  soft2512(M, { open, put, pieces, solid, far, ink, span, round, norm, at });
   PEOPLE4.ms += performance.now() - t0;
   return M.P;
 }

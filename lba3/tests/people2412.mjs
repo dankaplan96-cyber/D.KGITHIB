@@ -19,14 +19,14 @@
 //   P18 the hooded Wannies: nothing of the robe's collar and top through the hood's cape
 //   P12 iris: the white of an eye no lighter than 0.9 in full sun, its colour kept; what stands darker as it was; Arthur's, Twinsen's and Zoé's as they were
 // (the brows have the hair's colour: left out by their height; no ray goes exactly down a seam)
-//   node tests/people2412.mjs
+//   node tests/people2412.mjs   (this step alone: the ones after it, hair2512.js and soft2512.js, are off here; theirs: tests/people2512.mjs)
 import { readFileSync, existsSync } from 'node:fs';
 import * as mod from 'node:module';
 if (!mod.registerHooks) { console.log('SKIP  this node has no module hooks'); process.exit(0); }
 const R = new URL('../', import.meta.url), V3 = new URL('vendor/three/', R).href;
 mod.registerHooks({ resolve: (s, c, next) => (s === 'three' ? { url: V3 + 'build/three.module.min.js', shortCircuit: true } : s.startsWith('three/addons/') ? { url: V3 + 'addons/' + s.slice(13), shortCircuit: true } : next(s, c)) });
 let bad = 0; const check = (n, ok, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${info ? '  [' + info + ']' : ''}`); }, mm = (x) => (x * 1000).toFixed(1) + ' mm';
-globalThis.location = { search: '', hostname: 'localhost', href: 'http://localhost/' }; const warn = console.warn; console.warn = () => {};
+globalThis.location = { search: '?people5=old', hostname: 'localhost', href: 'http://localhost/' }; const warn = console.warn; console.warn = () => {};
 globalThis.fetch = async (u) => { const p = new URL(String(u).replace(/^.*?assets/, 'assets').split('?')[0], R); return existsSync(p) ? { ok: true, status: 200, json: async () => JSON.parse(readFileSync(p, 'utf8')) } : { ok: false, status: 404 }; };
 const { people2412, PEOPLE4 } = await import('../src/game/people2412.js'), CH = await import('../src/game/characters.js'), { LOOKS } = CH, G = '../src/game/';
 const { shape2312 } = await import(G + 'shape2312.js'), { sleeve2312 } = await import(G + 'sleeve2312.js'), { caps2312 } = await import(G + 'caps2312.js'), { fit2312 } = await import(G + 'fit2312.js'), { wear2312, eyes2312 } = await import(G + 'twins2312.js'), { childEyes } = await import(G + 'childeyes2412.js'), { aoKey } = await import(G + 'sleeve2312.js');

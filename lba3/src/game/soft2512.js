@@ -1,15 +1,22 @@
 // SOFTBODY-2512 (registry row 555; Dan, 25.12: the lines of the face and the body are too sharp; 26.12, of Carlo's face close up:
-// "without rectangles like these"). `?soft2512=old`: as before (`old-nose`, `old-brows`, `old-peak`: one of them). A step on a model
+// "without rectangles like these"). `?soft2512=old`: as before (`old-nose`, `old-brows`, `old-ears`, `old-snout`, `old-buttons`, `old-seams`, `old-peak`: one of them). A step on a model
 // as the game's other steps leave it, called at the end of people2412.js, after the hair; it moves corners the model has: no
 // triangle, bone, weight, material or colour more. Twinsen and Zoé never come here (people2412.js PAIR); Arthur's face is his own.
 //
 //   - THE LONG NOSE (Gilbert, Carlo, Amos, Dallan, the Mayor …) was a tube, cut off flat above and below. Now it grows out of the
 //     face between the eyes, widens downwards and ends in a round, drooping tip.
 //   - THE BROWS were strips with two square ends. Now each is a leaf: thin at the nose, full over the eye, a point at the temple.
+//   - THE RABBIBUNNIES' EARS (row 549) were straight tubes, a square strip of pink on them. Now each grows out of the skull, is widest
+//     below its middle and ends in a point; a folded one bends in one piece; the pink is a leaf that lies on it.
+//   - THEIR SNOUT was a tube cut off at the nose and a hard line where it meets the head; the cheeks were two balls. Now the snout's
+//     end is round, the light runs over from the head to the snout, and the cheeks lie half in the face.
+//   - THE SHOULDERS: the sleeve is a piece of its own that runs into the body; each was lit for itself, so the line where they meet
+//     stood out, jagged. Within 7 cm of it each takes the other's light now (the cloth's one colour only: a vest's edge stays sharp).
+//   - THE BUTTONS were cubes. Now each is a low round dome.
 //   - THE FLAT CAP'S PEAK (npckit179.js) was a box. Now it is a curved peak, round in front and lower at the sides.
 import * as THREE from 'three';
-const S = typeof location === 'undefined' ? '' : location.search || '', Q = (/[?&]soft2512=([^&#]*)/.exec(S) || [])[1] || '', is = (p) => !new RegExp(`(^|,)old(-${p})?(,|$)`).test(Q);
-export const SOFT2512 = { nose: is('nose'), brows: is('brows'), peak: is('peak'), stats: {} };
+const S = typeof location === 'undefined' ? '' : location.search || '', Q = (/[?&]soft2512=([^&#]*)/.exec(S) || [])[1] || '', is = (p) => !/[?&]people5=old\b/.test(S) && !new RegExp(`(^|,)old(-${p})?(,|$)`).test(Q);   // (?people5=old: ALLPEOPLE-2512's master switch, row 556)
+export const SOFT2512 = { nose: is('nose'), brows: is('brows'), ears: is('ears'), snout: is('snout'), buttons: is('buttons'), seams: is('seams'), peak: is('peak'), stats: {} };
 if (typeof window !== 'undefined') window.__soft2512 = SOFT2512;
 
 // H: people2412.js's own tools ({ put, pieces, solid, far, ink, span, round, norm, at })
@@ -19,6 +26,9 @@ export function soft2512(M, H) {
   const st = {};
   if (SOFT2512.nose && M.L.nose === 'long') st.nose = nose(M, H, T);
   if (SOFT2512.brows) st.brows = brows(M, H, T);
+  if (M.L.race === 'bunny') { if (SOFT2512.ears) st.ears = ears(M, H, T); if (SOFT2512.snout) st.snout = snout(M, H, T); }
+  if (SOFT2512.seams) st.seams = seams(M, H);
+  if (SOFT2512.buttons) st.buttons = buttons(M, H);
   SOFT2512.stats[M.name] = st;
 }
 
@@ -60,9 +70,104 @@ function brows(M, H, T) {
     G.set(i0, mix(a(i0), a(i1), 0.22)); G.set(i1, mix(a(i0), a(i1), 0.7));
     const tip = mix(a(o0), a(o1), 0.35), f = (a(m0)[0] - a(i0)[0]) / (tip[0] - a(i0)[0]); G.set(m0, [a(m0)[0], a(m0)[1] + 0.5 * (mix(a(i0), tip, f)[1] - a(m0)[1]), a(m0)[2] + 0.002]); G.set(m1, mix(a(m0), a(m1), 0.92));   // (its lower edge no sharp bend)
     G.set(o0, tip); G.set(o1, mix(mix(a(m0), a(m1), 0.86), mix(a(o0), a(o1), 0.62), 0.6));
+    if (M.L.race === 'bunny') for (const q of G.values()) q[2] -= 0.002;   // (they stood 5.4 mm off the fur)
     b.forEach((t, i) => I[i].forEach((j, k) => H.put(M, t + k, G.get(j)))); H.round(M, b); done++;
   }
   return done;
+}
+
+// ---- the Rabbibunnies' ears: cast_poly.py's tubes of eight sides (the root's ring, the ear's own first ring, its top ring and the middle
+// of it; a folded one: the lower part, then a second tube from the fold to the tip) and of six or eight for the pink
+const sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], mean = (l) => [0, 1, 2].map((i) => l.reduce((s, p) => s + p[i], 0) / l.length), lerp = (a, b, t) => a + (b - a) * t;
+function ears(M, H, T) {
+  const { P } = M, high = P.eyes?.[0]?.pivot[1]; if (!high) return 0; let done = 0;
+  const all = []; for (const l of own(P, H, T).values()) for (const p of H.pieces(P, l)) { const [y0, y1] = H.span(P, p, 1), [x0, x1] = H.span(P, p, 0); if (![48, 32, 16, 24].includes(p.length) || x0 * x1 < 0 || y1 < high + 0.2) continue; all.push({ T: p, ...joints(P, H, p), ink: H.ink(P, p[0]), y0, side: Math.sign(x0 + x1) }); }
+  // a tube's rings from the bottom up along `a`, the middles of its ends apart ({ ring: [[j, s, q]…], c }; s, q: a corner's place across and through, -1…1)
+  const frame = (a) => { const w = p1(H, cross(a, [0, 0, 1])); return { a, w, n: cross(w, a) }; };
+  const uses = (e) => e.uses ??= e.A.map((_, j) => e.I.filter((f) => f.includes(j)).length);
+  for (const side of [1, -1]) {
+    const E = all.filter((e) => e.side === side), fur = E[0] && E.filter((e) => e.ink === E.slice().sort((a, b) => a.y0 - b.y0)[0].ink).sort((a, b) => a.y0 - b.y0), pink = E.filter((e) => e.ink !== fur[0].ink).sort((a, b) => a.y0 - b.y0); if (!fur || !fur.length || fur.length > 2 || pink.length !== fur.length) continue;
+    const k = rings(fur[0]); if (!k || k.length !== 3) continue; const bent = fur.length === 2, up = bent ? rings(fur[1]) : null; if (bent && (!up || up.length !== 2)) continue;
+    const B = Math.max(...k[1].at.map((j) => Math.hypot(...sub(fur[0].A[j], k[1].c)))), a1 = frame(p1(H, sub(k[2].c, k[1].c))), root = k[1].c.map((x, i) => x - a1.a[i] * 0.045 * (B / 0.042)), end = bent ? up[1].c : k[2].c, len1 = Math.hypot(...sub(k[2].c, root)), a2 = bent ? frame(p1(H, sub(end, k[2].c))) : a1, len2 = bent ? Math.hypot(...sub(end, k[2].c)) : 0;
+    // the ear's shape: [how far along, half its width, half its thickness], in its two parts
+    const S1 = bent ? [[0, 1.05, 0.55], [0.5, 1.3, 0.42], [1, 1.12, 0.36]] : [[0, 1.05, 0.55], [0.42, 1.32, 0.42], [0.86, 0.72, 0.28], [1.03, 0.04, 0.04]], S2 = [[0, 1.12, 0.36], [0.6, 0.8, 0.28], [1.1, 0.04, 0.04]];
+    const shape = (S, t) => { let i = 0; while (i < S.length - 2 && t > S[i + 1][0]) i++; const u = Math.min(1, (t - S[i][0]) / (S[i + 1][0] - S[i][0])); return [lerp(S[i][1], S[i + 1][1], u) * B, lerp(S[i][2], S[i + 1][2], u) * B]; };
+    // a place on (or in) the ear: which part, how far along, across and through
+    const spot = (part, t, x, z) => { const F = part ? a2 : a1, o = part ? k[2].c : root, L = part ? len2 : len1, w = part && t === 0 ? a1 : F; return o.map((c, i) => c + F.a[i] * t * L + w.w[i] * x + w.n[i] * z); };
+    const lay = (e, plan, F, ao) => { const G = new Map(); for (const { r, part, t, mid } of plan) { if (!r) continue; const S = part ? S2 : S1, [w, h] = shape(S, t); for (const j of r.at) { const d = sub(e.A[j], r.c), s = dot(d, F.w), q = dot(d, F.n), m = r.m ??= [Math.max(...r.at.map((i) => Math.abs(dot(sub(e.A[i], r.c), F.w)))), Math.max(...r.at.map((i) => Math.abs(dot(sub(e.A[i], r.c), F.n))))]; G.set(j, spot(part, t, (s / m[0]) * w, (q / m[1]) * h)); } if (r.hub !== undefined) G.set(r.hub, spot(part, mid ?? t, 0, 0)); } put(M, H, e, G, ao); };
+    if (!bent) lay(fur[0], [{ r: k[0], part: 0, t: 0 }, { r: k[1], part: 0, t: 0.42 }, { r: k[2], part: 0, t: 0.86, mid: 1.03 }], a1);
+    else { lay(fur[0], [{ r: k[0], part: 0, t: 0 }, { r: k[1], part: 0, t: 0.5 }, { r: k[2], part: 0, t: 1 }], a1); lay(fur[1], [{ r: up[0], part: 1, t: 0 }, { r: up[1], part: 1, t: 0.6, mid: 1.1 }], a2); }
+    light(M, H, fur, bent ? [k[1].hub, up[0].hub] : [k[1].hub]);
+    // the pink: on the ear's front, its edges following it
+    const leaf = (e, plan) => { const F = plan[0][1] ? a2 : a1, G = new Map(); for (const [r, part, t, wide, mid] of plan) { const S = part ? S2 : S1, [w, h] = shape(S, t), m = Math.max(...r.at.map((i) => Math.abs(dot(sub(e.A[i], r.c), F.w)))) || 1; for (const j of r.at) { const d = sub(e.A[j], r.c), s = dot(d, F.w) / m, q = Math.sign(dot(d, F.n)), x = s * wide; G.set(j, spot(part, t, x * w, h * (1 - 0.42 * Math.abs(x)) + (q > 0 ? 0.0035 : -0.004))); } if (r.hub !== undefined) { const [, hm] = shape(S, mid ?? t); G.set(r.hub, spot(part, mid ?? t, 0, hm + 0.001)); } } put(M, H, e, G, 0.95); const N = M.P.nrm; for (const t of e.T) for (let v = t; v < t + 3; v++) for (let i = 0; i < 3; i++) N[v * 3 + i] = F.n[i]; };   // (lit as the ear's front: a flat leaf)
+    const p0 = rings(pink[0]); if (!bent) { if (p0?.length === 2) leaf(pink[0], [[p0[0], 0, 0.38, 0.62, 0.17], [p0[1], 0, 0.7, 0.62, 0.9]]); }
+    else { const p2 = rings(pink[1]); if (p0?.length === 2 && p2?.length === 2) { leaf(pink[0], [[p0[0], 0, 0.2, 0.06], [p0[1], 0, 1, 0.62]]); leaf(pink[1], [[p2[0], 1, 0, 0.62], [p2[1], 1, 0.55, 0.55, 0.9]]); } }
+    done++;
+  }
+  return done;
+  function rings(e) {   // (a corner where six or eight triangles meet and no ring runs through: the middle of an end)
+    const n = e.T.length, sides = { 48: 8, 32: 8, 16: 8, 24: 6 }[n], u = uses(e), hubs = e.A.map((_, j) => j).filter((j) => u[j] === sides && e.I.filter((f) => f.includes(j)).every((f, _, l) => l.filter((g) => g !== f && g.some((x) => x !== j && f.includes(x))).length === 2) && new Set(e.I.filter((f) => f.includes(j)).flat()).size === sides + 1), ring = (h) => [...new Set(e.I.filter((f) => f.includes(h)).flat())].filter((j) => j !== h);
+    const left = new Set(e.A.map((_, j) => j).filter((j) => !hubs.includes(j))), R = []; const add = (at, hub) => { at.forEach((j) => left.delete(j)); R.push({ at, hub, c: hub !== undefined ? e.A[hub] : mean(at.map((j) => e.A[j])) }); };
+    for (const h of hubs) if (ring(h).every((j) => left.has(j))) add(ring(h), h);
+    if (left.size === sides) add([...left]); else if (left.size === 2 * sides) { const o = first(e, sides); if (!o) return null; add(o.filter((j) => left.has(j))); add([...left]); } else if (left.size === 3 * sides) { const o = first(e, sides), m = first(e, sides, 2 * sides); if (!o || !m) return null; add(o); add(m); add([...left]); } else if (left.size) return null;
+    if (R.some((r) => r.at.length !== sides)) return null; return R.sort((a, b) => a.c[1] - b.c[1]);
+  }
+}
+const first = (e, n, from = 0) => { const l = []; for (let i = from; i < from + 2 * n; i += 2) l.push(e.I[i][0]); return new Set(l).size === n ? l : null; };   // (a tube's squares as they were written: each starts with a corner of its first ring)
+const p1 = (H, v) => H.norm(v);
+const put = (M, H, e, G, ao) => e.T.forEach((t, i) => e.I[i].forEach((j, k) => { const q = G.get(j); if (q) H.put(M, t + k, q, ao); }));
+// lit as one, without the ends that are inside (`hubs`: their middles)
+const light = (M, H, L, hubs) => { const out = []; L.forEach((e, n) => e.T.forEach((t, i) => { if (hubs[n] === undefined || !e.I[i].includes(hubs[n])) out.push(t); })); H.round(M, out); };
+
+// ---- the Rabbibunnies' snout and cheeks
+function snout(M, H, T) {
+  const { P } = M, skin = [...own(P, H, T).values()].sort((a, b) => b.length - a.length)[0], S = H.pieces(P, skin), deep = (l) => { const [a, b] = H.span(P, l, 2); return b - a; }, ball = S.slice().sort((a, b) => H.span(P, b, 1)[1] - H.span(P, b, 1)[0] - H.span(P, a, 1)[1] + H.span(P, a, 1)[0]).find((l) => l.length > 100 && Math.abs(H.span(P, l, 0)[0] + H.span(P, l, 0)[1]) < 0.01), tube = S.find((l) => l !== ball && l.length >= 30 && l.length <= 60 && deep(l) > 0.15 && Math.abs(H.span(P, l, 0)[0] + H.span(P, l, 0)[1]) < 0.01); if (!ball || !tube) return 0;
+  const c = [0, 1, 2].map((i) => { const [a, b] = H.span(P, ball, i); return (a + b) / 2; }), R = [0, 1, 2].map((i) => { const [a, b] = H.span(P, ball, i); return (b - a) / 2; }), { A, I } = joints(P, H, tube), z1 = H.span(P, tube, 2)[1], z0 = H.span(P, tube, 2)[0], u = A.map((_, j) => I.filter((f) => f.includes(j)).length), top = Math.max(...u), hubs = A.map((_, j) => j).filter((j) => u[j] === top && Math.abs(A[j][0]) < 1e-3).sort((p, q) => A[p][2] - A[q][2]); if (hubs.length !== 2) return 0;
+  // its end round: the middle pushed out, the rim drawn in and back
+  const tip = hubs[1], rim = [...new Set(I.filter((f) => f.includes(tip)).flat())].filter((j) => j !== tip), G = new Map(), base = [...new Set(I.filter((f) => f.includes(hubs[0])).flat())].filter((j) => j !== hubs[0]);
+  const ax = H.norm(sub(A[tip], A[hubs[0]])), r = mean(rim.map((j) => [Math.hypot(...sub(A[j], A[tip])), 0, 0]))[0]; G.set(tip, A[tip].map((x, i) => x + ax[i] * 0.3 * r)); for (const j of rim) G.set(j, A[j].map((x, i) => A[tip][i] + (x - A[tip][i]) * 0.94 - ax[i] * 0.12 * r));
+  put(M, H, { T: tube, I }, G); const inside = tube.filter((_, i) => !I[i].includes(hubs[0])); H.round(M, inside);
+  // the light runs over: near the line where they meet each takes half of the other's direction
+  const N = M.P.nrm, rb = mean(base.map((j) => [Math.hypot(...sub(A[j], A[hubs[0]])), 0, 0]))[0], on = (p) => { const d = sub(p, A[hubs[0]]), t = Math.max(0, Math.min(1, dot(d, ax) / dot(sub(A[tip], A[hubs[0]]), ax))), m = A[hubs[0]].map((x, i) => x + (A[tip][i] - x) * t), o = sub(p, m); return { out: Math.hypot(...o) - lerp(rb, r, t), n: H.norm(o), t: dot(d, ax) }; }, set = (v, n) => { for (let i = 0; i < 3; i++) N[v * 3 + i] = n[i]; }, get = (v) => [N[v * 3], N[v * 3 + 1], N[v * 3 + 2]];
+  for (const t of ball) for (let v = t; v < t + 3; v++) { const p = H.at(M.P, v); if (p[2] < c[2]) continue; const q = on(p); if (q.t < 0) continue; const w = 0.6 * Math.max(0, Math.min(1, 1 - q.out / (0.45 * R[0]))); if (w > 0) set(v, H.norm(get(v).map((x, i) => lerp(x, q.n[i], w)))); }
+  const rear = new Set(base); tube.forEach((t, i) => I[i].forEach((j, k) => { if (rear.has(j)) { const p = H.at(M.P, t + k), n = H.norm(sub(p, c).map((x, i) => x / R[i])); set(t + k, H.norm(get(t + k).map((x, i) => lerp(x, n[i], 0.7)))); } }));
+  // the cheeks: two balls of 120, or 80; half into the face, longer than high
+  let n = 0; const F = H.solid(P, [...ball, ...tube]);
+  for (const l of S) { if (l === ball || l === tube || l.length < 60) continue; const [x0, x1] = H.span(P, l, 0), [y0, y1] = H.span(P, l, 1), [a, b] = H.span(P, l, 2); if (x0 * x1 < 0 || y1 > c[1] || x1 - x0 > R[0]) continue; const m = [(x0 + x1) / 2, (y0 + y1) / 2, (a + b) / 2], h = (y1 - y0) / 2, d = Math.sign(m[0]);
+    const f = H.far(F, 0, m[1], m[2], d, 0, 0); if (!(f > 0)) continue; const to = d * (f - 0.45 * h);
+    for (const t of l) for (let v = t; v < t + 3; v++) { const p = H.at(P, v); H.put(M, v, [to + (p[0] - m[0]) * 0.85, m[1] + (p[1] - m[1]) * 0.95 + 0.1 * h, m[2] + (p[2] - m[2]) * 1.25 - 0.1 * h]); } H.round(M, l); for (const t of l) for (let v = t; v < t + 3; v++) { const d = H.norm(sub(H.at(M.P, v), c)); set(v, H.norm(get(v).map((x, i) => lerp(x, d[i], 0.45)))); } n++; }
+  return 1 + n;
+}
+
+// ---- the shoulders: the light at the corners of the sleeve and of the body near where they meet
+function seams(M, H) {
+  const { P } = M, bone = (n) => P.bones.indexOf(n), tb = bone('torso'), arms = [bone('shL'), bone('shR')], by = own(P, H, Array.from({ length: P.pos.length / 9 }, (_, i) => i * 3)); let n = 0;
+  const main = (v) => { let k = v * 4, m = k; for (let i = k; i < k + 4; i++) if (P.sw[i] > P.sw[m]) m = i; return P.si[m]; };
+  for (const l of by.values()) {
+    const L = H.pieces(P, l).filter((p) => p.length >= 40).map((p) => ({ p, arm: arms.indexOf(main(p[0])), body: p.some((t) => main(t) === tb) })), body = L.filter((x) => x.body && x.arm < 0), arm = L.filter((x) => x.arm >= 0 && !x.p.some((t) => main(t) === tb)); if (!body.length || !arm.length) continue;
+    const spots = (p) => { const m = new Map(); for (const t of p) for (let v = t; v < t + 3; v++) { const q = H.at(M.P, v), k = q.map((x) => Math.round(x * 1e4)).join(), e = m.get(k); if (e) e.v.push(v); else m.set(k, { q, v: [v], n: [M.P.nrm[v * 3], M.P.nrm[v * 3 + 1], M.P.nrm[v * 3 + 2]] }); } return [...m.values()]; }, R = 0.07;
+    const toward = (A, B) => A.map((a) => { let w = 0, near = Infinity; const s = [0, 0, 0]; for (const b of B) { const d = Math.hypot(...sub(a.q, b.q)); if (d > 2 * R) continue; near = Math.min(near, d); const f = 1 / (d * d + 1e-4); w += f; for (let i = 0; i < 3; i++) s[i] += b.n[i] * f; } return w && near < 1.6 * R ? { a, n: H.norm(s), k: 0.5 * Math.min(1, 1.6 - near / R) } : null; }).filter(Boolean);
+    const B = body.flatMap((x) => spots(x.p)), out = []; for (const x of arm) { const A = spots(x.p); out.push(...toward(A, B), ...toward(B, A)); }
+    if (out.length) { H.open(M); for (const { a, n: m, k } of out) { const q = H.norm(a.n.map((x, i) => lerp(x, m[i], k))); for (const v of a.v) for (let i = 0; i < 3; i++) M.P.nrm[v * 3 + i] = q[i]; } n += out.length; }
+  }
+  return n;
+}
+
+// ---- the buttons: boxes of 12 triangles, no side over 5 cm, on the chest's front
+function buttons(M, H) {
+  const { P } = M, tb = P.bones.indexOf('torso'), T = []; for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (P.si[v * 4] === tb) T.push(v); let n = 0;
+  for (const l of own(P, H, T).values()) for (const b of H.pieces(P, l)) {
+    if (b.length !== 12) continue; const D = [0, 1, 2].map((i) => H.span(P, b, i)), w = D.map(([a, c]) => c - a); if (Math.max(...w) > 0.05 || w[0] < 0.6 * w[1] || w[0] > 1.7 * w[1] || D[2][0] < 0) continue;
+    const { A } = joints(P, H, b); if (A.length !== 8) continue; const c = mean(A);
+    // (the box's own three directions: a button on a sloping chest leans with it)
+    const E = A.slice(1).map((p) => sub(p, A[0])).sort((a, b) => Math.hypot(...a) - Math.hypot(...b)), ax = [E[0]]; for (const e of E) if (ax.length < 3 && ax.every((a) => Math.abs(dot(H.norm(a), H.norm(e))) < 0.05)) ax.push(e); if (ax.length < 3) continue;
+    const U = ax.map((a) => H.norm(a)).sort((a, b) => Math.abs(b[2]) - Math.abs(a[2])), n3 = U[0][2] < 0 ? U[0].map((x) => -x) : U[0], u = U[1], w3 = cross(n3, u), at3 = A.map((p) => { const d = sub(p, c); return [dot(d, u), dot(d, w3), dot(d, n3)]; }), h = Math.max(...at3.map((p) => p[2])), r = mean(at3.map((p) => [Math.hypot(p[0], p[1]), 0, 0]))[0];
+    // (its twelve triangles, the hidden back's too, as a low round dome: a rim of twelve on the cloth, the middle raised)
+    const on = (k, q, t) => { const a = (k * Math.PI) / 6; return c.map((o, i) => o + (u[i] * Math.cos(a) + w3[i] * Math.sin(a)) * q + n3[i] * t); }, rim = Array.from({ length: 12 }, (_, k) => on(k, 0.86 * r, 0)), mid = on(0, 0, 1.1 * h);
+    b.forEach((t, k) => [mid, rim[k], rim[(k + 1) % 12]].forEach((q, i) => H.put(M, t + i, q))); const N = M.P.nrm; for (const t of b) for (let v = t; v < t + 3; v++) { const e = v === t ? n3 : H.norm(sub(H.at(M.P, v), mid).map((x, i) => x + n3[i] * 2.2 * r)); for (let i = 0; i < 3; i++) N[v * 3 + i] = e[i]; }
+    n++;
+  }
+  return n;
 }
 
 // ---- the flat cap's peak: a sheet with a thickness, `w` wide, `d` deep, `h` thick; its back edge straight (inside the cap), its front

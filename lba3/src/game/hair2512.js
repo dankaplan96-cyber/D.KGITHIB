@@ -16,7 +16,7 @@
 // horseshoe, from before one ear round the back to the other, down to the nape, its low edge level behind; and Gilbert's eight balls are
 // eight broad locks lying on it along the skull, each to its own tip.
 const Q = typeof location === 'undefined' ? '' : (/[?&]hair2512=([^&#]*)/.exec(location.search || '') || [])[1] || '';
-export const HAIR2512 = { on: !/(^|,)old(,|$)/.test(Q), plaits: !/(^|,)old-plaits(,|$)/.test(Q), ring: !/(^|,)old-ring(,|$)/.test(Q), stats: {} };
+export const HAIR2512 = { on: !/(^|,)old(,|$)/.test(Q) && !(typeof location !== 'undefined' && /[?&]people5=old\b/.test(location.search || '')), plaits: !/(^|,)old-plaits(,|$)/.test(Q), ring: !/(^|,)old-ring(,|$)/.test(Q), stats: {} };
 if (typeof window !== 'undefined') window.__hair2512 = HAIR2512;
 
 // the plaits' path, as people2412.js PLAIT gives it ([height, out, back, half its width] at the ribbon, where it is fullest, near
