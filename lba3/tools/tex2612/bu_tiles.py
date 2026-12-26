@@ -57,7 +57,7 @@ class Field:
         return (G(0, 0) * (1 - f) + G(1, 0) * f) * (1 - h) + (G(0, 1) * (1 - f) + G(1, 1) * f) * h
 
 
-def stone(F, x0, y0, w, h, *, gap=(0.003, 0.014), arris=0.035, depth=0.05, facets=4, slope=0.028, chips=2, tone=0.0, dish=0.0, seed=0, fill=None, edge=0.0):
+def stone(F, x0, y0, w, h, *, gap=(0.003, 0.014), arris=0.035, depth=0.05, facets=4, slope=0.028, chips=2, tone=0.0, dish=0.0, seed=0, fill=None, edge=0.0, rim=None):
     """One cut stone, its foot at (x0, y0): its face a few broad flats, a worn arris, a corner or two knocked off. Each side
     has its own joint, from nearly closed to `gap` wide. fill: what lies in the joint (its shade; sand outside: pale, nearly
     flush); None: a dark tone of the stone. edge: how much paler the worn arris is."""
@@ -98,7 +98,7 @@ def stone(F, x0, y0, w, h, *, gap=(0.003, 0.014), arris=0.035, depth=0.05, facet
     z = np.where(J, -depth * (0.35 if fill else 0.8), z)
     # the colour: the stone, its broken corners paler, the arris worn paler, the joint
     c = (1 + tone) * (1 + 0.10 * ch) * (1 + edge * (smooth(0, 0.012, e) - smooth(0.02, 0.055, e)))
-    c = c * (1 - (0.10 if fill else 0.16) * (1 - smooth(0, 0.05, e)))
+    c = c * (1 - (rim if rim is not None else 0.10 if fill else 0.16) * (1 - smooth(0, 0.05, e)))   # (rim: the shade along the joint)
     c = np.where(J, fill or 0.46, c)
     F.z = np.where(inside, z, F.z)
     F.c = np.where(inside[..., None], c[..., None], F.c)
@@ -292,7 +292,7 @@ def flags():
 
 # ---- the front, stone by stone (each face of the kit takes one whole stone): 256 px tiles, so that they are layers of the
 # array the plain pieces are drawn from already, no draw more. Sand in the joints.
-SAND = 1.02
+SAND = 0.80   # (the front's joints must be seen from the play camera: sand in shadow, under the stones' tone)
 
 
 def front(name, seed, tones):
@@ -301,7 +301,7 @@ def front(name, seed, tones):
         F = Field(2.0, 2.0, 260, seed)
         hz, ht = dressed(F, 0.25, 0.018, -0.75, 1.7, seed + 40)
         for j in range(2):
-            dx, dy, e, inside = stone(F, 0, j, 2.0, 1.0, tone=tones[j], chips=4, seed=seed * 10 + j, facets=3 + j, slope=0.045, fill=SAND, edge=0.07)
+            dx, dy, e, inside = stone(F, 0, j, 2.0, 1.0, tone=tones[j], chips=4, seed=seed * 10 + j, facets=3 + j, slope=0.045, fill=SAND, edge=0.09, gap=(0.007, 0.022), rim=0.24)
             dress(F, hz, ht, 0, j, 2.0, 1.0, e, inside, seed + j, (0.9, 0.5)[j], cuts=seed == 15 and j == 1)   # (one stone in four with the point's cuts)
         stains(F, 0.12, seed + 60, 3, 7)
         finish(F, name, 256, 256, sun=2.8, sky=0.65, contrast=1.05)
@@ -312,7 +312,7 @@ def slab(name, seed, crack):
     def f():
         F = Field(2.0, 2.0, 260, seed)
         hz, ht = dressed(F, 0.2, 0.010, 0.6, 1.4, seed + 40, tone=0.06)
-        dx, dy, e, inside = stone(F, 0, 0, 2.0, 2.0, gap=(0.003, 0.014), arris=0.03, depth=0.04, chips=3, seed=seed * 10, facets=4, slope=0.010, dish=0.02, fill=SAND, edge=0.05)
+        dx, dy, e, inside = stone(F, 0, 0, 2.0, 2.0, gap=(0.006, 0.020), rim=0.20, arris=0.03, depth=0.04, chips=3, seed=seed * 10, facets=4, slope=0.010, dish=0.02, fill=SAND, edge=0.05)
         pol = smooth(0.03, 0.7, e)
         k = inside * (1 - pol) * smooth(0.02, 0.07, e)
         F.z += hz * k
@@ -409,7 +409,7 @@ def frieze():
     finish(F, 'bu-frieze', 512, 512, sun=2.8, sky=0.6, light=None, q=90)
 
 
-T = dict(frieze=frieze, block=block, flags=flags, walla=front('bu-wall-a', 13, (0.03, -0.06)), wallb=front('bu-wall-b', 15, (-0.03, 0.07)), slaba=slab('bu-slab-a', 21, False), slabb=slab('bu-slab-b', 23, True), pale=pale)
+T = dict(frieze=frieze, block=block, flags=flags, walla=front('bu-wall-a', 13, (0.05, -0.09)), wallb=front('bu-wall-b', 15, (-0.05, 0.10)), slaba=slab('bu-slab-a', 21, False), slabb=slab('bu-slab-b', 23, True), pale=pale)
 for k, f in T.items():
     if not ONLY or k in ONLY:
         f()

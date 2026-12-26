@@ -32,11 +32,11 @@ const C = (hex, k = 1) => new THREE.Color(hex).multiplyScalar(k), LIT = 1 - 0.68
 const WALL = C('#858c99', LIT), FLOOR = C('#b3a68e', LIT), PLINTH = C('#7a7f8a', LIT), POST = C('#c3ab82'), GREY = C('#8d8a86', LIT);
 // the floor's four squares of the tile, how often each is laid: whole slabs most, the cracked one seldom
 const LAID = [[0, 0], [0, 0], [0, 0], [2, 0], [2, 0], [2, 0], [0, 2], [0, 2], [2, 2]];
-const TRIAL = new Set(['buhall']);   // (the owner sees this hall first; the others after his yes)
+const STONE = new Set(['buhall']);   // (the halls cut in stone; bu_craft is metal and keeps its plates)
 const MARK = (m, k) => { m = m.clone(); m.userData = { ...m.userData, bu26: k }; return m; };
 
 export function bu2612(room, o, B, G) {
-  if (!TEX2612 || !TRIAL.has(room)) return o;
+  if (!TEX2612 || !STONE.has(room)) return o;
   const wall = MARK(mat2612('bu-block', '#ffffff', 0.92, { vertexColors: true }), 'wall'), floor = MARK(mat2612('bu-flags', '#ffffff', 0.8, { vertexColors: true }), 'floor');
   const trim = MARK(mat2612('bu-pale', '#' + PLINTH.getHexString(), 0.95), 'cut'), post = MARK(mat2612('bu-pale', '#' + POST.getHexString(), 0.9), 'cut');
   wall.userData.tile = floor.userData.tile = SPAN; trim.userData.tile = post.userData.tile = 2;
@@ -133,7 +133,7 @@ function lay(geo) {
   const find = (a) => { while (par[a] !== a) a = par[a] = par[par[a]]; return a; };
   for (let t = 0; t < I.length; t += 3) { const a = find(I[t]); par[find(I[t + 1])] = a; par[find(I[t + 2])] = a; }
   const parts = new Map(); for (let i = 0; i < n; i++) { const r = find(i); if (!parts.has(r)) parts.set(r, []); parts.get(r).push(i); }
-  const uv = new Float32Array(n * 2), of = new Array(n), N = new THREE.Vector3(), U = new THREE.Vector3(), V = new THREE.Vector3(), P = new THREE.Vector3();
+  const uv = new Float32Array(n * 2), shade = new Float32Array(n).fill(1), of = new Array(n), N = new THREE.Vector3(), U = new THREE.Vector3(), V = new THREE.Vector3(), P = new THREE.Vector3();
   for (const vs of parts.values()) {
     N.set(0, 0, 0); for (const i of vs) { N.x += nr.getX(i); N.y += nr.getY(i); N.z += nr.getZ(i); }
     N.normalize(); const top = Math.abs(N.y) > 0.8;
@@ -148,9 +148,11 @@ function lay(geo) {
     else if (w < 0.9 && h > 1.3 && w < h * 0.5) { tex = paleC ? 'bu-pale' : 'bu-wall-a'; const b = near(h, 0.95), a = (u0 + u1) / 2; f = (u, v) => [0.5 + (u - a) / 1.9, (v - v0) / h * b / 2]; }   // (a shaft's side: its drums' joints)
     else if (paleC || top || h < 0.42 || w < 0.42) { tex = 'bu-pale'; const L = near(Math.max(w, h), 1.8), k = Math.max(w, h) < 0.9 ? 0.55 : 1; f = w >= h ? (u, v) => [(u - u0) / w * L * k, row + (v - v0) / h / 2] : (u, v) => [(v - v0) / h * L * k, row + (u - u0) / w / 2]; }
     else { const a = near(w, 1.9), b = near(h, 0.95), k = a === 1 && w < 1.1 ? 0.55 : 1, x = a === 1 && k < 1 && r * 16 % 1 < 0.5 ? 0.45 : 0; tex = r < 0.5 ? 'bu-wall-a' : 'bu-wall-b'; f = (u, v) => [x + (u - u0) / w * a * k, row + (v - v0) / h * b / 2]; }
-    vs.forEach((i, k) => { const [a, b] = f(...at[k]); uv[i * 2] = a; uv[i * 2 + 1] = b; of[i] = tex; });
+    const sh = c && /slab|wall/.test(tex) ? 0.93 + 0.13 * hash(r * 97, w, h) : 1;   // (one stone a little darker than the next)
+    vs.forEach((i, k) => { shade[i] = sh; const [a, b] = f(...at[k]); uv[i * 2] = a; uv[i * 2 + 1] = b; of[i] = tex; });
   }
   const g0 = geo.clone(); g0.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); const by = {};
+  if (c) { const q = g0.attributes.color; for (let i = 0; i < n; i++) q.setXYZ(i, q.getX(i) * shade[i], q.getY(i) * shade[i], q.getZ(i) * shade[i]); }
   for (let t = 0; t < I.length; t += 3) (by[of[I[t]]] ||= []).push(I[t], I[t + 1], I[t + 2]);
   const out = Object.entries(by).map(([k, idx]) => { const g = k === of[0] && Object.keys(by).length === 1 ? g0 : g0.clone(); g.setIndex(idx); return [k, g]; });
   mapped.set(geo, out); return out;
