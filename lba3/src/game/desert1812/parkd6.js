@@ -18,6 +18,7 @@ import { kitMaterial } from '../kitpack.js';
 import { FIX2312 } from '../desertfix2312.js';
 import { textures } from '../../engine/textures.js';
 import { DESERT1812KIT } from './oasisd1.js';
+import { FENCES } from '../fences2412.js';
 import { PARK_D6, BAL_RUNS, BAL_RY, BAL_CORNERS, BAL_POSTS, PARK_BILLBOARD, PARK_TREE, PARK_PALM, PARK_STALL, PARK_SQGATE, PARK_BEDS, PARK_FLOOR, PARK_SQUARE, PARK_CLEAR } from './park.js';
 
 const sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -125,10 +126,24 @@ export function buildParkD6(C) {
     const ry = BAL_RY[along], g = low(x, z, ry, 1.62, 0.5);
     if (place('balRun', x, g - 0.04, z, ry)) out.runs.push({ id, ...W(x, z), y: g - 0.04, ry, rise: +(foot(x, z, ry, 1.62, 0.5, Math.max) - g).toFixed(2) });
   }
+  // (FENCES-2412: where the ground steps a run down from the one before it, a post between the two: their rails broke in the air)
+  out.steps = [];
+  if (FENCES) for (const a of out.runs) for (const b of out.runs) {
+    if (a === b || a.ry !== b.ry || a.y < b.y + 0.07) continue;
+    const ends = (r) => [-1.62, 1.62].map((u) => [r.x + Math.cos(r.ry) * u, r.z - Math.sin(r.ry) * u]);
+    for (const p of ends(a)) for (const q of ends(b)) {
+      if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.3) continue;
+      const x = (p[0] + q[0]) / 2 - ox, z = (p[1] + q[1]) / 2 - oz;
+      if ([...BAL_CORNERS, ...BAL_POSTS].some(([cx, cz]) => Math.hypot(cx - x, cz - z) < 0.9)) continue;
+      place('balPost', x, b.y, z, BAL_RY.x); out.steps.push({ ...W(x, z), dy: +(a.y - b.y).toFixed(2) });
+    }
+  }
   for (const [x, z] of BAL_CORNERS) place('balCorner', x, low(x, z, BAL_RY.x, 0.36, 0.36) - 0.04, z, BAL_RY.x);
   for (const [x, z] of BAL_POSTS) place('balPost', x, low(x, z, BAL_RY.x, 0.4, 0.4) - 0.04, z, BAL_RY.x);
   // the white rails of the well's square, open: the hinge post on the spot's west end, the leaf back along the west wall
-  { const { x, z, len } = PARK_SQGATE, g = low(x, z - len / 2, 0, 0.1, len / 2) - 0.02, W8 = tm('plaster', { color: '#ece6d8' }), h = 1.12;
+  // (FENCES-2412: the leaf stood sunk in the slope against the wall, a stray length of rail: the way in has a post at each side)
+  if (FENCES) { const x = PARK_SQGATE.x - 0.2, z = PARK_SQGATE.z, g = low(x, z, BAL_RY.x, 0.4, 0.4) - 0.04; if (place('balPost', x, g, z, BAL_RY.x)) out.sqGate = { ...W(x, z), y: g }; }
+  else { const { x, z, len } = PARK_SQGATE, g = low(x, z - len / 2, 0, 0.1, len / 2) - 0.02, W8 = tm('plaster', { color: '#ece6d8' }), h = 1.12;
     B.add(bbox(0.2, h + 0.22, 0.2, 0.03, 1), W8, x, g + (h + 0.22) / 2, z);
     B.add(bbox(0.2, 0.1, 0.2, 0.03, 1), W8, x, g + h + 0.27, z);
     for (const y of [h - 0.05, 0.32]) B.add(bbox(0.07, 0.09, len, 0.02, 1), W8, x + 0.12, g + y, z + len / 2 + 0.1);

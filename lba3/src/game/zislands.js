@@ -61,6 +61,7 @@ import { move169, stairs169 } from './build169.js';   // (BUILD-169: buildings t
 import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812: a door's flight drawn as one built stair; ?stair1812=old)
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: no lamp in a gap narrower than him)
 import { ZPOLISH } from './zpolish.js';   // (WORLD-POLISH 12.12, Zeelich: ?zpolish=old)
+import { joinFences, sharedWood } from './fences2412.js';
 import { STRAIGHT, MOVED2412, part2412, drawPart2412, nudge2412, bridgeRails } from './straight2412.js';   // (STRAIGHT-2412: what hung in the air or stood in a wall; ?straight2412=old)
 import { W167 } from './world167.js';   // (WORLD-167z: the isles in order against the original's layout; ?world167=old)
 // ISLES-1912 I0 (docs/lba-maturity/ISLES-1912-I0.md): the seven LBA2 islands' style entries and helpers, one file per
@@ -77,6 +78,7 @@ import { MOSQ812 } from './isles1912/mosquibee.js';   // (MOSQ-812, moved there)
 import { warmFade } from '../engine/warmup.js';
 import { LOADLIMIT, layout } from './fetchretry.js';   // (LOADLIMIT-2312, row 462: ?loadlimit=old)
 import { paving1912 } from './isles1912/otringal-paving.js';   // (ISLES-1912 I1a: Otringal's town paving)
+import { railSolid, place2512 } from './places2512.js';   // (PLACES-2512; ?places2512=old)
 // (#17: a batch that keeps nothing: esmerBuilding asked where a house's door would be, nothing drawn)
 const NO_BATCH = { add() { return this; }, addM() { return this; } };
 
@@ -1599,6 +1601,7 @@ function buildIsland0(scene, physics, name, L, at) {
   // boxes their faces shared planes and z-fought. Each is lifted 0–16 mm by its own fixed amount, a wall also a hair
   // thinner, so no two share a plane; what they collide with is unchanged)
   const jy = (o) => (((o.body * 7 + Math.round(o.x * 13 + o.z * 17 + o.y * 29)) % 8 + 8) % 8) * 0.003;
+  const woodPosts = [];   // (FENCES-2412: and the wooden fences': two lengths that meet share a post)
   const railPosts = [];   // (SWEEP-318: the island's railing posts drawn so far — one post where two lengths meet)
   const landFrac = (o) => { let n = 0, t = 0; for (const a of [-0.4, 0, 0.4]) for (const b of [-0.4, 0, 0.4]) { t++; if (raw(o.x + a * o.sx, o.z + b * o.sz) != null) n++; } return n / t; };
   // (OTR-VARIETY: the ends of Otringal's yard-wall lengths; where one ends with no other meeting it, a gate pier)
@@ -1672,6 +1675,7 @@ function buildIsland0(scene, physics, name, L, at) {
   //  stand either side of our door, 0.51 m apart: drawn across the door and walked through, or shutting it once given a
   //  collider. A fence reaching into a door's way is cut back along its length to the way's edge (the yard keeps a
   //  1.5 m gate); one with less than 0.6 m left is left out)
+  R.fencesJoined = joinFences(name, A.decor);   // (FENCES-2412: lengths of one line or corner that fell short of each other)
   for (const o of A.decor) {
     if (o.shape !== 'fence') continue;
     for (const w of doorWays) {
@@ -1725,7 +1729,9 @@ function buildIsland0(scene, physics, name, L, at) {
     //  walked through those lying at a slope's edge (Oldwatch, Celebration, the Platform); a slide held against one is
     //  SLIDE-RESCUE's (actors.js), as against any rock. Other small things there keep none: a fence drawn across the
     //  Platform house's door (3906.9, 1757.2), walked through, closed the door to him when it was given one)
-    const small = (c) => { if (onSteep && shape !== 'rock' && shape !== 'block') return; const c1 = c.bottom == null && y0 - gy(o.x, o.z) > 1.2 ? { ...c, bottom: y0 - 0.05 } : c; col(onSteep ? { ...c1, block: true } : c1); };
+    // (PLACES-2512: but Otringal's and Knartas's railings: he walked through them and fell off the terrace)
+    const rail = railSolid(name, o);
+    const small = (c) => { if (onSteep && rail) { col({ ...c, bottom: y0 - 0.1, block: true }); return; } if (onSteep && shape !== 'rock' && shape !== 'block') return; const c1 = c.bottom == null && y0 - gy(o.x, o.z) > 1.2 ? { ...c, bottom: y0 - 0.05 } : c; col(onSteep ? { ...c1, block: true } : c1); };
     const shape = o.shape === 'house' && o.sy > 3 && landFrac(o) < 0.35 ? 'hulk'
       : o.shape === 'house' && G && o.x - ex / 2 < G.x1 && o.x + ex / 2 > G.x0 && o.z - ez / 2 < G.z0 && o.z + ez / 2 > G.z1 ? 'gate' : o.shape;
     // (STRAIGHT-2412: a part of one built thing of the original's, drawn as that thing or left out. A rock's or a bush's
@@ -2133,10 +2139,11 @@ function buildIsland0(scene, physics, name, L, at) {
           break;
         }
         // posts and two rails along its length
+        const yf = o.fenceY ?? y0, deep = o.fenceY ? 0.45 : 0;   // (FENCES-2412: laid at one level over paving that drops)
         const along = ex > ez, len = along ? ex : ez, n = Math.max(2, Math.round(len / 1.2) + 1), h = Math.min(o.sy, 1.3);
-        for (let q = 0; q < n; q++) { const u = -len / 2 + (q / (n - 1)) * len; B.add(cyl(0.06, 0.07, h, 6), plankM, o.x + (along ? u : 0), y0 + h / 2, o.z + (along ? 0 : u)); }
-        for (const ry of [h * 0.45, h * 0.9]) B.add(bbox(along ? len : 0.07, 0.08, along ? 0.07 : len, 0.02), plankM, o.x + (along ? 0 : jy(o)), y0 + ry + jy(o), o.z + (along ? jy(o) : 0));   // (WORLD-FIX: overlapping fences' rails off each other's planes)
-        small({ type: 'box', x: o.x, z: o.z, hw: Math.max(0.12, ex / 2), hd: Math.max(0.12, ez / 2), top: y0 + h, noStand: true });
+        for (let q = 0; q < n; q++) { const u = -len / 2 + (q / (n - 1)) * len; if (R.fencesJoined != null && sharedWood(woodPosts, o.x + (along ? u : 0), yf, o.z + (along ? 0 : u))) continue; B.add(cyl(0.06, 0.07, h + deep, 6), plankM, o.x + (along ? u : 0), yf + (h - deep) / 2, o.z + (along ? 0 : u)); }
+        for (const ry of [h * 0.45, h * 0.9]) B.add(bbox(along ? len : 0.07, 0.08, along ? 0.07 : len, 0.02), plankM, o.x + (along ? 0 : jy(o)), yf + ry + jy(o), o.z + (along ? jy(o) : 0));   // (WORLD-FIX: overlapping fences' rails off each other's planes)
+        small({ type: 'box', x: o.x, z: o.z, hw: Math.max(0.12, ex / 2), hd: Math.max(0.12, ez / 2), top: yf + h, noStand: true });
         break;
       }
       case 'bush': bushes.push(o); if (!o.cut && Math.max(ex, ez) >= 0.5) small({ type: 'cyl', x: o.x, z: o.z, r: Math.min(ex, ez) * 0.35, top, noStand: true, seeThrough: true }); break;
@@ -2329,6 +2336,7 @@ function buildIsland0(scene, physics, name, L, at) {
       if (s) { R.place325[s.how]++; R.place325.list.push({ kind: it.kind, how: s.how, from: [+(ox + it.x).toFixed(2), +(oz + it.z).toFixed(2)], to: [+(ox + s.x).toFixed(2), +(oz + s.z).toFixed(2)] }); it.x = +s.x.toFixed(2); it.z = +s.z.toFixed(2); it.ry = s.ry; }
     }
     nudge2412(name, it);
+    if (!place2512(name, it)) { R.leftOut.push({ shape: it.kind, x: +(ox + it.x).toFixed(2), z: +(oz + it.z).toFixed(2), why: 'alone on a bare cliff (PLACES-2512)' }); continue; }
     const P = new EP.Place(B, it.x, groundUnder(it.x, it.z, Math.min(1.2, (fr.r ?? Math.max(fr.hw, fr.hd)) * 0.6)), it.z, it.ry);
     f(P, it.o || {});
     for (const c of P.cols) col(c);

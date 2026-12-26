@@ -62,6 +62,9 @@ export const PROPS = {
   // picket fence pieces, 1.7 m [x, z, facing]
   pickets: [[-93.8, 21.6, 0], [-95.5, 21.6, 0], [-97.2, 21.6, 0], [-33.4, 70.9, 0], [-35.1, 70.9, 0], [-36.7, 70.9, 0], [-38.4, 70.9, 0],
     [-40.1, 70.9, 0], [-41.7, 70.9, 0], [-41.8, 72.6, 1], [-41.8, 74.2, 1], [-41.8, 75.9, 1], [-41.8, 77.6, 1], [-40.2, 77.7, 2], [-38.5, 77.7, 2]],
+  // (FENCES-2412: the same as runs, corner to corner, each side a whole number of pieces; the yard's north side 0.7 m south, clear of
+  //  the tree that stood in it)
+  picketRuns: [[[-98.05, 21.6], [-92.95, 21.6]], [[-33.3, 71.6], [-41.8, 71.6], [-41.8, 78.4], [-36.7, 78.4]]],
   // tulip rows (plants 0.7 m apart, 1.1 m deep) [first x, last x, z]
   // (FLAT-TOWN-2: the south block's rows on its raised bed: the first 0.25 m north, clear of the bed's south wall; the
   //  second, LBA2's x −49..−47.3 by the bed's south edge, would stand in our narrower block's east wall: on the bed,

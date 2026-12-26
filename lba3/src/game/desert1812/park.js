@@ -2,7 +2,7 @@
 // the research post and the Hacienda. desert.js's local frame (metres). D6 (local/desert-1812-park) edits this file;
 // what reads it follows: desertpolish3.js (the kiosk, the gate's way in, the well and its door S127: R.dp3),
 // desertold.js (the gate's twin pillars and their low walls). The Temple of Bù's way in at the park's head is the
-// temple branch's (desert1812plan.js SITE), not this file's. Plain data: no imports.
+// temple branch's (desert1812plan.js SITE), not this file's. Plain data: it imports one switch (fences2412.js).
 //
 // DESERT-1812 D6 (docs/lba-maturity/DESERT-1812-D6.md): the park's details on the original's spots (the study's
 // objects.csv, in our frame): the kiosk 7.5 m south out of the gate with the TEMPLE PARK billboard across the way from it,
@@ -13,6 +13,7 @@
 // rest of DESERT-1812: `?desert1812=old` gives the park before it exactly.
 // (DESERTFIX-2012: its switch read here as desertfix2012.js reads it, this file importing nothing)
 const DF2012 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desertfix2012') !== 'old'; } catch { return true; } })();
+import { FENCES } from '../fences2412.js';
 export const PARK_D6 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desert1812') !== 'old'; } catch { return true; } })();
 const D6 = PARK_D6;
 
@@ -21,7 +22,9 @@ export const PARK_GATE = { x0: 51.4, x1: 55.7, z: -54.3 };
 export const PARK_WELL = D6 ? { x: 49.65, z: -67.53 } : { x: 52.4, z: -66.6 };    // (body 75; its door S127 at (49.66, −67.5))
 // the gate's two 5.2 m ball pillars (bodies 80/81) [x, z, turn, height] and the low walls by them [x, z, turn]
 export const PARK_PILLARS = [[55.7, -54.1, Math.PI / 2, 5.15], [51.4, -54.5, Math.PI / 2, 5.15]];
-export const PARK_WALLS = [[55.3, -52.6, 0], [54.0, -51.4, Math.PI / 2], [51.8, -51.6, Math.PI / 2]];
+// (FENCES-2412: they met neither each other nor the gate: one from each pillar, straight out along the way in)
+export const PARK_WALLS = FENCES ? [[55.7, -52.55, Math.PI / 2], [55.7, -50.43, Math.PI / 2], [51.4, -52.95, Math.PI / 2], [51.4, -50.83, Math.PI / 2]]
+  : [[55.3, -52.6, 0], [54.0, -51.4, Math.PI / 2], [51.8, -51.6, Math.PI / 2]];
 
 // ------------------------------------------------------------------ D6
 // the kiosk's queue (desertpolish2.js), from the kiosk: three brass posts and the fallen fourth, toward the gate along

@@ -807,7 +807,8 @@ export class HUD {
     const shut = () => { el.classList.add('hidden'); el.classList.remove('choice', 'three', 'four'); this.shopOpen = false; };
     const close = () => { shut(); onClose(); };
     const render = () => {
-      el.innerHTML = `<h2>${t(titleKey)}</h2>` +
+      const purse = opts.purse ? `<div class="coins purse" aria-label="${t('it_kashes')}">${stage.thumb('coin', 64) ? `<img class="kc" src="${stage.thumb('coin', 64)}" alt="">` : '◆'}${this.game.hero.coins}</div>` : '';   // (BUTTONS-2612: a list with prices shows his purse, as a shop does)
+      el.innerHTML = `<h2>${t(titleKey)}</h2>${purse}` +
         items.map((it, i) => `<button class="item" data-i="${i}" ${it.disabled ? 'disabled' : ''}><span>${t(it.key)}</span><b>${it.note ? t(it.note) : ''}</b></button>`).join('') +
         (this.shopForced || opts.pics?.some((p) => !p) ? '' : `<button class="leave">${t('menu_cancel')}</button>`);   // (an answer without a picture, "not now", stands in Cancel's place)
       el.querySelectorAll('.item').forEach((b) => b.addEventListener('click', () => { const it = items[+b.dataset.i]; if (it.disabled) return; shut(); onPick(it); }));
@@ -1231,7 +1232,8 @@ export class HUD {
     const c = PLANET_LOOK[planet][2], k = Math.max(1, R0 / 60); ctx.save(); ctx.lineJoin = 'round'; ctx.globalAlpha = 0.3;
     for (const la of [-60, -30, 0, 30, 60]) line((q) => G(la, q * 360), 48, c, 0.8 * k); for (let lo = 0; lo < 180; lo += 30) line((q) => G(q * 360, lo), 48, c, 0.8 * k);
     ctx.globalAlpha = 1;
-    if (planet === 'twinsun') { line((q) => { const i = Math.round(q * 72); return G(i % 2 ? 9 + 4 * Math.sin(i * 1.7) : -4 + 2 * Math.sin(i * 2.3), i * 5, i % 2 ? 1.07 : 1.01); }, 72, '#f2f8ff', 1.8 * k, 0.16); const P = []; for (let i = 0; i < 28; i++) P.push(G(-71 + 3 * Math.sin(i * 1.9), (i * 360) / 28)); ctx.beginPath(); P.map(tilt).forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.globalAlpha = G(-90, 0)[2] > 0 ? 0.75 : 0.25; ctx.fillStyle = '#e2b87a'; ctx.fill(); }
+    if (planet === 'twinsun') { line((q) => { const i = Math.round(q * 72); return G(i % 2 ? 6 + 2.5 * Math.sin(i * 1.7) : -3 + 1.5 * Math.sin(i * 2.3), i * 5, i % 2 ? 1.045 : 1.01); }, 72, 'rgba(214,228,240,0.72)', 1.15 * k, 0.2);   // (calmer than the dot that says where he is)
+      const P = []; for (let i = 0; i < 28; i++) P.push(G(-71 + 3 * Math.sin(i * 1.9), (i * 360) / 28)); ctx.beginPath(); P.map(tilt).forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.globalAlpha = G(-90, 0)[2] > 0 ? 0.75 : 0.25; ctx.fillStyle = '#e2b87a'; ctx.fill(); }
     if (planet === 'zeelich') { const o = tilt([0, 0, 0]), g = ctx.createRadialGradient(o[0], o[1], 0, o[0], o[1], R0 * 0.62); g.addColorStop(0, 'rgba(255,120,70,0.6)'); g.addColorStop(1, 'rgba(255,90,60,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o[0], o[1], R0 * 0.62, 0, Math.PI * 2); ctx.fill(); }
     if (planet === 'ballastra') line((q) => G(34 - 69 * q, 12 - 40 * q + 38 * q * q), 24, '#7fe0ea', 2.4 * k);
     ctx.restore();
@@ -1261,15 +1263,18 @@ export class HUD {
     // the open links
     const fs = Math.max(10, Math.round(S / 20));
     ctx.font = `600 ${fs}px Rubik, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    let shipN = 0;
+    let shipN = 0; const flights = new Set();
     for (const r of T?.routes || []) {
       if (!r.gate(g.story)) continue;
       const A = T.points[r.a], Bp = T.points[r.b];
       if (r.mode === 'ship') {   // off the planet
         const here = planetOf(A.region) === planet ? A : Bp, p = at(here.region); if (!p) continue;
         ctx.strokeStyle = MODE_COLOR.ship; ctx.setLineDash([4, 4]); ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(S - 14, 16); ctx.stroke(); ctx.setLineDash([]);
-        const other = planetOf((here === A ? Bp : A).region), ly = 30 + (shipN++) * (fs + 3);   // (EXP-2: one line a destination planet, under each other)
+        const other = planetOf((here === A ? Bp : A).region);
+        if (G) { flights.add(other); ctx.globalAlpha = p[2] < 0 ? 0.35 : 1; }   // (PLANETS-2412: each planet is named once, over the globe, not across it)
+        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(S - 14, G ? 22 + 2 * fs : 16); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+        if (G) continue;
+        const ly = 30 + (shipN++) * (fs + 3);   // (EXP-2: one line a destination planet, under each other)
         ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(t('map_to_' + other), S - 8, ly); ctx.textAlign = 'center';
         continue;
       }
@@ -1280,6 +1285,7 @@ export class HUD {
       ctx.strokeStyle = MODE_COLOR[r.mode]; ctx.lineWidth = 2; ctx.setLineDash(r.mode === 'glider' ? [5, 3] : []);
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo((a[0] + b[0]) / 2 + (b[1] - a[1]) * 0.2, (a[1] + b[1]) / 2 - (b[0] - a[0]) * 0.2, b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
     }
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; [...flights].forEach((o, i) => ctx.fillText(t('map_to_' + o), S - 8, 13 + i * (fs + 3))); ctx.textAlign = 'center';
     // the places
     for (const id of PLANETS[planet]) {
       const p = at(id); if (!p || !g.regions.has(id) && id !== 'citadel') continue;

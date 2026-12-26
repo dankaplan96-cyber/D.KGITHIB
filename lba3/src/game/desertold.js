@@ -23,9 +23,11 @@
 // Every building is registered (worldfit.js fitAdd) and every figure kept as a spot, so tools/worldscore.mjs can
 // match them to the original's landmarks (tools/worldscore/landmarks.json). All geometry goes into the island's one
 // draw batch per material (desert.js B), so the island's draw calls grow only by the few new materials.
+import { WAYSIN2312, putWayIn } from './waysin2312.js';   // (DOORS-2312: a passage to see into, no flat dark sheet)
 import * as THREE from 'three';
 import { crystalGem, linkedCore, asShell } from './crystallook.js';
 import { LAMP } from './desertbits2112.js';
+import { PALM2412 } from './fix2412.js';
 import { tm, pm, ctex, bbox, cyl, lathe, tube, cached, frame, scaleUV, TILE } from './kit.js';
 import { fitAdd } from './worldfit.js';
 import { PATHBITS } from './stone1412.js';   // (PATHBITS-2412: the School's face, lost behind a comment)
@@ -489,6 +491,11 @@ export function buildOldPlaces(C) {
   for (const [x, z, ry] of [[-33.4, -44.9, 0], [-35.5, -45.1, 0], [-37.7, -45.3, 0], [-39.8, -45.5, 0], [-42.0, -45.7, 0], [-48.3, -46.2, 0], [-50.5, -46.4, 0], [-32.2, -43.6, Math.PI / 2]]) if (!(WALLLINE && KESH_LIGHTS)) lowWall(x, z, 2.12, ry);   // (WALLLINE-2312: the lattice's own foot is the wall)
   if (!(DLT2112.pillar && KESH_LIGHTS && DESERT1812K_KIT.data()?.pieces?.streetLampDouble)) hornedPillar(-43.0, -41.3, 0, 4.25);   // (DESERTLAST-2112: the original's double street lamp stands there, keshd2.js; ?desertlast2112=old-pillar: both)
   C.palm(-46.9, -36.3, 1.1, 2.6);
+  if (PALM2412 && KESH_LIGHTS) {   // (PALM-2412, the owner on v251: it grew straight out of the paving: a square of earth in a kerb of stone round its foot)
+    const px = -46.9, pz = -36.3, y = C.H(px, pz), k = tm('stone', { color: '#d8ccb4' });
+    C.B.add(bbox(1.5, 0.06, 1.5, 0.01, 1), pm('#7d5c3c', 0.98), px, y + 0.005, pz);
+    for (const s of [-1, 1]) { C.B.add(bbox(1.9, 0.14, 0.2, 0.03, 1), k, px, y + 0.01, pz + s * 0.85); C.B.add(bbox(0.2, 0.14, 1.5, 0.03, 1), k, px + s * 0.85, y + 0.01, pz); }
+  }
   // (P65-2 OVERLAP-SWEEP: the hand cart 4.9 m north-west of where it stood across the dune's flank, one wheel 46 cm in
   //  the sand and the other 83 cm over it: here the ground under both wheels is level (1 cm), under its bed within 16 cm;
   //  set on its wheels' ground; the wheels against the bed's back edge, 10 cm behind it they held nothing up)
@@ -566,8 +573,11 @@ export function buildOldPlaces(C) {
     B.add(bbox(1.6, 2.3, 0.4, 0.04, 1), M.dark, dx, g + 1.15, dz, 0, S.ry, 0);
     B.add(bbox(2.0, 0.26, 0.5, 0, 1), M.stone, dx, g + 2.42, dz, 0, S.ry, 0);
     for (const s2 of [-1, 1]) { const [jx, jz] = f(s2 * 0.92, 1.4); B.add(bbox(0.26, 2.4, 0.46, 0, 1), M.stone, jx, g + 1.2, jz, 0, S.ry, 0); }
-    { const [lx, lz] = f(0, 1.5); B.add(bbox(1.5, 2.2, 0.08, 0, TILE.planks), M.darkWood, lx, g + 1.1, lz, 0, S.ry, 0); }
-    { const [sx, sz] = f(0, SWEEP318 ? 1.56 + FACE : 1.56); B.add(cached('w80d-star', () => new THREE.CircleGeometry(0.22, 5)), pm('#bff4ff', 0.4, { emissive: '#40a0d0', emissiveIntensity: 1.0 }), sx, g + 1.75, sz, 0, S.ry, 0); }
+    // (DOORS-2312: the leaf stood 2 cm inside the dark reveal, so a flat brown sheet was all that showed: the School's own
+    //  lamplit passage now, and the star on the lintel, not afloat in the doorway)
+    if (WAYSIN2312) { const [lx, lz] = f(0, 1.57); putWayIn(C.group, { w: 1.6, h: 2.3, wall: '#a29a8a', floor: '#aca597', lamp: '#ffc27a' }, lx, g + 0.02, lz, S.ry); }
+    else { const [lx, lz] = f(0, 1.5); B.add(bbox(1.5, 2.2, 0.08, 0, TILE.planks), M.darkWood, lx, g + 1.1, lz, 0, S.ry, 0); }
+    { const [sx, sz] = f(0, WAYSIN2312 ? 1.625 : SWEEP318 ? 1.56 + FACE : 1.56); B.add(cached('w80d-star', () => new THREE.CircleGeometry(0.22, 5)), pm('#bff4ff', 0.4, { emissive: '#40a0d0', emissiveIntensity: 1.0 }), sx, g + (WAYSIN2312 ? 2.42 : 1.75), sz, 0, S.ry, 0, ...(WAYSIN2312 ? [0.75, 0.75, 1] : [])); }
     // (P113's door sweep, tests/door-levels.mjs: the step's top stood 0.17 m over the door's foot, the leaf's lowest 17 cm
     //  inside it; its top now 2 cm over the door's foot and the ground before it)
     { const [px, pz] = f(0, 2.1); B.add(bbox(2.6, 0.3, 1.4, 0.06, 1.5), M.stone, px, g - 0.13, pz, 0, S.ry, 0); col({ type: 'box', x: px, z: pz, hw: 1.3, hd: 0.7, rot: S.ry, top: g + 0.02 }); }

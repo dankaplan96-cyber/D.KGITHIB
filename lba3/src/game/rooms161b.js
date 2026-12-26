@@ -22,6 +22,8 @@
 //   office161Rounds(HOUSE_ROUNDS, ROUND_FLOORS): Gilbert's and Mira's rounds on the larger plan (roomlife.js)
 import * as THREE from 'three';
 import { RoomBuilder, blueRocks, glowSprite } from './interiors.js';
+import { DOORSCIT2412 } from './doorscit2412.js';
+import { nearGap } from './fardoors2312.js';
 import { ROOMS161, joist, lampRose, lampJoists } from './rooms161.js';   // (ROOMS-161 fixes 17.12: the hanging lamps' joists)
 import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, canvasTex, softMat } from './props.js';
 import { wears, doorSill } from './roomkinds2312.js';   // (TEXROUND-2312)
@@ -33,6 +35,7 @@ import { loadKit126, kit126 } from './kit126.js';
 import { KCOL } from './principal68s2cols.js';
 import { mergeStatic } from '../engine/merge.js';
 import { ZFIGHT1812, roomFrameSlab, settleKit } from './zfight1812.js';
+import { PLACES } from './places2512.js';   // (PLACES-2512; ?places2512=old)
 
 export { ROOMS161 };
 // (FIGHT-1812c) ?fight1812=old: the mains room's divider at Door2 never cut, as before
@@ -128,6 +131,7 @@ function planRoom(B, { OX, OZ, H, t = 0.4, floor, slab, wall, rim = 0.45 }) {
     // a door through a rim: a sill and two capped posts, so the gap reads as the way out
     for (const g of gaps) {
       const [x, z] = side === 's' ? L(g.at, c) : L(c, g.at);
+      if (DOORSCIT2412) nearGap(B, side === 's' ? x : x + t / 2, side === 's' ? z + t / 2 : z, side === 's' ? 0 : Math.PI / 2, g.w);   // (DOORS-2412: what lies past it)
       const along = side === 's' ? [1, 0] : [0, 1];
       k.add(rbox(side === 's' ? g.w + 0.1 : t + 0.1, 0.04, side === 's' ? t + 0.1 : g.w + 0.1, 0.01), doorSill(B.room.id), x, 0.012, z);
       for (const s of [-1, 1]) {
@@ -346,7 +350,7 @@ export function buildOffice161(scene, physics) {
   put(26.95, 30.4, -Math.PI / 2, (kk) => { const fp = P.chest(kk, { w: 1.3, d: 0.5, h: 0.7, pal: 'dark' }); return fp; });
   { const [x, z] = L(26.95, 30.4); P.kettle(k, x, 0.89, z - 0.25); for (let i = 0; i < 3; i++) k.add(cyl(0.045, 0.04, 0.1, 8), MAT.paint(['#f2ead6', '#2f6a7a', '#c86a3a'][i], 0.4), x - 0.05, 0.94, z + 0.1 + i * 0.16); }
   put(19.3, 31.9, 0, (kk) => { P.coatStand(kk); return { r: 0.25, top: 1.8 }; });
-  put(19.0, 28.3, 0, P.floorLamp, {});
+  put(...(PLACES ? [17.4, 28.55] : [19.0, 28.3]), 0, P.floorLamp, {});   // (PLACES-2512: from the middle of the floor to the wall)
   put(17.4, 27.9, 0, P.pottedPlant, { kind: 'spiky', s: 1.1, potColor: '#c8a040' });
   // the strongbox on the north wall (S15's): the office's safe now, the takings
   at(23.3, 0, 21.85, 0, () => { const ir = MAT.iron(); k.add(rbox(0.9, 1.1, 0.7, 0.04), MAT.paint('#3a4a44', 0.45), 0, 0.55, 0); k.add(rbox(0.7, 0.85, 0.02, 0.02), ir, 0, 0.58, 0.355); k.add(cyl(0.09, 0.09, 0.04, 16), MAT.brass(), 0.12, 0.7, 0.37, 0, { rx: Math.PI / 2 }); k.add(rbox(0.04, 0.24, 0.04, 0.01), MAT.brass(), -0.2, 0.6, 0.38); });
@@ -359,7 +363,7 @@ export function buildOffice161(scene, physics) {
   put(25.7, 21.8, 0, P.bench, { w: 1.6 });
   // the plan table in the middle of the hall (where the museum's visitors stood): the town's connections laid out on it
   put(22.4, 25.2, 0, (kk) => { const fp = P.mapTable(kk, { w: 2.0, d: 1.1, h: 0.9 }); kk.add(plane(1.7, 0.85), MAT.map(P.CANV.blueprint(), 0.8), 0, 0.915, 0, 0.05, { rx: -Math.PI / 2 }); kk.add(cyl(0.04, 0.04, 0.8, 10), MAT.flat('#efe6cc', 0.9), 0.55, 0.95, 0.42, 0, { rz: Math.PI / 2 }); return fp; });
-  for (const [px, ry] of [[21.6, 0], [23.3, 0.3]]) put(px, 26.25, ry, (kk) => P.chair(kk, { pal: 'dark' }));
+  for (const [px, ry] of [[21.6, 0], [23.3, 0.3]]) put(px, 26.25, ry + (PLACES ? Math.PI : 0), (kk) => P.chair(kk, { pal: 'dark' }));   // (PLACES-2512: their backs were to the table)
   // an exhibit's plinth kept: a big district meter on it now, its dial readable from the hall
   put(26.2, 27.6, 0, (kk) => { kk.add(rbox(0.8, 0.8, 0.8, 0.04), MAT.stone('sand', 1), 0, 0.4, 0); kk.add(cyl(0.3, 0.3, 0.22, 18), MAT.brass(), 0, 0.92, 0, 0, { rx: Math.PI / 2 }); kk.at(0, 0.92, 0.12, 0, () => P.gauge(kk, { r: 0.24, v: 0.35, zone: '#3a6fb0', stem: false })); return { hw: 0.42, hd: 0.42, top: 1.25 }; });
   { const [x, z] = L(25.7, O.D[1] + 0.2); kDn.at(x, 1.7, z, 0, () => P.frame(kDn, 1.2, 0.9, worksPicture(1), { mat: MAT.wood('dark') })); }

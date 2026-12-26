@@ -380,7 +380,7 @@ export function dressS7({ gy, col, clear, offPath, stops = [], ox = 0, oz = 0 })
     // ================================================================ the tavern's lawn: a cart of barrels by its side wall
     { const p = find('tavern cart', 10.2, 31.6, 1.2, {}, 3); if (p) cart(p[0], p[1], 0.5, 'crates'); }
     // ================================================================ stage 7b: the big lawns filled (principal68s7b.js)
-    if (LAWN7B) { into = state.count7b; lawns7b({ find, room, why, frame, kitP, bench, bed, fence, ladder, cart, box, put, ico, leaf, leaf2, CYL, CONE, C, gy, col, take, spot, add, rng, warn: state.warn }); into = state.count; }
+    if (LAWN7B) { into = state.count7b; lawns7b({ MS, find, room, why, frame, kitP, bench, bed, fence, ladder, cart, box, put, ico, leaf, leaf2, CYL, CONE, C, gy, col, take, spot, add, rng, warn: state.warn }); into = state.count; }
     // ---- the lanes are paint: nothing built before them may stand on one (a house, a wall, a fence). Listed if it does
     const hit = [];
     for (const [x0, z0, x1, z1, hw] of S7_LANES) { const L = Math.hypot(x1 - x0, z1 - z0); for (let t = 0; t <= L; t += 1) { const x = x0 + (x1 - x0) * t / L, z = z0 + (z1 - z0) * t / L;

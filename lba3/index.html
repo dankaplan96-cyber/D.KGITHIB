@@ -4,6 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0d1720">
+  <!-- NOPHONE-2512 (row 553; Dan, 25.12: "simply block opening it on a phone"): the game is for a computer, keyboard or gamepad.
+       A phone or a tablet gets this line and loads nothing. A laptop with a touch screen is a computer. `?phone=on`: opens all the same -->
+  <script>(function () {
+    var n = navigator, phone = /Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(n.userAgent) || (/^Mac/.test(n.platform || '') && n.maxTouchPoints > 1);   /* (an iPad says it is a Mac) */
+    if (!phone || window.desktop || /[?&]phone=on\b/.test(location.search)) return;
+    window.stop(); window.__nophone = true;
+    document.documentElement.innerHTML = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>The Awakening</title></head>'
+      + '<body style="margin:0;min-height:100vh;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:#03060d;color:#eaf8ff;font-family:system-ui,sans-serif">'
+      + '<div style="font-size:30px;letter-spacing:.06em">THE AWAKENING</div><div style="font-size:20px;line-height:1.5;max-width:30em">This game is for a computer, with a keyboard or a gamepad.<br>Open this page on a computer to play.</div></body>';
+  })();</script>
   <title>The Awakening — a fan-made LBA tribute</title>
   <meta name="description" content="The Awakening: a free, unofficial fan-made tribute and sequel to Little Big Adventure 2, playable in the browser.">
   <!-- P156: the title's music asked for first, as the page is read (src/engine/music.js prefetchTitleMusic takes them over).
@@ -24,6 +34,10 @@
   <!-- TITLE-2412 (row 509): the star map of the loading screen and the title (src/boot/globe2412.js, src/game/title2412.js); its
        styles hold only under :root.t2412. `?title2412=old`: both screens as before -->
   <link rel="stylesheet" href="css/title2412.css">
+  <!-- MENUS-2512 (row 551): the menus in the title's style. `?menus2512=old`: as before -->
+  <link rel="stylesheet" href="css/menus2512.css">
+  <script>if (!/[?&]menus2512=old\b/.test(location.search)) document.documentElement.classList.add('m2512', ...(/[?&]buttons2612=old\b/.test(location.search) ? [] : ['b2612']));
+    if (!/[?&](inv|menus)2512=old\b/.test(location.search)) document.documentElement.classList.add('i2512');   /* INV-2512 (row 552): the inventory and the journal too */</script>
   <script>if (!/[?&]title2412=old\b/.test(location.search)) { document.documentElement.classList.add('t2412'); (function (l) { l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = 'assets/globe2412.json'; document.head.appendChild(l); })(document.createElement('link')); }</script>
   <script type="importmap">
     { "imports": { "three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
@@ -323,7 +337,7 @@
         row = document.createElement('div'); row.id = 'boot-retry'; row.setAttribute('role', 'alert');
         row.style.cssText = 'position:relative;margin-top:14px;color:#fff;text-align:center;font-size:16px;line-height:1.45';   // (in the picture's own column, under the line it belongs to)
         if (dead) { ['load-bar', 'loading-step'].forEach(function (id) { var x = document.getElementById(id); if (x) x.style.display = 'none'; }); var p = document.createElement('p'); p.style.margin = '0 0 12px'; if (he) p.dir = 'rtl'; p.textContent = he ? window.__bootHe.boot_fail : "The game couldn't start. Retry, or reload the page."; row.appendChild(p); }
-        var b = document.createElement('button'); b.textContent = he ? window.__bootHe.boot_retry : 'Retry'; b.style.cssText = 'padding:8px 18px;font:inherit;font-weight:600;border-radius:8px;border:1px solid rgba(255,255,255,0.6);background:#1f3b57;color:#fff;cursor:pointer';
+        var b = document.createElement('button'); b.textContent = he ? window.__bootHe.boot_retry : 'Retry'; b.style.cssText = 'padding:6px 4px;margin:0 8px;font:inherit;font-weight:500;border:0;border-bottom:3px solid #ffd28a;background:none;color:#eaf8ff;cursor:pointer';
         b.onclick = function () { location.reload(); }; row.appendChild(b); L.classList.add('art'); L.insertBefore(row, document.getElementById('load-by'));
       };
       var failed = false;

@@ -53,7 +53,7 @@ export const STR = {
       <tr><td>W</td><td>Talk, open, search</td></tr>
       <tr><td>Alt</td><td>Magic ball: tap to throw · hold, turn with ← / →, release to throw · again while it flies: call it back</td></tr>
       <tr><td>X</td><td>Dodge</td></tr>
-      <tr><td>Ctrl + ← / → · F1–F4</td><td>Behaviour: Normal, Athletic, Aggressive, Discreet</td></tr>
+      <tr><td>1–4 · F1–F4</td><td>Behaviour: Normal, Athletic, Aggressive, Discreet</td></tr>
       <tr><td>Shift</td><td>Inventory (all your items) and journal</td></tr>
       <tr><td>H</td><td>Holomap</td></tr>
       <tr><td>Enter</td><td>Recenter the camera</td></tr>
@@ -65,7 +65,7 @@ export const STR = {
       <tr><td>Right click / L</td><td>Focus on a target · wheel / T: next target</td></tr>
       <tr><td>R · hold G (Classic) / X (Modern)</td><td>Swap to the last weapon · weapon wheel</td></tr>
       <tr><td>Q</td><td>Camera distance</td></tr>
-      <tr><td>Gamepad</td><td>Left stick move · right stick camera · D-pad the four behaviours: ↑ Normal · → Athletic · ↓ Aggressive · ← Discreet · A action / talk · X attack · Y ball · B dodge · View inventory · LT holomap (hold: the behaviour menu) · RT weapon wheel · LB swap · RB focus · R3 next target · Menu pause</td></tr>`,
+      <tr><td>Gamepad</td><td>Left stick move · right stick camera · D-pad the four behaviours: ↑ Normal · → Athletic · ↓ Aggressive · ← Discreet · A action / talk · X attack · Y ball · B dodge · View inventory · LT holomap · RT weapon wheel · LB swap · RB focus · R3 next target · Menu pause</td></tr>`,
     wp_fists: 'Fists', wp_ball: 'Magic Ball', wp_sword: 'Sword', wp_pulse: 'Pulse Tool',
     difficulty: 'Difficulty', df_gentle: 'Gentle', df_normal: 'Normal', df_hard: 'Hard',
     aim_assist: 'Aim Assist', aa_off: 'Off', aa_low: 'Low', aa_normal: 'Normal', aa_high: 'High',

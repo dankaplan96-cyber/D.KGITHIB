@@ -334,8 +334,12 @@ export function dressS1({ fenceSea = null, group, col, gy, QUAY, PIER, TAV, LOCK
     const { FX0, FX1, FZ0, FZ1, GATE } = FENCE68;
     const rail = (x0, z0, x1, z1) => {
       const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, y = Math.min(gy(x0, z0), gy(x1, z1), gy(cx, cz));
-      for (const ry of [0.25, 1.95]) put(bbox(0.06, 0.06, L, 0.01, 1), MS.ironDark, cx, y + ry, cz, a);
       const n = Math.round(L / 0.42);
+      if (!fenceSea) for (const ry of [0.25, 1.95]) put(bbox(0.06, 0.06, L, 0.01, 1), MS.ironDark, cx, y + ry, cz, a);
+      else for (let i = 0; i < n; i += 3) {   // (STRAIGHT-2412: the bars go with the ground, from picket to picket: laid level at the panel's lowest point they hung a metre low at the hill's corner)
+        const at = (k) => { const t = Math.min(k, n) / n, px = x0 + (x1 - x0) * t, pz = z0 + (z1 - z0) * t; return [px, gy(px, pz), pz]; }, p = at(i), q = at(i + 3), l = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]), g = bbox(0.06, 0.06, l + 0.02, 0.01, 1).clone().rotateX(-Math.asin((q[1] - p[1]) / l));
+        for (const ry of [0.25, 1.95]) put(g, MS.ironDark, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + ry, (p[2] + q[2]) / 2, a);
+      }
       for (let i = 0; i <= n; i++) { const t = i / n, px = x0 + (x1 - x0) * t, pz = z0 + (z1 - z0) * t, big = i % 6 === 0; put(bbox(big ? 0.12 : 0.04, big ? 2.35 : 2.2, big ? 0.12 : 0.04, 0.01), MS.ironDark, px, gy(px, pz) - 0.1 + (big ? 1.175 : 1.1), pz, a); }
       col({ type: 'box', x: cx, z: cz, hw: 0.1, hd: L / 2, rot: a, top: y + 2.2, noStand: true });
     };

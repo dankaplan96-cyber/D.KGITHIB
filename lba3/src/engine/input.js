@@ -1,4 +1,5 @@
 // Unified keyboard / gamepad / touch input with edge detection.
+import { NO_BEHMENU } from '../game/screens2612.js';   // (SCREENS-2612: no behaviour menu; ?behmenu=old)
 import { PAD_DEAD } from './padcam2312.js';
 
 const KEYMAP = {
@@ -356,9 +357,9 @@ export class Input {
       // PAD_MAP_HOLD s it is the holomap's press ('map', on the release); held longer, the behaviour menu's ('wheel')
       if (this.now.has('padmap')) {
         this.mapT = this.mapT >= 0 ? this.mapT + dt : 0;
-        if (this.mapT >= PAD_MAP_HOLD) this.now.add('wheel');
+        if (!NO_BEHMENU && this.mapT >= PAD_MAP_HOLD) this.now.add('wheel');
       } else if (this.mapT >= 0) {
-        if (this.mapT < PAD_MAP_HOLD) { this.now.add('map'); this.padMapTap = true; }
+        if (NO_BEHMENU || this.mapT < PAD_MAP_HOLD) { this.now.add('map'); this.padMapTap = true; }
         this.mapT = -1;
       }
       // R3: switch target when something is focused, otherwise recenter (the game decides; both are offered)

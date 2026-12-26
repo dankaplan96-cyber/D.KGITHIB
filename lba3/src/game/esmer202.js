@@ -24,6 +24,8 @@
 //               desk's console has four picture keys; the child's chalk drawing in the dormitory gives their order
 //               (story/esmer202.js). Every position is a constant in EB.yard and EBR.hall below.
 // Our own geometry. Every position is a constant in EB below.
+import { FARDOORS2312 } from './fardoors2312.js';
+import { WAYSIN2312, putWayIn } from './waysin2312.js';   // (DOORS-2312: a passage to see into, no flat dark sheet)
 import * as THREE from 'three';
 import { tm, pm, bbox, cyl, lathe, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
@@ -42,6 +44,7 @@ import { W167T, mesaDrifts167 } from './world167t.js';   // (WORLD-167t: the top
 import { DESERTROOMS2112 } from './desertrooms2112.js';   // (DESERTROOMS-2112: the side rooms' daises decked, the dorm's fall of rock in stone)
 import { DLT2112, LAST_POSTS, shelfGround } from './desertlast2112.js';   // (DESERTLAST-2112: the climb's last two posts outside the way up; ?desertlast2112=old)
 import { climbRope } from './desertedge2112.js';   // (DESERTEDGE-2112: the climb's rope stops him; ?desertedge2112=old)
+import { PLACES } from './places2512.js';   // (PLACES-2512; ?places2512=old)
 
 
 export const E202 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('esmer202') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?esmer202=old)
@@ -244,7 +247,9 @@ export function buildEsmerPlaces(C) {
     // the broken quarter: its plate torn up on its outer hinge, the dark shaft under it, the ladder's top rails
     const hx = cx + EB.hatch.dx, hz = cz + EB.hatch.dz;
     B.add(bbox(l - 0.1, 2.0, 0.1, 0.02, 1), M.iron, hx + 0.2, ly + 0.95, hz - q + 0.05, 0.25, 0, 0.12);
-    B.add(bbox(l - 0.2, 0.02, l - 0.2, 0.005, 1), M.dark, hx, ly + 0.005, hz);
+    // (DOORS-2312: the shaft seen into, its steel sides and the light at its foot, not a brown sheet)
+    if (WAYSIN2312) putWayIn(C.group, { w: l - 0.2, h: l - 0.2, wall: '#5d6a72', floor: '#5d6a72', lamp: '#ffd9a0', depth: 3.2 }, hx, ly + 0.016, hz + q - 0.1).rotation.x = -Math.PI / 2;
+    else B.add(bbox(l - 0.2, 0.02, l - 0.2, 0.005, 1), M.dark, hx, ly + 0.005, hz);
     for (const s of [-1, 1]) rod(B, [hx + s * 0.25, ly - 0.2, hz + 0.4], [hx + s * 0.25, ly + 0.55, hz + 0.4], 0.035, M.iron, 6);
     col({ type: 'box', x: hx + 0.2, z: hz - q + 0.05, hw: q, hd: 0.12, top: ly + 1.95, noStand: true });
     // (DESERTWALK-2112 lid: the ground now lies under the plates, so the whole lid holds him at the plates' top, the seams
@@ -316,7 +321,8 @@ export function buildEsmerPlaces(C) {
     at(bbox(4.6, 3.45, 1.9, 0.1, 2), M.stone, 0, 1.72, -0.9);              // the surround, its back in the hill (under the top)
     at(new THREE.TorusGeometry(1.3, 0.2, 8, 20, Math.PI), M.teal, 0, 1.55, 0.12);   // the round arch
     for (const k of [-1, 1]) at(bbox(0.4, 1.6, 0.45, 0.04, 1), M.teal, k * 1.3, 0.8, 0.1);
-    at(bbox(2.3, 2.75, 0.05, 0.01, 1), M.dark, 0, 1.38, 0.03);             // the dark way in
+    if (WAYSIN2312) { const [wx, wz] = Lw(0, 0.06); putWayIn(C.group, { w: 2.24, h: 2.67, head: 'round', wall: '#8b939b', floor: '#8d8577', lamp: '#ffd9a0' }, wx, dy, wz, ry); }
+    else at(bbox(2.3, 2.75, 0.05, 0.01, 1), M.dark, 0, 1.38, 0.03);             // the dark way in
     at(cyl(1.25, 1.25, 0.22, 24, 0), M.iron, 1.55, 1.4, 0.32, Math.PI / 2, 0);   // the round door, slid half open
     at(bbox(3.0, 0.16, 0.2, 0.02, 1), M.teal, 0, 3.15, 0.15);               // a band over it (its letters worn away)
     const [bx, bz] = Lw(0, -0.9);
@@ -452,6 +458,11 @@ function liftCage(B, R, floor, at, button, mt, awayY) {
   R.e202.lift = { floor, car: B.world(at.x, at.z), button: B.world(button.x, button.z), cage: { x0: B.cx + at.x - cw / 2, x1: B.cx + at.x + cw / 2, z0: B.cz + at.z - cd / 2, z1: B.cz + at.z + cd / 2 } };
 }
 const readAt = (B, R, id, x, z, r = 1.0, label = 'p_look', y = null) => { R.e202 ??= { reads: [] }; R.e202.reads.push({ id, ...B.world(x, z), r, label, y }); };
+// (DOORS-2312: a way through a near rim: a low teal-capped post each side and a steel sill, the base's own frame cut low)
+const nearPosts = (k, mt, x, z, w, ry) => k.at(x, 0, z, ry, () => {
+  k.add(new THREE.BoxGeometry(w + 0.06, 0.05, 0.56), mt.steel, 0, 0.006, 0);
+  for (const s of [-1, 1]) { k.add(new THREE.BoxGeometry(0.26, 0.86, 0.6), mt.teal, s * (w / 2 + 0.13), 0.43, 0); k.add(rbox(0.36, 0.1, 0.7, 0.03), mt.steel, s * (w / 2 + 0.13), 0.91, 0); }
+});
 const doorTo = (B, R, room, x, z, r, ex = {}) => R.exits.push({ ...B.world(x, z), r, room, ...ex });
 const entry = (B, R, from, x, z, a) => { (R.entries ??= {})[from] = { ...B.world(x, z), a }; };
 
@@ -596,10 +607,11 @@ function buildDorm(scene, physics) {
   const S = EBR.side, B = new RoomBuilder(scene, physics, 'esmerdorm', EB.dormAt.x, EB.dormAt.z);
   const R = B.room, k = B.k, mt = stdMats(), { W: Wd, D, H } = S, BZ = -D / 2, LX = -Wd / 2;
   R.view = 15; R.follow = 0.3; R.music = 'cave'; R.cave = true;
-  B.shell({ floor: mt.dusty, slab: mt.rough, body: mt.wall, low: mt.low, rail: mt.teal, cap: mt.teal, H, t: 0.5, dado: 1.2, rimH: 0.5, rimMat: mt.rough, W: Wd, D });
+  B.shell({ floor: mt.dusty, slab: mt.rough, body: mt.wall, low: mt.low, rail: mt.teal, cap: mt.teal, H, t: 0.5, dado: 1.2, rimH: 0.5, rimMat: mt.rough, W: Wd, D, rimGapsE: [{ z: 0, w: 2.2 }] });
+  if (FARDOORS2312) nearPosts(k, mt, -LX + 0.25, 0, 2.2, Math.PI / 2);
   doorTo(B, R, 'esmerbase', -LX - 0.6, 0, 0.9); entry(B, R, 'esmerbase', -LX - 2.4, 0, -Math.PI / 2);
   R.spawn = { ...B.world(-LX - 2.4, 0), a: -Math.PI / 2 };
-  k.add(rbox(0.06, 0.02, 2.2, 0.01), mt.dark, -LX - 0.1, 0.01, 0);   // (the way back: a dark sill in the near rim)
+  if (!FARDOORS2312) k.add(rbox(0.06, 0.02, 2.2, 0.01), mt.dark, -LX - 0.1, 0.01, 0);   // (the way back: a dark sill in the near rim)
   // the bunks' dais (+0.9) along the back wall, two steps up across its front
   const dz1 = BZ + 3.4;
   plat(B, mt.rough, LX, 2.0, BZ, dz1, 0.9); deck(B, mt, LX, 2.0, BZ, dz1, 0.9);
@@ -644,6 +656,7 @@ function buildLobby(scene, physics) {
   const R = B.room, k = B.k, mt = stdMats(), { W: Wd, D, H } = S, BZ = -D / 2, LX = -Wd / 2;
   R.view = 15; R.follow = 0.3; R.music = 'cave'; R.cave = true;
   B.shell({ floor: mt.dusty, slab: mt.rough, body: mt.wall, low: mt.low, rail: mt.teal, cap: mt.teal, H, t: 0.5, dado: 1.2, rimH: 0.5, rimMat: mt.rough, W: Wd, D, rimGaps: [{ x: 0, w: 2.4 }] });
+  if (FARDOORS2312) nearPosts(k, mt, 0, -BZ + 0.25, 2.4, 0);
   doorTo(B, R, 'esmerbase', 0, -BZ - 0.5, 0.9); entry(B, R, 'esmerbase', 0, -BZ - 2.4, Math.PI);
   R.spawn = { ...B.world(0, -BZ - 2.4), a: Math.PI };
   // the stair's dais (+0.9) in the back left, three steps up; the stairwell down on it (to the hangar's gallery)
@@ -750,7 +763,8 @@ function buildHangar(scene, physics) {
     B.col(cx, cz, 0.53, 0.53, 0.9, { rot: ry, noStand: true });
   }
   k.add(rbox(1.0, 0.85, 1.0, 0.03), mt.plank, 8.3, 1.3, 1.3, 0.2);
-  k.add(rbox(1.3, 0.05, 1.0, 0.02), mt.ivory, 7.0, 0.55, 3.2, 0.3, { rz: 1.2 }); B.col(7.0, 3.2, 0.35, 0.6, 1.1, { noStand: true });
+  if (PLACES) { k.add(rbox(1.3, 0.05, 1.0, 0.02), mt.ivory, 7.07, 0.565, 1.0, 0, { rz: 1.0 }); B.col(7.02, 1.0, 0.3, 0.5, 1.1, { noStand: true }); }   // (PLACES-2512: it stood on its corner by itself)
+  else { k.add(rbox(1.3, 0.05, 1.0, 0.02), mt.ivory, 7.0, 0.55, 3.2, 0.3, { rz: 1.2 }); B.col(7.0, 3.2, 0.35, 0.6, 1.1, { noStand: true }); }
   k.add(plane(1.8, 0.9), chalkMat(), LX + 0.05, 2.0, 4.0, Math.PI / 2);
   drift(B, mt, -2.0, 8.0, 2.2, 1.4, 0.16); drift(B, mt, 8.6, -4.0, 1.0, 2.0, 0.14);
   dropped(B, mt, -4.0, 4.5, 2.2);

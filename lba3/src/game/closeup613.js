@@ -32,6 +32,7 @@
 // Reuse (the audit across the game): build a def in the device's story file and call openCloseup(game, def, part) from
 // its interact case behind the device's own ?…=old switch; the picture helpers are in dials613.js.
 // The game state is 'closeup' while it is open (main.js: update(dt, input)); back to 'play' when it closes.
+import { BUTTONS } from './screens2612.js';   // (BUTTONS-2612: the menus' letters, gold and chosen line; ?buttons2612=old)
 import { t } from './i18n.js';
 import './text/dials613.js';
 
@@ -54,6 +55,7 @@ export function openCloseup(game, def, sel = 0) {
   return CU;
 }
 
+const GOLD = BUTTONS ? '#ffd28a' : '#ffcf4a', CREAM = BUTTONS ? '#eaf8ff' : '#efe6cc';
 class Closeup {
   constructor(game, def, sel) {
     this.game = game; this.def = def; this.steps = def.steps || 3;
@@ -129,11 +131,11 @@ class Closeup {
     const x = cv.getContext('2d'), u = Math.min(W / 1280, H / 720), parts = this.def.parts(), n = parts.length;
     const ready = !!this.def.ready?.(), clues = this.def.clues?.() || [];
     x.clearRect(0, 0, W, H);
-    x.textAlign = 'center'; x.textBaseline = 'middle';
-    const font = (px, w = 700) => `${w} ${Math.round(px * u)}px system-ui, sans-serif`;
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = document.documentElement.lang === 'he' ? 'rtl' : 'ltr';
+    const font = (px, w = 700) => `${BUTTONS ? Math.min(500, w) : w} ${Math.round(px * u)}px ${BUTTONS ? 'Rubik, ' : ''}system-ui, sans-serif`;
     // the goal
-    x.fillStyle = '#ffcf4a'; x.font = font(30, 800); x.fillText(line(this.def.title), W / 2, 62 * u);
-    if (this.def.note) { x.fillStyle = '#efe6cc'; x.font = font(20, 600); x.fillText(line(this.def.note), W / 2, 104 * u); }
+    x.fillStyle = GOLD; x.font = font(30, 800); x.fillText(line(this.def.title), W / 2, 62 * u);
+    if (this.def.note) { x.fillStyle = CREAM; x.font = font(20, 600); x.fillText(line(this.def.note), W / 2, 104 * u); }
     // the cabinet's panel and its dials
     // (a side column kept for the clues, so they never run off the screen; the panel kept under the note)
     const side = this.def.clues ? 150 * u : 0, cy = H * 0.47;
@@ -146,9 +148,9 @@ class Closeup {
     parts.forEach((p, i) => {
       const cx = cx0 + i * gap, on = this.sel === i;
       // the number painted over it (the window strokes' order)
-      x.fillStyle = on ? '#ffcf4a' : '#efe6cc'; x.font = font(36, 900); x.fillText(String(p.num ?? i + 1), cx, cy - R - 34 * u);
+      x.fillStyle = on ? GOLD : CREAM; x.font = font(36, 900); x.fillText(String(p.num ?? i + 1), cx, cy - R - 34 * u);
       x.save(); x.translate(cx, cy);
-      if (on) { x.strokeStyle = '#ffcf4a'; x.lineWidth = 9 * u; x.beginPath(); x.arc(0, 0, R + 16 * u, 0, Math.PI * 2); x.stroke(); }
+      if (on) { x.strokeStyle = GOLD; x.lineWidth = 9 * u; x.beginPath(); x.arc(0, 0, R + 16 * u, 0, Math.PI * 2); x.stroke(); }
       if (this.def.paint) { this.def.paint(x, p, R, this.ang[i], on); x.restore(); this.partFoot(x, p, cx, cy, R, u, on, font); this.hits.push({ i, x: cx, y: cy, r: R + 16 * u }); return; }   // (wave 1: the device draws its own part)
       x.fillStyle = '#b08a3a'; x.beginPath(); x.arc(0, 0, R + 6 * u, 0, Math.PI * 2); x.fill();
       x.save(); x.beginPath(); x.arc(0, 0, R, 0, Math.PI * 2); x.clip(); x.drawImage(this.face(p.ring), -R, -R, R * 2, R * 2); x.restore();
@@ -169,13 +171,13 @@ class Closeup {
       clues.forEach((c, k) => {
         const y = cy - ((clues.length - 1) * (chh + 34 * u)) / 2 + k * (chh + 34 * u);
         if (c.canvas) { x.fillStyle = '#5d7c94'; x.fillRect(bx - cw / 2, y - chh / 2, cw, chh); x.drawImage(c.canvas, bx - cw / 2, y - chh / 2, cw, chh); x.strokeStyle = '#c9a050'; x.lineWidth = 3 * u; x.strokeRect(bx - cw / 2, y - chh / 2, cw, chh); }
-        x.fillStyle = '#efe6cc'; x.font = font(16, 700); x.fillText(line(c.text), bx, y + chh / 2 + 16 * u);
+        x.fillStyle = CREAM; x.font = font(16, 700); x.fillText(line(c.text), bx, y + chh / 2 + 16 * u);
       });
     }
     // the turn's word, and the state
     let yb = cy + ph / 2 + 10 * u + foot;
     const disp = this.def.display?.();
-    if (disp != null) { x.fillStyle = '#ffcf4a'; x.font = `900 ${Math.round(52 * u)}px Georgia, 'Times New Roman', serif`; x.fillText(line(disp), W / 2, yb + 22 * u); yb += 66 * u; }
+    if (disp != null) { x.fillStyle = GOLD; x.font = `900 ${Math.round(52 * u)}px Georgia, 'Times New Roman', serif`; x.fillText(line(disp), W / 2, yb + 22 * u); yb += 66 * u; }
     if (ready) { x.fillStyle = '#8ef08e'; x.font = font(24, 800); x.fillText(t(this.def.readyText || 'cu613_ready'), W / 2, yb + 10 * u); yb += 46 * u; }
     else if (this.caption) {
       const c = this.caption, who = c[0] ? t('n_' + c[0]) + ': ' : '';
@@ -189,9 +191,15 @@ class Closeup {
     // the action, offered when right
     if (this.offered(ready)) {
       const on = this.sel === n, bw = 300 * u, bh = 58 * u, by = yb + 20 * u;
-      x.fillStyle = on ? '#ffcf4a' : 'rgba(0,0,0,0.6)'; x.strokeStyle = '#ffcf4a'; x.lineWidth = 3 * u;
-      x.beginPath(); x.roundRect?.(W / 2 - bw / 2, by - bh / 2, bw, bh, 8 * u); x.fill(); x.stroke();
-      x.fillStyle = on ? '#1a1206' : '#ffcf4a'; x.font = font(26, 800); x.fillText(line(this.def.action.label), W / 2, by);
+      if (BUTTONS) {   // (as a menu's chosen line: the two suns, the words, the gold line)
+        const s = line(this.def.action.label); x.font = font(on ? 30 : 26, 500); const w = x.measureText(s).width;
+        x.fillStyle = on ? '#eaf8ff' : '#a9c9d6'; x.fillText(s, W / 2, by);
+        if (on) { x.fillStyle = GOLD; x.beginPath(); x.arc(W / 2 - w / 2 - 24 * u, by - 2 * u, 7 * u, 0, Math.PI * 2); x.arc(W / 2 - w / 2 - 14 * u, by + 7 * u, 3.4 * u, 0, Math.PI * 2); x.fill(); x.fillRect(W / 2 - w / 2 - 30 * u, by + 21 * u, w + 30 * u, 3 * u); }
+      } else {
+        x.fillStyle = on ? GOLD : 'rgba(0,0,0,0.6)'; x.strokeStyle = GOLD; x.lineWidth = 3 * u;
+        x.beginPath(); x.roundRect?.(W / 2 - bw / 2, by - bh / 2, bw, bh, 8 * u); x.fill(); x.stroke();
+        x.fillStyle = on ? '#1a1206' : GOLD; x.font = font(26, 800); x.fillText(line(this.def.action.label), W / 2, by);
+      }
       this.hits.push({ i: n, x: W / 2, y: by, w: bw, h: bh });
     }
     // the controls
@@ -205,15 +213,15 @@ class Closeup {
     const y = cy + R + 30 * u, s = p.label == null ? '' : line(p.label);
     x.font = font(22, 800); const w = s ? x.measureText(s).width : 0;
     if (p.lamp) { const lx = cx - w / 2 - (s ? 18 * u : 0); x.fillStyle = p.lamp; x.beginPath(); x.arc(lx, y, 9 * u, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#1a1206'; x.lineWidth = 2 * u; x.stroke(); }
-    if (s) { x.fillStyle = on ? '#ffcf4a' : '#efe6cc'; x.fillText(s, cx + (p.lamp ? 6 * u : 0), y); }
+    if (s) { x.fillStyle = on ? GOLD : CREAM; x.fillText(s, cx + (p.lamp ? 6 * u : 0), y); }
   }
   // LOGBOOK-613: a page to read (def.page draws it), the title over it, the controls under it; the whole page taps shut
   drawPage(cv, W, H) {
     const x = cv.getContext('2d'), u = Math.min(W / 1280, H / 720);
     x.clearRect(0, 0, W, H);
-    x.textAlign = 'center'; x.textBaseline = 'middle';
-    const font = (px, w = 700) => `${w} ${Math.round(px * u)}px system-ui, sans-serif`;
-    if (this.def.title) { x.fillStyle = '#ffcf4a'; x.font = font(30, 800); x.fillText(line(this.def.title), W / 2, 52 * u); }
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = document.documentElement.lang === 'he' ? 'rtl' : 'ltr';
+    const font = (px, w = 700) => `${BUTTONS ? Math.min(500, w) : w} ${Math.round(px * u)}px ${BUTTONS ? 'Rubik, ' : ''}system-ui, sans-serif`;
+    if (this.def.title) { x.fillStyle = GOLD; x.font = font(30, 800); x.fillText(line(this.def.title), W / 2, 52 * u); }
     const ph = 560 * u, pw = ph * 0.93, py = 90 * u;
     this.def.page(x, W / 2 - pw / 2, py, pw, ph);
     this.hits = [{ i: 0, x: W / 2, y: py + ph / 2, w: pw, h: ph }];
