@@ -43,9 +43,9 @@ const E168B = EDGES168 && (typeof location === 'undefined' || !/[?&]edges168b=ol
 let beachCut = 0, bankLift = 0;   // (EDGES-168b: how far the last heightFn call's smoothed beach lowered its point and its
 //  smoothed low banks raised it; groundGrid reads them)
 import { quietRock } from './quietrock.js';
-import { TEX2612, area2612, tinted2612, mat2612, clad2612 } from '../engine/tex2612.js';   // (TEX-2612: the rock faces as broken layers; ?tex2612=old)
+import { TEX2612, MEAN, low2612, area2612, tile2612, mat2612, clad2612 } from '../engine/tex2612.js';   // (TEX-2612: the rock faces as broken layers; ?tex2612=old)
 import { texMean } from '../engine/terrain.js';
-area2612('desert', ['strata', 'chisel', 'worn', 'crag', 'ashlar', 'slab', 'door']);
+area2612('desert', ['strata', 'chisel', 'worn', 'crag', 'ashlar', 'slab']);
 import { textures, cloneTex, stepMat } from '../engine/textures.js';
 import { rng, smoothstep, distToSegment } from '../engine/math.js';
 import { rockGeometry } from './vegetation.js';
@@ -979,7 +979,9 @@ const dryFronds = (g) => cached('dt2-dry-' + g.uuid, () => { const c = g.clone()
 
 // (TEX-2612: the flat rock as broken plates in the granite's colour, the faces' layers at 8 m a repeat, the three sides parted
 //  sharply: a slope shows one side's rock, not two laid over each other)
-const rock2612 = (TX) => { if (!TEX2612) return {}; const q = quietRock(TX.cliff, 'desert'), m = q.rockTop && texMean(q.rockTop); return { rockS: 0.125, rockP: 12, ...(m ? { rockTop: tinted2612('crag', m) } : {}) }; };
+// (the grey tiles themselves, tinted by the shader: the boulders and the ring wear the same two, no copy of either;
+// 0.9: quietrock.js SCREEN, as the granite had; on Low the parting sharper still: one read a pixel almost everywhere)
+const rock2612 = (TX) => { const f = (texMean(TX.cliff) || [0.25, 0.23, 0.29]).map((v) => v / MEAN); return { rock: tile2612('strata'), rockF: f, rockTop: tile2612('crag'), rockTopK: f.map((v) => v * 0.9), rockS: 0.125, rockP: low2612() ? 32 : 12 }; };
 
 // ================================================================== build
 export function* buildDesertSteps(scene, physics) {
@@ -998,7 +1000,7 @@ export function* buildDesertSteps(scene, physics) {
   // --- ground
   const R0 = {};
   const ground = groundGrid();
-  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: ground.at, visY: (x, z, h) => laneVisY(x, z, hacVisY(x, z, dt2VisY(x, z, h))), colorFn, splatFn, textures: { ...TX, rock: TEX2612 ? tinted2612('strata', texMean(TX.cliff) || [0.25, 0.23, 0.29]) : TX.cliff, ...quietRock(TX.cliff, 'desert'), ...rock2612(TX), cobble: TX.concrete }, t2312: true });   // (QUIET-ROCK: the outcrops' flat rock the quiet granite, in the cliff tile's colour)
+  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: ground.at, visY: (x, z, h) => laneVisY(x, z, hacVisY(x, z, dt2VisY(x, z, h))), colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...(TEX2612 ? rock2612(TX) : quietRock(TX.cliff, 'desert')), cobble: TX.concrete }, t2312: true });   // (QUIET-ROCK: the outcrops' flat rock the quiet granite, in the cliff tile's colour)
   R0.trapFixes = ground.fixed; R0.pits3 = ground.pits3;   // (DESERT-POLISH-3: the stray pools found, [x, z, points, kept])
   group.add(terrain.mesh);
   physics.terrain.addPatch(terrain, ox, oz);

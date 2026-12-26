@@ -50,8 +50,9 @@ import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812b: the fo
 import { W167T, courtStores167, GEAR167 } from './world167t.js';   // (WORLD-167t: the court's stores, Hesk's gear at the camp stop; ?world167=old)
 const R161 = typeof location === 'undefined' || !/[?&]rooms161=old\b/.test(location.search);   // (rooms161.js's switch, read here: no import cycle)   // (DESERT-BREAK: the Hacienda bar's roof deck)
 import { DP1, DP1FIX, dp1Pave } from './desertpolish1.js';   // (DESERT-POLISH-1: one stone face; ?desertpolish1=old)   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
-import { TEX2612, mat2612, clad2612 } from '../engine/tex2612.js';
-import { maskCut, doorLeaf, bigStones } from './mask2612.js';   // (TEX-2612: carved and dressed stone; ?tex2612=old)
+import { TEX2612, area2612, mat2612, clad2612 } from '../engine/tex2612.js';
+import { maskCut, doorLeaf, bigStones } from './mask2612.js';
+if (!WAYSIN2312) area2612('desert', ['door']);   // (the leaf shows only without the way in)   // (TEX-2612: carved and dressed stone; ?tex2612=old)
 import { BUSY1812, B18 } from './busy1812.js';   // (BUSY-1812: the grey tower's and horned pillars' larger bricks; ?busy1812=old)
 import { W1812, kitWater, stillWater } from './oldwater.js';   // (WATER-1812: the kit trough's water; ?water1812=old)
 // (DESERT-1812 D0: the places are their districts' files now, desert1812/*.js; the names here as before)
@@ -557,7 +558,7 @@ export function buildOldPlaces(C) {
       map: ctex('w80d-lava', 64, 64, (x, Q) => { x.fillStyle = '#c4501c'; x.fillRect(0, 0, Q, Q); const r = rng(77); for (let i = 0; i < 260; i++) { x.fillStyle = ['#e07a2c', '#8e2e10', '#f0a040', '#a83a14'][i % 4]; const w = 2 + r() * 5; x.fillRect(r() * Q, r() * Q, w, w * (0.5 + r())); } }) });
     const sph = () => cached('w80d-sphere', () => new THREE.SphereGeometry(1, 18, 14));
     // (behind the mask, the ridge's rock filled in down to the hollow's floor, so no gap shows between face and slope)
-    { const [bx, bz] = f(0, -2.2), hh = S.h * 0.55; B.add(TEX2612 ? clad2612(bbox(S.w + 1.6, hh, 2.8, 0.6, TILE.cliff), 8) : bbox(S.w + 1.6, hh, 2.8, 0.6, TILE.cliff), TEX2612 ? mat2612('strata', '#8f8780', 0.95) : tm('cliff', { color: '#c4c0c8' }), bx, g - 0.4 + hh / 2, bz, 0, S.ry, 0); }   // (low: only the gap at the slope's foot, the ridge's own grey above)
+    { const [bx, bz] = f(0, -2.2), hh = S.h * 0.55; B.add(TEX2612 ? clad2612(bbox(S.w + 1.6, hh, 2.8, 0.6, TILE.cliff), 4) : bbox(S.w + 1.6, hh, 2.8, 0.6, TILE.cliff), TEX2612 ? mat2612('worn', '#8f8780', 0.95) : tm('cliff', { color: '#c4c0c8' }), bx, g - 0.4 + hh / 2, bz, 0, S.ry, 0); }   // (low: only the gap at the slope's foot, the ridge's own grey above)
     // (PATHBITS-2412: the face itself, between the brow, the cheeks and the chin: lost behind the note above since SCHOOL-S28,
     //  so that the cheeks and the nose hung in the air; ?pathbits=old)
     if (PATHBITS) { const [cx, cz] = f(0, -0.35); B.add(cut.form('face', sph(), S.w / 2 - 0.65, 4.0, 1.45), mask, cx, g + 4.3, cz, 0, S.ry, 0, S.w / 2 - 0.65, 4.0, 1.45); }

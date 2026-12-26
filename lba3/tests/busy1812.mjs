@@ -36,7 +36,7 @@ const O = await read();
 
 check('the switch: on by default, off with ?busy1812=old', N.on === true && O.on === false);
 check('steep rock: the cliff tile calmer (its contrast under 70 % of the old one\'s)', N.cliff < O.cliff * 0.7, { new: N.cliff, old: O.cliff });
-check('the terrain\'s sampling uniforms: uRockS 0.1 and uPaveS on Citadel, the Desert and Otringal, read in the shader', [N.citadel, N.desert, N.otr].every((t) => t.rockS === 0.1 && t.paveS > 0 && t.text), [N.citadel, N.desert, N.otr].map((t) => [t.rockS, t.paveS, t.text]));
+check('the terrain\'s sampling uniforms: uRockS (0.1 on Citadel and Otringal; TEX-2612: 0.125 on the Desert, whose own rock tile is 8 m wide) and uPaveS, read in the shader', [N.citadel, N.desert, N.otr].every((t, i) => t.rockS === (i === 1 ? 0.125 : 0.1) && t.paveS > 0 && t.text), [N.citadel, N.desert, N.otr].map((t) => [t.rockS, t.paveS, t.text]));
 check('Otringal\'s setts larger (uPaveS under the others\' 0.25)', N.otr.paveS < 0.2 && N.citadel.paveS === 0.25, [N.otr.paveS, N.citadel.paveS]);
 check('old: no sampling uniforms, the literal 0.14 in the text as before', [O.citadel, O.desert, O.otr].every((t) => t.rockS === null && t.paveS === null && !t.text && t.lit), [O.citadel, O.desert, O.otr].map((t) => [t.rockS, t.lit]));
 check('caps: the Esmer cap tile calmer', N.cap < O.cap * 0.75, { new: N.cap, old: O.cap });

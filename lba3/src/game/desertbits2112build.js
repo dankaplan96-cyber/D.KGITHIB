@@ -104,7 +104,7 @@ export const COFFIN = {
   slots: { stone: 1 }, bounds: [-1.65, -0.15, -0.95, 1.65, 1.53, 0.95],
   colliders: [{ type: 'box', x: 0, y: -0.15, z: 0, w: 3.3, h: 1.7, d: 1.9, ry: 0, noStand: true }],
   spots: { lid: { p: [0, LID, 0] } },
-  material: () => (TEX2612 ? mat2612('worn', '#a39ca4', 0.9, { vertexColors: true }) : STONE()),
+  material: () => (TEX2612 ? mat2612('worn', '#b7b0b8', 0.9, { vertexColors: true }) : STONE()),
   geo: (bare = false) => cached(bare ? 'db-coffin-bare' : 'db-coffin', () => {
     const hood = new THREE.ConeGeometry(0.22, 0.42, 12); hood.rotateZ(Math.PI / 2 - 0.1); hood.translate(-1.28, LID + 0.18, 0);
     const brim = new THREE.TorusGeometry(0.2, 0.035, 6, 14); brim.rotateY(Math.PI / 2); brim.rotateZ(-0.1); brim.translate(-1.08, LID + 0.18, 0);

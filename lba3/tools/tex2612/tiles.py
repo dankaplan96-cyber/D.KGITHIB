@@ -76,7 +76,7 @@ def strata():   # a rock face: a few thick layers that bulge and hang over, brok
         L = sum(math.dist(P[q], P[q + 1]) for q in range(len(P) - 1)); s0 = 0; D = np.zeros_like(X)
         for q in range(len(P) - 1):
             (ax, ay), (bx, by) = P[q], P[q + 1]; l = math.dist(P[q], P[q + 1]); px = (X - x0 - ax + T.W / 2) % T.W - T.W / 2; py = (Y - y0 - ay + T.H / 2) % T.H - T.H / 2; t = np.clip((px * (bx - ax) + py * (by - ay)) / l ** 2, 0, 1); d = np.hypot(px - t * (bx - ax), py - t * (by - ay)); s = (s0 + t * l) / L; w = .05 * np.sin(np.pi * np.clip(s, 0, 1)) ** .8 * (.6 + .4 * np.sin(s * 9 + ax)); D = np.maximum(D, np.clip(1 - d / np.maximum(w, 1e-4), 0, 1)); s0 += l
-        Z = Z - .16 * D
+        Z = Z - .08 * D
     shoot(T, Z, 'strata', 1 + T.rnd(len(hs), -.1, .1)[k] + T.rnd(n, -.07, .07)[i], 512, sun=2.4, amb=.5, gain=.9)
 
 def chisel():   # a carved face: long shallow gouges side by side along x, each a lens that starts and ends in nothing; no joint, no step, no cell
@@ -93,14 +93,14 @@ def worn():   # a dressed stone after long weather: smooth, hollowed, a few chip
     for q in range(24):
         r = T.R.uniform(.012, .04) if q < 21 else T.R.uniform(.06, .09); a, e = T.R.uniform(0, 3.1), T.R.uniform(.45, .9); x = (X - T.R.uniform(0, T.W) + T.W / 2) % T.W - T.W / 2; y = (Y - T.R.uniform(0, T.H) + T.H / 2) % T.H - T.H / 2; u, v = x * math.cos(a) + y * math.sin(a), (y * math.cos(a) - x * math.sin(a)) / e; n = 5; th = np.arctan2(v, u); f = np.hypot(u, v) * (1 + .16 * np.cos(n * th + q) + .1 * np.cos(3 * th + 2 * q)); Z = Z - .16 * r * smooth(r, r * .4, f)
     crack(T, Z, .55, 1.95, ((0, 0), (.14, -.16), (.1, -.36), (.3, -.55), (.28, -.72)), .016, .03); crack(T, Z, 1.9, 1.0, ((0, 0), (-.16, -.12), (-.2, -.34), (-.4, -.42)), .013, .03)
-    shoot(T, Z, 'worn', tone, 256, sun=2.4, amb=.55)
+    shoot(T, Z, 'worn', tone, 256, sun=2.6, amb=.5, gain=1.5)
 
 def crag():   # bare rock from above, 7 m: a few broad plates one over the other, their edges broken at angles, dust in the hollows
     T = Tile(7, 7, 1000, 33); X, Y = T.X, T.Y; w = .22 * T.wave(X, Y, .15, .45, 8); i, b, dx, dy, n = T.cells(X + w, Y + .22 * T.wave(X, Y, .15, .45, 8), 2.6, 2.6)
     Z = T.rnd(n, -.13, .13)[i] + T.rnd(n, -.12, .12)[i] * dx + T.rnd(n, -.12, .12)[i] * dy; i2, b2, dx2, dy2, n2 = T.cells(X + w, Y, 1.3, 1.3); some = T.rnd(n2, 0, 1) < .5; Z = Z + some[i2] * (T.rnd(n2, -.05, .05)[i2] + T.rnd(n2, -.07, .07)[i2] * dx2 + T.rnd(n2, -.07, .07)[i2] * dy2)
-    Z = Z + .05 * T.wave(X, Y, .3, .8, 10) + .006 * T.wave(X, Y, 1.5, 4, 26) + .002 * T.wave(X, Y, 5, 12, 30)
+    Z = Z + .05 * T.wave(X, Y, .3, .8, 10) + .012 * T.wave(X, Y, 1.5, 4, 26) + .005 * T.wave(X, Y, 4, 9, 30)
     crack(T, Z, 1.4, 5.6, ((0, 0), (.5, -.3), (.62, -.9), (1.2, -1.2)), .05, .09); crack(T, Z, 5.2, 2.6, ((0, 0), (-.3, -.5), (-.9, -.62)), .045, .09)
-    shoot(T, Z, 'crag', 1 + T.rnd(n, -.06, .06)[i], 256, sun=2.2, amb=.6)
+    shoot(T, Z, 'crag', 1 + T.rnd(n, -.06, .06)[i], 512, sun=2.4, amb=.55, gain=1.15)
 
 def ashlar():   # large dressed blocks: three courses to 1.8 m, flat tooled faces, worn edges, a chipped corner, narrow joints
     T = Tile(3, 1.8, 1000, 41); X, Y = T.X, T.Y; Xw, Yw = X + .008 * T.wave(X, Y, .8, 2.4, 8), Y + .008 * T.wave(X, Y, .8, 2.4, 8); C = [[0, 1.15, 1.95], [.55, 1.4, 2.6], [.2, 1.3, 2.25]]; ch = T.H / 3; yy = Yw % T.H; c = np.minimum((yy / ch).astype(int), 2); v = yy - c * ch
@@ -119,7 +119,7 @@ def slab():   # worn paving: a few large slabs of several sizes to 4 m, hollowed
         z = .05 * smooth(.012, .055, e) - .03 * smooth(.05, .45, e) + (u - w / 2) * T.R.uniform(-.02, .02) + (v - h / 2) * T.R.uniform(-.02, .02) + T.R.uniform(-.008, .008) + .004 * T.wave(X, Y, 1.5, 4, 14); Z = np.where(I, z, Z); tone = np.where(I & (e > .012), 1 + T.R.uniform(-.09, .09), tone)
     q = T.rnd(26, 0, 1); 
     for k in range(26): d = np.hypot((X - T.R.uniform(0, 4) + 2) % 4 - 2, (Y - T.R.uniform(0, 4) + 2) % 4 - 2); Z = Z - .012 * np.clip(1 - (d / (.03 + .05 * q[k])) ** 2, 0, 1)
-    shoot(T, Z, 'slab', tone, 256, sun=2.3, amb=.6)
+    shoot(T, Z, 'slab', tone, 256, sun=2.3, amb=.6, gain=1.35)
 
 def door():   # one leaf, 1.6 x 2.3 m: six planks with their grain, two iron straps with nails, worn at the foot
     T = Tile(1.6, 2.3, 1000, 5); X, Y = T.X, T.Y; W, H = T.W, T.H; c = np.array([0, .27, .52, .82, 1.07, 1.34, 1.6]); x = X % W; y = Y % H; k = np.clip(np.searchsorted(c, x, 'right') - 1, 0, 5); u = (x - c[k]); w = np.diff(c)[k]; e = np.minimum(u, w - u)

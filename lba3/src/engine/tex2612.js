@@ -12,6 +12,7 @@
 //   clad2612(geo, m)     a copy of the geometry with the tile laid on in metres, m to the repeat, each face seen straight on
 //   add2612(name, url)   a tile of another file's own list
 import * as THREE from 'three';
+import { runKey } from './low613.js';
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('tex2612') || ''; } catch { return ''; } })();
 export const TEX2612 = Q !== 'old';
@@ -20,18 +21,20 @@ const FILES = new Map(), TEXES = new Map(), COMING = new Map(), AREAS = new Map(
 export const add2612 = (name, url, px = 256) => { FILES.set(name, { url, px }); };
 for (const [n, px] of [['strata', 512], ['chisel', 256], ['worn', 256], ['crag', 512], ['ashlar', 256], ['slab', 256], ['door', 256]]) add2612(n, `assets/tex2612/${n}.webp`, px);
 
+// (built on Low: the 512 tiles at 256, a quarter of the memory; the preset changed later in play, they stay so until the next start)
+export const low2612 = () => /^low/.test(runKey(globalThis.game?.settings) || '');
 export function tile2612(name) {
   if (!TEX2612) return null;
   let t = TEXES.get(name); if (t) return t;
-  const px = FILES.get(name).px, c = document.createElement('canvas'), x = (c.width = c.height = px, c.getContext('2d')); x.fillStyle = '#c5c5c5'; x.fillRect(0, 0, px, px);
-  t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.name = 'tex2612-' + name; TEXES.set(name, t);
+  const px = Math.min(FILES.get(name).px, low2612() ? 256 : 512), c = document.createElement('canvas'), x = (c.width = c.height = px, c.getContext('2d')); x.fillStyle = '#c5c5c5'; x.fillRect(0, 0, px, px);
+  t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.name = 'tex2612-' + name; t.userData.mean2612 = [MEAN, MEAN, MEAN]; TEXES.set(name, t);   // (its mean, known: terrain.js need not read the picture back)
   return t;
 }
 const picture = (url) => new Promise((ok, no) => { const im = new Image(), tm = setTimeout(() => no(new Error('late')), 20000); im.onload = () => { clearTimeout(tm); (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(im)); }; im.onerror = () => { clearTimeout(tm); no(new Error('not there')); }; im.src = url; });
 function one(name) {
   if (!COMING.has(name)) COMING.set(name, (async () => {
     const F = FILES.get(name);
-    for (let i = 0; i < 3; i++) try { const im = await picture(F.url), t = tile2612(name); t.image.getContext('2d').drawImage(im, 0, 0, F.px, F.px); t.needsUpdate = true; return true; } catch (e) { if (i === 2) { console.warn('tex2612:', name, e.message); COMING.delete(name); } }
+    for (let i = 0; i < 3; i++) try { const im = await picture(F.url), t = tile2612(name), x = t.image.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, t.image.width, t.image.height); t.needsUpdate = true; return true; } catch (e) { if (i === 2) { console.warn('tex2612:', name, e.message); COMING.delete(name); } }
     return false;
   })());
   return COMING.get(name);
@@ -45,14 +48,6 @@ const MATS = new Map();
 export function mat2612(name, color = '#ffffff', rough = 0.9, extra = {}) {
   const k = [name, color.isColor ? color.toArray().join() : color, rough, JSON.stringify(extra)].join('|'); if (MATS.has(k)) return MATS.get(k);
   const m = new THREE.MeshStandardMaterial({ map: tile2612(name), color: up2612(color), roughness: rough, ...extra }); if (!extra.name) m.name = 'tex2612-' + name; MATS.set(k, m); return m;
-}
-
-// a tile in one colour, as a texture of its own, for what reads a coloured picture (the ground's rock): `mean` its mean, linear [r, g, b]
-export function tinted2612(name, mean) {
-  const g = tile2612(name).image, N = g.width, c = document.createElement('canvas'), x = (c.width = c.height = N, c.getContext('2d')), d = g.getContext('2d').getImageData(0, 0, N, N), p = d.data;
-  const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), srgb = (v) => 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055), L = mean.map((m) => Uint8ClampedArray.from({ length: 256 }, (_, i) => Math.round(srgb(Math.min(1, lin(i / 255) / MEAN * m)))));
-  for (let i = 0; i < p.length; i += 4) { const v = p[i]; p[i] = L[0][v]; p[i + 1] = L[1][v]; p[i + 2] = L[2][v]; }
-  x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.name = 'tex2612-' + name + '-tinted'; return t;
 }
 
 // a copy of the geometry with the tile laid on by a rule of its own, corner by corner: at(x, y, z) → [u, v] in repeats
