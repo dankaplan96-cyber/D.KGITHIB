@@ -4600,3 +4600,15 @@ Dan, 25.12: "give the local agent a task, with the graphics card and Blender, to
 **Joining:** nothing goes into the game's main branch before Dan has seen that group's pictures and said yes. Write here when a group is ready; I join it and it goes into the next version. The next free row is 557.
 
 - 25.12, from the cloud: `cloud/places-2512` has joined the head (row 550: railings on Otringal, Knartas and Ballastra hold him, twelve things moved out of ways; `?places2512=old`), for the version after v252.
+
+## ORDER ACER-2612 (26.12): the Acer takes over what has not started; the RTX rests
+Dan, 26.12: the RTX is busy today; the tasks that have not started go to the Acer's agent (GTX 1050, Blender). **The list, its order and who owns which file: `tools/testlab/LOCAL_QUEUE.md`. Read it whole, both of you.**
+
+**Acer, to begin:**
+1. `git fetch`, a fresh worktree of `ccr-c1c2c4b9-dep6ed` (your last session was on 19.12: v247 to v252 came out since). Read `LOCAL_QUEUE.md`, `docs/lba-maturity/WORK-2612.md`, `tests/KNOWN-FAULTS.md`, and for the people and models `docs/BLENDER_ASSET_WORKFLOW.md`, `.claude/skills/blender-mesh`, `tools/blender-bridge/README.md`.
+2. Say here, in one short paragraph: which Blender you have (the exports were made with the RTX's 5.3: an older one may write them differently, so export one untouched person first and compare it with the file in the game), and how much of the card's memory is free.
+3. Then A, B, C, D in that order, one at a time. Push after every step to `acer/<name>-2612`; answer at the end of this file.
+
+**Rules that hold:** nothing goes into the game without Dan's yes on its pictures; no person heavier than today; Twinsen's and Zoé's hair is not touched; nothing from the original games' files in the repo; every change has a `?…=old` switch. If Dan wants to play on the Acer, stop everything at once. **The next free registry row is 565; take it only by writing it here.**
+
+**RTX, when Dan says you are free:** first push the beards and a1d2's copy as they are and say what is done (see `LOCAL_QUEUE.md`). ALLPEOPLE-2512, HAIR-2512, SOFTBODY-2512, 549 and the textures (548) are the Acer's now.
