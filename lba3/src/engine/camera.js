@@ -443,6 +443,15 @@ let _stamp = 0;
 const _tvT = new THREE.Vector3();   // (_free's look ahead)
 const _tall = [];   // (_keepOut's colliders too tall to rise over)
 const _cells = [], NO_SKIP = new Set(), NONE_V = [], _near3 = [], _inF = [];
+// TALKSEARCH-2412 (row 537, docs/lba-maturity/STUTTER-2212.md; `?talksearch=old`): opening a talk took 35-75 ms in one frame at
+// a laptop's speed: the search for its shot asked half of its questions twice. A spot comes up once for each aim (FV_MIX)
+// and again on every try, and what it is asked - its height over the ground, the walls, the lines to the faces, the
+// things near the lens - does not depend on the aim. Now a spot's answers are kept for that one search (_favPose); the
+// solids round a spot are gathered once, not at every sample of its eight foreground lines (_fgClutter); and a post's
+// boards are found through the grid the rays already use, not by reading every triangle of the town (_postProps).
+// Which questions decide, their order and the sum are as they were: the same shot to the last digit (tests/talksearch2412.mjs)
+const TALKSEARCH = !(typeof location !== 'undefined' && /[?&]talksearch=old\b/.test(location.search));
+const _fgCell = [], _fgKey = [];   // (the solids near a spot, by the collider grid's cell: _fgClutter)
 const _postVox = new WeakMap();   // (CAM-SIGNPOST: a post's collider → its boards' cells, or null: _postProps)
 // G1-CAM (cost): the scenery volumes by camera.js's own grid of VG m cells (numeric keys; occlude.js's near() builds a
 // string key at every call, ~70 ns, and the Follow camera's sight lines read it at hundreds of samples a frame). Volumes
@@ -550,6 +559,28 @@ function trGrid(mesh) {
   let G = _trGrid.get(mesh.geometry);
   if (G && !(TALKCUT613 && G.v !== mesh.geometry.attributes.position.version)) return G;   // (TALKCUT-613: a merged mesh whose vertices move — a rag — is read again once they did)
   const g = mesh.geometry, P = g.attributes.position.array, ix = g.index?.array, n = ix ? ix.length / 3 : P.length / 9, cells = new Map();
+  if (TALKSEARCH) {   // (TALKSEARCH-2412: the same triangles in the same cells in the same order, counted first and then filed into one list)
+    const x0 = new Int32Array(n), z0 = new Int32Array(n), w = new Uint8Array(n), d = new Uint8Array(n);   // (w, d: how many cells wide and deep; 0: filed nowhere)
+    let ax = Infinity, bx = -Infinity, az = Infinity, bz = -Infinity;
+    for (let t = 0, i = 0; t < n; t++, i += 3) {
+      const a = (ix ? ix[i] : i) * 3, b = (ix ? ix[i + 1] : i + 1) * 3, c = (ix ? ix[i + 2] : i + 2) * 3, xa = P[a], xb = P[b], xc = P[c], za = P[a + 2], zb = P[b + 2], zc = P[c + 2];
+      const p0 = Math.floor((xa < xb ? (xa < xc ? xa : xc) : xb < xc ? xb : xc) / TR_CELL), p1 = Math.floor((xa > xb ? (xa > xc ? xa : xc) : xb > xc ? xb : xc) / TR_CELL);
+      const q0 = Math.floor((za < zb ? (za < zc ? za : zc) : zb < zc ? zb : zc) / TR_CELL), q1 = Math.floor((za > zb ? (za > zc ? za : zc) : zb > zc ? zb : zc) / TR_CELL), nx = p1 - p0 + 1, nz = q1 - q0 + 1;
+      if (!(nx * nz <= 64)) continue;
+      x0[t] = p0; z0[t] = q0; w[t] = nx; d[t] = nz;
+      if (p0 < ax) ax = p0; if (p1 > bx) bx = p1; if (q0 < az) az = q0; if (q1 > bz) bz = q1;
+    }
+    const W = bx - ax + 1, D = bz - az + 1;
+    if (W > 0 && D > 0 && W * D <= 1048576) {   // (a mesh over 2 km both ways: as before)
+      const at = new Int32Array(W * D + 1);
+      for (let t = 0; t < n; t++) { const m = w[t]; if (!m) continue; const c0 = (x0[t] - ax) * D + z0[t] - az; for (let i = 0, f = d[t]; i < m; i++) for (let j = 0; j < f; j++) at[c0 + i * D + j + 1]++; }
+      for (let i = 1; i < at.length; i++) at[i] += at[i - 1];
+      const L = new Int32Array(at[W * D] * 3), to = at.slice();
+      for (let t = 0; t < n; t++) { const m = w[t]; if (!m) continue; const c0 = (x0[t] - ax) * D + z0[t] - az, a = ix ? ix[t * 3] : t * 3, b = ix ? ix[t * 3 + 1] : t * 3 + 1, c = ix ? ix[t * 3 + 2] : t * 3 + 2; for (let i = 0, f = d[t]; i < m; i++) for (let j = 0; j < f; j++) { const k = to[c0 + i * D + j]++ * 3; L[k] = a; L[k + 1] = b; L[k + 2] = c; } }
+      const get = (key) => { let v = cells.get(key); if (v !== undefined) return v; const cz0 = ((key % 100003) + 100003) % 100003, cz = cz0 > 50001 ? cz0 - 100003 : cz0, i = (key - cz) / 100003 - ax, j = cz - az; v = null; if (i >= 0 && i < W && j >= 0 && j < D) { const q = i * D + j; if (at[q + 1] > at[q]) v = L.subarray(at[q] * 3, at[q + 1] * 3); } cells.set(key, v); return v; };
+      G = { cells: { get }, P, v: g.attributes.position.version, ys: new Map() }; _trGrid.set(mesh.geometry, G); return G;
+    }
+  }
   for (let t = 0; t < n; t++) {
     const a = ix ? ix[t * 3] : t * 3, b = ix ? ix[t * 3 + 1] : t * 3 + 1, c = ix ? ix[t * 3 + 2] : t * 3 + 2;
     const x0 = Math.floor(Math.min(P[a * 3], P[b * 3], P[c * 3]) / TR_CELL), x1 = Math.floor(Math.max(P[a * 3], P[b * 3], P[c * 3]) / TR_CELL);
@@ -2569,6 +2600,18 @@ export class CameraRig {
     for (let i = 0; i < props.length; i++) { const q = props[i]; if (Math.hypot(q.c.x - p.x, q.c.y - p.y, q.c.z - p.z) < FV_FG + q.r + FV_PROP_PAD) near.push(q); }
     if (!P && !near.length) return 0;
     let n = 0;
+    // (TALKSEARCH-2412: of each cell of the colliders' grid the lines pass, the few that stand near enough to p, across and
+    //  up and down, gathered the first time a sample falls in it)
+    const cells = TALKSEARCH && P ? _fgCell : null; let used = 0, lo = Infinity, hi = -Infinity;
+    if (cells) for (const f of faces) for (const dy of FV_FG_DY) { const y = f.y + dy * f.s; if (y < lo) lo = y; if (y > hi) hi = y; }
+    if (cells) { lo = Math.min(lo, p.y) - 0.35 - 1e-6; hi = Math.max(hi, p.y) + 0.1 + 1e-6; }
+    const round = (x, z) => {
+      const k = Math.floor(x / P.cell) * 100003 + Math.floor(z / P.cell);
+      for (let i = 0; i < used; i++) if (_fgKey[i] === k) return cells[i];
+      const L = (cells[used] ||= []), C = P.near(x, z); L.length = 0; _fgKey[used++] = k;
+      for (let i = 0; i < C.length; i++) { const c = C[i]; if (c === skip || !(c.top > lo) || !(c.bottom < hi)) continue; const R = FV_FG + 1e-6 + (c.type === 'cyl' ? c.r + FV_FG_PAD : Math.hypot(c.hw + FV_FG_PAD, c.hd + FV_FG_PAD)), dx = c.x - p.x, dz = c.z - p.z; if (dx * dx + dz * dz <= R * R && c.enabled) L.push(c); }
+      return L;
+    };
     // (FV_WAIST: and a line to the waist for the props alone — the Bug St. board's top edge passed between the chest's and
     //  the hips' lines, a few cm over his waist on Zoé's 4th line in the yard: face-3's sign check, 5 of 6 in the full test)
     for (let fi = 0; fi < faces.length; fi++) for (const dy of FV_FG_DY) {
@@ -2581,8 +2624,8 @@ export class CameraRig {
         const k = d / L, x = p.x + tx * k, y = p.y + ty * k, z = p.z + tz * k;
         for (let i = 0; i < near.length; i++) if (this._inProp(near[i], x, y, z)) { prop = true; break hit; }
         if (col || !P || dy === FV_WAIST) continue;
-        const C = P.near(x, z);
-        for (let i = 0; i < C.length; i++) { const c = C[i]; if (c !== skip && c.enabled && y > c.bottom - 0.1 && y < c.top + 0.35 && P._inside(c, x, z, FV_FG_PAD)) { col = true; if (!near.length) break hit; break; } }
+        const C = cells ? round(x, z) : P.near(x, z);
+        for (let i = 0; i < C.length; i++) { const c = C[i]; if (c !== skip && (cells || c.enabled) && y > c.bottom - 0.1 && y < c.top + 0.35 && P._inside(c, x, z, FV_FG_PAD)) { col = true; if (!near.length) break hit; break; } }
       }
       if (prop || col) n += (fi === 0 ? 1 : 0.5) * (prop ? FV_K_PROP : 1);
     }
@@ -2662,21 +2705,25 @@ export class CameraRig {
       { if (!g.boundingBox) g.computeBoundingBox(); const B = g.boundingBox; if (B.max.x < lx || B.min.x > hx || B.max.y < ly || B.min.y > hy || B.max.z < lz || B.min.z > hz) continue; }   // (its own box outside the zones')
       const idx = g.index, n = idx ? idx.count : pos.count, M = o.matrixWorld, il = !!pos.isInterleavedBufferAttribute;
       const A = il ? null : pos.array, I = idx ? idx.array : null;
-      for (let t = 0; t + 2 < n; t += 3) {
-        const i0 = I ? I[t] : t, i1 = I ? I[t + 1] : t + 1, i2 = I ? I[t + 2] : t + 2;
+      // (TALKSEARCH-2412: only the triangles filed in the cells the posts stand in, each once, in the cell where it first
+      //  meets them; a triangle over more than 64 cells is filed nowhere, and far longer than FV_VOX_EDGE)
+      const G = TALKSEARCH && !il && pos.itemSize === 3 && A.length === pos.count * 3 && Math.min(Math.abs(M.elements[0]) + Math.abs(M.elements[1]) + Math.abs(M.elements[2]), Math.abs(M.elements[8]) + Math.abs(M.elements[9]) + Math.abs(M.elements[10])) > 0.5 ? trGrid(o) : null;
+      const cx0 = Math.floor(lx / TR_CELL), cx1 = Math.floor(hx / TR_CELL), cz0 = Math.floor(lz / TR_CELL), cz1 = Math.floor(hz / TR_CELL);
+      const one = (i0, i1, i2, gx, gz) => {
         const x0 = il ? pos.getX(i0) : A[i0 * 3], x1 = il ? pos.getX(i1) : A[i1 * 3], x2 = il ? pos.getX(i2) : A[i2 * 3];
-        if ((x0 > x1 ? (x0 > x2 ? x0 : x2) : x1 > x2 ? x1 : x2) < lx || (x0 < x1 ? (x0 < x2 ? x0 : x2) : x1 < x2 ? x1 : x2) > hx) continue;
+        if ((x0 > x1 ? (x0 > x2 ? x0 : x2) : x1 > x2 ? x1 : x2) < lx || (x0 < x1 ? (x0 < x2 ? x0 : x2) : x1 < x2 ? x1 : x2) > hx) return;
         const z0 = il ? pos.getZ(i0) : A[i0 * 3 + 2], z1 = il ? pos.getZ(i1) : A[i1 * 3 + 2], z2 = il ? pos.getZ(i2) : A[i2 * 3 + 2];
-        if ((z0 > z1 ? (z0 > z2 ? z0 : z2) : z1 > z2 ? z1 : z2) < lz || (z0 < z1 ? (z0 < z2 ? z0 : z2) : z1 < z2 ? z1 : z2) > hz) continue;
+        if ((z0 > z1 ? (z0 > z2 ? z0 : z2) : z1 > z2 ? z1 : z2) < lz || (z0 < z1 ? (z0 < z2 ? z0 : z2) : z1 < z2 ? z1 : z2) > hz) return;
         const v0 = il ? pos.getY(i0) : A[i0 * 3 + 1], v1 = il ? pos.getY(i1) : A[i1 * 3 + 1], v2 = il ? pos.getY(i2) : A[i2 * 3 + 1];
-        if (Math.max(v0, v1, v2) < ly || Math.min(v0, v1, v2) > hy) continue;
+        if (Math.max(v0, v1, v2) < ly || Math.min(v0, v1, v2) > hy) return;
+        if (G && (gx > Math.max(cx0, Math.floor(Math.min(x0, x1, x2) / TR_CELL)) || gz > Math.max(cz0, Math.floor(Math.min(z0, z1, z2) / TR_CELL)))) return;   // (it was met in an earlier cell)
         a.set(x0, v0, z0).applyMatrix4(M); b.set(x1, v1, z1).applyMatrix4(M); d.set(x2, v2, z2).applyMatrix4(M);
         // (the zones whose box, in the world, the triangle's box meets)
         hit.length = 0;
         for (const z of on) if (!(Math.max(a.y, b.y, d.y) < z.y0 || Math.min(a.y, b.y, d.y) > z.y1 || Math.max(a.x, b.x, d.x) < z.c.x - R || Math.min(a.x, b.x, d.x) > z.c.x + R || Math.max(a.z, b.z, d.z) < z.c.z - R || Math.min(a.z, b.z, d.z) > z.c.z + R)) hit.push(z);
-        if (!hit.length) continue;
+        if (!hit.length) return;
         const e = Math.max(a.distanceTo(b), b.distanceTo(d), d.distanceTo(a));
-        if (e > FV_VOX_EDGE || this._solidAt(cen.set((a.x + b.x + d.x) / 3, (a.y + b.y + d.y) / 3, (a.z + b.z + d.z) / 3), FV_PROP_PAD)) continue;   // (a wall, a house, a pot: the colliders, the volumes and the terrain answer for what is in them)
+        if (e > FV_VOX_EDGE || this._solidAt(cen.set((a.x + b.x + d.x) / 3, (a.y + b.y + d.y) / 3, (a.z + b.z + d.z) / 3), FV_PROP_PAD)) return;   // (a wall, a house, a pot: the colliders, the volumes and the terrain answer for what is in them)
         const m = Math.max(1, Math.ceil(e / FV_VOX_STEP));
         for (const z of hit) {
           for (let i = 0; i <= m; i++) for (let j = 0; j <= m - i; j++) {
@@ -2684,7 +2731,9 @@ export class CameraRig {
             mark(z, a.x + (b.x - a.x) * u + (d.x - a.x) * w, a.y + (b.y - a.y) * u + (d.y - a.y) * w, a.z + (b.z - a.z) * u + (d.z - a.z) * w);
           }
         }
-      }
+      };
+      if (G) { for (let gx = cx0; gx <= cx1; gx++) for (let gz = cz0; gz <= cz1; gz++) { const L = G.cells.get(gx * 100003 + gz); if (L) for (let j = 0; j < L.length; j += 3) one(L[j], L[j + 1], L[j + 2], gx, gz); } }
+      else for (let t = 0; t + 2 < n; t += 3) one(I ? I[t] : t, I ? I[t + 1] : t + 1, I ? I[t + 2] : t + 2, 0, 0);
     }
     for (const z of Z) if (!z.k) _postVox.set(z.c, null); else { const raw = z.vox.slice(); dilate(z.vox, z.n); _postVox.set(z.c, { vox: z.vox, raw, o: z.o, n: z.n, c: new THREE.Vector3((z.mn[0] + z.mx[0]) / 2, (z.mn[1] + z.mx[1]) / 2, (z.mn[2] + z.mx[2]) / 2), r: Math.hypot(z.mx[0] - z.mn[0], z.mx[1] - z.mn[1], z.mx[2] - z.mn[2]) / 2 + FV_VOX * 2, post: z.c }); }
   }
@@ -2772,7 +2821,7 @@ export class CameraRig {
     const booth = this._booth(fi), skip = booth?.c || null, QS = booth ? FV_HATCH_Q : FV_Q;
     const poles = TALKSPLIT613C ? this._splitPoles(fi, oi) : NONE_V;   // (PX-613C #13: thin uprights that could split the shot)
     const cands = [];
-    for (const ang of FV_ANG) for (const k of FV_K) for (const q of QS) for (const sg of [1, -1]) for (const mx of FV_MIX) cands.push([ang, k, q, sg, Math.abs(ang - FV_ANG[0]) * 1.2 + Math.abs(Math.log(k)) * 3 + Math.abs(q - QS[0]) * 1.5 + (mx - FV_MIX[0]) * 0.5, mx]);
+    for (const ang of FV_ANG) for (const k of FV_K) for (const q of QS) for (const sg of [1, -1]) { const at = TALKSEARCH ? { y: NaN, shut: null, over: null, prop: [], see: [], fg: -1 } : null; for (const mx of FV_MIX) cands.push([ang, k, q, sg, Math.abs(ang - FV_ANG[0]) * 1.2 + Math.abs(Math.log(k)) * 3 + Math.abs(q - QS[0]) * 1.5 + (mx - FV_MIX[0]) * 0.5, mx, at]); }   // (at: TALKSEARCH-2412, the spot's answers, one for its aims: its height, shut in or a wall before the face, a prop over the face, over each other's, each one seen, the things near the lens)
     cands.sort((a, b) => a[4] - b[4]);
     const crowd = this.crowd?.() || [], look = new THREE.Vector3(), piv = new THREE.Vector3(F.x, F.y, F.z);
     let best = null, bc = Infinity;
@@ -2786,12 +2835,16 @@ export class CameraRig {
     if (best) prev = best;
     best = null; bc = Infinity;
     for (let ci = 0; ci < cands.length; ci++) {
-      const [ang, k, q, sg, c1, mx] = cands[ci];
+      const [ang, k, q, sg, c1, mx, at] = cands[ci];
       if (c1 >= bc) break;
       const yw = line + sg * ang;
       if (Math.abs(angleDiff(fyaw, yw)) > FV_FACE) continue;   // (the face turned away from the lens)
       const zF = zT * k, h = Math.cos(q) * zF, p = _e.set(fi.x + Math.sin(yw) * h, fi.y + Math.sin(q) * zF, fi.z + Math.cos(yw) * h);
-      p.y += this._chaseLift(p, piv, false);
+      if (at) {   // (TALKSEARCH-2412: too near someone, or already dearer, wherever its height; then its height, once)
+        if (c1 + (want && side(p.x, p.z) !== want ? CH_TALK_K_LINE * 2 : 0) >= bc || all.some((o) => Math.hypot(o.x - p.x, o.z - p.z) < FV_NEAR)) continue;
+        if (at.y !== at.y) at.y = p.y + this._chaseLift(p, piv, false);
+        p.y = at.y;
+      } else p.y += this._chaseLift(p, piv, false);
       if (ban.length && ban.some((b) => b.distanceToSquared(p) < TR_BAN * TR_BAN)) continue;   // (TALKRAY-512: a spot a batch covers the face from)
       let c = c1 + (want && side(p.x, p.z) !== want ? CH_TALK_K_LINE * 2 : 0);
       if (c >= bc || all.some((o) => Math.hypot(o.x - p.x, o.z - p.z) < FV_NEAR)) continue;
@@ -2818,11 +2871,13 @@ export class CameraRig {
       }
       if (hid) continue;
       c += out;
-      if (c >= bc || this._solidAt(p, CH_GAP) || !this._line(p, fi.x, fi.y, fi.z, true, true, -Infinity, skip) || !this._line(p, fi.x, fi.y - 0.5 * fi.s, fi.z, true, true, -Infinity, skip)) continue;
-      if (props.length && this._propOver(p, fi, props)) continue;   // (FACE-3: a prop over the speaker's face)
-      if (props.length) for (const o of inF) if (c < bc && this._propOver(p, o, props, true)) c += CH_TALK_K_PART;   // (CAM-SIGNPOST: and over a listener's in the frame, unpadded: a board's padded edge a few cm under his head, as the yard's Bug St. sign under the shot over his shoulder, is the foreground lines' matter)
-      for (const o of oth) if (c < bc && !this._sees(p, o, true)) c += CH_TALK_K_PART * 0.5;
-      if (c < bc) c += this._fgClutter(p, [fi, ...oi], props, skip) * FV_K_FG;
+      if (c >= bc) continue;
+      if (!at || at.shut === null) { const shut = this._solidAt(p, CH_GAP) || !this._line(p, fi.x, fi.y, fi.z, true, true, -Infinity, skip) || !this._line(p, fi.x, fi.y - 0.5 * fi.s, fi.z, true, true, -Infinity, skip); if (at) at.shut = shut; else if (shut) continue; }
+      if (at?.shut) continue;
+      if (props.length && (at ? (at.over ??= this._propOver(p, fi, props)) : this._propOver(p, fi, props))) continue;   // (FACE-3: a prop over the speaker's face)
+      if (props.length) for (const o of inF) if (c < bc && (at ? (at.prop[oi.indexOf(o)] ??= this._propOver(p, o, props, true)) : this._propOver(p, o, props, true))) c += CH_TALK_K_PART;   // (CAM-SIGNPOST: and over a listener's in the frame, unpadded: a board's padded edge a few cm under his head, as the yard's Bug St. sign under the shot over his shoulder, is the foreground lines' matter)
+      for (let j = 0; j < oth.length; j++) if (c < bc && !(at ? (at.see[j] ??= this._sees(p, oth[j], true)) : this._sees(p, oth[j], true))) c += CH_TALK_K_PART * 0.5;
+      if (c < bc) c += (at ? (at.fg < 0 ? (at.fg = this._fgClutter(p, heads, props, skip)) : at.fg) : this._fgClutter(p, [fi, ...oi], props, skip)) * FV_K_FG;
       if (c < bc) c += this._crowdIn(p, look, all, crowd) * CH_TALK_K_PART;
       let spl = 0;
       if (c < bc && poles.length) c += (spl = this._splitBy(p, look, fi, oi, poles)) * CH_TALK_K_HID;   // (PX-613C #13: as much as a face hidden)
