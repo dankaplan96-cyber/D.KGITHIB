@@ -16,6 +16,7 @@ import { part, merge, M4, MATL } from './gulls.js';
 import { CAPS2312 } from './caps2312.js';   // (CHARROUND-2312: Ferdi's cap off his eyes; ?charround2312=old-caps)
 
 import { S2312 } from './sleeve2312.js';
+import { SOFT2512, peak2512 } from './soft2512.js';
 
 // CHARROUND-2312 (registry row 453; `?charround2312=old` or `old-kit`: as it was). A Sphero is one body, face and all, with no
 // head of its own to measure: its cap was fitted to a guessed box and hung 13 cm over the crest; its "chest" was the tip of the
@@ -116,8 +117,8 @@ const PIECES = {
   // Carlo's flat cap and Anatole's: a soft crown, a short peak
   // (on a Sphero deeper, down over the crest: its tip just inside)
   flatCap: { bone: 'head', build: (m, c = '#6a5a48') => { const s = Math.min(m.w, m.d), k = m.one ? 0.51 : 0.34, p = hatAt(m, m.one ? s * (0.36 * k - 0.005) : s * 0.12); return [
-    part(ball(s * 0.36, 12, 6), c, M4(p.x, p.y + s * 0.02, p.z - s * 0.02, 0, 0, 0, 1, k, 1.05)),
-    part(box(s * 0.44, s * 0.03, s * 0.2), c, M4(p.x, p.y - s * 0.01, p.z + s * 0.36, 0.18)),
+    SOFT2512.peak && !m.one ? part(ball(s * 0.42, 10, 6), c, M4(p.x, p.y + s * 0.03, p.z - s * 0.05, 0, 0, 0, 1, 0.42, 1.05)) : part(ball(s * 0.36, SOFT2512.peak ? 10 : 12, 6), c, M4(p.x, p.y + s * 0.02, p.z - s * 0.02, 0, 0, 0, 1, k, 1.05)),
+    part(SOFT2512.peak ? peak2512(s * 0.5, s * 0.024, s * 0.24) : box(s * 0.44, s * 0.03, s * 0.2), c, M4(p.x, p.y - s * 0.01, p.z + s * 0.36, 0.18)),   // (SOFTBODY-2512: a curved peak for the box, the crown as wide as the head; ?soft2512=old-peak)
   ]; } },
   sailorCap: { bone: 'head', build: (m) => PIECES.flatCap.build(m, '#2a3a5a') },
   // Ferdi's pilot cap: a leather dome with ear flaps' edge and goggles pushed up on its front
