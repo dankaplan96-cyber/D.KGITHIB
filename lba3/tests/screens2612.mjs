@@ -23,7 +23,7 @@ check('the four behaviours by their keys', got.join() === 'athletic,aggressive,d
 const M = await ev(async () => {
   const m = await import(new URL('src/game/mapdraw.js', location.href).href), out = [];
   for (const [id, R] of Object.entries(game.rooms)) { if (!R.group || /^isle_|^(desert|hamalayi|zeelich|sewer)$/.test(id)) continue; let B; try { B = m.mapBuilder(game, null, { id, ...R, group: R.group }); for (let i = 0; i < 4000 && !B.done; i++) { B.step(20); if (B.finish && i > 3000) B.finish(); } } catch (e) { out.push([id, 'ERR ' + e.message.slice(0, 80)]); continue; }
-    if (!B.canvas) continue; const N = B.canvas.width, d = B.canvas.getContext('2d').getImageData(0, 0, N, N).data; let g = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 70) < 6 && Math.abs(d[i + 1] - 110) < 6 && Math.abs(d[i + 2] - 60) < 6) g++; out.push([id, g, g > 40 || id === 'office' ? B.canvas.toDataURL() : '']); if (out.length > 60) break; }
+    if (!B.canvas) continue; const N = B.canvas.width, d = B.canvas.getContext('2d').getImageData(0, 0, N, N).data; let g = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 70) < 6 && Math.abs(d[i + 1] - 110) < 6 && Math.abs(d[i + 2] - 60) < 6) g++; out.push([id, g, g > 40 || id === 'well' ? B.canvas.toDataURL() : '']); if (out.length > 60) break; }
   return out; });
 if (SHOTS) for (const [id, , u] of M) if (u) fs.writeFileSync(`${SHOTS}/map-${id}.png`, Buffer.from(u.split(',')[1], 'base64'));
 const green = M.filter((x) => typeof x[1] !== 'number' || x[1] > 40).map((x) => x.slice(0, 2));
