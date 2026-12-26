@@ -21,6 +21,7 @@
 //   regions.probe(fn)          as peek, and returns { value | error, misses: Set of the unbuilt room ids fn asked for }
 //   regions.whenBuilt(id, fn)  fn(room) now if built, else right after its group is built (cleared by clearWaits)
 //   regions.summary()          which groups were built at startup, which later (and why), which are not built
+import { addSolids2612 } from './solid2612.js';
 import { INTERIOR_BUILDERS } from './interiors.js';
 import { buildCellar161 } from './rooms161d.js';   // (ROOMS-161d: the cellar at LBA2's size; ?rooms161=old: interiors.js's)
 import { buildHouse161, buildTraluCave161 } from './rooms161g.js';
@@ -365,6 +366,7 @@ export class Regions {
     }
     this.log.push({ group: gid, ms: G.ms, why, phase: this.phase, at: Math.round(t0), ...(G.stepsMs ? { steps: G.stepsMs.slice(), longest: Math.max(...G.stepsMs) } : {}) });
     this.onBuilt?.(gid, rooms, why);
+    G.solid2612 = addSolids2612(this.P, Object.keys(rooms)).length;   // (SOLID-2612: the standing things that had no body: solid2612data.js)
     G.notch613 += notch613(this.P, rooms, true).length;   // (NOTCH-613: those between set dressing the game's hook put)
     // (TEX-1712: every textured face of the area at its texture's usual scale both ways, in the uv numbers, before the
     //  area is first drawn: engine/tex1712.js; the dressing the game's hook just put included)
