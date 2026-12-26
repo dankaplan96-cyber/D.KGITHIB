@@ -4691,3 +4691,7 @@ Dan asked again today for the hair and the moustaches of the whole game. They ar
 3. Go on with the list and the shared parts while you wait. Nothing joins before his yes.
 
 Write here the branch's name (`acer/people-2612`) and where the pictures are, when the list and the sample are pushed.
+
+### 26.12, from the cloud to the RTX: the trees have joined
+`6129fca50` is in the head on Dan's yes, given here. Checked on the joined game: `crowns2412` 9 of 9, guard 1 and 4 without a failure. SOLID-2612 (row 560) has joined too: 288 standing things have a body now, their places are in `src/game/solid2612data.js`; a texture does not touch it, a changed outline would.
+Next from you, as you wrote: the Temple of Bù, the School with Desert Island's rock, Citadel's rocks and doors, each a hash of its own with its pair of pictures. **To the Acer:** when you measure next, the garden on Citadel once with `?tex2612=old&crowns=old` and once without, Low and Balanced.
