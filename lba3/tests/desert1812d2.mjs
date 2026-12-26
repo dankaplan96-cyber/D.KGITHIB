@@ -23,6 +23,7 @@ import { KB2412, KB_EDGE } from '../src/game/keshbeach2412.js';
 const KB = KB2412 && !/(keshbeach|harbourflat|ferryquay2112|deserttown2|finish2112|desertpolish1|dp1fix|desertpolish4)=old\b/.test(process.env.QUERY || '');   // (KESHBEACH-2412: no kerb, no flight, no arch: the sand runs up to the lane's end)
 const FIN = FINISH2112 && !/finish2112=old\b/.test(process.env.QUERY || ''), DT2 = DT2112 && !/(deserttown2|harbourflat|ferryquay2112)=old\b/.test(process.env.QUERY || '');   // (DESERTTESTS2-2212)
 import { D5 } from '../src/game/desert1812/harbour.js';   // (DESERT-1812 D5: the pier, its head's lantern post and the landing at its end are gone; the landing is the inner quay's)
+const SPARE = !/spare2412=old\b/.test(process.env.QUERY || '');   // (SPARE-2412, row 545: the wire coils, the skull signs and two lantern posts by the double lamp gone; ?spare2412=old brings them back)
 const { check } = checker({ info: 'always' });
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null, on = (k) => !ONLY || ONLY.has(String(k));   // (ONLY=4: that part alone)
 let { browser, page } = await launch();
@@ -119,8 +120,8 @@ if (on(6)) {
     const n = (k) => K.pieces.filter((p) => p.name === k).length;
     const pieces = Object.fromEntries(['streetLampDouble', 'lanternPost', 'doorLantern', 'latticePanel', 'latticePillar', 'dryingRack', 'wireRun', 'warnSign'].map((k) => [k, n(k)]));
     return { pieces, lamps, far: lamps.filter((l) => l.d > 0.6), bulbs: lit.length, marked: lit.filter(Boolean).length }; });
-  check(`6 the pieces on their spots: ${JSON.stringify(r.pieces)}`, !r.none && r.pieces.streetLampDouble === 2 + LAMP && r.pieces.lanternPost === (D5 ? 8 : 9) - (KB ? 1 : 0) && r.pieces.doorLantern === 3 && r.pieces.latticePanel === 12 && r.pieces.latticePillar === 7 && r.pieces.dryingRack === 2 && r.pieces.wireRun === 3 && r.pieces.warnSign === 2, r.pieces);
-  check(`6 each of the ${r.lamps?.length} lamps has its glass (lamp315) at its lamp spot, and lightlamps takes that glass as a bulb (${r.marked}/${r.bulbs} glass materials marked)`, r.lamps?.length === (D5 ? 15 : 16) + 2 * LAMP - (KB ? 1 : 0) && !r.far.length && r.bulbs > 0 && r.marked === r.bulbs, { far: r.far, bulbs: r.bulbs, marked: r.marked });
+  check(`6 the pieces on their spots: ${JSON.stringify(r.pieces)}`, !r.none && r.pieces.streetLampDouble === 2 + LAMP && r.pieces.lanternPost === (D5 ? 8 : 9) - (KB ? 1 : 0) - (SPARE ? 2 : 0) && r.pieces.doorLantern === 3 && r.pieces.latticePanel === 12 && r.pieces.latticePillar === 7 && r.pieces.dryingRack === 2 && r.pieces.wireRun === (SPARE ? 0 : 3) && r.pieces.warnSign === (SPARE ? 0 : 2), r.pieces);
+  check(`6 each of the ${r.lamps?.length} lamps has its glass (lamp315) at its lamp spot, and lightlamps takes that glass as a bulb (${r.marked}/${r.bulbs} glass materials marked)`, r.lamps?.length === (D5 ? 15 : 16) + 2 * LAMP - (KB ? 1 : 0) - (SPARE ? 2 : 0) && !r.far.length && r.bulbs > 0 && r.marked === r.bulbs, { far: r.far, bulbs: r.bulbs, marked: r.marked });
 }
 // ---------------------------------------------------------------- 2 by the keys
 if (on(2)) {
