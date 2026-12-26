@@ -1,0 +1,1 @@
+{ "op": "script", "name": "the Temple of Bu's stone tiles (TEX-2612)", "script": "tools/tex2612/bu_tiles.py", "timeout": 600 }

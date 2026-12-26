@@ -16,6 +16,7 @@ import { kitMaterial } from './kitpack.js';
 import { roomOcc, occCollider } from './roomocc.js';
 import { glowSprite } from './interiors.js';
 import { canvasTex } from './props.js';
+import { buFront2612 } from './butex2612.js';   // (TEX-2612: the front's cut stone; ?tex2612=old)
 import { D1812, DESERT1812_KIT, SITE, TERRACE_Y, DOOR1812, PORTAL1812, FOOTDOOR, CLEAR1812, in1812 } from './desert1812plan.js';
 
 const rod = (B, a, b, r, mat, seg = 6) => {   // (a round bar from a to b, in the island's batch)
@@ -43,11 +44,11 @@ export function buildDesert1812(C) {
   for (const c of physics.colliders) if (c.enabled && in1812(c.x - ox, c.z - oz)) { c.enabled = false; out.cleared.colliders++; }
 
   // ---------------------------------------------------------------- 2 the kit's pieces
-  const D = DESERT1812_KIT.data();
+  const D = DESERT1812_KIT.data(), T26 = buFront2612(group, 'front');
   const camVol = (c, name) => occCollider(roomOcc(R, physics.terrain), c, { name });
   const place = (name, x, y, z) => {
     const E = D?.pieces?.[name]; if (!E) return null;
-    for (const kind of Object.keys(E.slots)) B.add(DESERT1812_KIT.geometry(name, kind), kitMaterial(kind), x, y, z);
+    for (const kind of Object.keys(E.slots)) if (!T26?.add(kind, DESERT1812_KIT.geometry(name, kind), x, y, z)) B.add(DESERT1812_KIT.geometry(name, kind), kitMaterial(kind), x, y, z);
     for (const k of E.colliders) {
       // (the flight's bricks, 10 m wide, a stair as the island's others are: they never push, the height under the feet
       //  decides; each runs on 12 cm under the next one up, so there is no seam under groundAt's 5 cm shrink)
@@ -90,7 +91,7 @@ export function buildDesert1812(C) {
   //  terrace stays as the front's face, sealed by its grille.)
   const F = FOOTDOOR, y0 = SITE.y, yT = TERRACE_Y + 0.02, sillY = SITE.y + F.sill, front = SITE.z + 0.06;
   const MS = { body: tm('concrete', { color: '#c19a80' }), pale: tm('concrete', { color: '#eae2d4' }), dark: pm('#14110e', 1), sill: pm('#b9ab94', 0.9) };
-  const box = (x0, x1, ya, yb, z0, z1, m) => B.add(bbox(x1 - x0, yb - ya, z0 - z1, 0.02, 1), m, SITE.x + (x0 + x1) / 2, (ya + yb) / 2, (z0 + z1) / 2);
+  const box = (x0, x1, ya, yb, z0, z1, m) => T26 && (m === MS.body || m === MS.pale) ? T26.box(x1 - x0, yb - ya, z0 - z1, m === MS.body ? '#eab898' : '#f7f0e2', SITE.x + (x0 + x1) / 2, (ya + yb) / 2, (z0 + z1) / 2) : B.add(bbox(x1 - x0, yb - ya, z0 - z1, 0.02, 1), m, SITE.x + (x0 + x1) / 2, (ya + yb) / 2, (z0 + z1) / 2);
   box(-F.hw, F.hw, y0 - 0.1, yT, front - F.od, SITE.z - 4.62, MS.body);                       // the block behind the opening
   for (const sg of [-1, 1]) box(sg < 0 ? -F.hw : F.ow, sg < 0 ? -F.ow : F.hw, y0 - 0.1, yT, front, front - F.od - 0.02, MS.body);   // the jambs
   box(-F.ow, F.ow, sillY + F.oh, yT, front, front - F.od - 0.02, MS.body);                     // over the opening
@@ -99,6 +100,7 @@ export function buildDesert1812(C) {
   box(-F.ow - 0.42, F.ow + 0.42, sillY + F.oh, sillY + F.oh + 0.34, front + 0.14, front - 0.02, MS.pale);   // the lintel stone
   for (const sg of [-1, 1]) box(sg * F.ow + (sg < 0 ? -0.24 : 0), sg * F.ow + (sg < 0 ? 0 : 0.24), y0 - 0.05, sillY + F.oh, front + 0.06, front - 0.02, MS.pale);   // its jamb facings
   box(-F.hw - 0.06, F.hw + 0.06, yT - 0.02, yT + 0.06, front + 0.06, SITE.z - 4.62, MS.pale);   // the coping, at the terrace's edge level
+  T26?.build();
   const foot = col({ type: 'box', x: SITE.x, z: (front + 0.06 + SITE.z - 4.62) / 2, hw: F.hw + 0.06, hd: (front + 0.06 - (SITE.z - 4.62)) / 2, top: yT + 0.06, bottom: y0 - 0.1 });
   out.cols.push(foot); out.foot = foot;
 

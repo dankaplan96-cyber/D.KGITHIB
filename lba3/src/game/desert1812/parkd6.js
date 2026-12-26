@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { tm, pm, bbox, cyl, cached, ctex } from '../kit.js';
 import { kitMaterial } from '../kitpack.js';
+import { buFront2612 } from '../butex2612.js';
 import { FIX2312 } from '../desertfix2312.js';
 import { textures } from '../../engine/textures.js';
 import { DESERT1812KIT } from './oasisd1.js';
@@ -102,12 +103,12 @@ export function buildParkD6(C) {
   if (!PARK_D6) return null;
   const { R, B, col, H, W, group, physics, ox, oz, palm } = C;
   const out = (R.parkD6 = { pieces: [], cols: [], kit: false, cut: BAL_RUNS.filter((r) => r[4]).map(([id, x, z, , why]) => ({ id, x, z, why })) });
-  const D = DESERT1812KIT.data();
+  const D = DESERT1812KIT.data(), T26 = buFront2612(group, 'railings');   // (TEX-2612: ?tex2612=old)
   // a kit piece at (x, y, z) turned ry, scaled s, its box colliders with it (the kit's frame: +z its front; three.js's turn)
   const place = (name, x, y, z, ry, s = 1) => {
     const E = D?.pieces?.[name]; if (!E) return null;
     const cs = Math.cos(ry), sn = Math.sin(ry);
-    for (const kind of Object.keys(E.slots)) B.add(DESERT1812KIT.geometry(name, kind), kitMaterial(kind), x, y, z, 0, ry, 0, s, s, s);
+    for (const kind of Object.keys(E.slots)) if (!(name.startsWith('bal') && T26?.add(kind, DESERT1812KIT.geometry(name, kind), x, y, z, 0, ry, 0, s, s, s))) B.add(DESERT1812KIT.geometry(name, kind), kitMaterial(kind), x, y, z, 0, ry, 0, s, s, s);
     for (const k of E.colliders) out.cols.push(col({ type: 'box', x: x + (k.x * cs + k.z * sn) * s, z: z + (-k.x * sn + k.z * cs) * s, hw: Math.abs(k.w) / 2 * s, hd: Math.abs(k.d) / 2 * s, rot: ry + (k.ry || 0), top: y + (k.y + k.h) * s, bottom: y + k.y * s, ...(k.noStand ? { noStand: true } : {}) }));
     out.pieces.push({ name, ...W(x, z), y, ry });
     return E;
@@ -150,7 +151,7 @@ export function buildParkD6(C) {
     for (let k = 0; k <= 7; k++) B.add(bbox(0.05, h - 0.3, 0.05, 0, 1), W8, x + 0.12, g + 0.2 + (h - 0.3) / 2, z + 0.25 + (k * (len - 0.2)) / 7);
     out.cols.push(col({ type: 'box', x: x + 0.06, z: z + len / 2, hw: 0.14, hd: len / 2 + 0.1, top: g + h + 0.3, noStand: true, seeThrough: true }));
     out.sqGate = { ...W(x, z), y: g }; }
-  out.kit = out.runs.length > 0;
+  T26?.build(); out.kit = out.runs.length > 0;
   if (!out.kit) console.warn('parkd6: the kit did not come; no balustrade, billboard nor tree (the corral\'s fences are not built either)');
 
   // ---------------------------------------------------------------- 2 the billboard across the way from the kiosk

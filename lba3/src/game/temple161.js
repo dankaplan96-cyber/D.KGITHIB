@@ -31,6 +31,7 @@
 import * as THREE from 'three';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex, cargoCrate, barrel, chest } from './props.js';
+import { bu2612 } from './butex2612.js';
 import { drawShip, SHIP_AT, SHIP_SOLID, OLDSHIP_KIT, OLDSHIP } from './oldship2312.js';   // (OLDSHIP-2312)
 import { wears } from './roomkinds2312.js';   // (TEXROUND-2312)
 import { planGrid, reach, CELL, LAYER, T161_AT, T161_GRID, TDOORS, TPIT, T161_SPOT } from './temple161plan.js';
@@ -411,7 +412,8 @@ function gridRoom(B, room, o = {}) {
   const cutM = (m, mode = 0) => { const c = m.clone(); delete c.userData.vcKey; delete c.userData.twin; delete c.userData.batchSafe; c.userData.noBatch = true; cutaway(c, U, NI, NJ, mode); return c; };
   // (the Kit's meshes of the cut materials take their cut shadow when it flushes: before the shadow batches are made)
   { const flush = k.flush.bind(k); k.flush = (...a) => { const r = flush(...a); B.group.traverse((o) => { if (o.isMesh && o.material?.userData?.t161Depth) o.customDepthMaterial = o.material.userData.t161Depth; }); return r; }; }
-  const ft = friezeTex(); ft.wrapS = THREE.RepeatWrapping;
+  o = bu2612(room, o, B, { NI, NJ, isD });   // (TEX-2612: the hall's cut stone, laid when the kit flushes: butex2612.js; ?tex2612=old)
+  const ft = o.frieze || friezeTex(); ft.wrapS = THREE.RepeatWrapping;
   const stoneCap = o.cap || wears('temple', 'cap', () => MAT.stone('sand', 1)), capM = cutM(stoneCap);
   // (the review, 17.12: the cut walls' tops in a darker stone than the caps; the thick masses' insides an unlit dark
   //  rock, the halls lit rooms in the dark as LBA2's; the floors' step edges a kerb)
