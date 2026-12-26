@@ -1,0 +1,3232 @@
+[
+ {
+  "who": "p68_corvel",
+  "tag": "p68",
+  "file": "C-old-p68-p68_corvel-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_corvel",
+  "text": "Three crossings a day for twelve years. The sea still hasn't",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.28,
+    0.2,
+    -1,
+    0.3,
+    0.82
+   ],
+   "k": 1
+  },
+  "up": 2.43,
+  "hero": [
+   5196.94,
+   -2322.1
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_corvel",
+   "text": "Three crossings a day for twelve years. The sea still hasn't",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.28,
+     0.2,
+     -1,
+     0.3,
+     0.82
+    ],
+    "k": 1
+   },
+   "up": 2.43,
+   "hero": [
+    5196.94,
+    -2322.1
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_fish",
+  "tag": "p68",
+  "file": "C-old-p68-p68_fish-0.jpg",
+  "bear": 0.79,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_fish",
+  "text": "Fresh this morning! Well. Fresh this week.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1,
+    0.2,
+    1,
+    0.3,
+    3.34
+   ],
+   "k": 1
+  },
+  "up": 2.61,
+  "hero": [
+   5184.41,
+   -2332.74
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_fish",
+   "text": "Fresh this morning! Well. Fresh this week.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1,
+     0.2,
+     1,
+     0.3,
+     3.34
+    ],
+    "k": 1
+   },
+   "up": 2.61,
+   "hero": [
+    5184.41,
+    -2332.74
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_net",
+  "tag": "p68",
+  "file": "C-old-p68-p68_net-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_net",
+  "text": "The fish make the holes, I make the knots. We are about even",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.12,
+    0.2,
+    -1,
+    0.3,
+    0.69
+   ],
+   "k": 1
+  },
+  "up": 2.38,
+  "hero": [
+   5177.9,
+   -2322.15
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_net",
+   "text": "The fish make the holes, I make the knots. We are about even",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.12,
+     0.2,
+     -1,
+     0.3,
+     0.69
+    ],
+    "k": 1
+   },
+   "up": 2.38,
+   "hero": [
+    5177.9,
+    -2322.15
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_clerk",
+  "tag": "p68",
+  "file": "C-old-p68-p68_clerk-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_clerk",
+  "text": "Forty crates for the water project, thirty-nine on my list. ",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1,
+    0.2,
+    1,
+    0.3,
+    0.23
+   ],
+   "k": 1
+  },
+  "up": 2.76,
+  "hero": [
+   5202.59,
+   -2323.37
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_clerk",
+   "text": "Forty crates for the water project, thirty-nine on my list. ",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1,
+     0.2,
+     1,
+     0.3,
+     0.23
+    ],
+    "k": 1
+   },
+   "up": 2.76,
+   "hero": [
+    5202.59,
+    -2323.37
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_jory",
+  "tag": "p68",
+  "file": "C-old-p68-p68_jory-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_jory",
+  "text": "I can run the whole quay without breathing! Nearly. Watch!",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    1.05,
+    1.5,
+    0.2,
+    1,
+    0.3,
+    2.25
+   ],
+   "k": 1
+  },
+  "up": 1.64,
+  "hero": [
+   5241.8,
+   -2329.33
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_jory",
+   "text": "I can run the whole quay without breathing! Nearly. Watch!",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     1.05,
+     1.5,
+     0.2,
+     1,
+     0.3,
+     2.25
+    ],
+    "k": 1
+   },
+   "up": 1.64,
+   "hero": [
+    5241.8,
+    -2329.33
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_reg1",
+  "tag": "p68",
+  "file": "C-old-p68-p68_reg1-0.jpg",
+  "bear": 0.79,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_reg1",
+  "text": "We're waiting for the tavern to open. It is open. We like wa",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    1.05,
+    1.12,
+    0.2,
+    1,
+    0.3,
+    0.86
+   ],
+   "k": 1
+  },
+  "up": 3.01,
+  "hero": [
+   5209.85,
+   -2376.66
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_reg1",
+   "text": "We're waiting for the tavern to open. It is open. We like wa",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     1.05,
+     1.12,
+     0.2,
+     1,
+     0.3,
+     0.86
+    ],
+    "k": 1
+   },
+   "up": 3.01,
+   "hero": [
+    5209.85,
+    -2376.66
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_reg2",
+  "tag": "p68",
+  "file": "C-old-p68-p68_reg2-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_reg2",
+  "text": "He has told that story since FunFrock fell. It gets taller e",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    1.05,
+    1.28,
+    0.2,
+    -1,
+    0.3,
+    1.26
+   ],
+   "k": 1
+  },
+  "up": 2.5,
+  "hero": [
+   5209.54,
+   -2376.73
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_reg2",
+   "text": "He has told that story since FunFrock fell. It gets taller e",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     1.05,
+     1.28,
+     0.2,
+     -1,
+     0.3,
+     1.26
+    ],
+    "k": 1
+   },
+   "up": 2.5,
+   "hero": [
+    5209.54,
+    -2376.73
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_isolt",
+  "tag": "p68",
+  "file": "C-old-p68-p68_isolt-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_isolt",
+  "text": "The square's tap is dry, so everyone remembers the old well.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.5,
+    0.2,
+    1,
+    0.3,
+    1.22
+   ],
+   "k": 1
+  },
+  "up": 2.01,
+  "hero": [
+   5144,
+   -2381
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_isolt",
+   "text": "The square's tap is dry, so everyone remembers the old well.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.5,
+     0.2,
+     1,
+     0.3,
+     1.22
+    ],
+    "k": 1
+   },
+   "up": 2.01,
+   "hero": [
+    5144,
+    -2381
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_pip",
+  "tag": "p68",
+  "file": "C-old-p68-p68_pip-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_pip",
+  "text": "If you shout down the well, it shouts back. It is very polit",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.3
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    1.05,
+    1.5,
+    0.2,
+    1,
+    0.3,
+    2.34
+   ],
+   "k": 1
+  },
+  "up": 1.42,
+  "hero": [
+   5154.01,
+   -2355.74
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_pip",
+   "text": "If you shout down the well, it shouts back. It is very polit",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.3
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     1.05,
+     1.5,
+     0.2,
+     1,
+     0.3,
+     2.34
+    ],
+    "k": 1
+   },
+   "up": 1.42,
+   "hero": [
+    5154.01,
+    -2355.74
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_olwen",
+  "tag": "p68",
+  "file": "C-old-p68-p68_olwen-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_olwen",
+  "text": "I have read on every bench in this garden. This one has the ",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.28,
+    0.3,
+    1,
+    0.3,
+    0.91
+   ],
+   "k": 1
+  },
+  "up": 2.33,
+  "hero": [
+   5092,
+   -2424.22
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_olwen",
+   "text": "I have read on every bench in this garden. This one has the ",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.28,
+     0.3,
+     1,
+     0.3,
+     0.91
+    ],
+    "k": 1
+   },
+   "up": 2.33,
+   "hero": [
+    5092,
+    -2424.22
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_posy",
+  "tag": "p68",
+  "file": "C-old-p68-p68_posy-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_posy",
+  "text": "The pond has one fish. His name is Admiral.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    1.05,
+    1.5,
+    0.2,
+    -1,
+    0.42,
+    2.67
+   ],
+   "k": 1
+  },
+  "up": 1.59,
+  "hero": [
+   5111.74,
+   -2428.87
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_posy",
+   "text": "The pond has one fish. His name is Admiral.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     1.05,
+     1.5,
+     0.2,
+     -1,
+     0.42,
+     2.67
+    ],
+    "k": 1
+   },
+   "up": 1.59,
+   "hero": [
+    5111.74,
+    -2428.87
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_anselm",
+  "tag": "p68",
+  "file": "C-old-p68-p68_anselm-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_anselm",
+  "text": "Clones used to drill on this field. Cabbages are better comp",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.28,
+    0.2,
+    1,
+    0.3,
+    0.74
+   ],
+   "k": 1
+  },
+  "up": 2.5,
+  "hero": [
+   5270.63,
+   -2394.72
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_anselm",
+   "text": "Clones used to drill on this field. Cabbages are better comp",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.28,
+     0.2,
+     1,
+     0.3,
+     0.74
+    ],
+    "k": 1
+   },
+   "up": 2.5,
+   "hero": [
+    5270.63,
+    -2394.72
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_lune",
+  "tag": "p68",
+  "file": "C-old-p68-p68_lune-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_lune",
+  "text": "FunFrock's tank traps make fine flower pots. Don't tell him.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.3
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.12,
+    0.2,
+    -1,
+    0.3,
+    0.67
+   ],
+   "k": 1
+  },
+  "up": 2.05,
+  "hero": [
+   5258.71,
+   -2392.11
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_lune",
+   "text": "FunFrock's tank traps make fine flower pots. Don't tell him.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.3
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.12,
+     0.2,
+     -1,
+     0.3,
+     0.67
+    ],
+    "k": 1
+   },
+   "up": 2.05,
+   "hero": [
+    5258.71,
+    -2392.11
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_milo",
+  "tag": "p68",
+  "file": "C-old-p68-p68_milo-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_milo",
+  "text": "Carrots, beans and gossip. The gossip is free.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.3
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.12,
+    0.2,
+    -1,
+    0.3,
+    0.64
+   ],
+   "k": 1
+  },
+  "up": 2.05,
+  "hero": [
+   5251.47,
+   -2383.48
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_milo",
+   "text": "Carrots, beans and gossip. The gossip is free.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.3
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.12,
+     0.2,
+     -1,
+     0.3,
+     0.64
+    ],
+    "k": 1
+   },
+   "up": 2.05,
+   "hero": [
+    5251.47,
+    -2383.48
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_miller",
+  "tag": "p68",
+  "file": "C-old-p68-p68_miller-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_miller",
+  "text": "The wind is free, the flour is not. That is the whole trade.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.9,
+    1,
+    0.2,
+    -1,
+    0.3,
+    0.34
+   ],
+   "k": 1
+  },
+  "up": 2.88,
+  "hero": [
+   5109.21,
+   -2347.94
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_miller",
+   "text": "The wind is free, the flour is not. That is the whole trade.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.9,
+     1,
+     0.2,
+     -1,
+     0.3,
+     0.34
+    ],
+    "k": 1
+   },
+   "up": 2.88,
+   "hero": [
+    5109.21,
+    -2347.94
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_fisher",
+  "tag": "p68",
+  "file": "C-old-p68-p68_fisher-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_fisher",
+  "text": "She leaks at the bow and I leak at the knees. We go out toge",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.12,
+    0.2,
+    -1,
+    0.3,
+    3.61
+   ],
+   "k": 1
+  },
+  "up": 2.48,
+  "hero": [
+   5102.28,
+   -2328.36
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_fisher",
+   "text": "She leaks at the bow and I leak at the knees. We go out toge",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.12,
+     0.2,
+     -1,
+     0.3,
+     3.61
+    ],
+    "k": 1
+   },
+   "up": 2.48,
+   "hero": [
+    5102.28,
+    -2328.36
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_fiddler",
+  "tag": "p68",
+  "file": "C-old-p68-p68_fiddler-0.jpg",
+  "bear": 0.79,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_fiddler",
+  "text": "I know three tunes. Stay long enough and you will know them ",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.28,
+    0.2,
+    -1,
+    0.3,
+    1.97
+   ],
+   "k": 1
+  },
+  "up": 2.17,
+  "hero": [
+   5256.85,
+   -2351.26
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_fiddler",
+   "text": "I know three tunes. Stay long enough and you will know them ",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.28,
+     0.2,
+     -1,
+     0.3,
+     1.97
+    ],
+    "k": 1
+   },
+   "up": 2.17,
+   "hero": [
+    5256.85,
+    -2351.26
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_listener",
+  "tag": "p68",
+  "file": "C-old-p68-p68_listener-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_listener",
+  "text": "He plays the same three tunes. I have a favourite. I will no",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1,
+    0.2,
+    1,
+    0.3,
+    0.23
+   ],
+   "k": 1
+  },
+  "up": 2.55,
+  "hero": [
+   5236.83,
+   -2359.06
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_listener",
+   "text": "He plays the same three tunes. I have a favourite. I will no",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1,
+     0.2,
+     1,
+     0.3,
+     0.23
+    ],
+    "k": 1
+   },
+   "up": 2.55,
+   "hero": [
+    5236.83,
+    -2359.06
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_swing",
+  "tag": "p68",
+  "file": "C-old-p68-p68_swing-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_swing",
+  "text": "Higher than the windmill! Well. Higher than the fence.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    1.05,
+    1.12,
+    0.2,
+    1,
+    0.42,
+    2.61
+   ],
+   "k": 1
+  },
+  "up": 1.45,
+  "hero": [
+   5146.39,
+   -2366.91
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_swing",
+   "text": "Higher than the windmill! Well. Higher than the fence.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     1.05,
+     1.12,
+     0.2,
+     1,
+     0.42,
+     2.61
+    ],
+    "k": 1
+   },
+   "up": 1.45,
+   "hero": [
+    5146.39,
+    -2366.91
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_walker",
+  "tag": "p68",
+  "file": "C-old-p68-p68_walker-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_walker",
+  "text": "From the top you can see Citadel on a clear day. It looks sm",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.28,
+    0.2,
+    1,
+    0.3,
+    0.79
+   ],
+   "k": 1
+  },
+  "up": 2.15,
+  "hero": [
+   5087.3,
+   -2393.48
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_walker",
+   "text": "From the top you can see Citadel on a clear day. It looks sm",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.28,
+     0.2,
+     1,
+     0.3,
+     0.79
+    ],
+    "k": 1
+   },
+   "up": 2.15,
+   "hero": [
+    5087.3,
+    -2393.48
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_northfarm",
+  "tag": "p68",
+  "file": "C-old-p68-p68_northfarm-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_northfarm",
+  "text": "My grandfather ploughed round those stones. So do I. Nobody ",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.12,
+    0.2,
+    -1,
+    0.3,
+    0.69
+   ],
+   "k": 1
+  },
+  "up": 2.4,
+  "hero": [
+   5198.94,
+   -2442.81
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_northfarm",
+   "text": "My grandfather ploughed round those stones. So do I. Nobody ",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.12,
+     0.2,
+     -1,
+     0.3,
+     0.69
+    ],
+    "k": 1
+   },
+   "up": 2.4,
+   "hero": [
+    5198.94,
+    -2442.81
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_stonekid",
+  "tag": "p68",
+  "file": "C-old-p68-p68_stonekid-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_stonekid",
+  "text": "There are seven stones. Yesterday there were eight. I counte",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    1.05,
+    1.5,
+    0.2,
+    -1,
+    0.3,
+    2.43
+   ],
+   "k": 1
+  },
+  "up": 1.3,
+  "hero": [
+   5190.72,
+   -2471.01
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_stonekid",
+   "text": "There are seven stones. Yesterday there were eight. I counte",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     1.05,
+     1.5,
+     0.2,
+     -1,
+     0.3,
+     2.43
+    ],
+    "k": 1
+   },
+   "up": 1.3,
+   "hero": [
+    5190.72,
+    -2471.01
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_eastwife",
+  "tag": "p68",
+  "file": "C-old-p68-p68_eastwife-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_eastwife",
+  "text": "Knock the cans down by the bandstand, if your arm is good. M",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1,
+    0.2,
+    -1,
+    0.3,
+    0.27
+   ],
+   "k": 1
+  },
+  "up": 2.59,
+  "hero": [
+   5306.85,
+   -2390.59
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_eastwife",
+   "text": "Knock the cans down by the bandstand, if your arm is good. M",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1,
+     0.2,
+     -1,
+     0.3,
+     0.27
+    ],
+    "k": 1
+   },
+   "up": 2.59,
+   "hero": [
+    5306.85,
+    -2390.59
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_baker",
+  "tag": "p68",
+  "file": "C-old-p68-p68_baker-0.jpg",
+  "bear": 2.36,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_baker",
+  "text": "First loaves before the first ferry, last crumbs by noon. Th",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.38,
+    1.12,
+    0.2,
+    -1,
+    0.3,
+    0.96
+   ],
+   "k": 1
+  },
+  "up": 2.5,
+  "hero": [
+   5205.51,
+   -2350.24
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_baker",
+   "text": "First loaves before the first ferry, last crumbs by noon. Th",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.38,
+     1.12,
+     0.2,
+     -1,
+     0.3,
+     0.96
+    ],
+    "k": 1
+   },
+   "up": 2.5,
+   "hero": [
+    5205.51,
+    -2350.24
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_grocer",
+  "tag": "p68",
+  "file": "C-old-p68-p68_grocer-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_grocer",
+  "text": "Beans from the north field, plums off Citadel's ferry. Same ",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.3
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1,
+    0.2,
+    -1,
+    0.3,
+    0
+   ],
+   "k": 1
+  },
+  "up": 2.89,
+  "hero": [
+   5206.7,
+   -2347.43
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_grocer",
+   "text": "Beans from the north field, plums off Citadel's ferry. Same ",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.3
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1,
+     0.2,
+     -1,
+     0.3,
+     0
+    ],
+    "k": 1
+   },
+   "up": 2.89,
+   "hero": [
+    5206.7,
+    -2347.43
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_potter",
+  "tag": "p68",
+  "file": "C-old-p68-p68_potter-0.jpg",
+  "bear": 0.79,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_potter",
+  "text": "Every jar is watertight. I check by filling it with soup.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.4
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    1.05,
+    1,
+    0.3,
+    -1,
+    0.3,
+    1.44
+   ],
+   "k": 1
+  },
+  "up": 2.29,
+  "hero": [
+   5186.28,
+   -2357.57
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_potter",
+   "text": "Every jar is watertight. I check by filling it with soup.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.4
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     1.05,
+     1,
+     0.3,
+     -1,
+     0.3,
+     1.44
+    ],
+    "k": 1
+   },
+   "up": 2.29,
+   "hero": [
+    5186.28,
+    -2357.57
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_shopper",
+  "tag": "p68",
+  "file": "C-old-p68-p68_shopper-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_shopper",
+  "text": "Bread, beans, and a jar for the beans. My list is longer tha",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.4
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.5,
+    0.2,
+    1,
+    0.3,
+    1.22
+   ],
+   "k": 1
+  },
+  "up": 2.59,
+  "hero": [
+   5201.76,
+   -2351.36
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_shopper",
+   "text": "Bread, beans, and a jar for the beans. My list is longer tha",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.4
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.5,
+     0.2,
+     1,
+     0.3,
+     1.22
+    ],
+    "k": 1
+   },
+   "up": 2.59,
+   "hero": [
+    5201.76,
+    -2351.36
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_marketkid",
+  "tag": "p68",
+  "file": "C-old-p68-p68_marketkid-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_marketkid",
+  "text": "I'm minding the flower cart. The flowers are minding me back",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.3
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    1.05,
+    1.5,
+    0.2,
+    -1,
+    0.3,
+    2.46
+   ],
+   "k": 1
+  },
+  "up": 1.37,
+  "hero": [
+   5197.25,
+   -2361.84
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_marketkid",
+   "text": "I'm minding the flower cart. The flowers are minding me back",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.3
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     1.05,
+     1.5,
+     0.2,
+     -1,
+     0.3,
+     2.46
+    ],
+    "k": 1
+   },
+   "up": 1.37,
+   "hero": [
+    5197.25,
+    -2361.84
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_oldman",
+  "tag": "p68",
+  "file": "C-old-p68-p68_oldman-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_oldman",
+  "text": "I sit here so the market knows someone is watching the price",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.12,
+    0.2,
+    -1,
+    0.3,
+    0.73
+   ],
+   "k": 1
+  },
+  "up": 2.15,
+  "hero": [
+   5154.16,
+   -2369.14
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_oldman",
+   "text": "I sit here so the market knows someone is watching the price",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.12,
+     0.2,
+     -1,
+     0.3,
+     0.73
+    ],
+    "k": 1
+   },
+   "up": 2.15,
+   "hero": [
+    5154.16,
+    -2369.14
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_docker1",
+  "tag": "p68",
+  "file": "C-old-p68-p68_docker1-0.jpg",
+  "bear": -0.79,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_docker1",
+  "text": "Mind your feet! Every bundle here is somebody's whole house.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.5,
+    0.2,
+    1,
+    0.3,
+    1.22
+   ],
+   "k": 1
+  },
+  "up": 2.56,
+  "hero": [
+   5210.13,
+   -2325.33
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_docker1",
+   "text": "Mind your feet! Every bundle here is somebody's whole house.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.5,
+     0.2,
+     1,
+     0.3,
+     1.22
+    ],
+    "k": 1
+   },
+   "up": 2.56,
+   "hero": [
+    5210.13,
+    -2325.33
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_docker2",
+  "tag": "p68",
+  "file": "C-old-p68-p68_docker2-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_docker2",
+  "text": "Doran's boat keeps coming in. So do we.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.3
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.12,
+    0.2,
+    -1,
+    0.3,
+    0.55
+   ],
+   "k": 1
+  },
+  "up": 2.37,
+  "hero": [
+   5202.09,
+   -2327.27
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_docker2",
+   "text": "Doran's boat keeps coming in. So do we.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.3
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.12,
+     0.2,
+     -1,
+     0.3,
+     0.55
+    ],
+    "k": 1
+   },
+   "up": 2.37,
+   "hero": [
+    5202.09,
+    -2327.27
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_mender",
+  "tag": "p68",
+  "file": "C-old-p68-p68_mender-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_mender",
+  "text": "I mended this fence last spring. The goat unmended it.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.4
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    1.05,
+    1,
+    0.2,
+    -1,
+    0.3,
+    0.6
+   ],
+   "k": 1
+  },
+  "up": 2.38,
+  "hero": [
+   5145.62,
+   -2359.09
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_mender",
+   "text": "I mended this fence last spring. The goat unmended it.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.4
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     1.05,
+     1,
+     0.2,
+     -1,
+     0.3,
+     0.6
+    ],
+    "k": 1
+   },
+   "up": 2.38,
+   "hero": [
+    5145.62,
+    -2359.09
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_laundress",
+  "tag": "p68",
+  "file": "C-old-p68-p68_laundress-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_laundress",
+  "text": "Sun on one side, sea wind on the other. The sheets never kno",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.3
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.12,
+    0.2,
+    -1,
+    0.3,
+    0.66
+   ],
+   "k": 1
+  },
+  "up": 2.06,
+  "hero": [
+   5137.71,
+   -2357.52
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_laundress",
+   "text": "Sun on one side, sea wind on the other. The sheets never kno",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.3
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.12,
+     0.2,
+     -1,
+     0.3,
+     0.66
+    ],
+    "k": 1
+   },
+   "up": 2.06,
+   "hero": [
+    5137.71,
+    -2357.52
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_millhand",
+  "tag": "p68",
+  "file": "C-old-p68-p68_millhand-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_millhand",
+  "text": "Sacks to the cart, cart to the street, flour on everything.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    1.05,
+    1.28,
+    0.2,
+    -1,
+    0.3,
+    4.26
+   ],
+   "k": 1
+  },
+  "up": 2.22,
+  "hero": [
+   5107.63,
+   -2349.94
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_millhand",
+   "text": "Sacks to the cart, cart to the street, flour on everything.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     1.05,
+     1.28,
+     0.2,
+     -1,
+     0.3,
+     4.26
+    ],
+    "k": 1
+   },
+   "up": 2.22,
+   "hero": [
+    5107.63,
+    -2349.94
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_farmhand",
+  "tag": "p68",
+  "file": "C-old-p68-p68_farmhand-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_farmhand",
+  "text": "Water from the well, weeds from the rows. One of them comes ",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.28,
+    0.2,
+    -1,
+    0.3,
+    0.74
+   ],
+   "k": 1
+  },
+  "up": 2.49,
+  "hero": [
+   5194.51,
+   -2433.52
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_farmhand",
+   "text": "Water from the well, weeds from the rows. One of them comes ",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.28,
+     0.2,
+     -1,
+     0.3,
+     0.74
+    ],
+    "k": 1
+   },
+   "up": 2.49,
+   "hero": [
+    5194.51,
+    -2433.52
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_eastkid",
+  "tag": "p68",
+  "file": "C-old-p68-p68_eastkid-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_eastkid",
+  "text": "I'm counting the drops in the fountain. So far, three.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.76,
+    1.5,
+    0.2,
+    1,
+    0.3,
+    2.75
+   ],
+   "k": 1
+  },
+  "up": 1.72,
+  "hero": [
+   5229.19,
+   -2352.65
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_eastkid",
+   "text": "I'm counting the drops in the fountain. So far, three.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.76,
+     1.5,
+     0.2,
+     1,
+     0.3,
+     2.75
+    ],
+    "k": 1
+   },
+   "up": 1.72,
+   "hero": [
+    5229.19,
+    -2352.65
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_orchardist",
+  "tag": "p68",
+  "file": "C-old-p68-p68_orchardist-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_orchardist",
+  "text": "Apples in autumn, blossom in spring, bees all year. I just h",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1,
+    0.2,
+    -1,
+    0.3,
+    0.01
+   ],
+   "k": 1
+  },
+  "up": 2.76,
+  "hero": [
+   5295.62,
+   -2339.43
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_orchardist",
+   "text": "Apples in autumn, blossom in spring, bees all year. I just h",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1,
+     0.2,
+     -1,
+     0.3,
+     0.01
+    ],
+    "k": 1
+   },
+   "up": 2.76,
+   "hero": [
+    5295.62,
+    -2339.43
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_bowler",
+  "tag": "p68",
+  "file": "C-old-p68-p68_bowler-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_bowler",
+  "text": "Forty years on this green. The jack still rolls where it lik",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    1.05,
+    1,
+    0.2,
+    1,
+    0.3,
+    0.65
+   ],
+   "k": 1
+  },
+  "up": 2.74,
+  "hero": [
+   5225,
+   -2428.35
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_bowler",
+   "text": "Forty years on this green. The jack still rolls where it lik",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     1.05,
+     1,
+     0.2,
+     1,
+     0.3,
+     0.65
+    ],
+    "k": 1
+   },
+   "up": 2.74,
+   "hero": [
+    5225,
+    -2428.35
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_bowlkid",
+  "tag": "p68",
+  "file": "C-old-p68-p68_bowlkid-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_bowlkid",
+  "text": "Grandpa says I can bowl when I'm taller than the hedge.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.3
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    1.05,
+    1.5,
+    0.2,
+    -1,
+    0.3,
+    2.26
+   ],
+   "k": 1
+  },
+  "up": 1.95,
+  "hero": [
+   5226.59,
+   -2423.68
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_bowlkid",
+   "text": "Grandpa says I can bowl when I'm taller than the hedge.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.3
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     1.05,
+     1.5,
+     0.2,
+     -1,
+     0.3,
+     2.26
+    ],
+    "k": 1
+   },
+   "up": 1.95,
+   "hero": [
+    5226.59,
+    -2423.68
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "p68_haymaker",
+  "tag": "p68",
+  "file": "C-old-p68-p68_haymaker-0.jpg",
+  "bear": 0,
+  "remark": false,
+  "st": "dialog",
+  "sp": "p68_haymaker",
+  "text": "Make hay while the sun shines, they say. Nobody says what to",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.4
+  },
+  "room": "p68",
+  "shot": {
+   "why": [
+    0.62,
+    1.12,
+    0.2,
+    1,
+    0.3,
+    0.58
+   ],
+   "k": 1
+  },
+  "up": 2.38,
+  "hero": [
+   5301.23,
+   -2425.24
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "p68_haymaker",
+   "text": "Make hay while the sun shines, they say. Nobody says what to",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.4
+   },
+   "room": "p68",
+   "shot": {
+    "why": [
+     0.62,
+     1.12,
+     0.2,
+     1,
+     0.3,
+     0.58
+    ],
+    "k": 1
+   },
+   "up": 2.38,
+   "hero": [
+    5301.23,
+    -2425.24
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "il_obo",
+  "tag": "home",
+  "file": "C-old-home-il_obo-0.jpg",
+  "bear": -1.57,
+  "remark": true,
+  "st": "play",
+  "sp": "voice",
+  "text": "Half heat, they said. My room is warm. I swept it twice just",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "ih_otringal_17_m71",
+  "shot": null,
+  "up": 50.12,
+  "hero": [
+   10599.99,
+   -801.37
+  ],
+  "late": {
+   "st": "play",
+   "sp": "voice",
+   "text": "Half heat, they said. My room is warm. I swept it twice just",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "ih_otringal_17_m71",
+   "shot": null,
+   "up": 50.12,
+   "hero": [
+    10599.99,
+    -801.37
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "il_nessa",
+  "tag": "home",
+  "file": "C-old-home-il_nessa-0.jpg",
+  "bear": -1.57,
+  "remark": false,
+  "st": "dialog",
+  "sp": "il_nessa",
+  "text": "A day off. My first in twenty years. I'm mending a net anywa",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "ih_knartas_19_m22",
+  "shot": null,
+  "up": 50.12,
+  "hero": [
+   10650.09,
+   -899.28
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "il_nessa",
+   "text": "A day off. My first in twenty years. I'm mending a net anywa",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "ih_knartas_19_m22",
+   "shot": null,
+   "up": 50.12,
+   "hero": [
+    10650.09,
+    -899.28
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "il_avra",
+  "tag": "home",
+  "file": "C-old-home-il_avra-0.jpg",
+  "bear": 2.36,
+  "remark": false,
+  "st": "dialog",
+  "sp": "il_avra",
+  "text": "The children wrote you a letter. It says thank you eleven ti",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "ih_otringal_m4_m60",
+  "shot": null,
+  "up": 50.12,
+  "hero": [
+   10451.71,
+   -801.65
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "il_avra",
+   "text": "The children wrote you a letter. It says thank you eleven ti",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "ih_otringal_m4_m60",
+   "shot": null,
+   "up": 50.12,
+   "hero": [
+    10451.71,
+    -801.65
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "il_ione",
+  "tag": "home",
+  "file": "C-old-home-il_ione-0.jpg",
+  "bear": 0,
+  "remark": true,
+  "st": "play",
+  "sp": "voice",
+  "text": "Empty cots. The best kind.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "ih_otringal_52_m60",
+  "shot": null,
+  "up": 50.12,
+  "hero": [
+   10948.2,
+   -800.32
+  ],
+  "late": {
+   "st": "play",
+   "sp": "voice",
+   "text": "Empty cots. The best kind.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "ih_otringal_52_m60",
+   "shot": null,
+   "up": 50.12,
+   "hero": [
+    10948.2,
+    -800.32
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "il_jaspa",
+  "tag": "home",
+  "file": "C-old-home-il_jaspa-0.jpg",
+  "bear": 1.57,
+  "remark": false,
+  "st": "dialog",
+  "sp": "il_jaspa",
+  "text": "The green ones turned out good for something after all: fest",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "ih_knartas_28_29",
+  "shot": null,
+  "up": 50.12,
+  "hero": [
+   10897.34,
+   -902.26
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "il_jaspa",
+   "text": "The green ones turned out good for something after all: fest",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "ih_knartas_28_29",
+   "shot": null,
+   "up": 50.12,
+   "hero": [
+    10897.34,
+    -902.26
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "il_jaspa",
+  "tag": "home",
+  "file": "C-old-home-il_jaspa-1.jpg",
+  "bear": 1.57,
+  "remark": false,
+  "st": "dialog",
+  "sp": "il_jaspa",
+  "text": "The Project only takes cold stones. A warm one cracks in the",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "ih_knartas_28_29",
+  "shot": null,
+  "up": 50.12,
+  "hero": [
+   10897.34,
+   -902.26
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "il_jaspa",
+   "text": "The Project only takes cold stones. A warm one cracks in the",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "ih_knartas_28_29",
+   "shot": null,
+   "up": 50.12,
+   "hero": [
+    10897.34,
+    -902.26
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "il_jaspa",
+  "tag": "home",
+  "file": "C-old-home-il_jaspa-2.jpg",
+  "bear": 1.57,
+  "remark": false,
+  "st": "dialog",
+  "sp": "il_jaspa",
+  "text": "My eyes can't tell them apart any more. That tray by the wal",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "ih_knartas_28_29",
+  "shot": null,
+  "up": 50.12,
+  "hero": [
+   10897.34,
+   -902.26
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "il_jaspa",
+   "text": "My eyes can't tell them apart any more. That tray by the wal",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "ih_knartas_28_29",
+   "shot": null,
+   "up": 50.12,
+   "hero": [
+    10897.34,
+    -902.26
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "il_zuzz",
+  "tag": "home",
+  "file": "C-old-home-il_zuzz-0.jpg",
+  "bear": 1.57,
+  "remark": true,
+  "st": "play",
+  "sp": "voice",
+  "text": "Bzz. A thick comb this season. Busy, busy.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "ih_mosquibee_26_15",
+  "shot": null,
+  "up": 50.12,
+  "hero": [
+   10803.4,
+   -948.21
+  ],
+  "late": {
+   "st": "play",
+   "sp": "voice",
+   "text": "Bzz. A thick comb this season. Busy, busy.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "ih_mosquibee_26_15",
+   "shot": null,
+   "up": 50.12,
+   "hero": [
+    10803.4,
+    -948.21
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "il_zett",
+  "tag": "home",
+  "file": "C-old-home-il_zett-0.jpg",
+  "bear": 1.57,
+  "remark": true,
+  "st": "play",
+  "sp": "voice",
+  "text": "Good harvest. The vats are full, and so am I. Bzz.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "ih_orchard_4_28",
+  "shot": null,
+  "up": 50.12,
+  "hero": [
+   10697.92,
+   -1001.74
+  ],
+  "late": {
+   "st": "play",
+   "sp": "voice",
+   "text": "Good harvest. The vats are full, and so am I. Bzz.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "ih_orchard_4_28",
+   "shot": null,
+   "up": 50.12,
+   "hero": [
+    10697.92,
+    -1001.74
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "il_ulla",
+  "tag": "c9",
+  "file": "C-old-c9-il_ulla-0.jpg",
+  "bear": 1.57,
+  "remark": false,
+  "st": "dialog",
+  "sp": "il_ulla",
+  "text": "Nobody buys while the council argues. So I count apples. For",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "ih_otringal_3_m59",
+  "shot": null,
+  "up": 50.12,
+  "hero": [
+   10550.34,
+   -801.85
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "il_ulla",
+   "text": "Nobody buys while the council argues. So I count apples. For",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "ih_otringal_3_m59",
+   "shot": null,
+   "up": 50.12,
+   "hero": [
+    10550.34,
+    -801.85
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "il_tanek",
+  "tag": "c9",
+  "file": "C-old-c9-il_tanek-0.jpg",
+  "bear": 1.57,
+  "remark": true,
+  "st": "play",
+  "sp": "voice",
+  "text": "Still cutting blankets. Nobody knows who will pay for them. ",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "ih_otringal_m1_m53",
+  "shot": null,
+  "up": 50.12,
+  "hero": [
+   10497.63,
+   -802.41
+  ],
+  "late": {
+   "st": "play",
+   "sp": "voice",
+   "text": "Still cutting blankets. Nobody knows who will pay for them. ",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "ih_otringal_m1_m53",
+   "shot": null,
+   "up": 50.12,
+   "hero": [
+    10497.63,
+    -802.41
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "il_mila",
+  "tag": "c9",
+  "file": "C-old-c9-il_mila-0.jpg",
+  "bear": 0.79,
+  "remark": true,
+  "st": "play",
+  "sp": "voice",
+  "text": "Still nothing from my sister. Tem keeps asking. I keep cooki",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "ih_knartas_19_m20",
+  "shot": null,
+  "up": 50.12,
+  "hero": [
+   10599.03,
+   -900.48
+  ],
+  "late": {
+   "st": "play",
+   "sp": "voice",
+   "text": "Still nothing from my sister. Tem keeps asking. I keep cooki",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "ih_knartas_19_m20",
+   "shot": null,
+   "up": 50.12,
+   "hero": [
+    10599.03,
+    -900.48
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "il_pudd",
+  "tag": "c9",
+  "file": "C-old-c9-il_pudd-0.jpg",
+  "bear": 1.57,
+  "remark": false,
+  "st": "dialog",
+  "sp": "il_pudd",
+  "text": "My Tull is down the deep seam. I lower bread down the old ai",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "ih_platform_27_12",
+  "shot": null,
+  "up": 50.12,
+  "hero": [
+   10500.46,
+   -1001.81
+  ],
+  "late": {
+   "st": "dialog",
+   "sp": "il_pudd",
+   "text": "My Tull is down the deep seam. I lower bread down the old ai",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "ih_platform_27_12",
+   "shot": null,
+   "up": 50.12,
+   "hero": [
+    10500.46,
+    -1001.81
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ },
+ {
+  "who": "il_rudd",
+  "tag": "c9",
+  "file": "C-old-c9-il_rudd-0.jpg",
+  "bear": 0.79,
+  "remark": true,
+  "st": "play",
+  "sp": "voice",
+  "text": "I sent my readings to the council. Six pages. They sent back",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5
+  },
+  "room": "ih_undergas_8_m39",
+  "shot": null,
+  "up": 50.12,
+  "hero": [
+   10898.91,
+   -949.86
+  ],
+  "late": {
+   "st": "play",
+   "sp": "voice",
+   "text": "I sent my readings to the council. Six pages. They sent back",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5
+   },
+   "room": "ih_undergas_8_m39",
+   "shot": null,
+   "up": 50.12,
+   "hero": [
+    10898.91,
+    -949.86
+   ]
+  },
+  "twBad": false,
+  "spBad": false
+ }
+]

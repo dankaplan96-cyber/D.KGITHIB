@@ -1,0 +1,71 @@
+{
+ "doors": 13,
+ "close": {
+  "tarra": {
+   "room": "ih_kesh_house2",
+   "d": 1.24,
+   "at": [
+    3351,
+    11.5
+   ]
+  },
+  "hesk": {
+   "room": "ih_kesh_house3",
+   "d": 9.74,
+   "at": [
+    3374.5,
+    13.2
+   ]
+  },
+  "dtrader": {
+   "room": "ih_kesh_house0",
+   "d": 10.23,
+   "at": [
+    3352,
+    -3.4
+   ]
+  },
+  "dkid": {
+   "room": "ih_kesh_house4",
+   "d": 14.47,
+   "at": [
+    3360,
+    -6.4
+   ]
+  },
+  "ilka": {
+   "room": "ih_kesh_house2",
+   "d": 9.39,
+   "at": [
+    3352.2,
+    3
+   ]
+  },
+  "dallan": {
+   "room": "ih_kesh_house2",
+   "d": 8.57,
+   "at": [
+    3347.6,
+    3.6
+   ]
+  },
+  "weaver": {
+   "room": "ih_kesh_house0",
+   "d": 3.64,
+   "at": [
+    3341.4,
+    -0.6
+   ]
+  }
+ },
+ "tarraAt": [
+  3351,
+  11.5
+ ],
+ "talk": "talked",
+ "to": "tarra",
+ "rooms": [],
+ "here": "desert",
+ "clover": true,
+ "radio": true
+}

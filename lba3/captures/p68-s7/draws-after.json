@@ -1,0 +1,279 @@
+{
+ "Citadel: the square (first)": {
+  "calls": [
+   255,
+   401
+  ],
+  "ktris": [
+   731,
+   1056
+  ]
+ },
+ "ready": {
+  "people": true,
+  "kits": true,
+  "newPeople": 13
+ },
+ "the island: the street to the town": {
+  "all": {
+   "calls": [
+    265,
+    340
+   ],
+   "ktris": [
+    745,
+    979
+   ]
+  },
+  "noNewPeople": {
+   "calls": [
+    249,
+    320
+   ],
+   "ktris": [
+    724,
+    947
+   ]
+  },
+  "noKits": {
+   "calls": [
+    222,
+    282
+   ],
+   "ktris": [
+    631,
+    847
+   ]
+  },
+  "neither": {
+   "calls": [
+    211,
+    274
+   ],
+   "ktris": [
+    610,
+    822
+   ]
+  }
+ },
+ "the island: the tavern's corner": {
+  "all": {
+   "calls": [
+    248,
+    303
+   ],
+   "ktris": [
+    735,
+    910
+   ]
+  },
+  "noNewPeople": {
+   "calls": [
+    243,
+    303
+   ],
+   "ktris": [
+    724,
+    906
+   ]
+  },
+  "noKits": {
+   "calls": [
+    211,
+    259
+   ],
+   "ktris": [
+    634,
+    820
+   ]
+  },
+  "neither": {
+   "calls": [
+    206,
+    257
+   ],
+   "ktris": [
+    623,
+    816
+   ]
+  }
+ },
+ "the island: the upper terrace": {
+  "all": {
+   "calls": [
+    258,
+    328
+   ],
+   "ktris": [
+    737,
+    898
+   ]
+  },
+  "noNewPeople": {
+   "calls": [
+    250,
+    311
+   ],
+   "ktris": [
+    721,
+    901
+   ]
+  },
+  "noKits": {
+   "calls": [
+    216,
+    276
+   ],
+   "ktris": [
+    646,
+    800
+   ]
+  },
+  "neither": {
+   "calls": [
+    207,
+    262
+   ],
+   "ktris": [
+    633,
+    800
+   ]
+  }
+ },
+ "the island: the Library's gardens": {
+  "all": {
+   "calls": [
+    202,
+    362
+   ],
+   "ktris": [
+    594,
+    1075
+   ]
+  },
+  "noNewPeople": {
+   "calls": [
+    194,
+    343
+   ],
+   "ktris": [
+    580,
+    1034
+   ]
+  },
+  "noKits": {
+   "calls": [
+    171,
+    307
+   ],
+   "ktris": [
+    543,
+    954
+   ]
+  },
+  "neither": {
+   "calls": [
+    163,
+    282
+   ],
+   "ktris": [
+    529,
+    923
+   ]
+  }
+ },
+ "the island: the windmill": {
+  "all": {
+   "calls": [
+    198,
+    376
+   ],
+   "ktris": [
+    585,
+    1108
+   ]
+  },
+  "noNewPeople": {
+   "calls": [
+    190,
+    347
+   ],
+   "ktris": [
+    571,
+    1061
+   ]
+  },
+  "noKits": {
+   "calls": [
+    171,
+    311
+   ],
+   "ktris": [
+    504,
+    935
+   ]
+  },
+  "neither": {
+   "calls": [
+    157,
+    281
+   ],
+   "ktris": [
+    490,
+    897
+   ]
+  }
+ },
+ "the island: the lookout": {
+  "all": {
+   "calls": [
+    187,
+    396
+   ],
+   "ktris": [
+    582,
+    1127
+   ]
+  },
+  "noNewPeople": {
+   "calls": [
+    179,
+    361
+   ],
+   "ktris": [
+    569,
+    1076
+   ]
+  },
+  "noKits": {
+   "calls": [
+    156,
+    325
+   ],
+   "ktris": [
+    526,
+    987
+   ]
+  },
+  "neither": {
+   "calls": [
+    147,
+    290
+   ],
+   "ktris": [
+    513,
+    935
+   ]
+  }
+ },
+ "Citadel: the square (after the island)": {
+  "calls": [
+   278,
+   439
+  ],
+  "ktris": [
+   721,
+   1049
+  ]
+ }
+}

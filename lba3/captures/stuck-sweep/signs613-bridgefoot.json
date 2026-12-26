@@ -1,0 +1,27 @@
+{
+ "tag": "signs613-bridgefoot",
+ "save": "new game",
+ "when": "2026-12-08T14:35:22.944Z",
+ "areas": [
+  {
+   "id": "citadel",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 1385,
+   "samples": 306,
+   "tried": 306,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 300,
+    "fast": 2195,
+    "all": 2529
+   },
+   "dressed": null
+  }
+ ]
+}

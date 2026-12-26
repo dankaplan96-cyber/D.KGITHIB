@@ -1,0 +1,63 @@
+== gilbert (1)
+  gilbert      dress 0    today #b8483b #7a2a20 #4a5a6a   switched #c8503a #f0dcb0 #34507a
+== bram (1)
+  bram         dress 0    today #5a7a4a #3a5a2a #5a4a3a   switched #5f904a #3a6a2a #4a5068
+== farmerA (5)
+  farmer1      dress 0    today #6a8a3a #3a5a1a #8a6a4a   switched #58a040 #2f6a22 #3f5a85
+  ev_tobin     dress 1    today #304269 #172044 #3c6960   switched #383679 #231d50 #3f5a85
+  garrick      dress 2    today #9e494b #662822 #9f5b99   switched #b47455 #794b2c #3f5a85
+  tibbo        dress 3    today #38794a #1a4e2e #667945   switched #3e8c6f #225c4a #3f5a85
+  bu_odo       dress own  today #b8603a #f2d8a0 #6a5a4a   switched #b8603a #f2d8a0 #6a5a4a  (same)
+== farmerA_b (4)
+  dg_rod       dress 0    today #6a8a3a #3a5a1a #8a6a4a   switched #e0aa30 #a8761a #34507a
+  lh_tam       dress 1    today #304269 #172044 #3c6960   switched #23b1af #1a7e78 #34507a
+  wim          dress 0    today #6a8a3a #3a5a1a #8a6a4a   switched #e0aa30 #a8761a #34507a
+  brin         dress 1    today #304269 #172044 #3c6960   switched #23b1af #1a7e78 #34507a
+== lharMan (5)
+  lhar1        dress 0    today #7a4a2a #e8c060 #4a3a3a   switched #c0402e #f0e0b8 #4a5670
+  lh_bero      dress 1    today #245c4b #e8c060 #2e3931   switched #2a9054 #f0e0b8 #4a5670
+  luc          dress 1    today #245c4b #e8c060 #2e3931   switched #2a9054 #f0e0b8 #4a5670
+  hl_bero      dress 1    today #245c4b #e8c060 #2e3931   switched #2a9054 #f0e0b8 #4a5670
+  amos         dress own  today #7a5a3a #5a3e26 #4a4a5a   switched #7a5a3a #5a3e26 #4a4a5a  (same)
+== lharMan_b (4)
+  dg_mech      dress 0    today #7a4a2a #e8c060 #4a3a3a   switched #3f7f4a #f0e0b8 #4a4a58
+  ollo         dress 0    today #7a4a2a #e8c060 #4a3a3a   switched #3f7f4a #f0e0b8 #4a4a58
+  dov          dress 1    today #245c4b #e8c060 #2e3931   switched #483461 #f0e0b8 #4a4a58
+  carlo        dress own  today #f2ead8 #6a4a2a #5a4a3a   switched #f2ead8 #6a4a2a #5a4a3a  (same)
+== lharWoman (6)
+  lhar2        dress 0    today #2f6a5a #f2d8a0 #2f6a5a   switched #2f9a82 #f2d8a0 #2f9a82
+  oda          dress 1    today #502750 #f2d8a0 #502750   switched #74296f #f2d8a0 #74296f
+  lh_sana      dress 2    today #667a3b #f2d8a0 #667a3b   switched #87af3e #f2d8a0 #87af3e
+  kesa         dress 1    today #502750 #f2d8a0 #502750   switched #74296f #f2d8a0 #74296f
+  hl_sana      dress 2    today #667a3b #f2d8a0 #667a3b   switched #87af3e #f2d8a0 #87af3e
+  bu_dunya     dress own  today #c86a3a #f2e2b0 #c86a3a   switched #c86a3a #f2e2b0 #c86a3a  (same)
+== lharWoman_b (3)
+  zc_petit     dress 0    today #2f6a5a #f2d8a0 #2f6a5a   switched #8a6ab8 #f2d8a0 #8a6ab8
+  pell         dress 0    today #2f6a5a #f2d8a0 #2f6a5a   switched #8a6ab8 #f2d8a0 #8a6ab8
+  pell_q       dress 1    today #502750 #f2d8a0 #502750   switched #95804d #f2d8a0 #95804d
+== kira (1)
+  kira         dress 0    today #3a7a4a #f2d8a0 #3a7a4a   switched #4a9a58 #f2d8a0 #4a9a58
+== tarra (3)
+  tarra        dress 0    today #7a3a5a #e8c060 #7a3a5a   switched #a84a7a #f2e6cc #a84a7a
+  ines         dress 1    today #395d30 #e8c060 #395d30   switched #4c7f3d #f2e6cc #4c7f3d
+  ressa        dress 2    today #4e488c #e8c060 #4e488c   switched #6d68b6 #f2e6cc #6d68b6
+== lharElder (7)
+  lhar3        dress 0    today #5a3a7a #e8c060 #3a2a4a   switched #6e5aa8 #f0e6d0 #4a3e6a
+  ume          dress 1    today #5d5330 #e8c060 #383422   switched #816749 #f0e6d0 #4a3e6a
+  lh_old       dress 2    today #48868c #e8c060 #335355   switched #7cb5ac #f0e6d0 #4a3e6a
+  oldtim       dress own  today #f2eee4 #1e1e26 #3a2a4a   switched #f2eee4 #1e1e26 #3a2a4a  (same)
+  hl_monk      dress 1    today #5d5330 #e8c060 #383422   switched #816749 #f0e6d0 #4a3e6a
+  hl_dorje     dress 2    today #48868c #e8c060 #335355   switched #7cb5ac #f0e6d0 #4a3e6a
+  wiseman      dress own  today #e2d4b4 #a8763a #8a7a5a   switched #e2d4b4 #a8763a #8a7a5a  (same)
+== desertkid (6)
+  dkid         dress 0    today #e8d8b0 #c86a3a #8a6a4a   switched #f0c840 #d8503a #3f5f95
+  oni          dress 1    today #70cece #329872 #3c6960   switched #24bfca #2aab62 #3f5f95
+  lh_kid1      dress 2    today #f0d1e7 #c464cc #9f5b99   switched #e87ec3 #bb69da #3f5f95
+  cs_teo       dress own  today #3a5a9a #2a3a6a #8a6a4a   switched #3a5a9a #2a3a6a #8a6a4a  (same)
+  sc_in3       dress 1    today #70cece #329872 #3c6960   switched #24bfca #2aab62 #3f5f95
+  bu_tobi      dress own  today #6a9ac8 #f2e2b0 #8a6a4a   switched #6a9ac8 #f2e2b0 #8a6a4a  (same)
+== desertkid_b (4)
+  pico         dress 0    today #e8d8b0 #c86a3a #8a6a4a   switched #5ab4a0 #f2e2b0 #4a5a7a
+  sc_pupc      dress 1    today #70cece #329872 #3c6960   switched #8d4688 #f2e2b0 #4a5a7a
+  cs_mina      dress own  today #8a4ab0 #5a2a7a #8a6a4a   switched #8a4ab0 #5a2a7a #8a6a4a  (same)
+  fr_tuffo     dress 0    today #e8d8b0 #c86a3a #8a6a4a   switched #5ab4a0 #f2e2b0 #4a5a7a

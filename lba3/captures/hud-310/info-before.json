@@ -1,0 +1,111 @@
+{
+ "tag": "before",
+ "query": "hud310=old",
+ "spots": {
+  "pumproom": {
+   "room": "pumproom",
+   "goal": "Check the well",
+   "show": true,
+   "opacity": "1",
+   "bg": "rgba(0, 0, 0, 0.72)",
+   "box": [
+    1165,
+    16,
+    137,
+    46
+   ],
+   "textShadow": "none",
+   "fade": {
+    "fadeMs": 150,
+    "box": 0.513315,
+    "words": 0.513315,
+    "wordsEff": 0.263
+   }
+  },
+  "projoffice": {
+   "room": "projoffice",
+   "goal": "Check the well",
+   "show": true,
+   "opacity": "1",
+   "bg": "rgba(0, 0, 0, 0.72)",
+   "box": [
+    1165,
+    16,
+    137,
+    46
+   ],
+   "textShadow": "none",
+   "fade": {
+    "fadeMs": 150,
+    "box": 0.513315,
+    "words": 0.513315,
+    "wordsEff": 0.263
+   }
+  },
+  "archive": {
+   "room": "archive",
+   "goal": "Check the well",
+   "show": true,
+   "opacity": "1",
+   "bg": "rgba(0, 0, 0, 0.72)",
+   "box": [
+    1165,
+    16,
+    137,
+    46
+   ],
+   "textShadow": "none",
+   "fade": {
+    "fadeMs": 150,
+    "box": 0.513315,
+    "words": 0.513315,
+    "wordsEff": 0.263
+   }
+  },
+  "square": {
+   "room": null,
+   "goal": "Check the well",
+   "show": true,
+   "opacity": "1",
+   "bg": "rgba(0, 0, 0, 0.72)",
+   "box": [
+    1165,
+    16,
+    137,
+    46
+   ],
+   "textShadow": "none",
+   "fade": {
+    "fadeMs": 150,
+    "box": 0.513315,
+    "words": 0.513315,
+    "wordsEff": 0.263
+   }
+  }
+ },
+ "setup": {
+  "opened": "su_start",
+  "afterClick": "lang",
+  "lang": "he",
+  "afterMove": "lang",
+  "backToEn": [
+   "en",
+   "lang"
+  ],
+  "keysAt": "lang",
+  "keysHe": [
+   "he",
+   "lang"
+  ],
+  "keysEn": [
+   "en",
+   "lang"
+  ],
+  "noPointer": [
+   "su_start",
+   "su_start"
+  ],
+  "errs": []
+ },
+ "errs": []
+}

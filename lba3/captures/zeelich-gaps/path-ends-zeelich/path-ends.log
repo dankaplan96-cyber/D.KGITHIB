@@ -1,0 +1,32 @@
+$ SERVE=1 SHOTS=0 ONLY=zeelich node tests/path-ends.mjs      (commit 21ac6c84, 29.11, automated runtime only, SwiftShader)
+areas built: zeelich
+ground read as: citadel traced
+isle WA-11 patch paving (grid points, judged since P140): none ; under decks, left out: none
+
+1 areas (zeelich); 5 strip ends, 8 gap rays (8 open)
+found: 0 on paths (0 dead ends, 0 gaps), 0 accepted as deliberate; 0 on isle patches (not paths)
+ok    END zeelich        (2428.5, -8.1) w 5.71 m heading (0, -1) mesh solid 4.96 m @0.25
+ok    END zeelich        (2350.5, -0.1) w 7 m heading (-1, 0) mesh face -12 m @0.5; prop 0.72 m @1; prop 3.13 m @0.25
+ok    END zeelich        (2429.8, 9.1) w 6 m heading (0, 1) mesh solid 5.36 m @0
+ok    END zeelich        (2412.3, 9.1) w 5 m heading (0.124, 0.992) mesh solid 10 m @0; prop 0.6 m @0; prop 0.6 m @0
+ok    END zeelich        (2400.8, 9.6) w 5 m heading (0, 1) mesh solid 4.36 m @0.25
+isle patches: none
+WA-11 patch outlines (samples every 1 m): {}
+ok    EDGE   zeelich        (2415.7, 3.7) 2 m of edge, wiggle 117° (mesh paving); meets 100 % (wall)
+ok    EDGE   zeelich        (2415.4, -3.6) 1.75 m of edge, wiggle 105° (mesh paving); meets 100 % (wall)
+ok    EDGE   zeelich        (2385.9, -9.7) 0.5 m of edge, wiggle 89° (mesh paving); meets 100 % (wall)
+P140: 3 found (EDGE 3, ISLAND 0, HOLE 0, PATCH 0, LOT 0); faults: EDGE 0, ISLAND 0, HOLE 0, PATCH 0, LOT 0
+P149 KERBPROP: 0 kerb ends with a prop by them judged; 0 corners left open
+P140 pictures: 0 places
+PASS paths cut off: dead ends and gaps on paths (≤ 0 not accepted) []
+PASS P140 EDGE: every paving edge a clean line (no ragged stretch, paving speck by an edge or bare speck in a paving) []
+PASS P140 PATCH: every WA-11 paving patch ends at a kerb, a wall, a cliff or a deck, or joins a path []
+PASS P149 KERBPROP: no kerb stops short of a paving corner at a prop (a lamp, a sign, a bench on the corner) []
+PASS P140 LOT: no bare earth boxed in by paving []
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 5 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     0 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED

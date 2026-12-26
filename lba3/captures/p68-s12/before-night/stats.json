@@ -1,0 +1,196 @@
+{
+ "00-overview": {
+  "calls": 184,
+  "tris": 399646
+ },
+ "01-quay": {
+  "room": "p68",
+  "at": [
+   -6,
+   1,
+   70
+  ],
+  "calls": 126,
+  "tris": 326572
+ },
+ "02-quay-west": {
+  "room": "p68",
+  "at": [
+   -26,
+   1,
+   72
+  ],
+  "calls": 117,
+  "tris": 234653
+ },
+ "03-quay-east": {
+  "room": "p68",
+  "at": [
+   28,
+   1,
+   72
+  ],
+  "calls": 142,
+  "tris": 308470
+ },
+ "04-embassy": {
+  "room": "p68",
+  "at": [
+   46.5,
+   1,
+   76
+  ],
+  "calls": 109,
+  "tris": 303977
+ },
+ "05-embassy-court": {
+  "calls": 93,
+  "tris": 256788
+ },
+ "06-tavern": {
+  "room": "p68",
+  "at": [
+   3,
+   3,
+   29
+  ],
+  "calls": 155,
+  "tris": 358321
+ },
+ "07-locksmith": {
+  "room": "p68",
+  "at": [
+   -17,
+   3,
+   38
+  ],
+  "calls": 158,
+  "tris": 348334
+ },
+ "08-upper-town": {
+  "room": "p68",
+  "at": [
+   -34,
+   5,
+   0
+  ],
+  "calls": 114,
+  "tris": 279180
+ },
+ "09-library": {
+  "room": "p68",
+  "at": [
+   -94,
+   6.5,
+   -27
+  ],
+  "calls": 77,
+  "tris": 124311
+ },
+ "10-library-gardens": {
+  "calls": 71,
+  "tris": 116139
+ },
+ "11-heat-column": {
+  "calls": 64,
+  "tris": 105003
+ },
+ "12-old-grounds": {
+  "room": "p68",
+  "at": [
+   58,
+   3.5,
+   18
+  ],
+  "calls": 54,
+  "tris": 252586
+ },
+ "13-crops": {
+  "calls": 48,
+  "tris": 180115
+ },
+ "14-hq-gate": {
+  "room": "p68",
+  "at": [
+   63,
+   7.7,
+   -40
+  ],
+  "calls": 40,
+  "tris": 286523
+ },
+ "15-hq-panel": {
+  "calls": 49,
+  "tris": 175517
+ },
+ "16-harbour-front": {
+  "calls": 191,
+  "tris": 400722
+ },
+ "17-washing": {
+  "room": "p68",
+  "at": [
+   -51,
+   3,
+   44
+  ],
+  "calls": 115,
+  "tris": 209635
+ },
+ "18-shore-west": {
+  "calls": 77,
+  "tris": 108215
+ },
+ "19a-shore-east": {
+  "room": "p68",
+  "at": [
+   100,
+   1,
+   44
+  ],
+  "calls": 25,
+  "tris": 56433
+ },
+ "19b-horizon": {
+  "calls": 72,
+  "tris": 144537
+ },
+ "20-library-hall": {
+  "room": "p68_library",
+  "at": [
+   700,
+   0,
+   3.7
+  ],
+  "calls": 60,
+  "tris": 94757
+ },
+ "21-tavern-room": {
+  "room": "p68_tavern",
+  "at": [
+   600,
+   0,
+   2.3
+  ],
+  "calls": 26,
+  "tris": 12489
+ },
+ "22-locksmith-room": {
+  "room": "p68_lock",
+  "at": [
+   800,
+   0,
+   1.8
+  ],
+  "calls": 119,
+  "tris": 102889
+ },
+ "settings": {
+  "quality": "balanced",
+  "auto": false,
+  "res": "auto",
+  "w": 1280,
+  "h": 720,
+  "query": "?nocine&principal68=1&p68s2=old&sky=night"
+ }
+}

@@ -1,0 +1,141 @@
+{
+ "hubs": {
+  "citadel": {
+   "placed": [
+    {
+     "kind": "cans",
+     "x": -32.01,
+     "y": 2.3,
+     "z": -20.61,
+     "ry": -1.28
+    },
+    {
+     "kind": "pot",
+     "x": -53.43,
+     "y": 2.3,
+     "z": 22.4,
+     "ry": -1.57
+    },
+    {
+     "kind": "vane0",
+     "x": -67,
+     "y": 2.3,
+     "z": 7.23,
+     "ry": 3.14
+    },
+    {
+     "kind": "bell",
+     "x": -31.59,
+     "y": 2.3,
+     "z": 24.8,
+     "ry": -1.57
+    }
+   ],
+   "skipped": [],
+   "throws": [
+    {
+     "kind": "cans",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.806,
+       "sounds": [
+        "throw",
+        "bounceWall",
+        "rattle"
+       ]
+      }
+     ],
+     "ballAfter": "return"
+    },
+    {
+     "kind": "pot",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.213,
+       "sounds": [
+        "throw",
+        "pipeKnock",
+        "clang"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "vane0",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.456,
+       "sounds": [
+        "throw",
+        "gearClack",
+        "hitMachine"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "bell",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.115,
+       "sounds": [
+        "throw",
+        "tRing",
+        "clang"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    }
+   ]
+  }
+ },
+ "calls": [
+  {
+   "kind": "cans",
+   "still": 110,
+   "moving": 130,
+   "old": 107,
+   "deltaStill": 3,
+   "deltaMoving": 23
+  },
+  {
+   "kind": "pot",
+   "still": 209,
+   "moving": 232,
+   "old": 217,
+   "deltaStill": -8,
+   "deltaMoving": 15
+  },
+  {
+   "kind": "vane0",
+   "still": 223,
+   "moving": 239,
+   "old": 220,
+   "deltaStill": 3,
+   "deltaMoving": 19
+  },
+  {
+   "kind": "bell",
+   "still": 132,
+   "moving": 148,
+   "old": 122,
+   "deltaStill": 10,
+   "deltaMoving": 26
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+KNOWN twinsen mouth: 5.4 mm off the face at rest — KNOWN: the user's approved face (SEAT_KEEP): his mouth is not moved
+KNOWN doran mouth: 34 % more of it in the skin (14.4 mm deep) at face:uncertain; at rest 0 % — KNOWN: a Grobo's mouth under its trunk: the trunk covers the face there (no face read under it to seat it on)
+KNOWN doran mouth: 19.3 mm further off the face at mouth:e+concerned than at rest (0.7 mm) — KNOWN: a Grobo's mouth under its trunk: the trunk covers the face there (no face read under it to seat it on)
+KNOWN guard mouth: 34 % more of it in the skin (14.1 mm deep) at face:uncertain; at rest 0 % — KNOWN: as doran
+KNOWN guard mouth: 31.3 mm further off the face at face:determined than at rest (0.6 mm) — KNOWN: as doran
+KNOWN zbee1 mouth: 19.8 mm further off the face at mouth:e+pleased than at rest (2.9 mm) — KNOWN: a bee's mouth spread past its face
+KNOWN zbee1_b mouth: 19.8 mm further off the face at mouth:e+pleased than at rest (2.9 mm) — KNOWN: as zbee1
+KNOWN zbee2 mouth: 19.8 mm further off the face at mouth:e+pleased than at rest (2.9 mm) — KNOWN: as zbee1
+KNOWN zbee2_b mouth: 19.8 mm further off the face at mouth:e+pleased than at rest (2.9 mm) — KNOWN: as zbee1
+KNOWN zmole1 mouth: 31 % more of it in the skin (10.0 mm deep) at face:curious; at rest 0 % — KNOWN: a mole's mouth spread (e, wide) reaches past its snout: its corners hang in the air
+KNOWN zmole1 mouth: 50.9 mm further off the face at mouth:e than at rest (9.1 mm) — KNOWN: a mole's mouth spread (e, wide) reaches past its snout: its corners hang in the air
+KNOWN zmole1 mouth: 9.1 mm off the face at rest — KNOWN: a mole's mouth spread (e, wide) reaches past its snout: its corners hang in the air
+KNOWN zmole1_b mouth: 31 % more of it in the skin (10.0 mm deep) at face:curious; at rest 0 % — KNOWN: as zmole1
+KNOWN zmole1_b mouth: 50.9 mm further off the face at mouth:e than at rest (9.1 mm) — KNOWN: as zmole1
+KNOWN zmole1_b mouth: 9.1 mm off the face at rest — KNOWN: as zmole1
+KNOWN zmole2 mouth: 31 % more of it in the skin (8.5 mm deep) at face:curious; at rest 0 % — KNOWN: as zmole1
+KNOWN zmole2 mouth: 52.3 mm further off the face at mouth:e than at rest (7.7 mm) — KNOWN: as zmole1
+KNOWN zmole2 mouth: 7.7 mm off the face at rest — KNOWN: as zmole1
+KNOWN zmole2_b mouth: 31 % more of it in the skin (8.5 mm deep) at face:curious; at rest 0 % — KNOWN: as zmole1
+KNOWN zmole2_b mouth: 52.3 mm further off the face at mouth:e than at rest (7.7 mm) — KNOWN: as zmole1
+KNOWN zmole2_b mouth: 7.7 mm off the face at rest — KNOWN: as zmole1
+KNOWN sphero1 mouth: 47 % more of it in the skin (14.6 mm deep) at mouth:e+annoyed; at rest 13 % — KNOWN: a Sphero's mouth on its round body (not set back): spread and annoyed, a quarter of it in the body
+KNOWN sphero1 mouth: 3.8 mm further off the face at mouth:e+concerned than at rest (-0.3 mm) — KNOWN: a Sphero's mouth on its round body (not set back): spread and annoyed, a quarter of it in the body
+KNOWN sphero2 mouth: 38 % more of it in the skin (8.1 mm deep) at mouth:e+annoyed; at rest 6 % — KNOWN: a Sphero's mouth on its round body: 2.4 mm off as it purses
+KNOWN sphero2 mouth: 2.1 mm further off the face at mouth:o+concerned than at rest (0.7 mm) — KNOWN: a Sphero's mouth on its round body: 2.4 mm off as it purses
+KNOWN bersimon mouth: 50 % more of it in the skin (14.3 mm deep) at mouth:wide+pleased; at rest 0 % — KNOWN: a wizard's mouth in his beard: spread, its corners go into the beard
+KNOWN keraooc mouth: 31 % more of it in the skin (14.7 mm deep) at mouth:e+annoyed; at rest 31 % — KNOWN: as bersimon (his long beard over the mouth when he nods)
+KNOWN keraooc mouth: 3.1 mm further off the face at mouth:o+concerned than at rest (0.3 mm) — KNOWN: as bersimon (his long beard over the mouth when he nods)
+KNOWN magus mouth: 50 % more of it in the skin (14.3 mm deep) at mouth:wide+pleased; at rest 0 % — KNOWN: as bersimon
+KNOWN vguardG mouth: 38.2 mm further off the face at mouth:e+concerned than at rest (0.5 mm) — KNOWN: as doran
+KNOWN councilC mouth: 16.4 mm further off the face at mouth:wide+pleased than at rest (4.8 mm) — KNOWN: as doran
+KNOWN councilC mouth: 4.8 mm off the face at rest — KNOWN: as doran
+KNOWN farmerC_b mouth: 60.0 mm further off the face at talk@0.9 than at rest (0.0 mm) — KNOWN: as farmerC
+KNOWN yorna mouth: 41 % more of it in the skin (14.1 mm deep) at mouth:o+annoyed; at rest 0 % — KNOWN: as doran
+KNOWN yorna mouth: 5.0 mm further off the face at face:concerned than at rest (22.6 mm) — KNOWN: as doran
+KNOWN yorna mouth: 22.6 mm off the face at rest — KNOWN: as doran
+KNOWN pim mouth: 34 % more of it in the skin (14.3 mm deep) at face:uncertain; at rest 6 % — KNOWN: as doran
+KNOWN pim mouth: 59.9 mm further off the face at mouth:e+concerned than at rest (0.1 mm) — KNOWN: as doran
+KNOWN hesk_g mouth: 31 % more of it in the skin (13.2 mm deep) at mouth:o+annoyed; at rest 0 % — KNOWN: as doran (the Grobo body Hesk had, worn by walkers; Hesk is a Rabbibunny since ORDER-93)
+KNOWN hesk_g mouth: 5.4 mm further off the face at face:concerned than at rest (22.4 mm) — KNOWN: as doran (the Grobo body Hesk had, worn by walkers; Hesk is a Rabbibunny since ORDER-93)
+KNOWN hesk_g mouth: 22.4 mm off the face at rest — KNOWN: as doran (the Grobo body Hesk had, worn by walkers; Hesk is a Rabbibunny since ORDER-93)
+KNOWN desertTrader mouth: 4.6 mm further off the face at face:pleased than at rest (2.4 mm) — KNOWN: as doran (CHARS-175: the taller Grobo's trunk mouth lifts 4.6 mm when pleased; before the pass 1 mm)
+KNOWN bram mouth: 9.1 mm further off the face at mouth:e than at rest (2.7 mm) — KNOWN: as doran
+KNOWN blTrader mouth: 4.6 mm further off the face at face:pleased than at rest (2.4 mm) — KNOWN: as desertTrader
+KNOWN twinsenSculpt eye0: 5.2 mm further off the face at mouth:half+annoyed than at rest (-0.1 mm) — KNOWN: the sculpted fall-back (not used: Twinsen is his model)
+KNOWN twinsenSculpt eye1: 2.3 mm further off the face at mouth:half+annoyed than at rest (2.1 mm) — KNOWN: the sculpted fall-back (not used: Twinsen is his model)
+KNOWN zmole1_h mouth: 31 % more of it in the skin (10.0 mm deep) at face:curious; at rest 0 % — KNOWN: as zmole1 (CHARS-175: the hooded Wannie)
+KNOWN zmole1_h mouth: 50.9 mm further off the face at mouth:e than at rest (9.1 mm) — KNOWN: as zmole1 (CHARS-175: the hooded Wannie)
+KNOWN zmole1_h mouth: 9.1 mm off the face at rest — KNOWN: as zmole1 (CHARS-175: the hooded Wannie)
+KNOWN zmole2_h mouth: 31 % more of it in the skin (8.5 mm deep) at face:curious; at rest 0 % — KNOWN: as zmole1 (CHARS-175 hooded)
+KNOWN zmole2_h mouth: 52.3 mm further off the face at mouth:e than at rest (7.7 mm) — KNOWN: as zmole1 (CHARS-175 hooded)
+KNOWN zmole2_h mouth: 7.7 mm off the face at rest — KNOWN: as zmole1 (CHARS-175 hooded)
+trunks (root y / mouth y): doran 1.667/1.621, guard 1.609/1.555, baldino 1.678/1.405, vguardG 1.613/1.555, councilC 1.662/1.618, farmerC 1.635/1.602, farmerC_b 1.687/1.63, yorna 1.622/1.57, pim 0.905/0.865, hesk_g 1.711/1.656, desertTrader 1.602/1.571, bram 1.586/1.538, blTrader 1.655/1.598
+PASS F4 every character with a trunk talks under it (its mouth below the trunk's root): 13 looks []
+83 looks measured (80 with a talking mouth); errors: none
+PASS F1 no face part sinks into the head as it moves (≤ 25 % more of it in the skin than at rest), every look, every pose []
+PASS F2 no face part lifts off the face as it moves (≤ 2 mm further than at rest), every look, every pose []
+PASS F3 every talking mouth sits on the face at rest (≤ 4 mm off it) []
+PASS F5 every Franco with the new face (face175) shows all of its eyes and mouth in every pose (0 % in the skin): 11 looks []
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 5 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     0 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED

@@ -1,0 +1,17 @@
+nearest dressing [["cans",{"name":"tub","d":3.69,"r":0.3456,"hw":null}],["pot",{"name":"bench","d":6.21,"r":null,"hw":0.85}],["vane0",{"name":"d139-milkCans","d":1.56,"r":null,"hw":0.263}],["bell",{"name":"tub","d":1.7,"r":0.3456,"hw":null}]]
+PASS citadel: 3-5 toys placed {"placed":["cans@-32.01,-20.61","pot@-53.43,22.4","vane0@-67,7.23","bell@-31.59,24.8"],"skipped":[]}
+FAIL citadel cans: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.806,"sounds":["throw","bounceWall","rattle"]}],"ball":"return"}
+PASS citadel pot: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.213,"sounds":["throw","pipeKnock","clang"]}],"ball":"idle"}
+PASS citadel vane0: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.456,"sounds":["throw","gearClack","hitMachine"]}],"ball":"idle"}
+PASS citadel bell: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.115,"sounds":["throw","tRing","clang"]}],"ball":"idle"}
+PASS (?magic613b=old) the second load is in play, no menu over it 
+PASS citadel (?magic613b=old): no toys 
+CALLS (Citadel, the toy's pose: old / still / one toy moving) [{"kind":"cans","still":110,"moving":130,"old":107,"deltaStill":3,"deltaMoving":23},{"kind":"pot","still":209,"moving":232,"old":217,"deltaStill":-8,"deltaMoving":15},{"kind":"vane0","still":223,"moving":239,"old":220,"deltaStill":3,"deltaMoving":19},{"kind":"bell","still":132,"moving":148,"old":122,"deltaStill":10,"deltaMoving":26}]
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 6 passed, 1 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     12 capture(s) written for review, not judged here
+VERDICT: FAIL (1 functional)
+1 FAILED
+exit 1

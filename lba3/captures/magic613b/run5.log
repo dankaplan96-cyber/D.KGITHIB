@@ -1,0 +1,16 @@
+PASS citadel: 3-5 toys placed {"placed":["cans@-44.98,-11.52","pot@-53.43,22.4","vane0@-67,7.23","bell@-31.59,24.8"],"skipped":[]}
+PASS citadel cans: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.798,"sounds":["throw","rattle","clang"]}],"ball":"idle"}
+PASS citadel pot: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.213,"sounds":["throw","pipeKnock","clang"]}],"ball":"idle"}
+PASS citadel vane0: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.456,"sounds":["throw","gearClack","hitMachine"]}],"ball":"idle"}
+PASS citadel bell: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.115,"sounds":["throw","tRing","clang"]}],"ball":"idle"}
+PASS (?magic613b=old) the second load is in play, no menu over it 
+PASS citadel (?magic613b=old): no toys 
+CALLS (Citadel, the toy's pose: old / still / one toy moving) [{"kind":"cans","still":230,"moving":251,"old":227,"deltaStill":3,"deltaMoving":24},{"kind":"pot","still":215,"moving":232,"old":217,"deltaStill":-2,"deltaMoving":15},{"kind":"vane0","still":221,"moving":240,"old":220,"deltaStill":1,"deltaMoving":20},{"kind":"bell","still":124,"moving":141,"old":122,"deltaStill":2,"deltaMoving":19}]
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 7 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     12 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED
+exit 0

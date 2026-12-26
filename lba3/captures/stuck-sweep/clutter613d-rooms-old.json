@@ -1,0 +1,71 @@
+{
+ "tag": "clutter613d-rooms-old",
+ "save": "base-11-town",
+ "when": "2026-12-09T15:33:16.540Z",
+ "areas": [
+  {
+   "id": "ih_otringal_52_m60",
+   "cell": 0.35,
+   "seeds": 7,
+   "cells": 221,
+   "samples": 75,
+   "tried": 75,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 10952.09,
+     "z": -802.62,
+     "y": 0,
+     "angle": 0,
+     "dir": 3,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 0.70x0.19 @10951.00,-802.76 top+1.90",
+      "box 0.48x0.99 @10952.98,-802.00 top+0.70"
+     ],
+     "hits": 2,
+     "local": [
+      2.09,
+      -2.62
+     ]
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 159,
+    "fast": 818,
+    "all": 993
+   },
+   "dressed": {
+    "dress139": null,
+    "nature142": null
+   }
+  },
+  {
+   "id": "ih_undergas_8_m39",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 32,
+   "samples": 27,
+   "tried": 27,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 41,
+    "fast": 253,
+    "all": 305
+   },
+   "dressed": {
+    "dress139": null,
+    "nature142": null
+   }
+  }
+ ]
+}

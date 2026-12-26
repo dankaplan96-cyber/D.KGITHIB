@@ -1,0 +1,14 @@
+PASS J1 STAGED the Cradle Hall after the families' decision: Tessa waits at the door ("Talk to Tessa"); a moment later Wenna crosses with the row's soup to Nan Odra by her mother's cradle; Nan Odra won't leave her; the chair still against the wall; no word from Oren {"obj0":"Talk to Tessa","food":true,"wenna":0,"odra":0,"lines":["Mags sent soup up. You've been on your feet since the bell, Nan.","If I sit at that table, she's down here on her own.","Then I'll sit with her. If there were anything to sit on."],"oren":0,"chair":[0,0]}
+PASS J2 Save & quit → Continue: Wenna still by Nan Odra with the bowl, the chair by the wall with its prompt ("Move"); Tessa's objective {"food":true,"chairFlag":null,"wenna":0,"prompt":"wk_chair","obj":"Talk to Tessa"}
+PASS J3 the chair carried by input to the cradle: Wenna sits in it ("Go on, Nan. I've got her."), Nan Odra: "Don't let anyone lift her lid. Not yet." and goes to eat at the keepers' desk, on their stool, the bowl before her; the lid stays shut; no reward {"u":"used","chair":true,"at":0,"wenna":true,"wWhy":{"present":true,"anim":"sit","d":0.02,"y":0.3},"odra":true,"said":["Go on, Nan. I've got her.","Don't let anyone lift her lid. Not yet.","Not yet."],"coins2":17,"coins":17,"oren":0,"obj":"Talk to Tessa"}
+PASS J4 out of the hall and back in by input: Wenna still in the chair by the cradle, Nan Odra at the desk; her word from the chair {"out":"bl_arches","back":"bl_cradles","wenna":true,"odra":true,"said":["Still asleep. Still not yet. It's a good chair for it."]}
+PASS J5 Save & quit → Continue: still so (Wenna in the chair at the cradle, Nan Odra at the desk, the chair where he set it) {"wenna":true,"odra":true,"at":0}
+PASS J6 Tessa, talked to at the door (by input): her five B-8s, the freighter: chapter 14 begins; a later look at the hall's cast (the network on): Wenna still seated by the cradle {"done":true,"key":"network","later":"sit"}
+PASS J7 a base-campaign save (base-13: the network, exp_base): chapter 13 not in its campaign; no wk_ or bl_ flag, nothing naming Ballastra or the chair in the saved game outside its chapter table, nobody placed by the hall {"base":true,"keys":[],"ballastra":false,"orderNames":["ballastra","balances","survey"],"wenna":null}
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 7 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     2 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED

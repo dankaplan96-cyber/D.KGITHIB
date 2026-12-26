@@ -1,0 +1,182 @@
+{
+ "Citadel: the square": {
+  "calls": [
+   188,
+   275,
+   440
+  ],
+  "ktris": [
+   474,
+   721,
+   1041
+  ]
+ },
+ "Citadel: Twinsen's street": {
+  "calls": [
+   123,
+   248,
+   426
+  ],
+  "ktris": [
+   397,
+   765,
+   1624
+  ]
+ },
+ "Citadel: the harbour (the ferry leaves)": {
+  "calls": [
+   151,
+   244,
+   338
+  ],
+  "ktris": [
+   376,
+   665,
+   1089
+  ]
+ },
+ "the island: the ferry's pier (the landing)": {
+  "calls": [
+   66,
+   142,
+   229
+  ],
+  "ktris": [
+   346,
+   635,
+   1015
+  ]
+ },
+ "the island: the quay": {
+  "calls": [
+   85,
+   153,
+   226
+  ],
+  "ktris": [
+   459,
+   683,
+   1013
+  ]
+ },
+ "the island: the street to the town": {
+  "calls": [
+   133,
+   188,
+   244
+  ],
+  "ktris": [
+   512,
+   751,
+   1078
+  ]
+ },
+ "the island: the tavern's corner": {
+  "calls": [
+   132,
+   189,
+   241
+  ],
+  "ktris": [
+   494,
+   783,
+   1068
+  ]
+ },
+ "the island: the west green": {
+  "calls": [
+   121,
+   180,
+   253
+  ],
+  "ktris": [
+   358,
+   692,
+   1053
+  ]
+ },
+ "the island: the upper terrace": {
+  "calls": [
+   148,
+   185,
+   234
+  ],
+  "ktris": [
+   569,
+   780,
+   1024
+  ]
+ },
+ "the island: the Library's gardens": {
+  "calls": [
+   96,
+   160,
+   255
+  ],
+  "ktris": [
+   339,
+   647,
+   1065
+  ]
+ },
+ "the island: the market": {
+  "calls": [
+   124,
+   172,
+   256
+  ],
+  "ktris": [
+   512,
+   764,
+   1064
+  ]
+ },
+ "the island: the east houses": {
+  "calls": [
+   81,
+   147,
+   243
+  ],
+  "ktris": [
+   257,
+   591,
+   1006
+  ]
+ },
+ "the island: the windmill": {
+  "calls": [
+   84,
+   149,
+   247
+  ],
+  "ktris": [
+   311,
+   592,
+   957
+  ]
+ },
+ "the island: the bandstand": {
+  "calls": [
+   103,
+   162,
+   237
+  ],
+  "ktris": [
+   294,
+   609,
+   994
+  ]
+ },
+ "the island: the lookout": {
+  "calls": [
+   64,
+   139,
+   243
+  ],
+  "ktris": [
+   205,
+   536,
+   936
+  ]
+ }
+}

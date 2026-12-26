@@ -1,0 +1,1286 @@
+[
+ {
+  "type": "EDGE",
+  "area": "citadel",
+  "x": -31.89,
+  "z": -2.79,
+  "len": 4.25,
+  "wig": 112,
+  "mesh": false,
+  "parts": 2,
+  "met": 1,
+  "metBy": "wall/deck",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    -31.79,
+    -1.46,
+    1,
+    0.029
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "citadel",
+  "x": -80.38,
+  "z": 51.75,
+  "len": 2.25,
+  "wig": 124,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "wall/face",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    -81.01,
+    51.21,
+    -0.222,
+    0.975
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "citadel",
+  "x": -107.12,
+  "z": 31.25,
+  "len": 2,
+  "wig": 106,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "face",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    -107.52,
+    30.58,
+    -0.916,
+    -0.4
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "citadel",
+  "x": -58.86,
+  "z": -11.04,
+  "len": 1.5,
+  "wig": 112,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    -58.2,
+    -11.24,
+    -0.613,
+    -0.79
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "citadel",
+  "x": -32.26,
+  "z": 29.71,
+  "len": 1.25,
+  "wig": 136,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    -31.76,
+    29.71,
+    0.222,
+    -0.975
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "citadel",
+  "x": -32.54,
+  "z": -27.54,
+  "len": 1.5,
+  "wig": 91,
+  "mesh": false,
+  "parts": 2,
+  "met": 1,
+  "metBy": "face/wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    -33.04,
+    -27.54,
+    0.172,
+    0.985
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "citadel",
+  "x": -75.46,
+  "z": 30.02,
+  "len": 0.75,
+  "wig": 66,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    -75.23,
+    29.96,
+    -0.445,
+    -0.896
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "citadel",
+  "x": -30.01,
+  "z": -47.79,
+  "len": 0.25,
+  "wig": 67,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "face",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    -30.01,
+    -47.79,
+    0.021,
+    1
+   ]
+  ]
+ },
+ {
+  "type": "LOT",
+  "area": "citadel",
+  "x": -81.16,
+  "z": -72.91,
+  "m2": 845.5,
+  "contact": 6.3,
+  "sides": 2,
+  "across": 12.4,
+  "known": "the camp's fenced work yard on the northern plateau (world.js POI.camp, a designed box of bare earth with the depot's crates and fences), outside the town on the northern plateau, not a plot between streets (P140, judged from above and from the play camera)",
+  "ok": false,
+  "fault": false
+ },
+ {
+  "type": "LOT",
+  "area": "citadel",
+  "x": -73.91,
+  "z": 34.84,
+  "m2": 13.3,
+  "contact": 4.8,
+  "sides": 2,
+  "across": 3.5,
+  "known": "the trodden way west past the baggage-claim building to the harbour (world.js PATHS[6], an NPC route) where it leaves the cross street by the harbour yard: a way, not a lot; narrowed to 2.4 m through the town's lawns, 13 m² at the junction remain (P140)",
+  "ok": false,
+  "fault": false
+ },
+ {
+  "type": "EDGE",
+  "area": "desert",
+  "x": 3348.5,
+  "z": -52.81,
+  "len": 0.25,
+  "wig": 63,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "face",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    3348.5,
+    -52.81,
+    -0.994,
+    0.108
+   ]
+  ]
+ },
+ {
+  "type": "LOT",
+  "area": "desert",
+  "x": 3353.38,
+  "z": -17.88,
+  "m2": 173.9,
+  "contact": 10.8,
+  "sides": 2,
+  "across": 4.5,
+  "known": "the oasis's damp ring round the pond and the track beside it, natural ground by the water; P136 #7 keeps both off Kesh's paving (P140)",
+  "ok": false,
+  "fault": false
+ },
+ {
+  "type": "LOT",
+  "area": "desert",
+  "x": 3402.38,
+  "z": 10.38,
+  "m2": 637.4,
+  "contact": 17.8,
+  "sides": 2,
+  "across": 8.4,
+  "known": "the desert's sand tracks (desert.js TRACKS) where they cross in the dunes: trodden ways over wild ground, far from any town; the scan joined them to paving tens of metres away (P140)",
+  "ok": false,
+  "fault": false
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1921.66,
+  "z": 1738.97,
+  "len": 4,
+  "wig": 136,
+  "mesh": false,
+  "parts": 2,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1922.4,
+    1740.01,
+    0.829,
+    0.559
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1942.07,
+  "z": 1751.13,
+  "len": 3.25,
+  "wig": 192,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1943.19,
+    1751.03,
+    0.603,
+    -0.797
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1958.89,
+  "z": 1836.98,
+  "len": 3.25,
+  "wig": 136,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1958.16,
+    1836.07,
+    -0.868,
+    -0.497
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1888.15,
+  "z": 1765.74,
+  "len": 2.5,
+  "wig": 67,
+  "mesh": false,
+  "parts": 2,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1887.37,
+    1765.21,
+    -0.701,
+    0.714
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1959.95,
+  "z": 1747.79,
+  "len": 2.25,
+  "wig": 185,
+  "mesh": false,
+  "parts": 2,
+  "met": 1,
+  "metBy": "wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1959.66,
+    1747.15,
+    -0.989,
+    -0.147
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1830.23,
+  "z": 1814.13,
+  "len": 1.75,
+  "wig": 175,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1830.66,
+    1814.66,
+    0.954,
+    -0.299
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1883.55,
+  "z": 1779.38,
+  "len": 3.5,
+  "wig": 116,
+  "mesh": false,
+  "parts": 4,
+  "met": 1,
+  "metBy": "kerb/face",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1883.91,
+    1779.98,
+    0.626,
+    -0.78
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1886.21,
+  "z": 1824.88,
+  "len": 2,
+  "wig": 212,
+  "mesh": false,
+  "parts": 2,
+  "met": 0.75,
+  "metBy": "face",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1886.96,
+    1824.88,
+    0.522,
+    -0.853
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1874.91,
+  "z": 1823.93,
+  "len": 3.5,
+  "wig": 91,
+  "mesh": false,
+  "parts": 4,
+  "met": 1,
+  "metBy": "face/kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1874.86,
+    1823.45,
+    -0.824,
+    0.567
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1907.41,
+  "z": 1735.86,
+  "len": 1.5,
+  "wig": 110,
+  "mesh": false,
+  "parts": 2,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1907.31,
+    1735.4,
+    -0.97,
+    0.243
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1905.77,
+  "z": 1758.35,
+  "len": 1,
+  "wig": 88,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1906.26,
+    1758.38,
+    0.282,
+    -0.959
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1873.33,
+  "z": 1781.88,
+  "len": 1,
+  "wig": 83,
+  "mesh": false,
+  "parts": 1,
+  "met": 0,
+  "metBy": "",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1873.83,
+    1781.88,
+    -0.128,
+    -0.992
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1872.32,
+  "z": 1797.38,
+  "len": 1,
+  "wig": 92,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "face",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1871.88,
+    1797.22,
+    -0.554,
+    0.832
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1902.45,
+  "z": 1764.97,
+  "len": 0.75,
+  "wig": 92,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1902.41,
+    1765.2,
+    0.958,
+    0.286
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1872.91,
+  "z": 1817.96,
+  "len": 1.25,
+  "wig": 80,
+  "mesh": false,
+  "parts": 2,
+  "met": 1,
+  "metBy": "face/kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1872.89,
+    1817.72,
+    -0.897,
+    0.441
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1907.5,
+  "z": 1825.66,
+  "len": 0.75,
+  "wig": 72,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1907.32,
+    1825.84,
+    0.544,
+    0.839
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1862.16,
+  "z": 1788.75,
+  "len": 1,
+  "wig": 73,
+  "mesh": false,
+  "parts": 2,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1862.16,
+    1788.5,
+    -0.994,
+    0.113
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1891.95,
+  "z": 1865.29,
+  "len": 0.75,
+  "wig": 66,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1892.16,
+    1865.38,
+    0.461,
+    -0.888
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1901.14,
+  "z": 1746.53,
+  "len": 0.75,
+  "wig": 74,
+  "mesh": false,
+  "parts": 2,
+  "met": 1,
+  "metBy": "wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1900.96,
+    1746.7,
+    0.777,
+    0.629
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1912.16,
+  "z": 1768.08,
+  "len": 0.5,
+  "wig": 75,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1912.22,
+    1768.31,
+    0.831,
+    -0.556
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1918.78,
+  "z": 1729.63,
+  "len": 0.25,
+  "wig": 61,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1918.78,
+    1729.63,
+    0.37,
+    -0.929
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1909.41,
+  "z": 1777.59,
+  "len": 0.25,
+  "wig": 67,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1909.41,
+    1777.59,
+    0.892,
+    -0.451
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1843.41,
+  "z": 1788.35,
+  "len": 0.25,
+  "wig": 61,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1843.41,
+    1788.35,
+    -0.68,
+    0.733
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1902.68,
+  "z": 1869.27,
+  "len": 0.25,
+  "wig": 70,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1902.68,
+    1869.27,
+    0.707,
+    -0.707
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_otringal",
+  "x": 1943.49,
+  "z": 1860.92,
+  "len": 0.25,
+  "wig": 63,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    1943.49,
+    1860.92,
+    0.831,
+    0.556
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_knartas",
+  "x": 2222.22,
+  "z": 1755.97,
+  "len": 1.75,
+  "wig": 68,
+  "mesh": false,
+  "parts": 2,
+  "met": 1,
+  "metBy": "wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    2222.05,
+    1756.65,
+    0.994,
+    -0.113
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_knartas",
+  "x": 2206.56,
+  "z": 1780.66,
+  "len": 2,
+  "wig": 73,
+  "mesh": false,
+  "parts": 2,
+  "met": 0.75,
+  "metBy": "face/wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    2206.38,
+    1780.23,
+    -0.822,
+    0.569
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_knartas",
+  "x": 2222.17,
+  "z": 1777.27,
+  "len": 0.25,
+  "wig": 61,
+  "mesh": false,
+  "parts": 1,
+  "met": 0,
+  "metBy": "",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    2222.17,
+    1777.27,
+    0.972,
+    -0.234
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_celebration",
+  "x": 2890.76,
+  "z": 1791.92,
+  "len": 2,
+  "wig": 123,
+  "mesh": false,
+  "parts": 2,
+  "met": 0.8,
+  "metBy": "wall/deck",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    2891.15,
+    1792.19,
+    0.459,
+    -0.888
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_celebration",
+  "x": 2899.16,
+  "z": 1809.44,
+  "len": 1,
+  "wig": 67,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "face",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    2898.76,
+    1809.19,
+    -0.05,
+    0.999
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_celebration",
+  "x": 2900.15,
+  "z": 1797.36,
+  "len": 0.75,
+  "wig": 80,
+  "mesh": false,
+  "parts": 1,
+  "met": 0.5,
+  "metBy": "face",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    2900.12,
+    1797.6,
+    0.93,
+    0.367
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_undergas",
+  "x": 3239.62,
+  "z": 1759.62,
+  "len": 2.75,
+  "wig": 86,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    3238.54,
+    1760.02,
+    0.109,
+    0.994
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_undergas",
+  "x": 3211.54,
+  "z": 1779.02,
+  "len": 0.75,
+  "wig": 68,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "face",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    3211.77,
+    1779.07,
+    0.831,
+    -0.557
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_undergas",
+  "x": 3214.66,
+  "z": 1764.83,
+  "len": 0.75,
+  "wig": 78,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "face",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    3214.6,
+    1765.06,
+    0.918,
+    0.396
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_platform",
+  "x": 3911.59,
+  "z": 1758.8,
+  "len": 3,
+  "wig": 104,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    3912.86,
+    1758.35,
+    -0.097,
+    0.995
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_platform",
+  "x": 3870.47,
+  "z": 1771.1,
+  "len": 2,
+  "wig": 132,
+  "mesh": false,
+  "parts": 2,
+  "met": 1,
+  "metBy": "kerb",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    3870.87,
+    1771.34,
+    0.351,
+    -0.936
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_platform",
+  "x": 3898.81,
+  "z": 1758.28,
+  "len": 1,
+  "wig": 87,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "face",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    3898.39,
+    1758.1,
+    0.67,
+    -0.742
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_platform",
+  "x": 3920.39,
+  "z": 1809.1,
+  "len": 1.25,
+  "wig": 77,
+  "mesh": false,
+  "parts": 2,
+  "met": 1,
+  "metBy": "kerb/wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    3920.14,
+    1809.1,
+    -0.177,
+    0.984
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_platform",
+  "x": 3907.99,
+  "z": 1809.6,
+  "len": 0.25,
+  "wig": 82,
+  "mesh": false,
+  "parts": 1,
+  "met": 1,
+  "metBy": "wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    3907.99,
+    1809.6,
+    -0.413,
+    0.911
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "isle_oldwatch",
+  "x": 5197.38,
+  "z": 1800.65,
+  "len": 0.75,
+  "wig": 84,
+  "mesh": false,
+  "parts": 1,
+  "met": 0,
+  "metBy": "",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    5197.13,
+    1800.65,
+    -0.05,
+    0.999
+   ]
+  ]
+ },
+ {
+  "type": "LOT",
+  "area": "isle_oldwatch",
+  "x": 5188.35,
+  "z": 1801.28,
+  "m2": 37.7,
+  "contact": 10,
+  "sides": 2,
+  "across": 4,
+  "known": "the island's worn paths where they reach the landing pad's paving from three sides: the paths join the pad (P140)",
+  "ok": false,
+  "fault": false
+ },
+ {
+  "type": "EDGE",
+  "area": "zeelich",
+  "x": 2415.55,
+  "z": 3.76,
+  "len": 2,
+  "wig": 110,
+  "mesh": true,
+  "parts": 1,
+  "met": 1,
+  "metBy": "wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    2414.91,
+    3.26,
+    0.011,
+    1
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "zeelich",
+  "x": 2415.53,
+  "z": -3.74,
+  "len": 1.75,
+  "wig": 79,
+  "mesh": true,
+  "parts": 1,
+  "met": 1,
+  "metBy": "wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    2416.28,
+    -3.74,
+    0.227,
+    -0.974
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "zeelich",
+  "x": 2378.4,
+  "z": -9.17,
+  "len": 0.5,
+  "wig": 85,
+  "mesh": true,
+  "parts": 1,
+  "met": 1,
+  "metBy": "wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    2378.4,
+    -8.92,
+    1,
+    0
+   ]
+  ]
+ },
+ {
+  "type": "EDGE",
+  "area": "ballastra",
+  "x": 3006.56,
+  "z": -2989.41,
+  "len": 2,
+  "wig": 133,
+  "mesh": true,
+  "parts": 2,
+  "met": 1,
+  "metBy": "wall",
+  "known": null,
+  "ok": true,
+  "fault": false,
+  "samples": [
+   [
+    3006.56,
+    -2988.91,
+    0.997,
+    0.081
+   ]
+  ]
+ }
+]

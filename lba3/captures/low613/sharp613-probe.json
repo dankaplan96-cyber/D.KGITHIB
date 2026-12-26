@@ -1,0 +1,114 @@
+{
+ "old": {
+  "street": {
+   "full": {
+    "pr": 1,
+    "dpr": 1.475000023841858,
+    "scale": 1,
+    "floor": 0.85,
+    "sharpen": 0,
+    "rt": "1280x720",
+    "msaa": 2
+   },
+   "floorState": {
+    "pr": 1,
+    "dpr": 1.475000023841858,
+    "scale": 0.85,
+    "floor": 0.85,
+    "sharpen": 0.16,
+    "rt": "1280x720",
+    "msaa": 2
+   }
+  },
+  "desert": {
+   "full": {
+    "pr": 1,
+    "dpr": 1.475000023841858,
+    "scale": 1,
+    "floor": 0.85,
+    "sharpen": 0,
+    "rt": "1280x720",
+    "msaa": 2
+   },
+   "floorState": {
+    "pr": 1,
+    "dpr": 1.475000023841858,
+    "scale": 0.85,
+    "floor": 0.85,
+    "sharpen": 0.16,
+    "rt": "1280x720",
+    "msaa": 2
+   }
+  },
+  "zeelich": {
+   "full": {
+    "pr": 1,
+    "dpr": 1.475000023841858,
+    "scale": 1,
+    "floor": 0.85,
+    "sharpen": 0,
+    "rt": "1280x720",
+    "msaa": 2
+   },
+   "floorState": {
+    "pr": 1,
+    "dpr": 1.475000023841858,
+    "scale": 0.85,
+    "floor": 0.85,
+    "sharpen": 0.16,
+    "rt": "1280x720",
+    "msaa": 2
+   }
+  }
+ },
+ "new": {
+  "street": {
+   "full": {
+    "pr": 1,
+    "dpr": 1.475000023841858,
+    "scale": 1,
+    "floor": 1,
+    "sharpen": 0.279,
+    "rt": "1280x720",
+    "msaa": 2
+   },
+   "cost": {
+    "onMedian": 646.6,
+    "offMedian": 648.2,
+    "frames": 48
+   }
+  },
+  "desert": {
+   "full": {
+    "pr": 1,
+    "dpr": 1.475000023841858,
+    "scale": 1,
+    "floor": 1,
+    "sharpen": 0.279,
+    "rt": "1280x720",
+    "msaa": 2
+   },
+   "cost": {
+    "onMedian": 1010.7,
+    "offMedian": 1000.6,
+    "frames": 48
+   }
+  },
+  "zeelich": {
+   "full": {
+    "pr": 1,
+    "dpr": 1.475000023841858,
+    "scale": 1,
+    "floor": 1,
+    "sharpen": 0.279,
+    "rt": "1280x720",
+    "msaa": 2
+   },
+   "cost": {
+    "onMedian": 457.7,
+    "offMedian": 429,
+    "frames": 48
+   }
+  }
+ }
+}

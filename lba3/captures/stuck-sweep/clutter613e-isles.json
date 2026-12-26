@@ -1,0 +1,173 @@
+{
+ "tag": "clutter613e-isles",
+ "save": "new game",
+ "when": "2026-12-09T19:25:03.875Z",
+ "areas": [
+  {
+   "id": "isle_otringal",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 26,
+   "cells": 31945,
+   "samples": 11212,
+   "tried": 6000,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 1891.17,
+     "z": 1848.84,
+     "y": 6.52,
+     "angle": 69,
+     "dir": 6,
+     "esc": 0.41,
+     "held": false,
+     "through": false,
+     "pair": [
+      "cyl r0.30 @1891.32,1848.16 top+3.06",
+      "box 0.34x0.06 @1890.73,1849.01 top+1.30 (chamfer)"
+     ],
+     "hits": 1,
+     "local": [
+      -8.83,
+      48.84
+     ]
+    },
+    {
+     "x": 1914.59,
+     "z": 1809.87,
+     "y": 12.5,
+     "angle": 8,
+     "dir": 0,
+     "esc": 1.39,
+     "held": false,
+     "through": false,
+     "pair": [
+      "box 1.18x3.30 @1915.83,1806.17 top+4.98",
+      "box 0.14x0.83 @1914.49,1811.10 top+1.30"
+     ],
+     "hits": 1,
+     "local": [
+      14.59,
+      9.87
+     ]
+    },
+    {
+     "x": 1918.43,
+     "z": 1846,
+     "y": 4.41,
+     "angle": 37,
+     "dir": 1,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "cyl r0.12 @1918.30,1846.50 top+2.98",
+      "box 0.35x0.06 @1918.69,1845.52 top+1.21 (chamfer)"
+     ],
+     "hits": 1,
+     "local": [
+      18.43,
+      46
+     ]
+    }
+   ],
+   "capped": true,
+   "ms": {
+    "fill": 6863,
+    "fast": 53148,
+    "all": 60112
+   },
+   "dressed": {
+    "dress139": 4,
+    "nature142": 6
+   }
+  },
+  {
+   "id": "isle_liftdock",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 1010,
+   "samples": 634,
+   "tried": 634,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 4204.82,
+     "z": 1817.29,
+     "y": 5.48,
+     "angle": 70,
+     "dir": 1,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 5.65x0.12 @4206.51,1817.81 top+1.00",
+      "box 0.41x0.06 @4205.33,1817.34 top+1.00 (chamfer)"
+     ],
+     "hits": 1,
+     "local": [
+      -5.18,
+      17.29
+     ]
+    },
+    {
+     "x": 4189.71,
+     "z": 1809.54,
+     "y": 5.48,
+     "angle": 12,
+     "dir": 4,
+     "esc": 0.79,
+     "held": false,
+     "through": false,
+     "pair": [
+      "cyl r0.18 @4189.60,1810.10 top+2.60",
+      "box 6.13x0.12 @4194.45,1809.02 top+1.00"
+     ],
+     "hits": 1,
+     "local": [
+      -20.29,
+      9.54
+     ]
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 759,
+    "fast": 6594,
+    "all": 7391
+   },
+   "dressed": {
+    "dress139": 0,
+    "nature142": 0
+   }
+  },
+  {
+   "id": "isle_oldwatch",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 4564,
+   "samples": 1366,
+   "tried": 1366,
+   "candidates": 2,
+   "confirmed": 2,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 839,
+    "fast": 9958,
+    "all": 11755
+   },
+   "dressed": {
+    "dress139": 0,
+    "nature142": 1
+   }
+  }
+ ]
+}

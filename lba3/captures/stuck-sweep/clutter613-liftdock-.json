@@ -1,0 +1,69 @@
+{
+ "tag": "clutter613-liftdock",
+ "save": "new game",
+ "when": "2026-12-08T17:32:59.815Z",
+ "areas": [
+  {
+   "id": "isle_liftdock",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 556,
+   "samples": 352,
+   "tried": 352,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 4204.82,
+     "z": 1817.29,
+     "y": 5.48,
+     "angle": 70,
+     "dir": 1,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 5.65x0.12 @4206.51,1817.81 top+1.00",
+      "box 0.41x0.06 @4205.33,1817.34 top+1.00 (chamfer)"
+     ],
+     "hits": 1,
+     "local": [
+      -5.18,
+      17.29
+     ]
+    },
+    {
+     "x": 4189.71,
+     "z": 1809.54,
+     "y": 5.48,
+     "angle": 12,
+     "dir": 4,
+     "esc": 0.79,
+     "held": false,
+     "through": false,
+     "pair": [
+      "cyl r0.18 @4189.60,1810.10 top+2.60",
+      "box 6.13x0.12 @4194.45,1809.02 top+1.00"
+     ],
+     "hits": 1,
+     "local": [
+      -20.29,
+      9.54
+     ]
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 247,
+    "fast": 1858,
+    "all": 2126
+   },
+   "dressed": {
+    "dress139": 0,
+    "nature142": 0
+   }
+  }
+ ]
+}

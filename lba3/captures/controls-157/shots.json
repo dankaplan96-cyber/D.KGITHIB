@@ -1,0 +1,62 @@
+[
+ {
+  "id": "hud-kbd",
+  "label": "Keyboard: prompt, mode caption, toast, behaviour bar",
+  "file": "hud-kbd.png"
+ },
+ {
+  "id": "hud-pad",
+  "label": "Gamepad (A B X Y): the same hints",
+  "file": "hud-pad.png"
+ },
+ {
+  "id": "hud-ps",
+  "label": "Gamepad (✕ ○ □ △): the same hints",
+  "file": "hud-ps.png"
+ },
+ {
+  "id": "inv-pad",
+  "label": "Gamepad: the inventory's lines",
+  "file": "inv-pad.png"
+ },
+ {
+  "id": "hud-pad-he",
+  "label": "Hebrew, gamepad: only the text right to left",
+  "file": "hud-pad-he.png"
+ },
+ {
+  "id": "settings-pad",
+  "label": "Settings, Controls, Advanced: each device's camera tuning",
+  "file": "settings-pad.png"
+ },
+ {
+  "id": "controls-kbd",
+  "label": "Controls page: keyboard + mouse",
+  "file": "controls-kbd.png"
+ },
+ {
+  "id": "controls-pad",
+  "label": "Controls page: gamepad",
+  "file": "controls-pad.png"
+ },
+ {
+  "id": "settings-fold",
+  "label": "Settings: the Advanced fold's line",
+  "file": "settings-fold.png"
+ },
+ {
+  "id": "settings-fold-he",
+  "label": "Settings (Hebrew): the Advanced fold's line",
+  "file": "settings-fold-he.png"
+ },
+ {
+  "id": "behmenu-kbd",
+  "label": "Behaviour menu, keyboard (Ctrl held): 1-4",
+  "file": "behmenu-kbd.png"
+ },
+ {
+  "id": "behmenu-pad",
+  "label": "Behaviour menu, gamepad (LT held): d-pad arms",
+  "file": "behmenu-pad.png"
+ }
+]

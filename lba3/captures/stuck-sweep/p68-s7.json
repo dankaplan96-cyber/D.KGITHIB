@@ -1,0 +1,138 @@
+{
+ "tag": "p68-s7",
+ "save": "new game",
+ "when": "2026-12-09T21:42:41.999Z",
+ "areas": [
+  {
+   "id": "p68",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 5,
+   "cells": 87231,
+   "samples": 12270,
+   "tried": 12270,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 5228.42,
+     "z": -2344.67,
+     "y": 1.41,
+     "angle": 60,
+     "dir": 0,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 0.37x0.06 @5228.81,-2344.84 top+0.99 (chamfer)",
+      "box 0.37x0.06 @5227.99,-2344.84 top+0.99 (chamfer)"
+     ],
+     "hits": 2,
+     "local": [
+      28.42,
+      55.33
+     ]
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 15567,
+    "fast": 112330,
+    "all": 127939
+   },
+   "dressed": {
+    "dress139": null,
+    "nature142": null
+   }
+  },
+  {
+   "id": "p68_tavern",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 238,
+   "samples": 138,
+   "tried": 138,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 78,
+    "fast": 1060,
+    "all": 1145
+   },
+   "dressed": {
+    "dress139": null,
+    "nature142": null
+   }
+  },
+  {
+   "id": "p68_library",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 760,
+   "samples": 239,
+   "tried": 239,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 482,
+    "fast": 2042,
+    "all": 2537
+   },
+   "dressed": {
+    "dress139": null,
+    "nature142": null
+   }
+  },
+  {
+   "id": "p68_lock",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 130,
+   "samples": 67,
+   "tried": 67,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 64,
+    "fast": 594,
+    "all": 670
+   },
+   "dressed": {
+    "dress139": null,
+    "nature142": null
+   }
+  },
+  {
+   "id": "p68_embassy",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 582,
+   "samples": 339,
+   "tried": 339,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 209,
+    "fast": 3413,
+    "all": 3632
+   },
+   "dressed": {
+    "dress139": null,
+    "nature142": null
+   }
+  }
+ ]
+}

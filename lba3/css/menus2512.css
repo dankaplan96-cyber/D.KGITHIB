@@ -1,0 +1,202 @@
+/* MENUS-2512 (row 551; the owner, 25.12: "the settings, the pause, new game, the saves and the rest in the style of the new
+   title screen"): the menus after TITLE-2412 (css/title2412.css): its night, its letters, its column at the right with the
+   game or the globe in sight beside it; no boxes; the chosen line has the name's two suns and a gold line, not the fire.
+   Look only: the pages, the keys and the order are as they were. Under :root.m2512, set in index.html; `?menus2512=old`: as before.
+   --mu: one unit, 1px at 1280 × 720 (as --g24-u) */
+:root.m2512 { --mu: clamp(0.62px, min(100vh / 720, 100vw / 1180), 2.4px); --ink25: #eaf8ff; --dim25: #a9c9d6; --hot25: #ffd28a; --line25: rgba(155, 210, 230, 0.2); --right25: calc(64 * var(--mu));
+  --suns25: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cg fill='%23ffd28a'%3E%3Ccircle cx='10' cy='11' r='8.6'/%3E%3Ccircle cx='21' cy='21' r='4.2'/%3E%3C/g%3E%3C/svg%3E"); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #benchres), .m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #credits, #benchres) button { font-family: Rubik, system-ui, sans-serif; }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #credits, #benchres) { color: var(--ink25); background: rgba(3, 6, 13, 0.84); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #credits, #benchres) h1 { color: var(--ink25); font-weight: 500; font-size: max(24px, calc(38 * var(--mu))); line-height: 1.15; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #credits, #benchres) p { color: var(--dim25); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+
+/* ---- the column at the right, the game in sight at the left (a wide window; a small one keeps the middle) */
+@media (min-width: 900px) and (min-height: 481px) {
+  .m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #gameover) { align-items: flex-end; text-align: right; padding-right: var(--right25); background: linear-gradient(to left, rgba(3, 6, 13, 0.95), rgba(3, 6, 13, 0.9) 52%, rgba(3, 6, 13, 0.45) 72%, rgba(3, 6, 13, 0.1)); }
+  .m2512 :is(#pause, #confirmnew, #slotconfirm, #gameover) { background: linear-gradient(to left, rgba(3, 6, 13, 0.93), rgba(3, 6, 13, 0.82) 32%, rgba(3, 6, 13, 0) 74%); }
+  .m2512 :is(#pause, #confirmnew, #gameover) > p, .m2512 #pause-objective { max-width: calc(470 * var(--mu)); }
+  .m2512 #slotconfirm > h1, .m2512 #confirmnew > h1 { max-width: calc(620 * var(--mu)); }
+  .m2512 #settings > :is(.set-tabs, .set-panel, .set-desc), .m2512 .slot-list { width: calc(660 * var(--mu)); max-width: 100%; }
+  .m2512 #settings > .menu, .m2512 .slots-screen .slot-back { align-self: flex-end; }
+}
+
+/* ---- a line of a menu: words, no box; the chosen one larger, with the two suns and the gold line */
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #credits, #benchres) .menu button { border: 0; background: none; box-shadow: none; animation: none; transform: none; overflow: visible; color: var(--dim25); font-weight: 400; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); transition: color 0.12s; }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #credits, #benchres) .menu button:hover { background: none; color: var(--ink25); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #credits, #benchres) .menu button.sel { color: var(--ink25); font-weight: 500; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, #settings, #controls, #setup, #gameover, #ending, #credits, #benchres) .menu > button, .m2512 .slots-screen .slot-back { display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 40px; padding: 4px 6px; font-size: max(16px, calc(22 * var(--mu))); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, #settings, #controls, #setup, #gameover, #ending, #credits, #benchres) .menu > button.hidden, .m2512 #controls .padedit[disabled] { display: none; }
+.m2512 :is(#confirmnew, #slotconfirm, #settings, #controls, #setup) .menu { gap: 6px calc(34 * var(--mu)); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, #settings, #controls, #setup, #gameover, #ending, #credits, #benchres) .menu > button.sel::before, .m2512 .slots-screen .slot-back.sel::before { content: ''; flex: none; width: 0.66em; height: 0.66em; margin-inline-end: 0.4em; background: var(--suns25) center / contain no-repeat; }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, #settings, #controls, #setup, #gameover, #ending, #credits, #benchres) .menu > button.sel::after, .m2512 .slots-screen .slot-back.sel::after { content: ''; position: absolute; inset: auto 6px 2px 6px; width: auto; height: 2px; border-radius: 2px; background: var(--hot25); animation: none; opacity: 1; mix-blend-mode: normal; }
+/* the pause: the title's own list */
+.m2512 #pause .menu { gap: 0; align-items: flex-end; min-width: 0; }
+.m2512 #pause .menu > button { min-height: max(40px, calc(46 * var(--mu))); padding: 0; font-size: max(18px, calc(25 * var(--mu))); }
+.m2512 #pause .menu > button.sel { font-size: max(21px, calc(33 * var(--mu))); }
+.m2512 #pause .menu > button.sel::after { inset: auto 0 1px 0; height: 3px; }
+.m2512 #pause .menu .tools button { flex: none; font-size: 13px; padding: 4px 8px; } .m2512 #pause .menu .tools button.sel::after { content: none; } .m2512 #pause .menu .tools button.sel { color: var(--hot25); }
+@media (max-width: 899px), (max-height: 480px) { .m2512 #pause .menu { align-items: center; } }
+
+/* ---- the goal, a slot's card: a gold line at the side, no frame */
+.m2512 :is(#pause-objective, #slotconfirm .slot-card, #settings .set-panel, #setup .su-panel, #rebind, #padmap, #controls .ct-tune) { border: 0; background: none; }
+.m2512 :is(#pause-objective, #slotconfirm .slot-card, #settings .set-panel, #setup .su-panel, #rebind, #padmap)::before, .m2512 :is(#pause-objective, #slotconfirm .slot-card, #settings .set-panel, #setup .su-panel, #rebind, #padmap)::after { content: none; }
+.m2512 #pause-objective { padding: 2px 0; font-size: max(14px, calc(17 * var(--mu))); text-align: inherit; color: var(--dim25); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.m2512 #pause-objective b { color: var(--hot25); font-weight: 500; } .m2512 #pause-objective .s { color: var(--dim25); } .m2512 #pause-objective .s.ok { color: #8fd6b4; }
+.m2512 #slotconfirm .slot-card { padding: 0; }
+
+/* ---- Settings, Quick Setup, the controls' own rows: thin lines; the choice in gold */
+.m2512 .set-tabs button { border: 0; border-bottom: 1px solid var(--line25); background: none; color: var(--dim25); font-weight: 500; text-shadow: none; }
+.m2512 .set-tabs button:hover { color: var(--ink25); }
+.m2512 .set-tabs button[aria-selected="true"], .m2512 .set-tabs.sel button[aria-selected="true"] { color: var(--ink25); background: none; box-shadow: inset 0 -3px 0 var(--hot25); animation: none; }
+.m2512 .set-tabs.sel button[aria-selected="true"] { background: linear-gradient(to top, rgba(255, 210, 138, 0.22), rgba(255, 210, 138, 0)); }
+.m2512 :is(.set-row, .set-fold, .set-link, .set-group, #setup .su-row, #rebind .krow) { border-top-color: var(--line25); }
+.m2512 :is(.set-label, #setup .su-label, #rebind .kdesc) { color: var(--ink25); font-weight: 400; text-shadow: none; }
+.m2512 .set-fold { color: var(--dim25); text-shadow: none; } .m2512 .set-adv { background: none; } .m2512 .set-group { color: var(--hot25); font-weight: 500; }
+.m2512 :is(.set-row, .set-fold, #setup .su-row).sel { color: var(--ink25); background: linear-gradient(to right, rgba(255, 210, 138, 0.2), rgba(255, 210, 138, 0.05)); animation: none; }
+.m2512 :is(.set-row, .set-fold, #setup .su-row).sel .set-label, .m2512 #setup .su-row.sel .su-label { font-weight: 500; }
+/* (its mark: the gold line at the row's start, where the words begin) */
+.m2512 :is(.set-row, #setup .su-row).sel::before { inset: 0 auto 0 0; width: 3px; height: auto; border: 0; background: var(--hot25); }
+.m2512 :is([dir="rtl"], :root[lang="he"]) :is(.set-row, #setup .su-row).sel::before { inset: 0 auto 0 0; }
+.m2512 :is(.set-row, .set-fold, #setup .su-row).sel::after { content: none; }
+.m2512 .set-fold.sel { box-shadow: inset 3px 0 0 var(--hot25); }
+.m2512 :is(#settings, #controls, #setup) :is(.seg, .su-dev) button, .m2512 .set-go { border: 0; border-radius: 6px; background: none; color: var(--dim25); font-weight: 400; text-shadow: none; }
+.m2512 :is(#settings, #controls, #setup) :is(.seg, .su-dev) button:hover { color: var(--ink25); background: rgba(155, 210, 230, 0.12); }
+.m2512 :is(#settings, #controls, #setup) :is(.seg, .su-dev) button.on { background: var(--hot25); color: #10202c; font-weight: 600; text-shadow: none; }
+.m2512 .set-go { color: var(--hot25); padding-inline: 6px; }
+.m2512 #setup .cards button { border: 1px solid var(--line25); } .m2512 #setup .cards button.on { border-color: var(--hot25); }
+.m2512 :is(#settings, #controls .ct-tune) input[type=range], .m2512 :is(#settings, #controls .ct-tune) .set-row.sel input[type=range] { height: 6px; border: 0; border-radius: 3px; background: linear-gradient(var(--hot25), var(--hot25)) 0 0 / var(--v, 50%) 100% no-repeat, rgba(155, 210, 230, 0.25); }
+.m2512 :is(#settings, #controls .ct-tune) input[type=range]::-webkit-slider-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--ink25); }
+.m2512 :is(#settings, #controls .ct-tune) input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--ink25); }
+.m2512 .set-slider output { font-weight: 500; text-shadow: none; }
+.m2512 :is(#settings .set-desc, #controls .ct-desc, #setup p) { color: var(--dim25); }
+.m2512 #setup .su-row.su-corner { background: none; }
+
+/* ---- the keys */
+.m2512 #controls :is(.hint, .kpad) { color: var(--dim25); text-shadow: none; } .m2512 #controls .hint b { color: var(--hot25); font-weight: 500; }
+.m2512 #rebind :is(.keybtn, .kfix) { border: 1px solid var(--line25); border-radius: 6px; background: rgba(155, 210, 230, 0.08); color: var(--ink25); font-weight: 500; text-shadow: none; }
+.m2512 #rebind .kfix { color: var(--dim25); }
+.m2512 #rebind .keybtn:hover { border-color: var(--ink25); }
+.m2512 #rebind .keybtn.sel { border-color: var(--hot25); color: var(--ink25); background: rgba(255, 210, 138, 0.2); outline: 1px solid var(--hot25); outline-offset: 0; animation: none; text-shadow: none; }
+.m2512 #rebind .krow:has(.keybtn.sel) { background: linear-gradient(to right, rgba(255, 210, 138, 0.14), rgba(255, 210, 138, 0.03)); }
+.m2512 #rebind .keybtn.wait, .m2512 #rebind .keybtn.wait.sel { background: var(--hot25); color: #10202c; animation: bob 0.6s infinite alternate; }
+
+/* ---- the saves: a picture and its words; the chosen one lit from its side */
+.m2512 .slot-list { gap: calc(4 * var(--mu)); }
+.m2512 .menu .slot { border-radius: 8px !important; overflow: hidden !important; }
+.m2512 .slot-pic { border: 0; border-radius: 6px; background: rgba(155, 210, 230, 0.1); } .m2512 .slot-pic i { color: var(--dim25); font-weight: 500; }
+.m2512 .slot-name { color: var(--ink25); font-weight: 500; } .m2512 .slot-ch { color: var(--ink25); font-weight: 400; } .m2512 .slot-meta { color: var(--dim25); }
+.m2512 .slot-tag { color: #10202c; background: var(--hot25); border-radius: 4px; font-weight: 600; }
+.m2512 .slots-screen .menu .slot.sel { background: linear-gradient(to right, rgba(255, 210, 138, 0.24), rgba(255, 210, 138, 0.05)); box-shadow: inset 3px 0 0 var(--hot25); }
+.m2512 .slots-screen .menu .slot.sel::after, .m2512 .slots-screen .menu :is(.slot-del, .slot-exp).sel::after { content: none; }
+.m2512 .slots-screen .menu .slot-del, .m2512 .slots-screen .menu .slot-exp { font-weight: 400; }
+.m2512 .slots-screen .menu :is(.slot-del, .slot-exp).sel { color: var(--hot25); }
+.m2512 .menu-msg { color: var(--hot25); } .m2512 .menu-msg.bad { color: #ffb08a; }
+/* (the controls' rows of MENU-296, whose sheet comes later) */
+.m2512 #controls .ct-tune::before, .m2512 #controls .ct-tune::after { content: none; }
+.m2512 #controls .ct-tune .seg button { border: 0; border-radius: 6px; background: none; color: var(--dim25); font-weight: 400; text-shadow: none; }
+.m2512 #controls .ct-tune .seg button.on { background: var(--hot25); color: #10202c; font-weight: 600; }
+.m2512 #controls .ct-tune input[type=range]::-webkit-slider-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--ink25); }
+/* the play signs step aside: the goal is told in the pause, and the game's picture is seen clean */
+.m2512 body:has(:is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover):not(.hidden)) :is(#hud, #hud *) { visibility: hidden !important; }
+@media (min-width: 900px) and (min-height: 481px) {
+  .m2512 :is(#settings, #confirmnew, #slotconfirm, #gameover) > .menu { min-width: 0; justify-content: flex-end; align-self: flex-end; } .m2512 :is(#settings, #confirmnew, #slotconfirm, #gameover) > .menu > button { padding-inline: 0; } .m2512 :is(#settings, #confirmnew, #slotconfirm, #gameover) > .menu > button.sel::after { inset-inline: 0; }
+  .m2512 #settings > :is(.set-tabs, .set-panel, .set-desc) { width: calc(620 * var(--mu)); } .m2512 .slot-list { width: calc(540 * var(--mu)); }
+  .m2512 .slots-screen .slot-back { padding-inline: 0; }
+}
+.m2512 .slot-tag { margin-inline: 10px; }   /* (in Hebrew it stood on the name) */
+.m2512 #controls .ct-tune .seg button { flex: 1 1 auto; padding-inline: 4px; }   /* (Hebrew's long choices clear of the chosen one) */
+
+/* ---- INV-2512 (row 552; Dan, 25.12): the inventory and the journal in the same style. Colours, letters and place only: their
+   boxes keep their sizes (the pages are measured by them). `?inv2512=old`: as before */
+.i2512 #inventory { font-family: Rubik, system-ui, sans-serif; color: var(--ink25); background: rgba(3, 6, 13, 0.8); }
+.i2512 .inv-panel { border: 0; background: none; box-shadow: none; } .i2512 .inv-panel::before, .i2512 .inv-panel::after { content: none; }
+@media (min-width: 900px) and (min-height: 481px) {
+  .i2512 #inventory { justify-content: flex-end; padding-right: calc(var(--right25) - 26px); box-sizing: border-box; background: linear-gradient(to left, rgba(3, 6, 13, 0.96), rgba(3, 6, 13, 0.92) 66%, rgba(3, 6, 13, 0.5) 82%, rgba(3, 6, 13, 0.12)); }
+}
+.i2512 .inv-tabs button { border: 0; background: none; color: var(--dim25); font-weight: 500; letter-spacing: normal; text-transform: none; font-size: 22px; padding: 4px 14px 7px; text-shadow: none; }
+.i2512 .inv-tabs button:first-child { padding-inline-start: 0; }
+.i2512 .inv-tabs button:is(:hover, :focus-visible) { color: var(--ink25); }
+.i2512 .inv-tabs button[aria-selected="true"] { color: var(--ink25); background: linear-gradient(var(--hot25), var(--hot25)) bottom / 100% 3px no-repeat; box-shadow: none; }
+.i2512 .inv-ctr { border-color: transparent; background: none; font-weight: 500; text-shadow: none; } .i2512 .inv-ctr:hover { border-color: var(--line25); }
+.i2512 :is(.inv-ctr, .inv-item).sel { border-color: var(--hot25); border-radius: 8px; background: rgba(255, 210, 138, 0.16); box-shadow: none; }
+.i2512 .inv-big { background: radial-gradient(circle at 50% 48%, rgba(120, 210, 240, 0.2), rgba(120, 210, 240, 0) 68%); }
+.i2512 .inv-item { border-color: var(--line25); border-radius: 8px; background: rgba(155, 210, 230, 0.07); } .i2512 .inv-item:hover:not(.sel) { border-color: var(--dim25); }
+.i2512 .inv-free { border-color: rgba(155, 210, 230, 0.08); border-radius: 8px; background: none; }
+.i2512 .inv-item em { border-radius: 4px; color: var(--hot25); font-weight: 600; text-shadow: none; background: rgba(3, 6, 13, 0.8); }
+.i2512 .inv-panel h3.inv-name { color: var(--ink25); font-weight: 500; } .i2512 .inv-name span { color: var(--hot25); font-weight: 500; }
+.i2512 :is(.inv-desc, .inv-hint, .inv-pager, .inv-empty) { color: var(--dim25); }
+.i2512 :is(.inv-close, .inv-more, .inv-use, .inv-pager button) { border-color: transparent; border-radius: 6px; background: none; color: var(--ink25); font-weight: 500; text-shadow: none; }
+.i2512 .inv-use { color: #10202c; background: var(--hot25); }
+.i2512 :is(.inv-close, .inv-more, .inv-pager button:not(:disabled)):is(:hover, :focus-visible) { background: rgba(155, 210, 230, 0.14); border-color: transparent; }
+.i2512 .inv-use:is(:hover, :focus-visible) { background: #ffe0ae; border-color: transparent; }
+.i2512 .inv-now { background: none; border-color: var(--hot25); } .i2512 .inv-now small { color: var(--hot25); font-weight: 500; }
+.i2512 .inv-obj b { color: var(--ink25); font-weight: 500; } .i2512 .inv-obj .s { color: var(--dim25); }
+.i2512 .inv-panel .inv-lines h3 { color: var(--hot25); font-weight: 500; }
+.i2512 .inv-secs button { border-color: transparent; color: var(--dim25); } .i2512 .inv-secs button:is(:hover, :focus-visible) { border-color: transparent; color: var(--ink25); background: rgba(155, 210, 230, 0.1); }
+.i2512 .inv-secs button.sel { color: var(--ink25); font-weight: 500; border-color: transparent; border-inline-start-color: var(--hot25); background: linear-gradient(to right, rgba(255, 210, 138, 0.2), rgba(255, 210, 138, 0.05)); }
+.i2512 .inv-big { border-color: transparent; } .i2512 .inv-big::before, .i2512 .inv-big::after { content: none; }
+.i2512 body:has(#inventory:not(.hidden)) :is(#hud, #hud *) { visibility: hidden !important; }
+.i2512 .jb-now .inv-obj .s { color: var(--ink25); } .i2512 .jb-now .inv-obj .s.ok, .i2512 :is(.jb-w, .jb-st, .jb-part.done, .jb-line) { color: var(--dim25); }
+.i2512 .jb-now .inv-obj .s:not(.ok)::before, .i2512 .jb-part:not(.done) .x::before, .i2512 .jb-chev { color: var(--hot25); }
+.i2512 :is(.jb-now .inv-obj .s.ok, .jb-part.done .x)::before, .i2512 .inv-fin { color: #8fd6b4; font-weight: 500; }
+.i2512 .jb-rows li.jb-div { color: var(--dim25); font-weight: 500; }
+.i2512 .jb-row { color: var(--ink25); } .i2512 :is(.jb-ch, .jb-task) .t { font-weight: 500; } .i2512 .jb-ch.cur .t { color: var(--hot25); }
+.i2512 .jb-row.fin { color: var(--dim25); } .i2512 .jb-row.fin .t { font-weight: 400; text-decoration-color: rgba(169, 201, 214, 0.5); }
+.i2512 .jb-row:is(:hover, :focus-visible) { border-color: transparent; background: rgba(155, 210, 230, 0.1); }
+.i2512 .jb-row.sel { color: var(--ink25); border-color: transparent; border-inline-start-color: var(--hot25); background: linear-gradient(to right, rgba(255, 210, 138, 0.2), rgba(255, 210, 138, 0.05)); }
+.i2512 #inventory .h613-btn { border: 1px solid var(--line25); border-radius: 6px; background: rgba(155, 210, 230, 0.08); color: var(--ink25); font-weight: 500; text-shadow: none; }
+.i2512 #inventory .h613-btn:is(:hover, :focus-visible) { border-color: var(--hot25); } .i2512 #inventory .h613-btn.h613-sol { border-color: var(--hot25); color: var(--hot25); }
+@media (max-width: 899px), (max-height: 480px) { .i2512 .inv-tabs button { font-size: 14px; padding: 6px 10px 5px; } }   /* (a small window: the tabs as low as before, nothing spills) */
+
+/* ---- BUTTONS-2612 (row 564; Dan, 26.12: "in the whole game, on the choice screens too, as the ferry's and the vehicles': no
+   trace of the old one"): the choice lists (the ferry, the cart, the ships, the holomap's flights, a keypad), the shops, the
+   story's picture choices and the close-ups' cross. Look only: the keys and the order as they were. `?buttons2612=old` */
+/* any menu's button not named above */
+.b2612 .menu button, .b2612 .langs button { border: 0; background: none; box-shadow: none; animation: none; color: var(--dim25); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.b2612 .menu button:is(.sel, :hover, :focus-visible) { background: none; animation: none; color: var(--ink25); } .b2612 .menu button:hover:not(.sel)::after { content: none; }
+.b2612 .seg button.on { background: var(--hot25); color: #10202c; border-color: transparent; }
+/* the panel: the pause's column at the right, the game in sight at the left */
+.b2612 #shop { font-family: Rubik, system-ui, sans-serif; color: var(--ink25); border: 0; border-radius: 0; box-shadow: none; }
+.b2612 #shop h2 { color: var(--ink25); font-weight: 500; line-height: 1.15; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7); }
+.b2612 #shop:not(.choice) { inset: 0; width: auto; max-height: none; transform: none; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px 20px; background: rgba(3, 6, 13, 0.84); overflow: hidden auto; }
+.b2612 #shop.hidden { display: none; }
+.b2612 #shop:not(.choice) > h2 { font-size: max(22px, calc(32 * var(--mu))); margin: 0 0 calc(14 * var(--mu)); max-width: calc(560 * var(--mu)); text-wrap: balance; }
+.b2612 #shop button { font-family: inherit; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--dim25); font-weight: 400; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); transition: color 0.12s; }
+.b2612 #shop button:hover { background: none; color: var(--ink25); }
+.b2612 #shop button b { color: var(--hot25); font-weight: 500; } .b2612 #shop button b:empty { display: none; }
+/* a line of a list */
+.b2612 #shop:not(.goods, .choice) button, .b2612 #shop .leave { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; width: auto; min-height: max(40px, calc(46 * var(--mu))); margin: 0; padding: 0; gap: 0; font-size: max(18px, calc(24 * var(--mu))); }
+.b2612 #shop:not(.goods, .choice) button b { margin-inline-start: 0.9em; font-size: 0.72em; }
+.b2612 #shop:not(.goods, .choice) button.sel, .b2612 #shop .leave.sel { color: var(--ink25); font-weight: 500; background: none; }
+.b2612 #shop:not(.goods, .choice) button.sel { font-size: max(21px, calc(30 * var(--mu))); }
+.b2612 #shop:not(.goods, .choice) button.sel::before, .b2612 #shop .leave.sel::before, .b2612 #shop.choice .item.plain.sel span::before { display: inline-block; content: ''; flex: none; width: 0.66em; height: 0.66em; margin-inline-end: 0.4em; background: var(--suns25) center / contain no-repeat; }
+.b2612 #shop:not(.goods, .choice) button.sel::after, .b2612 #shop .leave.sel::after, .b2612 #shop.choice .item.plain.sel span::after { content: ''; position: absolute; inset: auto 0 1px 0; height: 3px; border-radius: 2px; background: var(--hot25); }
+.b2612 #shop:not(.goods, .choice) .leave { margin-top: calc(14 * var(--mu)); font-size: max(16px, calc(20 * var(--mu))); } .b2612 #shop:not(.goods, .choice) .leave.sel { font-size: max(18px, calc(24 * var(--mu))); }
+/* the shops: a thing's row, lit from its side as a save's */
+.b2612 #shop.goods > * { width: min(max(780px, calc(800 * var(--mu))), 100%); } .b2612 #shop.goods { font-size: max(15px, calc(16 * var(--mu))); } .b2612 #shop.goods button.item { font-size: 1em; } .b2612 #shop :is(.shop-name, .shop-price) { font-size: 1.12em; } .b2612 #shop :is(.shop-what, .shop-why) { font-size: 0.95em; } .b2612 #shop.goods h2 { font-size: max(22px, calc(30 * var(--mu))); }
+.b2612 #shop > .purse { display: flex; align-items: center; gap: 6px; margin: calc(-8 * var(--mu)) 0 calc(12 * var(--mu)); font-size: max(16px, calc(19 * var(--mu))); } .b2612 #shop.goods .shop-body { flex: 0 1 auto; }
+.b2612 #shop.goods button.item { border-radius: 8px; margin: 3px 0; text-shadow: none; } .b2612 #shop.goods button.item:hover:not(.sel) { background: rgba(155, 210, 230, 0.1); }
+.b2612 #shop.goods button.item.sel { color: var(--ink25); font-weight: 500; background: linear-gradient(to right, rgba(255, 210, 138, 0.24), rgba(255, 210, 138, 0.05)); box-shadow: inset 3px 0 0 var(--hot25); }
+.b2612 #shop.goods .item .pic { border-radius: 6px; background: rgba(155, 210, 230, 0.1); }
+.b2612 #shop.goods .leave { margin: 10px 0 4px 8px; font-size: max(16px, calc(20 * var(--mu))); }
+.b2612 #shop :is(.coins, .shop-price) { color: var(--hot25); font-weight: 500; } .b2612 #shop .shop-head .coins { border: 0; }
+.b2612 .shop-big { border: 0; background: radial-gradient(circle at 50% 48%, rgba(120, 210, 240, 0.2), rgba(120, 210, 240, 0) 68%); } .b2612 .shop-big::before, .b2612 .shop-big::after { content: none; }
+.b2612 .shop-name { font-weight: 500; } .b2612 .shop-what { color: var(--ink25); } .b2612 .shop-why:not(.no) { color: var(--dim25); }
+/* the story's choice: the pictures stay, their frame in the menus' gold */
+.b2612 #shop.choice { background: linear-gradient(0deg, rgba(3, 6, 13, 0.95) 20%, rgba(3, 6, 13, 0.7) 68%, rgba(3, 6, 13, 0.25) 86%, rgba(3, 6, 13, 0)); }
+.b2612 #shop.choice .shot { border: 0; border-radius: 8px; } .b2612 #shop.choice .item.sel .shot { box-shadow: 0 0 0 3px var(--hot25); }
+.b2612 #shop.choice .item span { color: var(--dim25); font-weight: 400; } .b2612 #shop.choice .item.sel span { color: var(--ink25); font-weight: 500; }
+.b2612 #shop.choice .item.plain { flex-direction: row; justify-content: center; max-width: none; margin: 0; } .b2612 #shop.choice .item.plain span { position: relative; padding: 4px 0 8px; border: 0; border-radius: 0; font-size: max(16px, calc(20 * var(--mu))); }
+@media (min-width: 900px) and (min-height: 481px) {
+  .b2612 #shop:not(.choice) { align-items: flex-end; padding: 24px var(--right25); background: linear-gradient(to left, rgba(3, 6, 13, 0.93), rgba(3, 6, 13, 0.82) 32%, rgba(3, 6, 13, 0) 74%); }
+  .b2612 #shop.goods { background: linear-gradient(to left, rgba(3, 6, 13, 0.96), rgba(3, 6, 13, 0.92) 60%, rgba(3, 6, 13, 0.5) 78%, rgba(3, 6, 13, 0.1)); }
+  .b2612 #shop:not(.choice, .goods) > h2 { text-align: right; }
+}
+.b2612 body:has(#shop:not(.hidden)) :is(#hud, #hud *) { visibility: hidden !important; }
+/* the close-ups' cross */
+.b2612 #closeup613 button { border: 0 !important; background: none !important; color: var(--dim25) !important; font-weight: 400 !important; } .b2612 #closeup613 button:is(:hover, :focus-visible) { color: var(--hot25) !important; }
+/* (Hebrew: a shop reads from the right: the things at the right with their pictures first, the large one at the left) */
+.b2612:is([lang="he"], [dir="rtl"]) #shop.goods { direction: rtl; }
+@media (min-width: 900px) and (min-height: 481px) { .b2612:is([lang="he"], [dir="rtl"]) #shop.goods { align-items: flex-start; } }
+.b2612:is([lang="he"], [dir="rtl"]) #shop.goods button.item.sel { background: linear-gradient(to left, rgba(255, 210, 138, 0.24), rgba(255, 210, 138, 0.05)); box-shadow: inset -3px 0 0 var(--hot25); }
+.b2612:is([lang="he"], [dir="rtl"]) #shop.goods button.item { padding: 6px 6px 6px 12px; } .b2612:is([lang="he"], [dir="rtl"]) #shop.goods button.leave { display: flex; width: fit-content; margin: 10px 8px 4px auto; }

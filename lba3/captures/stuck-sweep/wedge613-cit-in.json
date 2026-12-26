@@ -1,0 +1,27 @@
+{
+ "tag": "wedge613-cit-in",
+ "save": "base-13",
+ "when": "2026-12-08T14:08:54.587Z",
+ "areas": [
+  {
+   "id": "citadel",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 293,
+   "samples": 108,
+   "tried": 108,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 254,
+    "fast": 670,
+    "all": 959
+   },
+   "dressed": null
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+{
+ "tag": "after",
+ "query": "clothes177=1",
+ "switch": true,
+ "cast": [
+  "gilbert",
+  "bram",
+  "farmerA",
+  "farmerA_b",
+  "twinsen",
+  "desertkid",
+  "desertkid_b",
+  "tarra"
+ ],
+ "res": {
+  "game-a": {
+   "calls": 227,
+   "tris": 1018498,
+   "programs": 97,
+   "geometries": 1462
+  },
+  "c-gilbert": {
+   "calls": 367,
+   "tris": 1334117,
+   "programs": 97,
+   "geometries": 1464
+  },
+  "c3-gilbert": {
+   "calls": 285,
+   "tris": 1265612,
+   "programs": 97,
+   "geometries": 1464
+  },
+  "c-bram": {
+   "calls": 368,
+   "tris": 1335195,
+   "programs": 97,
+   "geometries": 1465
+  },
+  "c3-bram": {
+   "calls": 290,
+   "tris": 1266978,
+   "programs": 97,
+   "geometries": 1465
+  },
+  "c-farmerA": {
+   "calls": 367,
+   "tris": 1332607,
+   "programs": 97,
+   "geometries": 1466
+  },
+  "c3-farmerA": {
+   "calls": 299,
+   "tris": 1308816,
+   "programs": 97,
+   "geometries": 1466
+  },
+  "c-farmerA_b": {
+   "calls": 363,
+   "tris": 1329163,
+   "programs": 97,
+   "geometries": 1467
+  },
+  "c3-farmerA_b": {
+   "calls": 301,
+   "tris": 1299222,
+   "programs": 97,
+   "geometries": 1467
+  },
+  "c-desertkid": {
+   "calls": 357,
+   "tris": 1324609,
+   "programs": 97,
+   "geometries": 1468
+  },
+  "c3-desertkid": {
+   "calls": 310,
+   "tris": 1309614,
+   "programs": 97,
+   "geometries": 1468
+  },
+  "c-desertkid_b": {
+   "calls": 353,
+   "tris": 1323521,
+   "programs": 97,
+   "geometries": 1469
+  },
+  "c3-desertkid_b": {
+   "calls": 316,
+   "tris": 1318238,
+   "programs": 97,
+   "geometries": 1469
+  },
+  "c-tarra": {
+   "calls": 350,
+   "tris": 1315921,
+   "programs": 97,
+   "geometries": 1470
+  },
+  "c3-tarra": {
+   "calls": 318,
+   "tris": 1322062,
+   "programs": 97,
+   "geometries": 1470
+  }
+ },
+ "errs": []
+}

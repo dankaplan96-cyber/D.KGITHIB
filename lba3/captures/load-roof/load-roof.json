@@ -1,0 +1,536 @@
+{
+ "zeelich-mill": {
+  "placed": {
+   "y": 6,
+   "stable": true,
+   "safe": {
+    "x": 2395,
+    "z": -19.5,
+    "y": 6
+   }
+  },
+  "saved": {
+   "room": "zeelich",
+   "x": 2395,
+   "z": -19.5,
+   "floor": {
+    "x": 2395,
+    "z": -19.5,
+    "y": 6
+   }
+  },
+  "first": {
+   "room": "zeelich",
+   "at": [
+    2395,
+    6,
+    -19.5
+   ],
+   "off": 0,
+   "overlap": 0,
+   "inside": false,
+   "ways": 7
+  },
+  "saved2": {
+   "room": "zeelich",
+   "x": 2395,
+   "z": -19.5,
+   "floor": {
+    "x": 2395,
+    "z": -19.5,
+    "y": 6
+   }
+  },
+  "second": {
+   "room": "zeelich",
+   "at": [
+    2395,
+    6,
+    -19.5
+   ],
+   "off": 0,
+   "overlap": 0,
+   "inside": false,
+   "ways": 7,
+   "walked": 1.96,
+   "after": 6
+  }
+ },
+ "zeelich-canopy": {
+  "placed": {
+   "y": 6,
+   "stable": true,
+   "safe": {
+    "x": 2389.4,
+    "z": 22.5,
+    "y": 6
+   }
+  },
+  "saved": {
+   "room": "zeelich",
+   "x": 2389.4,
+   "z": 22.5,
+   "floor": {
+    "x": 2389.4,
+    "z": 22.5,
+    "y": 6
+   }
+  },
+  "first": {
+   "room": "zeelich",
+   "at": [
+    2389.4,
+    6,
+    22.5
+   ],
+   "off": 0,
+   "overlap": 0,
+   "inside": false,
+   "ways": 7
+  },
+  "saved2": {
+   "room": "zeelich",
+   "x": 2389.4,
+   "z": 22.5,
+   "floor": {
+    "x": 2389.4,
+    "z": 22.5,
+    "y": 6
+   }
+  },
+  "second": {
+   "room": "zeelich",
+   "at": [
+    2389.4,
+    6,
+    22.5
+   ],
+   "off": 0,
+   "overlap": 0,
+   "inside": false,
+   "ways": 7,
+   "walked": 1.81,
+   "after": 6
+  }
+ },
+ "hamalayi-landing": {
+  "placed": {
+   "y": 2.98,
+   "stable": true,
+   "safe": {
+    "x": 4294.3,
+    "z": 58.1,
+    "y": 2.98
+   }
+  },
+  "saved": {
+   "room": "hamalayi",
+   "x": 4294.3,
+   "z": 58.1,
+   "floor": {
+    "x": 4294.3,
+    "z": 58.1,
+    "y": 2.981
+   }
+  },
+  "first": {
+   "room": "hamalayi",
+   "at": [
+    4294.3,
+    2.98,
+    58.1
+   ],
+   "off": 0,
+   "overlap": 0,
+   "inside": false,
+   "ways": 8
+  },
+  "saved2": {
+   "room": "hamalayi",
+   "x": 4294.3,
+   "z": 58.1,
+   "floor": {
+    "x": 4294.3,
+    "z": 58.1,
+    "y": 2.981
+   }
+  },
+  "second": {
+   "room": "hamalayi",
+   "at": [
+    4294.3,
+    2.98,
+    58.1
+   ],
+   "off": 0,
+   "overlap": 0,
+   "inside": false,
+   "ways": 8,
+   "walked": 1.95,
+   "after": 2.9
+  }
+ },
+ "citadel-stair": {
+  "placed": {
+   "y": 2.78,
+   "stable": false,
+   "safe": {
+    "x": -1.7,
+    "z": 39.5,
+    "y": 2.33
+   }
+  },
+  "saved": {
+   "room": null,
+   "x": -1.7000000000000002,
+   "z": 39.5,
+   "floor": {
+    "x": -1.7000000000000002,
+    "z": 39.5,
+    "y": 2.33
+   }
+  },
+  "first": {
+   "room": null,
+   "at": [
+    -1.7,
+    2.33,
+    39.5
+   ],
+   "off": 109.71,
+   "overlap": 0,
+   "inside": false,
+   "ways": 8
+  },
+  "saved2": {
+   "room": null,
+   "x": -1.7000000000000002,
+   "z": 39.5,
+   "floor": {
+    "x": -1.7000000000000002,
+    "z": 39.5,
+    "y": 2.33
+   }
+  },
+  "second": {
+   "room": null,
+   "at": [
+    -1.7,
+    2.33,
+    39.5
+   ],
+   "off": 109.71,
+   "overlap": 0,
+   "inside": false,
+   "ways": 8,
+   "walked": 4.14,
+   "after": 2.33
+  }
+ },
+ "C": {
+  "noFloor": {
+   "room": "zeelich",
+   "at": [
+    2395,
+    14.75,
+    -19.5
+   ],
+   "off": 0,
+   "overlap": 0,
+   "inside": false,
+   "ways": 7,
+   "walked": 1.79,
+   "after": 14.75
+  },
+  "gone": {
+   "room": "zeelich",
+   "at": [
+    2395,
+    14.75,
+    -19.5
+   ],
+   "off": 0,
+   "overlap": 0,
+   "inside": false,
+   "ways": 7,
+   "walked": 1.79,
+   "after": 14.75
+  },
+  "moved": {
+   "room": "zeelich",
+   "at": [
+    2398,
+    21,
+    -19.5
+   ],
+   "off": 0,
+   "overlap": 0,
+   "inside": false,
+   "ways": 8,
+   "walked": 1.96,
+   "after": 21
+  }
+ },
+ "E": [
+  {
+   "at": [
+    -67.8,
+    -61.7
+   ],
+   "top": 6.52,
+   "land": -1.62,
+   "y": 6.52,
+   "off": 0
+  },
+  {
+   "at": [
+    40.2,
+    -119.3
+   ],
+   "top": 7.01,
+   "land": 1.7,
+   "y": 7.01,
+   "off": 0
+  },
+  {
+   "at": [
+    -35.5,
+    -38.9
+   ],
+   "top": 7.65,
+   "land": 1.85,
+   "y": 7.65,
+   "off": 0
+  }
+ ],
+ "H": {
+  "zeelich-mill": {
+   "placed": {
+    "y": 6,
+    "stable": true,
+    "safe": {
+     "x": 2395,
+     "z": -19.5,
+     "y": null
+    }
+   },
+   "saved": {
+    "room": "zeelich",
+    "x": 2395,
+    "z": -19.5,
+    "floor": null
+   },
+   "first": {
+    "room": "zeelich",
+    "at": [
+     2395,
+     14.75,
+     -19.5
+    ],
+    "off": 0,
+    "overlap": 0,
+    "inside": false,
+    "ways": 7
+   },
+   "saved2": {
+    "room": "zeelich",
+    "x": 2395,
+    "z": -19.5,
+    "floor": null
+   },
+   "second": {
+    "room": "zeelich",
+    "at": [
+     2395,
+     14.75,
+     -19.5
+    ],
+    "off": 0,
+    "overlap": 0,
+    "inside": false,
+    "ways": 7,
+    "walked": 1.79,
+    "after": 14.75
+   }
+  },
+  "zeelich-canopy": {
+   "placed": {
+    "y": 6,
+    "stable": true,
+    "safe": {
+     "x": 2389.4,
+     "z": 22.5,
+     "y": null
+    }
+   },
+   "saved": {
+    "room": "zeelich",
+    "x": 2389.4,
+    "z": 22.5,
+    "floor": null
+   },
+   "first": {
+    "room": "zeelich",
+    "at": [
+     2389.4,
+     9.6,
+     22.5
+    ],
+    "off": 0,
+    "overlap": 0,
+    "inside": false,
+    "ways": 8
+   },
+   "saved2": {
+    "room": "zeelich",
+    "x": 2388.2,
+    "z": 22.8,
+    "floor": null
+   },
+   "second": {
+    "room": "zeelich",
+    "at": [
+     2388.2,
+     9.6,
+     22.8
+    ],
+    "off": 1.24,
+    "overlap": 0,
+    "inside": false,
+    "ways": 8,
+    "walked": 1.96,
+    "after": 9.6
+   }
+  },
+  "hamalayi-landing": {
+   "placed": {
+    "y": 2.98,
+    "stable": true,
+    "safe": {
+     "x": 4294.3,
+     "z": 58.1,
+     "y": null
+    }
+   },
+   "saved": {
+    "room": "hamalayi",
+    "x": 4294.3,
+    "z": 58.1,
+    "floor": null
+   },
+   "first": {
+    "room": "hamalayi",
+    "at": [
+     4294.3,
+     2.95,
+     58.85
+    ],
+    "off": 0.75,
+    "overlap": 0,
+    "inside": false,
+    "ways": 8
+   },
+   "saved2": {
+    "room": "hamalayi",
+    "x": 4294.3,
+    "z": 58.85,
+    "floor": null
+   },
+   "second": {
+    "room": "hamalayi",
+    "at": [
+     4294.3,
+     2.95,
+     58.85
+    ],
+    "off": 0.75,
+    "overlap": 0,
+    "inside": false,
+    "ways": 8,
+    "walked": 1.95,
+    "after": 2.86
+   }
+  },
+  "citadel-stair": {
+   "placed": {
+    "y": 2.78,
+    "stable": false,
+    "safe": {
+     "x": -1.7,
+     "z": 39.5,
+     "y": null
+    }
+   },
+   "saved": {
+    "room": null,
+    "x": -1.7000000000000002,
+    "z": 39.5,
+    "floor": null
+   },
+   "first": {
+    "room": null,
+    "at": [
+     -1.7,
+     2.33,
+     39.5
+    ],
+    "off": 109.71,
+    "overlap": 0,
+    "inside": false,
+    "ways": 8
+   },
+   "saved2": {
+    "room": null,
+    "x": -1.7000000000000002,
+    "z": 39.5,
+    "floor": null
+   },
+   "second": {
+    "room": null,
+    "at": [
+     -1.7,
+     2.33,
+     39.5
+    ],
+    "off": 109.71,
+    "overlap": 0,
+    "inside": false,
+    "ways": 8,
+    "walked": 4.14,
+    "after": 2.33
+   }
+  }
+ },
+ "Eold": [
+  {
+   "at": [
+    -67.8,
+    -61.7
+   ],
+   "top": 6.52,
+   "land": -1.62,
+   "y": 6.52,
+   "off": 0
+  },
+  {
+   "at": [
+    40.2,
+    -119.3
+   ],
+   "top": 7.01,
+   "land": 1.7,
+   "y": 7.01,
+   "off": 0
+  },
+  {
+   "at": [
+    -35.5,
+    -38.9
+   ],
+   "top": 7.65,
+   "land": 1.85,
+   "y": 7.65,
+   "off": 0
+  }
+ ]
+}

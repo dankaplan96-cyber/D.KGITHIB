@@ -1,0 +1,302 @@
+{
+ "00-overview": {
+  "calls": 385,
+  "tris": 1133618,
+  "people": []
+ },
+ "01-quay": {
+  "calls": 338,
+  "tris": 939863,
+  "people": [
+   "corvel",
+   "fish",
+   "marketkid"
+  ]
+ },
+ "02-fish-stall": {
+  "calls": 256,
+  "tris": 677709,
+  "people": [
+   "fish",
+   "net"
+  ]
+ },
+ "03-tavern-corner": {
+  "calls": 281,
+  "tris": 859013,
+  "people": [
+   "reg1",
+   "reg2"
+  ]
+ },
+ "04-west-green": {
+  "calls": 194,
+  "tris": 579074,
+  "people": [
+   "isolt",
+   "swing"
+  ]
+ },
+ "05-kitchen-garden": {
+  "calls": 217,
+  "tris": 579583,
+  "people": []
+ },
+ "06-back-yard-west": {
+  "calls": 190,
+  "tris": 542145,
+  "people": [
+   "potter",
+   "oldman"
+  ]
+ },
+ "07-back-yard-east": {
+  "calls": 148,
+  "tris": 386763,
+  "people": [
+   "eastkid"
+  ]
+ },
+ "08-east-lawn": {
+  "calls": 253,
+  "tris": 756104,
+  "people": [
+   "baker"
+  ]
+ },
+ "09-upper-terrace": {
+  "calls": 212,
+  "tris": 654538,
+  "people": []
+ },
+ "10-library-gardens": {
+  "calls": 103,
+  "tris": 295862,
+  "people": [
+   "olwen"
+  ]
+ },
+ "11-market": {
+  "calls": 238,
+  "tris": 700788,
+  "people": [
+   "milo"
+  ]
+ },
+ "12-crops": {
+  "calls": 152,
+  "tris": 548585,
+  "people": [
+   "anselm"
+  ]
+ },
+ "13-west-pier": {
+  "calls": 62,
+  "tris": 202491,
+  "people": []
+ },
+ "14-west-pier-side": {
+  "calls": 57,
+  "tris": 208231,
+  "people": []
+ },
+ "15-west-pier-head": {
+  "calls": 42,
+  "tris": 152377,
+  "people": []
+ },
+ "18-windmill": {
+  "calls": 139,
+  "tris": 432616,
+  "people": [
+   "miller",
+   "millhand"
+  ]
+ },
+ "19-bandstand": {
+  "calls": 242,
+  "tris": 616819,
+  "people": [
+   "fiddler",
+   "listener",
+   "eastkid"
+  ]
+ },
+ "20-beach-boat": {
+  "calls": 100,
+  "tris": 336614,
+  "people": []
+ },
+ "21-west-meadow": {
+  "calls": 181,
+  "tris": 529772,
+  "people": [
+   "walker",
+   "mender"
+  ]
+ },
+ "22-street-bunting": {
+  "calls": 337,
+  "tris": 995837,
+  "people": [
+   "baker",
+   "grocer",
+   "potter",
+   "shopper",
+   "marketkid",
+   "oldman"
+  ]
+ },
+ "23-lookout": {
+  "calls": 109,
+  "tris": 377080,
+  "people": []
+ },
+ "24-stone-ring": {
+  "calls": 85,
+  "tris": 305886,
+  "people": [
+   "stonekid"
+  ]
+ },
+ "25-ruined-tower": {
+  "calls": 82,
+  "tris": 239997,
+  "people": []
+ },
+ "26-west-houses": {
+  "calls": 181,
+  "tris": 527202,
+  "people": [
+   "walker",
+   "mender"
+  ]
+ },
+ "27-east-houses": {
+  "calls": 143,
+  "tris": 446777,
+  "people": [
+   "eastwife"
+  ]
+ },
+ "28-can-shy": {
+  "calls": 202,
+  "tris": 641409,
+  "people": [
+   "fiddler",
+   "listener",
+   "eastkid"
+  ]
+ },
+ "29-north-farm": {
+  "calls": 125,
+  "tris": 318983,
+  "people": [
+   "northfarm"
+  ]
+ },
+ "30-approach": {
+  "calls": 381,
+  "tris": 1080987,
+  "people": []
+ },
+ "31-tide-line": {
+  "calls": 96,
+  "tris": 326192,
+  "people": []
+ },
+ "32-door-path": {
+  "calls": 135,
+  "tris": 389351,
+  "people": [
+   "eastwife"
+  ]
+ },
+ "33-pier-seaward": {
+  "calls": 58,
+  "tris": 148700,
+  "people": []
+ },
+ "34-market": {
+  "calls": 214,
+  "tris": 550795,
+  "people": [
+   "baker",
+   "grocer",
+   "shopper",
+   "marketkid"
+  ]
+ },
+ "35-west-lane": {
+  "calls": 187,
+  "tris": 542540,
+  "people": [
+   "swing",
+   "mender"
+  ]
+ },
+ "36-mill-yard": {
+  "calls": 134,
+  "tris": 413272,
+  "people": [
+   "fisher",
+   "millhand"
+  ]
+ },
+ "37-north-fields": {
+  "calls": 184,
+  "tris": 546746,
+  "people": [
+   "northfarm"
+  ]
+ },
+ "38-quay-cargo": {
+  "calls": 106,
+  "tris": 281754,
+  "people": [
+   "docker1"
+  ]
+ },
+ "39-fountain": {
+  "calls": 225,
+  "tris": 568326,
+  "people": [
+   "reg2"
+  ]
+ },
+ "17-tavern-room": {
+  "room": "p68_tavern",
+  "keeper": true,
+  "calls": 27,
+  "tris": 30383
+ },
+ "cit-square": {
+  "calls": 267,
+  "tris": 1019292
+ },
+ "cit-twinsen-street": {
+  "calls": 381,
+  "tris": 1350726
+ },
+ "cit-harbour": {
+  "calls": 361,
+  "tris": 1320269
+ },
+ "16-edrin": {
+  "calls": 266,
+  "tris": 842095,
+  "people": [
+   "edrin",
+   "reg2",
+   "eastkid"
+  ]
+ },
+ "settings": {
+  "quality": "balanced",
+  "auto": false,
+  "res": "auto",
+  "w": 1280,
+  "h": 720,
+  "query": "?nocine&principal68=1"
+ }
+}

@@ -1,0 +1,73 @@
+
+=== chapter 4 (dig) fixture base-06 — t+0 s
+loaded: {"key":"dig","n":4,"room":"desert","outdoor":true,"state":"play","ms":14752,"areasMs":14400,"held":""}
+INFO [props613] dig kit pieces placed: 292, code-built in their place (kit not there yet): {}
+PASS ch04 MENU 
+      {"st":"pause","missing":[],"bench":[],"rows":8,"back":"pause","after":"play"}
+PASS ch04 EN 
+      {"he":[],"lang":"en","n":110}
+PASS ch04 TALKSIL 
+      {"body":"twinsen","play0":true,"dialog":false,"cutscene":false,"shop":false,"play1":true}
+PASS ch04 EPICK 
+      {"stars":1,"edges":1,"spots":48,"before":0,"after":0,"cases":[]}
+PASS ch04 LAMPS 
+      {"area":"desert","noonLit":[],"noonGlass":[],"noonShown":[],"keptByDay":[],"otherGlows":["desert#1096d0:0.125","esmerShuttle#1a5a8a:0.061","?#ff4a1c:0.126"],"lampGlass":264,"night":{"lit":20,"glass":3}}
+PASS ch04 WALK 
+      {"n":8,"near":51.4,"shake":0,"big":0,"at":[]}
+PASS ch04 TROUGH 
+      {"area":"desert","boxes":128,"edges":7,"found":0,"list":[]}
+PASS ch04 BANK 
+      {"area":"desert","terrains":1,"faces":18924,"banks":0,"fights":0,"holes":0,"at":[]}
+PASS ch04 STUCK 
+      {"area":"desert","patches":2,"cells":[135,384],"errs":[],"trapped":[],"wedges":[],"listed":0,"capped":0}
+PASS ch04 TALKVIEW 
+      {"people":8,"judged":8,"ok":"faces clear","hid":[],"out":[],"none":0}
+PASS ch04 PEOPLES 
+      {"short":[],"strangers":[],"twinsun":{"quetch":46,"bunny":20,"grobo":18,"esmer":6,"elf":1,"sphero":6,"mole":2,"bee":2,"tri":3},"zeelich":{"esmer":36,"bunny":2,"grobo":2,"bee":10,"mole":14,"tri":8,"quetch":2,"sphero":2}}
+PASS ch04 TALKS 
+      []
+PASS ch04 SCENE 
+      {"trigger":{"r0":"ok","state":"play","mid":[null,null],"end":[1,1]},"opening":{"pre":{"live":false,"why":"scene:dialog","state":"play","trans":false,"cutscene":false,"cine":false,"log":[{"why":"scene:dialog","t":37.17,"end":38.67,"deferred":false},{"why":"scen
+
+=== chapter 5 (steam) fixture base-07 — t+67 s
+INFO [props613] dig kit pieces placed: 451, code-built in their place (kit not there yet): {"138hamalayi:pack":1}
+loaded: {"key":"steam","n":5,"room":"desert","outdoor":true,"state":"play","ms":1634,"areasMs":1451,"held":""}
+INFO [props613] steam kit pieces placed: 451, code-built in their place (kit not there yet): {"138hamalayi:pack":1}
+PASS ch05 MENU 
+      {"st":"pause","missing":[],"bench":[],"rows":8,"back":"pause","after":"play"}
+PASS ch05 EN 
+      {"he":[],"lang":"en","n":76}
+PASS ch05 TALKSIL 
+      {"body":"twinsen","play0":true,"dialog":false,"cutscene":false,"shop":false,"play1":true}
+PASS ch05 EPICK 
+      {"stars":1,"edges":1,"spots":48,"before":0,"after":0,"cases":[]}
+PASS ch05 LAMPS 
+      {"area":"desert","noonLit":[],"noonGlass":[],"noonShown":[],"keptByDay":[],"otherGlows":["desert#1096d0:0.125","esmerShuttle#1a5a8a:0.061","?#ff4a1c:0.126"],"lampGlass":267,"night":{"lit":20,"glass":3}}
+PASS ch05 WALK 
+      {"n":14,"near":111.8,"shake":0,"big":0,"at":[]}
+PASS ch05 TROUGH 
+      {"area":"desert","boxes":128,"edges":7,"found":0,"list":[]}
+PASS ch05 BANK 
+      {"area":"desert","terrains":1,"faces":19076,"banks":0,"fights":0,"holes":0,"at":[]}
+PASS ch05 STUCK 
+      {"area":"desert","patches":2,"cells":[514,440],"errs":[],"trapped":[],"wedges":[],"listed":0,"capped":0}
+PASS ch05 TALKVIEW 
+      {"people":14,"judged":14,"ok":"faces clear","hid":[],"out":[],"none":0}
+PASS ch05 PEOPLES 
+      {"short":[],"strangers":[],"twinsun":{"quetch":46,"bunny":20,"grobo":18,"esmer":6,"elf":1,"sphero":6,"mole":2,"bee":2,"tri":3},"zeelich":{"esmer":36,"bunny":2,"grobo":2,"bee":10,"mole":14,"tri":8,"quetch":2,"sphero":2}}
+PASS ch05 TALKS 
+      []
+PASS ch05 SCENE 
+      {"trigger":{"r0":"ok","state":"play","mid":[null,null],"end":[1,1]},"opening":{"pre":{"live":false,"why":"scene:dialog","state":"play","trans":false,"cutscene":false,"cine":false,"log":[{"why":"scene:dialog","t":93.28,"end":94.78,"deferred":false},{"why":"scen
+
+--- FEEDBACK-GUARD per chapter (automated runtime only, SwiftShader; the defaults; 78 s) ---
+ch  key          MENU    EN      TALKSIL EPICK   LAMPS   WALK    TALKS   TROUGH  BANK    STUCK   TALKVIEWSCENE   PEOPLES 
+ 4  dig          PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    
+ 5  steam        PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 26 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     0 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED
