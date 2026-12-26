@@ -94,6 +94,10 @@ function tubes(M, H) {
     const [i, o] = hubs.sort((p, q) => side * (A[p][0] - A[q][0])), ax = sub(A[o], A[i]), len = Math.hypot(...ax), G = new Map(), r0 = Math.hypot(...sub(A[I.find((t) => t.includes(i)).find((k) => k !== i)], A[i]));
     for (const [h, k] of [[i, 0.8], [o, 0.16]]) for (const j of new Set(I.filter((t) => t.includes(h)).flat())) if (j !== h) G.set(j, A[j].map((x, d) => A[h][d] + (x - A[h][d]) * k));
     G.set(i, A[i].map((x, d) => x - (ax[d] / len) * 0.45 * r0)); G.set(o, A[o].map((x, d) => x + (ax[d] / len) * 0.3 * r0));
+    // (a bee's stood in the air over the eye: down to the nearest thing under it, 3 mm in)
+    if (M.L.race === 'bee') { const mine = new Set(b); let best = null, m = Infinity; const own2 = [...G.values()]; for (let t = 0, c = P.pos.length / 3; t < c; t += 3) { if (mine.has(t)) continue; const q = [H.at(P, t), H.at(P, t + 1), H.at(P, t + 2)], z = mean(q); if (z[1] < eye[1] - 0.05 || z[1] > y1 || Math.abs(z[0]) > 0.3 || z[2] < 0.05 || z[0] * side < 0) continue;
+      for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6 - i; j++) { const o = [0, 1, 2].map((d) => (q[0][d] * i + q[1][d] * j + q[2][d] * (6 - i - j)) / 6); for (const e of own2) { const d = sub(o, e), l = Math.hypot(...d); if (l < m && d[1] <= 0.002) { m = l; best = d; } } } }
+      if (best && m > 0.002 && m < 0.1) { const f = (m + 0.003) / m; for (const [j, e] of G) G.set(j, e.map((x, d) => x + best[d] * f)); } }
     b.forEach((t, n) => I[n].forEach((j, k) => H.put(M, t + k, G.get(j)))); H.round(M, b); done++;
   }
   return done;
