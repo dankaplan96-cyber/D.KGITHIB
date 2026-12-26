@@ -23,6 +23,7 @@ import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, jar, railing } from './props.js';
 import { sackPile, boxStack, goodsShelf } from './roomdress.js';
 import { wears } from './roomkinds2312.js';   // (TEXROUND-2312)
+import { HOLES, opening } from './holes2512.js';   // (HOLES-2512: real openings; ?holes2512=old)
 
 export const TAVCELLAR_AT = { x: 8000, z: 0 };
 
@@ -96,7 +97,8 @@ export function buildTavCellarRoom(scene, physics) {
   const pitS = new THREE.Shape([new THREE.Vector2(AX1, -AZ1), new THREE.Vector2(SX1, -AZ1), new THREE.Vector2(SX1, -D / 2), new THREE.Vector2(AX1, -D / 2)]);
   pitS.holes.push(new THREE.Path(rim));
   k.add(new THREE.ShapeGeometry(pitS), pit, 0, 0.01, 0, 0, { rx: -Math.PI / 2 });
-  k.add(new THREE.ShapeGeometry(new THREE.Shape(rim)), MAT.flat('#0b0c10', 0.95), 0, 0.01, 0, 0, { rx: -Math.PI / 2 });
+  if (HOLES) opening(B.group, { pts: rim.map((p) => [p.x, -p.y]), depth: 3.2, dark: 2.4, wall: 'rubble', color: '#b8b4bc', name: 'drop' }).g.position.y = 0.012;
+  else k.add(new THREE.ShapeGeometry(new THREE.Shape(rim)), MAT.flat('#0b0c10', 0.95), 0, 0.01, 0, 0, { rx: -Math.PI / 2 });
   k.at(0, WH, 0, 0, () => railing(k, [[AX1 + 0.05, D / 2 - 0.1], [AX1 + 0.05, GZ + GW]], { h: 0.95, mat: railM, step: 0.45 }));
   k.at(0, WH, 0, 0, () => railing(k, [[AX1 + 0.05, GZ - GW], [AX1 + 0.05, AZ1 + 0.05], [SX0, AZ1 + 0.05]], { h: 0.95, mat: railM, step: 0.45 }));
   k.add(rbox(0.05, 0.05, 0.9, 0.01), railM, AX1 + 0.6, 0.03, GZ + 0.2, 0.5);   // (the broken rail, down on the cellar floor)

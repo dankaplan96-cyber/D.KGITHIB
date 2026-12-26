@@ -74,6 +74,7 @@ Object.assign(STR.en, {
   t163b_j_sky: 'The Other Sky: an engraving under the tour map; the shell\'s model shows another sky.',
   // ---- the lens outside
   t163b_tw_seal: 'An old Bù seal on this slab. The well-house shaft runs under the square.',
+  t163b_tw_cover: 'A Water Works cover. The old well-house shaft, down to the sewers.',   // (HOLES-2512: the line above only with ?holes2512=old)
   t163b_p_slab: 'Push the slab aside',
   t163b_p_shaft: 'Climb down the shaft',
   t163b_tw_slab: 'Rungs down the old shaft. The Project\'s heat pipe comes this way too.',

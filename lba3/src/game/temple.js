@@ -16,6 +16,7 @@ import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.js';
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the stalagmites by the east wall, into its corner)
 import { BU70 } from './bu70.js';   // (BU-70, ?bu70=new: the way up to the temple's upper hall)
+import { HOLES, stairwell } from './holes2512.js';   // (HOLES-2512: real openings; ?holes2512=old)
 
 export const TEMPLE = { x: 3830, z: 0 };
 
@@ -151,8 +152,9 @@ function buildTempleRoom(scene, physics) {
   // a stair down to the temple's older levels (LBA1's maze and halls: src/game/lba1places.js)
   {
     const sx = -6.5, sz = 5.4;
-    k.add(rbox(1.9, 0.12, 1.9, 0.03), MAT.flat('#0a0a10'), sx, 0.02, sz);
-    for (let i = 0; i < 4; i++) k.add(rbox(1.5, 0.08, 0.32, 0.02), MAT.stone('slate', 1), sx, 0.05 - i * 0.02, sz - 0.6 + i * 0.36);
+    if (HOLES) stairwell(B.group, sx, 0.012, sz, 1.85, 1.9);   // (HOLES-2512: a flight going down into the floor)
+    else k.add(rbox(1.9, 0.12, 1.9, 0.03), MAT.flat('#0a0a10'), sx, 0.02, sz);
+    if (!HOLES) for (let i = 0; i < 4; i++) k.add(rbox(1.5, 0.08, 0.32, 0.02), MAT.stone('slate', 1), sx, 0.05 - i * 0.02, sz - 0.6 + i * 0.36);
     for (const s of [-1, 1]) k.add(rbox(0.25, 0.5, 2.1, 0.04), rough, sx + s * 1.05, 0.25, sz);
     k.add(rbox(2.3, 0.3, 0.25, 0.04), rough, sx, 0.15, sz - 1.05);
     R.exits.push({ x: B.cx + sx, z: B.cz + sz + 0.4, r: 0.7, room: 'bumaze' });

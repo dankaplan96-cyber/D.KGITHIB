@@ -33,6 +33,7 @@ import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex, cargoCrate, barrel, chest } from './props.js';
 import { drawShip, SHIP_AT, SHIP_SOLID, OLDSHIP_KIT, OLDSHIP } from './oldship2312.js';   // (OLDSHIP-2312)
 import { wears } from './roomkinds2312.js';   // (TEXROUND-2312)
+import { HOLES, opening, rect, stairwell } from './holes2512.js';   // (HOLES-2512: real openings; ?holes2512=old)
 import { planGrid, reach, CELL, LAYER, T161_AT, T161_GRID, TDOORS, TPIT, T161_SPOT } from './temple161plan.js';
 import { friezeTex, reliefTex } from './temple.js';
 import { paintRoomBoard, lathe2 } from './bu70.js';
@@ -1241,8 +1242,10 @@ function buildDown(scene, physics) {
   // the stair down to the maze (lba1places.js bumaze), in the snakes' court by the altar
   {
     const i = 40.5, j = 54.5, y = Y(i, j);
-    k.add(rbox(1.9, 0.12, 1.9, 0.03), MAT.flat('#0a0a10'), X(i), y + 0.02, Z(j));
-    for (let n = 0; n < 4; n++) k.add(rbox(1.5, 0.08, 0.32, 0.02), MAT.stone('slate', 1), X(i), y + 0.05 - n * 0.02, Z(j) - 0.6 + n * 0.36);
+    // (HOLES-2512: a flight going down into the floor; it was four treads laid on a dark slab)
+    if (HOLES) stairwell(B.group, X(i), y + 0.012, Z(j), 1.85, 1.9);
+    else k.add(rbox(1.9, 0.12, 1.9, 0.03), MAT.flat('#0a0a10'), X(i), y + 0.02, Z(j));
+    if (!HOLES) for (let n = 0; n < 4; n++) k.add(rbox(1.5, 0.08, 0.32, 0.02), MAT.stone('slate', 1), X(i), y + 0.05 - n * 0.02, Z(j) - 0.6 + n * 0.36);
     for (const s of [-1, 1]) { k.add(rbox(0.25, 0.5, 2.1, 0.04), MAT.rubble('slate'), X(i) + s * 1.05, y + 0.25, Z(j)); B.col(X(i) + s * 1.05, Z(j), 0.13, 1.05, y + 0.5, { noStand: true }); }
     // (TEMPLE-163: the stair leads down to the tour's old last room first, the maze beyond it; the maze's way back
     //  still comes up here)
@@ -1461,7 +1464,9 @@ function buildWell(scene, physics) {
   R.entries = {};
   T.read('bu161_rope', 2.6, 1.6, 0.9);
   // the pit in the middle (LBA2's only way on: down into the upper temple)
-  k.add(new THREE.BoxGeometry(3 * CELL - 0.05, 0.02, 3 * CELL - 0.05), MAT.flat('#050407', 1), X(4.5), Y(4.5, 4.5) + 0.01, Z(4.5));
+  // (HOLES-2512: the pit's walls seen going down; it was a black slab on the floor)
+  if (HOLES) opening(B.group, { pts: rect(3 * CELL - 0.05, 3 * CELL - 0.05), depth: 6, dark: 4, wall: 'sand', name: 'pit' }).g.position.set(X(4.5), Y(4.5, 4.5) + 0.02, Z(4.5));
+  else k.add(new THREE.BoxGeometry(3 * CELL - 0.05, 0.02, 3 * CELL - 0.05), MAT.flat('#050407', 1), X(4.5), Y(4.5, 4.5) + 0.01, Z(4.5));
   R.exits.push({ ...T.W(4.5, 4.5), r: 1.0, room: 'buhall' });
   T.read('bu161_pit', 4.5, 2.4, 0.9);
   // spikes round the shaft, the mushroom figures and the kash pots in the corners

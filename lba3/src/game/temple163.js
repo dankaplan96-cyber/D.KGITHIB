@@ -25,6 +25,7 @@ import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.
 import { glowSprite } from './interiors.js';
 import { CELL, TEMPLE163, TLEVER, MAZESHUT, NOLENS } from './temple161plan.js';
 import { TEMPLE163B, old163b, cata163b } from './temple163b.js';   // (phase 2: the end bells in the last room)
+import { HOLES, opening, rect } from './holes2512.js';   // (HOLES-2512: real openings; ?holes2512=old)
 const GUARDTALL = typeof location === 'undefined' || !/[?&]guardian=old\b/.test(location.search);   // (story/guardian2312.js GUARDIAN)
 export { TEMPLE163 };
 
@@ -380,8 +381,12 @@ export function down163({ B, T, k, R, pieces }) {
     // the hatch of the Project's ladder down to the catacombs (bolted below until opened from there)
     const hc = P.hatch, hatch = k.pivot(X(hc[0]), yLow + 0.02, Z(hc[1]), 0);
     { const m = new THREE.Mesh(rbox(1.1, 0.06, 1.1, 0.01), MAT.planks('dark')); hatch.add(m); const r = new THREE.Mesh(torus(0.1, 0.02, 4, 10), MAT.iron()); r.rotation.x = Math.PI / 2; r.position.y = 0.05; hatch.add(r); }
-    k.add(rbox(1.3, 0.05, 1.3, 0.01), MAT.flat('#07060a'), X(hc[0]), yLow + 0.005, Z(hc[1]));
-    out.hatch = { ...world(hc), y: yLow, open: false, g: hatch, setOpen(b) { this.open = !!b; hatch.rotation.x = b ? -1.7 : 0; hatch.position.z = Z(hc[1]) + (b ? -0.55 : 0); hatch.position.y = yLow + (b ? 0.55 : 0.02); } };
+    // (HOLES-2512: a stone kerb, the shaft seen going down, the ladder's top; it was a dark slab on the floor, wider than its cover)
+    const shaft = HOLES ? opening(B.group, { pts: rect(1.02, 1.02), depth: 3.4, wall: 'slate', rim: { w: 0.16, h: 0.16 }, ladder: { hooks: false, up: 0.34, color: '#a88a5c' }, name: 'catacombs' }) : null, hh = HOLES ? 0.075 : 0;
+    const hcol = HOLES ? B.col(X(hc[0]), Z(hc[1]), 0.62, 0.62, yLow + 0.45, { block: true, noStand: true, seeThrough: true }) : null;
+    if (HOLES) shaft.g.position.set(X(hc[0]), yLow + 0.07, Z(hc[1])); else k.add(rbox(1.3, 0.05, 1.3, 0.01), MAT.flat('#07060a'), X(hc[0]), yLow + 0.005, Z(hc[1]));
+    out.hatch = { ...world(hc), y: yLow, open: false, g: hatch, setOpen(b) { this.open = !!b; hatch.rotation.x = b ? -1.7 : 0; hatch.position.z = Z(hc[1]) + (b ? -0.55 : 0); hatch.position.y = yLow + hh + (b ? 0.55 : 0.02); shaft?.set(b); if (hcol) hcol.enabled = !!b; } };
+    if (HOLES) out.hatch.setOpen(false);
     out.hatch.stand = T.spot(hc[0], hc[1] - 1.4, Math.PI);   // (where he comes up: story/temple163.js climbs it)
     out.dust.push({ ...world([P.jar[0] - 1.5, P.jar[1]]), y: yLow + 4.0 }, { ...world([P.wheel[0], 21]), y: yLow + 4.5 });
   }

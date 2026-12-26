@@ -16,6 +16,7 @@ import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.
 import { glowSprite } from './interiors.js';
 import { TEMPLE163B as T163B, TLEVER, NOLENS } from './temple161plan.js';
 import { route, rails, plate2 } from './temple163.js';
+import { HOLES, opening, rect } from './holes2512.js';   // (HOLES-2512: real openings; ?holes2512=old)
 
 export const TEMPLE163B = T163B;   // (the switch lives in the plan: its wall gap is read there)
 
@@ -179,10 +180,11 @@ export function up163b({ B, T, k, R }) {
   const out = (R.t163b = {});
   const hx = X(P.hoistU[0]), hz = Z(P.hoistU[1]);
   // the shaft: a dark square under the platform, a stone kerb round three sides
-  k.add(rbox(1.4, 0.04, 1.8, 0.01), MAT.flat('#07060a'), hx, y6 - 0.2, hz);
+  if (HOLES) opening(B.group, { pts: rect(1.4, 1.8), depth: 3.4, wall: 'sand', name: 'hoist' }).g.position.set(hx, y6 - 0.18, hz);
+  else k.add(rbox(1.4, 0.04, 1.8, 0.01), MAT.flat('#07060a'), hx, y6 - 0.2, hz);
   for (const s of [-1, 1]) k.add(rbox(0.16, 0.22, 1.85, 0.03), MAT.stone('sand', 1), hx + s * 0.78, y6 + 0.06, hz);
   const H = hoist(B, k, hx, hz, y6, { rust, deckLen: 1.65, frameH: 2.6 });
-  out.hoist = H;
+  out.hoist = H; if (HOLES) H.plat.traverse((o) => { if (o.isMesh) o.renderOrder = 1.6; });   // (seen going down the shaft)
   out.deckCol = B.col(hx, hz, 0.65, 0.8, y6, { seeThrough: true });
   // the chain across the shaft's open side while the platform is down below (he can't step into it)
   const chain = new THREE.Mesh(cyl(0.02, 0.02, 1.5, 4), MAT.iron()); chain.rotation.z = Math.PI / 2; chain.position.set(hx, y6 + 0.75, hz + 0.88); B.group.add(chain);

@@ -34,6 +34,7 @@ import { KCOL } from './principal68s2cols.js';
 import { mergeStatic } from '../engine/merge.js';
 import { ZFIGHT1812, roomFrameSlab, settleKit } from './zfight1812.js';
 import { PLACES } from './places2512.js';   // (PLACES-2512; ?places2512=old)
+import { HOLES, opening, rect } from './holes2512.js';   // (HOLES-2512: real openings; ?holes2512=old)
 
 export { ROOMS161 };
 // (FIGHT-1812c) ?fight1812=old: the mains room's divider at Door2 never cut, as before
@@ -450,9 +451,10 @@ export function buildOffice161(scene, physics) {
     for (const x of [-0.28, 0.28]) add(leaf, new THREE.BoxGeometry(0.07, 0.012, s - 0.06), iron, x, 0.041, s / 2);
     add(leaf, new THREE.TorusGeometry(0.06, 0.012, 5, 12), brass, 0, 0.045, s - 0.16, Math.PI / 2);
     const well = new THREE.Group(); well.visible = false; g.add(well);
-    add(well, new THREE.PlaneGeometry(s, s), MAT.flat('#07090c', 0.95), 0, 0.006, 0, -Math.PI / 2).castShadow = false;
-    for (const x of [-0.2, 0.2]) add(well, new THREE.CylinderGeometry(0.02, 0.02, 0.8, 6), iron, x, 0.4, s / 2 - 0.1);
-    for (const y of [0.12, 0.42, 0.72]) add(well, new THREE.CylinderGeometry(0.014, 0.014, 0.4, 6), iron, 0, y, s / 2 - 0.1, 0, Math.PI / 2);
+    if (HOLES) opening(well, { pts: rect(s, s), depth: 3.2, dark: 2.8, lift: 2.4, wall: 'stone', ladder: { hooks: false, up: 0.5, color: '#c8c8d0' }, name: 'valve' }).g.position.y = 0.031;
+    else add(well, new THREE.PlaneGeometry(s, s), MAT.flat('#07090c', 0.95), 0, 0.006, 0, -Math.PI / 2).castShadow = false;
+    if (!HOLES) for (const x of [-0.2, 0.2]) add(well, new THREE.CylinderGeometry(0.02, 0.02, 0.8, 6), iron, x, 0.4, s / 2 - 0.1);
+    if (!HOLES) for (const y of [0.12, 0.42, 0.72]) add(well, new THREE.CylinderGeometry(0.014, 0.014, 0.4, 6), iron, 0, y, s / 2 - 0.1, 0, Math.PI / 2);
     const c = B.col((xw + xe) / 2, (wz + hz + s / 2) / 2, (xe - xw) / 2, (hz + s / 2 - wz) / 2, 1.0, { noStand: true, seeThrough: true }); c.enabled = false;
     const Hh = { ...B.world(hx, hz), out: { ...B.world(hx, hz + 1.25), a: 0 }, open: false,
       setOpen(on) { on = !!on; if (on === Hh.open) return; Hh.open = on; leaf.rotation.x = on ? -1.75 : 0; well.visible = on; c.enabled = on; } };

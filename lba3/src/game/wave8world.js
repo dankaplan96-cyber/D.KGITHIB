@@ -21,6 +21,7 @@ import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812b: the ba
 import { MAT, M, rbox, cyl, sphere, canvasTex, plane, Kit } from './props.js';
 import { rockGeometry } from './vegetation.js';
 import { dogRig } from './dogs.js';
+import { HOLES, opening, rect } from './holes2512.js';   // (HOLES-2512: real openings; ?holes2512=old)
 
 export const W8 = {};
 
@@ -97,7 +98,8 @@ export function buildHatch(parent, physics, x, y, z, ry) {
   const hinge = new THREE.Group(); hinge.position.set(-H.w / 2 + 0.01, 0.02, 0); grp.add(hinge);
   const leaf = new THREE.Mesh(rbox(H.w / 2 - 0.02, 0.035, H.d, 0.01), wood); leaf.position.set(H.w / 4 - 0.01, 0, 0); leaf.castShadow = true; hinge.add(leaf);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.01, 5, 10), iron); ring.rotation.x = Math.PI / 2; ring.position.set(H.w / 2 - 0.12, 0.025, 0); hinge.add(ring);
-  const dark = new THREE.Mesh(plane(H.w / 2 - 0.04, H.d - 0.04), MAT.flat('#0b0a09', 1)); dark.rotation.x = -Math.PI / 2; dark.position.set(-H.w / 4, 0.004, 0); dark.visible = false; grp.add(dark);
+  const dark = HOLES ? opening(grp, { pts: rect(H.w / 2, H.d), depth: 2.8, wall: 'stone', ladder: { w: 0.34, up: 0.12, hooks: false, color: '#a88a5c' }, name: 'cellar' }).g : new THREE.Mesh(plane(H.w / 2 - 0.04, H.d - 0.04), MAT.flat('#0b0a09', 1));
+  if (HOLES) dark.position.set(-H.w / 4, 0.029, 0); else { dark.rotation.x = -Math.PI / 2; dark.position.set(-H.w / 4, 0.004, 0); } dark.visible = false; grp.add(dark);
   // the dog: the game's Zeelich dog rig (brown coat), its body along the hatch's depth, nose toward +z
   const rig = dogRig('brown'); rig.root.name = 'wave8 dog';
   const dp = turn(0, 0, 0, H.dog.lx, H.dog.lz); rig.root.position.set(dp.x, 0, dp.z); grp.add(rig.root);

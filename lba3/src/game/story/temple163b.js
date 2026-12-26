@@ -29,9 +29,9 @@
 //   an engraving under its paint (t163_sky1): a ring of stars round two suns, a line down to a shell. E on the shell's
 //   model by the relief (once seen): its vanes turned to it, it throws those stars on the wall over the relief: another
 //   sky (t163_sky). A journal entry; nothing else hangs on it.
-// The lens outside (t163_lx*): Citadel's square, by the well: an old Bù seal on a paving slab, under the Project's tape
-//   ring (the old well-house shaft down to the sewers' hall, which the Project's heat pipe now uses): seen, E pushes the
-//   slab aside (t163_lxSeal, t163_lxOpen); E again: down the shaft to the hall's island (one way: the tent's stair is the
+// The lens outside (t163_lx*): Citadel's square, by the well: a Water Works cover in the paving, under the Project's tape
+//   ring (the old well-house shaft down to the sewers' hall, which the Project's heat pipe now uses; HOLES-2512: it had an
+//   old Bù seal, and the Temple of Bù is on the Desert Island: ?holes2512=old): seen, E pushes the slab aside (t163_lxSeal, t163_lxOpen); E again: down the shaft to the hall's island (one way: the tent's stair is the
 //   way up, always open). The Hamalayi's heat station: the lens follows the heat line from the shed to the post and
 //   shows why nothing flows: cold at the post's foot, its fuse box empty (before the heat is on); after, warm all the
 //   way (t163_lxPipe0, t163_lxPipe1). No new item, nothing depends on either.
@@ -56,6 +56,7 @@ import { whereOf } from '../journal613.js';
 import { TrackRunner } from '../../engine/scripts.js';
 import { railModel } from '../temple163b.js';
 import { MAT, rbox, plane, cyl, canvasTex } from '../props.js';
+import { HOLES, opening, rect } from '../holes2512.js';   // (HOLES-2512: real openings; ?holes2512=old)
 import '../text/temple163b.js';
 
 const HOIST = { up: 3.2, lift: 2.3 };   // (seconds a haul takes; metres it rises: below, to the beam, where it goes on up out of the cut-away room)
@@ -183,7 +184,7 @@ export class Side163 extends ChapterBase {
     }
     if (id === 'butemple' && this.D?.toy && !f.t163_toy && this.open()) near(this.D.toy, 0.9, { what: 'toy', label: 't163b_p_toy' });
     if (id === 'butemple' && f.t163_sky1 && this.t.T?.model && !(this.starT > 0)) near({ x: this.t.T.model.x, z: this.t.T.model.z + 1.3, y: this.t.T.model.y }, 1.2, { what: 'align', label: 't163b_p_align' });
-    // (NOLENS-2312: what the lens showed is looked at where it is: the map's worn paint, the seal on the slab, the cold pipe)
+    // (NOLENS-2312: what the lens showed is looked at where it is: the map's worn paint, the cover in the paving, the cold pipe)
     if (NOLENS) {
       const E = this.D?.engraving, M = id === 'hamalayi' ? g.room : null;
       if (id === 'butemple' && E && this.late() && !f.t163_sky1) near({ x: E.x, z: E.z }, 1.3, { what: 'see', see: 'sky', label: 'p_look' });
@@ -457,7 +458,7 @@ export class Side163 extends ChapterBase {
   lensSaw(id, wait = 1.2) {
     const f = this.f, g = this.game, say = (k, flag) => { if (f[flag]) return; f[flag] = true; this.t.later?.(wait, () => this.chain([['hero', k]], () => g.save(false))); };
     if (id === 'sky') { this.skyT = 10; say('t163b_tw_sky_1', 't163_sky1'); }
-    if (id === 'seal') say('t163b_tw_seal', 't163_lxSeal');
+    if (id === 'seal') say(HOLES ? 't163b_tw_cover' : 't163b_tw_seal', 't163_lxSeal');
     if (id === 'hatch') say('t163b_tw_ex_lens', 't163_exHatch');
     if (id === 'pipe') { const warm = !!f.c6_heat; say(warm ? 't163b_tw_pipe_warm' : 't163b_tw_pipe_cold', warm ? 't163_lxPipe1' : 't163_lxPipe0'); }
   }
@@ -467,6 +468,7 @@ export class Side163 extends ChapterBase {
     const g = this.game, W = g.world?.well; if (!W || !g.physics) return null;
     const x = W.x + 4.7, z = W.z + 4.7, y = g.physics.groundAt(x, z);   // (outside the Project's tape ring, 5.6 m round the well from chapter 8)
     const grp = new THREE.Group(); grp.position.set(x, y, z); grp.rotation.y = 0.35; g.scene.add(grp);
+    if (HOLES) { this.slab = this.coverSlab(grp, x, z, y); this.slab.set(!!this.f.t163_lxOpen); return this.slab; }
     const tex = canvasTex(128, 96, (c, w, hh) => { c.fillStyle = '#a89c88'; c.fillRect(0, 0, w, hh); c.strokeStyle = 'rgba(70,58,46,0.55)'; c.lineWidth = 3;
       c.beginPath(); c.arc(64, 48, 26, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(64, 26); c.lineTo(64, 70); c.moveTo(46, 58); c.quadraticCurveTo(64, 40, 82, 58); c.stroke();
       c.strokeStyle = 'rgba(60,50,40,0.35)'; c.lineWidth = 2; c.strokeRect(4, 4, w - 8, hh - 8); });
@@ -478,6 +480,39 @@ export class Side163 extends ChapterBase {
     this.slab = { g: grp, lid, hole, x, z, y, open: false, set(b) { this.open = !!b; hole.visible = !!b; hole.children.forEach((r) => (r.visible = !!b)); lid.position.set(b ? 0.95 : 0, b ? 0.04 : 0, b ? 0.25 : 0); lid.rotation.z = b ? -0.12 : 0; } };
     this.slab.set(!!this.f.t163_lxOpen);
     return this.slab;
+  }
+  // HOLES-2512: the Water Works' cover, let into a stone frame; pushed aside it lies flat on the paving beside the frame, and
+  // the well-house shaft is seen going down, its ladder's hoops over the edge. Shut it is a floor; open, the frame stops
+  // him as a low kerb does (once he is off it: he may push the slab from where he stands on its edge)
+  coverSlab(grp, x, z, y) {
+    const P = this.game.physics, W = 0.96, D = 0.66, RW = 0.14, up = 0.06, ry = grp.rotation.y;
+    const O = opening(grp, { pts: rect(W, D), depth: 3.6, wall: 'stone', rim: { w: RW, h: 0.2 }, ladder: { w: 0.4, up: 0.3 }, name: 'square' }); O.g.position.y = up;
+    // the mark: a drop over three waves in a cast ring, the works' name round it, two lifting slots
+    const tex = canvasTex(384, 264, (c, w, h) => {
+      c.fillStyle = '#9a948a'; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 260; i++) { c.fillStyle = i % 2 ? 'rgba(60,54,48,0.10)' : 'rgba(255,250,240,0.10)'; c.fillRect((i * 97) % w, (i * 61) % h, 3 + (i % 5) * 2, 2 + (i % 3)); }
+      c.strokeStyle = 'rgba(50,44,38,0.7)'; c.lineWidth = 5; c.strokeRect(9, 9, w - 18, h - 18);
+      c.fillStyle = '#3a342e'; for (const sx of [30, w - 48]) { c.beginPath(); c.roundRect(sx, h / 2 - 34, 18, 68, 8); c.fill(); }
+      c.fillStyle = '#1c3550'; c.beginPath(); c.arc(w / 2, h / 2, 114, 0, 7); c.fill();
+      c.strokeStyle = '#a9cde8'; c.lineWidth = 8; c.beginPath(); c.arc(w / 2, h / 2, 106, 0, 7); c.stroke();
+      c.lineWidth = 4; c.beginPath(); c.arc(w / 2, h / 2, 70, 0, 7); c.stroke();
+      c.fillStyle = '#e4f0fa'; c.beginPath(); c.moveTo(w / 2, 72); c.bezierCurveTo(w / 2 + 34, 112, w / 2 + 28, 146, w / 2, 146); c.bezierCurveTo(w / 2 - 28, 146, w / 2 - 34, 112, w / 2, 72); c.fill();
+      c.lineWidth = 7; c.lineCap = 'round'; for (const [yy, n] of [[160, 2], [176, 1]]) { c.beginPath(); for (let i = -n; i < n; i++) { const a = w / 2 + i * 26; c.moveTo(a, yy); c.quadraticCurveTo(a + 6.5, yy - 9, a + 13, yy); c.quadraticCurveTo(a + 19.5, yy + 9, a + 26, yy); } c.stroke(); }
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'bold 25px sans-serif';
+      const arc = (word, mid, dir) => { const st = 0.215; [...word].forEach((ch, i) => { const a = mid + dir * (i - (word.length - 1) / 2) * st; c.save(); c.translate(w / 2 + Math.cos(a) * 88, h / 2 + Math.sin(a) * 88); c.rotate(a + dir * Math.PI / 2); c.fillText(ch, 0, 0); c.restore(); }); };
+      arc('WATER', -Math.PI / 2, 1); arc('WORKS', Math.PI / 2, -1);
+    });
+    const lid = new THREE.Group(); lid.userData.keep = true; grp.add(lid);
+    { const m = new THREE.Mesh(rbox(W - 0.03, 0.09, D - 0.03, 0.015), MAT.stone('grey', 1)); m.castShadow = m.receiveShadow = true; lid.add(m);
+      const t = new THREE.Mesh(plane(W - 0.07, D - 0.07), MAT.map(tex, 0.85)); t.rotation.x = -Math.PI / 2; t.position.y = 0.047; t.receiveShadow = true; lid.add(t); }
+    const at = (lx, lz) => ({ x: x + Math.cos(ry) * lx + Math.sin(ry) * lz, z: z - Math.sin(ry) * lx + Math.cos(ry) * lz });
+    const LX = W / 2 + RW + 0.06 + W / 2, LZ = 0.05, L = at(LX, LZ), ly = P.groundAt(L.x, L.z, y + 0.5) - y;
+    const hw = W / 2 + RW, hd = D / 2 + RW, box = (o) => P.add({ type: 'box', rot: ry, seeThrough: true, ...o });
+    const shut = box({ x, z, hw, hd, top: y + up + 0.005 }), kerb = box({ x, z, hw, hd, top: y + 0.45, noStand: true, block: true, enabled: false });
+    const laid = box({ ...L, hw: W / 2, hd: D / 2, top: y + ly + 0.09, enabled: false });
+    return { g: grp, lid, hole: O.g, x, z, y, open: false, col: { shut, kerb, laid }, lidAt: L,
+      set(b) { this.open = !!b; O.set(b); lid.position.set(b ? LX : 0, b ? ly + 0.045 : up - 0.045 + 0.005, b ? LZ : 0); lid.rotation.y = b ? 0.09 : 0; laid.enabled = this.open; if (!b) { kerb.enabled = false; shut.enabled = true; } },
+      step(h) { if (this.open && !kerb.enabled && !P._inside(kerb, h.pos.x, h.pos.z, 0.44)) { kerb.enabled = true; shut.enabled = false; } } };
   }
   // the Hamalayi's heat line: its two ends (world), read off the region (the pipe from the shed to the post's foot)
   pipeEnds() {
@@ -506,7 +541,7 @@ export class Side163 extends ChapterBase {
       if (this._after <= 0) { this._after = 22 + Math.random() * 14; const T = this.t.T; if (T) { this.t._sb = 0.6; g.audio.play('tRing', { x: T.stationBell.position.x + T.cx, y: T.stationBell.position.y, z: T.stationBell.position.z + T.cz }); g.camRig?.shake?.(0.015); } }
     }
     // outdoors: the slab (built when the square is); in the Hamalayi, the pipe's ends
-    if (!g.room && g.world?.well) this.ensureSlab();
+    if (!g.room && g.world?.well) this.ensureSlab()?.step?.(g.hero);
     if (PIPEHERE ? this.here('hamalayi') : !g.room) this.pipeEnds();
   }
   // what changes with the chapters in the temple: the crates

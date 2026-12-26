@@ -1,6 +1,6 @@
 // TEMPLE-163 phase 2: the lens outside and the world's changes (ORDER-163b; story/temple163b.js). Short, from saves:
 //   1  the Hamalayi, chapter 6, before the heat: the lens on the heat line: why nothing flows; chapter 7: warm all the way
-//   2  Citadel's square, the network's chapter: the lens by the well: the old seal; E: the slab aside; E: down the shaft
+//   2  Citadel's square, the network's chapter: the lens by the well: the Water Works' cover; E: the slab aside; E: down the shaft
 //      to the sewers' hall
 //   3  the temple: chapter 4: the Project's crates on the platform; chapter 5: gone, pale squares where they stood; an
 //      aftershock swings the station bell now and then; after the crisis (c3_done) none
@@ -50,11 +50,11 @@ r = await at('base-10.save.json', null, [-42, 2], {});
 P0 = await toLine();
 seen = await lensAt(P0.a.x, P0.a.z);
 check('1 the heat on (chapter 7): warm all the way', seen.some((x) => /Warm all the way/i.test(x)), { ...r, seen });
-// ---------------------------------------------------------------- 2 the seal by the well
+// ---------------------------------------------------------------- 2 the cover by the well
 r = await at('base-13.save.json', null, [-36.0, 2.4], {});
 let S = await ev(() => { const G = game; for (let i = 0; i < 10; i++) G.step(1 / 30); const s = G.story.t163.side.slab; return s ? { x: s.x, z: s.z } : null; });
 seen = S ? await lensAt(S.x, S.z) : [];
-check('2 Citadel\'s square: the lens by the well shows an old Bù seal on a slab (t163_lxSeal)', !!S && seen.some((x) => /seal/i.test(x)) && await ev(() => !!game.flags.t163_lxSeal), { ...r, S, seen });
+check('2 Citadel\'s square: the lens by the well shows the Water Works\' cover (t163_lxSeal)', !!S && seen.some((x) => /Water Works cover/i.test(x)) && !seen.some((x) => /seal|Bù/i.test(x)) && await ev(() => !!game.flags.t163_lxSeal), { ...r, S, seen });
 r = await ev(() => { const G = game, s = G.story.t163.side.slab; const u = P.use(s.x, s.z, { kind: 't163b', maxT: 15 }); P.settle(); const open = s.open;
   const d = P.use(s.x, s.z, { kind: 't163b', maxT: 15 }); for (let i = 0; i < 300 && (G.trans || G.room?.id !== 'sewer'); i++) G.step(1 / 30); P.settle();
   return { u: u.r || u, open, flag: !!G.flags.t163_lxOpen, room: G.room?.id }; });

@@ -29,6 +29,7 @@ import { SCHOOL1912 } from './rooms161e.js';   // (SCHOOL-1912: the practice roo
 import { basket, hanging, shelfGoods, sack, goodsShelf, boxStack } from './roomdress.js';
 import { wears, doorSill } from './roomkinds2312.js';   // (TEXROUND-2312: each kind of place its own wall and floor)
 import { PLACES } from './places2512.js';   // (PLACES-2512; ?places2512=old)
+import { HOLES, opening, rect } from './holes2512.js';   // (HOLES-2512: real openings; ?holes2512=old)
 
 export const R161D = {
   nbrhouse: { W: 11.3, D: 13.0, H: 3.4, door: { side: 'east', at: 0.1, w: 1.4 } },
@@ -1040,7 +1041,8 @@ export function buildTent161(scene, physics, K) {
   const rugG = new THREE.Group(); rugG.position.set(TD.x, 0.01, TD.z); rugG.rotation.y = 0.15; B.group.add(rugG);
   { const rk = new PR.Kit(rugG); rug(rk, 2.0, 1.3, ['#c89a4a', '#3a2a1a', '#d8a040', '#f0d890', '#2a1a0a'], 7); rk.flush(); }
   const rolled = new THREE.Mesh(cyl(0.11, 0.11, 1.3, 10), MAT.paint('#b08840', 0.9)); rolled.rotation.x = Math.PI / 2; rolled.position.set(TD.x + 0.85, 0.11, TD.z); rolled.visible = false; B.group.add(rolled);
-  const hole = new THREE.Mesh(plane(TD.s, TD.s), MAT.flat('#0c0a08', 1)); hole.rotation.x = -Math.PI / 2; hole.position.set(TD.x, 0.006, TD.z); hole.visible = false; B.group.add(hole);
+  const hole = HOLES ? opening(B.group, { pts: rect(TD.s - 0.06, TD.s - 0.06), depth: 3, wall: 'stone', rim: { mat: MAT.wood('dark'), w: 0.09, h: 0.06, r: 0.01 }, ladder: { hooks: false, up: 0.28, color: '#a88a5c' }, name: 'tent' }).g : new THREE.Mesh(plane(TD.s, TD.s), MAT.flat('#0c0a08', 1));
+  if (HOLES) hole.position.set(TD.x, 0.035, TD.z); else { hole.rotation.x = -Math.PI / 2; hole.position.set(TD.x, 0.006, TD.z); } hole.visible = false; B.group.add(hole);
   const hatch = new THREE.Group(); hatch.position.set(TD.x, 0.004, TD.z - TD.s / 2); B.group.add(hatch);
   { const hk = new PR.Kit(hatch); hk.add(rbox(TD.s, 0.05, TD.s, 0.01), MAT.planks('honey'), 0, 0.025, TD.s / 2); for (const z of [0.15, TD.s - 0.15]) hk.add(rbox(TD.s + 0.02, 0.03, 0.07, 0.005), iron, 0, 0.055, z); hk.add(cyl(0.05, 0.05, 0.02, 10), brass, 0, 0.06, TD.s - 0.3); hk.flush(); }
   const trapExit = { x: B.cx + TD.x, z: B.cz + TD.z, r: 0.45, room: 'sewer' };

@@ -30,6 +30,7 @@ import { PARK_KIOSK, PARK_GATE, PARK_WELL } from './desert1812/park.js';
 import { LIGHTHOUSE, JETTY, D5, GREEN_LH } from './desert1812/harbour.js';
 import { DECK } from './desertbits2112.js';
 import { buildDeck } from './desertbits2112build.js';   // (DESERTBITS-2112: the original's wide deck, its gate and the bell in it)
+import { HOLES, opening, ring } from './holes2512.js';   // (HOLES-2512: real openings; ?holes2512=old)
 export { PARK_KIOSK, PARK_GATE, PARK_WELL, LIGHTHOUSE, JETTY };
 
 // a batch-like adder (kit.js's B.add / addM) whose pieces are meshes in one group (shown and hidden together)
@@ -153,10 +154,12 @@ export function buildPolish3(C) {
     if (shut) {
       shut.name = 'dp3 well shut'; group.add(shut);
       const open = new THREE.Group(); open.name = 'dp3 well open'; group.add(open); const OB = groupBatch(open);
-      OB.add(cyl(0.8, 0.8, 0.02, 14), pm('#0c0a08', 1), x, g + 0.775, z);   // (the dark of the shaft)
+      // (HOLES-2512: the well's lined shaft with the rope ladder going down it; it was a dark disc on the ring's top)
+      if (HOLES) { const o = opening(open, { pts: ring(0.7, 18), depth: 4, dark: 2.6, wall: 'stone', color: '#e0c8a8', ladder: { w: 0.5, up: 0.05, hooks: true, color: '#b08850' }, name: 'parkwell' }).g; o.position.set(x, g + 0.768, z); o.rotation.y = Math.PI; }   // (the ladder over the south rim, where he climbs in)
+      else OB.add(cyl(0.8, 0.8, 0.02, 14), pm('#0c0a08', 1), x, g + 0.775, z);   // (the dark of the shaft)
       for (let k = 0; k < 2; k++) OB.add(bbox(2.0, 0.06, 0.34, 0.01, 1), M.plank, x - 1.5 - k * 0.12, g + 0.05 + k * 0.07, z - 0.6 + k * 0.4, 0, 0.4 + k * 0.3, 0);
-      for (const s of [-1, 1]) rod(OB, [x + s * 0.25, g + 0.86, z + 0.95], [x + s * 0.25, g + 0.1, z + 0.2], 0.02, M.wood);
-      for (let k = 0; k < 3; k++) OB.add(bbox(0.56, 0.04, 0.06, 0.01, 1), M.dark, x, g + 0.75 - k * 0.24, z + 0.82 - k * 0.22, 0.75, 0, 0);
+      if (!HOLES) for (const s of [-1, 1]) rod(OB, [x + s * 0.25, g + 0.86, z + 0.95], [x + s * 0.25, g + 0.1, z + 0.2], 0.02, M.wood);
+      if (!HOLES) for (let k = 0; k < 3; k++) OB.add(bbox(0.56, 0.04, 0.06, 0.01, 1), M.dark, x, g + 0.75 - k * 0.24, z + 0.82 - k * 0.22, 0.75, 0, 0);
       R.dp3well = { setOpen(b) { shut.visible = !b; open.visible = !!b; } };
       R.dp3well.setOpen(false);
     }

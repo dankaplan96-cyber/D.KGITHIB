@@ -14,6 +14,7 @@
 // slopes), with a low collider where it should be walked round (an open hole, the seat, the shrine).
 import * as THREE from 'three';
 import { Kit, MAT, rbox, cyl, sphere, torus, canvasTex } from './props.js';
+import { HOLES, opening, ring, drawnIn } from './holes2512.js';   // (HOLES-2512: real openings; ?holes2512=old)
 
 export const FW = { field: null, shrine: null, box: null, holes: [], seat: null };
 export const HOLES_MAX = 5;
@@ -38,8 +39,10 @@ function worldGroup(parent, name) {
 // ---------------------------------------------------------------- holes
 // an open hole (local: centre on the ground, y up): the dark pit, a rim of loose earth, the spoil heaped beside it
 function openHole(k, x, y, z, ry, t) {
+  // (HOLES-2512: dug 0.55 m into the ground, its earth walls seen; it was a dark disc in the ring of earth)
+  if (HOLES) { const h = opening(k.group, { pts: ring(0.37, 14), depth: 0.55, dark: 1.0, floorLit: 0.9, wall: 'earth', color: '#8a6240', name: 'dug' }); h.g.position.set(x, y + 0.055, z); h.g.rotation.set(t.rx || 0, 0, t.rz || 0); }
   k.at(x, y, z, ry, () => {
-    k.add(cyl(0.36, 0.36, 0.04, 16), MAT.flat(PIT, 1), 0, 0.03, 0, 0, t);
+    if (!HOLES) k.add(cyl(0.36, 0.36, 0.04, 16), MAT.flat(PIT, 1), 0, 0.03, 0, 0, t);
     k.add(torus(0.42, 0.09, 6, 18), MAT.flat(EARTH, 0.95), 0, 0.04, 0, 0, { rx: (t.rx || 0) + Math.PI / 2, rz: t.rz, sz: 0.55 });
     k.add(sphere(1, 12, 6), MAT.flat('#7a5636', 0.95), 0.7, -0.02, 0.12, 0, { ...t, sx: 0.36, sy: 0.24, sz: 0.3 });
     k.add(sphere(1, 10, 5), MAT.flat('#7a5636', 0.95), 0.62, -0.02, -0.26, 0, { ...t, sx: 0.22, sy: 0.15, sz: 0.2 });
@@ -153,12 +156,14 @@ export function buildField(game, R, L) {
   const bg = new THREE.Group(); bg.name = 'francos relic box'; g.add(bg);
   const bk = new Kit(bg);
   openHole(bk, X.x, xy, X.z, 0.3, t);
-  bk.at(X.x, xy, X.z, 0.3, () => {
+  const xg = HOLES ? new THREE.Group() : null, xk = HOLES ? new Kit(xg) : bk;   // (HOLES-2512: the box down in the hole)
+  if (HOLES) bg.add(xg);
+  xk.at(X.x, HOLES ? xy - 0.36 : xy, X.z, 0.3, () => { const bk = xk;
     bk.add(rbox(0.36, 0.17, 0.26, 0.02), MAT.flat('#5a6e78', 0.5, { metalness: 0.4 }), 0, 0.1, 0, 0, t);
     bk.add(rbox(0.38, 0.03, 0.28, 0.01), MAT.flat('#6c828c', 0.45, { metalness: 0.45 }), -0.02, 0.2, 0.02, 0, { rx: (t.rx || 0) - 0.12, rz: (t.rz || 0) + 0.08 });
     bk.add(rbox(0.16, 0.003, 0.1, 0.002), MAT.flat('#e8dcc0', 0.9), 0, 0.218, 0.04, 0, { rx: (t.rx || 0) - 0.12, rz: (t.rz || 0) + 0.08 });
   });
-  bk.flush(); bg.visible = false;
+  bk.flush(); if (HOLES) { xk.flush(); drawnIn(xg); } bg.visible = false;
   const boxCol = P.add({ type: 'cyl', x: X.x, z: X.z, r: 0.42, top: xy + 0.32, block: true, noStand: true }); boxCol.enabled = false;
   FW.box = { g: bg, setOn(on) { bg.visible = !!on; boxCol.enabled = !!on; P.update?.(boxCol); } };
   const sg = new THREE.Group(); sg.name = 'francos shrine'; g.add(sg);
