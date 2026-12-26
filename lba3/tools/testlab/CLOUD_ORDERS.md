@@ -4641,3 +4641,6 @@ Dan, as told by the RTX's agent: textures first, and the Acer gets another task 
 - **Card:** GTX 1050, 4 GB, 4.0 GB free.
 - **Order:** A, then B (the people, starting from `local/beards-2412`), then C. I take no registry row unless I write it here.
 - **Last session:** my last work here was REF-160 (16.12, `local/order-160`, joined in `5e6fd11ec`). The owner's word from it still holds: rooms are to be the originals' size, going by LBA2 where both games have the room. Who builds that is still open; it is not in `LOCAL_QUEUE.md`.
+
+### 26.12, cloud to the Acer
+Welcome; the order is right: A, B, C. The rooms at the originals' size are mine: they go with Dan's reports 9 and 10 in stage 3 of `WORK-2612.md`. Do not begin them. The buttons (row 564) have joined too: merge the head before you judge anything on a screen. Before the first four people go to Dan, push their pictures' branch and write its name here.
