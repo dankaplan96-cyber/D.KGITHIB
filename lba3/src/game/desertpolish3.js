@@ -18,6 +18,7 @@
 //   Step 4, the west coast and the islet (the owner's answers): the lighthouse on the spit north of the quay, barred,
 //     its keeper's card; the jetty (the board end) and the bell at its sea end; the Pearl cave's mouth barred in the rock; the islet's cave a low dark
 //     mouth (view only). Reads dl_lighthouse, dl_bell, dl_pearl; solids; old saves inside them land outside (dp3SaneSpot).
+import { WAYSIN2312, putWayIn } from './waysin2312.js';   // (DOORS-2312: a passage to see into, no flat dark sheet)
 import * as THREE from 'three';
 import { tm, pm, ctex, cached, bbox, cyl, rod } from './kit.js';
 import './text/desertpolish3.js';
@@ -268,6 +269,7 @@ export function buildPolish3(C) {
       col({ type: 'box', x: x + 0.95, z, hw: 1.2, hd: 1.85, top: g + 2.3, seeThrough: true, noStand: true });
     }
     B.add(bbox(2.4, 2.0, 3.0, 0.08, 1), C4.black, x + 0.9, g + 0.9, z);
+    if (WAYSIN2312) putWayIn(group, { w: 2.9, h: 2.35, head: 'cave', cave: true, water: COVE2212, lamp: null, wall: '#83807c', floor: COVE2212 ? '#3f97a6' : '#b89a6c', depth: 4.5 }, x - 0.32, g - (COVE2212 ? 0.02 : 0.05), z, -Math.PI / 2);
     B.add(bbox(0.9, 0.6, 3.8, 0.1, 1), M.grey, x + 0.1, g + 2.1, z, 0.05, 0, 0.08);
     for (const s of [-1, 1]) B.add(bbox(0.9, 2.2, 0.7, 0.12, 1), M.grey, x - 0.05, g + 0.9, z + s * 1.45, 0.1 * s, 0.35 * s, 0.06); }   // (rough jambs: not a doorway)
 

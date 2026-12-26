@@ -23,6 +23,7 @@
 // Every building is registered (worldfit.js fitAdd) and every figure kept as a spot, so tools/worldscore.mjs can
 // match them to the original's landmarks (tools/worldscore/landmarks.json). All geometry goes into the island's one
 // draw batch per material (desert.js B), so the island's draw calls grow only by the few new materials.
+import { WAYSIN2312, putWayIn } from './waysin2312.js';   // (DOORS-2312: a passage to see into, no flat dark sheet)
 import * as THREE from 'three';
 import { crystalGem, linkedCore, asShell } from './crystallook.js';
 import { LAMP } from './desertbits2112.js';
@@ -572,12 +573,16 @@ export function buildOldPlaces(C) {
     { const [nx, nz] = f(0, 1.15); B.add(cut.form('nose', cached('w80d-nose', () => new THREE.ConeGeometry(0.55, 2.2, 4))), mask, nx, g + 4.85, nz, -0.22, S.ry + Math.PI / 4, 0); }
     cut.cracks();
     // the door in the chin: a stone frame, a dark reveal, a wooden leaf, the star over it; a worn step before it
-    const [dx, dz] = f(0, 1.36), stones = TEX2612 ? mat2612('ashlar', '#b8a685', 0.9) : M.stone;
-    B.add(TEX2612 ? doorLeaf(bbox(1.6, 2.3, 0.4, 0.04, 1)) : bbox(1.6, 2.3, 0.4, 0.04, 1), TEX2612 ? mat2612('door', '#8a5a34', 0.8) : M.dark, dx, g + 1.15, dz, 0, S.ry, 0);   // (TEX-2612: the leaf below stands 2 cm behind this front and was never seen)
+    const [dx, dz] = f(0, 1.36), stones = TEX2612 ? mat2612('ashlar', '#b8a685', 0.9) : M.stone;   // (TEX-2612: the frame and the step in large stones)
+    const planks = TEX2612 && !WAYSIN2312;   // (TEX-2612: with the leaf, its planks on the reveal's front: the leaf stands 2 cm behind it)
+    B.add(planks ? doorLeaf(bbox(1.6, 2.3, 0.4, 0.04, 1)) : bbox(1.6, 2.3, 0.4, 0.04, 1), planks ? mat2612('door', '#8a5a34', 0.8) : M.dark, dx, g + 1.15, dz, 0, S.ry, 0);
     B.add(bigStones(bbox(2.0, 0.26, 0.5, 0, 1), true), stones, dx, g + 2.42, dz, 0, S.ry, 0);
     for (const s2 of [-1, 1]) { const [jx, jz] = f(s2 * 0.92, 1.4); B.add(bigStones(bbox(0.26, 2.4, 0.46, 0, 1)), stones, jx, g + 1.2, jz, 0, S.ry, 0); }
-    { const [lx, lz] = f(0, 1.5); B.add(bbox(1.5, 2.2, 0.08, 0, TILE.planks), M.darkWood, lx, g + 1.1, lz, 0, S.ry, 0); }
-    { const [sx, sz] = f(0, SWEEP318 ? 1.56 + FACE : 1.56); B.add(cached('w80d-star', () => new THREE.CircleGeometry(0.22, 5)), pm('#bff4ff', 0.4, { emissive: '#40a0d0', emissiveIntensity: 1.0 }), sx, g + 1.75, sz, 0, S.ry, 0); }
+    // (DOORS-2312: the leaf stood 2 cm inside the dark reveal, so a flat brown sheet was all that showed: the School's own
+    //  lamplit passage now, and the star on the lintel, not afloat in the doorway)
+    if (WAYSIN2312) { const [lx, lz] = f(0, 1.57); putWayIn(C.group, { w: 1.6, h: 2.3, wall: '#a29a8a', floor: '#aca597', lamp: '#ffc27a' }, lx, g + 0.02, lz, S.ry); }
+    else { const [lx, lz] = f(0, 1.5); B.add(bbox(1.5, 2.2, 0.08, 0, TILE.planks), M.darkWood, lx, g + 1.1, lz, 0, S.ry, 0); }
+    { const [sx, sz] = f(0, WAYSIN2312 ? 1.625 : SWEEP318 ? 1.56 + FACE : 1.56); B.add(cached('w80d-star', () => new THREE.CircleGeometry(0.22, 5)), pm('#bff4ff', 0.4, { emissive: '#40a0d0', emissiveIntensity: 1.0 }), sx, g + (WAYSIN2312 ? 2.42 : 1.75), sz, 0, S.ry, 0, ...(WAYSIN2312 ? [0.75, 0.75, 1] : [])); }
     // (P113's door sweep, tests/door-levels.mjs: the step's top stood 0.17 m over the door's foot, the leaf's lowest 17 cm
     //  inside it; its top now 2 cm over the door's foot and the ground before it)
     { const [px, pz] = f(0, 2.1); B.add(TEX2612 ? clad2612(bbox(2.6, 0.3, 1.4, 0.06, 1.5), 3) : bbox(2.6, 0.3, 1.4, 0.06, 1.5), stones, px, g - 0.13, pz, 0, S.ry, 0); col({ type: 'box', x: px, z: pz, hw: 1.3, hd: 0.7, rot: S.ry, top: g + 0.02 }); }

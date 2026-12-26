@@ -20,6 +20,7 @@
 //   ז the relief model beside the great relief: Twinsun in section, five vents, the vanes, the crystals, the fault, a lever
 // bu_cata (C163): the catacombs (ד); bu_old (O163): the tour's old last room (ה).
 // CONTRACT (story/temple163.js reads): R.t163 of each room; the ball targets in R.ballTargets (the story sets onHit)
+import { DOORS2312, SHAFTS2312, hatch2312, mouth2312 } from './doors2312.js';
 import * as THREE from 'three';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.js';
 import { glowSprite } from './interiors.js';
@@ -380,8 +381,9 @@ export function down163({ B, T, k, R, pieces }) {
     // the hatch of the Project's ladder down to the catacombs (bolted below until opened from there)
     const hc = P.hatch, hatch = k.pivot(X(hc[0]), yLow + 0.02, Z(hc[1]), 0);
     { const m = new THREE.Mesh(rbox(1.1, 0.06, 1.1, 0.01), MAT.planks('dark')); hatch.add(m); const r = new THREE.Mesh(torus(0.1, 0.02, 4, 10), MAT.iron()); r.rotation.x = Math.PI / 2; r.position.y = 0.05; hatch.add(r); }
-    k.add(rbox(1.3, 0.05, 1.3, 0.01), MAT.flat('#07060a'), X(hc[0]), yLow + 0.005, Z(hc[1]));
-    out.hatch = { ...world(hc), y: yLow, open: false, g: hatch, setOpen(b) { this.open = !!b; hatch.rotation.x = b ? -1.7 : 0; hatch.position.z = Z(hc[1]) + (b ? -0.55 : 0); hatch.position.y = yLow + (b ? 0.55 : 0.02); } };
+    const head = SHAFTS2312 ? hatch2312(k, X(hc[0]), yLow, Z(hc[1])) : null;   // (DOORS-2312: a shaft, the ladder's head out of it when open)
+    if (!head) k.add(rbox(1.3, 0.05, 1.3, 0.01), MAT.flat('#07060a'), X(hc[0]), yLow + 0.005, Z(hc[1]));
+    out.hatch = { ...world(hc), y: yLow, open: false, g: hatch, setOpen(b) { this.open = !!b; if (head) head.visible = !!b; hatch.rotation.x = b ? -1.7 : 0; hatch.position.z = Z(hc[1]) + (b ? -0.55 : 0); hatch.position.y = yLow + (b ? 0.55 : 0.02); } };
     out.hatch.stand = T.spot(hc[0], hc[1] - 1.4, Math.PI);   // (where he comes up: story/temple163.js climbs it)
     out.dust.push({ ...world([P.jar[0] - 1.5, P.jar[1]]), y: yLow + 4.0 }, { ...world([P.wheel[0], 21]), y: yLow + 4.5 });
   }
@@ -565,8 +567,9 @@ export function buildCata163(scene, physics, { gridRoom, RoomBuilder, T161_AT, p
     k.add(lathe([[0.62, LT - 0.2], [0.82, LT - 0.2], [0.86, LT], [0.62, LT]], 14), MAT.stone('sand', 1), lx, y0, lz);
     const light = k.pivot(lx, y0 + LT - 0.05, lz, 0); light.add(new THREE.Mesh(cyl(0.6, 0.6, 0.02, 14), MAT.glow('#fff2d8', '#ffe0a0', 0.9)));
     light.visible = false;
+    const mouth = DOORS2312 ? mouth2312(k, lx, y0 + LT, lz) : null; mouth?.set(false);   // (DOORS-2312: a plank lid, or the ladder going on up into the light)
     const bolt = k.pivot(lx + 0.3, y0 + LT - 0.45, lz, 0); { const m = new THREE.Mesh(rbox(0.3, 0.08, 0.08, 0.01), MAT.iron()); bolt.add(m); }
-    out.ladder = { ...W(35.5, 4.4), y: y0, light, bolt, open: false, setOpen(b) { this.open = !!b; light.visible = !!b; bolt.position.x = lx + (b ? 0.5 : 0.3); } };
+    out.ladder = { ...W(35.5, 4.4), y: y0, light, bolt, open: false, setOpen(b) { this.open = !!b; light.visible = !!b && !mouth; mouth?.set(b); bolt.position.x = lx + (b ? 0.5 : 0.3); } };
     out.ladder.stand = T.spot(35.5, 5.0, 0);   // (where he comes down: story/temple163.js climbs it)
     T.lamp(35.5, 5.0, '#ffd8a0');
   }
@@ -593,7 +596,7 @@ export function buildOld163(scene, physics, { gridRoom, RoomBuilder, T161_AT, pi
   R.entries = { bu_cata: { ...R.spawn } };
   // the stair up to the snakes' court (north): its steps going up into the dark
   T.portal(9.98, 0.05, 0, 1.8, 2.6);
-  for (let n = 0; n < 4; n++) k.add(rbox(1.6, 0.18, 0.32, 0.02), MAT.stone('slate', 1), X(10), y0 + 0.09 + n * 0.18, Z(0.9) - n * 0.3);
+  if (!DOORS2312) for (let n = 0; n < 4; n++) k.add(rbox(1.6, 0.18, 0.32, 0.02), MAT.stone('slate', 1), X(10), y0 + 0.09 + n * 0.18, Z(0.9) - n * 0.3);
   T.exit(10.0, 0.5, 0.75, { room: 'butemple' });
   // (OLDFACE-2312, the local agents, 23.12, row 450: he came down the stair facing it, so a held key took him straight back up)
   R.entries.butemple = T.spot(10.0, 2.6, typeof location !== 'undefined' && /[?&]oldface=old\b/.test(location.search) ? Math.PI : 0);
@@ -657,7 +660,7 @@ export function buildOld163(scene, physics, { gridRoom, RoomBuilder, T161_AT, pi
   out.mount = { g: mount, head, lens, ...W(10.0, 9.9), y: y0, restYaw, demoYaw, setTaken(b) { lens.visible = !b; }, setDemo(b) { head.rotation.y = b ? demoYaw : restYaw; } };
   // the tour's last room: benches for the groups, the end board
   for (const [i, j] of [[5.0, 4.0], [5.0, 6.0]]) T.put(i, j, Math.PI / 2, (kk) => { kk.add(rbox(2.0, 0.08, 0.45, 0.02), MAT.wood('honey'), 0, 0.46, 0); for (const s of [-1, 1]) kk.add(rbox(0.08, 0.46, 0.4, 0.01), MAT.wood('dark'), s * 0.9, 0.23, 0); }, 0.3, 0.5);
-  k.add(plane(1.6, 0.45), plate2('END OF THE TOUR · THANK YOU', '#2f6a7a', '#f2e6c8', 512, 128), X(10.0), y0 + 2.8, Z(1) + 0.04);
+  k.add(plane(1.6, 0.45), plate2('END OF THE TOUR · THANK YOU', '#2f6a7a', '#f2e6c8', 512, 128), X(10.0), y0 + (DOORS2312 ? 2.47 : 2.8), Z(1) + (DOORS2312 ? 0.36 : 0.04));   // (DOORS-2312: on the lintel, not over the opening)
   T.lamp(10.0, 8.0, '#ffd8a0'); T.lamp(14.0, 12.0, '#9fe8ff'); T.lamp(4.0, 8.0, '#ffb070');
   out.dust.push({ ...W(10, 6), y: y0 + 3.2 }, { ...W(16, 13), y: y0 + 3.2 });
   if (TEMPLE163B) old163b({ B, T, k, R });

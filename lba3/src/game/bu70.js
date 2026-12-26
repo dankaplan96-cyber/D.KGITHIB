@@ -14,6 +14,7 @@
 //               the boy's wish, a light favour).
 // Our own geometry and words. The island's own materials (kit.js caches by name), so the pieces go into the island's
 // batch (desert.js B); the boards and the pad's paint are one texture, one mesh per place.
+import { WAYSIN2312, putWayIn } from './waysin2312.js';   // (DOORS-2312: a passage to see into, no flat dark sheet)
 import * as THREE from 'three';
 import { tm, pm, ctex, bbox, cyl, lathe, cached } from './kit.js';
 import { roomOcc, occCollider } from './roomocc.js';
@@ -155,7 +156,8 @@ export function buildBu70Places(C) {
     for (let k = 0; k < 5; k++) { const a = Math.PI / 2 + (k - 2) * 0.5; B.add(bbox(0.14, 0.42, 0.08, 0.02, 1), M.red, x + Math.cos(a) * 1.15, y + 4.9 + Math.sin(a) * 1.15, f - 0.1, 0, 0, a - Math.PI / 2); }
     // the doorway: jambs, a dark passage behind (the hall is down a few steps inside)
     for (const s of [-1, 1]) B.add(bbox(0.35, 3.0, 0.5, 0.04, 1.8), M.stone, x + s * 1.18, y + 1.5, f - 0.05);
-    B.add(bbox(2.0, 2.9, 0.06, 0.01, 1), M.dark, x, y + 1.45, f - 0.04);   // (the dark way in, just proud of the front)
+    if (WAYSIN2312) putWayIn(group, { w: 2.02, h: 2.94, wall: '#a8926e', floor: '#b8a27c', lamp: '#ffb060' }, x, y + 0.02, f - 0.05, Math.PI);
+    else B.add(bbox(2.0, 2.9, 0.06, 0.01, 1), M.dark, x, y + 1.45, f - 0.04);   // (the dark way in, just proud of the front)
     // twelve years: the Project's steel brace under the lintel and its lamp; a bench and a jar by the door (Odo's)
     B.add(bbox(2.5, 0.18, 0.22, 0.02, 1), M.iron, x, y + 3.05, f - 0.18);
     B.add(bbox(0.28, 0.2, 0.28, 0.03, 1), M.pale, x, y + 3.3, f - 0.4);

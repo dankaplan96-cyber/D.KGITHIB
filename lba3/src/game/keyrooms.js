@@ -25,6 +25,7 @@
 import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder, glowSprite } from './interiors.js';
+import { DOORSCIT2412 } from './doorscit2412.js';
 import { esmerRoom } from './zhomes.js';
 import { MAT, M, rbox, plane, cyl, sphere, canvasTex, table, chair, crate, barrel, chest, gauge, valveWheel, workbench, toolBoard, wallShelf, frame, jar, papers } from './props.js';
 import { sackPile, basket } from './roomdress.js';
@@ -104,8 +105,10 @@ export function buildKcTunnel(scene, physics) {
   // ribs of the vault on the back wall: dressed arches every 3 m (the cut-away shows their springing)
   for (let x = -6; x <= 6; x += 3) if (Math.abs(x - SH) > 1 && Math.abs(x - NICHE) > 1 && Math.abs(x - LAD) > 1) {
     k.add(rbox(0.36, H, 0.16, 0.03), MAT.stone('sand', 1), x, H / 2, -D / 2 + 0.08);
-    k.add(rbox(0.16, H, 0.36, 0.03), MAT.stone('sand', 1), -W / 2 + 0.08, H / 2, x * 0.2);
+    if (!DOORSCIT2412) k.add(rbox(0.16, H, 0.36, 0.03), MAT.stone('sand', 1), -W / 2 + 0.08, H / 2, x * 0.2);
   }
+  // (DOORS-2412: two of the west wall's three ribs stood in its doorway, the way out: one on each side of it)
+  if (DOORSCIT2412) for (const z of [-1.2, 1.2]) k.add(rbox(0.16, H, 0.36, 0.03), MAT.stone('sand', 1), -W / 2 + 0.08, H / 2, z);
   R.exits.push({ ...B.world(-W / 2 + 0.35, 0), r: 0.7, to: 'kc-fort-n' });
   R.spawn = { ...B.world(-W / 2 + 1.5, 0), a: Math.PI / 2 };
   // the barred SHELTER door in the back wall

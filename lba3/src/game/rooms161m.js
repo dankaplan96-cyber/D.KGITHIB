@@ -31,6 +31,9 @@
 //   cave161mExit(to, game) → where 'cave51-out' / 'cave184-out' land (story/index.js exitTo())
 //   R.spots161m: { arena: { x, z, y, hw, hd } (the 14 × 14 m kept clear), alcove: { x, z, y, shelf } } in world metres:
 //     where the cloud puts the fight and the reward (LIFE-165)
+import { DOORSCIT2412 } from './doorscit2412.js';
+import { nearWay } from './fardoors2312.js';   // (DOORS-2312: the day at a cave's way out)
+import { WAYSIN2312, putWayIn } from './waysin2312.js';   // (DOORS-2312: a passage to see into, no flat dark sheet)
 import { FIX2312 } from './desertfix2312.js';
 import * as THREE from 'three';
 import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, canvasTex } from './props.js';
@@ -511,6 +514,8 @@ export function buildSpiderCave161(scene, physics) {
   // rubble on the floors, off the paths and outside the arena (small enough to walk over)
   rubble(k, C, crock, 91, 110);
 
+  // (DOORS-2412: nothing showed where the way out was: the ground goes on past its sill, and the day lies on the floor)
+  if (DOORSCIT2412) nearWay(B0, { x: C.door.x - OX, y: C.door.y, z: C.door.z + 0.05 - OZ, w: C.door.w + 0.1, to: ['out', 'isle'], day: 0.62, reach: 4.2, along: 2.2 });
   // light: the survey's bulbs (warm), the mouth's day at the door
   for (const [x, y, z] of lampPos) B.light('#ffd9a0', 2.2, 10, x + 0.5, y - 0.2, z + 0.5);
   B.light('#fff0d8', 2.6, 8, C.door.x, UP + 2.4, C.door.z - 1.6);
@@ -643,8 +648,9 @@ function buildMouth(parent, physics, m, o, rock) {
   const cols = [];
   k.at(c.x, y0, c.z, m.ry, () => {
     // the throat: the dark just inside the jambs, the first step going down into it
-    k.add(new THREE.PlaneGeometry(2.0, 3.0), dark, 0, 1.0 + rise, -0.55);
-    k.add(rbox(1.8, 0.5, 0.32, 0.04), dim, 0, -0.5, -0.38);
+    if (WAYSIN2312) { const w = putWayIn(grp, { w: 2.5, h: 2.5 + Math.min(0.5, rise), head: 'cave', cave: true, lamp: null, wall: m.sand ? '#8d7d68' : '#77726c', floor: m.sand ? '#c9a468' : '#6f6a62', depth: 4.5 }, c.x, y0 + rise - 0.06, c.z, m.ry); w.translateZ(-0.5); }
+    else k.add(new THREE.PlaneGeometry(2.0, 3.0), dark, 0, 1.0 + rise, -0.55);
+    if (m.sand || !DOORSCIT2412) k.add(rbox(1.8, 0.5, 0.32, 0.04), dim, 0, -0.5, -0.38);   // (DOORS-2412: before the passage it lay across the way in like a dark plank)
     if (!m.sand) {
       // the Project's survey stake: a post with a teal band and a white tag, its cable running into the mouth
       const g = gnd(1.5, 1.35);
@@ -673,6 +679,7 @@ function buildMouth(parent, physics, m, o, rock) {
   for (const p of P) if (!p.flat && p.v < 0.2 && p.a > 0.6) { p.yt += rise; if (p.yb != null) p.yb += rise; }
   if (m.sand) for (const p of P) { if (p.deep) p.deep = false; if (p === P[0] || p === P[1]) { p.v -= 0.3; p.b = 0.62; } }
   if (m.sand) for (let i = 0; i < 3; i++) P.push({ u: -1.8, v: 1.7, a: 0.36 - i * 0.07, b: 0.3 - i * 0.05, yb: gnd(-1.8, 1.7) - 0.05 + i * 0.17, yt: gnd(-1.8, 1.7) + 0.12 + i * 0.17, sc: 0.85, flat: true, rot: i * 1.1 });
+  if (!m.sand && DOORSCIT2412) P.push({ u: 0, v: -0.42, a: 1.25, b: 0.34, yb: -0.8, yt: rise + 0.02, sc: 0.97, flat: true, rot: 0, n: 6 });   // (DOORS-2412: the sill goes on to the passage's own floor, no strip of grass between)
   // (a piece whose ground falls away under it, over a cliff's edge or the sea, is left out: no rock hangs in the air; the
   //  jambs and the mass behind go down to the ground however far it falls, a mouth in a cliff's face)
   const keep = P.filter((p) => p.yb != null || p.deep || (gnd(p.u, p.v) > -1.2 && (p.yt > 0.6 || Math.abs(gnd(p.u, p.v)) < 0.45)));
@@ -810,7 +817,11 @@ export function buildMonsterRoom161(scene, physics) {
   // ---- the way in: sand blown down it in drifts along the walls, a coil of rope on an iron ring
   // (the drifts: the floor's own worn stone texture under a sand tint, one family with it; ?life165g=old the old sand)
   const sandM = L165G_ON ? M('r161m_calmsand', () => { const m = new THREE.MeshStandardMaterial({ map: look.floor.map, color: '#e9d6b0', roughness: 1, flatShading: true }); m.name = 'r161m_calmsand'; m.userData.tile = 3; return m; }) : M('r161m_sand', () => { const m = new THREE.MeshStandardMaterial({ map: floorTex('#c2a67c', 'rgba(110,84,52,0.22)', 'r161msand'), color: '#bfae92', roughness: 1, flatShading: true }); m.userData.tile = 3; return m; });
-  for (const [x, z, sx, sz, h] of [[23.2, 35.0, 0.8, 2.2, 0.22], [26.8, 34.2, 0.7, 2.6, 0.2], [23.4, 31.6, 0.7, 1.6, 0.14], [25.0, 36.0, 1.6, 0.6, 0.12], [27.0, 30.9, 0.9, 1.2, 0.12]])
+  const DRIFT = [[23.2, 35.0, 0.8, 2.2, 0.22], [26.8, 34.2, 0.7, 2.6, 0.2], [23.4, 31.6, 0.7, 1.6, 0.14], [25.0, 36.0, 1.6, 0.6, 0.12], [27.0, 30.9, 0.9, 1.2, 0.12]];
+  // (DOORS-2312: nothing showed where the way out was: the sand goes on past it into the day, and the day lies on the floor)
+  { const over = (x, z) => { let y = 0; for (const [a, b, sx, sz, h] of DRIFT) { const q = hash2(a, b, 1) * 2, dx = x + OX - a, dz = z + OZ - b, u = (dx * Math.cos(q) - dz * Math.sin(q)) / sx, v = (dx * Math.sin(q) + dz * Math.cos(q)) / sz, e = 1 - u * u - v * v; if (e > 0) y = Math.max(y, -0.03 + h * 0.8 * Math.sqrt(e)); } return y; };
+    nearWay(B0, { x: C.door.x - OX, z: C.door.z + 0.05 - OZ, w: C.door.w + 0.1, to: ['out', 'desert'], day: 0.62, reach: 4.2, along: 2.2, floor: over }); }
+  for (const [x, z, sx, sz, h] of DRIFT)
     k.add(new THREE.SphereGeometry(1, 14, 5, 0, Math.PI * 2, 0, Math.PI / 2), sandM, x, -0.03, z, hash2(x, z, 1) * 2, { sx, sy: h * 0.8, sz });
   // (LIFE-165 B7; ?life165g=old none) the sand-horn's crater in the low cavern: a rim of drifts round a dark hollow,
   // bones in it, a shed horn tip by it. This room's own pieces, merged with it (story/life165g.js)
