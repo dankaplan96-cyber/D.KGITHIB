@@ -39,6 +39,7 @@
 // IRIS. The grey veil on the iris in the sun: a line in the eyes' light, fit2312.js shaderEyes.
 import { hair2312 } from './shape2312.js';
 import { sub, cross, norm, smooth, at, key, keyAt, aoKey, corners } from './sleeve2312.js';
+import { hair2512, nape2512, PLAITS2512 } from './hair2512.js';   // (HAIR-2512, row 554: the hair; ?hair2512=old)
 const Q = typeof location === 'undefined' ? '' : (/[?&]people4=([^&#]*)/.exec(location.search || '') || [])[1] || '', off = (p) => new RegExp(`(^|,)old(-${p})?(,|$)`).test(Q);
 export const PEOPLE4 = { nape: !off('nape'), fringe: !off('fringe'), spikes: !off('spikes'), plaits: !off('plaits'), glasses: !off('glasses'), straps: !off('straps'), collar: !off('collar'), caps: !off('caps'), tops: !off('sleevetop'), iris: !off('iris'), stats: {}, ms: 0 };
 if (typeof window !== 'undefined') window.__people4 = PEOPLE4;
@@ -48,7 +49,7 @@ const PAIR = new Set(['twinsen', 'twinsen_fig', 'zoe']);
 export function people2412(P0, name, L, on = PEOPLE4) {
   if (!L || !P0?.si || PAIR.has(name)) return P0;
   const t0 = performance.now(), M = { P0, P: P0, name, L };
-  if (on.nape && NAPE[name]) nape(M); else if (on.nape && /^(bun|longtail|pigtails)$/.test(L.hairStyle) && !L.hat) slits(M);
+  if (on.nape && (NAPE[name] || nape2512(L))) nape(M); else if (on.nape && /^(bun|longtail|pigtails)$/.test(L.hairStyle) && !L.hat) slits(M);
   if (L.hairStyle === 'tuft' && !L.hat && !L.hardhat && !L.tuftSwept) { if (on.spikes) spikes(M); if (on.fringe) fringe(M); }
   if (on.plaits && L.hairStyle === 'pigtails') plaits(M);
   if (on.glasses && L.glasses) glasses(M);
@@ -59,6 +60,7 @@ export function people2412(P0, name, L, on = PEOPLE4) {
   if (on.collar && L.race === 'mole' && L.hood) cowl(M);
   if (on.tops && name !== 'arthur' && /quetch|bunny|child|undefined/.test(String(L.race))) tops(M);   // (against the straps and the collar too)
   if (on.caps && L.race === 'canal') caps(M);
+  hair2512(M, { open, put, pieces, inked, solid, far, num, ink, span, round, norm });
   PEOPLE4.ms += performance.now() - t0;
   return M.P;
 }
@@ -128,7 +130,7 @@ const NAPE = { worker: [40, 11], lharMan_b: [40, 11], archivist_c: [40, 11], dal
 // (its lower edge: how far under the strip's, from the nape's middle (0) to the temple (1): the neck's width below, then up behind where an ear would be)
 const LOW = [-0.104, -0.099, -0.094, -0.06, -0.03, -0.012], low = (a) => { const i = Math.min(4, Math.floor(a * 5)), t = a * 5 - i; return LOW[i] + (LOW[i + 1] - LOW[i]) * t; };
 function nape(M) {
-  const { P0, L, name } = M, [count, cols] = NAPE[name], P = M.P, hair = pieces(P, inked(P, num(L.hair))).find((t) => t.length === count); if (!hair) return;
+  const { P0, L, name } = M, [count, cols] = NAPE[name] || nape2512(L), P = M.P, hair = pieces(P, inked(P, num(L.hair))).find((t) => t.length === count); if (!hair) return;
   const T = hair.slice(0, count === 40 ? 40 : 72), band = count === 40, [y0, y1] = span(P, T.slice(0, 2 * (cols - 1)), 1), s = (y1 - y0) / 0.0623, hb = P.bones.indexOf('head'), skin = num(L.skin), S = [];
   for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (ink(P, v) === skin && P.si[v * 4] === hb && Math.min(P.pos[v * 3 + 2], P.pos[v * 3 + 5], P.pos[v * 3 + 8]) < 0.03 && Math.max(P.pos[v * 3 + 1], P.pos[v * 3 + 4], P.pos[v * 3 + 7]) > y0 - 0.16 * s) S.push(v);
   const head = solid(P, S), old = [...new Map(T.flatMap((t) => [t, t + 1, t + 2]).map((v) => [key(at(P, v)), at(P, v)])).values()].filter((p) => p[2] < -0.1 * s || Math.abs(p[0]) > 0.14 * s);
@@ -176,9 +178,9 @@ function fringe(M) {
 const flat = (M, T) => { const P = open(M); for (const t of T) { const n = norm(cross(sub(at(P, t + 1), at(P, t)), sub(at(P, t + 2), at(P, t)))); for (let v = t; v < t + 3; v++) for (let i = 0; i < 3; i++) P.nrm[v * 3 + i] = n[i]; } };
 
 // ---- the girls' plaits: [height, out, back, half its width] of the four places down one: at the ribbon, where it is fullest, near the end, the tip
-const PLAIT = [[1.588, 0.161, -0.179, 0.04], [1.38, 0.207, -0.202, 0.057], [1.03, 0.211, -0.206, 0.025], [0.945, 0.206, -0.203, 0.004]];
+const PLAIT4 = [[1.588, 0.161, -0.179, 0.04], [1.38, 0.207, -0.202, 0.057], [1.03, 0.211, -0.206, 0.025], [0.945, 0.206, -0.203, 0.004]];
 function plaits(M) {
-  const { P, name, L } = M; let n = 0;
+  const { P, name, L } = M, PLAIT = PLAITS2512() || PLAIT4; let n = 0;
   for (const T of pieces(P, inked(P, num(L.hair)))) {
     if (T.length !== 72) continue;
     const s = Math.sign(span(P, T, 0)[0] + span(P, T, 0)[1]);
