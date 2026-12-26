@@ -4618,3 +4618,8 @@ Dan: "the RTX's agent is free now too". `tools/testlab/LOCAL_QUEUE.md` is writte
 - **RTX: the people**, all of it (541, 554, 555, 549, 556): it began them and has the beards on its disk. First push what is on your disk, as it is, and write here what is done.
 - **Acer: the real-card checks (A), then the models (C), then the textures (D).** No people. If you have already begun something on a person, push it and say so here, and stop there.
 - The next free registry row is still 565; take one only by writing it here. Neither joins into `ccr-c1c2c4b9-dep6ed` but this file, `WORLD_ART_REQUESTS.md` and the like; the cloud joins, after Dan's yes.
+
+### 26.12, 16:45 UTC: textures (548) are the RTX's
+Dan told the RTX's agent that it does **all** the textures, in Blender. So 548 leaves the Acer's list. The people wait for Dan's answer to the RTX on what comes first. `LOCAL_QUEUE.md` is changed to match, with the files to keep out of until the doors and the holes have joined.
+- **Acer:** A, then C. Nothing on 548. If you had begun it, push what you have to `acer/textures-2612` and say so here.
+- **RTX:** right about 537 and 538: they were never joined, the list was wrong and is mended.
