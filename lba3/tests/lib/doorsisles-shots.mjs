@@ -2,6 +2,7 @@
 // view drawn larger round the door (a capture tool, no verdict). After doors2312-shots.mjs; it also takes the shut doors.
 //   SERVE=1 PORT=8461 node tests/lib/doorsisles-shots.mjs <outdir> <region[,region]> [from,to]      LIST=1: the list only
 // ONLY=a,b: only doors whose id is one of these. FRONT=1: beside the play view, a look from 4.5 m before the door (<file>-f.jpg).
+// AT=<cells.jsonl[,…]>: he stands where that run stood him (the same view before and after a repair).
 // CH=<chapter key> (evacuation). FLAGS=a,b: story flags set true. EXTRA=<file.json>: [{region,id,x,z,ry?,y?}] more spots.
 // QS='&x=old'. Writes <outdir>/<region>-<nn>-<id>.jpg (play view, 640x400), …-z.jpg (enlarged) and <outdir>/cells.jsonl. SwiftShader.
 import { launch, open, menu } from './boot.mjs';
@@ -29,7 +30,7 @@ await ev(([ch, flags]) => {
     out.sort((a, b) => b.w - a.w); return out;
   };
   window.shotAt = (d) => {
-    const h = G.hero, C0 = frontOf(d); let p = null; if (!C0.length) return { ok: false };
+    const h = G.hero, C0 = d.stand ? [{ x: d.stand[0], y: d.stand[1], z: d.stand[2], a: d.ry ?? Math.atan2(d.stand[0] - d.x, d.stand[2] - d.z) }] : frontOf(d); let p = null; if (!C0.length) return { ok: false };
     for (const c of C0.slice(0, 12)) { p = c; h.pos.set(p.x, p.y, p.z); h.vy = 0; h.onGround = true; h.angle = p.a + Math.PI; G.doorCool = 1e9; for (let k = 0; k < 6; k++) G.frame(1 / 20, false); if (Math.hypot(h.pos.x - p.x, h.pos.z - p.z) < 0.4 && Math.abs(h.pos.y - p.y) < 0.3) break; }
     h.pos.set(p.x, p.y, p.z); h.vy = 0; h.onGround = true; h.angle = p.a + Math.PI; G.doorCool = 1e9; G.time += 5;
     G.camRig.snap(); G.room?.resetCut?.(); for (let k = 0; k < 40; k++) { G.doorCool = 1e9; G.frame(1 / 20, false); if (G.state === 'dialog') P.settle(); }
@@ -42,6 +43,7 @@ await ev(([ch, flags]) => {
     const o = d.front || [0, 4.5, 2.4]; C.position.set(d.x + Math.sin(a + o[0]) * o[1], y + o[2], d.z + Math.cos(a + o[0]) * o[1]); C.lookAt(d.x, y + 1.1, d.z); C.updateMatrixWorld(true); G.renderer.render(); C.position.copy(p0); C.quaternion.copy(q0); };
   window.zoomTo = (at, k) => { const C = G.camera, W = 640, H = 400; if (!at) C.clearViewOffset(); else { const w = W / k, h = H / k; C.setViewOffset(W, H, Math.max(0, Math.min(W - w, at[0] * W - w / 2)), Math.max(0, Math.min(H - h, at[1] * H - h / 2)), w, h); } C.updateProjectionMatrix(); G.renderer.render(); };
 }, [process.env.CH || 'evacuation', (process.env.FLAGS || '').split(',').filter(Boolean)]);
+const stood = {}; for (const f of (process.env.AT || '').split(',').filter(Boolean)) for (const l of fs.readFileSync(f, 'utf8').split('\n').filter(Boolean)) { const e = JSON.parse(l); if (e.ok) stood[`${e.reg}|${e.id}|${Math.round(e.x)}|${Math.round(e.z)}`] = e.hero; }
 const extra = process.env.EXTRA ? JSON.parse(fs.readFileSync(process.env.EXTRA, 'utf8')) : [];
 for (const reg of REGS.split(',')) {
   const list = await ev(async ([reg, extra]) => {
@@ -65,7 +67,7 @@ for (const reg of REGS.split(',')) {
   await ev(() => { const G = game, s = G.room.spawn; if (s) { G.hero.pos.set(s.x, G.physics.groundAt(s.x, s.z, 99), s.z); G.hero.angle = s.a || 0; } G.camRig.snap(); for (let k = 0; k < 20; k++) G.frame(0.05, false); G.renderer.render(); }); await page.screenshot({ path: `${OUT}/${reg}-00-arrival.jpg`, type: 'jpeg', quality: 80 });
   const [a, b] = (RANGE || '0,999').split(',').map(Number);
   for (let i = a; i < Math.min(b, list.length); i++) {
-    const d = list[i]; if (process.env.ONLY && !process.env.ONLY.split(',').includes(d.id)) continue; const file = `${reg}-${String(i + 1).padStart(2, '0')}-${d.id.replace(/[^\w.-]+/g, '_')}`;
+    const d = list[i]; if (process.env.ONLY && !process.env.ONLY.split(',').includes(d.id)) continue; d.stand = stood[`${reg}|${d.id}|${Math.round(d.x)}|${Math.round(d.z)}`]; const file = `${reg}-${String(i + 1).padStart(2, '0')}-${d.id.replace(/[^\w.-]+/g, '_')}`;
     try {
       const res = await ev((d) => shotAt(d), d); if (!res.ok) { console.log('NOWHERE TO STAND', file, JSON.stringify(d)); fs.appendFileSync(OUT + '/cells.jsonl', JSON.stringify({ file, reg, i: i + 1, ...d, ...res }) + '\n'); continue; }
       await page.screenshot({ path: `${OUT}/${file}.jpg`, type: 'jpeg', quality: 85 });

@@ -9,6 +9,8 @@
 // and records the colliders it needs in Place.cols (island-local; the caller adds them to physics) and its
 // footprint radius in Place.r (for spacing and the walkability check). Materials are the island builder's own
 // where they exist (same kit.js cache keys), so most pieces add no new material at all.
+import { DOORSISLES, LOW_HEAD, leafGeo, leafIron, portalGeo } from './doorsisles2612.js';   // (DOORS-ISLES-2612; ?doorsisles=old)
+import { wayIn } from './waysin2312.js';
 import * as THREE from 'three';
 import { tm, pm, cached, bbox, boxUV, cyl, lathe, tube, compose, tint, ctex, brassM, VC, panelGeo, frameGeo, fillGeo } from './kit.js';
 import { rng } from '../engine/math.js';
@@ -975,8 +977,20 @@ export function ruinedTower(P, { r = 2.4, h = 7.5 } = {}) {
     g.computeVertexNormals(); return g;
   }), EM.stone());
   P.add(cached('eruinband' + r, () => cyl(r * 0.99, r * 1.0, 0.3, 20, 0.6, true)), EM.tiles(), 0, h * 0.3, 0);
+  if (DOORSISLES) {
+    // (DOORS-ISLES-2612: it was a black slab 1.0 x 1.9 m on the round wall. A doorway of dressed stone standing out from it, deep
+    //  enough for its shade, its old leaf of boards inside, one of them broken off with the dark behind; a worn step before it)
+    const op = { w: 1.1, h: 2.15, arch: true };
+    P.add(portalGeo(op, 0.26, 0.72), EM.stone(), 0, 0.08, r - 0.3);
+    P.add(cached('eruindark', () => fillGeo({ x: 0, y: 0, ...op }, 0.02, 0)), EM.dark(), 0, 0.08, r + 0.02);
+    P.add(leafGeo(op, { gone: { 3: 1.3 } }), EM.wood(), 0, 0.08, r + 0.06);
+    P.add(leafIron(op, { right: -1 }), EM.rust(), 0, 0.08, r + 0.06);
+    P.add(cached('eruinstep', () => bbox(1.9, 0.7, 0.95, 0.04, 1.8)), EM.stone(), 0, -0.25, r + 0.3);
+    P.box(0, r + 0.2, 0.83, 0.24, 2.6, { seeThrough: false }); P.box(0, r + 0.3, 0.95, 0.475, 0.1, { noStand: false, stair: true, seeThrough: false });
+  } else {
   P.add(cached('eruindoor', () => bbox(1.0, 1.9, 0.5, 0.05)), EM.dark(), 0, 0.95, r - 0.15);
   P.add(cached('eruinlintel', () => bbox(1.5, 0.3, 0.6, 0.04, 1.8)), EM.stone(), 0, 2.05, r - 0.1);
+  }
   P.cyl(0, 0, r + 0.05, h * 0.6, { seeThrough: false });
   P.r = r + 0.3;
   return P;
@@ -1148,9 +1162,12 @@ export function liftTower(P, { h = 11, w = 2.8 } = {}) {
 export function mineMouth(P) {
   // (compact: its rock spans 5.8 × 3.8 m round the piece's centre; the mouth faces +z, the rails run out before it)
   const rock = tm('rock', { color: '#5a4a44', rough: 0.95 }), timber = tm('planks', { color: '#8a6040' }), Z = 1.3;
-  for (const [x, y, z, sx, sy, sz] of [[0, 1.6, -1.4, 2.6, 2.4, 1.8], [-1.9, 1.0, -0.9, 1.2, 1.5, 1.3], [1.9, 1.1, -1.0, 1.2, 1.6, 1.3], [0, 3.3, -1.8, 1.9, 1.1, 1.3]])
+  // (DOORS-ISLES-2612: the mound's middle rock stood 0.3 m out before the dark hole and shut the mouth: a little further in now, and
+  //  in the timbers the drift itself, one looks down it: waysin2312.js; ?doorsisles=old: the rock and the black panel in it)
+  for (const [x, y, z, sx, sy, sz] of [DOORSISLES ? [0, 1.6, -1.6, 2.6, 2.4, 1.6] : [0, 1.6, -1.4, 2.6, 2.4, 1.8], [-1.9, 1.0, -0.9, 1.2, 1.5, 1.3], [1.9, 1.1, -1.0, 1.2, 1.6, 1.3], [0, 3.3, -1.8, 1.9, 1.1, 1.3]])
     P.add(cached('emound', () => new THREE.SphereGeometry(1, 12, 9)), rock, x, y, z + Z, 0, 0, 0, sx, sy, sz);
-  P.add(cached('eminehole', () => bbox(2.0, 2.3, 0.1, 0.02, 1)), EM.dark(), 0, 1.15, 0.05 + Z);
+  if (DOORSISLES) { const m = wayIn({ w: 2.06, h: 2.56, head: 'flat', wall: '#6a5648', floor: '#7a6650', cave: true, lamp: '#ffa850', depth: 5 }); P.extra.push({ obj: (m.position.set(P.pt(0, 0.06 + Z)[0], P.y, P.pt(0, 0.06 + Z)[1]), m.rotation.y = P.ry, m), update() {} }); }
+  else P.add(cached('eminehole', () => bbox(2.0, 2.3, 0.1, 0.02, 1)), EM.dark(), 0, 1.15, 0.05 + Z);
   P.add(cached('eminefr', () => compose([[bbox(0.3, 2.6, 0.3, 0.03), -1.15, 1.3, 0.2], [bbox(0.3, 2.6, 0.3, 0.03), 1.15, 1.3, 0.2], [bbox(2.9, 0.34, 0.36, 0.03), 0, 2.72, 0.2]])), timber, 0, 0, Z);
   P.add(wordPlane('MINE', 1.4, 0.34), signMat(), 0, 3.22, 0.4 + Z);
   for (let i = 0; i < 6; i++) P.add(cached('eslpr', () => bbox(1.3, 0.08, 0.18, 0.01)), timber, 0, 0.04, 0.4 + Z + i * 0.5);
@@ -1477,8 +1494,9 @@ export function esmerBuilding(P, o) {
   // windows reach up under the cornice; taller houses are as before)
   const low = ph < 2.6, friezeY = low ? ph - 0.22 : ph - 0.66, row2 = ph >= 4.9 ? { y: 3.1, h: 1.15 } : null, courseY = row2 ? row2.y - 0.37 : Infinity;
   const dw = role === 'store' ? Math.min(2.1, W - 1.2) : Math.min(1.2, W - 0.8);
-  const dh = Math.min(role === 'store' ? 2.6 : 2.35, low ? ph - 0.46 : ph - 0.9, courseY - 0.22, o.sign ? friezeY - 0.85 : Infinity);
-  const hasDoor = o.door !== false && dh >= 1.7 && dw >= 0.8, doorX = o.doorX ?? 0, backOnly = o.doorSide === 'back';
+  const dh0 = Math.min(role === 'store' ? 2.6 : 2.35, low ? ph - 0.46 : ph - 0.9, courseY - 0.22, o.sign ? friezeY - 0.85 : Infinity);
+  const dh = o.door2612 && low && !solid && dh0 >= 1.7 && dh0 < 2.1 ? Math.min(2.1, ph - LOW_HEAD) : dh0;   // (DOORS-ISLES-2612: up to just under the cornice)
+  const hasDoor = o.door !== false && dh0 >= 1.7 && dw >= 0.8, doorX = o.doorX ?? 0, backOnly = o.doorSide === 'back';
   const ww = small < 3.2 ? 0.6 : 0.74, row1 = { y: low ? 0.78 : 0.82, h: Math.min(1.25, friezeY - (low ? 0.92 : 0.96), courseY - 0.96) };
   const ops = { front: [], back: [], left: [], right: [] };
   if (hasDoor && !backOnly) ops.front.push({ x: doorX, y: 0, w: dw, h: dh, door: true });
@@ -1505,11 +1523,18 @@ export function esmerBuilding(P, o) {
   // (WORLD-FIX: what stands round each opening, in wall coordinates seen from outside, when the caller registers the
   // building for tests/worldfit.mjs: o.fit = { region, name })
   const fitOps = [], fx = (side, kind, x0, x1, y0, y1) => { const e = { side, kind, x0, x1, y0, y1 }; fitOps.push(e); return e; };
+  const walled = (n, op) => !op.door && !op.balcony && op.y < 2 && !!o.noWin?.some(([side, u]) => side === n && Math.abs(op.x - u) < 0.68 + op.w / 2 + 0.12);   // (DOORS-ISLES-2612: a shut door stands there)
   // the body
   if (solid) {
     const rr = Math.min(0.24, small * 0.12);
     add(bbox(W, wallTop - base + 0.02, D, rr, 2.2), wallM, M(0, base + (wallTop - base) / 2, 0));
     if (top >= 1.5) add(tintC(bbox(W + 0.05, 0.26, D + 0.05, rr, 1), accent, 'esolidband' + W.toFixed(2) + D.toFixed(2)), vc, M(0, wallTop - 0.42, 0));
+    // (DOORS-ISLES-2612: a body too thin to hollow out had no door drawn at all, though a sign and a stair led to it: Mosquibee's two
+    //  HONEY cells. A small stone doorway on its face, a leaf of boards in it)
+    if (hasDoor && o.door2612 && !backOnly) {
+      const op = { w: +Math.min(dw, W - 2 * rr - 0.55).toFixed(2), h: +Math.min(dh, 2.1).toFixed(2), arch: true }, m = M(doorX, base, D / 2);
+      add(portalGeo(op, 0.17, 0.2), stone, m); add(leafGeo(op, { n: 4 }), EM.wood(), T(m, 0, 0, 0.02)); add(leafIron(op), EM.brass(), T(m, 0, 0, 0.02));
+    }
     // blind arcades on the faces of a tall solid (a garden wall, a screen): frames and lattice on the face
     if (top >= 2.4) for (const sd of sides) {
       const n = Math.floor((sd.face - 0.6) / 1.6); if (n < 1) continue;
@@ -1523,7 +1548,7 @@ export function esmerBuilding(P, o) {
     }
   } else for (const sd of sides) {
     const m = M(sd.x, base, sd.z, sd.ry, -lean);
-    add(panelGeo(+sd.len.toFixed(3), ph, t, ops[sd.n].map((op) => ({ x: op.x, y: op.y, w: op.w, h: op.h, horse: true }))), wallM, m);
+    add(panelGeo(+sd.len.toFixed(3), ph, t, ops[sd.n].filter((op) => !walled(sd.n, op)).map((op) => ({ x: op.x, y: op.y, w: op.w, h: op.h, horse: true }))), wallM, m);
     // the tiled frieze under the cornice, a string course between the floors
     const fl = sd.face - 0.5;
     if (!low) add(bbox(fl, 0.32, 0.05, 0.01, 1), archTiles(), T(m, 0, ph - 0.5, t + 0.02));
@@ -1531,6 +1556,7 @@ export function esmerBuilding(P, o) {
     if (row2) fx(sd.n, 'band', -fl / 2, fl / 2, row2.y - 0.37, row2.y - 0.27);
     for (const op of ops[sd.n]) {
       const S0 = shape(op), mo = T(m, op.x, op.y, 0);
+      if (walled(sd.n, op)) { if (op.y < 1) r(); continue; }   // (its flower box's draw kept)
       if (op.door) {
         // the alfiz only where it has room: under the frieze and the string course, inside the corner piers, no sign
         const aw = op.w + 0.7, ah = op.h + 0.42, piers = small >= 1.2 ? (small >= 4 ? 0.28 : 0.22) * 1.25 : 0;
@@ -1570,7 +1596,9 @@ export function esmerBuilding(P, o) {
   // corner piers with brass knobs (they cover the battered walls' corners)
   const rp = solid ? Math.min(0.2, small * 0.12) : small >= 4 ? 0.28 : 0.22, pierH = top + (parapet ? 0.3 : 0.16);
   if (small >= 1.2) for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    add(pierGeo(rp, pierH), wallM, M(sx * (W / 2 - rp * 0.25), 0, sz * (D / 2 - rp * 0.25)));
+    // (DOORS-ISLES-2612: a door moved near the corner (ISLES-1912) had its frame half under the pier: a pier as slim as the wall left there)
+    const rq = o.door2612 && !solid && hasDoor && !backOnly && sz > 0 && sx * doorX > 0 ? Math.min(rp, Math.max(0.09, +((W / 2 - Math.abs(doorX) - dw / 2 - 0.21) / 1.4).toFixed(2))) : rp;
+    add(pierGeo(rq, pierH), wallM, M(sx * (W / 2 - rq * 0.25), 0, sz * (D / 2 - rq * 0.25)));
     if (parapet) add(knobGeo(), EM.brass(), M(sx * (W / 2 - rp * 0.25), pierH, sz * (D / 2 - rp * 0.25), 0, 0, rp * 2.4, Math.min(0.75, (h + 0.12 - pierH) / 0.62), rp * 2.4));
   }
   // the cornice (a stone moulding in two steps), the roof, the scalloped parapet
@@ -1634,5 +1662,5 @@ export function esmerBuilding(P, o) {
       openings: solid ? [] : fitOps.filter((e) => e.kind !== 'band' || fitOps.some((q) => q.side === e.side && q.kind !== 'band')), solid, door: hasDoor && !solid, banked: o.blind || [] });
   }
   if (backOnly) { const op = ops.back.find((q) => q.door); return { top, domed, solid, base, balcony: balconyAt, door: hasDoor && !solid && op ? { x: 0, z: -D / 2, side: 'back', w: dw, h: dh, alfiz: !!op.alfiz, head: Math.min(friezeY, courseY), lean } : null }; }
-  return { top, domed, solid, door: hasDoor ? { x: doorX, z: D / 2 } : null };
+  return { top, domed, solid, door: hasDoor ? { x: doorX, z: D / 2 } : null, ...(o.door2612 ? { d2612: d / 2, w2612: dw + 0.5, base2612: base } : {}) };
 }

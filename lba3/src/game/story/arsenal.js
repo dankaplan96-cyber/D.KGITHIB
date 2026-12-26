@@ -21,6 +21,8 @@
 //     on top: 20 kashes, once); later it shortens the old mill's climb (chapter 10) and the island hops.
 // Harder hitters come later: the laser at chapter 3 costs 30 kashes and magic or cells; the glove and the lightning
 // from chapter 4; the Blowtron from chapter 6. Nothing on the main path needs any of them.
+import { DOORSISLES } from '../doorsisles2612.js';   // (DOORS-ISLES-2612; ?doorsisles=old)
+import { putWayIn } from '../waysin2312.js';
 import * as THREE from 'three';
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
@@ -205,7 +207,12 @@ export class Arsenal extends ChapterBase {
       // a mound of weathered rocks round the mouth (the island's own rock shapes), dark inside
       const rockM = MAT.flat('#b8a8c0', 0.92, { vertexColors: true, emissive: '#3a2030', emissiveIntensity: 0.35 });
       for (const [rx, ry, rz, sx, sy, sz, rot, seed] of [[-1.85, 0, -0.5, 1.0, 2.6, 1.3, 0.4, 3], [1.85, 0, -0.4, 1.0, 2.4, 1.3, 2.1, 5], [0.05, 1.75, -0.95, 1.9, 1.0, 1.2, 1.2, 2], [0, -0.1, -2.0, 2.2, 2.6, 1.3, 0.2, 7]]) k.add(rockGeometry(seed), rockM, rx, ry, rz, 0, { sx, sy, sz, rx: rot * 0.05 });
-      k.add(rbox(1.7, 2.1, 1.4, 0.3), inRock('adit', () => MAT.flat('#040506', 1)), 0, 1.05, -0.45);          // the dark inside
+      // (DOORS-ISLES-2612: a flat black panel in the timbers. The drift itself now, one looks down it (waysin2312.js), 0.75 m in behind
+      //  boarded sides, the crate and the glove before it; ?doorsisles=old: the panel)
+      if (DOORSISLES) {
+        for (const sx of [-0.83, 0.83]) k.add(rbox(0.07, 2.2, 0.86, 0.02), timber, sx, 1.1, 0.04); k.add(rbox(1.74, 0.07, 0.86, 0.02), timber, 0, 2.2, 0.04);
+        putWayIn(grp, { w: 1.62, h: 2.18, cave: true, head: 'flat', wall: '#5e4c54', floor: '#6a5a5c', lamp: '#ffa850', depth: 4 }, 0, 0.02, -0.36);
+      } else k.add(rbox(1.7, 2.1, 1.4, 0.3), inRock('adit', () => MAT.flat('#040506', 1)), 0, 1.05, -0.45);          // the dark inside
       for (const sx of [-0.92, 0.92]) k.add(rbox(0.2, 2.3, 0.22, 0.03), timber, sx, 1.15, 0.45, 0, { rz: sx * -0.04 });
       k.add(rbox(2.3, 0.24, 0.26, 0.03), timber, 0, 2.33, 0.45, 0, { rz: 0.03 });
       k.add(rbox(0.9, 0.42, 0.04, 0.02), MAT.planks('honey'), 1.45, 1.5, 0.62, 0, { rz: 0.08 });   // the sign

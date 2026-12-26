@@ -40,8 +40,9 @@ import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, torus, canvasTex, counter } from './props.js';
-import { Batch, tm } from './kit.js';
-import { Place, esmerBuilding, setLook, capM } from './props-esmer.js';
+import { Batch, tm, cached, bbox } from './kit.js';
+import { Place, esmerBuilding, setLook, capM, EM } from './props-esmer.js';
+import { DOORSISLES } from './doorsisles2612.js';   // (DOORS-ISLES-2612; ?doorsisles=old)
 import { ZEELICH } from './zeelich.js';
 
 export const ZTERMINAL_AT = { x: 8800, z: 0 };
@@ -261,6 +262,8 @@ export function buildZTerminalOutside(group, physics, Y) {
   const w = TB.x1 - TB.x0, d = TB.z1 - TB.z0, P = new Place(B, TCX, Y, (TB.z0 + TB.z1) / 2, Math.PI);   // (local +z: north)
   setLook(true);
   try { esmerBuilding(P, { w, d, h: TB.h, wallH: TB.wallH, wall, domeM: dome, trim: '#3a7a8a', accent: '#c8963a', seed: 77, role: 'store', doorX: TCX - DOOR.x, backDoor: true, bury: 0.6 }); } finally { setLook(null); }
+  // (DOORS-ISLES-2612: both sills hung 0.38 m over the deck: a stone step before each)
+  if (DOORSISLES) for (const [lx, s] of [[TCX - DOOR.x, 1], [0, -1]]) { const lz = s * (d / 2 + 0.2), [sx, sz] = P.pt(lx, lz); P.add(cached('dizstep', () => bbox(2.6, 0.3, 0.46, 0.03, 1.8)), EM.stone(), lx, 0.04, lz - s * 0.03); physics.add({ type: 'box', x: group.position.x + sx, z: group.position.z + sz, hw: 1.3, hd: 0.2, top: Y + 0.19, stair: true }); }
   B.build();
   // the boards on the frieze over the two doors: SPACEPORT over the door from the bridge, GATE · PAD 1 over the gate
   for (const [text, z, ry] of [['SPACEPORT', TB.z0 - 0.1, Math.PI], ['GATE · PAD 1', TB.z1 + 0.1, 0]]) {

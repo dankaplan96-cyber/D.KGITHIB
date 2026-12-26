@@ -23,6 +23,7 @@
 //     (the water's side) at n = (dz, -dx) of the run's direction; o: { bottom, wet (top of the green), salt (the last flood's line),
 //     marks: [y …] (old lines), weed: true, gaps: [[a, b] …] (along the run, metres, where nothing is drawn) }
 //   skiffGeo(color) · stallGeo(kind, o) · weedGeo(len, seed)
+import { DOORSISLES, leafGeo, leafIron } from '../doorsisles2612.js';   // (DOORS-ISLES-2612; ?doorsisles=old)
 import * as THREE from 'three';
 import { tm, pm, cached, bbox, cyl, lathe, tube, compose, tint, frameGeo, fillGeo, ctex } from '../kit.js';
 import { rng } from '../../engine/math.js';
@@ -102,6 +103,7 @@ export function tallHouse(P, o, X = {}) {
     ];
     for (const [k, L, put] of sides) {
       const holes = (st.holes?.[k] || []).map((q) => ({ ...q, y: q.y ?? 0 }));
+      if (DOORSISLES) for (const q of holes) if (q.door && q.h < 2.1 && q.y + 2.1 <= h - 0.2) q.h = 2.1;   // (DOORS-ISLES-2612: 2.1 m clear)
       const len = k === 's' || k === 'n' ? L : L - 2 * t;
       const cut = st.stain ? Math.min(st.stain.top, h) : 0;
       if (cut > 0.02) {
@@ -126,7 +128,11 @@ export function tallHouse(P, o, X = {}) {
       for (const q of holes) {
         const oo = { x: q.x, y: q.y, w: q.w, h: q.h, arch: !!q.arch };
         put(cached('blw2fr' + JSON.stringify(oo) + t, () => { const g = frameGeo(oo, 0.09, 0.07, 1).clone(); g.translate(0, 0, t); return g; }), trim);
-        if (q.door) { if (!q.open) put(cached('blw2leaf' + JSON.stringify(oo) + t, () => { const g = fillGeo(oo, 0.005, 0.05, 0.6).clone(); g.translate(0, 0, t * 0.3); return g; }), q.leaf || o.leaf || BM.brick()); }
+        if (q.door) { if (!q.open && DOORSISLES) {
+          // (DOORS-ISLES-2612: one flat coloured sheet: painted boards now, two iron straps and a ring)
+          const L = { w: q.w, h: q.h, arch: !!q.arch }, by = (key, g0) => cached('blw2lf' + key + JSON.stringify(oo) + t, () => { const g = g0.clone(); g.translate(q.x, q.y, t * 0.3); return g; });
+          put(by('b', leafGeo(L, { grow: 0.005, tile: 0.6 })), q.leaf || o.leaf || BM.brick()); put(by('i', leafIron(L)), BM.iron());
+        } else if (!q.open) put(cached('blw2leaf' + JSON.stringify(oo) + t, () => { const g = fillGeo(oo, 0.005, 0.05, 0.6).clone(); g.translate(0, 0, t * 0.3); return g; }), q.leaf || o.leaf || BM.brick()); }
         else {
           put(cached('blw2glass' + JSON.stringify(oo) + t, () => { const g = fillGeo(oo, 0.01, 0.02, 1).clone(); g.translate(0, 0, t * 0.3); return g; }), GLASS());
           put(cached('blw2sill' + q.x + '|' + q.y + '|' + q.w + '|' + t, () => { const g = bbox(q.w + 0.26, 0.06, 0.16, 0.015, 1).clone(); g.translate(q.x, q.y - 0.03, t + 0.07); return g; }), trim);

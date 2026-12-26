@@ -38,6 +38,7 @@ import { mendNormals } from '../engine/degenerate.js';
 import { fitAdd } from './worldfit.js';
 import { esmerShuttle, shuttleTraffic } from './shuttle.js';
 import { Dog, addDogs } from './dogs.js';
+import { DOORSISLES, portalGeo } from './doorsisles2612.js';   // (DOORS-ISLES-2612; ?doorsisles=old)
 import { esmerBuilding, Place, setLook, glassM, tealGlassM, capParts, capSpike, capM, frondTree, goldPlant } from './props-esmer.js';
 const MAT_PAD = () => new THREE.MeshStandardMaterial({ color: '#8a8f9a', roughness: 0.7, metalness: 0.2 });
 import { textures, keyJSON, cloneTex, withWallNormal, registerWallTexture, paintDepthCanvas } from '../engine/textures.js';
@@ -1932,7 +1933,15 @@ export function* buildZeelichSteps(scene, physics) {
     const doorPhi = old && MILLDOOR613 ? -0.45 : doorPhi0;
     {
       const op = { x: 0, y: 0.02, w: 1.1, h: 2.2, horse: true };
-      const rr = Rat(1.1) + 0.02;
+      const rr = DOORSISLES ? R0 + 0.12 : Rat(1.1) + 0.02;
+      // (DOORS-ISLES-2612: the foot's stone ring came up through the leaf and there was no step: the door out on a sill of its own
+      //  over the ring, its frame closed to the wall by the jambs, and one step up to it)
+      if (DOORSISLES) {
+        const s = Math.sin(doorPhi), c = Math.cos(doorPhi), at = (geo, mat, y, v) => MB.add(geo, mat, s * v, y, c * v, 0, doorPhi, 0);
+        at(bbox(1.62, 0.7, 0.62, 0.03, 1.6), stoneM, 0.22, R0 + 0.16); at(bbox(1.8, 0.5, 0.42, 0.03, 1.6), stoneM, 0.04, R0 + 0.66);
+        at(cached('dimilljamb', () => portalGeo({ w: 1.1, h: 2.2, horse: true }, 0.15, 0.3)), stoneM, 0.57, R0 - 0.2);
+        for (const [v, hw, hd, top] of [[R0 + 0.26, 0.81, 0.22, 0.57], [R0 + 0.66, 0.9, 0.23, 0.29]]) col({ type: 'box', x: m.x + s * v, z: m.z + c * v, hw, hd, rot: doorPhi, top: Y0 + top, stair: true });
+      }
       MB.add(fillGeo(op, 0.0, 0.06, 0.6), tm('planks', { color: '#a87858' }), Math.sin(doorPhi) * (rr - 0.04), 0.55, Math.cos(doorPhi) * (rr - 0.04), 0, doorPhi, 0);
       MB.add(frameGeo(op, 0.16, 0.12), tiles, Math.sin(doorPhi) * (rr - 0.02), 0.55, Math.cos(doorPhi) * (rr - 0.02), 0, doorPhi, 0);
     }
@@ -2328,12 +2337,25 @@ export function* buildZeelichSteps(scene, physics) {
       const hx = 52.8, hz = -8.3, w = 4.0, d = 2.8, h = 2.5, G = new THREE.Group(); G.position.set(hx, DECK, hz); group.add(G);
       const HB = new Batch(G);
       const wallM = tm('teal', { rough: 0.6, metal: 0.25, color: '#e8f4f2' });
-      const door = { x: 1.0, y: 0.02, w: 1.0, h: 2.05 }, w1 = { x: -0.8, y: 1.0, w: 1.4, h: 0.8 };
+      const door = DOORSISLES ? { x: 1.0, y: 0.02, w: 1.1, h: 2.15 } : { x: 1.0, y: 0.02, w: 1.0, h: 2.05 }, w1 = { x: -0.8, y: 1.0, w: 1.4, h: 0.8 };
       HB.add(panelGeo(w, h, 0.2, [door, w1], TILE.teal), wallM, 0, 0, d / 2 - 0.2);
       HB.add(panelGeo(w, h, 0.2, [], TILE.teal), wallM, 0, 0, -d / 2);
       for (const s of [-1, 1]) HB.add(panelGeo(d - 0.4, h, 0.2, [], TILE.teal), wallM, s * (w / 2 - 0.1), 0, 0, 0, s * Math.PI / 2, 0);
       HB.add(bbox(1.4, 0.8, 0.04, 0.01, 1), pm('#7fd8e8', 0.12, { metalness: 0.3, emissive: '#3ab8d0', emissiveIntensity: 0.5 }), -0.8, 1.4, d / 2 - 0.1);
-      HB.add(bbox(0.96, 2.04, 0.06, 0.02, 1), tm('teal', { color: '#8ab4b4', rough: 0.5, metal: 0.35 }), 1.0, 1.04, d / 2 - 0.12);
+      if (DOORSISLES) {
+        // (DOORS-ISLES-2612: a dark square on a wall of its own colour. A pale steel leaf in a brass frame, a round lit pane, a
+        //  wheel to dog it shut, a plate step)
+        const zf = d / 2, steel = tm('metal', { color: '#d2d8d8', rough: 0.5, metal: 0.35 });
+        HB.add(bbox(1.12, 2.16, 0.06, 0.02, 1), steel, 1.0, 1.1, zf - 0.13);
+        for (const y of [0.62, 1.12]) HB.add(bbox(0.92, 0.05, 0.03, 0.01, 1), steel, 1.0, y, zf - 0.09);
+        HB.add(cyl(0.2, 0.2, 0.05, 16).rotateX(Math.PI / 2), pm('#7fd8e8', 0.12, { metalness: 0.3, emissive: '#3ab8d0', emissiveIntensity: 0.5 }), 1.0, 1.62, zf - 0.09);
+        HB.add(cached('dihutring', () => new THREE.TorusGeometry(0.21, 0.035, 6, 18)), brassM(), 1.0, 1.62, zf - 0.07);
+        HB.add(cached('dihutwheel', () => compose([[new THREE.TorusGeometry(0.13, 0.02, 5, 14)], [bbox(0.25, 0.025, 0.02, 0.005, 1)], [bbox(0.025, 0.25, 0.02, 0.005, 1)]])), brassM(), 1.3, 0.88, zf - 0.03);
+        for (const s of [-1, 1]) HB.add(bbox(0.13, 2.3, 0.14, 0.03, 1), brassM(), 1.0 + s * 0.61, 1.15, zf);
+        HB.add(bbox(1.35, 0.14, 0.18, 0.03, 1), brassM(), 1.0, 2.24, zf + 0.01);
+        HB.add(bbox(1.5, 0.1, 0.55, 0.02, 1), steel, 1.0, 0.05, zf + 0.26);
+        col({ type: 'box', x: hx + 1.0, z: hz + zf + 0.26, hw: 0.75, hd: 0.275, top: DECK + 0.1, stair: true });
+      } else HB.add(bbox(0.96, 2.04, 0.06, 0.02, 1), tm('teal', { color: '#8ab4b4', rough: 0.5, metal: 0.35 }), 1.0, 1.04, d / 2 - 0.12);
       for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) HB.add(bbox(0.28, h + 0.1, 0.28, 0.05, 1), brassM(), cx * (w / 2 - 0.05), h / 2, cz * (d / 2 - 0.05));
       HB.add(boxUV(bbox(w + 0.5, 0.2, d + 0.5, 0.06, 1), TILE.brass), brassM(), 0, h + 0.1, 0);
       HB.add(cached('dish', () => lathe([[0, 0], [0.3, 0.02], [0.55, 0.12], [0.66, 0.22], [0.64, 0.24], [0.52, 0.14], [0.28, 0.05], [0, 0.04]], 18)), tm('concrete', { color: '#f4f0ea', rough: 0.5 }), 1.0, h + 0.75, 0, -0.8, 2.6, 0);

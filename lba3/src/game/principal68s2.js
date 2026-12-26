@@ -25,6 +25,7 @@ import { loadKit126, kit126 } from './kit126.js';
 import { pm, tm, bbox, cyl, cached, VC, Batch } from './kit.js';
 import { mergeStatic } from '../engine/merge.js';
 import { treeGeometry } from './vegetation.js';
+import { DOORSISLES } from './doorsisles2612.js';   // (DOORS-ISLES-2612; ?doorsisles=old)
 import { P68S6 } from './principal68s6.js';   // (stage 6: the trees' coarse variant, as stage 4's groves)
 import { S7_KITCELL, S7_ON } from './principal68s7.js';   // (stage 7: the kits' pieces merged in cells)
 import { P68S7B, mergeKits7b, conformPiece } from './principal68s7b.js';   // (stage 7b: the cells' kit materials folded into one)
@@ -275,9 +276,9 @@ export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, 
     }
     // the west landing: rails on its fence posts
     for (const hy of [0.45, 0.9]) put(bbox(15.4, 0.08, 0.06, 0.01, 1), MS.plankDark, -97.5, gy(-97.5, 54) + hy, 54);
-    // washing lines: two posts, a line, cloths
+    // washing lines: two posts, a line, cloths (DOORS-ISLES-2612: the second one's post stood before a house door: along its side now)
     const CL = ['#f4eee0', '#3a7ac8', '#e8608a', '#f0c040', '#9ad0b0'].map((c) => pm(c, 0.95));
-    for (const [x0, z0, x1, z1, sd] of [[-54.5, 35.5, -48.5, 38.5, 3], [-42.4, -13.6, -38.9, -17.2, 4], [-27, 50.5, -21, 50.5, 5]]) {
+    for (const [x0, z0, x1, z1, sd] of [[-54.5, 35.5, -48.5, 38.5, 3], (DOORSISLES ? [-42.4, -13.6, -42.0, -18.6, 4] : [-42.4, -13.6, -38.9, -17.2, 4]), [-27, 50.5, -21, 50.5, 5]]) {
       const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(-(z1 - z0), x1 - x0), y = Math.max(gy(x0, z0), gy(x1, z1)), r = rng(sd);
       for (const [x, z] of [[x0, z0], [x1, z1]]) { put(bbox(0.09, 2.5, 0.09, 0.01, 1), MS.plankDark, x, gy(x, z) + 1.25, z); col({ type: 'cyl', x, z, r: 0.1, top: gy(x, z) + 2.5, noStand: true }); }
       put(bbox(L, 0.025, 0.025, 0.005), MS.rope, (x0 + x1) / 2, y + 2.38, (z0 + z1) / 2, a);

@@ -46,6 +46,7 @@ import { tm, pm, cached, bbox, cyl, lathe, tint, Batch, instances, cullInstances
 import { esmerShuttle, shuttleTraffic } from './shuttle.js';
 import { cloudTex, puffTex, domeTex } from './zeelich.js';
 import * as EP from './props-esmer.js';
+import { DOORSISLES, leafGeo, leafIron, archWallGeo, gapRing, lowDoor, aside2612, fadeBy2612 } from './doorsisles2612.js';   // (DOORS-ISLES-2612: the doors' steps, heights and leaves; ?doorsisles=old)
 import { placeLayout, PLACES, OLDWATCH, watchAt, BUILDINGS } from './zplaces.js';
 import { fitAdd } from './worldfit.js';
 import { buildCelPortal } from './celtemple.js';
@@ -1103,6 +1104,7 @@ function planIsland(name, L, A, debug = false) {
     if (p) { const it = near('signpost', p.x + 2.2, p.z + 1.0, 0, { boards: null }, 1.6); if (it) it.o = { boards: boards(it) }; }
   };
   if (S.dress) S.dress(api);
+  if (DOORSISLES) aside2612(name, items);   // (DOORS-ISLES-2612: what stood before a door, a step to the side)
   S.settle1912?.(items, pois);   // (ISLES-1912: Under Celebration's pump engine moved and the second one cut, once every piece is dealt; the Platform's mine and lift, with their sights)
   // (SIGNS-613: one litter bin, not two side by side. The street rules put a bin beside a bin (the fill's pair, 1.7 m:
   //  Otringal, twice Under Celebration) or one at each end of a bench (Celebration, 3.8 m). Of two bins within BIN_GAP the
@@ -1712,6 +1714,25 @@ function buildIsland0(scene, physics, name, L, at) {
   };
   for (const o of [...A.decor].sort((a, b) => a.y - b.y)) seated.set(o, seat0(o, Math.max(0.2, o.sx), Math.max(0.2, o.sz)));
   const seat = (o) => seated.get(o);
+  // (DOORS-ISLES-2612: where the houses' doors stand, before the houses are drawn: as the 'house' case below puts them)
+  const houseDoors = () => A.decor.filter((d) => d.shape === 'house' && !d.noDoor).map((d) => { const t = d.face || (Math.abs(A.mid.x - d.x) > Math.abs(A.mid.z - d.z) ? [Math.sign(A.mid.x - d.x), 0] : [0, Math.sign(A.mid.z - d.z)]), w = d.doorW || 0; return { x: d.x + t[0] * d.sx / 2 + (t[0] ? 0 : w), z: d.z + t[1] * d.sz / 2 + (t[0] ? w : 0) }; });
+  const wallFor1912 = ([x, z, y]) => {
+    let best = null;
+    for (const o of A.decor) {
+      // (Mosquibee: S.extraOn1912, a wall of ours tall enough for the frame (2.5 m) takes one too, where the original's
+      //  door is no house's: the honey islet's hatch under its timber frame)
+      if (/^(house|annex|tower)$/.test(o.shape) ? o.sy < 2.3 : !(S.extraOn1912?.includes(o.shape) && o.sy >= 2.5)) continue;
+      const fy = seat(o); if (fy == null || Math.abs(fy - y) > 1.2) continue;
+      for (const f of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const off = f[0] ? (x - o.x) * f[0] - o.sx / 2 : (z - o.z) * f[1] - o.sz / 2, al = f[0] ? z - o.z : x - o.x, span = (f[0] ? o.sz : o.sx) / 2;
+        if (Math.abs(off) > 2.0 || span < 1.0) continue;
+        const a = Math.max(-(span - 0.7), Math.min(span - 0.7, al)), d = Math.hypot(Math.abs(off), al - a);
+        if (d <= 2.0 && (!best || d < best.d)) best = { o, f, a, d, fy };
+      }
+    }
+    return best;
+  };
+  const shutAt = DOORSISLES ? (S.extraDoors1912 || []).map(wallFor1912).filter(Boolean) : [], doorsteps = [];   // (DOORS-ISLES-2612)
   const piles167 = [];   // (WORLD-167z: the Platform's piles, tied to each other below)
   for (const o of A.decor) {
     const ex = Math.max(0.2, o.sx), ez = Math.max(0.2, o.sz), y0 = seat(o);
@@ -1821,7 +1842,7 @@ function buildIsland0(scene, physics, name, L, at) {
         const AB = passB(), arch = { x: 0, y: 0, w: +(pw - 0.2).toFixed(2), h: +hp.toFixed(2), horse: true };
         for (const s of [-1, 1]) {
           const P = new EP.Place(AB, o.x + s * (ex / 2 - 0.44), y0, zc, s * Math.PI / 2);
-          P.add(panelGeo(pw + 0.5, roof, 0.28, [arch]), m, 0, 0, 0);
+          P.add(DOORSISLES ? archWallGeo(pw + 0.5, roof, 0.28, arch) : panelGeo(pw + 0.5, roof, 0.28, [arch]), m, 0, 0, 0);   // (DOORS-ISLES-2612: the opening's own floor lay as a pale strip across the threshold)
           P.add(frameGeo(arch, 0.22, 0.1), EP.archTiles(), 0, 0, 0.26);
         }
         // (WORLD-FIX: the vault's top 2 cm under the halves' roofs and the slab over it 1.5 cm proud of them: all three
@@ -1881,17 +1902,21 @@ function buildIsland0(scene, physics, name, L, at) {
         const hopts = { w: toward[0] ? ez : ex, d: toward[0] ? ex : ez, h: o.sy, wallH, bury: o.bury, blind, ...(o.noDoor || hangs ? { door: false } : {}), ...lk0, ...hs0, ...(dW ? { doorX: toward[0] ? -toward[0] * dW : toward[1] * dW } : {}) };
         // (#17 ?knartas=new: a Franco hut on the footprint, its door where the Esmer house's would be — asked of
         //  esmerBuilding without drawing it — so every door, room, route and save is as before: franco.js)
-        let built = null, hutLeaf = null;
+        // (DOORS-ISLES-2612: a low house's door 2.1 m clear, its walls up to 0.2 m taller where the leaf can't fit under them; no window
+        //  where one of the original's shut doors stands on the wall: extraDoors1912 below)
+        const up = DOORSISLES ? lowDoor(hopts) : 0;
+        if (DOORSISLES) { hopts.h += up; hopts.wallH += up; hopts.door2612 = true; const sh = shutAt.filter((b) => b.o === o); if (sh.length) hopts.noWin = sh.map((b) => { const dx = b.f[0] ? 0 : b.a, dz = b.f[0] ? b.a : 0, c = Math.cos(P.ry), s = Math.sin(P.ry), lx = c * dx - s * dz, lz = s * dx + c * dz, n = sideOf(b.f); return [n, n === 'front' ? lx : n === 'back' ? -lx : n === 'left' ? lz : -lz]; }); }
+        let built = null, hutLeaf = null, sillOut = null;
         if (S.hut && KNARTAS_NEW && Math.min(ex, ez) >= 2.5 && Math.max(ex, ez) / Math.min(ex, ez) <= 2.2) {
           const dry = built = EP.esmerBuilding(new EP.Place(NO_BATCH, o.x, y0, o.z, P.ry), hopts), hid = `${name}-${o.x.toFixed(0)}-${o.z.toFixed(0)}`;
           const base = Math.min(0.38, dry.top * 0.15), bury = o.bury ?? 0.6, pick4 = Math.abs(Math.round(o.x * 3 + o.z * 7));
-          const hut = francoHut(P, { w: hopts.w, d: hopts.d, h: o.sy, base, bury, door: dry.door, wall: HUT_WALLS[pick4 % HUT_WALLS.length], dome: HUT_DOMES[(pick4 >> 2) % HUT_DOMES.length], gold: S.hut.gold?.includes(hid), blind, leafOut: !!S.hut.leaf1912, mats: { stone: stoneM, wood: plankM, brass, vc: EP.EM.vc() } });
+          const hut = francoHut(P, { w: hopts.w, d: hopts.d, h: o.sy, base, bury, door: dry.door, tall: DOORSISLES, wall: HUT_WALLS[pick4 % HUT_WALLS.length], dome: HUT_DOMES[(pick4 >> 2) % HUT_DOMES.length], gold: S.hut.gold?.includes(hid), blind, leafOut: !!S.hut.leaf1912, mats: { stone: stoneM, wood: plankM, brass, vc: EP.EM.vc() } });
           const [fx0, fz0] = P.pt(0, 0), W2 = hopts.w / 2 - 0.16, D2 = hopts.d / 2 - 0.16, pt = hut.portal;
           fitAdd({ region: 'isle_' + name, name: `hut (${o.x.toFixed(1)}, ${o.z.toFixed(1)})`, x: fx0 + ox, z: fz0 + oz, ry: P.ry, oy: P.y + base, w: hopts.w, d: hopts.d, base: -base - bury, plinth: 0, floor: 0, steps: base + 0.1,
             sides: { front: W2, back: W2, left: D2, right: D2 }, top: { front: hut.Hw - base, back: hut.Hw - base, left: hut.Hw - base, right: hut.Hw - base },
             openings: pt ? [{ side: 'front', kind: 'door', x0: pt.x - pt.w / 2, x1: pt.x + pt.w / 2, y0: 0, y1: pt.h - base }] : [], door: !!pt, banked: blind });
           for (const c of hut.cols) { const [cx, cz] = P.pt(c.lx, c.lz); col(c.type === 'box' ? { type: 'box', x: cx, z: cz, hw: c.hw, hd: c.hd, rot: P.ry, top, noStand: true } : { type: 'cyl', x: cx, z: cz, r: c.r, top, noStand: true }); }
-          hutLeaf = hut.portal?.leafFront ?? null;
+          hutLeaf = hut.portal?.leafFront ?? null; if (hut.portal) sillOut = [hut.portal.front + 0.04, hut.portal.w, base];
           (R.huts ||= []).push({ id: hid, x: ox + o.x, z: oz + o.z, door: !!dry.door, gold: !!S.hut.gold?.includes(hid), ports: hut.ports });
         }
         const hutBuilt = !!built;
@@ -1902,9 +1927,11 @@ function buildIsland0(scene, physics, name, L, at) {
         if (built.door) { const [dx, dz] = P.pt(built.door.x, built.door.z + 0.8), [sx, sz] = P.pt(built.door.x, built.door.z); (R.shutDoors ||= []).push({ id: `${name}-${o.x.toFixed(0)}-${o.z.toFixed(0)}`, x: ox + dx, y: y0, z: oz + dz, ry: P.ry, sill: { x: ox + sx, z: oz + sz }, w: +(toward[0] ? ez : ex).toFixed(2), d: +(toward[0] ? ex : ez).toFixed(2), h: +o.sy.toFixed(2), role: (hs0.role ?? lk0.role) || 'house', sign: (hs0.sign ?? lk0.sign) || null, domed: !!(lk0.domeM && (hs0.domed ?? lk0.domed) !== false && o.sy > 4.5) }); }
         // (ISLES-1912: a hut's leaf brought before its round drum (franco.js leafOut): a shut door's sign 2 cm before it)
         if (built.door && hutLeaf != null && S.hut?.leaf1912) { const e = R.shutDoors.at(-1), so = +(hutLeaf + 0.02 - (built.door.z + 0.06)).toFixed(3); if (so > 0) e.signOut = so; }
+        // (DOORS-ISLES-2612: the sill stands 0.38 m up on the plinth: a doorstep before it, where no flight of its own comes up to it)
+        if (DOORSISLES && built.door) { const [so, sw, sb] = sillOut || [built.d2612, built.w2612, built.base2612], [qx, qz] = P.pt(built.door.x, so); doorsteps.push({ x: qx, z: qz, ry: P.ry, y0, sill: sb, w: sw }); if (built.solid && !hutBuilt) R.shutDoors.at(-1).signOut = 0.2; }
         // (KNARTAS-LEDGE: a door on a ledge over the lane below it gets a flight of steps down: S.doorStairs)
         { const k = `${name}-${o.x.toFixed(0)}-${o.z.toFixed(0)}`, ds = S.doorStairs?.[k] || stairs169(k); if (built.door && ds) doorStair(P, built.door, y0, toward, ds); }   // (BUILD-169: Mosquibee's HONEY cells)
-        if (!hutBuilt) col({ type: 'box', x: o.x, z: o.z, hw: ex / 2 - 0.05, hd: ez / 2 - 0.05, top, noStand: true });
+        if (!hutBuilt) col({ type: 'box', x: o.x, z: o.z, hw: ex / 2 - 0.05, hd: ez / 2 - 0.05, top: top + up, noStand: true });
         break;
       }
       case 'tower': {
@@ -1916,7 +1943,10 @@ function buildIsland0(scene, physics, name, L, at) {
         B.add(cyl(rr + 0.08, rr + 0.12, tb, 16, 1.8), stoneM, o.x, y0 + 0.3 - tb / 2, o.z);
         B.add(cached('isle-tcorn' + rr.toFixed(2), () => lathe([[rr * 0.85, 0], [rr * 0.85 + 0.18, 0.14], [rr * 0.85 + 0.22, 0.32], [0, 0.32]], 16, 1.8)), stoneM, o.x, y0 + H0 - 0.3, o.z);
         EP.domeStack(new EP.Place(B, o.x, y0, o.z, 0), { base: H0 + 0.02, h: o.sy, R: rr * 0.92, domeM: lk.domeM, drum: false });
-        for (const f of [0.08, 0.5]) { const rf = rr - (rr * 0.15) * f; B.add(cached('isle-tband' + rf.toFixed(2), () => new THREE.TorusGeometry(rf + 0.03, 0.07, 4, 24).rotateX(Math.PI / 2)), brass, o.x, y0 + H0 * f, o.z); }
+        for (const f of [0.08, 0.5]) { const rf = rr - (rr * 0.15) * f;
+          // (DOORS-ISLES-2612: the lower ring ran on across the door's leaf: open there now, its ends behind the frame)
+          if (DOORSISLES && f === 0.08) { const sp = plan.spawn || pad; B.add(gapRing(rf + 0.03, 0.07, Math.atan2(sp.x - o.x, sp.z - o.z), 0.68), brass, o.x, y0 + H0 * f, o.z); continue; }
+          B.add(cached('isle-tband' + rf.toFixed(2), () => new THREE.TorusGeometry(rf + 0.03, 0.07, 4, 24).rotateX(Math.PI / 2)), brass, o.x, y0 + H0 * f, o.z); }
         // arched lattice windows in painted frames, an arched door toward the landing (a watchtower, not a drum)
         const sp = plan.spawn || pad, da = Math.atan2(sp.x - o.x, sp.z - o.z), tw = { x: 0, y: 0, w: 0.5, h: 1.1, horse: true };
         const tfr = cached('isle-tfr' + lk.trim, () => tint(frameGeo(tw, 0.1, 0.06), lk.trim));
@@ -1928,6 +1958,7 @@ function buildIsland0(scene, physics, name, L, at) {
         const td = { x: 0, y: 0, w: 1.1, h: 2.15, horse: true };
         B.add(fillGeo(td, 0.03, 0.06), plankM, o.x + Math.sin(da) * (rr - 0.04), y0 + 0.3, o.z + Math.cos(da) * (rr - 0.04), 0, da);
         B.add(frameGeo(td, 0.18, 0.1), EP.archTiles(), o.x + Math.sin(da) * (rr - 0.02), y0 + 0.3, o.z + Math.cos(da) * (rr - 0.02), 0, da);
+        if (DOORSISLES) doorsteps.push({ x: o.x + Math.sin(da) * (rr + 0.1), z: o.z + Math.cos(da) * (rr + 0.1), ry: da, y0, sill: 0.3, w: 1.5 });
         col({ type: 'cyl', x: o.x, z: o.z, r: rr, top, noStand: true });
         fitAdd({ region: 'isle_' + name, name: `tower (${o.x.toFixed(1)}, ${o.z.toFixed(1)})`, round: true, x: o.x + ox, z: o.z + oz, ry: da, oy: y0, w: (rr + 0.12) * 2, d: (rr + 0.12) * 2, base: 0.3 - tb, plinth: 0.3, floor: 0.3, steps: 0.45 });
         break;
@@ -1951,7 +1982,7 @@ function buildIsland0(scene, physics, name, L, at) {
         break;
       }
       case 'deck': case 'slab': {
-        const t = Math.max(0.12, o.sy);
+        let t = Math.max(0.12, o.sy);
         // (WORLD-POLISH 3: a slab lying on a gatehouse's roof over the passage — Knartas's (38) — is part of the passage's
         //  roof: it fades with it and the camera reads it as one, passed through while he walks the passage)
         const onGate = o.shape === 'slab' && overPass(o) && y0 - gy(o.x, o.z) > 1.2;
@@ -1961,6 +1992,10 @@ function buildIsland0(scene, physics, name, L, at) {
           occCollider(roomOcc(R, physics.terrain), c, { name: 'gatehouse slab' }).walkUnder = passUnder;
           break;
         }
+        // (DOORS-ISLES-2612: the original's porch before the bar is one block 2.8 m thick, and from the play camera it hid the door's upper
+        //  half: a roof slab of 0.4 m at the same top on posts, its floor and collider's top as before)
+        const porch = DOORSISLES && o.shape === 'slab' && t > 1.5 && doorsteps.some((q) => Math.abs(q.x - o.x) < ex / 2 + 0.9 && Math.abs(q.z - o.z) < ez / 2 + 0.9);
+        if (porch) t = 0.4;
         B.add(bbox(ex, t, ez, 0.04, 2), o.shape === 'deck' ? deckM : stoneM, o.x, top - t / 2 + jy(o), o.z);
         // posts down to the ground (or into the clouds) under a deck that stands clear of it
         const g = tgy(o.x, o.z);
@@ -2013,6 +2048,10 @@ function buildIsland0(scene, physics, name, L, at) {
         // plinth down to the lowest ground round it (the court's paving is stepped)
         if (A.decor.some((d) => d !== o && d.shape === 'house' && Math.abs(o.x - d.x) < d.sx / 2 && Math.abs(o.z - d.z) < d.sz / 2)) break;   // (inside the clinic's hall: the hall is its drum)
         const lk = look(o), rr = Math.min(ex, ez) / 2, H0 = o.sy * 0.7;
+        // (DOORS-ISLES-2612: the drum beside a house's door stood between it and the play camera, he and the door both behind it:
+        //  drawn on its own, it goes to a quarter while he is by that door: fadeBy2612; ?doorsisles=old: solid)
+        const by = DOORSISLES && houseDoors().find((q) => Math.hypot(q.x - o.x, q.z - o.z) < rr + 3.8), TB = B;
+        { const FG = by ? new THREE.Group() : null, B = by ? new Batch(FG) : TB; if (by) group.add(FG);
         let lo = y0; for (let q = 0; q < 8; q++) { const a = (q / 8) * Math.PI * 2, g = gy(o.x + Math.sin(a) * (rr + 0.2), o.z + Math.cos(a) * (rr + 0.2)); if (g != null) lo = Math.min(lo, g); }
         const pb = y0 + 0.4 - lo + 0.15;
         B.add(cyl(rr + 0.12, rr + 0.18, pb, 16, 1.8), stoneM, o.x, lo - 0.15 + pb / 2, o.z);
@@ -2027,6 +2066,7 @@ function buildIsland0(scene, physics, name, L, at) {
           B.add(fillGeo(tw, 0.02, 0), EP.windowM(), o.x + Math.sin(a) * (rr + 0.02), y, o.z + Math.cos(a) * (rr + 0.02), 0, a);
           B.add(tfr, EP.EM.vc(), o.x + Math.sin(a) * (rr + 0.01), y, o.z + Math.cos(a) * (rr + 0.01), 0, a);
         }
+        if (by) { B.build(); fadeBy2612(FG, updaters, { room: R, x: ox + by.x, z: oz + by.z, r: 4 }); } }
         col({ type: 'cyl', x: o.x, z: o.z, r: rr + 0.1, top, noStand: true });
         break;
       }
@@ -2430,27 +2470,17 @@ function buildIsland0(scene, physics, name, L, at) {
   // and brass in its batch; "Locked." (R.shutDoors; no room: no IHOMES id). A door with no wall of ours there is left
   // out and listed (R.leftOut 'door1912')
   if (S.extraDoors1912) for (const [x, z, y, scene] of S.extraDoors1912) {
-    let best = null;
-    for (const o of A.decor) {
-      // (Mosquibee: S.extraOn1912, a wall of ours tall enough for the frame (2.5 m) takes one too, where the original's
-      //  door is no house's: the honey islet's hatch under its timber frame)
-      if (/^(house|annex|tower)$/.test(o.shape) ? o.sy < 2.3 : !(S.extraOn1912?.includes(o.shape) && o.sy >= 2.5)) continue;
-      const fy = seat(o); if (fy == null || Math.abs(fy - y) > 1.2) continue;
-      for (const f of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const off = f[0] ? (x - o.x) * f[0] - o.sx / 2 : (z - o.z) * f[1] - o.sz / 2, al = f[0] ? z - o.z : x - o.x, span = (f[0] ? o.sz : o.sx) / 2;
-        if (Math.abs(off) > 2.0 || span < 1.0) continue;
-        const a = Math.max(-(span - 0.7), Math.min(span - 0.7, al)), d = Math.hypot(Math.abs(off), al - a);
-        if (d <= 2.0 && (!best || d < best.d)) best = { o, f, a, d, fy };
-      }
-    }
+    const best = wallFor1912([x, z, y]);
     if (!best) { R.leftOut.push({ shape: 'door1912', x: +(ox + x).toFixed(2), z: +(oz + z).toFixed(2), scene, why: 'no wall of ours' }); continue; }
     const { o, f, a, fy } = best, ry = Math.atan2(f[0], f[1]), wx = f[0] ? o.x + f[0] * o.sx / 2 : o.x + a, wz = f[0] ? o.z + a : o.z + f[1] * o.sz / 2;
     const P = new EP.Place(B, wx, fy, wz, ry);
-    P.add(bbox(1.0, 2.0, 0.06, 0.01, 1, '1912'), plankM, 0, 1.0, 0.06);
+    // (DOORS-ISLES-2612: boards, up to the lintel: the leaf stopped 0.18 m short of it and the wall showed over it)
+    if (DOORSISLES) { const op = { w: 1.0, h: 2.17 }; P.add(leafGeo(op, { th: 0.07 }), plankM, 0, 0.03, 0.02); P.add(leafIron(op, { th: 0.07 }), brass, 0, 0.03, 0.02); }
+    else P.add(bbox(1.0, 2.0, 0.06, 0.01, 1, '1912'), plankM, 0, 1.0, 0.06);
     for (const u of [-0.59, 0.59]) P.add(bbox(0.18, 2.2, 0.16, 0.02, 1.8, '1912'), stoneM, u, 1.1, 0.08);
     P.add(bbox(1.36, 0.2, 0.18, 0.02, 1.8, '1912'), stoneM, 0, 2.28, 0.09);
     P.add(bbox(1.36, 0.06, 0.34, 0.015, 1.8, '1912'), stoneM, 0, 0.03, 0.17);
-    P.add(cached('edring1912', () => new THREE.TorusGeometry(0.07, 0.016, 5, 12)), brass, 0.28, 1.05, 0.1);
+    if (!DOORSISLES) P.add(cached('edring1912', () => new THREE.TorusGeometry(0.07, 0.016, 5, 12)), brass, 0.28, 1.05, 0.1);
     const [dx, dz] = P.pt(0, 0.8);
     // (signOut: the leaf stands 0.03-0.09 m out, so the sign's board and plank (ihomes.js signShutDoor, 0.06 and 0.05 m
     //  out) are brought out before it, as a hut's: else the leaf hides them: Otringal's CLOSED, Mosquibee's SEALED)
@@ -2458,6 +2488,24 @@ function buildIsland0(scene, physics, name, L, at) {
   }
   // (CELEB-166 pass 2: an island's own ground pieces after its objects, on the built terrain: Celebration's lava channels)
   if (S.extra) S.extra({ group, gy: tgy, land, paved, pad, routes: plan.routes, items: plan.items, decor: A.decor, updaters, R });   // (ISLES-1912: R for Under Celebration's channels)
+  // DOORS-ISLES-2612: the doorsteps, once everything else stands. Each from the sill down to the ground before it: one step (two where the
+  // ground falls away), of the plinth's own stone in the island's batch, each with a collider he walks up. None where a flight
+  // of steps, a deck or a porch's floor already comes up to the door, over water, or where the ground itself is as high
+  R.doorsteps2612 = [];
+  for (const q of doorsteps) {
+    const s = Math.sin(q.ry), c = Math.cos(q.ry), at = (u, v) => [q.x + c * u + s * v, q.z - s * u + c * v], hw = q.w / 2, say = (why) => R.doorsteps2612.push({ x: +(ox + q.x).toFixed(2), z: +(oz + q.z).toFixed(2), why });
+    const pts = []; for (const v of [0.12, 0.3, 0.5]) for (const u of [-hw * 0.8, 0, hw * 0.8]) pts.push(at(u, v));
+    const floor = pts.map(([x, z]) => Math.max(gy(x, z), physics.groundAt(ox + x, oz + z, q.y0 + q.sill + 0.1))), hi = Math.max(...floor), lo = Math.min(...floor), top = q.y0 + q.sill;
+    if (!(lo > CY + 0.5) || lo < q.y0 - 1.0) { say('no ground'); continue; }
+    if (top - hi < 0.2) { say('high ground'); continue; }
+    const n = Math.max(1, Math.ceil((top - lo) / 0.26) - 1), up = (top - lo) / (n + 1), run = 0.4, P = new EP.Place(B, q.x, q.y0, q.z, q.ry);
+    for (let i = 0; i < n; i++) {
+      const yt = top - up * (i + 1), v1 = run * (i + 1), w = q.w + 0.12 * i, h = yt - lo + 0.35;
+      P.add(bbox(+w.toFixed(2), +h.toFixed(3), +(v1 + 0.06).toFixed(2), 0.025, 1.8), EP.EM.stone(), 0, yt - h / 2 - q.y0, v1 / 2 - 0.03);
+      const [cx, cz] = at(0, i ? v1 - run / 2 - 0.06 : run / 2 - 0.03); col({ type: 'box', x: cx, z: cz, hw: w / 2, hd: run / 2 + (i ? 0.06 : 0.03), rot: q.ry, top: yt, stair: true });
+    }
+    R.doorsteps2612.push({ x: +(ox + q.x).toFixed(2), z: +(oz + q.z).toFixed(2), n, up: +up.toFixed(3), w: q.w });
+  }
   B.build();
   // (WORLD-POLISH 3: a gatehouse's passage roof fades while he stands under it — see 'gate' above —, and stays so just out
   //  of it while it still stands between the camera and him (the camera trails over the roof as he comes out: the dome

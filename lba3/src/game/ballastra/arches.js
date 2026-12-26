@@ -58,6 +58,9 @@
 import * as THREE from 'three';
 import { Batch, cached, bbox, cyl, lathe, tube, compose, tint, tm, pm, ctex, boxUV } from '../kit.js';
 import { Place } from '../props-esmer.js';
+import { putWayIn } from '../waysin2312.js';
+import { DOORSISLES, leafGeo, leafIron, portalGeo } from '../doorsisles2612.js';   // (DOORS-ISLES-2612; ?doorsisles=old)
+
 import { BM, BOB, bobbed, bobGeo, M4, deckSlab, railRun, stepsGeo, lantern, bollard, crateStack, jarCrate, sack, netPile, herbPot, ballastPot, buoyGeo, capLift } from './look.js';
 import { AM, tallHouse, tideMarks, skiffGeo, stall, gaugeTex, weedGeo } from './archhouses.js';
 import { seaSetup, setBedShape } from './sea.js';
@@ -466,7 +469,9 @@ export function* buildArchesSteps(scene, physics) {
   {
     const d = P(PUMP_DOOR.x, QY, PUMP_DOOR.z, Math.PI / 2);
     d.add(cached('blw2pdfr', () => compose([[bbox(0.3, 3.0, 0.4, 0.04), -1.0, 1.5, 0], [bbox(0.3, 3.0, 0.4, 0.04), 1.0, 1.5, 0], [new THREE.TorusGeometry(1.0, 0.16, 6, 16, Math.PI), 0, 2.9, 0]])), BM.bronze(), 0, 0, 0.12);
-    d.add(cached('blw2pddark', () => compose([[bbox(1.7, 2.9, 0.06, 0.01), 0, 1.45, 0], [cyl(0.85, 0.85, 0.06, 16, 0).rotateX(Math.PI / 2), 0, 2.9, 0]])), BM.dark(), 0, 0, 0.02);
+    // (DOORS-ISLES-2612: he goes in here and saw a flat black shape: the passage behind it now, its stones and the pumps' lamplight)
+    if (DOORSISLES) putWayIn(group, { w: 1.72, h: 3.74, head: 'round', wall: '#8a8474', floor: '#77705f', lamp: '#ffc070', depth: 4 }, PUMP_DOOR.x + 0.05, QY + 0.01, PUMP_DOOR.z, Math.PI / 2);
+    else d.add(cached('blw2pddark', () => compose([[bbox(1.7, 2.9, 0.06, 0.01), 0, 1.45, 0], [cyl(0.85, 0.85, 0.06, 16, 0).rotateX(Math.PI / 2), 0, 2.9, 0]])), BM.dark(), 0, 0, 0.02);
     d.add(cached('blw2pdleaf', () => compose([[bbox(0.8, 2.6, 0.08, 0.02, 0.6), -0.42, 1.3, 0], [bbox(0.08, 2.6, 0.12, 0.01), -0.02, 1.3, 0.04]])), BM.teal(), 0, 0, 0.06, 0, -1.15);
     d.add(cached('blw2pdplate', () => bbox(0.5, 0.36, 0.04, 0.01)), BM.bronze(), 1.5, 1.7, 0.08);
     d.add(cached('blw2pdstep', () => bbox(2.6, 0.12, 1.0, 0.03)), BM.cap(), 0, 0.06, 0.5);
@@ -530,7 +535,14 @@ export function* buildArchesSteps(scene, physics) {
     // the bell's beam across the belfry
     B.add(cached('blw2bbeam', () => bbox(s - 0.6, 0.3, 0.3, 0.04, 1)), BM.post(), BT.x, y0 + h + 2.85, BT.z);
     // a low door, a slot for the rope, the cam wheel's housing, the horns' three hand-wheels (on the east face)
-    B.add(cached('blw2bdoor', () => compose([[bbox(1.1, 2.0, 0.06, 0.01), 0, 1.0, 0], [cyl(0.55, 0.55, 0.06, 12, 0).rotateX(Math.PI / 2), 0, 2.0, 0]])), BM.dark(), BT.x, y0, BT.z + s / 2 + 0.02);
+    if (DOORSISLES) {
+      // (DOORS-ISLES-2612: it was a flat black shape on the wall. A stone doorway standing 0.4 m out, a leaf of boards in it, shut,
+      //  a doorstep; 0.38 m west of where it was, clear of the cam wheel's housing)
+      const op = { w: 1.1, h: 2.15, arch: true }, dx = BT.x - 0.38, dz = BT.z + s / 2;
+      B.add(portalGeo(op, 0.24, 0.42), BM.cap(), dx, y0 + 0.1, dz); B.add(leafGeo(op), BM.post(), dx, y0 + 0.1, dz + 0.03); B.add(leafIron(op, { right: -1 }), BM.iron(), dx, y0 + 0.1, dz + 0.03);
+      B.add(bbox(1.8, 0.3, 0.8, 0.03, 1.4), BM.cap(), dx, y0 - 0.05, dz + 0.4);
+      col({ type: 'box', x: dx, z: dz + 0.21, hw: 0.8, hd: 0.22, top: y0 + 2.5, noStand: true, block: true }); col({ type: 'box', x: dx, z: dz + 0.4, hw: 0.9, hd: 0.4, top: y0 + 0.1, stair: true });
+    } else B.add(cached('blw2bdoor', () => compose([[bbox(1.1, 2.0, 0.06, 0.01), 0, 1.0, 0], [cyl(0.55, 0.55, 0.06, 12, 0).rotateX(Math.PI / 2), 0, 2.0, 0]])), BM.dark(), BT.x, y0, BT.z + s / 2 + 0.02);
     B.add(cached('blw2bcamh', () => bbox(1.3, 1.3, 0.4, 0.04, 1)), BM.post(), BT.x + 1.2, y0 + 1.6, BT.z + s / 2 + 0.2);
     for (const k of [0, 1, 2]) B.add(cached('blw2bhwax', () => cyl(0.06, 0.06, 0.4, 8).rotateZ(Math.PI / 2)), BM.iron(), BT.x + s / 2 + 0.2, y0 + 1.3, BT.z - 1.3 + k * 1.3);
     col({ type: 'box', x: BT.x, z: BT.z, hw: s / 2 + 0.1, hd: s / 2 + 0.1, top: y0 + h + 6, block: true });
@@ -694,6 +706,7 @@ export function* buildArchesSteps(scene, physics) {
   const doorHinge = keep(new THREE.Group()); doorHinge.name = 'bl_dunnDoor'; doorHinge.position.set(DX - 0.5, BOAT_STEP, ROW_Z + ROW_D / 2 - 0.08); group.add(doorHinge);
   {
     const leaf = new THREE.Mesh(cached('blw2dleaf', () => compose([[bbox(0.98, 1.3, 0.07, 0.02, 0.6), 0.5, 0.65, 0], [cyl(0.49, 0.49, 0.06, 12, 0, false).rotateX(Math.PI / 2), 0.5, 1.3, 0], [bbox(0.98, 0.09, 0.1, 0.01), 0.5, 0.35, 0.03], [bbox(0.98, 0.09, 0.1, 0.01), 0.5, 1.05, 0.03]])), AM.boardStain());
+    if (DOORSISLES) { const op = { w: 0.98, h: 2.08, arch: true }; leaf.geometry = cached('blw2dleafn', () => { const g = leafGeo(op).clone(); g.translate(0.5, 0, -0.02); return g; }); const irons = new THREE.Mesh(cached('blw2dironn', () => { const g = leafIron(op, { right: 0 }).clone(); g.translate(0.5, 0, -0.02); return g; }), BM.iron()); irons.castShadow = true; doorHinge.add(irons); }   // (DOORS-ISLES-2612: his door 2.1 m, it was 1.75)
     leaf.castShadow = true; doorHinge.add(leaf);
     const ring = new THREE.Mesh(cached('blw2dring', () => new THREE.TorusGeometry(0.07, 0.015, 4, 10)), BM.iron()); ring.position.set(0.82, 0.95, 0.07); doorHinge.add(ring);
   }

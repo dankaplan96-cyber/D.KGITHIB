@@ -26,6 +26,7 @@ import { P68S6, CELL6, LIGHT6 } from './principal68s6.js';
 import { HQ613 } from './hq613.js';   // (HQ-613: the gate's bars hang as two leaves)
 import { S7_ON } from './principal68s7.js';
 import { P68S7B, COVER7B, TINY7B, CELL7B } from './principal68s7b.js';   // (stage 7b: the ground cover in small cells, culled with distance)
+import { DOORSISLES, leafGeo } from './doorsisles2612.js';   // (DOORS-ISLES-2612; ?doorsisles=old)
 import { STRAIGHT } from './straight2412.js';   // (?straight2412=old)
 
 // ------------------------------------------------------------------ the houses (local metres; door toward local +z)
@@ -326,8 +327,23 @@ export function dressS1({ fenceSea = null, group, col, gy, QUAY, PIER, TAV, LOCK
     // the great door: an arched stone frame, a riveted iron door
     const op = { x: 0, y: 0, w: 4.2, h: 5.0, arch: true };
     put(frameGeo(op, 0.45, 0.5, 1.2), MS.fortDark, x, y, z + d / 2 - 0.1);
+    if (DOORSISLES) {
+      // (DOORS-ISLES-2612: black iron on black stone, its sill on the battered foot 1.4 m over the grass and no way up. Two leaves
+      //  of old oak in iron straps now, and a broad stair up to them between two low walls)
+      const F = z + d / 2, sill = y + 1.42, big = { w: 4.2, h: 5.0 - 1.42, arch: true };
+      put(leafGeo(big, { n: 12, th: 0.1, grow: 0.03, tile: 1.6 }), MS.planks, x, sill, F + 0.03);
+      for (const r of [0.45, 1.25]) put(bbox(4.1, 0.14, 0.04, 0.01), MS.iron, x, sill + r, F + 0.14, 0);
+      put(bbox(3.3, 0.14, 0.04, 0.01), MS.iron, x, sill + 2.65, F + 0.14, 0); put(bbox(0.12, 3.5, 0.05, 0.01), MS.iron, x, sill + 1.75, F + 0.15, 0);
+      for (const s of [-1, 1]) put(cached('p68hqring', () => new THREE.TorusGeometry(0.16, 0.03, 6, 14)), MS.brass, x + s * 0.42, sill + 1.2, F + 0.2, 0);
+      const zl = F + 1.25, g = Math.min(gy(x, zl + 1.6), gy(x - 2, zl + 1.6), gy(x + 2, zl + 1.6)), n = Math.max(2, Math.ceil((sill + 0.03 - g) / 0.22)), up = (sill + 0.03 - g) / n, run = 0.36;
+      const slab = (z0, z1, top) => { const b = g - 0.4; put(bbox(5.2, top - b, z1 - z0, 0.03, FT), MS.fort, x, (top + b) / 2, (z0 + z1) / 2); col({ type: 'box', x, z: (z0 + z1) / 2, hw: 2.6, hd: (z1 - z0) / 2, top, stair: true }); };
+      slab(F, zl, sill + 0.03); for (let i = 1; i < n; i++) slab(zl + (i - 1) * run - 0.02, zl + i * run, sill + 0.03 - i * up);
+      const L = zl + (n - 1) * run - F;
+      for (const s of [-1, 1]) { const b = g - 0.5, top = sill + 0.45, X = x + s * 2.85; put(bbox(0.5, top - b, L, 0.03, FT), MS.fortDark, X, (top + b) / 2, F + L / 2); put(bbox(0.62, 0.14, L + 0.12, 0.03, FT), MS.fort, X, top + 0.05, F + L / 2); col({ type: 'box', x: X, z: F + L / 2, hw: 0.31, hd: L / 2 + 0.06, top: top + 0.12, noStand: true, block: true }); }
+    } else {
     put(fillGeo(op, 0, 0.12, 0.8), MS.metal, x, y, z + d / 2 + 0.02);
     for (let r = 0; r < 5; r++) put(bbox(4.0, 0.08, 0.06, 0.01), MS.ironDark, x, y + 0.6 + r * 0.95, z + d / 2 + 0.17, 0);
+    }
   }
   // the iron railing round the hill top, stone gate pillars and a barred gate (shut)
   {

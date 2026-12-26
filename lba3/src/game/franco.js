@@ -114,8 +114,8 @@ export function francoHut(P, o) {
   const add = (geo, mat, m) => P.B.addM(geo, mat, m);
   const low = h < 3.2;
   // the door: low and round-arched (a Franco's door), set in a deep portal that stands just under the roof's lip, so
-  // the lip is its hood; the eaves at the portal's top
-  const dw = door ? Math.min(1.1, Math.max(0.85, R - 0.4)) : 0, dh = 1.8, ph = dh + 0.24;
+  // the lip is its hood; the eaves at the portal's top (DOORS-ISLES-2612, o.tall: 2.1 m clear, it was 1.8, lower than he is)
+  const dw = door ? Math.min(1.1, Math.max(0.85, R - 0.4)) : 0, dh = o.tall ? 2.1 : 1.8, ph = dh + 0.24;
   const Hw = low ? Math.max(1.0, h * 0.55) : Math.max(2.35, door ? base + ph + 0.04 : h * 0.52), top = h - (low ? 0.12 : 0.34);
   // the plinth (stone, from under the ground to the sill), the drum (a little bulge, darker at its foot: splashed
   // earth), the roof (a thick lip over the eaves, its underside in shade, the dome lighter where the sun bleaches it)
