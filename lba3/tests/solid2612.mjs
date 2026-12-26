@@ -86,7 +86,22 @@ const out = await page.evaluate((cands) => {
         if (best > worst) { worst = best; at = [+x.toFixed(2), +z.toFixed(2)]; size = Math.max(x1 - x0, z1 - z0); top = y1 - g; }
       }
     }
-    return { area: s.area, name: s.name, maker: s.maker, mid: s.mid.map((v) => +v.toFixed(1)), worst: +worst.toFixed(1), at, size: +size.toFixed(2), top: +top.toFixed(2) };
+    // his middle at the piece's own: how far to what stops him there (a thing with a body of its own: 0), and the
+    // smallest rectangle round its parts between the shin and the chest
+    let mid = -1, rect = null;
+    if (worst >= 0.5) {
+      const g = PH.groundAt(at[0], at[1], s.g != null && Number.isFinite(s.g) ? s.g + 0.8 : Infinity), pts = [];
+      for (const [h, y0, y1] of s.parts) if (y0 < g + 1.1 && y1 > g + 0.3) pts.push(...h);
+      if (pts.length) {
+        let bs = 1e9; for (let k = 0; k < 18; k++) { const a = k * Math.PI / 36, c = Math.cos(a), n = Math.sin(a); let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
+          for (const [x, z] of pts) { const u = x * c + z * n, v = -x * n + z * c; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+          const A = (u1 - u0) * (v1 - v0); if (A < bs - 1e-3) { bs = A; const u = (u0 + u1) / 2, v = (v0 + v1) / 2; rect = [u * c - v * n, u * n + v * c, (u1 - u0) / 2, (v1 - v0) / 2, a].map((q) => +q.toFixed(2)); } }
+        const [x, z] = rect; mid = 1.5; const gm = PH.groundAt(x, z, g + 0.6);
+        for (const c of PH.near(x, z)) { if (c.enabled === false || c.bottom > gm + 1.6 || c.top < gm + (c.block ? 0.2 : STEP + 0.05)) continue; for (let d = 0; d < mid; d += 0.1) if (PH._inside(c, x, z, d)) { mid = d; break; } }
+        if (gm > g + 0.5) mid = -2;   // (its top is ground he stands on)
+      }
+    }
+    return { area: s.area, name: s.name, maker: s.maker, body: +mid.toFixed(1), rect, y0: +Math.min(...s.parts.map((p) => p[1])).toFixed(2), mid: s.mid.map((v) => +v.toFixed(1)), worst: +worst.toFixed(1), at, size: +size.toFixed(2), top: +top.toFixed(2) };
   });
 }, cands);
 console.log('REACH', JSON.stringify(await page.evaluate(() => window.__SOLID)));
