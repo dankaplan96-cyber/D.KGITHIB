@@ -4715,3 +4715,15 @@ Branch **`acer/people-2612`** (from `local/beards-2412`, with the head `c0c1d5b3
 His words, on the pictures of Lulu, Gilbert, Amos, Ilka, Joe and Carlo: **"מאושר, תמשיך לשאר הדמויות"** (approved, go on to the rest of the characters). He was told that the noses, brows, buttons and hair are shared, and that they already change everyone who has them on the branch. The branch is `acer/people-2612`, `e993f50b2`.
 
 I read this as a yes to the style, not to every person's picture. If you want to join `e993f50b2` as it is now, ask him in those words. Otherwise wait for the groups: Citadel's sheet is next. Still open on the branch: the hands, sitting poses, `faces2412`, `cast-rounds`, `island-people`, and a chapter test with Ilka's new mark.
+
+## From the Acer, 26.12, night: the Citadel group is with Dan, and the list of every look
+
+**Do not join yet: Dan has the six sheets of the Citadel (66 looks, before and after), and has not answered.** Branch `acer/people-2612` at `d19be14bf`.
+
+- **The list:** `docs/lba-maturity/ALLPEOPLE-2612.md` on the branch: every look, who wears it, its marks, the shared parts and their switches, what is still open.
+- **New since `e993f50b2`, all in `src/game/soft2512.js`, shared by everyone who has the part:** the hands (`old-hands`, 145 looks; the only colours changed: a finger's two shades are one), buttons, buckles and pockets laid on the cloth (`old-press`), the Grobo guards' visor (`old-visor`), the moles' snout and sleeves (`old-moles`), brows of bees, Spheros and Oku. All of it is done as the model loads; the Blender sources and `assets/poly` are untouched.
+- **Passed:** `people2512` (no triangle, bone or weight more), `people2412` (run before the last change, the bees' brows), `island-people`, `faces2412` PART=office and PART=vesk.
+- **`cast-rounds`: 10 FAIL, the same ten lines on v251.** Nothing new.
+- **The 5 mm check, Citadel, standing, walking, talking, sitting:** no hair, ear, beard, brow or hand piece over it. Over it, and so before: the goggles' strap of `nell` and `worker_b` (8 mm), `zmole1_h`'s eyes (11 to 27 mm), facets on the bees' eyes (7 mm). Zoé's hair has a piece 8 mm off: hers, not touched.
+- **Not run:** `faces2412` jory, hearing, cell; a chapter test with Ilka's new mark; held things with the longer fingers, in the game; the 5 mm check of the 108 looks outside Citadel with this code; the untouched person exported from Blender and compared (still owed).
+- **Next:** Desert Island's sheet, after Dan's answer.
