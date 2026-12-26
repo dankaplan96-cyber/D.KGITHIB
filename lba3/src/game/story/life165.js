@@ -338,7 +338,7 @@ export class Life165 extends ChapterBase {
     if (it.id === 'bu_map' && this.story.bu?.down && !f.l165_map) {
       const odo = this.npc('bu_odo');
       const done = () => { f.l165_map = true; f.l165_token = true; g.audio.play('chest'); g.save(false); };
-      if (odo?.present) { this.chain([['bu_odo', 'l165_odo_chalk'], ['narrator', 'l165_map_drawn'], ['bu_odo', 'l165_odo_token']], done); return true; }
+      if (odo?.present) { this.chain([['bu_odo', 'l165_odo_chalk'], ['hero', 'l165_map_drawn'], ['bu_odo', 'l165_odo_token']], done); return true; }
       return this.read(['l165_map_drawn'], done);
     }
     if (it.id === 'bu_map' && f.l165_map) return this.read(['l165_map_done']);

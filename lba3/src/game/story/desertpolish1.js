@@ -48,7 +48,7 @@ export class DesertPolish1 extends ChapterBase {
   }
   interact(it) {
     const g = this.game;
-    if (it.kind === 'dp1_read') { g.audio.play('paper'); g.say('', [t(it.id)]); return true; }
+    if (it.kind === 'dp1_read') { g.audio.play('paper'); g.say(boxOf(it.id), [t(it.id)]); return true; }
     if (it.kind === 'p164_cord') { const Dr = g.room?.p164; if (!Dr) return false; Dr.pull(); g.audio.play('clunk'); return true; }
     if (it.kind === 'p164_sheet') {
       const Dr = g.room?.p164; if (!Dr) return false; Dr.take(); g.audio.play('paper');

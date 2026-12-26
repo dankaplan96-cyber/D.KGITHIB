@@ -5623,7 +5623,19 @@
   {"ch": "dig", "id": "hedda", "key": "l165g_hedda"},
   {"ch": "dig", "id": "ih_hacowner", "key": "l165g_owner"},
   {"ch": "dig", "id": "ih_hacowner", "key": "l165_owner_dry"},
-  {"ch": "dig", "id": "ih_hacowner", "key": "l165_owner_steam"}
+  {"ch": "dig", "id": "ih_hacowner", "key": "l165_owner_steam"},
+  {"ch": "pass", "id": "hero", "key": "ihx_otrshut"},
+  {"ch": "pass", "id": "hero", "key": "ihx_mosqshut"},
+  {"ch": "dig", "id": "hero", "key": "e202_shuttle"},
+  {"ch": "dig", "id": "hero", "key": "e202_shaft"},
+  {"ch": "dig", "id": "hero", "key": "e613_drawing"},
+  {"ch": "dig", "id": "hero", "key": "dp1_practice"},
+  {"ch": "dig", "id": "hero", "key": "dl_practice4"},
+  {"ch": "dig", "id": "hero", "key": "bu_stair"},
+  {"ch": "dig", "id": "hero", "key": "bu_stair_open"},
+  {"ch": "dig", "id": "hero", "key": "l165_map_drawn"},
+  {"ch": "balances", "id": "hero", "key": "wk_wake"},
+  {"ch": "zeelich", "id": "hero", "key": "zl_shoved"}
  ],
  "speaker": {},
  "skip": [
@@ -7617,11 +7629,6 @@
    "since": "1612"
   },
   {
-   "key": "wk_wake",
-   "ch": "balances",
-   "since": "1612"
-  },
-  {
    "key": "ep_bl_1",
    "ch": "balances",
    "since": "1612"
@@ -8033,11 +8040,6 @@
   },
   {
    "key": "l165_cactus_flower",
-   "ch": "dig",
-   "since": "1812"
-  },
-  {
-   "key": "l165_map_drawn",
    "ch": "dig",
    "since": "1812"
   },
@@ -8621,15 +8623,6 @@
   {"key": "nwb_at_dome", "ch": "network", "since": "2612"},
   {"key": "l165e_note_ps", "ch": "council", "since": "2612"},
   {"key": "l165e_note_stays", "ch": "council", "since": "2612"},
-  {"key": "e202_shuttle", "ch": "dig", "since": "2612"},
-  {"key": "e202_shaft", "ch": "dig", "since": "2612"},
-  {"key": "e613_drawing", "ch": "dig", "since": "2612"},
-  {"key": "dp1_practice", "ch": "dig", "since": "2612"},
-  {"key": "dl_practice4", "ch": "dig", "since": "2612"},
-  {"key": "bu_stair", "ch": "dig", "since": "2612"},
-  {"key": "bu_stair_open", "ch": "dig", "since": "2612"},
-  {"key": "ft_tk_closed", "ch": "project", "since": "2612"},
-  {"key": "ihx_otrshut", "ch": "pass", "since": "2612"},
-  {"key": "ihx_mosqshut", "ch": "pass", "since": "2612"}
+  {"key": "ft_tk_closed", "ch": "project", "since": "2612"}
  ]
 }

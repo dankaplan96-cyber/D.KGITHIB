@@ -88,7 +88,7 @@ Object.assign(STR.en, {
   l165_ladder_jam: "The slot's jammed open. I'll have that token back, then.",
   l165_ladder_jammed: '"Ladder tours, one token." The slot\'s jammed. Odo should hear about this.',
   l165_odo_chalk: "The stair's open! Then the map gets its dotted line. Down the stair, round to the relief... there.",
-  l165_map_drawn: 'On the tour map, the dotted line now runs down the stair to the relief.',
+  l165_map_drawn: 'Now the dotted line runs down the stair, all the way to the relief.',
   l165_odo_token: "And a free tour token for the first visitor down. Don't spend it all on one ride.",
   l165_map_done: "The tour map, with its new dotted line down the stair. Odo's drawn himself at the bottom, waving.",
   l165_bird_ticket: 'There\'s a ticket rolled up in its beak. "Admit one. No refunds. Odo."',
@@ -130,7 +130,7 @@ Object.assign(STR.en, {
 
   // ---- the School, the Library
   l165_tarp: 'Bersimon, Citadel. Rain jar, fragile. Held since the ferry stopped.',
-  l165_returns: '"Knots for Beginners." Twelve years overdue. And that\'s my name on the card. Fine: one kash.',
+  l165_returns: '"Knots for Beginners." Twelve years overdue. And that\'s my name on the card. The fine: one kash.',
   l165_returns_paid: '"Knots for Beginners", returned and paid for. I can borrow books again.',
   l165_returns_broke: "And I haven't got a kash. It'll have to wait. It's had practice.",
   l165_returns_tin: "One kash in the tin. And I'll stamp the card myself: paid.",

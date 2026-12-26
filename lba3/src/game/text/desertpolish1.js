@@ -20,7 +20,7 @@ Object.assign(STR.en, {
   dl_bazaar_wet: "The gears have sold. A note: PUMP RUNNING. SEALS HALF PRICE.",
   dl_graves: "Port Ludo's first families. The stones are weeded and swept: the School's pupils keep them.",
   dp1_board: "GRADUATES OF THE SCHOOL OF MAGIC. Near the bottom, in older paint: TWINSEN. Someone has chalked a small star beside it.",
-  dp1_practice: "A worn line on the floor, three clay targets on posts. Chalk tallies on the wall: the best pupil broke all three twelve times.",
+  dp1_practice: 'A worn line on the floor, and three clay targets. It says on the wall that the best pupil broke all three, twelve times.',
   dp1_practice_done: "All three broken. A lever by the door sets up new ones.",
   dp1_lever: "Fresh targets roll out of the rack onto the posts.",
 });

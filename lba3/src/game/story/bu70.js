@@ -14,6 +14,7 @@
 //     its only aftermath is the lamp, lit from then on, and what the three say about it.
 // State (new flags only; an old save has none and finds the pad's lamp dark): bu70_ask (Tobi asked), bu70_lit (the
 //   beacon lit), bu70_paid (Dunya's thanks given).
+import { boxOf } from '../said2612.js';
 import { t } from '../i18n.js';
 import { whereOf } from '../journal613.js';   // (JOURNAL-613: where each section takes place)
 import { ChapterBase } from './base.js';
@@ -151,7 +152,7 @@ export class Bu70 extends ChapterBase {
     const g = this.game;
     g.audio.play('paper');
     const key = it.id === 'bu_stair' ? (this.down ? 'bu_stair_open' : 'bu_stair') : it.id === 'bu161_steel' && this.steel ? 'bu161_steel_open' : this.story.t163?.halls?.readKey(it.id) ?? it.id;   // (TEMPLEHALLS-2212: its boards say what is true now)
-    g.say('', [t(key)]);
+    g.say(boxOf(key), [t(key)]);
     return true;
   }
 

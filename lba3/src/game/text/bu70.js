@@ -25,8 +25,8 @@ Object.assign(STR.en, {
   // inside the hall (story/bu70.js reads)
   bu_map: 'The tour map, painted for visitors. A red dotted line runs from the door, round the hall, to the stair. There it stops, at a big question mark.',
   bu_chalk: 'CORE STORE. Box numbers, depths in metres, ticks. One box has a question mark beside it.',
-  bu_stair: 'A stair going down, under planks and rubble. Below the rubble, Odo says, is rock. It always was.',
-  bu_stair_open: 'The rubble is gone. Someone cleared it from below. The steps go down into the cool.',
+  bu_stair: "A stair going down, all planks and rubble. Odo says there's only rock under it. He says there always was.",
+  bu_stair_open: "The rubble's gone. Somebody cleared it, from below. And there's cool air coming up the steps.",
   bu_table: 'A note on the sorting table: GONE WITH THE FERRY. KEEP THE CORES COOL. DON\'T LET ANYONE SELL THEM. V.',
 
   // Odo, Port Ludo's old temple guide, at his ticket window

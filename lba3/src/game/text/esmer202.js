@@ -12,8 +12,8 @@ Object.assign(STR.en, {
   dl_e202_lid: 'A square lid, sunk into the top, a cross painted on it. One quarter is torn up. A ladder goes down into the dark.',
   e202_log: 'One console still hums. Its last entry blinks: a date twelve years old, and one word nobody here can read.',
   e202_drawing: 'A chalk drawing on a locker: a round ship over a square pad, and a lamp, lit. The chalk is fresh.',
-  e202_shuttle: 'A round ship on three legs, one of them bent. Sand in its seams, its canopy dull. It has not flown in years.',
-  e202_shaft: 'The launch shaft. Its lid hangs broken at the top, and light and sand come down. A ladder runs up the side.',
+  e202_shuttle: "A round ship, on three legs. One of them's bent, and there's sand in every seam. This hasn't flown in years.",
+  e202_shaft: "The launch shaft. The lid's hanging broken up there, and it's been letting the sand in. But there's a ladder up the side.",
 
   // ESMER-613 (?esmer613=old: none of these): the console's keys, the bulkhead's bolts, the yard's iron door. The word is
   // read by Neska (text/shops.js). Still nothing on why the Esmers left or who still comes in.
@@ -28,7 +28,7 @@ Object.assign(STR.en, {
   e613_tw_copy: 'Twelve years, and nobody spent the tea money. I\'ll copy the word down. Neska at the Esmer trading house might read it.',
   e613_console_done: 'The word holds, bright and still. You have it copied down.',
   e613_toast_word: 'Copied: the console\'s word',
-  e613_drawing: 'A chalk drawing on a locker: a square pad, an arrow up to a round ship, and an arrow on to a lamp, lit. The chalk is fresh.',
+  e613_drawing: "Somebody's chalked on this locker. A square pad, an arrow up to a round ship, then an arrow to a lamp, lit. And the chalk's fresh.",
   e613_bolt: 'Bolted from this side. The bolts are stiff, but they go. The plate slides aside on a long passage, climbing toward daylight.',
   e613_yard: 'An iron door in the wall, Esmer work. It doesn\'t give an inch: bolted from the other side.',
 });

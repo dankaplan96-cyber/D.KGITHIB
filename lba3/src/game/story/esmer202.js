@@ -24,6 +24,7 @@
 // Standing in an empty cage brings the car at once (a save made there): he is never shut in. The ways out answer with or
 // without the switch, so a save made inside always loads: without it the climb and the lid are not there, so they land at
 // the pier.
+import { boxOf } from '../said2612.js';
 import { t } from '../i18n.js';
 import { E202, E613, EB, EBR, LIFT, SEAL, liftSet } from '../esmer202.js';
 import { DESERT_DOCK } from '../desert.js';
@@ -152,7 +153,7 @@ function press(g, id) {
 }
 export function esmerInteract(game, it) {
   const g = game;
-  if (it?.kind === 'e202_read') { g.audio.play('paper'); g.say('', [t(it.id)]); return true; }
+  if (it?.kind === 'e202_read') { g.audio.play('paper'); g.say(boxOf(it.id), [t(it.id)]); return true; }
   if (it?.kind === 'e613_console') {
     if (g.flags.e613_solved) { g.audio.play('paper'); g.say('', [t('e613_console_done')]); return true; }
     PRESS.seq = [];

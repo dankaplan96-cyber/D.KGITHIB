@@ -424,7 +424,7 @@ Object.assign(STR.en, {
   wk_t_hand: '{who} takes the lever.',
   wk_t_20: 'Fifteen minutes.', wk_t_40: 'Half an hour.', wk_t_60: 'Forty-five minutes. Nearly there.',   // (at 25, 50 and 75 % of the hour: balances.js stepRota)
   wk_f_warm: 'J-17: {n}% warm',
-  wk_wake: 'The lid lifts. Inside, a young man opens his eyes, and squints at the light.',
+  wk_wake: "The lid's lifting. Look... he's opening his eyes.",
   wk_jo_1: 'Wen? You got old.',
   wk_we_6: 'You got lazy.',
   wk_jo_2: 'Ten years, I said.',

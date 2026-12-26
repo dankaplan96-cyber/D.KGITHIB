@@ -6,6 +6,7 @@
 //   doors(): a house's door leads in when its region is built: the trigger on the door's sill, a little out.
 //   exitTo('<room>-out'): 1.45 m before that door, facing away from it, on its region (built behind the black first if
 //     a save inside the room was loaded straight into it: regions.built in the probe, main.js checkDoors).
+import { boxOf } from '../said2612.js';
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import { IHOMES, EXCEPT, IHOME_IDS, IH, KEEPERS, roomOf, regionOf, doorOf, signShutDoor } from '../ihomes.js';
@@ -134,7 +135,7 @@ export class IsleHomes extends ChapterBase {
   interact(it) {
     const g = this.game;
     if (it.kind === 'ihlook') { g.say('n_hero', [t(this.lookKey(it.key))], null, g.hero); return true; }
-    if (it.kind === 'ihshut') { g.audio.play('doorLocked'); g.say('', [t(it.key)]); return true; }
+    if (it.kind === 'ihshut') { g.audio.play('doorLocked'); g.say(boxOf(it.key), [t(it.key)]); return true; }
     if (it.kind === 'ihfar') { g.say('n_hero', [t(it.key)], null, g.hero); return true; }
     return false;
   }

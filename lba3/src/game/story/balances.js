@@ -661,7 +661,7 @@ export class Cradles extends BlChapter {
     f.wk_awake = true;
     this.story.refreshCast();
     g.audio.play('chest');
-    this.chain([['narrator', 'wk_wake'], ['bl_jory', 'wk_jo_1'], ['bl_wenna', 'wk_we_6'], ['bl_jory', 'wk_jo_2'], ['bl_wenna', 'wk_we_7'], ['oren', 'wk_or_5'], ['oren', 'wk_or_6'], ['bl_mags', 'wk_ma_ours'],
+    this.chain([['hero', 'wk_wake'], ['bl_jory', 'wk_jo_1'], ['bl_wenna', 'wk_we_6'], ['bl_jory', 'wk_jo_2'], ['bl_wenna', 'wk_we_7'], ['oren', 'wk_or_5'], ['oren', 'wk_or_6'], ['bl_mags', 'wk_ma_ours'],
       ['hero', 'wk_tw_who'], ['bl_odra', 'wk_od_rule'], ['oren', 'wk_or_7'], ['bl_odra', 'wk_od_mine'], ['bl_garrow', 'wk_ga_key']], () => {
       g.updateObjective(); g.save(false);
       this.story.refreshCast({ walk: true });

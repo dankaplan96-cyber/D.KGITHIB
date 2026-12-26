@@ -23,7 +23,7 @@ Object.assign(STR.en, {
   dl_line_steam: 'Sheets on the line, a little grey. Somebody washed them in warm water from the oasis.',
   dl_line_after: 'Sheets on the line, drying in the sun.',
   // the practice room's line, with the pupil who waits there for his turn
-  dl_practice4: 'A worn line on the floor, three clay targets on posts. A pupil keeps the tallies on the wall: the best broke all three twelve times.',
+  dl_practice4: 'A worn line on the floor, and three clay targets. One of the pupils keeps the tallies. The best broke all three, twelve times.',
   // the old town's boundary: where Port Ludo's warm paving meets Kesh's grey
   dl_kerb: "A kerb of old red stone across the street. Port Ludo's paving ends here; Kesh's grey begins.",
 });
