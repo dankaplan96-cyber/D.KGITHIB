@@ -21,6 +21,7 @@
 //        [x0, z0, x1, z1] (world bbox of land and bricks), B.ms (time spent building)
 //   regionPlaces(game, region) → [{ x, z, label, prio }]           prio 1 always shown, 2 when zoomed in
 //   roomName(id), titleCase(word)
+import { ROOMMAP } from './screens2612.js';   // (SCREENS-2612: ?roommap=old)
 import { t } from './i18n.js';
 import './text/map.js';
 import { WATER_FLOOR } from '../engine/physics.js';
@@ -189,14 +190,14 @@ function* build(g, F, pal, B, room) {
     lap('terrain'); yield; tS = performance.now();   // (RENDER-INV: every row; 8 rows ran past the 2.5 ms asked)
   }
   // ---- the bricks
-  const k = 1 / px, bricks = [], trees = [], lines = [];
+  const k = 1 / px, bricks = [], trees = [], pots = [], lines = [];
   const inside = (x, z) => x > X0 - 2 && z > Z0 - 2 && x < X0 + s + 2 && z < Z0 + s + 2;
   for (const c of P.colliders) {
     if (!c.enabled || (c.noStand && c.seeThrough) || c.fill || !inside(c.x, c.z)) continue;
     if (c.bound > s) continue;
     const g0 = T ? T.heightAt(c.x - F.ox, c.z - F.oz) : P.terrain.heightAt(c.x, c.z);
     if (c.type === 'cyl' && c.r < 0.35) continue;                                       // posts, lamps
-    if (c.type === 'cyl' && c.r <= 0.9 && c.top - g0 > 1.2) { trees.push(c); continue; }  // trunks
+    if (c.type === 'cyl' && c.r <= 0.9 && c.top - g0 > 1.2) { (room && ROOMMAP ? pots : trees).push(c); continue; }  // trunks (in a room: a jar, a column, a lamp)
     if (c.type === 'box' && Math.min(c.hw, c.hd) < 0.22) { lines.push(c); continue; }   // walls, fences, rails
     bricks.push(c);
   }
@@ -313,6 +314,7 @@ function* build(g, F, pal, B, room) {
     x.lineWidth = Math.max(px * (tall ? 1.6 : 1.1), Math.min(c.hw, c.hd) * 2);
     x.beginPath(); x.moveTo(c.x - ux * L, c.z - uz * L); x.lineTo(c.x + ux * L, c.z + uz * L); x.stroke();
   }
+  for (const c of pots) { x.fillStyle = `rgb(${pal.edge.join(',')})`; x.beginPath(); x.arc(c.x, c.z, c.r + px, 0, Math.PI * 2); x.fill(); x.fillStyle = `rgb(${pal.build.join(',')})`; x.beginPath(); x.arc(c.x, c.z, c.r, 0, Math.PI * 2); x.fill(); }
   const tc = pal.tree, tr = Math.max(1.2, px * 2.2);
   for (const c of trees) {
     const r = Math.max(tr, c.r * 2.4);

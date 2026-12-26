@@ -123,6 +123,7 @@ import { createEnemy, Drone } from './game/enemies.js';
 import { koGone } from './game/death.js';
 import { tick as tickMarks, warmMark } from './game/noticemark.js';   // (BEHAVIOUR-MODES: the enemies' "?" / "!")
 import { BehaviourMenu } from './game/behmenu.js';
+import { NO_BEHMENU } from './game/screens2612.js';   // (SCREENS-2612: ?behmenu=old)
 import { HUD } from './game/hud.js';
 import { UI613B } from './game/ui613.js';   // (UI-613 part 2: the HUD row's line on touch)
 import { padGlyph, ctrlHtml, Glyphs } from './game/padglyph.js';   // (CONTROLS-157: the pad's buttons as glyphs)
@@ -1674,7 +1675,7 @@ class Game {
   // their programs the first time Ctrl was held in play
   warmMenus() {
     const R = this.renderer.renderer, B = this.behMenu;
-    if (!B?.scene || !R.compile) return;
+    if (NO_BEHMENU || !B?.scene || !R.compile) return;
     const prev = R.getRenderTarget();
     try { R.setRenderTarget(null); R.compile(B.scene, B.cam); } catch (e) { console.warn('menu warm-up', e); } finally { R.setRenderTarget(prev); }
   }
@@ -3107,7 +3108,7 @@ class Game {
       const lab = document.createElement('label'); lab.textContent = t('kb_' + a); lab.className = 'kname';
       row(t(DESC[a]), b).prepend(lab);
     }
-    row(t('ct_beh'), fixed(`${t('ct_hold', { k: 'Ctrl' })} + ${L('left')} / ${L('right')} · F1–F4 · ${L('cycle')}`));
+    row(t('ct_beh'), fixed(`${NO_BEHMENU ? '1–4' : `${t('ct_hold', { k: 'Ctrl' })} + ${L('left')} / ${L('right')}`} · F1–F4 · ${L('cycle')}`));
     if (HUD2412) row(t('ct_quick'), fixed(['q1', 'q2', 'q3', 'q4', 'q5', 'q6'].map((a) => keyFor(a) ? L(a) : '').filter(Boolean).join(' · ')));
     row(t('ct_freecam'), fixed(`${L('camL')} / ${L('camR')} · ${t('ct_rdrag')}`));
     row(t('ct_mouse'), fixed(t('ct_mouse_keys')));
@@ -3191,9 +3192,9 @@ class Game {
       // (in Hebrew the two lines read right to left, each button's name kept left to right inside them)
       const he = getLang() === 'he', iso = (x) => (he ? '\u2066' + x + '\u2069' : x), dir = he ? ' direction="rtl"' : '';
       s += `<text x="${X + 120}" y="202" text-anchor="middle"${dir}><tspan data-pt="move">${esc(iso(nm('ls')))}: ${esc(t('ct_p_move'))}</tspan> · <tspan data-pt="cam">${esc(iso(nm('rs')))}: ${esc(t('ct_p_cam'))}</tspan></text>`;
-      s += `<text x="${X + 120}" y="224" text-anchor="middle" data-pt="dpad"${dir}>${esc(iso(nm('dpad')))}: ${esc(t('ct_p_dpad4', { n: t('beh_normal'), a: t('beh_athletic'), g: t('beh_aggressive'), d: t('beh_discreet') }))} · ${esc(t('pad_hold_beh', { lt: iso(nm(PAD_BTN[padButtonOf('map')])) }))}</text></g></svg>`;
+      s += `<text x="${X + 120}" y="224" text-anchor="middle" data-pt="dpad"${dir}>${esc(iso(nm('dpad')))}: ${esc(t('ct_p_dpad4', { n: t('beh_normal'), a: t('beh_athletic'), g: t('beh_aggressive'), d: t('beh_discreet') }))}${NO_BEHMENU ? '' : ` · ${esc(t('pad_hold_beh', { lt: iso(nm(PAD_BTN[padButtonOf('map')])) }))}`}</text></g></svg>`;
       s = s.replace('viewBox="0 0 640 206"', 'viewBox="0 0 640 232"');
-    } else s += `<text x="${X + 98}" y="198" text-anchor="middle">${esc(nm('dpad'))}: ${esc(t('ct_p_beh_s'))} · ${esc(t('pad_hold_beh', { lt: nm(PAD_BTN[padButtonOf('map')]) }))}</text></g></svg>`;
+    } else s += `<text x="${X + 98}" y="198" text-anchor="middle">${esc(nm('dpad'))}: ${esc(t('ct_p_beh_s'))}${NO_BEHMENU ? '' : ` · ${esc(t('pad_hold_beh', { lt: nm(PAD_BTN[padButtonOf('map')]) }))}`}</text></g></svg>`;
     el.innerHTML = s;
   }
   // the test strip: one chip per action (the sticks and the d-pad too); lit while held (padTestStep, every frame)
@@ -4789,7 +4790,7 @@ class Game {
     // (the user 30.11: the keyboard's H/M open it from the start too, as the pad's LT tap)
     if (input.pressed('map')) { this.setState('map'); this.hud.openHolomap(); return; }
     if (input.pressed('inventory')) { this.setState('inventory'); this.inventory.show(true); this.audio.play('select'); return; }
-    if (input.down('wheel') && !h.noBehaviours) {
+    if (!NO_BEHMENU && input.down('wheel') && !h.noBehaviours) {
       // hold Ctrl (a pad: hold LT): behaviour menu, world frozen (not while the story holds the behaviour: Zoé's search, the escorts)
       const i = BEHAVIOURS.indexOf(h.behaviour);
       if (input.pressed('right') || input.pressed('next')) h.setBehaviour(BEHAVIOURS[(i + 1) % 4]);
