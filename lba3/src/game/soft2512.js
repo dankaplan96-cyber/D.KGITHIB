@@ -16,7 +16,7 @@
 //   - THE FLAT CAP'S PEAK (npckit179.js) was a box. Now it is a curved peak, round in front and lower at the sides.
 import * as THREE from 'three';
 const S = typeof location === 'undefined' ? '' : location.search || '', Q = (/[?&]soft2512=([^&#]*)/.exec(S) || [])[1] || '', is = (p) => !/[?&]people5=old\b/.test(S) && !new RegExp(`(^|,)old(-${p})?(,|$)`).test(Q);   // (?people5=old: ALLPEOPLE-2512's master switch, row 556)
-export const SOFT2512 = { nose: is('nose'), brows: is('brows'), ears: is('ears'), snout: is('snout'), buttons: is('buttons'), seams: is('seams'), peak: is('peak'), hands: is('hands'), stats: {} };
+export const SOFT2512 = { nose: is('nose'), brows: is('brows'), ears: is('ears'), snout: is('snout'), buttons: is('buttons'), seams: is('seams'), peak: is('peak'), hands: is('hands'), press: is('press'), stats: {} };
 if (typeof window !== 'undefined') window.__soft2512 = SOFT2512;
 
 // H: people2412.js's own tools ({ put, pieces, solid, far, ink, span, round, norm, at })
@@ -29,6 +29,7 @@ export function soft2512(M, H) {
   if (M.L.race === 'bunny') { if (SOFT2512.ears) st.ears = ears(M, H, T); if (SOFT2512.snout) st.snout = snout(M, H, T); }
   if (SOFT2512.seams && M.L.race !== 'sphero') st.seams = seams(M, H);
   if (SOFT2512.hands) st.hands = hands(M, H);
+  if (SOFT2512.press) st.press = press(M, H);
   if (SOFT2512.buttons) st.buttons = buttons(M, H);
   SOFT2512.stats[M.name] = st;
 }
@@ -207,14 +208,35 @@ function hands(M, H) {
   return done;
 }
 
+// ---- the pockets: drawn at one depth, they stood 12 to 35 mm off the cloth behind them, or cut into it. Each lies on it now (its flap on
+// the pocket), and narrows a little downwards. `cloth`: how far forward what is not in `skip` reaches at a place
+const trunk = (P) => { const b = [P.bones.indexOf('torso'), P.bones.indexOf('hips')], T = []; for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (b.includes(P.si[v * 4])) T.push(v); return T; };
+const cloth = (P, H, T) => { const S = H.solid(P, T); return (x, y) => H.far(S, x, y, -1, 0, 0, 1) - 1; };
+function press(M, H) {
+  const { P } = M, T = trunk(P), L = []; for (const l of own(P, H, T).values()) for (const b of H.pieces(P, l)) {
+    if (![2, 4, 6, 12].includes(b.length)) continue; const [x0, x1] = H.span(P, b, 0), [y0, y1] = H.span(P, b, 1), z0 = H.span(P, b, 2)[0], w = x1 - x0, h = y1 - y0;
+    if (z0 < 0 || w < 0.055 || w > 0.24 || h < 0.018 || h > 0.16 || (b.length === 12 && Math.abs(x0 + x1) < 0.02)) continue; L.push({ b, w, h, x: (x0 + x1) / 2, y0, z: z0, tall: h > 0.055 });
+  }
+  if (!L.length) return 0; const skip = new Set(L.flatMap((q) => q.b)), base = T.filter((t) => !skip.has(t)); let n = 0;
+  for (const q of L.sort((a, b) => b.tall - a.tall)) {
+    const at = (v) => H.at(M.P, v), front = cloth(M.P, H, base), pt = q.b.flatMap((t) => { const [a, b, c] = [at(t), at(t + 1), at(t + 2)]; return [a, b, c, mean([a, b]), mean([b, c]), mean([c, a]), mean([a, b, c])]; }), gap = Math.min(...pt.map((p) => p[2] - front(p[0], p[1])));
+    if (Number.isFinite(gap)) for (const t of q.b) for (let v = t; v < t + 3; v++) { const p = at(v), k = q.tall ? 1 - 0.14 * Math.max(0, 1 - (p[1] - q.y0) / q.h) : 1; H.put(M, v, [q.x + (p[0] - q.x) * k, p[1], p[2] - gap + (q.tall ? 0.003 : 0.0025)]); }
+    base.push(...q.b); n++;
+  }
+  return n;
+}
+
 function buttons(M, H) {
   const { P } = M, tb = P.bones.indexOf('torso'), T = []; for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (P.si[v * 4] === tb) T.push(v); let n = 0;
-  for (const l of own(P, H, T).values()) for (const b of H.pieces(P, l)) {
-    if (b.length !== 12) continue; const D = [0, 1, 2].map((i) => H.span(P, b, i)), w = D.map(([a, c]) => c - a); if (Math.max(...w) > 0.05 || w[0] < 0.6 * w[1] || w[0] > 1.7 * w[1] || D[2][0] < 0) continue;
-    const { A } = joints(P, H, b); if (A.length !== 8) continue; const c = mean(A);
+  const all = trunk(P), boxes = [...own(P, H, all).values()].flatMap((l) => H.pieces(P, l)).filter((b) => b.length === 12), skip = new Set(boxes.flat()), front = boxes.length && cloth(P, H, all.filter((t) => !skip.has(t)));
+  for (const b of boxes) {
+    if (b.length !== 12) continue; const D = [0, 1, 2].map((i) => H.span(P, b, i)), w = D.map(([a, c]) => c - a); const buckle = Math.max(...w) > 0.05 && Math.max(...w) < 0.09 && Math.abs(D[0][0] + D[0][1]) < 0.01; if ((Math.max(...w) > 0.05 && !buckle) || w[0] < 0.6 * w[1] || w[0] > 1.7 * w[1] || D[2][0] < 0) continue;
+    const { A } = joints(P, H, b); if (A.length !== 8) continue; let c = mean(A);
     // (the box's own three directions: a button on a sloping chest leans with it)
     const E = A.slice(1).map((p) => sub(p, A[0])).sort((a, b) => Math.hypot(...a) - Math.hypot(...b)), ax = [E[0]]; for (const e of E) if (ax.length < 3 && ax.every((a) => Math.abs(dot(H.norm(a), H.norm(e))) < 0.05)) ax.push(e); if (ax.length < 3) continue;
-    const U = ax.map((a) => H.norm(a)).sort((a, b) => Math.abs(b[2]) - Math.abs(a[2])), n3 = U[0][2] < 0 ? U[0].map((x) => -x) : U[0], u = U[1], w3 = cross(n3, u), at3 = A.map((p) => { const d = sub(p, c); return [dot(d, u), dot(d, w3), dot(d, n3)]; }), h = Math.max(...at3.map((p) => p[2])), r = mean(at3.map((p) => [Math.hypot(p[0], p[1]), 0, 0]))[0];
+    const U = ax.map((a) => H.norm(a)).sort((a, b) => Math.abs(b[2]) - Math.abs(a[2])), n0 = U[0][2] < 0 ? U[0].map((x) => -x) : U[0], at3 = A.map((p) => { const d = sub(p, c); const h = dot(d, n0); return [Math.sqrt(Math.max(0, dot(d, d) - h * h)), h]; }), h = Math.max(...at3.map((p) => p[1])) * (buckle ? 0.7 : 1), r = mean(at3.map((p) => [p[0], 0, 0]))[0] * (buckle ? 0.85 : 1);
+    // (on the cloth, or the belt, and leaning with it: they stood at one depth, up to 27 mm off)
+    const e = 0.6 * r, z = [[0, 0], [e, 0], [-e, 0], [0, e], [0, -e]].map(([x, y]) => front(c[0] + x, c[1] + y)), ok = SOFT2512.press && z.every((q) => Number.isFinite(q) && Math.abs(q - c[2]) < 0.06), n3 = ok ? H.norm([-(z[1] - z[2]) / (2 * e), -(z[3] - z[4]) / (2 * e), 1]) : n0, u = H.norm(cross([0, 1, 0], n3)), w3 = cross(n3, u); if (ok) c = [c[0], c[1], Math.max(z[0], (z[1] + z[2]) / 2, (z[3] + z[4]) / 2) + 0.001];
     // (its twelve triangles, the hidden back's too, as a low round dome: a rim of twelve on the cloth, the middle raised)
     const on = (k, q, t) => { const a = (k * Math.PI) / 6; return c.map((o, i) => o + (u[i] * Math.cos(a) + w3[i] * Math.sin(a)) * q + n3[i] * t); }, rim = Array.from({ length: 12 }, (_, k) => on(k, 0.86 * r, 0)), mid = on(0, 0, 1.1 * h);
     b.forEach((t, k) => [mid, rim[k], rim[(k + 1) % 12]].forEach((q, i) => H.put(M, t + i, q))); const N = M.P.nrm; for (const t of b) for (let v = t; v < t + 3; v++) { const e = v === t ? n3 : H.norm(sub(H.at(M.P, v), mid).map((x, i) => x + n3[i] * 2.2 * r)); for (let i = 0; i < 3; i++) N[v * 3 + i] = e[i]; }
