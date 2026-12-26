@@ -63,7 +63,7 @@ function brows(M, H, T) {
   const { P } = M, eye = P.eyes?.[0]?.pivot; if (!eye) return 0; let done = 0;
   for (const l of own(P, H, T).values()) for (const b of H.pieces(P, l)) {
     if (b.length !== 4) continue; const [x0, x1] = H.span(P, b, 0), [y0, y1] = H.span(P, b, 1), w = x1 - x0, side = Math.sign(x0 + x1);
-    if (x0 * x1 < 0 || y0 + y1 < 2 * eye[1] || y1 - eye[1] > 0.16 || y1 - y0 > w || Math.abs(Math.abs(x0 + x1) / 2 - Math.abs(eye[0])) > 0.6 * w) continue;
+    if (x0 * x1 < 0 || y0 + y1 < 2 * eye[1] || y1 - eye[1] > 0.16 || y1 - y0 > 1.2 * w || Math.abs(Math.abs(x0 + x1) / 2 - Math.abs(eye[0])) > 0.6 * w) continue;
     const { A, I } = joints(P, H, b); if (A.length !== 6) continue;
     const s = A.map((_, j) => j).sort((p, q) => side * (A[p][0] - A[q][0])), st = [s.slice(0, 2), s.slice(2, 4), s.slice(4)].map((c) => c.sort((p, q) => A[p][1] - A[q][1]));   // (each: its lower corner, its upper)
     if (st.some(([p, q]) => Math.abs(A[p][0] - A[q][0]) > 0.1 * w)) continue;
@@ -79,14 +79,15 @@ function brows(M, H, T) {
 
 // ---- the Rabbibunnies' ears: cast_poly.py's tubes of eight sides (the root's ring, the ear's own first ring, its top ring and the middle
 // of it; a folded one: the lower part, then a second tube from the fold to the tip) and of six or eight for the pink
-// (the Spheros' and all others whose brow is a tube of eight sides, cut flat at both ends: thin to a point outwards, round at the nose)
+// (the Spheros' and the bees', a tube of eight sides or five, cut flat at both ends: thin to a point outwards, round at the nose)
+const EYE = { sphero: ['torso', [0.115, 1.036]], bee: ['head', [0.121, 1.599]] };   // (whose eyes do not turn: where they are)
 function tubes(M, H) {
-  const { P } = M, eye = P.eyes?.[0]?.pivot, bn = P.bones.indexOf(P.eyes?.[0]?.bone); if (!eye || bn < 0) return 0; let done = 0;
+  const { P } = M, [on, at] = EYE[M.L.race] || [], eye = P.eyes?.[0]?.pivot || at, bn = P.bones.indexOf(P.eyes?.[0]?.bone || on); if (!eye || bn < 0) return 0; let done = 0;
   const T = []; for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (P.si[v * 4] === bn) T.push(v);
   for (const l of own(P, H, T).values()) for (const b of H.pieces(P, l)) {
-    if (b.length !== 32) continue; const [x0, x1] = H.span(P, b, 0), [y0, y1] = H.span(P, b, 1), w = x1 - x0, side = Math.sign(x0 + x1);
+    if (b.length !== 32 && b.length !== 20) continue; const sides = b.length === 32 ? 8 : 5; const [x0, x1] = H.span(P, b, 0), [y0, y1] = H.span(P, b, 1), w = x1 - x0, side = Math.sign(x0 + x1);
     if (x0 * x1 < 0 || y0 + y1 < 2 * eye[1] || y0 - eye[1] > w || y1 - y0 > w || Math.abs(Math.abs(x0 + x1) / 2 - Math.abs(eye[0])) > 0.6 * w) continue;
-    const { A, I } = joints(P, H, b); if (A.length !== 18) continue; const deg = A.map((_, j) => I.filter((t) => t.includes(j)).length), hubs = A.map((_, j) => j).filter((j) => deg[j] === 8 && !I.some((t) => t.includes(j) && t.some((k) => k !== j && deg[k] === 8))); if (hubs.length !== 2) continue;
+    const { A, I } = joints(P, H, b); if (A.length !== 2 * sides + 2) continue; const hubs = A.map((_, j) => j).filter((j) => { const l = [...new Set(I.filter((t) => t.includes(j)).flat())].filter((k) => k !== j); return l.length === sides && Math.hypot(...sub(A[j], mean(l.map((k) => A[k])))) < 0.06 * w; }); if (hubs.length !== 2) continue;
     const [i, o] = hubs.sort((p, q) => side * (A[p][0] - A[q][0])), ax = sub(A[o], A[i]), len = Math.hypot(...ax), G = new Map(), r0 = Math.hypot(...sub(A[I.find((t) => t.includes(i)).find((k) => k !== i)], A[i]));
     for (const [h, k] of [[i, 0.8], [o, 0.16]]) for (const j of new Set(I.filter((t) => t.includes(h)).flat())) if (j !== h) G.set(j, A[j].map((x, d) => A[h][d] + (x - A[h][d]) * k));
     G.set(i, A[i].map((x, d) => x - (ax[d] / len) * 0.45 * r0)); G.set(o, A[o].map((x, d) => x + (ax[d] / len) * 0.3 * r0));
