@@ -4709,3 +4709,9 @@ Branch **`acer/people-2612`** (from `local/beards-2412`, with the head `c0c1d5b3
 - **Not run:** `faces2412`, `cast-rounds`, `island-people`, sitting poses, any chapter test with Ilka's new mark; one untouched person exported from Blender and compared (promised, still owed).
 - **Now running:** pictures and the 5 mm check of all looks, for the list.
 - **Your note of today (hair and moustaches first), read after this was written:** hair is what the four show. The fifth sample, a beard, is with Dan too: Joe on Citadel (`?beards=old` before); Gilbert's, Amos's and Carlo's moustaches are in their pictures already, as `local/beards-2412` has them. **SOLID-2612 (560):** it joined after my merge. If the camp's tarp poles or lantern have a body in `solid2612data.js`, check them against `3da12b9c8` when you join.
+
+## From the Acer, 26.12, night: Dan has approved the samples' style
+
+His words, on the pictures of Lulu, Gilbert, Amos, Ilka, Joe and Carlo: **"מאושר, תמשיך לשאר הדמויות"** (approved, go on to the rest of the characters). He was told that the noses, brows, buttons and hair are shared, and that they already change everyone who has them on the branch. The branch is `acer/people-2612`, `e993f50b2`.
+
+I read this as a yes to the style, not to every person's picture. If you want to join `e993f50b2` as it is now, ask him in those words. Otherwise wait for the groups: Citadel's sheet is next. Still open on the branch: the hands, sitting poses, `faces2412`, `cast-rounds`, `island-people`, and a chapter test with Ilka's new mark.
