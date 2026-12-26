@@ -35,7 +35,7 @@ const is = (label, v, ok) => { check(label, !!ok(v), v); return v; };
 const shot = async (n, view = null) => {
   if (!SHOTS) return;
   const back = await ev((view) => { const G = game, h = G.hero, was = { x: h.pos.x, z: h.pos.z, a: h.angle };
-    if (view === 'pier') { const R = G.rooms.desert.rope; T.tp(R.x + 3.0, R.z + 2.4, R.x - 5, R.z + 2.4); }
+    if (view === 'pier') { const R = G.rooms.desert.rope; T.tp(R.x - 0.6, R.z + 3.4, R.x - 0.6, R.z - 5); }
     if (view === 'pond') { const D = G.rooms.desert, E = D.oasisEdge, O = D.oasis; T.tp(E.x, E.z, O.x, O.z); }
     G.camRig.lba && (G.camRig.lba.init = false); for (let i = 0; i < 8; i++) G.step(0.1); G.renderer.render(); return view ? was : null; }, view);
   await page.screenshot({ path: path.join(SHOTS, n + '.jpg'), type: 'jpeg', quality: 80, timeout: 240000 }).catch((e) => console.log('  shot failed ' + e.message));
@@ -90,8 +90,9 @@ const askHesk = () => ev(() => {
   const k = P.talk('hesk'); G.step(0.5); P.settle();
   return { k: k.r, ask: !!G.flags.c4_heskAsk, said: T.said() };
 });
-// the hero put down on the pier, east of the coil (the land's side), facing it
-const toPier = () => ev(() => { const R = game.rooms.desert.rope; T.tp(R.x + 2.4, R.z + 0.6, R.x, R.z); return T.doran(); });
+// the hero put down on the pier, 2.4 m along it from the coil, facing it. (ACER-2612: the coil stands on the pier's east edge;
+// east of it is the water 4 m below, where the old spot R.x + 2.4 put him, so every walk from there was go:stuck, on v251 too)
+const toPier = () => ev(() => { const R = game.rooms.desert.rope, [x, z] = [R.x - 0.4, R.z + 2.4]; T.tp(x, z, R.x, R.z); return T.doran(); });
 const useRope = () => ev(() => { const G = game, R = G.rooms.desert.rope; T.said(); T.toasts(); const u = P.use(R.x, R.z, { kind: 'c4rope', near: 1.0 }); for (let i = 0; i < 20 && G.state === 'play' && G.hero.actT > 0; i++) G.step(0.1); P.settle();
   return { u: u.r, prompt: u.target?.kind, label: u.target?.label, rope: !!G.flags.c4_rope, tug: G.flags.p205_tug || 0, woke: !!G.flags.p205_woke, sneak: !!G.flags.p205_sneak, beh: G.hero.behaviour, doran: T.doran(), said: T.said(), toasts: T.toasts(), item: G.story.cur.items().some((x) => x.id === 'ropecoil') }; });
 // talk to Doran from in front of him (west: his back is to the coil)
@@ -139,11 +140,11 @@ if (ONLY.includes('A')) {
   await ev(() => game.save(false));
   const S1 = await snap();
   await boot(true, 'continue', S1);
-  const a4 = await ev(() => { const R = game.rooms.desert.rope; T.tp(R.x + 2.4, R.z + 0.6, R.x, R.z); return { tug: game.flags.p205_tug, ask: !!game.flags.c4_heskAsk, rope: !!game.flags.c4_rope, doran: T.doran(), obj: T.obj() }; });
+  const a4 = await ev(() => { const R = game.rooms.desert.rope; T.tp(R.x - 0.4, R.z + 2.4, R.x, R.z); return { tug: game.flags.p205_tug, ask: !!game.flags.c4_heskAsk, rope: !!game.flags.c4_rope, doran: T.doran(), obj: T.obj() }; });
   is('A ON: save mid-puzzle → Continue: one tug counted, the rope still there, Doran still asleep against it', a4, (v) => v.tug === 1 && v.ask && !v.rope && v.doran.anim === 'doze' && v.doran.dRope < 0.8);
   const a5 = await useRope();
   is('A ON INPUT: a second tug: Doran mumbles of the bell; Twinsen: gently, on tiptoe; the Discreet key shown (toast)', a5, (v) => !v.rope && v.tug === 2 && has(v.said, /the bell/) && has(v.said, /On tiptoe/) && (v.toasts.includes('tut_discreet') || v.toasts.includes('cl4_toast_doran')));   // (CLEAR-4: its own toast, the Discreet key and the use key)
-  const a6b = await ev(() => { const b = T.beh(4); const R = game.rooms.desert.rope; P.go(R.x + 1.0, R.z + 0.3, { tol: 0.4 }); P.face(R.x, R.z); return { b, tg: P.target() }; });
+  const a6b = await ev(() => { const b = T.beh(4); const R = game.rooms.desert.rope; P.go(R.x - 0.3, R.z + 1.0, { tol: 0.4 }); P.face(R.x, R.z); return { b, tg: P.target() }; });
   await shot('a-on-2-ease');
   const a6 = await useRope();
   is('A ON INPUT: in Discreet (key 4) the prompt reads Ease Out; E: the rope comes out from under him, he sleeps on, the rope carried', { a6b, a6 }, (v) => v.a6b.b === 'discreet' && v.a6b.tg?.label === 'p205_p_ease' && v.a6.rope && v.a6.sneak && !v.a6.woke && v.a6.doran.anim === 'doze' && has(v.a6.said, /Sleep well, Doran/) && has(v.a6.said, /Hesk will be pleased/) && v.a6.item);
@@ -153,10 +154,10 @@ if (ONLY.includes('A')) {
   // the other ways: Aggressive wakes him at once; a third tug wakes him (staged back: the rope put back under him)
   const reset = (tug) => ev((tug) => { const G = game, f = G.flags; Object.assign(f, { c4_rope: false, p205_sneak: false, p205_woke: false, p205_tug: tug }); G.rooms.desert.rope.setVisible(true); G.story.refreshCast(); G.step(0.3); P.settle(); return T.doran(); }, tug);
   iso('the rope put back under the sleeping Doran by its flags (twice), for the other two ways');
-  await reset(0); await ev(() => { const R = game.rooms.desert.rope; T.tp(R.x + 2.4, R.z + 0.6, R.x, R.z); T.beh(3); });
+  await reset(0); await ev(() => { const R = game.rooms.desert.rope; T.tp(R.x - 0.4, R.z + 2.4, R.x, R.z); T.beh(3); });
   const a8 = await useRope();
   is('A ON INPUT: in Aggressive (key 3) a yank wakes him at once: "I was only using it as a pillow"; the rope taken; he gets up', a8, (v) => v.beh === 'aggressive' && v.rope && v.woke && has(v.said, /only using it as a pillow/) && v.doran.anim !== 'doze');
-  await reset(2); await ev(() => { const R = game.rooms.desert.rope; T.tp(R.x + 2.4, R.z + 0.6, R.x, R.z); T.beh(1); });
+  await reset(2); await ev(() => { const R = game.rooms.desert.rope; T.tp(R.x - 0.4, R.z + 2.4, R.x, R.z); T.beh(1); });
   const a9 = await useRope();
   is('A ON INPUT: in Normal a third tug wakes him too (no one can be stuck here): the rope taken', a9, (v) => v.beh === 'normal' && v.rope && v.woke && v.tug === 3 && has(v.said, /only using it as a pillow/));
   const a10 = await talkDoran();
@@ -166,7 +167,7 @@ if (ONLY.includes('A')) {
 
   // ================================================================ A: the ON mid-puzzle save, OFF
   await boot(false, 'continue', S1);
-  const x1 = await ev(() => { const R = game.rooms.desert.rope; T.tp(R.x + 2.4, R.z + 0.6, R.x, R.z); return { tug: game.flags.p205_tug, doran: T.doran() }; });
+  const x1 = await ev(() => { const R = game.rooms.desert.rope; T.tp(R.x - 0.4, R.z + 2.4, R.x, R.z); return { tug: game.flags.p205_tug, doran: T.doran() }; });
   const x1u = await useRope();
   is('A: the save taken mid-puzzle ON, loaded OFF: Doran awake off the coil; the coil (E) picked up at once, the old line', { x1, x1u }, (v) => v.x1.doran.anim !== 'doze' && v.x1.doran.dRope > 1.5 && v.x1u.rope && has(v.x1u.said, /Hesk will be pleased/) && !has(v.x1u.said, /Five more minutes/));
 
