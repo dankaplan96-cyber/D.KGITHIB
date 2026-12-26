@@ -98,8 +98,13 @@ export const CAMP_GEAR = D3 ? {
   sack: [-10.2, -51.2, 0.9],
   trunk: [-14.9, -50.6], crate: [-14.9, -41.8],
 } : null;
+// ILKA-2612 (registry row 549; Dan's picture of 24.12; `?ilka2612=old`: as it was): D3 had moved her mark under the tarp's low
+// edge, at the very spot of the lantern that hangs there: its bars stood through her neck (the "black strips"), the canvas cut
+// her ears off her head. Her mark is where it was before D3, a step south, clear of the tarp (her notes stop is behind the
+// table again, as castrounds.js means it); desertdress.js holds the tarp over her ears and hangs the lantern by the pole.
+export const ILKA2612 = (() => { try { return D3 && new URLSearchParams(globalThis.location?.search || '').get('ilka2612') !== 'old'; } catch { return D3; } })();
 export const EXTRA_SPOTS = D3 ? {
-  ilka: { x: CAMP.x + 3.6, z: CAMP.z + 1.8, a: Math.PI * 0.75 },
+  ilka: ILKA2612 ? { x: CAMP.x + 3, z: CAMP.z + 3, a: Math.PI * 0.75 } : { x: CAMP.x + 3.6, z: CAMP.z + 1.8, a: Math.PI * 0.75 },
   dallan: { ...at(2.6, 8.4), a: -Math.PI / 2 },
   guard: { ...at(-1.5, 11.0), a: -Math.PI / 2 },
 } : {

@@ -22,6 +22,7 @@ import { AWNING317, KNOB_IN, knobGeo, capGeo, capH, site } from './fittings.js';
 import { SWEEP318 } from '../engine/sweep318.js';
 import { WEDGE613 } from './wedge613.js';
 import { W1812, stillWater, stillDisc } from './oldwater.js';   // (WATER-1812: the open barrels' water; ?water1812=old)   // (WEDGE-613: the break corner's barrels against the fence)
+import { ILKA2612 } from './desert1812/extras.js';
 import { geo613, lamp613, K138 } from './props613.js';   // (PROPS-613: ORDER-130's lantern and cable spool; ?props130=old: the code-built ones. PROPS-138B: ORDER-138's tents, crates, stools, drums, awnings, lantern posts, the tarp heap, tray and tools; ?props138b=old)
 
 // ---------------------------------------------------------------- shared vertex-coloured materials
@@ -399,8 +400,8 @@ export function dressCamp(ctx, CAMP) {
   K.add(cyl(0.05, 0.045, 0.1, 8, 0), '#c8c0b4', tbx + 0.55, tby + 0.87, tbz + 0.2);
   D.sampleTray(tbx - 0.55, tby + 0.82, tbz - 0.1, 0.1);
   col({ type: 'box', x: tbx, z: tbz, hw: 0.8, hd: 0.45, top: tby + 0.8, noStand: true, seeThrough: true });
-  D.tarp(tbx + 0.45, tbz - 0.1, 3.0, 2.8, 2.55, 1.95, striped('#d9663a', '#f2e4c4'));
-  D.lantern(tbx + 1.0, tby + 1.83, tbz + 1.15);
+  D.tarp(tbx + 0.45, tbz - 0.1, 3.0, 2.8, ILKA2612 ? 2.95 : 2.55, ILKA2612 ? 2.65 : 1.95, striped('#d9663a', '#f2e4c4'));   // (ILKA-2612: over her ears, 2.47 m)
+  if (ILKA2612) D.lantern(tbx + 1.72, tby + 2.45, tbz + 1.1); else D.lantern(tbx + 1.0, tby + 1.83, tbz + 1.15);
   // the telescope, a step east of where it was, clear of the tarp's poles (the old tripod and brass tube)
   const tsx = cx + F.tele[0], tsz = cz + F.tele[1], tsy = Hc(tsx, tsz);
   for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; rod(K, [tsx, tsy + 1.3, tsz], [tsx + Math.cos(a) * 0.5, tsy, tsz + Math.sin(a) * 0.5], 0.025, D.iron); }
