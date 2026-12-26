@@ -807,7 +807,8 @@ export class HUD {
     const shut = () => { el.classList.add('hidden'); el.classList.remove('choice', 'three', 'four'); this.shopOpen = false; };
     const close = () => { shut(); onClose(); };
     const render = () => {
-      el.innerHTML = `<h2>${t(titleKey)}</h2>` +
+      const purse = opts.purse ? `<div class="coins purse" aria-label="${t('it_kashes')}">${stage.thumb('coin', 64) ? `<img class="kc" src="${stage.thumb('coin', 64)}" alt="">` : '◆'}${this.game.hero.coins}</div>` : '';   // (BUTTONS-2612: a list with prices shows his purse, as a shop does)
+      el.innerHTML = `<h2>${t(titleKey)}</h2>${purse}` +
         items.map((it, i) => `<button class="item" data-i="${i}" ${it.disabled ? 'disabled' : ''}><span>${t(it.key)}</span><b>${it.note ? t(it.note) : ''}</b></button>`).join('') +
         (this.shopForced || opts.pics?.some((p) => !p) ? '' : `<button class="leave">${t('menu_cancel')}</button>`);   // (an answer without a picture, "not now", stands in Cancel's place)
       el.querySelectorAll('.item').forEach((b) => b.addEventListener('click', () => { const it = items[+b.dataset.i]; if (it.disabled) return; shut(); onPick(it); }));
