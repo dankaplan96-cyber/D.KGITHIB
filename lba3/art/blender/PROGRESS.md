@@ -6,6 +6,14 @@ The tool is `tools/blender-bridge/`. The method is `docs/BLENDER_ASSET_WORKFLOW.
 States: **exported** / **loaded in game** / **visually inspected** / **performance verified** / **integrated**.
 
 ## Completed
+### Temple of Bù in cut stone (row 548, 26.12.2026)
+- **Source:** our own relief tiles, `tools/tex2612/bu_tiles.py`, baked through the bridge (`jobs/bu-tiles.json`) to
+  `assets/tex2612/bu-*.webp`; laid by `src/game/butex2612.js`. Switch `?tex2612=old`; hall light `DUSK` 0.34.
+- **Where:** the front, its railings, and buhall, butemple, bu_ship, bu_old, bu_cata, bu_well. bu_craft (metal) is as it was.
+- **State:** exported, loaded in game, visually inspected; performance measured on the RTX 4060 only; not integrated.
+- **Left:** bu_old draws one piece more than before (57 for 56); no Vega 8 figures; no good picture at talk's distance.
+- **Next:** the owner's answer on the halls' sheet, then the join.
+
 ### chest_honey: the pipeline proof (no artistic change, 7.11.2026)
 - **Source:** `src/game/props.js chest`, honey, as at `interiors.js:501`. The same builder makes the chests at
   `homelife.js:115`, `interiors.js:540/622` and `nbrhouse.js:98`.
