@@ -1705,6 +1705,7 @@ export function* buildWorldSteps(parentScene) {
   for (const [kind, nv] of Object.entries(VARS)) for (let v = 0; v < nv; v++) {
     const list = trees.filter((t, i) => t.kind === kind && i % nv === v);
     if (list.length) mkInst(crownGeometry(kind, v + 1), leafMat, list, true, shadeVar, crownGeometry(kind, v + 1, 1));
+    if (kind === 'round' && v === 2) crownGeometry('fruit', 1, 1);   // (CROWNS-2412: the first fruit tree's far shape and its tufts ahead, so that no step is a long one)
     yield 'tree ' + kind;
   }
   const palmList = trees.filter((t) => t.kind === 'palm');

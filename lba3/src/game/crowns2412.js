@@ -39,6 +39,7 @@ function owners(g, prims) {
   }
   return { own, gap, L, F };
 }
+const clear = (S, x, y, z, d2) => { for (let q = 0; q < S.length; q += 4) { const u = S[q] - x, v = S[q + 1] - y, w = S[q + 2] - z; if (u * u + v * v + w * w < d2) return false; } return true; };
 // the tufts' middles, from the detailed shape (the coarse one, for the distance, takes the same): x y z and a shade each;
 // O: what the detailed shape's vertices belong to
 function tufts(kind, seed) {
@@ -46,7 +47,7 @@ function tufts(kind, seed) {
   const g = treeGeometry(kind, seed), P = g.attributes.position.array, O = owners(g, treePrims(kind, seed)), own = O.own, d2 = KIND[kind].tuft ** 2, r = rng(seed * 31 + 7), order = [], S = [];
   for (let i = 0; i < own.length; i++) if (own[i] >= 0) order.push([r(), i]);
   order.sort((a, b) => a[0] - b[0]);
-  for (const [, i] of order) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; let q = 0; while (q < S.length && (S[q] - x) ** 2 + (S[q + 1] - y) ** 2 + (S[q + 2] - z) ** 2 >= d2) q += 4; if (q >= S.length) S.push(x, y, z, r()); }
+  for (const [, i] of order) if (clear(S, P[i * 3], P[i * 3 + 1], P[i * 3 + 2], d2)) S.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], r());
   const T = { Z: Float64Array.from(S), O }; spots.set(key, T); return T;
 }
 let N1 = 9, N2 = 9;   // (how far the nearest tuft and the next one are, squared)
@@ -55,64 +56,103 @@ function nearest(Z, x, y, z) { let a = 9, b = 9, s = 0; for (let q = 0; q < Z.le
 // never two such places side by side in one pass; the shape stays closed (on a slope its foot shows). D: the places, then
 // what else each vertex has (three values each), averaged with them
 function widen(I, own, D, N0, need) {
+  const n = own.length, P = D[0], low = new Uint8Array(n), shut = new Uint8Array(n), to = new Int32Array(n), near = new Int32Array(n * RING), m = new Uint8Array(n);
   for (let pass = 0; pass < 5 && need > 0; pass++) {
-    const near = new Map(), edges = [], to = new Map(), shut = new Set(), P = D[0], deep = (a) => P[a * 3 + 1] < 0, low = (a) => deep(a) || own[a] >= 0 && N0[a * 3 + 1] < -0.3, add = (a, b) => { const s = near.get(a); if (s) s.add(b); else near.set(a, new Set([b])); };
-    for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) { const a = I[t + k], b = I[t + (k + 1) % 3], p = low(a), q = low(b); if (p) add(a, b); if (q) add(b, a); if (p && q && a < b) edges.push([N0[a * 3 + 1] + N0[b * 3 + 1] - (deep(a) && deep(b) ? 4 : 0), a, b]); }
-    edges.sort((p, q) => p[0] - q[0]);
-    for (const [, a, b] of edges) {
-      if (need <= 0) break; const A = near.get(a), B = near.get(b); let both = 0, no = false; for (const c of A) { if (shut.has(c)) { no = true; break; } if (B.has(c)) both++; }
-      if (no || both !== 2) continue; for (const c of B) if (shut.has(c)) { no = true; break; } if (no) continue;
-      for (const c of A) shut.add(c); for (const c of B) shut.add(c); for (const V of D) for (let q = 0; q < 3; q++) V[a * 3 + q] = (V[a * 3 + q] + V[b * 3 + q]) / 2; to.set(b, a); need -= 2;
+    for (let i = 0; i < n; i++) low[i] = P[i * 3 + 1] < 0 ? 2 : own[i] >= 0 && N0[i * 3 + 1] < -0.3 ? 1 : 0;
+    const [keys, A, B] = lowEdges(I, low, N0, near, m); shut.fill(0); to.fill(-1); let some = false;
+    for (const key of keys) {
+      if (need <= 0) break;
+      const e = key % 16384, a = A[e], b = B[e]; if (!free(a, b, near, m, shut)) continue;
+      for (const c of [a, b]) for (let k = 0; k < m[c]; k++) shut[near[c * RING + k]] = 1;
+      for (const V of D) for (let q = 0; q < 3; q++) V[a * 3 + q] = (V[a * 3 + q] + V[b * 3 + q]) / 2;
+      to[b] = a; some = true; need -= 2;
     }
-    if (!to.size) break;
-    const J = []; for (let t = 0; t < I.length; t += 3) { const a = to.get(I[t]) ?? I[t], b = to.get(I[t + 1]) ?? I[t + 1], c = to.get(I[t + 2]) ?? I[t + 2]; if (a !== b && b !== c && a !== c) J.push(a, b, c); } I = J;
+    if (!some) break;
+    I = joined(I, to);
   }
   return I;
 }
+const RING = 24;   // (neighbours a vertex may have: 15 at most in these shapes)
+// near, m: the neighbours of every vertex low down (low: 2 under the ground, 1 on the underside) and how many; the edges
+// between two of them, those that look down most first, under the ground before all (a number each: that, then the edge's own)
+function lowEdges(I, low, N0, near, m) {
+  const keys = [], A = [], B = []; m.fill(0);
+  for (let t = 0; t < I.length; t += 3) {
+    if (!low[I[t]] && !low[I[t + 1]] && !low[I[t + 2]]) continue;
+    for (let k = 0; k < 3; k++) {
+      const a = I[t + k], b = I[t + (k + 1) % 3]; if (low[a]) add(near, m, a, b); if (low[b]) add(near, m, b, a);
+      if (low[a] && low[b] && a < b) { keys.push(Math.round((N0[a * 3 + 1] + N0[b * 3 + 1] + (low[a] + low[b] === 4 ? 4 : 8)) * 2 ** 34) * 16384 + A.length); A.push(a); B.push(b); }
+    }
+  }
+  return [Float64Array.from(keys).sort(), A, B];
+}
+function add(near, m, a, b) { for (let k = 0; k < m[a]; k++) if (near[a * RING + k] === b) return; if (m[a] < RING) near[a * RING + m[a]++] = b; }
+// may two neighbours become one: two others stand by both, and none of all these has been at it in this pass
+function free(a, b, near, m, shut) {
+  let both = 0; for (let k = 0; k < m[b]; k++) if (shut[near[b * RING + k]]) return false;
+  for (let k = 0; k < m[a]; k++) { const c = near[a * RING + k]; if (shut[c]) return false; for (let j = 0; j < m[b]; j++) if (near[b * RING + j] === c) both++; }
+  return both === 2;
+}
+function joined(I, to) { const J = []; for (let t = 0; t < I.length; t += 3) { const i = I[t], j = I[t + 1], k = I[t + 2], a = to[i] < 0 ? i : to[i], b = to[j] < 0 ? j : to[j], c = to[k] < 0 ? k : to[k]; if (a !== b && b !== c && a !== c) J.push(a, b, c); } return J; }
 // c: the way the triangle at I[t] faces (as long as twice its area)
 const c = new Float64Array(3);
 function face(I, P, t) { const i = I[t] * 3, a = I[t + 1] * 3, b = I[t + 2] * 3, x = P[a] - P[i], y = P[a + 1] - P[i + 1], z = P[a + 2] - P[i + 2], u = P[b] - P[i], v = P[b + 1] - P[i + 1], w = P[b + 2] - P[i + 2]; c[0] = y * w - z * v; c[1] = z * u - x * w; c[2] = x * v - y * u; }
 // a triangle folded over by the shaping: its corners back between their neighbours (after the first look only the triangles
 // about a fold can change)
 function unfold(I, own, P, N0) {
-  let look = null; const bad = new Map();
+  const n = own.length, sum = new Float64Array(n * 3), m = new Uint8Array(n), bad = new Uint8Array(n); let look = null, list = [];
   for (let it = 0; it < 12; it++) {
-    bad.clear(); for (let h = 0, m = look ? look.length : I.length / 3; h < m; h++) { const t = look ? look[h] : h * 3, a = I[t], b = I[t + 1], d = I[t + 2]; if (own[a] < 0 || own[b] < 0 || own[d] < 0) continue; face(I, P, t); if (c[0] * (N0[a * 3] + N0[b * 3] + N0[d * 3]) + c[1] * (N0[a * 3 + 1] + N0[b * 3 + 1] + N0[d * 3 + 1]) + c[2] * (N0[a * 3 + 2] + N0[b * 3 + 2] + N0[d * 3 + 2]) < 0) for (const i of [a, b, d]) bad.set(i, [0, 0, 0, 0]); }
-    if (!bad.size) return;
-    look = []; for (let t = 0; t < I.length; t += 3) if (bad.has(I[t]) || bad.has(I[t + 1]) || bad.has(I[t + 2])) look.push(t);
-    for (const t of look) for (let k = 0; k < 3; k++) { const m = bad.get(I[t + k]), j = I[t + (k + 1) % 3]; if (m) { for (let q = 0; q < 3; q++) m[q] += P[j * 3 + q]; m[3]++; } }
-    for (const [i, m] of bad) for (let q = 0; q < 3; q++) P[i * 3 + q] = m[q] / m[3];
+    for (const i of list) bad[i] = 0; list = [];
+    for (let h = 0, e = look ? look.length : I.length / 3; h < e; h++) { const t = look ? look[h] : h * 3, a = I[t], b = I[t + 1], d = I[t + 2]; if (own[a] < 0 || own[b] < 0 || own[d] < 0 || !folded(I, P, N0, t)) continue; for (let k = 0; k < 3; k++) { const i = I[t + k]; if (!bad[i]) { bad[i] = 1; list.push(i); sum[i * 3] = sum[i * 3 + 1] = sum[i * 3 + 2] = m[i] = 0; } } }
+    if (!list.length) return;
+    look = about(I, bad);
+    for (const t of look) for (let k = 0; k < 3; k++) { const i = I[t + k], j = I[t + (k + 1) % 3]; if (bad[i]) { for (let q = 0; q < 3; q++) sum[i * 3 + q] += P[j * 3 + q]; m[i]++; } }
+    for (const i of list) for (let q = 0; q < 3; q++) P[i * 3 + q] = sum[i * 3 + q] / m[i];
   }
 }
+function folded(I, P, N0, t) { const a = I[t] * 3, b = I[t + 1] * 3, d = I[t + 2] * 3; face(I, P, t); return c[0] * (N0[a] + N0[b] + N0[d]) + c[1] * (N0[a + 1] + N0[b + 1] + N0[d + 1]) + c[2] * (N0[a + 2] + N0[b + 2] + N0[d + 2]) < 0; }
+function about(I, bad) { const L = []; for (let t = 0; t < I.length; t += 3) if (bad[I[t]] || bad[I[t + 1]] || bad[I[t + 2]]) L.push(t); return L; }
 function normals(I, own, P, N0) {
   const n = own.length, A = new Float32Array(n * 3); for (let t = 0; t < I.length; t += 3) { face(I, P, t); for (let k = 0; k < 3; k++) { const j = I[t + k] * 3; A[j] += c[0]; A[j + 1] += c[1]; A[j + 2] += c[2]; } }
   for (let i = 0; i < n; i++) { const j = i * 3, f = own[i] < 0 ? 1 : 0.3, l = Math.sqrt(A[j] * A[j] + A[j + 1] * A[j + 1] + A[j + 2] * A[j + 2]) || 1, x = A[j] / l * (1 - f) + N0[j] * f, y = A[j + 1] / l * (1 - f) + N0[j + 1] * f, z = A[j + 2] / l * (1 - f) + N0[j + 2] * f, m = Math.sqrt(x * x + y * y + z * z) || 1; A[j] = x / m; A[j + 1] = y / m; A[j + 2] = z / m; }
   return A;
 }
+// the leaves of each vertex: out in a tuft's middle, in between two, and the colour that goes with it
+function leaves(P, C, N0, own, gap, Z, L, K, mean, lod, red) {
+  const far = lod ? 0.45 : 1, wide = K.tuft * 0.62;
+  for (let i = 0; i < own.length; i++) {
+    if (own[i] < 0) continue;
+    const j = i * 3, y = P[j + 1], p = L[own[i]], s = nearest(Z, P[j], y, P[j + 2]), t = ss((Math.sqrt(N2) - Math.sqrt(N1)) / wide), out = K.out * far * (t - IN);
+    P[j] += N0[j] * out; P[j + 1] += N0[j + 1] * out; P[j + 2] += N0[j + 2] * out;
+    const top = Math.max(-1, Math.min(1, (y - p.c[1]) / p.r[1])), k = (0.74 + 0.35 * (lod ? 0.25 + t * 0.5 : t)) * (0.96 + (Z[s + 3] - 0.5) * 0.1) * (0.8 + 0.2 * ss(0.25 + gap[i] / 0.22)) * (1 + 0.1 * top), up = Math.max(0, N0[j + 1]);
+    // (the red or the brown that ran into the leaves' colour: their mean green there; a far fruit tree keeps its red)
+    const keep = red || C[j + 1] > C[j] * 3.2 && C[j + 2] < C[j + 1] * 0.42;
+    C[j] = (keep ? C[j] : mean[0]) * k * (1 + 0.1 * up * t); C[j + 1] = (keep ? C[j + 1] : mean[1]) * k; C[j + 2] = (keep ? C[j + 2] : mean[2]) * k * (1 - 0.06 * t);
+  }
+}
+// each leaf vertex 0.4 of the way to the middle of its neighbours
+function even(I, own, P) {
+  const n = own.length, sum = new Float32Array(n * 3), m = new Uint8Array(n), Q = P.slice();
+  for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) { const i = I[t + k] * 3, j = I[t + (k + 1) % 3] * 3; sum[i] += Q[j]; sum[i + 1] += Q[j + 1]; sum[i + 2] += Q[j + 2]; m[i / 3]++; }
+  for (let i = 0; i < n; i++) if (own[i] >= 0 && m[i]) for (let q = 0; q < 3; q++) P[i * 3 + q] += (sum[i * 3 + q] / m[i] - Q[i * 3 + q]) * 0.4;
+}
+// the leaf vertex that lies most in the way d from mid; the one nearest to p
+function ahead(P, own, mid, d) { let b = -9, k = 0; for (let i = 0; i < own.length; i++) { if (own[i] < 0) continue; const x = P[i * 3] - mid[0], y = P[i * 3 + 1] - mid[1], z = P[i * 3 + 2] - mid[2], m = (x * d[0] + y * d[1] + z * d[2]) / Math.sqrt(x * x + y * y + z * z); if (m > b) { b = m; k = i; } } return k; }
+function closest(P, own, p, k) { let b = 9; for (let i = 0; i < own.length; i++) { const x = P[i * 3] - p[0], y = P[i * 3 + 1] - p[1], z = P[i * 3 + 2] - p[2], d = x * x + y * y + z * z; if (own[i] >= 0 && d < b) { b = d; k = i; } } return k; }
 export function crownGeometry(kind, seed = 1, lod = 0) {
   if (!CROWNS || !KIND[kind]) return treeGeometry(kind, seed, lod);
   const key = kind + seed + '-' + lod; if (done.has(key)) return done.get(key);
   const src = treeGeometry(kind, seed, lod), K = KIND[kind], { Z, O } = tufts(kind, seed), { own, gap, L, F } = lod ? owners(src, treePrims(kind, seed)) : O;
-  const n = src.attributes.position.count, P = src.attributes.position.array.slice(), N0 = src.attributes.normal.array, C = src.attributes.color.array.slice(), far = lod ? 0.45 : 1, I0 = src.index.array;
+  const n = src.attributes.position.count, P = src.attributes.position.array.slice(), N0 = src.attributes.normal.array, C = src.attributes.color.array.slice(), I0 = src.index.array;
   const mean = [0, 0, 0, 0]; for (let i = 0; i < n; i++) if (own[i] >= 0 && C[i * 3 + 1] > C[i * 3] * 3.2) { for (let q = 0; q < 3; q++) mean[q] += C[i * 3 + q]; mean[3]++; }
   for (let q = 0; q < 3; q++) mean[q] /= mean[3] || 1;
   // the fruit's bumps and the branches' tips taken back into the leaves
   const near = new Map(); for (let t = 0; t < I0.length; t += 3) for (let k = 0; k < 3; k++) { const i = I0[t + k]; if (own[i] === -2) { if (!near.has(i)) near.set(i, new Set()); near.get(i).add(I0[t + (k + 1) % 3]).add(I0[t + (k + 2) % 3]); } }
   for (let it = 0; it < 12; it++) for (const [i, A] of near) for (let q = 0; q < 3; q++) { let s = 0; for (const j of A) s += P[j * 3 + q]; P[i * 3 + q] = s / A.size; }
   for (const i of near.keys()) { let b = 9; L.forEach((p, j) => { const d = ellD(p, P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); if (d < b) { b = d; own[i] = j; } }); }
-  for (let i = 0; i < n; i++) {
-    if (own[i] < 0) continue;
-    const j = i * 3, x = P[j], y = P[j + 1], z = P[j + 2], p = L[own[i]];
-    const s = nearest(Z, x, y, z), t = ss((Math.sqrt(N2) - Math.sqrt(N1)) / (K.tuft * 0.62)), out = K.out * far * (t - IN);
-    for (let q = 0; q < 3; q++) P[j + q] += N0[j + q] * out;
-    const top = Math.max(-1, Math.min(1, (y - p.c[1]) / p.r[1])), k = (0.74 + 0.35 * (lod ? 0.25 + t * 0.5 : t)) * (0.96 + (Z[s + 3] - 0.5) * 0.1) * (0.8 + 0.2 * ss(0.25 + gap[i] / 0.22)) * (1 + 0.1 * top);
-    // (the red or the brown that ran into the leaves' colour: their mean green there; a far fruit tree keeps its red)
-    const c = !(lod && kind === 'fruit') && !(C[j + 1] > C[j] * 3.2 && C[j + 2] < C[j + 1] * 0.42) ? mean : [C[j], C[j + 1], C[j + 2]], up = Math.max(0, N0[j + 1]);
-    C[j] = c[0] * k * (1 + 0.1 * up * t); C[j + 1] = c[1] * k; C[j + 2] = c[2] * k * (1 - 0.06 * t);
-  }
+  leaves(P, C, N0, own, gap, Z, L, K, mean, lod, lod && kind === 'fruit');
   // the sharp corners where tufts meet, evened out a little with their neighbours (the far shape has none to even out)
-  if (!lod) { const sum = new Float32Array(n * 3), m = new Uint8Array(n), Q = P.slice(); for (let t = 0; t < I0.length; t += 3) for (let k = 0; k < 3; k++) { const i = I0[t + k], j = I0[t + (k + 1) % 3]; for (let q = 0; q < 3; q++) sum[i * 3 + q] += Q[j * 3 + q]; m[i]++; }
-    for (let i = 0; i < n; i++) if (own[i] >= 0 && m[i]) for (let q = 0; q < 3; q++) P[i * 3 + q] += (sum[i * 3 + q] / m[i] - Q[i * 3 + q]) * 0.4; }
+  if (!lod) even(I0, own, P);
   // the triangles: as many fewer under the ground and under the crown as the fruit take
   const sets = lod || !K.sets ? [] : K.sets.slice(0, F.length);
   const I = widen(I0, own, [P, C], N0, sets.reduce((a, b) => a + b, 0) * K.seg * (2 * (K.rings?.length ?? 0) - 1) || 0);
@@ -125,12 +165,12 @@ export function crownGeometry(kind, seed = 1, lod = 0) {
     const used = new Uint8Array(n); for (const i of I) used[i] = 1; for (let i = 0; i < n; i++) if (!used[i]) own[i] = -3;
     const r = rng(seed * 17 + 3), ink = new THREE.Color(K.color), mid = [0, 1, 2].map((q) => L.reduce((s, p) => s + p.c[q], 0) / L.length), T = [], put = [];
     const vert = (p, m, s) => { V.position.push(...p); V.normal.push(...m); V.color.push(ink.r * s, ink.g * s, ink.b * s); return V.position.length / 3 - 1; };
-    for (const p of F) { const d = norm([p.c[0] - mid[0], (p.c[1] - mid[1]) * (kind === 'bush' ? 1.4 : 1) + 0.12, p.c[2] - mid[2]]); let b = -9, k = 0; for (let i = 0; i < n; i++) { if (own[i] < 0) continue; const x = P[i * 3] - mid[0], y = P[i * 3 + 1] - mid[1], z = P[i * 3 + 2] - mid[2], m = (x * d[0] + y * d[1] + z * d[2]) / Math.sqrt(x * x + y * y + z * z); if (m > b) { b = m; k = i; } } T.push(k); }
+    for (const p of F) { const d = norm([p.c[0] - mid[0], (p.c[1] - mid[1]) * (kind === 'bush' ? 1.4 : 1) + 0.12, p.c[2] - mid[2]]); T.push(ahead(P, own, mid, d)); }
     const d2 = (a, b) => (P[a * 3] - P[b * 3]) ** 2 + (P[a * 3 + 1] - P[b * 3 + 1]) ** 2 + (P[a * 3 + 2] - P[b * 3 + 2]) ** 2;
     while (T.length && put.length < sets.length) { let b = -1, k = 0; T.forEach((q, j) => { const d = Math.min(9, ...put.map((u) => d2(u, q))); if (d > b) { b = d; k = j; } }); put.push(T.splice(k, 1)[0]); }   // (the spots farthest from each other)
     put.forEach((i0, m) => { const w = r() * 6.283; for (let j = 0; j < sets[m]; j++) {
       let q = at3(P, i0), o = at3(A, i0), s = norm(Math.abs(o[1]) > 0.9 ? [1, 0, 0] : [o[2], 0, -o[0]]), u = [o[1] * s[2] - o[2] * s[1], o[2] * s[0] - o[0] * s[2], o[0] * s[1] - o[1] * s[0]];
-      if (j) { const g = w + j * 1.25, p = q.map((v, e) => v + (s[e] * Math.cos(g) + u[e] * Math.sin(g)) * K.ball * 1.75); let b = 9, k = i0; for (let i = 0; i < n; i++) { const d = (P[i * 3] - p[0]) ** 2 + (P[i * 3 + 1] - p[1]) ** 2 + (P[i * 3 + 2] - p[2]) ** 2; if (own[i] >= 0 && d < b) { b = d; k = i; } } o = at3(A, k); const h = dot([p[0] - P[k * 3], p[1] - P[k * 3 + 1], p[2] - P[k * 3 + 2]], o); q = p.map((v, e) => v - o[e] * h); s = norm(Math.abs(o[1]) > 0.9 ? [1, 0, 0] : [o[2], 0, -o[0]]); u = [o[1] * s[2] - o[2] * s[1], o[2] * s[0] - o[0] * s[2], o[0] * s[1] - o[1] * s[0]]; }
+      if (j) { const g = w + j * 1.25, p = q.map((v, e) => v + (s[e] * Math.cos(g) + u[e] * Math.sin(g)) * K.ball * 1.75); const k = closest(P, own, p, i0); o = at3(A, k); const h = dot([p[0] - P[k * 3], p[1] - P[k * 3 + 1], p[2] - P[k * 3 + 2]], o); q = p.map((v, e) => v - o[e] * h); s = norm(Math.abs(o[1]) > 0.9 ? [1, 0, 0] : [o[2], 0, -o[0]]); u = [o[1] * s[2] - o[2] * s[1], o[2] * s[0] - o[0] * s[2], o[0] * s[1] - o[1] * s[0]]; }
       const R = K.ball * (0.88 + r() * 0.2), ring = [], turn = r() * 6.283, on = (th, f) => { const d = o.map((v, e) => v * Math.cos(th) + (s[e] * Math.cos(f) + u[e] * Math.sin(f)) * Math.sin(th)); return vert(q.map((v, e) => v - o[e] * R * 0.12 + d[e] * R), d, 0.62 + 0.42 * ss(0.5 + 0.5 * Math.cos(th))); }, pole = on(0, 0);
       K.rings.forEach((th, m) => { for (let k = 0; k < K.seg; k++) ring.push(on(th, turn + (k + m / 2) / K.seg * 6.2832)); });
       for (let k = 0; k < K.seg; k++) { const l = (k + 1) % K.seg; X.push(pole, ring[k], ring[l]); for (let m = K.seg; m < ring.length; m += K.seg) X.push(ring[m - K.seg + k], ring[m + k], ring[m - K.seg + l], ring[m - K.seg + l], ring[m + k], ring[m + l]); }
