@@ -21,12 +21,13 @@ const FILES = new Map(), TEXES = new Map(), COMING = new Map(), AREAS = new Map(
 export const add2612 = (name, url, px = 256) => { FILES.set(name, { url, px }); };
 for (const [n, px] of [['strata', 512], ['chisel', 256], ['worn', 256], ['crag', 512], ['ashlar', 256], ['slab', 256], ['door', 256]]) add2612(n, `assets/tex2612/${n}.webp`, px);
 
-// (built on Low: the 512 tiles at 256, a quarter of the memory; the preset changed later in play, they stay so until the next start)
+const LOW256 = new Set(['strata', 'crag']);
+// (built on Low: the two 512 rock tiles at 256, a quarter of the memory; the preset changed later in play, they stay so until the next start)
 export const low2612 = () => /^low/.test(runKey(globalThis.game?.settings) || '');
 export function tile2612(name) {
   if (!TEX2612) return null;
   let t = TEXES.get(name); if (t) return t;
-  const px = Math.min(FILES.get(name).px, low2612() ? 256 : 512), c = document.createElement('canvas'), x = (c.width = c.height = px, c.getContext('2d')); x.fillStyle = '#c5c5c5'; x.fillRect(0, 0, px, px);
+  const px = LOW256.has(name) && low2612() ? 256 : FILES.get(name).px, c = document.createElement('canvas'), x = (c.width = c.height = px, c.getContext('2d')); x.fillStyle = '#c5c5c5'; x.fillRect(0, 0, px, px);
   t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.name = 'tex2612-' + name; t.userData.mean2612 = [MEAN, MEAN, MEAN]; if (name === 'chisel') t.userData.sheet = true; TEXES.set(name, t);   // (its mean, known: terrain.js need not read the picture back; the chisel's strokes follow each form: tex1712.js leaves them as laid)
   return t;
 }

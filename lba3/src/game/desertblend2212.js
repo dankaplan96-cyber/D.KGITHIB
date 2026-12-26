@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { makeKit } from './kitpack.js';
 import { PALM2412, palmTrunkOut } from './fix2412.js';   // (PALM-2412: the trunks turned outward; ?palm2412=old)
+import { greenTrunk, greenFronds, greenPlain } from './green2612.js';   // (TEX-2612: the palms' bark and leaves; ?tex2612=old)
 import { mergeGeos, BATCH, LodBatch, LOD_BATCHES, LOD_DETAIL } from './kit.js';
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').getAll('desertblend2212').flatMap((v) => v.split(',')); } catch { return []; } })();
@@ -42,7 +43,8 @@ export function blendPalm(v, dry = false, light = '') {
   if (!BLEND.palms || !BLEND_KIT.data()) return null;
   const name = (dry ? 'palmDry' : 'palm') + 'ABC'[v % 3] + light;
   if (GEO.has(name)) return GEO.get(name);
-  const id = new THREE.Matrix4(), wood = slot(name, 'wood'), nuts = slot(name, 'stone'), fronds = slot(name, 'cloth'), p = BLEND_KIT.data().pieces[name.replace('Light', '')].spots.crown.p, pivot = new THREE.Vector3(...p);
+  const p = BLEND_KIT.data().pieces[name.replace('Light', '')].spots.crown.p, pivot = new THREE.Vector3(...p), S = [slot(name, 'wood'), slot(name, 'stone'), slot(name, 'cloth')];
+  const id = new THREE.Matrix4(), wood = greenTrunk(S[0], light ? 4 : 7), nuts = S[1] && greenPlain(S[1]), fronds = greenFronds(S[2], pivot);
   fronds.computeBoundingBox();
   const N = { trunk: mergeGeos([[wood, id], ...(nuts ? [[nuts, id]] : [])], true), fronds, crown: mergeGeos([[fronds, new THREE.Matrix4().makeTranslation(-pivot.x, -pivot.y, -pivot.z)]], true), pivot, top: fronds.boundingBox.max.y, own: true };
   for (const k of ['trunk', 'fronds', 'crown']) N[k].userData.palm2212 = { v, dry, k };   // (blendFar)
@@ -146,7 +148,7 @@ const part = (g, from) => {   // (the triangles `from` of a geometry whose corne
 // B: the island's batch before it is merged; shrubs: the shrubs' own batch; crowns: the oasis's palms (desert.js), whose heads
 // sway and are drawn by themselves; returns { tint(colour): the fronds' (the oasis's level), settle(): the ring's half, once the
 // passes over a finished area have run (regions.js finish: the bank behind the ring drawn as its rock is in its mesh) }
-export function blendFar({ B, group, shrubs, crowns, leaf, mat }) {
+export function blendFar({ B, group, shrubs, crowns, leaf, mat, green = null, tint = null }) {   // (TEX-2612: green, the shrubs' and the palms' material; tint: the fronds' colour, `leaf` is lifted for its picture)
   const D = BLEND_KIT.data(), out = { tint() {}, settle() {}, made() {}, ring: null, palms: null }; if (!BATCH.on || !D?.parts) return out;
   const take = (f) => { const T = []; for (const [mat, list] of B.items) { const rest = list.filter((e) => !(f(e[0]) && T.push([...e, mat]))); if (rest.length < list.length) { if (rest.length) B.items.set(mat, rest); else B.items.delete(mat); } } return T; };
   const own = BLEND.ringFar && [...B.items].find(([, l]) => l.length === 1 && l[0][0].userData.ring2212);
@@ -165,7 +167,7 @@ export function blendFar({ B, group, shrubs, crowns, leaf, mat }) {
     const bm = L.build(), I = L.inst.map((q) => ({ id: q.k, hi: q.hi, lo: q.lo, now: q.hi, near: true, far: FAR.ring, d: far })); L.lod = false; bm.name = 'ringBatch'; bm.userData.gpuGroup = 'scenery';
     farBatch(bm, I); forCamera(group, S); out.ring = { mesh: bm, list: I };
   };
-  if (BLEND.palms && BLEND.palmFar && shrubs?.isBatchedMesh && shrubs.material === mat) {
+  if (BLEND.palms && BLEND.palmFar && shrubs?.isBatchedMesh && shrubs.material === (green || mat)) {
     const T = take((g) => g.userData.palm2212).map(([g, m]) => [g.userData.palm2212, m]), sight = new Map(), I = [], ids = new Map(), white = new THREE.Color(1, 1, 1);
     for (const c of crowns) if (c.n2212 && c.g.visible) { c.g.remove(c.trunk); c.g.updateMatrix(); T.push([{ v: c.n2212.v, dry: false, k: 'trunk' }, c.g.matrix.clone()]); }
     const geoOf = ({ v, dry, k }, l) => blendPalm(v, dry, l)[k], all = new Set(T.flatMap(([q]) => [geoOf(q, ''), geoOf(q, 'Light')]));
@@ -181,7 +183,7 @@ export function blendFar({ B, group, shrubs, crowns, leaf, mat }) {
     // the oasis's three heads, each with its own trunk
     const heads = crowns.filter((c) => c.n2212 && c.g.visible).map((c) => ({ head: c.head, hi: c.head.geometry, lo: blendPalm(c.n2212.v, false, 'Light').crown, trunk: I.find((q) => q.k === 'trunk' && q.d(c.g.position.x, c.g.position.z) < 0.01) }));
     farBatch(shrubs, I).moved = (look) => { look(); for (const h of heads) { const g = h.trunk.whole ? h.hi : h.lo; if (h.head.geometry !== g) h.head.geometry = g; } };
-    out.tint = (c) => { for (const q of I) if (q.k === 'fronds') shrubs.setColorAt(q.id, c); }; out.tint(leaf.color);
+    out.tint = (c) => { for (const q of I) if (q.k === 'fronds') shrubs.setColorAt(q.id, c); }; out.tint(green && tint ? tint : leaf.color);
     out.palms = { mesh: shrubs, list: I, heads };
   }
   return out;
