@@ -251,7 +251,8 @@ await browser.close();
 
 // ============================================================ H: ?desertbreak=old
 ({ browser, context, page } = await launch());
-await boot('&desertbreak=old');
+await boot('&desertbreak=old&bazaar2412=old');   // (ACER-2612: row 546's stall replaces the bazaar these checks knew, with or without
+// ?desertbreak=old; its own switch brings the two old stalls back, and with them the batch's canvases and the pulled-in camera)
 const h = await ev((BZ) => { const G = game, w = G.npcs.find((n) => n.def.id === 'wiseman'), g = G.physics.groundAt(w.pos.x, w.pos.z, w.pos.y + 1.2), R = db.R();
   return { feet: +(w.pos.y - g).toFixed(2), face: db.steep(-5.5, -2.5, -9.5, -7.5), awnings: [0, 1].map((i) => !!R.group.getObjectByName('bazaar awning ' + i)), bazaarSouth: db.camWalk(BZ.cx, BZ.z1 + 0.5, 0) }; }, BZ);
 check('H ?desertbreak=old: as before (the sage 0.53 m under the bar\'s box, the valley\'s face over 1.5 a metre, the bazaar\'s canvases in the batch, its camera pulled in)', Math.abs(h.feet + 0.53) < 0.03 && h.face.max > 1.5 && h.awnings.every((v) => !v) && h.bazaarSouth.min < 5, h);
