@@ -5,10 +5,10 @@
    --mu: one unit, 1px at 1280 × 720 (as --g24-u) */
 :root.m2512 { --mu: clamp(0.62px, min(100vh / 720, 100vw / 1180), 2.4px); --ink25: #eaf8ff; --dim25: #a9c9d6; --hot25: #ffd28a; --line25: rgba(155, 210, 230, 0.2); --right25: calc(64 * var(--mu));
   --suns25: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cg fill='%23ffd28a'%3E%3Ccircle cx='10' cy='11' r='8.6'/%3E%3Ccircle cx='21' cy='21' r='4.2'/%3E%3C/g%3E%3C/svg%3E"); }
-.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #benchres), .m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending) button { font-family: Rubik, system-ui, sans-serif; }
-.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending) { color: var(--ink25); background: rgba(3, 6, 13, 0.84); }
-.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending) h1 { color: var(--ink25); font-weight: 500; font-size: max(24px, calc(38 * var(--mu))); line-height: 1.15; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7); }
-.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending) p { color: var(--dim25); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #benchres), .m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #credits) button { font-family: Rubik, system-ui, sans-serif; }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #credits) { color: var(--ink25); background: rgba(3, 6, 13, 0.84); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #credits) h1 { color: var(--ink25); font-weight: 500; font-size: max(24px, calc(38 * var(--mu))); line-height: 1.15; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #credits) p { color: var(--dim25); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
 
 /* ---- the column at the right, the game in sight at the left (a wide window; a small one keeps the middle) */
 @media (min-width: 900px) and (min-height: 481px) {
@@ -21,14 +21,14 @@
 }
 
 /* ---- a line of a menu: words, no box; the chosen one larger, with the two suns and the gold line */
-.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending) .menu button { border: 0; background: none; box-shadow: none; animation: none; transform: none; overflow: visible; color: var(--dim25); font-weight: 400; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); transition: color 0.12s; }
-.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending) .menu button:hover { background: none; color: var(--ink25); }
-.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending) .menu button.sel { color: var(--ink25); font-weight: 500; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
-.m2512 :is(#pause, #confirmnew, #slotconfirm, #settings, #controls, #setup, #gameover, #ending) .menu > button, .m2512 .slots-screen .slot-back { display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 40px; padding: 4px 6px; font-size: max(16px, calc(22 * var(--mu))); }
-.m2512 :is(#pause, #confirmnew, #slotconfirm, #settings, #controls, #setup, #gameover, #ending) .menu > button.hidden, .m2512 #controls .padedit[disabled] { display: none; }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #credits) .menu button { border: 0; background: none; box-shadow: none; animation: none; transform: none; overflow: visible; color: var(--dim25); font-weight: 400; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); transition: color 0.12s; }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #credits) .menu button:hover { background: none; color: var(--ink25); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, .slots-screen, #settings, #controls, #setup, #gameover, #ending, #credits) .menu button.sel { color: var(--ink25); font-weight: 500; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, #settings, #controls, #setup, #gameover, #ending, #credits) .menu > button, .m2512 .slots-screen .slot-back { display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 40px; padding: 4px 6px; font-size: max(16px, calc(22 * var(--mu))); }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, #settings, #controls, #setup, #gameover, #ending, #credits) .menu > button.hidden, .m2512 #controls .padedit[disabled] { display: none; }
 .m2512 :is(#confirmnew, #slotconfirm, #settings, #controls, #setup) .menu { gap: 6px calc(34 * var(--mu)); }
-.m2512 :is(#pause, #confirmnew, #slotconfirm, #settings, #controls, #setup, #gameover, #ending) .menu > button.sel::before, .m2512 .slots-screen .slot-back.sel::before { content: ''; flex: none; width: 0.66em; height: 0.66em; margin-inline-end: 0.4em; background: var(--suns25) center / contain no-repeat; }
-.m2512 :is(#pause, #confirmnew, #slotconfirm, #settings, #controls, #setup, #gameover, #ending) .menu > button.sel::after, .m2512 .slots-screen .slot-back.sel::after { content: ''; position: absolute; inset: auto 6px 2px 6px; width: auto; height: 2px; border-radius: 2px; background: var(--hot25); animation: none; opacity: 1; mix-blend-mode: normal; }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, #settings, #controls, #setup, #gameover, #ending, #credits) .menu > button.sel::before, .m2512 .slots-screen .slot-back.sel::before { content: ''; flex: none; width: 0.66em; height: 0.66em; margin-inline-end: 0.4em; background: var(--suns25) center / contain no-repeat; }
+.m2512 :is(#pause, #confirmnew, #slotconfirm, #settings, #controls, #setup, #gameover, #ending, #credits) .menu > button.sel::after, .m2512 .slots-screen .slot-back.sel::after { content: ''; position: absolute; inset: auto 6px 2px 6px; width: auto; height: 2px; border-radius: 2px; background: var(--hot25); animation: none; opacity: 1; mix-blend-mode: normal; }
 /* the pause: the title's own list */
 .m2512 #pause .menu { gap: 0; align-items: flex-end; min-width: 0; }
 .m2512 #pause .menu > button { min-height: max(40px, calc(46 * var(--mu))); padding: 0; font-size: max(18px, calc(25 * var(--mu))); }
