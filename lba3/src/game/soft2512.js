@@ -16,7 +16,7 @@
 //   - THE FLAT CAP'S PEAK (npckit179.js) was a box. Now it is a curved peak, round in front and lower at the sides.
 import * as THREE from 'three';
 const S = typeof location === 'undefined' ? '' : location.search || '', Q = (/[?&]soft2512=([^&#]*)/.exec(S) || [])[1] || '', is = (p) => !/[?&]people5=old\b/.test(S) && !new RegExp(`(^|,)old(-${p})?(,|$)`).test(Q);   // (?people5=old: ALLPEOPLE-2512's master switch, row 556)
-export const SOFT2512 = { nose: is('nose'), brows: is('brows'), ears: is('ears'), snout: is('snout'), buttons: is('buttons'), seams: is('seams'), peak: is('peak'), hands: is('hands'), press: is('press'), visor: is('visor'), stats: {} };
+export const SOFT2512 = { nose: is('nose'), brows: is('brows'), ears: is('ears'), snout: is('snout'), buttons: is('buttons'), seams: is('seams'), peak: is('peak'), hands: is('hands'), press: is('press'), visor: is('visor'), moles: is('moles'), stats: {} };
 if (typeof window !== 'undefined') window.__soft2512 = SOFT2512;
 
 // H: people2412.js's own tools ({ put, pieces, solid, far, ink, span, round, norm, at })
@@ -27,6 +27,7 @@ export function soft2512(M, H) {
   if (SOFT2512.nose && M.L.nose === 'long') st.nose = nose(M, H, T);
   if (SOFT2512.brows) st.brows = brows(M, H, T) + tubes(M, H);
   if (M.L.race === 'bunny') { if (SOFT2512.ears) st.ears = ears(M, H, T); if (SOFT2512.snout) st.snout = snout(M, H, T); }
+  if (SOFT2512.moles && M.L.race === 'mole') st.moles = moles(M, H, T);
   if (SOFT2512.visor && M.L.race === 'grobo') st.visor = visor(M, H, T);
   if (SOFT2512.seams && M.L.race !== 'sphero') st.seams = seams(M, H);
   if (SOFT2512.hands) st.hands = hands(M, H);
@@ -208,6 +209,25 @@ function hands(M, H) {
     done++;
   }
   return done;
+}
+
+// ---- the moles: the snout was lit facet by facet, with a hard line where it leaves the head; the sleeves were tubes whose flat upper ends
+// stood off the robe. The light runs over the snout and into the head, and each sleeve begins inside the shoulder
+function moles(M, H, T) {
+  const { P } = M, skin = [...own(P, H, T).values()].sort((a, b) => b.length - a.length)[0], S = H.pieces(P, skin).filter((l) => { const [a, b] = H.span(P, l, 0); return Math.abs(a + b) < 0.01 && l.length > 60; }), end = (l) => H.span(P, l, 2)[1]; let n = 0;
+  const [snoutT, head] = S.sort((a, b) => end(b) - end(a));
+  if (snoutT && head) {
+    H.round(M, snoutT); H.round(M, head); const N = M.P.nrm, z0 = H.span(P, snoutT, 2)[0], z1 = H.span(P, head, 2)[1], all = (l) => l.flatMap((t) => [t, t + 1, t + 2]).map((v) => ({ v, p: H.at(M.P, v), n: [N[v * 3], N[v * 3 + 1], N[v * 3 + 2]] })), A = all(snoutT), B = all(head);
+    const near = (q, L) => { const s = [0, 0, 0]; let m = Infinity; for (const o of L) { const d = Math.hypot(...sub(o.p, q.p)); if (d > 0.09) continue; m = Math.min(m, d); const f = 1 / (d * d + 2e-4); for (let i = 0; i < 3; i++) s[i] += o.n[i] * f; } return m < 0.09 ? { n: H.norm(s), k: 0.55 * (1 - m / 0.09) } : null; };
+    for (const [a, b] of [[A, B], [B, A]]) for (const q of a) { if (q.p[2] < z0 - 0.02 || q.p[2] > z1 + 0.1) continue; const o = near(q, b); if (o) { const e = H.norm(q.n.map((x, i) => lerp(x, o.n[i], o.k))); for (let i = 0; i < 3; i++) N[q.v * 3 + i] = e[i]; } }
+    n++;
+  }
+  for (const [sd, sx] of [['L', 1], ['R', -1]]) {
+    const b = P.bones.indexOf('sh' + sd), l = []; for (let v = 0, c = P.pos.length / 3; v < c; v += 3) if ([0, 1, 2].some((k) => P.si[(v + k) * 4] === b && P.sw[(v + k) * 4] > 0.9)) l.push(v); if (!l.length) continue;
+    const q = l.flatMap((t) => [t, t + 1, t + 2]), top = q.filter((v) => P.si[v * 4] === b && P.sw[v * 4] > 0.9), c = mean(top.map((v) => H.at(P, v)));
+    for (const v of top) { const p = H.at(M.P, v); H.put(M, v, [c[0] - sx * 0.075 + (p[0] - c[0]) * 1.05, c[1] + 0.03 + (p[1] - c[1]) * 1.05, c[2] + (p[2] - c[2]) * 1.05]); } n++;
+  }
+  return n;
 }
 
 // ---- the Grobo guards' dark visor: a curved bar with square ends that stood 3 cm off the helmet. Its ends run to a round point on it
