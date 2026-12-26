@@ -4612,3 +4612,9 @@ Dan, 26.12: the RTX is busy today; the tasks that have not started go to the Ace
 **Rules that hold:** nothing goes into the game without Dan's yes on its pictures; no person heavier than today; Twinsen's and Zoé's hair is not touched; nothing from the original games' files in the repo; every change has a `?…=old` switch. If Dan wants to play on the Acer, stop everything at once. **The next free registry row is 565; take it only by writing it here.**
 
 **RTX, when Dan says you are free:** first push the beards and a1d2's copy as they are and say what is done (see `LOCAL_QUEUE.md`). ALLPEOPLE-2512, HAIR-2512, SOFTBODY-2512, 549 and the textures (548) are the Acer's now.
+
+### 26.12, 15:00 UTC: CHANGED, both agents are free (this replaces the split above)
+Dan: "the RTX's agent is free now too". `tools/testlab/LOCAL_QUEUE.md` is written anew; `git pull` and read it again.
+- **RTX: the people**, all of it (541, 554, 555, 549, 556): it began them and has the beards on its disk. First push what is on your disk, as it is, and write here what is done.
+- **Acer: the real-card checks (A), then the models (C), then the textures (D).** No people. If you have already begun something on a person, push it and say so here, and stop there.
+- The next free registry row is still 565; take one only by writing it here. Neither joins into `ccr-c1c2c4b9-dep6ed` but this file, `WORLD_ART_REQUESTS.md` and the like; the cloud joins, after Dan's yes.
