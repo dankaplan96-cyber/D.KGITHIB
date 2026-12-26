@@ -40,6 +40,7 @@
 import { hair2312 } from './shape2312.js';
 import { sub, cross, norm, smooth, at, key, keyAt, aoKey, corners } from './sleeve2312.js';
 import { hair2512, nape2512, PLAITS2512 } from './hair2512.js';   // (HAIR-2512, row 554: the hair; ?hair2512=old)
+import { soft2512 } from './soft2512.js';   // (SOFTBODY-2512: noses and brows without square ends; ?soft2512=old)
 const Q = typeof location === 'undefined' ? '' : (/[?&]people4=([^&#]*)/.exec(location.search || '') || [])[1] || '', off = (p) => new RegExp(`(^|,)old(-${p})?(,|$)`).test(Q);
 export const PEOPLE4 = { nape: !off('nape'), fringe: !off('fringe'), spikes: !off('spikes'), plaits: !off('plaits'), glasses: !off('glasses'), straps: !off('straps'), collar: !off('collar'), caps: !off('caps'), tops: !off('sleevetop'), iris: !off('iris'), stats: {}, ms: 0 };
 if (typeof window !== 'undefined') window.__people4 = PEOPLE4;
@@ -60,7 +61,8 @@ export function people2412(P0, name, L, on = PEOPLE4) {
   if (on.collar && L.race === 'mole' && L.hood) cowl(M);
   if (on.tops && name !== 'arthur' && /quetch|bunny|child|undefined/.test(String(L.race))) tops(M);   // (against the straps and the collar too)
   if (on.caps && L.race === 'canal') caps(M);
-  hair2512(M, { open, put, pieces, inked, solid, far, num, ink, span, round, norm });
+  hair2512(M, { open, put, pieces, inked, solid, far, num, ink, span, round, norm, clear });
+  soft2512(M, { put, pieces, solid, far, ink, span, round, norm, at });
   PEOPLE4.ms += performance.now() - t0;
   return M.P;
 }
