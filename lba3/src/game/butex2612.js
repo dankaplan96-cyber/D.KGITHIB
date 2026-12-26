@@ -180,6 +180,8 @@ export function buFront2612(group, name) {
   return {
     add(kind, geo, ...at) { if (kind !== 'stone' || !geo) return false; for (const [k, g] of timed(name, () => lay(geo))) F.add(g, mat(k), ...at); return true; },
     box(w, h, d, color, ...at) { return this.add('stone', courses(w, h, d, color), ...at); },
+    // the passage seen through the low door (waysin2312.js): the front's blocks and slabs, three courses to its height
+    way: { wall: '#b88f77', floor: '#bdab8c', laid: { block: tile2612('bu-wall-a'), slab: tile2612('bu-slab-a'), lay: [1.24, 0.71, 0.8, 0.8] } },
     build() { for (const m of F.build()) { m.name = 'bu2612 ' + name; m.userData.tex1712 = false; m.userData.noBank = true; } },   // (the UVs are laid stone by stone: not the tile-size pass's to change)
   };
 }

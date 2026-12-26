@@ -20,6 +20,16 @@ float wayH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 float wayN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(wayH(i), wayH(i + vec2(1.0, 0.0)), f.x), mix(wayH(i + vec2(0.0, 1.0)), wayH(i + vec2(1.0, 1.0)), f.x), f.y); }
 // one course of stones: x along, y across; the joints soft with the pixel's size
 float wayStone(vec2 p, vec2 s) { float r = floor(p.y / s.y); vec2 q = vec2(p.x / s.x + 0.5 * mod(r, 2.0) + 0.17 * wayH(vec2(r, 3.0)), p.y / s.y); vec2 f = fract(q), e = min(f, 1.0 - f) * s, w = vec2(0.016) + fwidth(p) * 0.7; float j = min(smoothstep(0.0, w.x, e.x), smoothstep(0.0, w.y, e.y)); return mix(0.55, 0.88 + 0.24 * wayH(floor(q)), j); }
+#ifdef WAY_LAID
+// (TEX-2612: the building's own tile, a whole one to each stone; the tile's size on the screen from the wall's point, so no seam shows at a joint)
+uniform sampler2D uWayBlock; uniform sampler2D uWaySlab; uniform vec4 uWayLay;
+float wayLaid(sampler2D m, vec2 p, vec2 s, float bond) { vec2 gx = dFdx(p) / s, gy = dFdy(p) / s, q = p / s; q.x += bond * 0.5 * mod(floor(q.y), 2.0); vec2 c = floor(q), f = q - c; if (wayH(c) > 0.5) f.x = 1.0 - f.x; return textureGrad(m, f, gx, gy).g * (0.94 + 0.12 * wayH(c + 7.0)) / 0.56; }
+float wayWalls(vec2 p) { return wayLaid(uWayBlock, p, uWayLay.xy, 1.0); }
+float wayPaved(vec2 p) { return wayLaid(uWaySlab, p, uWayLay.zw, 0.0); }
+#else
+float wayWalls(vec2 p) { return wayStone(p, vec2(0.62, 0.34)); }
+float wayPaved(vec2 p) { return wayStone(p, vec2(0.6, 0.5)); }
+#endif
 float wayRock(vec2 p) { return 0.62 + 0.42 * wayN(p * vec2(1.6, 3.4)) + 0.22 * wayN(p * vec2(5.0, 9.0)) - 0.12; }
 vec3 waySee() {
   vec3 d = normalize(vWayP - vWayC); d.z = min(d.z, -0.02); vec3 o = vec3(vWayP.xy, 0.0); float W = uWayBox.x * 0.5, H = uWayBox.y, D = uWayBox.z;
@@ -32,11 +42,11 @@ vec3 waySee() {
     else { float s = t == tx ? q : p.x; c = uWayWall * (0.72 + 0.28 * sin(s * 15.0 + 0.8 * sin(s * 4.0))); shade = (t == ty ? 0.5 : 0.85) * foot; }
   } else if (t == ty && d.y < 0.0) {
     if (uWayKind.y > 0.5) { float r = wayN(vec2(p.x * 3.0 + wayN(p.xz * 2.0) * 2.0, q * 4.0)); c = uWayFloor * (0.75 + 0.5 * smoothstep(0.55, 0.75, r)); }
-    else c = uWayFloor * (cave > 0.5 ? wayRock(p.xz * 0.8) : wayStone(vec2(p.x, q), vec2(0.6, 0.5)));
+    else c = uWayFloor * (cave > 0.5 ? wayRock(p.xz * 0.8) : wayPaved(vec2(p.x, q)));
     shade = side;
   } else if (t == ty) { c = uWayWall * (cave > 0.5 ? wayRock(p.xz) : 0.8); shade = 0.42 * side; }
-  else if (t == tx) { c = uWayWall * (cave > 0.5 ? wayRock(vec2(q, p.y)) : wayStone(vec2(q, p.y), vec2(0.62, 0.34))); shade = 0.74 * foot; }
-  else { c = uWayWall * (cave > 0.5 ? wayRock(p.xy) : wayStone(p.xy, vec2(0.62, 0.34))); shade = 0.7 * foot; }
+  else if (t == tx) { c = uWayWall * (cave > 0.5 ? wayRock(vec2(q, p.y)) : wayWalls(vec2(q, p.y))); shade = 0.74 * foot; }
+  else { c = uWayWall * (cave > 0.5 ? wayRock(p.xy) : wayWalls(p.xy)); shade = 0.7 * foot; }
   float day = uWayDay * (0.10 + 0.95 * exp(-q * 1.25)) * mix(1.0, 0.78, smoothstep(0.0, 0.5, q));
   // the lamp round the turn: from the right-hand side of the far end
   float lamp = far * far * (0.35 + 0.65 * smoothstep(-1.0, 1.0, p.x / W));
@@ -58,16 +68,17 @@ function shapeOf(w, h, head) {
 }
 
 // w, h: the doorway (m). head: 'flat' | 'round' | 'cave'. wall, floor: the passage's stone. cave: rough rock. cloth: a tent's hangings. water: its floor is
-// water. lamp: the tone of the light within (null: none). depth: to where it turns. → a mesh facing +z, its foot at y 0
-export function wayIn({ w, h, head = 'flat', wall = '#9a8c78', floor = '#a89a84', cave = false, water = false, cloth = false, lamp = '#ffb060', depth = 3.4 }) {
+// water. laid: { block, slab, lay }, two grey tiles and the metres each covers (block w, h, slab w, d), in place of the drawn stones. lamp: the tone of the light within (null: none). depth: to where it turns. → a mesh facing +z, its foot at y 0
+export function wayIn({ w, h, head = 'flat', wall = '#9a8c78', floor = '#a89a84', cave = false, water = false, cloth = false, lamp = '#ffb060', depth = 3.4, laid = null }) {
   const U = { uWayBox: { value: new THREE.Vector3(w, h, depth) }, uWayWall: { value: V(wall) }, uWayFloor: { value: V(floor) }, uWayLamp: { value: lamp ? V(lamp, 0.75) : new THREE.Vector3() }, uWayKind: { value: new THREE.Vector3(cave ? 1 : 0, water ? 1 : 0, cloth ? 1 : 0) }, uWayDay: { value: 1 } };
   const m = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  if (laid) { m.defines = { WAY_LAID: 1 }; U.uWayBlock = { value: laid.block }; U.uWaySlab = { value: laid.slab }; U.uWayLay = { value: new THREE.Vector4(...laid.lay) }; }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.vertexShader = VERT + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWayP = position; vWayC = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;');
     s.fragmentShader = FRAG + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = waySee();');
   };
-  m.customProgramCacheKey = () => 'wayin2312'; m.userData.noShadow = true; m.name = 'wayin2312';
+  m.customProgramCacheKey = () => (laid ? 'wayin2312 laid' : 'wayin2312'); m.userData.noShadow = true; m.name = 'wayin2312';
   const mesh = new THREE.Mesh(shapeOf(w, h, head), m); mesh.name = 'wayin2312'; mesh.castShadow = mesh.receiveShadow = false; mesh.userData.keep = true;
   mesh.onBeforeRender = () => { U.uWayDay.value = 1 - 0.86 * (LSKY.night || 0); };
   return mesh;

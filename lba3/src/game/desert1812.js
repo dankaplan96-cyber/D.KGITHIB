@@ -97,7 +97,7 @@ export function buildDesert1812(C) {
   for (const sg of [-1, 1]) box(sg < 0 ? -F.hw : F.ow, sg < 0 ? -F.ow : F.hw, y0 - 0.1, yT, front, front - F.od - 0.02, MS.body);   // the jambs
   box(-F.ow, F.ow, sillY + F.oh, yT, front, front - F.od - 0.02, MS.body);                     // over the opening
   box(-F.ow, F.ow, y0 - 0.1, sillY + 0.02, front, front - F.od, MS.sill);                      // the sill (over the first tread)
-  if (WAYSIN2312) putWayIn(group, { w: F.ow * 2, h: F.oh - 0.02, wall: '#a58a70', floor: '#b8a27c', lamp: '#ffb060' }, SITE.x, sillY + 0.02, front - F.od + 0.012, 0);
+  if (WAYSIN2312) putWayIn(group, { w: F.ow * 2, h: F.oh - 0.02, wall: '#a58a70', floor: '#b8a27c', lamp: '#ffb060', ...T26?.way }, SITE.x, sillY + 0.02, front - F.od + 0.012, 0);
   else box(-F.ow, F.ow, sillY + 0.02, sillY + F.oh, front - F.od + 0.01, front - F.od - 0.03, MS.dark);   // the dark of the way down
   box(-F.ow - 0.42, F.ow + 0.42, sillY + F.oh, sillY + F.oh + 0.34, front + 0.14, front - 0.02, MS.pale);   // the lintel stone
   for (const sg of [-1, 1]) box(sg * F.ow + (sg < 0 ? -0.24 : 0), sg * F.ow + (sg < 0 ? 0 : 0.24), y0 - 0.05, sillY + F.oh, front + 0.06, front - 0.02, MS.pale);   // its jamb facings
