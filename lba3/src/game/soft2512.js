@@ -25,9 +25,9 @@ export function soft2512(M, H) {
   const { P } = M, hb = P.bones.indexOf('head'), T = []; for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (P.si[v * 4] === hb) T.push(v);
   const st = {};
   if (SOFT2512.nose && M.L.nose === 'long') st.nose = nose(M, H, T);
-  if (SOFT2512.brows) st.brows = brows(M, H, T);
+  if (SOFT2512.brows) st.brows = brows(M, H, T) + tubes(M, H);
   if (M.L.race === 'bunny') { if (SOFT2512.ears) st.ears = ears(M, H, T); if (SOFT2512.snout) st.snout = snout(M, H, T); }
-  if (SOFT2512.seams) st.seams = seams(M, H);
+  if (SOFT2512.seams && M.L.race !== 'sphero') st.seams = seams(M, H);
   if (SOFT2512.buttons) st.buttons = buttons(M, H);
   SOFT2512.stats[M.name] = st;
 }
@@ -78,6 +78,22 @@ function brows(M, H, T) {
 
 // ---- the Rabbibunnies' ears: cast_poly.py's tubes of eight sides (the root's ring, the ear's own first ring, its top ring and the middle
 // of it; a folded one: the lower part, then a second tube from the fold to the tip) and of six or eight for the pink
+// (the Spheros' and all others whose brow is a tube of eight sides, cut flat at both ends: thin to a point outwards, round at the nose)
+function tubes(M, H) {
+  const { P } = M, eye = P.eyes?.[0]?.pivot, bn = P.bones.indexOf(P.eyes?.[0]?.bone); if (!eye || bn < 0) return 0; let done = 0;
+  const T = []; for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (P.si[v * 4] === bn) T.push(v);
+  for (const l of own(P, H, T).values()) for (const b of H.pieces(P, l)) {
+    if (b.length !== 32) continue; const [x0, x1] = H.span(P, b, 0), [y0, y1] = H.span(P, b, 1), w = x1 - x0, side = Math.sign(x0 + x1);
+    if (x0 * x1 < 0 || y0 + y1 < 2 * eye[1] || y0 - eye[1] > w || y1 - y0 > w || Math.abs(Math.abs(x0 + x1) / 2 - Math.abs(eye[0])) > 0.6 * w) continue;
+    const { A, I } = joints(P, H, b); if (A.length !== 18) continue; const deg = A.map((_, j) => I.filter((t) => t.includes(j)).length), hubs = A.map((_, j) => j).filter((j) => deg[j] === 8 && !I.some((t) => t.includes(j) && t.some((k) => k !== j && deg[k] === 8))); if (hubs.length !== 2) continue;
+    const [i, o] = hubs.sort((p, q) => side * (A[p][0] - A[q][0])), ax = sub(A[o], A[i]), len = Math.hypot(...ax), G = new Map(), r0 = Math.hypot(...sub(A[I.find((t) => t.includes(i)).find((k) => k !== i)], A[i]));
+    for (const [h, k] of [[i, 0.8], [o, 0.16]]) for (const j of new Set(I.filter((t) => t.includes(h)).flat())) if (j !== h) G.set(j, A[j].map((x, d) => A[h][d] + (x - A[h][d]) * k));
+    G.set(i, A[i].map((x, d) => x - (ax[d] / len) * 0.45 * r0)); G.set(o, A[o].map((x, d) => x + (ax[d] / len) * 0.3 * r0));
+    b.forEach((t, n) => I[n].forEach((j, k) => H.put(M, t + k, G.get(j)))); H.round(M, b); done++;
+  }
+  return done;
+}
+
 const sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], mean = (l) => [0, 1, 2].map((i) => l.reduce((s, p) => s + p[i], 0) / l.length), lerp = (a, b, t) => a + (b - a) * t;
 function ears(M, H, T) {
   const { P } = M, high = P.eyes?.[0]?.pivot[1]; if (!high) return 0; let done = 0;
