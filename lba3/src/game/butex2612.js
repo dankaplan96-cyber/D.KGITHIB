@@ -32,7 +32,7 @@ const C = (hex, k = 1) => new THREE.Color(hex).multiplyScalar(k), LIT = 1 - 0.68
 const WALL = C('#858c99', LIT), FLOOR = C('#b3a68e', LIT), PLINTH = C('#7a7f8a', LIT), POST = C('#c3ab82'), GREY = C('#8d8a86', LIT);
 // the floor's four squares of the tile, how often each is laid: whole slabs most, the cracked one seldom
 const LAID = [[0, 0], [0, 0], [0, 0], [2, 0], [2, 0], [2, 0], [0, 2], [0, 2], [2, 2]];
-const STONE = new Set(['buhall', 'butemple', 'bu_ship']);   // (the halls cut in stone; bu_craft is metal and keeps its plates)
+const STONE = new Set(['buhall', 'butemple', 'bu_ship', 'bu_old']);   // (the halls cut in stone; bu_craft is metal and keeps its plates)
 const MARK = (m, k) => { m = m.clone(); m.userData = { ...m.userData, bu26: k }; return m; };
 
 export function bu2612(room, o, B, G) {
