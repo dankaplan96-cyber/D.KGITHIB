@@ -50,6 +50,15 @@ function tufts(kind, seed) {
   for (const [, i] of order) if (clear(S, P[i * 3], P[i * 3 + 1], P[i * 3 + 2], d2)) S.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], r());
   const T = { Z: Float64Array.from(S), O }; spots.set(key, T); return T;
 }
+// (TEX-2612, green2612.js: the middles of the tufts, for the leaves' picture; a pine, whose shape has none, gets some of its own)
+export function tuftsOf(kind, seed) {
+  if (KIND[kind]) return tufts(kind, seed).Z;
+  const key = kind + seed; if (spots.has(key)) return spots.get(key).Z;
+  const g = treeGeometry(kind, seed, 1), P = g.attributes.position.array, C = g.attributes.color.array, r = rng(seed * 31 + 7), order = [], S = [];
+  for (let i = 0; i < P.length / 3; i++) if (C[i * 3 + 1] > C[i * 3]) order.push([r(), i]);
+  order.sort((a, b) => a[0] - b[0]); for (const [, i] of order) if (clear(S, P[i * 3], P[i * 3 + 1], P[i * 3 + 2], 0.36)) S.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], r());
+  const T = { Z: Float64Array.from(S) }; spots.set(key, T); return T.Z;
+}
 let N1 = 9, N2 = 9;   // (how far the nearest tuft and the next one are, squared)
 function nearest(Z, x, y, z) { let a = 9, b = 9, s = 0; for (let q = 0; q < Z.length; q += 4) { const u = Z[q] - x, v = Z[q + 1] - y, w = Z[q + 2] - z, d = u * u + v * v + w * w; if (d < a) { b = a; a = d; s = q; } else if (d < b) b = d; } N1 = a; N2 = b; return s; }
 // `need` triangles fewer where nobody looks: under the ground first, then on the crown's underside, two neighbours become one,

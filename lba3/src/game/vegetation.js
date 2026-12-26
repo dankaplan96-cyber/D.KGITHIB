@@ -337,6 +337,7 @@ export function palmGeometry(seed = 1, lod = 0) {
   fronds.setIndex(idx2);
   const g = mergeGeos([trunk, fronds]);
   g.setAttribute('color', new THREE.Float32BufferAttribute([...trunk.attributes.color.array, ...col2], 3));
+  g.userData.fronds = { from: trunk.attributes.position.count, count: N, steps: S };   // (TEX-2612, green2612.js)
   g.computeBoundingSphere();
   palms.set(key, g);
   return g;

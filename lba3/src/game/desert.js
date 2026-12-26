@@ -92,7 +92,9 @@ import { rimGround, rimSplat, rimColor, rimClear, rimSaneSpot } from './desertri
 import { bitsGround, bitsSaneSpot } from './desertbits2112.js';   // (DESERTBITS-2112: the bell deck, the lamp, the School's coffins; ?desertbits2112=old)
 import { buildRim } from './desertrim2112build.js';
 import { POUR2412, pumpPour } from './fix2412.js';   // (POUR-2412: the pump's stream from the moment it runs; ?pour2412=old)
-import { blendPalm, blendFar, BLEND } from './desertblend2212.js';   // (DESERTBLEND-2212: rocks and palms from Blender; ?desertblend2212=old)
+import { greenMat, greenLeafMat, greenTint, greenPlain } from './green2612.js';   // (TEX-2612: the palms' bark and leaves; ?tex2612=old)
+import { TEX2612 } from '../engine/tex2612.js';
+import { blendPalm, blendFar, BLEND, BLEND_KIT } from './desertblend2212.js';   // (DESERTBLEND-2212: rocks and palms from Blender; ?desertblend2212=old)
 import { hacGround, hacVisY, hacSplat, hacColor, hacClear, hacSaneSpot } from './deserthac2112.js';   // (DESERTHAC-2112: the Hacienda's apron, courtyard and arched windows; ?deserthac2112=old)
 import { buildHac } from './deserthac2112build.js';
 import { aoGround } from './desertaoground.js';   // (DESERTAO-2212)
@@ -957,7 +959,9 @@ export const PALM142_K = 1.12;
 // (DESERTBLEND-2212: the oasis's level recolours this material, and a draw batch lets go of a piece whose look changes: the
 //  still palms' fronds, one mesh over the whole island, were then drawn in every view. Marked as the lamps' glass is
 //  (drawbatch.js LOOK613), they are folded again with their new colour at the next arrival, each palm in its own cell)
-const PALM142_LEAF = () => { const m = pm('#ffffff', 0.8, { vertexColors: true, name: 'palm142leaf' }); if (BLEND.palms) m.userData.look613 = m.userData.steady613 = true; return m; };
+// (TEX-2612: Blender's palms wear the plants' picture, in the shrubs' batch, whose clumps lie on its plain patch)
+const GREEN2612 = TEX2612 && N142B && BLEND.palms, woodMat = (N) => (GREEN2612 && N.own ? greenMat() : mat613());
+const PALM142_LEAF = () => { const m = GREEN2612 && BLEND_KIT.data() ? greenLeafMat() : pm('#ffffff', 0.8, { vertexColors: true, name: 'palm142leaf' }); if (BLEND.palms) m.userData.look613 = m.userData.steady613 = true; return m; };
 const palm142 = (v, dry = false) => {
   if (N142B) { const N = blendPalm(v, dry); if (N) return N; }   // (DESERTBLEND-2212: the palms from Blender, green or dry; ?desertblend2212=old-palms: ORDER-142's)
   const t = geo142b('palm' + v), wood = t && piece142Slot('palm' + v, 'wood'), dates = t && piece142Slot('palm' + v, 'stone'), fronds = t && piece142Slot('palm' + v, 'cloth');
@@ -1345,7 +1349,7 @@ export function* buildDesertSteps(scene, physics) {
       const N = palm142(i % 3);   // (NATURE-142 part 2: ORDER-142's palm, the variant by its number; null: the old one)
       const g = new THREE.Group(); g.position.set(px, H(px, pz) - 0.1, pz); g.rotation.y = rr() * 6; g.scale.setScalar(N ? s * PALM142_K : s); group.add(g);
       const PB = new Batch(g);
-      if (N) PB.add(N.trunk, mat613()); else for (const [geo, x, y] of trunkG) PB.add(geo, trunkM, x, y, 0, 0, 0, -0.06);
+      if (N) PB.add(N.trunk, woodMat(N)); else for (const [geo, x, y] of trunkG) PB.add(geo, trunkM, x, y, 0, 0, 0, -0.06);
       const [trunk] = PB.build();
       const crown = new THREE.Group(); if (N) crown.position.copy(N.pivot); else crown.position.set(0.55, 5.6, 0); g.add(crown);
       const leafMat = N ? PALM142_LEAF() : pm('#5a8a3a', 0.8, { side: THREE.DoubleSide });
@@ -1382,8 +1386,8 @@ export function* buildDesertSteps(scene, physics) {
       pond.scale.setScalar(0.25 + 0.75 * k); pond.position.y = oasisY + 0.05 + 0.25 * k; pond.visible = k > 0.02;
       mud.material.color.set(k > 0.5 ? '#6a5a3a' : '#9a7a52');
       for (const p of palms) if (!p.n142) p.leafMat.color.set(k > 0.5 ? '#4a8a34' : '#8a8a4a');
-      if (N142B) PALM142_LEAF().color.set(k > 0.5 ? '#ffffff' : '#e8d49a');   // (NATURE-142 part 2: every new palm's fronds, the old ones' rule: green with water)
-      R.blendFar?.tint(PALM142_LEAF().color);   // (DESERTBLEND-2212: those in the shrubs' batch)
+      if (N142B) greenTint(PALM142_LEAF(), k > 0.5 ? '#ffffff' : '#e8d49a');   // (NATURE-142 part 2: every new palm's fronds, the old ones' rule: green with water)
+      R.blendFar?.tint(new THREE.Color(k > 0.5 ? '#ffffff' : '#e8d49a'));   // (DESERTBLEND-2212: those in the shrubs' batch)
       greenLevel(terrain.mesh, k);   // (DESERTGREEN-2112: the grass round it, straw to green)
     },
   };
@@ -1675,7 +1679,7 @@ export function* buildDesertSteps(scene, physics) {
     //  (i % 3), in the same one batch (one draw); the same places, turns, sizes (the foot as wide as the old one's where it
     //  met the sand) and colliders, their tops at the clump's (0.5 s); the old olive / khaki as a light and a drier tint
     //  on the piece's own colours; ?nature142b=old: the icosahedra)
-    const S142 = [0, 1, 2].map((v) => geo142b('shrub' + v)), NS = S142.every(Boolean);
+    const S142 = [0, 1, 2].map((v) => geo142b('shrub' + v)), NS = S142.every(Boolean); if (NS && GREEN2612) S142.forEach((g, v) => { S142[v] = greenPlain(g); });
     const shrubAt = (i, x, h, z, ry, s, dry) => (NS ? { x, y: h - 0.04, z, ry, s, geo: S142[i % 3], color: dry ? '#ffffff' : '#e4dcc2' } : { x, y: h + 0.1, z, ry, s, color: dry ? '#9a8a4a' : '#7a7a3a' });
     const list = [];
     // (DESERT-POLISH-3: the shrubs in patches, by places and ridges and in a few broad drifts, not sprinkled evenly over
@@ -1703,7 +1707,7 @@ export function* buildDesertSteps(scene, physics) {
     //  drawn with no collider, so he walked through a 0.4 m clump (feet-on-surface class B at (100.0, -22.3)): each one
     //  planted gets the collider the island's other shrubs have (FEET-66B), once it is known to stand)
     plantShrubs = () => { const keep = list.filter((t) => !inBuilding(t.x, t.z, 0.5 * t.s - 0.05) && !courtClear(t.x, t.z, 0.5 * t.s) && !placeClear(t.x, t.z, 0.5 * t.s));
-      shrubBatch = cullInstances(group, shrubG, NS ? mat613() : pm('#ffffff', 0.95, { flatShading: true }), keep, { cast: true }); shrubBatch.userData.gpuGroup = 'trees';
+      shrubBatch = cullInstances(group, shrubG, NS ? (GREEN2612 ? greenMat() : mat613()) : pm('#ffffff', 0.95, { flatShading: true }), keep, { cast: true }); shrubBatch.userData.gpuGroup = 'trees';
       for (const t of keep) if (t.wide != null) col({ type: 'cyl', x: t.x, z: t.z, r: 0.45 * t.s, top: NS ? t.wide + 0.5 * t.s : t.y + 0.275 * t.s, seeThrough: true, block: true }); };   // (benchgpu.js; HEADING-LOAD-2: culled per instance in each pass, kit.js)
     const cactM = pm('#5a8a4a', 0.75);
     const CB = new Batch(group);
@@ -2465,7 +2469,7 @@ export function* buildDesertSteps(scene, physics) {
     const N = palm142(palmN++ % 3, dry);   // (NATURE-142 part 2: ORDER-142's palm, the variant by the palm's number: the trunk and the crown each in the island's batch; null: the old one)
     if (N) {
       const y = H(px, pz) - 0.1, k = s * PALM142_K;
-      B.add(N.trunk, mat613(), px, y, pz, 0, ry, 0, k); B.add(dry && !N.own ? dryFronds(N.fronds) : N.fronds, PALM142_LEAF(), px, y, pz, 0, ry, 0, k);
+      B.add(N.trunk, woodMat(N), px, y, pz, 0, ry, 0, k); B.add(dry && !N.own ? dryFronds(N.fronds) : N.fronds, PALM142_LEAF(), px, y, pz, 0, ry, 0, k);
       col({ type: 'cyl', x: px, z: pz, r: 0.24 * k, top: y + N.top * k, seeThrough: true });
       return;
     }
@@ -2623,7 +2627,7 @@ export function* buildDesertSteps(scene, physics) {
   const digLine = [0, 1, 2, 3, 4, 5].map((i) => { const a = i / 10 * Math.PI * 2 + 0.2; return [DIG.x + Math.cos(a) * (DIG.r + 1.5), DIG.z + Math.sin(a) * (DIG.r + 1.5)]; });
   { const gx = DIG.x + Math.cos(3.6) * (DIG.r + 1.5), gz = DIG.z + Math.sin(3.6) * (DIG.r + 1.5); digLine.push([gx, gz + 2.1], [gx, gz - 2.3]); for (let i = 6; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.2; digLine.push([DIG.x + Math.cos(a) * (DIG.r + 1.5), DIG.z + Math.sin(a) * (DIG.r + 1.5)]); } }
   { const s9 = R.saneSpot; R.saneSpot = (at) => hacSaneSpot(at, ox, oz) || (DIGGATE2112 && ropeSpot(at, digLine, R.dig?.gate.isOpen, R.digGateSpot, ox, oz)) || digWallSpot(at, DIG, ox, oz, (a, k) => angDiff(a, DIG_RAMPS[k]) < 0.36) || s9(at); }
-  R.blendFar = blendFar({ B, group, shrubs: shrubBatch, crowns: palms, leaf: PALM142_LEAF(), mat: mat613() });   // (DESERTBLEND-2212: the ring and the palms in batches of their own, light from far off and on Low; ?desertblend2212=old-ringfar, old-palmfar)
+  R.blendFar = blendFar({ B, group, shrubs: shrubBatch, crowns: palms, leaf: PALM142_LEAF(), mat: mat613(), green: GREEN2612 ? greenMat() : null, tint: new THREE.Color(R.oasis.level > 0.5 ? '#ffffff' : '#e8d49a') });   // (DESERTBLEND-2212: the ring and the palms in batches of their own, light from far off and on Low; ?desertblend2212=old-ringfar, old-palmfar)
   R.blendFar.made(B.build());
 
   // ================================================================ people
