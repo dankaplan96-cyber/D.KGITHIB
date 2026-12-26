@@ -38,10 +38,18 @@ export class Title2412 {
   words() { const l = getLang(); if (l === this._lang) return; this._lang = l; this.name.innerHTML = this.B.nameSvg(l === 'he'); document.querySelector('#title').classList.toggle('he', l === 'he'); document.querySelector('#credits').classList.toggle('he', l === 'he'); }
 
   // ---- the picture
-  // (under the loading screen, a part a frame: `rest` lets it paint between. A start that goes straight into play has no title: skipped)
+  // (in two parts, both under the loading screen: `early`, the scene and its programs, asked for with nobody waiting, so that the
+  //  driver makes them beside the rest of the loading; `prepare`, the first draw. A part a frame: `rest` lets it paint between.
+  //  A start that goes straight into play has no title: skipped)
+  early(rest) { if (this.B && !(this.B.boot && this.B.boot !== 'title')) this.make(rest).catch(() => { /* prepare says it */ }); }
+  make(rest) { return (this.made ||= this.build(rest)); }
   async prepare(rest) {
     if (rest && this.B?.boot && this.B.boot !== 'title') return;
-    if (!this.B || this.making) return; this.making = true; await Promise.race([this.B.data, new Promise((r) => setTimeout(r, 4000))]);   // (the islands did not come: each a dotted ring)
+    if (!this.B || this.making) return; this.making = true; await this.make(rest);
+    await rest?.(); this.draw(0); this.refused(); this.ready = true;   // (its first draws)
+  }
+  async build(rest) {
+    await Promise.race([this.B.data, new Promise((r) => setTimeout(r, 4000))]);   // (the islands did not come: each a dotted ring)
     const M = this.B, H = M.heights || {}, w = M.reached(M.newestSave()), C = this.B.CORE, ball = M.PLACES[w.at][0]; this.at = w.at; this.ballId = ball; this.lit = w.seen.has('hamalayi');
     const S = (this.S = new THREE.Scene()), pal = COL[ball], raw = (o) => new THREE.ShaderMaterial({ toneMapped: false, ...o }), uSun = { value: new THREE.Vector3(-0.75, 0.42, 0.5).normalize() }, col = (c) => ({ value: new THREE.Vector3(...c) });
     const lean = new THREE.Group(), globe = (this.globe = new THREE.Group()); S.add(lean); lean.add(globe); this.lean = lean;
@@ -84,7 +92,7 @@ export class Title2412 {
     this.C = new THREE.PerspectiveCamera(18.6, 16 / 9, 0.1, 200); this.C.position.set(0, 0, C.D);
     this.view = C.viewOf(w.at, M.PLACES, M.VIEWS);
     this.Q = new THREE.Scene(); this.Qm = raw({ depthTest: false, depthWrite: false, uniforms: { m: { value: null } }, vertexShader: 'varying vec2 q; void main(){ q = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'varying vec2 q; uniform sampler2D m; void main(){ gl_FragColor = vec4(texture2D(m, q).rgb, 1.); }' }); const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.Qm); quad.frustumCulled = false; this.Q.add(quad);
-    await rest?.(); this.draw(0); this.refused(); this.ready = true;   // (its programs and first draws, under the loading screen)
+    const R = this.G.renderer.renderer, was = R.getRenderTarget(); try { R.setRenderTarget(this.buffer()); R.compile(this.S, this.C); R.setRenderTarget(null); R.compile(this.Q, this.C); } finally { R.setRenderTarget(was); }   // (asked for, not waited for)
   }
   // a shader the driver refuses is no error in three.js, only a black picture: made one here
   refused() { const R = this.G.renderer.renderer, gl = R.getContext(), L = new Set(); if (gl.isContextLost()) return; for (const S of [this.S, this.Q]) S.traverse((o) => { const p = o.material && R.properties.get(o.material).currentProgram?.program; if (p) L.add(p); }); for (const p of L) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('a shader refused: ' + (gl.getProgramInfoLog(p) || '').slice(0, 200)); }
@@ -103,14 +111,19 @@ export class Title2412 {
     return new THREE.Mesh(g, raw({ side: THREE.DoubleSide, uniforms: { uSun, uC: { value: new THREE.Color(tint) }, uTop: { value: d.top }, uS: { value: C.stepOf(d) }, uH: { value: new THREE.Vector2(...(d.belt && this.lit ? C.HAM : [0, d.belt ? -1 : 0])) } }, vertexShader: 'attribute float h; uniform vec2 uH; varying float z; varying float y; varying vec3 n; varying vec3 v; void main(){ y = h; float a = atan(position.x, position.z) - uH.x; a = atan(sin(a), cos(a)); z = uH.y > 0. ? .42 + .58*exp(-a*a/(uH.y*uH.y)) : uH.y < 0. ? .5 : 1.; n = normalize(normalMatrix*normal); vec4 p = modelViewMatrix*vec4(position,1.); v = normalize(-p.xyz); gl_Position = projectionMatrix*p; }',
       fragmentShader: 'uniform vec3 uSun, uC; uniform float uTop, uS; varying float z; varying float y; varying vec3 n; varying vec3 v; uniform vec2 uH; void main(){ if (uH.y != 0. && y < 0.) discard; vec3 N = normalize(n); if (dot(N,v)<0.) N = -N; float s = max(dot(N,uSun),0.), w = fwidth(y), k = uS/2.5; float f = abs(fract(y/uS-.5)-.5)*uS; float line = (1.-smoothstep(0., 1.3*w+.02*k, f))*(1.-smoothstep(1.2*k,4.*k,w)); float coast = uH.y != 0. ? .6*(1.-smoothstep(0., 2.*w + .02, y)) : 1.-smoothstep(.15,.9,y); vec3 c = uC*(.13+.62*pow(s,1.2)+.26*y/uTop); c += uC*line*.6 + mix(uC,vec3(1.),.5)*coast*.7; gl_FragColor = vec4(c*z,1.); }' }));
   }
+  // the picture's own buffer, at the window's size
+  buffer() {
+    const R = this.G.renderer.renderer, pr = R.getPixelRatio(), w0 = innerWidth * pr, h0 = innerHeight * pr, k = Math.min(1, Math.sqrt(MOST_PX / (w0 * h0))), w = Math.max(1, Math.round(w0 * k)), h = Math.max(1, Math.round(h0 * k));
+    if (!this.rt || this.rt.width !== w || this.rt.height !== h) { this.rt?.dispose(); this.rt = new THREE.WebGLRenderTarget(w, h, { samples: 4, generateMipmaps: false }); this.rt.texture.colorSpace = THREE.NoColorSpace; this.Qm.uniforms.m.value = this.rt.texture; }
+    return this.rt;
+  }
   draw(dt) {
     const G = this.G, R = G.renderer.renderer, W = innerWidth, H = innerHeight, L = this.B.CORE.layout(W, H), C = this.C, D = this.B.CORE; G.renderer.applyResize();
     if (!STILL.matches) this.time += dt;
     // it swings slowly to and fro, so that the side with the islands stays in sight
     this.globe.rotation.y = this.view.t + 0.2 * Math.sin(this.time * 0.13); this.lean.rotation.set(this.view.x, 0, D.LEAN);
     C.fov = (Math.atan(((H / 2) * D.TAN) / L.r) * 360) / Math.PI; C.aspect = W / H; C.setViewOffset(W, H, W / 2 - L.cx, H / 2 - L.cy, W, H); C.updateProjectionMatrix(); C.updateMatrixWorld();
-    const pr = R.getPixelRatio(), w0 = W * pr, h0 = H * pr, k = Math.min(1, Math.sqrt(MOST_PX / (w0 * h0))), w = Math.max(1, Math.round(w0 * k)), h = Math.max(1, Math.round(h0 * k)); this.uPx.value = Math.max(1, (h / 720) * 1.0);
-    if (!this.rt || this.rt.width !== w || this.rt.height !== h) { this.rt?.dispose(); this.rt = new THREE.WebGLRenderTarget(w, h, { samples: 4, generateMipmaps: false }); this.rt.texture.colorSpace = THREE.NoColorSpace; this.Qm.uniforms.m.value = this.rt.texture; }
+    this.uPx.value = Math.max(1, this.buffer().height / 720);
     const t0 = R.getRenderTarget(), a0 = R.autoClear, c0 = R.getClearColor(this._c ||= new THREE.Color()).clone(), al = R.getClearAlpha(); R.autoClear = true; R.setClearColor(this._bg ||= new THREE.Color().setRGB(3 / 255, 6 / 255, 13 / 255), 1);
     try { R.setRenderTarget(this.rt); R.render(this.S, C); R.setRenderTarget(null); R.render(this.Q, C); } finally { R.setRenderTarget(t0); R.autoClear = a0; R.setClearColor(c0, al); }
   }

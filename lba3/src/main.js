@@ -1033,6 +1033,7 @@ class Game {
     // (P156: and the title's track decoded on it now, from the bytes fetched as the page started: ready before the title)
     this.titleMusic = this.audio.music?.preload?.(this.audio._pre) || Promise.resolve(null);
     lap('audioContext');
+    try { (this.title2412 = new Title2412(this)).early(nextPaint); } catch (e) { console.warn('the title without its globe', e); } lap('title2412');   // (TITLE-2412: the globe made and its programs asked for: the driver makes them beside what follows)
     await step('Almost there…', 0.96, 'shadowPrograms', 1000);
     // (TITLE-LOAD: the depth programs a few kinds of caster at a time, a painted frame between: each chunk's compile is its
     //  own task — the whole warm-up was one task of 1.2–6.8 s here)
@@ -1047,7 +1048,7 @@ class Game {
         this.drawPart(this.world.root, new Set(kids.slice(Math.floor((c * kids.length) / K), Math.floor(((c + 1) * kids.length) / K))));
         lap('firstDraws');
       } }
-    try { await (this.title2412 = new Title2412(this)).prepare(async () => { lap('title2412'); await nextPaint(); lap('paint'); }); } catch (e) { if (this.title2412) this.title2412.fail(e); else console.warn('the title without its globe', e); } lap('title2412');   // (TITLE-2412: the globe, its programs and first draw; an error in it never stops the start)
+    try { await this.title2412?.prepare(async () => { lap('title2412'); await nextPaint(); lap('paint'); }); } catch (e) { this.title2412.fail(e); } lap('title2412');   // (TITLE-2412: the globe's first draw; an error in it never stops the start)
     await step('Almost there…', 0.99, 'firstFrame', 3000);
     // (STABILIZATION: the title's first frame itself, under the loading screen — its people, its detail tiles, its shadow
     //  batches for the title's focus and the static shadow cache's first build, its first draws — not only a render of
