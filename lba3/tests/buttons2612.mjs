@@ -8,8 +8,10 @@ const { check, done } = checker({ info: 'always' }), SHOTS = process.env.SHOTS; 
 const save = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-11-town.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((k) => k.name === 'lba3_save_v1').value;
 const { browser, page } = await launch({ width: +process.env.W || 1280, height: (+process.env.W || 1280) * 9 / 16 }), ev = (f, a) => page.evaluate(f, a), q = '?nocine' + (process.env.Q || '');
 const snap = async (n) => { if (!SHOTS) return; await ev(() => { game.step(0.05); game.renderer.render(); }); await page.screenshot({ path: `${SHOTS}/${n}.jpg`, type: 'jpeg', quality: 86, timeout: 90000 }); };
-await page.addInitScript(([v, he]) => { try { if (he) localStorage.setItem('sunshard_settings_v1', JSON.stringify({ lang: 'he' })); localStorage.setItem('lba3_save_v1', v); } catch { /* a page without storage */ } }, [save, !!process.env.HE]);   // (one start, not two)
+await page.addInitScript((v) => { try { localStorage.setItem('lba3_save_v1', v); } catch { /* a page without storage */ } }, save);   // (one start, not two)
 await open(page, q); await menu(page, 'continue');
+if (process.env.HE) await ev(() => { game.settings.lang = 'he'; game.applySettings(); });
+await page.waitForTimeout(process.env.HE ? 1500 : 0);
 await ev(() => { game.step(0.3);
   // the old look in what is drawn for an element: the fire's reds and yellows, the white frame, the old yellow
   window.oldLook = (sel) => { const bad = []; for (const b of document.querySelectorAll(sel)) { if (!b.offsetParent && getComputedStyle(b).position !== 'fixed') continue; for (const pe of [null, '::before', '::after']) { const s = getComputedStyle(b, pe); if (pe && s.content === 'none') continue;

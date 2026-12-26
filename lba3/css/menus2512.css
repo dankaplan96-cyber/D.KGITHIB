@@ -195,3 +195,8 @@
 .b2612 body:has(#shop:not(.hidden)) :is(#hud, #hud *) { visibility: hidden !important; }
 /* the close-ups' cross */
 .b2612 #closeup613 button { border: 0 !important; background: none !important; color: var(--dim25) !important; font-weight: 400 !important; } .b2612 #closeup613 button:is(:hover, :focus-visible) { color: var(--hot25) !important; }
+/* (Hebrew: a shop reads from the right: the things at the right with their pictures first, the large one at the left) */
+.b2612:is([lang="he"], [dir="rtl"]) #shop.goods { direction: rtl; }
+@media (min-width: 900px) and (min-height: 481px) { .b2612:is([lang="he"], [dir="rtl"]) #shop.goods { align-items: flex-start; } }
+.b2612:is([lang="he"], [dir="rtl"]) #shop.goods button.item.sel { background: linear-gradient(to left, rgba(255, 210, 138, 0.24), rgba(255, 210, 138, 0.05)); box-shadow: inset -3px 0 0 var(--hot25); }
+.b2612:is([lang="he"], [dir="rtl"]) #shop.goods button.item { padding: 6px 6px 6px 12px; } .b2612:is([lang="he"], [dir="rtl"]) #shop.goods .leave { margin: 10px 8px 4px 0; align-self: flex-start; }
