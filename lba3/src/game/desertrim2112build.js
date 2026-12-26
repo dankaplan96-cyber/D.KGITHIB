@@ -7,6 +7,8 @@ import * as THREE from 'three';
 import { DECK, DK, offDeck } from './desertbits2112.js';
 import { RIM, PEAKS, RUNS, SLOTS, rimIn } from './desertrim2112.js';
 import { tm, ctex } from './kit.js';
+import { TEX2612, mat2612 } from '../engine/tex2612.js';
+import { texMean } from '../engine/terrain.js';
 import { blendRing } from './desertblend2212.js';   // (DESERTBLEND-2212: the ring's rocks from Blender; ?desertblend2212=old-rocks: the crags below)
 
 const TILE = 1 / 0.14;   // (the terrain's rock: 0.14 of a repeat a metre)
@@ -52,9 +54,10 @@ function cover() {
 
 let rockMat = null;
 // (DESERTBLEND-2212: the cliff's own drawing, larger and at under half its contrast: the shapes carry the big calm faces, not the paint)
-export const RING_TILE = TILE * 1.6, RING_TINT = [1.09, 1.14, 1.02];
+export const RING_TILE = TEX2612 ? 8 : TILE * 1.6, RING_TINT = [1.09, 1.14, 1.02];
 export function ringRock() {
   if (rockMat) return rockMat;
+  if (TEX2612) { const m = texMean(tm('cliff', { vc: true, rough: 0.95 }).map) || [0.25, 0.23, 0.29]; return (rockMat = mat2612('strata', new THREE.Color().setRGB(...m), 0.95, { vertexColors: true, name: 'rimRock' })); }   // (TEX-2612: the cliffs' own layers, in the ring's colour)
   const cliff = tm('cliff', { vc: true, rough: 0.95 }), im = cliff.map.image; rockMat = cliff.clone(); rockMat.name = 'rimRock';
   rockMat.map = ctex('rimRock', 256, 256, (x, S) => { x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, S, S); const d = x.getImageData(0, 0, S, S), a = d.data, m = [0, 0, 0]; for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) m[k] += a[i + k] / (S * S); for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) a[i + k] = m[k] + (a[i + k] - m[k]) * 0.42; x.putImageData(d, 0, 0); });
   return rockMat;

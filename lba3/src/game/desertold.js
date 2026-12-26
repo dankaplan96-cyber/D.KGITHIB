@@ -49,6 +49,8 @@ import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812b: the fo
 import { W167T, courtStores167, GEAR167 } from './world167t.js';   // (WORLD-167t: the court's stores, Hesk's gear at the camp stop; ?world167=old)
 const R161 = typeof location === 'undefined' || !/[?&]rooms161=old\b/.test(location.search);   // (rooms161.js's switch, read here: no import cycle)   // (DESERT-BREAK: the Hacienda bar's roof deck)
 import { DP1, DP1FIX, dp1Pave } from './desertpolish1.js';   // (DESERT-POLISH-1: one stone face; ?desertpolish1=old)   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
+import { TEX2612, mat2612, clad2612 } from '../engine/tex2612.js';
+import { maskCut, doorLeaf, bigStones } from './mask2612.js';   // (TEX-2612: carved and dressed stone; ?tex2612=old)
 import { BUSY1812, B18 } from './busy1812.js';   // (BUSY-1812: the grey tower's and horned pillars' larger bricks; ?busy1812=old)
 import { W1812, kitWater, stillWater } from './oldwater.js';   // (WATER-1812: the kit trough's water; ?water1812=old)
 // (DESERT-1812 D0: the places are their districts' files now, desert1812/*.js; the names here as before)
@@ -548,35 +550,37 @@ export function buildOldPlaces(C) {
   {
     const S = SCHOOL_SITE, f = frame(S.x, S.z, S.ry), d0 = SCHOOL_DOOR, g = H(d0.x, d0.z), top = g + S.h;   // (f(u, v): u along the face, v out of it, south)
     R.faces.push({ id: 'school mask', ...W(S.x, S.z) });
-    const mask = pm('#cdc6da', 0.7, { emissive: '#2e2a3a', emissiveIntensity: 0.55 });
+    const mask = TEX2612 ? mat2612('chisel', '#cdc6da', 0.85, { vertexColors: true, userData: { noBank: true } }) : pm('#cdc6da', 0.7, { emissive: '#2e2a3a', emissiveIntensity: 0.55 });
+    const cut = TEX2612 ? maskCut(S, B, mask, f, g) : { form: (n, g0) => g0, cracks: () => {} };   // (TEX-2612: mask2612.js: the chisel's strokes along each of its forms, the shade where they meet, its few cracks)
     const lava = new THREE.MeshStandardMaterial({ roughness: 0.95, emissive: new THREE.Color('#7a2406'), emissiveIntensity: 0.9,
       map: ctex('w80d-lava', 64, 64, (x, Q) => { x.fillStyle = '#c4501c'; x.fillRect(0, 0, Q, Q); const r = rng(77); for (let i = 0; i < 260; i++) { x.fillStyle = ['#e07a2c', '#8e2e10', '#f0a040', '#a83a14'][i % 4]; const w = 2 + r() * 5; x.fillRect(r() * Q, r() * Q, w, w * (0.5 + r())); } }) });
     const sph = () => cached('w80d-sphere', () => new THREE.SphereGeometry(1, 18, 14));
     // (behind the mask, the ridge's rock filled in down to the hollow's floor, so no gap shows between face and slope)
-    { const [bx, bz] = f(0, -2.2), hh = S.h * 0.55; B.add(bbox(S.w + 1.6, hh, 2.8, 0.6, TILE.cliff), tm('cliff', { color: '#c4c0c8' }), bx, g - 0.4 + hh / 2, bz, 0, S.ry, 0); }   // (low: only the gap at the slope's foot, the ridge's own grey above)
+    { const [bx, bz] = f(0, -2.2), hh = S.h * 0.55; B.add(TEX2612 ? clad2612(bbox(S.w + 1.6, hh, 2.8, 0.6, TILE.cliff), 8) : bbox(S.w + 1.6, hh, 2.8, 0.6, TILE.cliff), TEX2612 ? mat2612('strata', '#8f8780', 0.95) : tm('cliff', { color: '#c4c0c8' }), bx, g - 0.4 + hh / 2, bz, 0, S.ry, 0); }   // (low: only the gap at the slope's foot, the ridge's own grey above)
     // (PATHBITS-2412: the face itself, between the brow, the cheeks and the chin: lost behind the note above since SCHOOL-S28,
     //  so that the cheeks and the nose hung in the air; ?pathbits=old)
-    if (PATHBITS) { const [cx, cz] = f(0, -0.35); B.add(sph(), mask, cx, g + 4.3, cz, 0, S.ry, 0, S.w / 2 - 0.65, 4.0, 1.45); }
-    { const [cx, cz] = f(0, -0.15); B.add(sph(), mask, cx, g + 6.4, cz, 0, S.ry, 0, S.w / 2 + 0.15, 1.7, 1.3); }
-    { const [cx, cz] = f(0, 0.55); B.add(bbox(2.7, 3.0, 1.6, 0.45, 1), mask, cx, g + 1.4, cz, 0, S.ry, 0); }   // the chin
+    if (PATHBITS) { const [cx, cz] = f(0, -0.35); B.add(cut.form('face', sph(), S.w / 2 - 0.65, 4.0, 1.45), mask, cx, g + 4.3, cz, 0, S.ry, 0, S.w / 2 - 0.65, 4.0, 1.45); }
+    { const [cx, cz] = f(0, -0.15); B.add(cut.form('brow', sph(), S.w / 2 + 0.15, 1.7, 1.3), mask, cx, g + 6.4, cz, 0, S.ry, 0, S.w / 2 + 0.15, 1.7, 1.3); }
+    { const [cx, cz] = f(0, 0.55); B.add(cut.form('chin', bbox(2.7, 3.0, 1.6, 0.45, 1)), mask, cx, g + 1.4, cz, 0, S.ry, 0); }   // the chin
     for (const s2 of [-1, 1]) {
-      { const [bx, bz] = f(s2 * 1.95, 1.0); B.add(bbox(3.6, 0.75, 1.15, 0.25, 1), mask, bx, g + 6.75, bz, 0, S.ry - s2 * 0.18, s2 * 0.42); }
-      { const [tx, tz] = f(s2 * 3.75, 0.75); B.add(cached('w80d-tip', () => new THREE.ConeGeometry(0.42, 1.5, 6)), mask, tx, g + 7.75, tz, 0, S.ry, -s2 * 0.75); }
+      { const [bx, bz] = f(s2 * 1.95, 1.0); B.add(cut.form('ridge', bbox(3.6, 0.75, 1.15, 0.25, 1), 1, 1, 1, s2), mask, bx, g + 6.75, bz, 0, S.ry - s2 * 0.18, s2 * 0.42); }
+      { const [tx, tz] = f(s2 * 3.75, 0.75); B.add(cut.form('tip', cached('w80d-tip', () => new THREE.ConeGeometry(0.42, 1.5, 6))), mask, tx, g + 7.75, tz, 0, S.ry, -s2 * 0.75); }
       { const [ex, ez] = f(s2 * 1.5, 0.82); B.add(sph(), M.dark, ex, g + 5.75, ez, 0, S.ry, s2 * 0.5, 1.25, 0.72, 0.42); }
       { const [ex, ez] = f(s2 * 1.5, 1.0); B.add(sph(), lava, ex, g + 5.75, ez, 0, S.ry, s2 * 0.5, 1.02, 0.52, 0.3); }
-      { const [kx, kz] = f(s2 * 1.75, 0.75); B.add(sph(), mask, kx, g + 3.9, kz, 0, S.ry, -s2 * 0.2, 0.9, 1.25, 0.55); }
+      { const [kx, kz] = f(s2 * 1.75, 0.75); B.add(cut.form('cheek', sph(), 0.9, 1.25, 0.55, s2), mask, kx, g + 3.9, kz, 0, S.ry, -s2 * 0.2, 0.9, 1.25, 0.55); }
     }
-    { const [nx, nz] = f(0, 1.15); B.add(cached('w80d-nose', () => new THREE.ConeGeometry(0.55, 2.2, 4)), mask, nx, g + 4.85, nz, -0.22, S.ry + Math.PI / 4, 0); }
+    { const [nx, nz] = f(0, 1.15); B.add(cut.form('nose', cached('w80d-nose', () => new THREE.ConeGeometry(0.55, 2.2, 4))), mask, nx, g + 4.85, nz, -0.22, S.ry + Math.PI / 4, 0); }
+    cut.cracks();
     // the door in the chin: a stone frame, a dark reveal, a wooden leaf, the star over it; a worn step before it
-    const [dx, dz] = f(0, 1.36);
-    B.add(bbox(1.6, 2.3, 0.4, 0.04, 1), M.dark, dx, g + 1.15, dz, 0, S.ry, 0);
-    B.add(bbox(2.0, 0.26, 0.5, 0, 1), M.stone, dx, g + 2.42, dz, 0, S.ry, 0);
-    for (const s2 of [-1, 1]) { const [jx, jz] = f(s2 * 0.92, 1.4); B.add(bbox(0.26, 2.4, 0.46, 0, 1), M.stone, jx, g + 1.2, jz, 0, S.ry, 0); }
+    const [dx, dz] = f(0, 1.36), stones = TEX2612 ? mat2612('ashlar', '#b8a685', 0.9) : M.stone;
+    B.add(TEX2612 ? doorLeaf(bbox(1.6, 2.3, 0.4, 0.04, 1)) : bbox(1.6, 2.3, 0.4, 0.04, 1), TEX2612 ? mat2612('door', '#8a5a34', 0.8) : M.dark, dx, g + 1.15, dz, 0, S.ry, 0);   // (TEX-2612: the leaf below stands 2 cm behind this front and was never seen)
+    B.add(bigStones(bbox(2.0, 0.26, 0.5, 0, 1), true), stones, dx, g + 2.42, dz, 0, S.ry, 0);
+    for (const s2 of [-1, 1]) { const [jx, jz] = f(s2 * 0.92, 1.4); B.add(bigStones(bbox(0.26, 2.4, 0.46, 0, 1)), stones, jx, g + 1.2, jz, 0, S.ry, 0); }
     { const [lx, lz] = f(0, 1.5); B.add(bbox(1.5, 2.2, 0.08, 0, TILE.planks), M.darkWood, lx, g + 1.1, lz, 0, S.ry, 0); }
     { const [sx, sz] = f(0, SWEEP318 ? 1.56 + FACE : 1.56); B.add(cached('w80d-star', () => new THREE.CircleGeometry(0.22, 5)), pm('#bff4ff', 0.4, { emissive: '#40a0d0', emissiveIntensity: 1.0 }), sx, g + 1.75, sz, 0, S.ry, 0); }
     // (P113's door sweep, tests/door-levels.mjs: the step's top stood 0.17 m over the door's foot, the leaf's lowest 17 cm
     //  inside it; its top now 2 cm over the door's foot and the ground before it)
-    { const [px, pz] = f(0, 2.1); B.add(bbox(2.6, 0.3, 1.4, 0.06, 1.5), M.stone, px, g - 0.13, pz, 0, S.ry, 0); col({ type: 'box', x: px, z: pz, hw: 1.3, hd: 0.7, rot: S.ry, top: g + 0.02 }); }
+    { const [px, pz] = f(0, 2.1); B.add(TEX2612 ? clad2612(bbox(2.6, 0.3, 1.4, 0.06, 1.5), 3) : bbox(2.6, 0.3, 1.4, 0.06, 1.5), stones, px, g - 0.13, pz, 0, S.ry, 0); col({ type: 'box', x: px, z: pz, hw: 1.3, hd: 0.7, rot: S.ry, top: g + 0.02 }); }
     // LBA2's white blocks either side of the door, worn: twelve years of pupils sitting on them
     // (DESERT-1812 D4: the original has its two stone tubs here, desertd4.js: the blocks are cut)
     if (!D4) for (const u of [-2.3, 2.3]) { const [bx, bz] = f(u, 2.4), bg = g;   // (on the hollow's floor, at the door's level)

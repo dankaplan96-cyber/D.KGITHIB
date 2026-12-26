@@ -18,7 +18,7 @@ export const TEX2612 = Q !== 'old';
 export const MEAN = 0.56;   // (linear; #c5c5c5)
 const FILES = new Map(), TEXES = new Map(), COMING = new Map(), AREAS = new Map();
 export const add2612 = (name, url, px = 256) => { FILES.set(name, { url, px }); };
-for (const [n, px] of [['strata', 512], ['chisel', 256], ['worn', 256], ['crag', 256], ['ashlar', 256], ['slab', 256], ['door', 256]]) add2612(n, `assets/tex2612/${n}.webp`, px);
+for (const [n, px] of [['strata', 512], ['chisel', 256], ['worn', 256], ['crag', 512], ['ashlar', 256], ['slab', 256], ['door', 256]]) add2612(n, `assets/tex2612/${n}.webp`, px);
 
 export function tile2612(name) {
   if (!TEX2612) return null;

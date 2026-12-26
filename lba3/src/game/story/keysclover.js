@@ -34,6 +34,7 @@
 // fountain's key knocked down, not yet taken), kc_pump_on (the high jet), kc_tin_mill (Baldino's tin), kc_sweep /
 // kc_ulla (their remark said). d: fort, pump, goat, mill; b: fort, pump, goat, mask.
 import * as THREE from 'three';
+import { TEX2612, mat2612, clad2612 } from '../../engine/tex2612.js';
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import { OLD_DOORS } from '../island.js';
@@ -181,11 +182,11 @@ export class KeysClover extends ChapterBase {
     const at = (u, v) => ({ x: S.x - u, z: S.z - v });
     const c = at(L.u, L.v), grp = worldGroup(R, 'kc-mask-ledge');
     const k = new Kit(grp);
-    const stone = new THREE.MeshStandardMaterial({ color: '#cdc6da', roughness: 0.7, emissive: '#2e2a3a', emissiveIntensity: 0.55 });
+    const stone = TEX2612 ? mat2612('chisel', '#cdc6da', 0.85, { userData: { noBank: true } }) : new THREE.MeshStandardMaterial({ color: '#cdc6da', roughness: 0.7, emissive: '#2e2a3a', emissiveIntensity: 0.55 }), cut = (g) => (TEX2612 ? clad2612(g, 2.4) : g);
     // a ledge of the mask's own stone out of its east cheek under the brow, a corbel under it
     k.at(c.x, L.y, c.z, Math.PI, () => {
-      k.add(new THREE.BoxGeometry(L.w, 0.3, L.d), stone, 0, -0.15, 0);
-      k.add(new THREE.BoxGeometry(L.w * 0.7, 0.6, L.d * 0.6), stone, 0, -0.6, -L.d * 0.2);
+      k.add(cut(new THREE.BoxGeometry(L.w, 0.3, L.d)), stone, 0, -0.15, 0);
+      k.add(cut(new THREE.BoxGeometry(L.w * 0.7, 0.6, L.d * 0.6)), stone, 0, -0.6, -L.d * 0.2);
     });
     // the box on it
     k.at(c.x, L.y, c.z - 0.05, Math.PI, () => cloverBox(k));

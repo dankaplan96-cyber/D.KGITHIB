@@ -43,6 +43,9 @@ const E168B = EDGES168 && (typeof location === 'undefined' || !/[?&]edges168b=ol
 let beachCut = 0, bankLift = 0;   // (EDGES-168b: how far the last heightFn call's smoothed beach lowered its point and its
 //  smoothed low banks raised it; groundGrid reads them)
 import { quietRock } from './quietrock.js';
+import { TEX2612, area2612, tinted2612, mat2612, clad2612 } from '../engine/tex2612.js';   // (TEX-2612: the rock faces as broken layers; ?tex2612=old)
+import { texMean } from '../engine/terrain.js';
+area2612('desert', ['strata', 'chisel', 'worn', 'crag', 'ashlar', 'slab', 'door']);
 import { textures, cloneTex, stepMat } from '../engine/textures.js';
 import { rng, smoothstep, distToSegment } from '../engine/math.js';
 import { rockGeometry } from './vegetation.js';
@@ -974,6 +977,10 @@ const palm142 = (v, dry = false) => {
 // (DESERTTOWN2-2112: a palm's fronds dried to straw: its own vertex colours toward a pale yellow, so the material and the batch are the others')
 const dryFronds = (g) => cached('dt2-dry-' + g.uuid, () => { const c = g.clone(), A = c.attributes.color; for (let i = 0; i < A.count; i++) { const l = 0.3 * A.getX(i) + 0.59 * A.getY(i) + 0.11 * A.getZ(i); A.setXYZ(i, Math.min(1, l * 2.5), Math.min(1, l * 1.85), l * 0.72); } return c; });
 
+// (TEX-2612: the flat rock as broken plates in the granite's colour, the faces' layers at 8 m a repeat, the three sides parted
+//  sharply: a slope shows one side's rock, not two laid over each other)
+const rock2612 = (TX) => { if (!TEX2612) return {}; const q = quietRock(TX.cliff, 'desert'), m = q.rockTop && texMean(q.rockTop); return { rockS: 0.125, rockP: 12, ...(m ? { rockTop: tinted2612('crag', m) } : {}) }; };
+
 // ================================================================== build
 export function* buildDesertSteps(scene, physics) {
   const ox = DESERT.x, oz = DESERT.z;
@@ -991,7 +998,7 @@ export function* buildDesertSteps(scene, physics) {
   // --- ground
   const R0 = {};
   const ground = groundGrid();
-  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: ground.at, visY: (x, z, h) => laneVisY(x, z, hacVisY(x, z, dt2VisY(x, z, h))), colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'desert'), cobble: TX.concrete }, t2312: true });   // (QUIET-ROCK: the outcrops' flat rock the quiet granite, in the cliff tile's colour)
+  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: ground.at, visY: (x, z, h) => laneVisY(x, z, hacVisY(x, z, dt2VisY(x, z, h))), colorFn, splatFn, textures: { ...TX, rock: TEX2612 ? tinted2612('strata', texMean(TX.cliff) || [0.25, 0.23, 0.29]) : TX.cliff, ...quietRock(TX.cliff, 'desert'), ...rock2612(TX), cobble: TX.concrete }, t2312: true });   // (QUIET-ROCK: the outcrops' flat rock the quiet granite, in the cliff tile's colour)
   R0.trapFixes = ground.fixed; R0.pits3 = ground.pits3;   // (DESERT-POLISH-3: the stray pools found, [x, z, points, kept])
   group.add(terrain.mesh);
   physics.terrain.addPatch(terrain, ox, oz);
@@ -1606,7 +1613,7 @@ export function* buildDesertSteps(scene, physics) {
     }
     // the old places' rocks (WORLD-80 step 3, desertold.js): the boulders at the School's rock wall and a few by the houses
     for (const [x, z, s, ry] of OLD_ROCKS) rocks.push({ x, y: H(x, z) - 0.15 * s, z, ry, s });
-    const rm = pm('#ffffff', 0.95, { vertexColors: true });
+    const rm = TEX2612 ? mat2612('crag', '#ffffff', 0.95, { vertexColors: true }) : pm('#ffffff', 0.95, { vertexColors: true });   // (TEX-2612: broken plates on the boulders)
     // (Kesh's places stay clear: filtered after the draw, so the island's other rocks keep their places)
     // (DESERT-POLISH-3: a loose rock on open sand, with no ridge or slope under it or 3 m round it, is dropped: noise,
     //  not a rock mass. After the draws, so the rest keep their places)
@@ -1638,7 +1645,7 @@ export function* buildDesertSteps(scene, physics) {
       const all = rocks.concat(more, yard, mask);   // (the old rocks keep their variants: the new ones come after them)
       for (let v = 0; v < 3; v++) {
         const list = all.filter((_, i) => i % 3 === v).map((r) => ({ ...r, color: '#ece6de' }));   // (was '#e8a888', a pink)
-        const hi = dryRock(v + 1), lo = dryRock(v + 1, 1);
+        const [hi, lo] = [dryRock(v + 1), dryRock(v + 1, 1)].map((g) => (TEX2612 ? clad2612(g, 3.2) : g));
         if (!BATCH.on) { lodInstances(group, hi, lo, rm, list); continue; }
         // (one batch, as lodInstances makes it; the scree under 1 m always in the coarse sculpt: ~870 triangles, not
         //  ~6 100, for a stone a metre or two across)
@@ -2613,7 +2620,7 @@ export function* buildDesertSteps(scene, physics) {
   // (WARDCAVE-2212: an old save in the sand where the cave's mouth stands: before it, in the cove)
   if (COVE2212) { const s9 = R.saneSpot; R.saneSpot = (at) => Math.abs(at.x - ox - 118.95) < 1.6 && Math.abs(at.z - oz + 120.8) < 2.2 && !(at.loadFloor > 1.5) ? { x: ox + 115.8, z: oz - 120.8, a: Math.PI / 2 } : s9(at); }
   buildTown2({ R, B, col, H, W, physics, palm: staticPalm });   // (DESERTTOWN2-2112, deserttown2build.js: the paving, the kerbs, the walls, the lawn's palms; after every other palm, so the rest keep their kinds; ?deserttown2=old none)
-  if (LANE_SLAB) { const L = LANE_SLAB, g = new THREE.BufferGeometry(), I = THREE.ShapeUtils.triangulateShape(L.pts.map(([x, z]) => new THREE.Vector2(x, -z)), []).flat(); g.setAttribute('position', new THREE.Float32BufferAttribute(I.flatMap((i) => [L.pts[i][0], L.y, L.pts[i][1]]), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(I.flatMap(() => [0, 1, 0]), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(I.flatMap((i) => [L.pts[i][0] / 4, -L.pts[i][1] / 4]), 2)); B.add(g, tm('concrete', { color: '#cfd0d4' })); }   // (DESERTFIX-2312: the School's lane, one level slab)
+  if (LANE_SLAB) { const L = LANE_SLAB, g = new THREE.BufferGeometry(), I = THREE.ShapeUtils.triangulateShape(L.pts.map(([x, z]) => new THREE.Vector2(x, -z)), []).flat(); g.setAttribute('position', new THREE.Float32BufferAttribute(I.flatMap((i) => [L.pts[i][0], L.y, L.pts[i][1]]), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(I.flatMap(() => [0, 1, 0]), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(I.flatMap((i) => [L.pts[i][0] / 4, -L.pts[i][1] / 4]), 2)); B.add(g, TEX2612 ? mat2612('slab', '#a29b90', 0.92) : tm('concrete', { color: '#cfd0d4' })); }   // (DESERTFIX-2312: the School's lane, one level slab)
   buildRim({ R, B, col, H, physics });   // (DESERTRIM-2112, desertrim2112build.js: the ring's crags and colliders)
   if (SHOAL2212) { const m = new THREE.Mesh(shoalRocks(THREE, H), mat613()); m.name = 'shoalRocks'; m.receiveShadow = true; m.userData.keep = true; group.add(m); for (const [x, z, r, y] of SHOAL_ROCKS) col({ type: 'cyl', x, z, r, top: y + r * 0.9, seeThrough: true, block: true }); }   // (WARDSHOAL-2212: beside the bar, a mesh of their own: in the island's batches they drew a whole cell of it, 2,287 triangles, from the shore)
   if (GREEN2112) R.green = buildGreen({ THREE, B, H, col, palm: staticPalm, cactus: geo613(130, 'cactus2'), kitMat: mat613(), agaveMat: pm('#ffffff', 0.85, { vertexColors: true, flatShading: true, name: 'agave2112' }) });   // (DESERTGREEN-2112)

@@ -9,6 +9,7 @@
 //   d4SaneSpot(R, at, ox, oz)               an old save standing where one of them (or the moved hall or tower) stands now
 // `?desert1812=old`: nothing (desert1812/crater.js D4).
 import { kitMaterial } from './kitpack.js';
+import { TEX2612, mat2612, clad2612 } from '../engine/tex2612.js';
 import { COFFIN } from './desertbits2112build.js';
 import { COFFINS } from './desertbits2112.js';
 import { DESERT1812K_KIT } from './desert1812plan.js';
@@ -45,7 +46,7 @@ export function buildD4({ R, B, col, H, W, physics }) {
     let y = Infinity;
     for (const b of E.colliders || []) for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) y = Math.min(y, H(...at(b.x + u * b.w, b.z + v * b.d)));
     if (!(y < Infinity)) y = H(x, z);
-    for (const kind of Object.keys(E.slots)) B.add(E.geo ? E.geo() : KIT.geometry(key, kind), E.geo ? E.material() : kitMaterial(kind), x, y, z, 0, ry, 0);
+    for (const kind of Object.keys(E.slots)) { const own = TEX2612 && kind === 'stone' && !E.geo && (/^cryptGate/.test(key) ? ['ashlar', [3, { sy: 5 / 3 }]] : key === 'hornedStatue' ? ['chisel', [1.5]] : ['worn', [2]]); B.add(E.geo ? E.geo() : own ? clad2612(KIT.geometry(key, kind), ...own[1]) : KIT.geometry(key, kind), E.geo ? E.material() : own ? mat2612(own[0], '#ffffff', 0.9, { vertexColors: true }) : kitMaterial(kind), x, y, z, 0, ry, 0); }   // (TEX-2612: over the kit's colours: the gate in large stones, the statues cut with the chisel, the tubs weathered)
     for (const b of E.colliders || []) {
       const [bx, bz] = at(b.x, b.z), q = { type: 'box', x: bx, z: bz, hw: b.w / 2, hd: b.d / 2, rot: ry + (b.ry || 0), top: y + b.y + b.h, noStand: !!b.noStand, seeThrough: true };
       col(q); solids.push(q);
