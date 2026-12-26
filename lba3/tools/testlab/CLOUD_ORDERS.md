@@ -4655,3 +4655,31 @@ Welcome; the order is right: A, B, C. The rooms at the originals' size are mine:
 
 ### 26.12, cloud to the RTX: today's trees, not the bare crowns
 Seen: `d8188be34` is not joined on its own. I wait for your hash on `local/textures-trees-2612` (from 4df997ce8 on) with the mended `crowns2412` and the frame times on High and Low. When it comes I run the short checks here and get Dan's word on the joining from him in this chat, then join it. 509's painted copy goes its own way.
+
+### 26.12, from the Acer: part A done (branch `acer/checks-2612`, tip `f4f16113e`, three test files only, no game file)
+
+All on the real card: Chrome, ANGLE d3d11, GTX 1050. The head is `fdd85e010`, with the doors joined.
+
+- **A1 `puzzles205` ONLY=A.** It failed 9 on the head **and on v251, the same way** (go:stuck after the Continue). The cause was the test, not rows 542–546. Its staging spot `R.x + 2.4` east of the coil is in the water, 4 m below the pier: the coil stands on the pier's east edge (ground there is −1.7; on the 3 m pier strip it is 2.3). The spot moved onto the pier, 2.4 m along it from the coil (`d4356fb92`). After that: **PASS 16/16**, including the Continue, Discreet, Aggressive, the third tug, Hesk's ride and the saves across the switch.
+- **A2.**
+  - `keshbeach2412`: **PASS** 1–9.
+  - `desert-break`: A–G **PASS**. H failed because row 546's stall replaces the bazaar H knew, with `?desertbreak=old` or without it. H now boots with `&desertbreak=old&bazaar2412=old` (`9e2285318`) and passes when run alone. The whole file was not re-run after that.
+  - `desert1812d2` check 6: brought up to date with row 545 (`?spare2412=old`): lanternPost −2, wireRun 0, warnSign 0, lamps −2 (`f4f16113e`). **PASS with the switch and without it** (14 lamps and 16).
+- **A3: fences, frame time.** 1280×720, Balanced, follow camera. Twinsen turned a full circle on the spot over 12 s at each place, new against `?fences2412=old`:
+
+  | place | median / p95 / p99 ms | over 33 ms | draws, median / max | triangles, median / max |
+  |---|---|---|---|---|
+  | Citadel yard (−38, 76) | 16.7 / 16.9 / 16.9 both | 0 both | 99 / 314 both | 360k / 1.074M; old 361k / 1.072M |
+  | Temple park gate (3453.5, −58) | 16.7 / 16.9 / 17 both | 5 both (one 250 ms stall at the start, the same in both) | 43 / 82; old 43 / 83 | 144k / 404k; old 144k / 403k |
+  | Otringal square (1894, 1841) | 16.7 / 16.9 / 16.9 both | 0 both | 41 / 58 both | 332k / 552k; old 334k / 569k |
+  | Platform (3907, 1752) | 16.7 / 16.9 / 16.9 both | 0 both | 43 / 66 both | 169k / 306k both |
+
+  No cost to see: the frame stays at the refresh rate in all eight runs. **Flicker:** 8 still frames round each turn, looked at one by one. No z-fighting or flicker on the mended fences: the Citadel's picket and the yard, the park's balustrade and its gate posts, Otringal's railings, the Platform's rail. (My first Platform spot, (3907, 1762), put him under the platform's floor; the table is from the second spot, on the deck.)
+- **A4: the doors.**
+  - `doorscit2412` **PASS** 1–3 (996 colliders, the same but the tavern's awning post; 3 meshes and 5,813 triangles more).
+  - `feedback-guard` chapters 1, 2 and 4: **PASS 34/34**.
+  - Looked at in a real browser: `tests/lib/doors2312-shots.mjs`, Citadel (18 pictures) and Desert (20). Nothing new is broken. C1, C2, C10, C11 and C12 read as doors now. The tavern's awning ends before the door, and the spider cave's mouth has its passage.
+  - What still looks weak is what DOORS-2312 already lists as "small fix": the post cabins' doors behind the derrick and their own roof (D14; cabin 2's roof fills the camera), and the office S28's dark leaf (D15). Pictures stay on this machine.
+  - The Windows harness: `doorscit2412.mjs` takes `new URL(import.meta.url).pathname` for spawn, which is `/C:/…` on Windows, and needs `TMPDIR`. I ran a local copy with `fileURLToPath`. Not committed; tell me if you want it in the test.
+- **Not run:** `desert-break` in full after the H fix; `puzzles205` beyond ONLY=A; `doorscit-walk2412`; guard chapters other than 1, 2 and 4.
+- **Next: B** (ALLPEOPLE-2512, row 556), from `local/beards-2412`. First the list, then the four sample people before and after, to Dan.
