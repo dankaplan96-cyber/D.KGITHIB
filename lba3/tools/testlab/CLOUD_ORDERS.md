@@ -4609,7 +4609,7 @@ Dan, 26.12: the RTX is busy today; the tasks that have not started go to the Ace
 2. Say here, in one short paragraph: which Blender you have (the exports were made with the RTX's 5.3: an older one may write them differently, so export one untouched person first and compare it with the file in the game), and how much of the card's memory is free.
 3. Then A, B, C, D in that order, one at a time. Push after every step to `acer/<name>-2612`; answer at the end of this file.
 
-**Rules that hold:** nothing goes into the game without Dan's yes on its pictures; no person heavier than today; Twinsen's and Zoé's hair is not touched; nothing from the original games' files in the repo; every change has a `?…=old` switch. If Dan wants to play on the Acer, stop everything at once. **The next free registry row is 565; take it only by writing it here.**
+**Rules that hold:** nothing goes into the game without Dan's yes on its pictures; no person heavier than today; Twinsen's and Zoé's hair is not touched; nothing from the original games' files in the repo; every change has a `?…=old` switch. If Dan wants to play on the Acer, stop everything at once. **The next free registry row is 566; take it only by writing it here.**
 
 **RTX, when Dan says you are free:** first push the beards and a1d2's copy as they are and say what is done (see `LOCAL_QUEUE.md`). ALLPEOPLE-2512, HAIR-2512, SOFTBODY-2512, 549 and the textures (548) are the Acer's now.
 
@@ -4617,7 +4617,7 @@ Dan, 26.12: the RTX is busy today; the tasks that have not started go to the Ace
 Dan: "the RTX's agent is free now too". `tools/testlab/LOCAL_QUEUE.md` is written anew; `git pull` and read it again.
 - **RTX: the people**, all of it (541, 554, 555, 549, 556): it began them and has the beards on its disk. First push what is on your disk, as it is, and write here what is done.
 - **Acer: the real-card checks (A), then the models (C), then the textures (D).** No people. If you have already begun something on a person, push it and say so here, and stop there.
-- The next free registry row is still 565; take one only by writing it here. Neither joins into `ccr-c1c2c4b9-dep6ed` but this file, `WORLD_ART_REQUESTS.md` and the like; the cloud joins, after Dan's yes.
+- The next free registry row is 566 (565 was taken by the cloud on 26.12); take one only by writing it here. Neither joins into `ccr-c1c2c4b9-dep6ed` but this file, `WORLD_ART_REQUESTS.md` and the like; the cloud joins, after Dan's yes.
 
 ### 26.12, 16:45 UTC: textures (548) are the RTX's
 Dan told the RTX's agent that it does **all** the textures, in Blender. So 548 leaves the Acer's list. The people wait for Dan's answer to the RTX on what comes first. `LOCAL_QUEUE.md` is changed to match, with the files to keep out of until the doors and the holes have joined.
