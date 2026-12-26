@@ -45,6 +45,7 @@ import { DESERTROOMS2112 } from './desertrooms2112.js';   // (DESERTROOMS-2112: 
 import { DLT2112, LAST_POSTS, shelfGround } from './desertlast2112.js';   // (DESERTLAST-2112: the climb's last two posts outside the way up; ?desertlast2112=old)
 import { climbRope } from './desertedge2112.js';   // (DESERTEDGE-2112: the climb's rope stops him; ?desertedge2112=old)
 import { PLACES } from './places2512.js';   // (PLACES-2512; ?places2512=old)
+import { POSTS } from './posts2612.js';   // (POSTS-2612; ?posts2612=old)
 
 
 export const E202 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('esmer202') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?esmer202=old)
@@ -702,7 +703,8 @@ function buildHangar(scene, physics) {
     const n = Math.ceil(Gy / 0.29), z0 = gz1 + 0.42 * n, L = 0.42 * n, ang = Math.atan2(Gy, L);
     k.add(rbox(0.06, 0.06, Math.hypot(L, Gy), 0.01), mt.teal, LX + 1.75, Gy / 2 + 0.95, (z0 + gz1) / 2, 0, { rx: ang });
     for (let i = 2; i < n; i += 3) k.add(rbox(0.06, 0.95, 0.06, 0.01), mt.teal, LX + 1.75, Gy * (i + 1) / n + 0.47, z0 - 0.42 * (i + 0.5));
-    B.col(LX + 1.75, (gz1 + z0 - 1.2) / 2, 0.06, (z0 - 1.2 - gz1) / 2, Gy + 1.0, { noStand: true, seeThrough: true });
+    if (POSTS) k.add(rbox(0.06, 0.98, 0.06, 0.01), mt.teal, LX + 1.75, 0.49, z0 - 0.03);   // (POSTS-2612: the rail's end on a post, solid to its end)
+    { const e = POSTS ? z0 : z0 - 1.2; B.col(LX + 1.75, (gz1 + e) / 2, 0.06, (e - gz1) / 2, Gy + 1.0, { noStand: true, seeThrough: true }); }
   }
   doorTo(B, R, 'esmerlobby', S.galleryDoor, BZ + 0.6, 0.8, { y: Gy }); entry(B, R, 'esmerlobby', S.galleryDoor, BZ + 1.9, 0);
   void foot;

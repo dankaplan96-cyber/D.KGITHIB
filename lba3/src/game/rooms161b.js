@@ -36,6 +36,7 @@ import { KCOL } from './principal68s2cols.js';
 import { mergeStatic } from '../engine/merge.js';
 import { ZFIGHT1812, roomFrameSlab, settleKit } from './zfight1812.js';
 import { PLACES } from './places2512.js';   // (PLACES-2512; ?places2512=old)
+import { POSTS } from './posts2612.js';   // (POSTS-2612; ?posts2612=old)
 
 export { ROOMS161 };
 // (FIGHT-1812c) ?fight1812=old: the mains room's divider at Door2 never cut, as before
@@ -313,7 +314,8 @@ export function buildOffice161(scene, physics) {
   put(36.1, 24.45, 0, P.officeChair, { color: '#2e4a48' }, { noStand: true, seeThrough: true });
   for (const [px, pz, y, c] of [[37.9, 26.6, 0, '#4a6e62'], [37.9, 27.45, 0, '#8a6a3a'], [37.9, 26.6, 0.7, '#3f6a8a']]) put(px, pz, 0, (kk) => P.cargoCrate(kk, { w: 0.7, h: 0.7, d: 0.75, color: c }), { y, noCol: y > 0 });
   // the queue to the counter: the museum's brass rope posts, reused (twelve years: the same posts, a new purpose)
-  { const q = [[30.9, 29.2], [30.9, 31.2], [30.9, 33.0]].map(([x, z]) => L(x, z)); for (const [x, z] of q) ropePost(k, x, z); for (let i = 0; i < q.length - 1; i++) rope(k, q[i][0], q[i][1], q[i + 1][0], q[i + 1][1]); for (const [x, z] of q) B.ccol(x, z, 0.16, 1.0, { noStand: true, seeThrough: true }); }
+  { const q = [[30.9, 29.2], [30.9, 31.2], [30.9, 33.0]].map(([x, z]) => L(x, z)); for (const [x, z] of q) ropePost(k, x, z); for (let i = 0; i < q.length - 1; i++) rope(k, q[i][0], q[i][1], q[i + 1][0], q[i + 1][1]); for (const [x, z] of q) B.ccol(x, z, 0.16, 1.0, { noStand: true, seeThrough: true });
+    if (POSTS) for (let i = 0; i < q.length - 1; i++) B.col((q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2, 0.04, Math.abs(q[i + 1][1] - q[i][1]) / 2, 0.95, { noStand: true, seeThrough: true }); }   // (POSTS-2612: the rope holds)
   // chairs for waiting along the divider to the hall, a stand of leaflets (connections, the meter, the water's price)
   for (const pz of [29.6, 30.5, 31.4]) put(27.85, pz, Math.PI / 2, (kk) => P.chair(kk, { pal: 'dark', cushion: '#2f6a7a' }));
   put(29.0, 28.6, 0.3, (kk) => P.infoStand(kk, { color: '#2f5a4a' }));

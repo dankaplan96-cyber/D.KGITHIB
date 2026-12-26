@@ -30,6 +30,7 @@ import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, canvasTex, table, chair, 
   filingCabinet, kettle, pot, jar, crate, barrel, pottedPlant, rug, hangingLamp, wallShelf, frame, counter, chest, bookStack, plate } from './props.js';
 import { sack, sackPile, basket, hanging, shelfGoods, goodsShelf, boxStack } from './roomdress.js';
 import { NOTCH613 } from './notch613.js';   // (NOTCH-613: the pilasters solid)
+import { POSTS } from './posts2612.js';   // (POSTS-2612; ?posts2612=old)
 
 export const ZHOMES = ['zh_pelleck', 'zh_nara', 'zh_oku', 'zh_bakery'];
 export const ZHOME_AT = { zh_pelleck: { x: 9800, z: -600 }, zh_nara: { x: 9900, z: -600 }, zh_oku: { x: 10000, z: -600 }, zh_bakery: { x: 10100, z: -600 } };
@@ -157,7 +158,7 @@ function nara(scene, physics) {
     });
   }
   k.add(rbox(5.4, 0.04, 1.0, 0.01), MAT.glass('#d8f4f8', 0.3), -0.5, 2.0, BZ + 0.6, 0, { rx: 0.35 });
-  for (const x of [-3.2, -0.5, 2.2]) k.add(rbox(0.05, 1.3, 0.05, 0.01), MAT.brass(), x, 1.35, BZ + 1.05);
+  for (const x of [-3.2, -0.5, 2.2]) { k.add(rbox(0.05, POSTS ? 2.0 : 1.3, 0.05, 0.01), MAT.brass(), x, POSTS ? 1.0 : 1.35, BZ + 1.05); if (POSTS) B.ccol(x, BZ + 1.05, 0.05, 2.0, { noStand: true, seeThrough: true }); }   // (POSTS-2612: to the floor)
   // the potting table on the right: soil, empty pots, a watering can; the order slate over it
   B.put(W / 2 - 0.5, -0.2, -Math.PI / 2, (kk) => { kk.add(rbox(1.6, 0.06, 0.7, 0.02), MAT.wood('honey'), 0, 0.82, 0); kk.add(rbox(1.5, 0.78, 0.6, 0.02), MAT.wood('dark'), 0, 0.4, 0); kk.add(rbox(0.6, 0.08, 0.4, 0.04), MAT.rubble('grey'), -0.4, 0.88, 0); for (let i = 0; i < 4; i++) kk.add(cyl(0.09, 0.07, 0.14, 10), MAT.paint('#b8623a', 0.7), 0.25 + (i % 2) * 0.2, 0.92, -0.1 + Math.floor(i / 2) * 0.2); kk.add(cyl(0.11, 0.12, 0.22, 10), MAT.paint('#3a8a7a', 0.4), 0.65, 0.96, 0.15); kk.add(cyl(0.015, 0.015, 0.3, 5), MAT.paint('#3a8a7a', 0.4), 0.8, 1.02, 0.15, 0, { rz: -0.9 }); return { hw: 0.8, hd: 0.36, top: 0.9 }; });
   k.add(plane(0.9, 0.56), MAT.map(slateTex(['XIL - CITADEL', '40 POTS', 'EVERY SHUTTLE']), 0.8), W / 2 - 0.03, 1.7, -0.2, -Math.PI / 2);

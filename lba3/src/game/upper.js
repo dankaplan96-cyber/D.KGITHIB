@@ -21,6 +21,7 @@ import { RoomBuilder } from './interiors.js';
 import * as P from './props.js';
 import { MAT, rbox, plane, cyl, torus, canvasTex } from './props.js';
 import { touch } from './story/reach.js';
+import { POSTS } from './posts2612.js';   // (POSTS-2612; ?posts2612=old)
 
 const esmer = () => ({
   floor: MAT.tiles('#e8dcc8', '#2f8a9a', '#a89880', false, 4), slab: MAT.stone('lav'), body: MAT.plaster('#f0e4f0'), low: MAT.tiles('#2f8a9a', '#e8b84a', '#5a4a5a', true, 6),
@@ -173,7 +174,11 @@ function buildArchive(scene, physics) {
       const l = Math.hypot(x1 - x0, z1 - z0, y1 - y0), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, my = (y0 + y1) / 2;
       k.add(cyl(0.025, 0.025, l, 6), br, mx, my + 0.95, mz, 0, { rz: z0 === z1 ? Math.PI / 2 : 0, rx: x0 === x1 ? Math.atan2(z1 - z0, y1 - y0) : 0 });
       const n = Math.max(2, Math.round(l / 0.9));
-      for (let i = 0; i <= n; i++) { const t = i / n; k.add(cyl(0.02, 0.02, 0.95, 6), br, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + 0.475, z0 + (z1 - z0) * t); }
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, y = y0 + (y1 - y0) * t, u = ((z1 - z0) * t) / TR;
+        const f = POSTS && y0 !== y1 ? (i === 0 ? y : Math.max(0, GY - (Math.floor(u + 1e-6) + 1) * 0.3)) : y, h = y + 0.95 - f;   // (POSTS-2612: each post of the stair's rail down to its own tread)
+        k.add(cyl(0.02, 0.02, h, 6), br, x0 + (x1 - x0) * t, f + h / 2, z0 + (z1 - z0) * t);
+      }
     };
     rail(SX1, GZ1, GX1, GZ1, GY, GY); rail(GX1, GZ0, GX1, GZ1, GY, GY); rail(SX1, GZ1, SX1, GZ1 + 7 * TR, GY, 0.3);
     B.col((SX1 + GX1) / 2, GZ1 + 0.02, (GX1 - SX1) / 2, 0.05, GY + 1.0, { noStand: true, seeThrough: true, bottom: GY - 0.2 });

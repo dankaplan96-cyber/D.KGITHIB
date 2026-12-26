@@ -48,6 +48,7 @@ import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the slot behind the s
 import { GALLERY613C } from './px613c.js';   // (PX-613C #3: the gallery's pillars and the way back up)
 import { GALLERY613 } from './softlock613.js';   // (SOFTLOCK-VK613: a way up south of the risen stones)
 import { sandCue, SAND_PRE } from './sandcue.js';   // (PLACES-164 §4: the gallery's stones give the cliffs' sign)
+import { POSTS } from './posts2612.js';   // (POSTS-2612; ?posts2612=old)
 
 // ================================================================ shared kit
 const GC = new Map();
@@ -1365,6 +1366,7 @@ function buildGallery(scene, physics) {
   const tape = [[-5.4, 6.8], [-5.4, 3.6], [-5.4, -0.2], [-5.4, -3.8]];
   tape.forEach(([x, z]) => k.at(x, DY, z, 0, () => { k.add(cyl(0.05, 0.06, 1.0, 8), MAT.paint('#e8b830', 0.5), 0, 0.5, 0); k.add(rbox(0.12, 0.08, 0.12, 0.02), hazard(), 0, 0.85, 0); }));
   for (let i = 1; i < tape.length; i++) if (i !== 2) k.add(pipe(sag([tape[i - 1][0], DY + 0.85, tape[i - 1][1]], [tape[i][0], DY + 0.85, tape[i][1]], 0.12, 6), 0.02, 0.05, 4), MAT.flat('#e8b830', 0.6), 0, 0, 0);
+  if (POSTS) for (let i = 1; i < tape.length; i++) if (i !== 2) B.col(-5.4, (tape[i - 1][1] + tape[i][1]) / 2, 0.06, (tape[i - 1][1] - tape[i][1]) / 2, DY + 1.0, { noStand: true, seeThrough: true, bottom: DY - 0.2 });   // (POSTS-2612: the tapes hold)
   k.at(-6.2, DY, 1.9, -0.4, () => { k.add(cyl(0.04, 0.04, 1.5, 6), iron(), 0, 0.75, 0); k.at(0, 1.6, 0.02, 0, () => signPlate(k, 0.9, 0.5, signMat(['DANGER', 'BRIDGE OUT'], { w: 320, h: 170, bg: '#6a2a24', emblem: false }))); });
   B.ccol(-6.2, 1.9, 0.12, DY + 2.0, { noStand: true, seeThrough: true });
   signCol((c) => { B.room.colliders.push(c); return B.physics.add(c); }, B.cx - 6.2 + Math.sin(-0.4) * 0.02, B.cz + 1.9 + Math.cos(-0.4) * 0.02, 0.5, 0.06, -0.4, DY + 1.95, { bottom: DY + 1.26 });   // (WORLD-SENSE P229: the 1 m plate at his head)
@@ -2081,10 +2083,13 @@ function buildCore(scene, physics) {
     k.add(torus(1.95, 0.05, 5, 8), hazard(), 0, 0.92, 0, Math.PI / 8, { rx: Math.PI / 2 });
     for (let s = 0; s < 2; s++) k.add(rbox(1.6, 0.45 * (s + 1), 0.5, 0.04), MAT.plates('#5a6670', 1), 0, 0.225 * (s + 1), 2.45 - s * 0.5);
     k.at(0, 0.92, -0.9, 0, () => P.console_(k, { w: 2.2, kinds: ['shaft', 'wave', 'radar'], levers: 3 }));
-    k.at(0, 0.92, 0, 0, () => P.railing(k, [[-1.8, -0.2], [-1.8, 1.4]], { h: 1.0 }));
-    k.at(0, 0.92, 0, 0, () => P.railing(k, [[1.8, -0.2], [1.8, 1.4]], { h: 1.0 }));
+    for (const s of [-1, 1]) k.at(0, 0.92, 0, 0, () => P.railing(k, POSTS ? [[s * 1.66, -0.2], [s * 1.66, 0.69], [s * 0.95, 1.4]] : [[s * 1.8, -0.2], [s * 1.8, 1.4]], { h: 1.0 }));   // (POSTS-2612: round the deck's edge; their ends hung beside it)
   });
   B.ccol(CP[0], CP[1], 2.0, 0.9, { seeThrough: true });
+  if (POSTS) for (const s of [-1, 1]) for (const [x0, z0, x1, z1] of [[1.66, -0.2, 1.66, 0.69], [1.66, 0.69, 0.95, 1.4]]) {   // (POSTS-2612: and they hold)
+    const lx = (s * (x0 + x1)) / 2, lz = (z0 + z1) / 2, a = Math.atan2(s * (x1 - x0), z1 - z0);
+    B.col(CP[0] + Math.cos(cpA) * lx + Math.sin(cpA) * lz, CP[1] - Math.sin(cpA) * lx + Math.cos(cpA) * lz, 0.05, Math.hypot(x1 - x0, z1 - z0) / 2, 1.92, { rot: cpA + a, noStand: true, seeThrough: true, bottom: 0.9 });
+  }
   for (let s = 0; s < 2; s++) { const [x, z] = [CP[0] + Math.sin(cpA) * (2.45 - s * 0.5), CP[1] + Math.cos(cpA) * (2.45 - s * 0.5)]; B.col(x, z, 0.8, 0.27, 0.45 * (s + 1), { rot: cpA }); }
   { const [x, z] = [CP[0] - Math.sin(cpA) * 0.9, CP[1] - Math.cos(cpA) * 0.9]; B.col(x, z, 1.12, 0.42, 2.6, { rot: cpA, noStand: true }); }
   R.console = B.world(CP[0] - Math.sin(cpA) * 0.9, CP[1] - Math.cos(cpA) * 0.9);

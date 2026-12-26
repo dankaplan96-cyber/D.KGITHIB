@@ -24,6 +24,7 @@ import * as THREE from 'three';
 import { RoomBuilder } from '../interiors.js';
 import { MAT, M, rbox, plane, cyl, sphere, lathe, torus, canvasTex, crate, barrel } from '../props.js';
 import { BALLASTRA_AT } from './common.js';
+import { POSTS } from '../posts2612.js';   // (POSTS-2612; ?posts2612=old)
 
 export const GROOMS = { tunnel: {}, kiln: {}, house: {} };
 
@@ -177,7 +178,16 @@ function buildKiln(scene, physics) {
   k.add(rbox(1.0, 0.7, 0.9, 0.03), MAT.wood('honey'), PW.x, 0.35, PW.z);
   const head = k.pivot(PW.x, 0.86, PW.z, 0);
   { const hm = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.07, 18), MAT.stone('sand', 1)); head.add(hm); const pot = new THREE.Mesh(new THREE.LatheGeometry([[0.001, 0], [0.14, 0], [0.17, 0.12], [0.12, 0.24], [0.13, 0.28]].map(([a, b]) => new THREE.Vector2(a, b)), 14), MAT.flat('#a88a6a', 0.9)); pot.position.y = 0.04; head.add(pot); }
-  k.add(cyl(0.03, 0.03, AY - 0.9, 6), MAT.cloth('#5a4632', '#3e3022'), AX + 0.82, (AY + 0.9) / 2, BZ + 0.95, 0, { rz: 0.05 });
+  if (!POSTS) k.add(cyl(0.03, 0.03, AY - 0.9, 6), MAT.cloth('#5a4632', '#3e3022'), AX + 0.82, (AY + 0.9) / 2, BZ + 0.95, 0, { rz: 0.05 });
+  else {   // (POSTS-2612: the belt hung beside the wheel, its end 0.9 m up: both its sides now, from the gear to a pulley on the wheel's box)
+    const z1 = PW.z - 0.52;
+    k.add(cyl(0.26, 0.26, 0.12, 16), bronze(), AX, 0.4, z1, 0, { rx: Math.PI / 2 });
+    for (const s of [-1, 1]) {
+      const a = new THREE.Vector3(AX + s * 0.8, AY, BZ + 0.55), b = new THREE.Vector3(AX + s * 0.25, 0.4, z1), d = a.clone().sub(b);
+      const g = cyl(0.03, 0.03, d.length(), 6).clone(); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
+      k.add(g, MAT.cloth('#5a4632', '#3e3022'), (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+    }
+  }
   B.col(PW.x, PW.z, 0.5, 0.45, 0.9, { block: true });
   B.put(PW.x + 0.9, PW.z + 0.6, -0.6, (kk) => { kk.add(cyl(0.2, 0.22, 0.05, 12), MAT.wood('honey'), 0, 0.5, 0); for (let i = 0; i < 3; i++) kk.add(cyl(0.025, 0.03, 0.5, 6), MAT.wood('dark'), Math.sin(i * 2.1) * 0.15, 0.25, Math.cos(i * 2.1) * 0.15); return { r: 0.22, top: 0.52 }; });
   // the kiln: a brick dome in the back right corner, its arched mouth, the glow inside
@@ -263,7 +273,8 @@ function buildHouse(scene, physics) {
   const H140 = globalThis.__ROOMS140 || null;
   if (!H140?.put(k, 'blCounter', CT.x, 0, CT.z)) { k.add(rbox(4.2, 1.05, 0.8, 0.03), MAT.wood('dark'), CT.x, 0.52, CT.z); k.add(rbox(4.4, 0.08, 0.95, 0.02), MAT.stone('slate', 1), CT.x, 1.08, CT.z); }
   B.col(CT.x, CT.z, 2.2, 0.45, 1.1, { block: true });
-  k.add(cyl(0.08, 0.1, 2.6, 8), bronze(), CT.x, 2.4, BZ + 0.5);
+  if (!POSTS) k.add(cyl(0.08, 0.1, 2.6, 8), bronze(), CT.x, 2.4, BZ + 0.5);
+  else { k.add(cyl(0.08, 0.1, 3.7, 8), bronze(), CT.x, 1.85, BZ + 0.5); k.add(cyl(0.2, 0.24, 0.1, 14), bronze(), CT.x, 0.05, BZ + 0.5); }   // (POSTS-2612: the scales' column to the floor, on a foot)
   k.add(rbox(3.6, 0.12, 0.12, 0.02), bronze(), CT.x, 3.7, BZ + 0.5);
   for (const s of [-1, 1]) { k.add(cyl(0.01, 0.01, 0.9, 4), MAT.iron(), CT.x + s * 1.7, 3.25, BZ + 0.5); k.add(lathe([[0.001, 0], [0.42, 0.02], [0.45, 0.1], [0.001, 0.06]], 14), bronze(), CT.x + s * 1.7, 2.75, BZ + 0.5); }
   k.add(lathe([[0.001, 0], [0.14, 0], [0.001, 0.3]], 8), bronze(), CT.x, 3.82, BZ + 0.5);

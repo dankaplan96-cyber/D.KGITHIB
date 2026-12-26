@@ -33,6 +33,7 @@ import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: the library's s
 import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
 import { CH1718 } from './ch1718.js';   // (CH17-HEAT: the column's joint and the harbour row's houses for heat17.js; ?ch1718=old as before)
 import { STALL_SPREAD } from './awningfade.js';   // (STALL-SPREAD, row 355: the second stall's box)
+import { POSTS } from './posts2612.js';   // (POSTS-2612; ?posts2612=old)
 
 
 export const EMB = { x: 46.5, z: 57, w: 10, d: 7, h: 4.2 };   // Zeelich's embassy (local metres; its door to the south)
@@ -274,7 +275,12 @@ export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, 
       col({ type: 'box', x: x - 0.3, z: z - 0.3, hw: 1.7, hd: 0.6, top: y + (STALL_SPREAD ? 2.15 : 0.95), noStand: true, ...(STALL_SPREAD ? { seeThrough: true } : {}) });
     }
     // the west landing: rails on its fence posts
-    for (const hy of [0.45, 0.9]) put(bbox(15.4, 0.08, 0.06, 0.01, 1), MS.plankDark, -97.5, gy(-97.5, 54) + hy, 54);
+    if (!POSTS) for (const hy of [0.45, 0.9]) put(bbox(15.4, 0.08, 0.06, 0.01, 1), MS.plankDark, -97.5, gy(-97.5, 54) + hy, 54);
+    else for (const [x0, x1] of [[-105.2, -102], [-102, -98.9], [-93.1, -89.8]]) {   // (POSTS-2612: it lay across the path and held nobody: open where the path goes through, solid beside it)
+      const x = (x0 + x1) / 2, L = x1 - x0, a = Math.atan2(gy(x1, 54) - gy(x0, 54), L), y = (gy(x0, 54) + gy(x1, 54)) / 2;
+      for (const hy of [0.45, 0.9]) put(bbox(L, 0.08, 0.06, 0.01, 1), MS.plankDark, x, y + hy, 54, 0, { rz: a });
+      col({ type: 'box', x, z: 54, hw: L / 2, hd: 0.1, rot: 0, top: y + 1.1, noStand: true, seeThrough: true });
+    }
     // washing lines: two posts, a line, cloths
     const CL = ['#f4eee0', '#3a7ac8', '#e8608a', '#f0c040', '#9ad0b0'].map((c) => pm(c, 0.95));
     for (const [x0, z0, x1, z1, sd] of [[-54.5, 35.5, -48.5, 38.5, 3], [-42.4, -13.6, -38.9, -17.2, 4], [-27, 50.5, -21, 50.5, 5]]) {

@@ -33,6 +33,7 @@ import { roomOcc } from './roomocc.js';
 import { touch } from './story/reach.js';
 import { warmFade } from '../engine/warmup.js';
 import { STRAIGHT } from './straight2412.js';   // (?straight2412=old)
+import { POSTS } from './posts2612.js';   // (POSTS-2612; ?posts2612=old)
 
 const Y0 = 6.0;
 export const LF = {
@@ -309,11 +310,13 @@ export function buildSkyFerry(game, Z) {
   for (const s of [-1, 1]) {
     const e = ST.edge[s < 0 ? 0 : 1], sl = ST.z1 - e;
     stat.add(rbox(0.14, 0.24, sl, 0.02), teal, ST.x + s * (ST.hw - 0.07), DT - 0.26, (e + ST.z1) / 2);
-    for (const z of [zIn, zOut]) { stat.add(rbox(0.07, 1.0, 0.07, 0.01), teal, ST.x + s * (ST.hw - 0.05), DT + 0.5, z); stat.add(rbox(0.12, 2.6, 0.12, 0.02), wood, ST.x + s * (ST.hw - 0.12), DT - 1.5, z); }
+    for (const z of [zIn, zOut]) { stat.add(rbox(0.07, 1.0, 0.07, 0.01), teal, ST.x + s * (ST.hw - 0.05), DT + 0.5, z); if (!POSTS) stat.add(rbox(0.12, 2.6, 0.12, 0.02), wood, ST.x + s * (ST.hw - 0.12), DT - 1.5, z); else stat.add(rbox(0.16, DT + 5.8, 0.16, 0.02), wood, ST.x + s * (ST.hw - 0.12), (DT - 0.2 - 6) / 2, z); }   // (POSTS-2612: the legs down through the cloud)
+    if (POSTS) stat.add(rbox(0.1, 0.12, zOut - zIn, 0.02), wood, ST.x + s * (ST.hw - 0.12), DT - 3.2, (zIn + zOut) / 2);
     stat.add(cyl(0.035, 0.035, zOut - zIn, 6), brass, ST.x + s * (ST.hw - 0.05), DT + 1.0, (zIn + zOut) / 2, 0, { rx: Math.PI / 2 });
     col({ type: 'box', x: ST.x + s * (ST.hw - 0.05), z: (zIn + zOut) / 2, hw: 0.06, hd: (zOut - zIn) / 2, rot: 0, top: DT + 1.05, noStand: true, seeThrough: true });
   }
   col({ type: 'box', x: ST.x, z: (ST.z0 + ST.z1) / 2, hw: ST.hw, hd: sL / 2, rot: 0, top: DT, seeThrough: true });
+  if (POSTS) for (const z of [zIn, zOut]) stat.add(rbox(ST.hw * 2 - 0.24, 0.12, 0.1, 0.02), wood, ST.x, DT - 3.2, z);   // (POSTS-2612: tied halfway down)
   // the stage's post on the shore: its sign (facing the lane) and its bell
   const MP = { x: ST.x - ST.hw - 0.2, z: ST.z0 + 0.35 };
   stat.add(rbox(0.14, 3.0, 0.14, 0.02), wood, MP.x, Y0 + 1.5, MP.z);

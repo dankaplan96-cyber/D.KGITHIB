@@ -55,6 +55,7 @@ import { KEY141 } from './vehicles141.js';
 import { mooredFerry2112 } from './ferry2112.js';
 import { V2212, DORAN2212, doranFloor } from './vehicles2212.js';   // (VEHICLES-2212: Doran's old boat; ?vehicles2212=old-dorans)
 import { STRAIGHT } from './straight2412.js';   // (?straight2412=old)
+import { POSTS } from './posts2612.js';   // (POSTS-2612; ?posts2612=old)
 
 // (stage 6, step 4: the island is ON by default; `?principal68=old` is the game without it, as it was. '1' and 'any'
 //  still mean what they did, so old links work.)
@@ -321,7 +322,7 @@ export function buildP68(scene, physics) {
 
   // --- the west landing: fields, a fence, a small pier, a cottage
   if (!P68S1) house(-111, 45, 7, 6, 3.0, { rot: 0.4 });
-  for (let i = 0; i < 6; i++) { const x = -90 - i * 3, z = 54, y = gy(x, z); B.add(boxGeo(), M.wood, x, y, z, 0, 0, 0, 0.14, 1.1, 0.14); }
+  for (let i = 0; i < 6; i++) { if (POSTS && i === 2) continue; const x = -90 - i * 3, z = 54, y = gy(x, z); B.add(boxGeo(), M.wood, x, y, z, 0, 0, 0, 0.14, 1.1, 0.14); }
   { const x = -126, z = 39, y = gy(x, z); if (!P68S3) B.add(boxGeo(), M.wood, x - 5, 0.65, z, 0, 0.3, 0, 10, 0.3, 2.4);   // (stage 3: the pier's deck, posts and head are principal68s3.js's; this collider is its walk)
     col({ type: 'box', x: x - 5, z, hw: 5, hd: 1.2, rot: 0.3, top: 0.95, bottom: -3 }); void y; }
   // --- ORDER-91: lamps (lit at dusk and night by the lighting stages: lightsky.js, the light pool's gain): iron posts,

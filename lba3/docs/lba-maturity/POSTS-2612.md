@@ -1,7 +1,9 @@
-# POSTS-2612: fences inside rooms, posts in the air (measured only)
+# POSTS-2612: fences inside rooms, posts in the air
 
 The owner, 25.12.2026: check the fences inside rooms and the posts in the air too; only measure and make a list, fix
-nothing at this stage. No game code was changed.
+nothing at this stage. 26.12, on the list and its pictures: "yes, mend all 14".
+
+The switch: `src/game/posts2612.js`, `?posts2612=old` is the game before it. The test: `tests/posts2612.mjs`.
 
 ## How it was measured
 
@@ -28,6 +30,28 @@ nothing at this stage. No game code was changed.
 | 12 | archive | One post of the stair's rail ends 0.2 m over its step | 4893, -2.5 | seen |
 | 13 | esmerhangar | The stair's handrail runs on past its last post and ends in the air | 13391.9, -0.5 | seen |
 | 14 | office | The rope between the brass stanchions is walked through | 1211.4, 11.8..15.6 | played |
+
+## What was done
+
+| # | Mended |
+|---|---|
+| 1 | The rails follow the deck's edge, stand on it and hold him; the steps stay open |
+| 2 | The tapes hold him; the open part between them, with the sign, stays |
+| 3 | The legs go down through the cloud, tied halfway |
+| 4 | The lamps, and the bare pole among them, are left out: there is nothing there to stand on |
+| 5 | Open where the path goes through (one post out), solid on both sides of it |
+| 6 | Both small trees stand on the ground beside the big ones |
+| 7 | Left out |
+| 8 | The stems grow up from the cliff's foot |
+| 9 | The column reaches the floor, on a round foot |
+| 10 | It was the potter's wheel's belt, hanging beside the wheel: now both its sides run from the gear to a pulley at the wheel |
+| 11 | All three posts reach the floor, and are solid |
+| 12 | Each post of the stair's rail stands on its own tread |
+| 13 | A post under the rail's end; the rail is solid to its end |
+| 14 | The rope holds him |
+
+The pieces our own code deals on the four isles touched stand where they stood (the test prints their count and sum,
+the same with and without the switch).
 
 ## Looked at and left
 

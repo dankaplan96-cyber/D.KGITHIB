@@ -483,8 +483,9 @@ export function flowerBed(P, { w = 2.4, d = 1.2, colors = ['#f0c030', '#e8608a',
   return P;
 }
 // giant flower: a curving stalk with a broad blossom (for the thin tall things round Mosquibee's hill)
-export function giantFlower(P, { h = 4.4, color = '#f0c030', seed = 1 } = {}) {
+export function giantFlower(P, { h = 4.4, color = '#f0c030', seed = 1, foot = 0 } = {}) {
   const r = rng(seed);
+  if (foot > 0.05) P.add(cached('egstem' + foot.toFixed(2), () => compose([[tint(tube([[-0.1, -foot - 0.1, 0], [0.06, -foot * 0.5, 0.04], [0, 0.02, 0]], 0.07, 6, 1), '#4a9a4a')]], true)), EM.vc());   // (POSTS-2612: at a cliff's edge the stem grows up from the cliff's foot)
   P.add(cached('egstalk' + h, () => compose([
     [tint(tube([[0, 0, 0], [0.12, h * 0.4, 0.05], [0.3, h * 0.8, 0.0], [0.35, h, 0]], 0.07, 6, 1), '#4a9a4a')],
     [tint(new THREE.SphereGeometry(0.4, 7, 4).scale(1.6, 0.18, 0.6), '#5aa850'), 0.25, h * 0.35, 0, 0, 0.3, 0.35],

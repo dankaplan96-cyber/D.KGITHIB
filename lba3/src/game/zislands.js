@@ -79,6 +79,7 @@ import { warmFade } from '../engine/warmup.js';
 import { LOADLIMIT, layout } from './fetchretry.js';   // (LOADLIMIT-2312, row 462: ?loadlimit=old)
 import { paving1912 } from './isles1912/otringal-paving.js';   // (ISLES-1912 I1a: Otringal's town paving)
 import { railSolid, place2512 } from './places2512.js';   // (PLACES-2512; ?places2512=old)
+import { POSTS, posts2612 } from './posts2612.js';   // (POSTS-2612; ?posts2612=old)
 // (#17: a batch that keeps nothing: esmerBuilding asked where a house's door would be, nothing drawn)
 const NO_BATCH = { add() { return this; }, addM() { return this; } };
 
@@ -120,7 +121,7 @@ export const hasIsland = (n) => !!LAYOUTS[n];
 // (for tools and tests: an island's analysis and plan, numbers only)
 export function planOf(name) {
   const S = STYLE[name] || {}; let L = LAYOUTS[name]; if (!L) return null;
-  if (S.layout) L = S.layout(L);
+  L = posts2612(name, L); if (S.layout) L = S.layout(L);
   if (W167 && S.w167?.layout) L = S.w167.layout(L);
   if (S.decks) L = deckLayout(L, S);
   const A = analyse(S.grade1912 ? S.grade1912(L) : L, S), P = planIsland(name, L, dealt1912(L, S, A), true);
@@ -453,6 +454,7 @@ function deckLayout(L, S) {
 // what our piece for an original object is, by its size (the original's look isn't used)
 function shapeOf(o, S = {}) {
   const big = Math.max(o.sx, o.sz), small = Math.min(o.sx, o.sz), h = rng((o.body + 1) * 7919)();
+  if (o.kind === 'out') { o.solid = false; return 'skip'; }   // (POSTS-2612)
   let s = S.shape?.(o) || null;
   if (s) {
     o.solid = !['skip', 'deck', 'pier', 'plant', 'slab'].includes(s) && (big >= 0.5 || s === 'tree' || s === 'staff');
@@ -1205,7 +1207,7 @@ function buildIsland(scene, physics, name, L, at) {
 function buildIsland0(scene, physics, name, L, at) {
   const ox = at.x, oz = at.z;
   const S = STYLE[name] || {}, CY = cloudYOf(S);   // (SKY-9: this island's cloud sea)
-  if (S.layout) L = S.layout(L);   // (Celebration: its later state's figure)
+  L = posts2612(name, L); if (S.layout) L = S.layout(L);   // (Celebration: its later state's figure)
   if (W167 && S.w167?.layout) L = S.w167.layout(L);   // (WORLD-167z: the style's own moves of the original's objects)
   if (S.decks) L = deckLayout(L, S);   // (the Lift Dock: its decks are its ground)
   const A = analyse(S.grade1912 ? S.grade1912(L) : L, S), { w, d, cx, cz, gx, gz } = A,   // (ISLES-1912, S.grade1912: the banks of Under Celebration's ways eased; the pieces dealt over the ground as it was)
@@ -1856,7 +1858,7 @@ function buildIsland0(scene, physics, name, L, at) {
         break;
       }
       case 'pole': {
-        if (S.flowerTrees) { const P = new EP.Place(B, o.x, y0, o.z, (o.beta / 4096) * Math.PI * 2); EP.giantFlower(P, { h: o.sy, color: ['#f0c030', '#e8608a', '#f4eee0', '#c050d0'][o.body % 4], seed: o.body + 1 }); }
+        if (S.flowerTrees) { const P = new EP.Place(B, o.x, y0, o.z, (o.beta / 4096) * Math.PI * 2); EP.giantFlower(P, { foot: POSTS ? y0 - (supportAt(o.x, o.z, y0 + 0.5, o) ?? y0) : 0, h: o.sy, color: ['#f0c030', '#e8608a', '#f4eee0', '#c050d0'][o.body % 4], seed: o.body + 1 }); }
         else { const P = new EP.Place(B, o.x, y0, o.z, 0); EP.pole(P, { h: o.sy, flag: (S.lines || ['#e8608a'])[o.body % (S.lines || [1]).length] }); }
         small({ type: 'cyl', x: o.x, z: o.z, r: 0.18, top, noStand: true });
         break;
