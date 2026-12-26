@@ -87,5 +87,8 @@ always('its prompt takes him down to the sewers', down === 'sewer', { ...r, down
 // ---------------------------------------------------------------- the tent's trapdoor: onto it, and down
 r = await ev(() => { const G = game; P.settle(); G.enterRoom('wtent', null, true, true); for (let i = 0; i < 30; i++) G.step(1 / 30); P.settle(); G.flags.sw_trap = true; G.room.trap.setOpen(true); const t = G.room.trap.at; P.go(t.x, t.z, { tol: 0.1, maxT: 60, fight: false }); for (let i = 0; i < 200 && (G.trans || G.room?.id === 'wtent'); i++) G.step(1 / 30); return G.room?.id; });
 always('the tent\'s open trapdoor takes him down', r === 'sewer', r);
+r = await ev(() => { const G = game; G.regions.ensure('bu_cata', 't'); G.enterRoom('bu_cata', null, true, true); for (let i = 0; i < 20; i++) G.step(1 / 30); const s = G.room.t163.sandBox, y0 = G.physics.groundAt((s.x0 + s.x1) / 2, (s.z0 + s.z1) / 2, 3), V = G.hero.pos.constructor; let n = 0, top = -1;
+  G.scene.traverse((m) => { if (!m.isInstancedMesh || m.name !== 'hole2512-inside') return; n += m.count; m.computeBoundingBox(); top = Math.max(top, m.boundingBox.clone().applyMatrix4(m.matrixWorld).max.y - y0); }); return { n, top: +top.toFixed(2) }; });
+check('the catacombs\' twelve burial niches go into the wall, under the height the view cuts it at (0.45)', r.n === 12 && r.top <= 0.45, r);
 const errs = report.fails.map((f) => f.kind + ': ' + f.text); always('no page error', !errs.length, errs.slice(0, 3));
 await browser.close(); console.log('VERDICT:', bad ? 'FAIL' : 'PASS'); process.exit(bad ? 1 : 0);

@@ -20,6 +20,7 @@
 //   ז the relief model beside the great relief: Twinsun in section, five vents, the vanes, the crystals, the fault, a lever
 // bu_cata (C163): the catacombs (ד); bu_old (O163): the tour's old last room (ה).
 // CONTRACT (story/temple163.js reads): R.t163 of each room; the ball targets in R.ballTargets (the story sets onHit)
+import { HOLES, opening, rect, inPit } from './holes2512.js';   // (HOLES-2512: real openings; ?holes2512=old)
 import { DOORS2312, SHAFTS2312, hatch2312, mouth2312 } from './doors2312.js';
 import * as THREE from 'three';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.js';
@@ -531,7 +532,17 @@ export function buildCata163(scene, physics, { gridRoom, RoomBuilder, T161_AT, p
   // the entrance: the Project's lamp and a crate of their tools: safe, lit
   T.worklamp(3.0, 6.8, 0); T.near(5.5, 10.8, (i, j) => T.crates(i, j, 2, false), 2, 1);
   // the bone shelves: the wall between the two walks, niches cut in its faces with old jars and bones of the burials
-  for (let i = 11; i <= 21; i += 2) for (const [j, f] of [[6.98, 1], [10.02, -1]]) k.at(X(i + 0.5), y0, Z(j), f > 0 ? 0 : Math.PI, () => { k.add(plane(0.7, 0.5), MAT.flat('#0e0b0a'), 0, 1.1, 0.01); k.add(rbox(0.8, 0.06, 0.16, 0.01), MAT.stone('sand', 1), 0, 0.84, 0.04); k.add(cyl(0.07, 0.08, 0.2, 7), MAT.flat('#c8b89a', 0.8), -0.15, 0.97, -0.04); k.add(sphere(0.08, 7, 5), MAT.flat('#e8dcc4', 0.8), 0.15, 0.95, -0.05); });
+  // (HOLES-2512: low in the wall, under the height the view cuts it at, each a hollow with its jar and skull; they were
+  //  black boards facing into the wall, standing in the air over its cut top)
+  if (HOLES) {
+    const O = opening(B.group, { pts: rect(0.72, 0.29), depth: 0.42, dark: 1.3, floorLit: 0.8, wall: 'slate', rim: { mat: MAT.stone('sand', 1), w: 0.06, h: 0.13 }, name: 'niche' });
+    O.inside.add(inPit([[cyl(0.06, 0.07, 0.17, 9), -0.17, -0.2, 0.06, -Math.PI / 2], [sphere(0.075, 9, 7), 0.15, -0.19, 0.07]], '#d8ccb0', 1.1));
+    const at = []; for (let i = 11; i <= 21; i += 2) for (const [j, f] of [[7, -1], [10, 1]]) at.push(new THREE.Matrix4().makeRotationX(f * Math.PI / 2).setPosition(X(i + 0.5), y0 + 0.25, Z(j) + f * 0.12));
+    O.g.updateMatrixWorld(true); const inv = O.g.matrixWorld.clone().invert(), ms = []; O.g.traverse((m) => { if (m.isMesh) ms.push(m); });
+    for (const m of ms) { const I = new THREE.InstancedMesh(m.geometry, m.material, at.length), L = inv.clone().multiply(m.matrixWorld); at.forEach((a, n) => I.setMatrixAt(n, a.clone().multiply(L)));
+      I.name = m.name; I.renderOrder = m.renderOrder; I.userData.keep = true; I.receiveShadow = m.receiveShadow; B.group.add(I); }
+    B.group.remove(O.g);
+  } else for (let i = 11; i <= 21; i += 2) for (const [j, f] of [[6.98, 1], [10.02, -1]]) k.at(X(i + 0.5), y0, Z(j), f > 0 ? 0 : Math.PI, () => { k.add(plane(0.7, 0.5), MAT.flat('#0e0b0a'), 0, 1.1, 0.01); k.add(rbox(0.8, 0.06, 0.16, 0.01), MAT.stone('sand', 1), 0, 0.84, 0.04); k.add(cyl(0.07, 0.08, 0.2, 7), MAT.flat('#c8b89a', 0.8), -0.15, 0.97, -0.04); k.add(sphere(0.08, 7, 5), MAT.flat('#e8dcc4', 0.8), 0.15, 0.95, -0.05); });
   // the north walk: sand drifted in (quiet underfoot); the south walk: the Project's planks over the old floor's pits (they rock)
   k.add(rbox(14 * CELL, 0.04, 5 * CELL - 0.2, 0.02), MAT.flat('#d8c08a', 0.95), X(16), y0 + 0.02, Z(4.5));
   for (let i = 9; i <= 22; i++) for (let j = 10; j <= 14; j += 2) {

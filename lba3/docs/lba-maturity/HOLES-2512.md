@@ -27,6 +27,7 @@ should be. No floor is cut, so no collider and no floor changes. `?holes2512=old
 | the temple's upper hall, the hoist (`temple163b.js`) | a dark board under the deck | the shaft the deck goes down |
 | the tavern's cellar, the drop to the sewers (`tavcellar.js`) | one flat brown shape | the rubble going down |
 | the well's cave, the ticks' split in the wall (`wellworks.js`) | two black boards on the wall | a ragged split that goes in |
+| the temple's catacombs, twelve burial niches (`temple163.js`) | black boards standing in the air over the cut wall | hollows low in the wall, a jar and a skull in each |
 
 The cover's words: "A Water Works cover. The old well-house shaft, down to the sewers." (`t163b_tw_cover`, and in Hebrew.) A new
 key, because the recorded voice of the old key says the old words; the new line has no recording yet.
@@ -35,13 +36,14 @@ key, because the recorded voice of the old key says the old words; the new line 
 
 A scan of every built area for dark surfaces (2,332), then pictures of the 75 that could be openings.
 
-- **Another branch's** (`cloud/doors-citadel-2412`): the temple's stair to the maze, the pit under the park's well, the
-  catacombs' hatch, and the black doorways of rooms and caves (temple, Hacienda, baths, School, Esmer base, sewers, dormitory).
+- **Mended by DOORS-2312 / DOORS-CITADEL-2412** (in the game's head since 26.12): the temple's stair to the maze, the pit under
+  the park's well, the catacombs' hatch (the last two looked at again after joining: real shafts), and the black doorways of rooms
+  and caves (temple, Hacienda, baths, School, Esmer base, sewers, dormitory).
 - **Good as they are**: the grates (the reactor's drain, sewers, vault, Hamalayi, pump room), the sewers' own hatches, the
   cistern the pipe goes into, the lighthouse's spiral, the mine's tunnels and the bees' gate (walls seen inside), barred gates and
   lattices, shut windows, the bread oven.
 - **Asked for as it is**: Citadel's dry well, black inside (WELLDARK-1612).
-- **Left**: the hotel lobby's two tall dark doorways (no way through; the doors branch moves their frame), the old rooms that only
+- **Left**: the hotel lobby's two tall dark doorways (no way through; DOORS-2312 moved their frame), the old rooms that only
   `?rooms161=old` shows.
 
 Test: `tests/holes2512.mjs` (`OLD=1`: the faults as they were).
