@@ -118,6 +118,7 @@ const KESH_PASS = { x0: -38.5, x1: -28.5, z0: -20.0, z1: -13.0, k: 1.0, soft: 1.
 import { buildD4, d4Clear, d4SaneSpot } from './desertd4.js';   // (DESERT-1812 D4: the crater's kit pieces; ?desert1812=old: none)
 import { CRATER1912, craterStrip, craterSurf, craterClear, crater1912SaneSpot } from './crater1912.js';   // (CRATER-1912: the crater as the original's; ?crater1912=old)
 import { CELL as FC, I0 as FI0, J0 as FJ0, NI as FNI, NJ as FNJ, UNIT as FU, WINDOW as FWIN, HEIGHTS as FHEIGHTS } from './desert1812/craterfine.js';   // (CRATER-1912: the original's every height over the crater)
+import { SOLID2612 } from './solid2612.js';
 import { W167T, VENT167, hall167, hallDrift167, MASK167_ROCKS } from './world167t.js';   // (WORLD-167t: the condenser hall's door and vents, the saguaros' arms; ?world167=old)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
@@ -2250,6 +2251,8 @@ export function* buildDesertSteps(scene, physics) {
   // sand drifted against the door (chapter 5 digs it out), and the plume once the steam runs through
   const drift = W167T ? hallDrift167(group, tm('sand', { color: '#f6deb0' }), RUINS, H)
     : mesh(group, new THREE.SphereGeometry(1.8, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.2, 0.75, 0.7), tm('sand', { color: '#f6deb0' }), RUINS.x, H(RUINS.x, RUINS.z + 1.6) - 0.1, RUINS.z + 1.6);
+  // (SOLID-2612: the heap stops him where it stands higher than his ankle; gone once it is dug out)
+  const heapCol = SOLID2612 && col({ type: 'cyl', x: RUINS.x, z: RUINS.z + 1.0, r: 2.3, top: drift.position.y + 1.35, bottom: drift.position.y - 1.5, block: true, seeThrough: true });
   // (FX-SOFT: the two plumes were hard white open cylinders: now soft puffs that rise from the pipes' tops, swell, wander
   //  and thin out, from the game's particle system, which the room's updaters get as their third argument)
   const plumes = [-1, 1].map((sx) => ({ sx, pl: new Plume({ rate: 11, rise: 2.5, h: 9.5, w0: 0.8, w1: 3.8, a: 0.6, add: 0.08, drift: 1.1 }) }));
@@ -2261,7 +2264,7 @@ export function* buildDesertSteps(scene, physics) {
   });
   R.ruins = {
     ...W(RUINS.x, RUINS.z), door: W(RUINS.x, RUINS.z + 1.6), stand: W(RUINS.x, RUINS.z + 3.6),
-    setDrift(b) { drift.visible = !!b; hall167door?.setShut(!!b); },   // (WORLD-167t: the door shut while the drift buries it; dug out, it is open)
+    setDrift(b) { drift.visible = !!b; if (heapCol) heapCol.enabled = !!b; hall167door?.setShut(!!b); },   // (WORLD-167t: the door shut while the drift buries it; dug out, it is open)
     setPlume(v) { plumeLevel = v; },
   };
 
