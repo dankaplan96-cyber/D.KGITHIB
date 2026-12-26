@@ -16,7 +16,7 @@
 //   - THE FLAT CAP'S PEAK (npckit179.js) was a box. Now it is a curved peak, round in front and lower at the sides.
 import * as THREE from 'three';
 const S = typeof location === 'undefined' ? '' : location.search || '', Q = (/[?&]soft2512=([^&#]*)/.exec(S) || [])[1] || '', is = (p) => !/[?&]people5=old\b/.test(S) && !new RegExp(`(^|,)old(-${p})?(,|$)`).test(Q);   // (?people5=old: ALLPEOPLE-2512's master switch, row 556)
-export const SOFT2512 = { nose: is('nose'), brows: is('brows'), ears: is('ears'), snout: is('snout'), buttons: is('buttons'), seams: is('seams'), peak: is('peak'), stats: {} };
+export const SOFT2512 = { nose: is('nose'), brows: is('brows'), ears: is('ears'), snout: is('snout'), buttons: is('buttons'), seams: is('seams'), peak: is('peak'), hands: is('hands'), stats: {} };
 if (typeof window !== 'undefined') window.__soft2512 = SOFT2512;
 
 // H: people2412.js's own tools ({ put, pieces, solid, far, ink, span, round, norm, at })
@@ -28,6 +28,7 @@ export function soft2512(M, H) {
   if (SOFT2512.brows) st.brows = brows(M, H, T) + tubes(M, H);
   if (M.L.race === 'bunny') { if (SOFT2512.ears) st.ears = ears(M, H, T); if (SOFT2512.snout) st.snout = snout(M, H, T); }
   if (SOFT2512.seams && M.L.race !== 'sphero') st.seams = seams(M, H);
+  if (SOFT2512.hands) st.hands = hands(M, H);
   if (SOFT2512.buttons) st.buttons = buttons(M, H);
   SOFT2512.stats[M.name] = st;
 }
@@ -170,6 +171,41 @@ function seams(M, H) {
 }
 
 // ---- the buttons: boxes of 12 triangles, no side over 5 cm, on the chest's front
+// ---- the hands, one pattern for almost everyone: a wrist of 16 triangles, a palm of 72 (five rings of eight and its end), three or four
+// fingers and a thumb of 48 (four rings of six, a point at each end). The palm was a mitten standing round the wrist like a cuff, the
+// fingers short stubs far apart under it. Now the palm grows out of the wrist, ends sooner and thinner, and the fingers are longer and
+// lie side by side. `levels`: the joints by their steps from one end.
+const RINGS = (I, n, from) => { const L = Array(n).fill(-1); L[from] = 0; for (let d = 0, more = true; more; d++) { more = false; for (const t of I) if (t.some((j) => L[j] === d)) for (const j of t) if (L[j] < 0) { L[j] = d + 1; more = true; } } const out = []; L.forEach((d, j) => (out[d] ??= []).push(j)); return out; };
+function hands(M, H) {
+  const { P } = M; let done = 0;
+  for (const sd of ['L', 'R']) {
+    const hb = P.bones.indexOf('hand' + sd), T = []; if (hb < 0) continue; for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (P.si[v * 4] === hb && P.sw[v * 4] > 0.5) T.push(v);
+    const nf = (T.length - 88) / 48 - 1; if (nf !== 3 && nf !== 4) continue;
+    const mid = (A, l) => mean(l.map((j) => A[j])), wr = joints(P, H, T.slice(0, 16)).A, pt = T.slice(16, 88), pj = joints(P, H, pt), hub = pj.A.findIndex((_, j) => pj.I.filter((t) => t.includes(j)).length === 8); if (wr.length !== 16 || pj.A.length !== 41 || hub < 0) continue;
+    const R = RINGS(pj.I, 41, hub).reverse(); if (R.map((l) => l.length).join() !== '8,8,8,8,8,1') continue;
+    const F = []; for (let k = 0; k <= nf; k++) { const t = T.slice(88 + 48 * k, 136 + 48 * k), j = joints(P, H, t); if (j.A.length !== 26) break; const l = RINGS(j.I, 26, 25); if (l.map((x) => x.length).join() !== '1,6,6,6,6,1') break; F.push({ t, ...j, l: l.reverse() }); }
+    if (F.length !== nf + 1) continue;
+    const top = mid(pj.A, R[0]), S = Math.hypot(...sub(pj.A[hub], top)), ax = H.norm(sub(pj.A[hub], top)), low = wr.slice().sort((a, b) => dot(b, ax) - dot(a, ax)).slice(0, 8), wc = mean(low), wd = H.norm(sub(wc, mean(wr.filter((p) => !low.includes(p))))), along = (p, d) => p.map((x, i) => x + d[i]), G = new Map();
+    // the palm: its first ring just under the wrist's skin and a little up, the second nearly the wrist's, the last two higher and thinner
+    R[0].forEach((j) => { const p = pj.A[j], d = sub(p, wc), h = dot(d, wd), u = H.norm(sub(d, wd.map((x) => x * h))); const w = low.map((q) => sub(q, wc)).sort((a, b) => dot(H.norm(b), u) - dot(H.norm(a), u))[0]; G.set(j, along(along(wc, wd.map((x) => x * (h - 0.16 * S))), sub(w, wd.map((x) => x * dot(w, wd))).map((x) => x * 0.97))); });
+    const pull = [0, 0.05, 0.05, 0.1, 0.13, 0.13], wide = [1, 0.95, 0.96, 0.88, 0.8, 1];
+    for (let r = 1; r < 6; r++) { const c = mid(pj.A, R[r]); for (const j of R[r]) G.set(j, along(pj.A[j].map((x, i) => c[i] + (x - c[i]) * wide[r]), ax.map((x) => -x * pull[r] * S))); }
+    pt.forEach((t, n) => pj.I[n].forEach((j, k) => H.put(M, t + k, G.get(j)))); H.round(M, pt);
+    // (its rim lit as the wrist beside it; the ledge over the fingers rounded off)
+    { const N = M.P.nrm, rim = new Set(R[0]); pt.forEach((t, n) => pj.I[n].forEach((j, k) => { if (!rim.has(j)) return; const d = sub(G.get(j), wc), h = dot(d, wd), u = H.norm(sub(d, wd.map((x) => x * h))); for (let i = 0; i < 3; i++) N[(t + k) * 3 + i] = u[i]; })); }
+    // (the fingers' triangles were of two shades by turns, lines across each: one shade now, the thumb's)
+    { const C = M.P.col === M.P0.col ? (M.P.col = M.P0.col.slice()) : M.P.col, th = F[nf].t[0] * 3; for (const f of F.slice(0, nf)) for (const t of f.t) for (let v = t * 3; v < t * 3 + 9; v++) C[v] = C[th + (v % 3)]; }
+    // the fingers: from the same root, longer, the middle ones most; a little fuller at the root, so that they touch
+    F.forEach((f, k) => {
+      const th = k === nf, c = f.l.map((l) => mid(f.A, l)), long = th ? 1.12 : nf === 4 ? [1.42, 1.55, 1.5, 1.36][k] : [1.42, 1.52, 1.4][k], fat = th ? [1, 1.08, 1.05, 1, 0.95, 1] : [1, 1.14, 1.12, 1.04, 0.95, 1], g = new Map();
+      f.l.forEach((l, r) => { for (const j of l) { const o = sub(f.A[j], c[r]); g.set(j, c[0].map((x, i) => x + (c[r][i] - x) * long + o[i] * fat[r])); } });
+      f.t.forEach((t, n) => f.I[n].forEach((j, i) => H.put(M, t + i, g.get(j)))); H.round(M, f.t);
+    });
+    done++;
+  }
+  return done;
+}
+
 function buttons(M, H) {
   const { P } = M, tb = P.bones.indexOf('torso'), T = []; for (let v = 0, n = P.pos.length / 3; v < n; v += 3) if (P.si[v * 4] === tb) T.push(v); let n = 0;
   for (const l of own(P, H, T).values()) for (const b of H.pieces(P, l)) {
