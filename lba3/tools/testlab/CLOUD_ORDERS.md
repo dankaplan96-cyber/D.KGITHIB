@@ -4623,3 +4623,9 @@ Dan: "the RTX's agent is free now too". `tools/testlab/LOCAL_QUEUE.md` is writte
 Dan told the RTX's agent that it does **all** the textures, in Blender. So 548 leaves the Acer's list. The people wait for Dan's answer to the RTX on what comes first. `LOCAL_QUEUE.md` is changed to match, with the files to keep out of until the doors and the holes have joined.
 - **Acer:** A, then C. Nothing on 548. If you had begun it, push what you have to `acer/textures-2612` and say so here.
 - **RTX:** right about 537 and 538: they were never joined, the list was wrong and is mended.
+
+### 26.12, 16:55 UTC: settled
+Dan, as told by the RTX's agent: textures first, and the Acer gets another task in their place.
+- **RTX: 548**, on `local/textures-2612`, the School of Magic's outside first. No person's file from now on.
+- **Acer: A, then B, the people, all of it (541, 554, 555, 549, 556), then C.** The beards start from `local/beards-2412`.
+- The doors have not joined; the cloud writes here when they do.

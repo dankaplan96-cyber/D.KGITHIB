@@ -2,29 +2,26 @@
 
 Dan, 26.12: first "the RTX is busy, we move to the Acer", then, the same afternoon: **the RTX is free too.** So both work, and the list is split by what each has begun and by files, so that they never meet. What each task asks stays where it was written (row numbers: `docs/lba-maturity/FEEDBACK-REGISTRY.md`).
 
-**In one line: the RTX has the textures and the beards. The Acer has the real-card checks and the models. The cloud has the code, and is the only one that joins.**
-
-**The people (554, 555, 549, 556) hang on Dan's answer to the RTX, asked 26.12: what comes first?** Textures first: the people go to the Acer, after its A and C. People first: the RTX does them, and the textures wait for it. Until the answer is written at the end of `CLOUD_ORDERS.md`, nobody starts them.
+**In one line: the RTX has all the textures. The Acer has the real-card checks, all the people and the models. The cloud has the code, and is the only one that joins.** (Dan, 26.12, to the RTX: "textures first", and the Acer gets another task in their place: the people.)
 
 ## Who owns what
 One owner a task and a file. What is not in your column you do not touch; if you need it, write it at the end of `CLOUD_ORDERS.md`.
 
 | | RTX 4060 | Acer | cloud |
 |---|---|---|---|
-| **People** | 541 beards (begun); the rest as Dan answers | the rest, if the RTX has the textures first | 558 people in two places |
+| **People** | none: no person's file from now on | all of it: 541 beards (from `local/beards-2412` 761fe8bc7), 554 hair, 555 sharp lines, 549 rabbits, 556 the round over everyone | 558 people in two places |
 | **Models** | | hangar's cover (C1), barrier (C2), handset (C3), pictures of the new ship (C4) | the hangar's drawing for Dan, how the barrier opens |
 | **Textures** | 548, all of them (Dan to the RTX, 26.12: "ALL the textures: trees, rocks, walls, doors"; the Temple of Bù and the magic school's outside have none) | | |
-| **Real-card checks** | its own people's | all of A | says what to look at |
+| **Real-card checks** | its own textures' | all of A, and its own people's | says what to look at |
 | **Finished branches** | its own `local/...-2412`: no more changes to them | | reads and joins them |
-| **Files** | `tools/blender/` sources and exports of people, `people2412.js`, `handjoint2412.js`, `hudwarm.js`, `title2412.js`, texture and material files | new model files | the rest of `src/` |
+| **Files** | texture and material files, `hudwarm.js`, `title2412.js`, `stagewarm.js`, `camera.js` until 537 and 538 have joined | `tools/blender/` sources and exports of people, `people2412.js`, `handjoint2412.js`, `hairkit2412.js`, `moustache2412.js`, new model files | the rest of `src/` |
 | **Branches** | `local/<name>-2612` | `acer/<name>-2612` | `cloud/<name>-2612` |
 
-## The RTX's list
-1. Its old work is on origin since 26.12, 16:35 UTC. `title-2412` can be read and joined by the cloud. Still to finish, short: a last browser run each for `talksearch-2412` (537, `camera.js`) and `shoppics-2412` (538, `stagewarm.js`); the game's pictures and the body suites for `beards-2412` (541). `titleprog-2612` is in progress.
-2. **548, textures, in Blender: the whole game.** A sample of one place first, before and after, Dan's word, then place by place. The low poly stays, and so do frame time and memory: measure both. A new texture is baked by us; nothing from the original games' files.
-3. The people, if Dan puts them first.
+## The RTX's list, in this order (`local/textures-2612`)
+1. **548, textures, in Blender: the whole game.** First a sample to Dan: the School of Magic from outside (wall, door, rock, tree), before and after; then the Temple of Bù; then region by region. The low poly stays, and so do frame time and memory: measure both. A texture is made by us; nothing from the original games' files.
+2. In between, short: a last browser run each for `talksearch-2412` (537) and `shoppics-2412` (538); `titleprog-2612`. `title-2412` can be read and joined by the cloud as it is.
 
-**Where textures would meet work that is still open:** the doors' branch touches `temple161.js`, `temple163.js`, `wizards.js` (the magic school), `desert.js`, `town.js`, `interiors.js`, the `rooms161*.js`, `keyrooms.js`, `spaceport.js`; the game tester's `cloud/holes-2512` touches `temple163b.js`, `rooms161b.js`, `rooms161d.js`, `tavcellar.js`, `wellworks.js`. So until the cloud writes here that both have joined: make the textures and the shared materials, take the sample outdoors (trees, rocks, a house on Citadel Island), and do not edit those files.
+**Where textures meet work that is still open:** the doors' branch touches `temple161.js`, `temple163.js`, `wizards.js`, `desert.js`, `town.js`, `interiors.js`, the `rooms161*.js`, `keyrooms.js`, `spaceport.js`, `waysin2312.js`; the game tester's `cloud/holes-2512` touches `temple163b.js`, `rooms161b.js`, `rooms161d.js`, `tavcellar.js`, `wellworks.js`. Until the cloud writes at the end of `CLOUD_ORDERS.md` that they have joined: in those files only the look of a material, no shape, and no door leaf.
 
 ## The Acer's list, in this order
 ### A. First, short: what only a real card can tell (about one sitting)
@@ -33,8 +30,8 @@ One owner a task and a file. What is not in your column you do not touch; if you
 3. Frame time with and without `?fences2412=old` (Citadel, temple park, Otringal, Platform), and flicker (faces in one place): a slow turn of the camera at each.
 4. The doors, once the cloud writes that they have joined: guard 1, 2, 4, `doorscit2412`, and a look at each door in a real browser.
 
-### B. The people: only if Dan's answer sends them here (see the top)
-Then as ORDER ALLPEOPLE-2512 says, the first sample four people without a beard.
+### B. The people, in Blender: ORDER ALLPEOPLE-2512 (row 556), the large job
+The order as written in `CLOUD_ORDERS.md`, "on the RTX" read as "on the Acer". Begin from `local/beards-2412`: built for everybody, Dan has approved only Ker'aooc's beard; pictures in the game and the body suites are still to do. First the list, then **four people to Dan, before and after, in the game:** the girl with the floating plaits, the bald man with the grey balls, the one with the leaf of hair, the rabbit scholar (549). Then group by group; each group joins after his yes. The hands joined in 533 are the start for 555's.
 
 ### C. Models, in Blender (the skill `blender-mesh`)
 1. The hangar on Desert Island (`condB`): the craft's cover as cloth that hangs and folds, not a board. The hangar itself **only after Dan has said yes to the cloud's drawing**.
