@@ -15,7 +15,7 @@ const say = (p, n, d, t = '') => { if (!p) bad++; console.log(p ? 'PASS' : 'FAIL
 const check = (n, v, d) => say(OLD ? !v : v, n, d, OLD ? '(old: the fault is there)' : ''), always = (n, v, d) => say(v, n, d);
 
 // ---------------------------------------------------------------- the pictures: what is seen in each opening
-// [name, area, where, open it, half width, half depth, turn, things in it put away]
+// [name, area, where, open it, half width, half depth, turn, the side it is seen from]
 const W8 = "(await import('/src/game/wave8world.js')).W8.hatch", FW = "(await import('/src/game/francosworld.js'))";
 const PLACES = [
   // (the split in the well cave's wall stands upright: seen in the pictures, not here)
@@ -24,15 +24,15 @@ const PLACES = [
   ['the Water Office\'s valve hatch', 'office', 'G.room.valveHatch', 'G.room.valveHatch.setOpen(true)', 0.42, 0.42, 0],
   ['the survey\'s hatch in the desert', 'desert', 'S.depth.gz', 'f.dx_gaze_dug=f.dx_gaze_open=true;S.depth.setGaze()', 0.4, 0.4, 0.4],
   ['the cellar\'s loose tile', 'cellar', 'S.kit2.tin', 'f.e2_tin=true;S.kit2.applyFlags();S.kit2.tin.tin.visible=false', 0.21, 0.21, 0.12],
-  ['the cellar hatch on Zeelich', 'zeelich', '({x:2360.875,z:-13.9,y:G.physics.groundAt(2360.875,-15.5,8)})', W8 + '.setOpen(1)', 0.25, 0.36, 0],
+  ['the cellar hatch on Zeelich', 'zeelich', '({x:2360.875,z:-13.9,y:6.03})', W8 + '.setOpen(1)', 0.25, 0.36, 0, Math.PI],
   ['a hole the Francos dug', 'isle_knartas', `(async()=>{const m=${FW};m.clearHoles();const s=m.FW.seat;return m.digHole(G,s.x+2.6,s.z+2.2)})()`, '', 0.24, 0.24, 0],
-  ['the park\'s old well', 'desert', '(()=>{const w=G.regions.ensure("desert").dp3.well;return {x:w.x,z:w.z,y:G.physics.groundAt(w.x+1.9,w.z,40)+0.77}})()', 'G.regions.ensure("desert").dp3.setWellOpen(true)', 0.45, 0.45, 0],
+  ['the park\'s old well', 'desert', '(()=>{const D=G.regions.ensure("desert").dp3;D.setWellOpen(true);const w=D.wellDoor;return {x:w.x,z:w.z-1.2,y:G.physics.groundAt(w.x+1.9,w.z,40)+0.77}})()', 'G.regions.ensure("desert").dp3.setWellOpen(true)', 0.45, 0.45, 0],
   ['the fitter\'s hatch in Kesh', 'desert', '({x:3348.05,z:-26.27})', '{const o=[];G.scene.traverse(m=>{if(/^dp4 hatch/.test(m.name))o.push(m)});for(const m of o)m.visible=/open/.test(m.name)}', 0.36, 0.36, 0],
-  ['the hoist\'s shaft in the temple', 'buhall', '({...G.room.t163b.hoistW,y:G.room.t163b.yT-0.18})', 'G.room.t163b.hoist.set(0,false)', 0.55, 0.75, 0],
+  ['the hoist\'s shaft in the temple', 'buhall', '({x:G.room.t163b.hoistW.x,z:G.room.t163b.hoistW.z-0.45,y:G.room.t163b.yT-0.18})', 'G.room.t163b.hoist.set(0,false)', 0.36, 0.24, 0],
   ['the drop in the tavern\'s cellar', 'tavcellar', "(()=>{const o=G.regions.centreOf('tavcellar');return {x:o.x-4.9,z:o.z+1,y:0}})()", '', 0.8, 0.8, 0],
 ];
-for (const [name, room, at, on, hw, hd, ry] of PLACES) {
-  const r = await ev(async ({ room, at, on, hw, hd, ry }) => {
+for (const [name, room, at, on, hw, hd, ry, side = 0] of PLACES) {
+  const r = await ev(async ({ room, at, on, hw, hd, ry, side }) => {
     const G = game, S = G.story, f = G.flags, AF = (async () => {}).constructor, run = (c) => new AF('G', 'S', 'f', c)(G, S, f), h = G.hero;
     if (room) { G.regions.ensure(room, 't'); if (G.room?.id !== room) G.enterRoom(room, null, true, true); } else if (G.room) G.exitRoom({ x: -36, z: 2.4, a: 0 }, true, true);
     for (let i = 0; i < 30; i++) { if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(1 / 30); }
@@ -41,17 +41,17 @@ for (const [name, room, at, on, hw, hd, ry] of PLACES) {
     h.pos.set(p.x + 5, G.physics.groundAt(p.x + 5, p.z + 5, y + 2), p.z + 5); if (room === 'tavcellar') h.pos.copy(new V(p.x - 3.4, 2.4, p.z - 1.5));
     if (on) await run(on); for (let i = 0; i < 6; i++) G.step(1 / 60); if (on) await run(on);
     const hid = [h.rig.root]; for (const n of G.npcs) if (n.rig?.root && Math.hypot(n.pos.x - p.x, n.pos.z - p.z) < 6) hid.push(n.rig.root); const was = hid.map((o) => o.visible); hid.forEach((o) => { o.visible = false; });
-    const c = new V(p.x, y + 0.05, p.z), a = (ry ?? 0) + 0.2, d = 4 * 0.41 / Math.tan(C.fov * Math.PI / 360);
+    const c = new V(p.x, y + 0.05, p.z), a = (ry ?? 0) + 0.2 + side, d = 4 * 0.41 / Math.tan(C.fov * Math.PI / 360);
     C.position.set(c.x + Math.sin(a) * d * 0.6, c.y + d * 0.8, c.z + Math.cos(a) * d * 0.6); C.lookAt(c); C.updateMatrixWorld(); G.renderer.render();
     const cv = document.createElement('canvas'), src = G.renderer.canvas; cv.width = 960; cv.height = 640; const x = cv.getContext('2d'); x.drawImage(src, 0, 0, 960, 640);
     const L = [], rr = ry ?? 0; for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const lx = i / 4 * hw * 0.85, lz = j / 4 * hd * 0.85, q = new V(c.x + Math.cos(rr) * lx + Math.sin(rr) * lz, c.y, c.z - Math.sin(rr) * lx + Math.cos(rr) * lz).project(C);
       const px = x.getImageData(Math.round((q.x + 1) * 480), Math.round((1 - q.y) * 320), 1, 1).data; L.push(Math.round(0.21 * px[0] + 0.72 * px[1] + 0.07 * px[2])); }
     hid.forEach((o, i) => { o.visible = was[i]; }); L.sort((m, n) => m - n); let one = 0; for (const v of L) one = Math.max(one, L.filter((q) => q >= v && q <= v + 3).length);
     return { room: G.room?.id ?? 'citadel', dark: L[8], light: L[72], one: +(one / L.length).toFixed(2) };
-  }, { room, at, on, hw, hd, ry });
+  }, { room, at, on, hw, hd, ry, side });
   if (process.env.SHOW) await page.screenshot({ path: `${process.env.SHOW}/${name.replace(/[^a-z]+/gi, '-')}.jpg`, type: 'jpeg' });
-  // one: the most of the opening that is one tone. A flat sheet is one tone; walls going down are many
-  check(`${name}: its walls are seen going down into the dark`, r.one < 0.5 && r.dark < 60, r);
+  // one: the most of the opening that is one tone. A flat sheet is one tone; walls going down are many. (Measured: the sheets 0.75 to 1; walls 0.12 to 0.63, the shallow holes in plain earth the most)
+  check(`${name}: its walls are seen going down into the dark`, r.one < 0.7 && r.dark < 60, r);
 }
 
 // ---------------------------------------------------------------- Citadel's square, played by keys
