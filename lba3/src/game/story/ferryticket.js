@@ -176,7 +176,7 @@ export class FerryTicket extends ChapterBase {
           g.hud.stats?.(h);
           board(o.d, paid ? 'ft_hand_paid' : 'ft_hand_sold');
         } else { f.ft_owe = (f.ft_owe || 0) + 1; board(o.d, 'ft_hand_free'); }
-      });
+      }, { purse: true });
     });
     return true;
   }
@@ -211,7 +211,7 @@ export class FerryTicket extends ChapterBase {
         g.hud.toast('sh_toast_carry', { n: t('it_' + k), c: f[k] });
         g.save(false);
         this.chain([['ines', line]]);
-      });
+      }, { purse: true });
     });
     return true;
   }

@@ -28,10 +28,11 @@ const ORIG = {
   fromS11b: ['bu_ship', 38, 31, PI / 2], fromCraft: ['bu_ship', 22, 21, PI / 2], craftIn: ['bu_craft', 11, 18.5, PI],
 };
 // the exits and arrivals as they were (?templedoors=old), in cells
+// (bu_ship's way into the craft: 18.43 since OLDSHIP-2312, whose foot is longer; 16.9 before)
 const OLD = {
   buhall: { exits: [['bu70-out', 0.35, 57.5], ['bu161-park', 57.5, 0.35], ['butemple', 10.4, 20.5]], entries: { park: [57.5, 2.8], bu_well: [57.5, 7.0], butemple: [15.8, 20.5] }, spawn: [2.3, 57.5] },
   butemple: { exits: [['buhall', 2.5, 63.4], ['bu_ship', 26.4, 30.5]], entries: { buhall: [2.5, 59.6], bu_ship: [20.8, 30.5] } },
-  bu_ship: { exits: [['butemple', 26.95, 35.5], ['bu_craft', 16.9, 18.5]], entries: { butemple: [24.6, 35.5], bu_craft: [18.5, 15.0] } },
+  bu_ship: { exits: [['butemple', 26.95, 35.5], ['bu_craft', 18.43, 18.5]], entries: { butemple: [24.6, 35.5], bu_craft: [18.5, 15.0] } },
   bu_craft: { exits: [['bu_ship', 18.5, 10.5]], entries: { bu_ship: [14.0, 10.5] } },
 };
 

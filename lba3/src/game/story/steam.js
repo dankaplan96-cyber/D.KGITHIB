@@ -8,6 +8,7 @@
 // a burst of geysers, and the plumes rise from the condensers instead of the oasis. Zoé, by Ilka's radio,
 // has found the second vent: in the Hamalayi ice. The ferry has gone, recalled without Dallan; Hesk launches
 // FunFrock's cargo glider from the hangar roof. → chapter 6 (The Pass).
+import { SOLID2612 } from '../solid2612.js';   // (SOLID-2612: the heap at the hall's door is solid: reached from round it)
 import * as THREE from 'three';
 import { ChapterBase } from './base.js';
 import { CRITIC } from '../critic2412.js';
@@ -116,7 +117,7 @@ export class Steam extends ChapterBase {
     if (!this.isCur()) return;
     this.test.interactables(consider, dist);
     if (r === 'desert') {
-      if (f.c5_planned && !f.c5_dug) consider(dist(D.ruins.door.x, D.ruins.door.z), 2.4, { kind: 'c5drift', label: f.c5_shovel ? 'p_dig' : 'p_look' });
+      if (f.c5_planned && !f.c5_dug) consider(dist(D.ruins.door.x, D.ruins.door.z), SOLID2612 ? 3.0 : 2.4, { kind: 'c5drift', label: f.c5_shovel ? 'p_dig' : 'p_look' });
       if (f.c5_jar && !f.c5_water) {
         // (a pilot tester could not fill the jar, 28.11: it answered only within 2.2 m of one spot on the pond's east rim;
         //  now anywhere along the water's edge: the rim point nearest Twinsen, plus the old spot)

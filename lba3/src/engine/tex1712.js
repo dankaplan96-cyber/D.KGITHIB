@@ -47,6 +47,7 @@ const hasBone = (o) => { for (let p = o; p; p = p.parent) if (p.isBone || p.isSk
 function tiledScale(m) {
   const t = m?.map;
   if (!t || !t.isTexture || t.isRenderTargetTexture || t.isVideoTexture || t.channel !== 0 || !t.source) return null;
+  if (t.userData?.sheet) return null;   // (TEX-2612: a sheet of parts laid on corner by corner, the plants' green2612.js, is no tile)
   if (t.wrapS !== THREE.RepeatWrapping || t.wrapT !== THREE.RepeatWrapping) return null;
   if ((m.transparent && m.depthWrite === false) || m.alphaTest > 0 || m.visible === false) return null;
   if (t.matrixAutoUpdate) t.updateMatrix();

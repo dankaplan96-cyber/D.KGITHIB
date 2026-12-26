@@ -41,7 +41,11 @@ const a = await ev(async () => {
   R.ruins.setDrift(false); out.hallDug = { shut: o('w167 hall shut')?.visible, open: o('w167 hall open')?.visible, drift: o('w167 hall drift')?.visible };
   R.ruins.setDrift(true);
   out.vents = [-1, 1].map((s) => w.col(3412 + s * M.VENT167.x, 47.8, 0.05));
-  w.place(R.ruins.stand.x, R.ruins.stand.z, Math.PI); out.toDoor = w.go(R.ruins.door.x, R.ruins.door.z, { tol: 0.9 });
+  // (SOLID-2612, row 560: the heap is solid while it is there: walked at from three sides, he stops before it, his feet on
+  //  the ground beside it; still near enough to dig, 3.0 m; dug out, he walks to the door)
+  const push = (x, z) => { const D = R.ruins.door; w.place(x, z); const h = G.hero; for (let i = 0; i < 160; i++) { const dx = D.x - h.pos.x, dz = D.z - h.pos.z, d = Math.hypot(dx, dz) || 1; if (d < 0.1) break; G.physics.move(h, dx / d * 0.05, dz / d * 0.05); } return +Math.hypot(h.pos.x - D.x, h.pos.z - D.z).toFixed(2); };
+  out.heap = [[0, 4.2], [-4.2, 1.6], [4.2, 1.6]].map(([dx, dz]) => push(R.ruins.door.x + dx, R.ruins.door.z + dz));
+  R.ruins.setDrift(false); w.place(R.ruins.stand.x, R.ruins.stand.z, Math.PI); out.toDoor = w.go(R.ruins.door.x, R.ruins.door.z, { tol: 0.9 }); R.ruins.setDrift(true);
   // the mesa's drifts: recorded, each inside the rim (half 7.5) and on the concrete or the lid
   const adds = [], EB = E.EB; M.mesaDrifts167({ add: (g, m, x, y, z, rx, ry, rz, sx, sy, sz) => adds.push({ x: x - EB.mound.x, y, z: z - EB.mound.z, sx, sz, ry }) }, null, EB.mound.x, EB.mound.z, EB.top.y, EB.lid.y, EB.family);
   // (unturned: each axis its own radius; turned: the larger on both)
@@ -65,7 +69,7 @@ const a = await ev(async () => {
 console.log('INFO A', JSON.stringify(a));
 check('A1 the condenser hall: its door shut behind the drift in chapter 4; dug (the story\'s setDrift), the drift gone and the door open; back again', a.hall0.shut === true && a.hall0.open === false && a.hall0.drift === true && a.hallDug.shut === false && a.hallDug.open === true && a.hallDug.drift === false, { a: a.hall0, dug: a.hallDug });
 check('A2 its two vents upright against the side walls, each a solid post from the sand to over the roof', a.vents.every((v) => v.length === 1 && v[0].top > v[0].g + 2.5), a.vents);
-check('A3 the door\'s spot reached on foot from the stand before it (the drift is sand he wades)', a.toDoor.d < 1.0, a.toDoor);
+check('A3 the heap before the door is solid (he stops 1.5 to 2.9 m from the door\'s spot from three sides, near enough to dig); dug out, the door\'s spot is reached on foot', a.heap.every((d) => d > 1.5 && d < 2.9) && a.toDoor.d < 1.0, { heap: a.heap, toDoor: a.toDoor });
 check('A4 the mesa\'s drifts, all inside the top\'s rim (7.5 m) and on the concrete or the lid', a.mesa.length === 6 && a.mesa.every((q) => q.reach < 7.45 && q.y > 9.4 && q.y < 10.6), a.mesa);
 check('A5 Tali\'s court: a store door on each block\'s back, reached from behind and read', a.stores.length === 2 && a.storeRead?.r === 'used' && /BALLS BACK HERE/.test(a.storeRead.said), { stores: a.stores, read: a.storeRead });
 check('A6 Hesk\'s gear at the yacht\'s camp stop: each piece a solid on the ground, 2.4 m or more off the yacht\'s lines; nothing at the old berth', a.gear.every((q) => q.col.length === 1 && q.route >= 2.4 && q.col[0].top - q.col[0].g > 0.2 && q.col[0].top - q.col[0].g < 1.0) && a.oldGear.every((n) => n === 0), { gear: a.gear, old: a.oldGear });

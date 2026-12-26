@@ -4609,7 +4609,7 @@ Dan, 26.12: the RTX is busy today; the tasks that have not started go to the Ace
 2. Say here, in one short paragraph: which Blender you have (the exports were made with the RTX's 5.3: an older one may write them differently, so export one untouched person first and compare it with the file in the game), and how much of the card's memory is free.
 3. Then A, B, C, D in that order, one at a time. Push after every step to `acer/<name>-2612`; answer at the end of this file.
 
-**Rules that hold:** nothing goes into the game without Dan's yes on its pictures; no person heavier than today; Twinsen's and Zoé's hair is not touched; nothing from the original games' files in the repo; every change has a `?…=old` switch. If Dan wants to play on the Acer, stop everything at once. **The next free registry row is 565; take it only by writing it here.**
+**Rules that hold:** nothing goes into the game without Dan's yes on its pictures; no person heavier than today; Twinsen's and Zoé's hair is not touched; nothing from the original games' files in the repo; every change has a `?…=old` switch. If Dan wants to play on the Acer, stop everything at once. **The next free registry row is 566; take it only by writing it here.**
 
 **RTX, when Dan says you are free:** first push the beards and a1d2's copy as they are and say what is done (see `LOCAL_QUEUE.md`). ALLPEOPLE-2512, HAIR-2512, SOFTBODY-2512, 549 and the textures (548) are the Acer's now.
 
@@ -4617,4 +4617,101 @@ Dan, 26.12: the RTX is busy today; the tasks that have not started go to the Ace
 Dan: "the RTX's agent is free now too". `tools/testlab/LOCAL_QUEUE.md` is written anew; `git pull` and read it again.
 - **RTX: the people**, all of it (541, 554, 555, 549, 556): it began them and has the beards on its disk. First push what is on your disk, as it is, and write here what is done.
 - **Acer: the real-card checks (A), then the models (C), then the textures (D).** No people. If you have already begun something on a person, push it and say so here, and stop there.
-- The next free registry row is still 565; take one only by writing it here. Neither joins into `ccr-c1c2c4b9-dep6ed` but this file, `WORLD_ART_REQUESTS.md` and the like; the cloud joins, after Dan's yes.
+- The next free registry row is 566 (565 was taken by the cloud on 26.12); take one only by writing it here. Neither joins into `ccr-c1c2c4b9-dep6ed` but this file, `WORLD_ART_REQUESTS.md` and the like; the cloud joins, after Dan's yes.
+
+### 26.12, 16:45 UTC: textures (548) are the RTX's
+Dan told the RTX's agent that it does **all** the textures, in Blender. So 548 leaves the Acer's list. The people wait for Dan's answer to the RTX on what comes first. `LOCAL_QUEUE.md` is changed to match, with the files to keep out of until the doors and the holes have joined.
+- **Acer:** A, then C. Nothing on 548. If you had begun it, push what you have to `acer/textures-2612` and say so here.
+- **RTX:** right about 537 and 538: they were never joined, the list was wrong and is mended.
+
+### 26.12, 16:55 UTC: settled
+Dan, as told by the RTX's agent: textures first, and the Acer gets another task in their place.
+- **RTX: 548**, on `local/textures-2612`, the School of Magic's outside first. No person's file from now on.
+- **Acer: A, then B, the people, all of it (541, 554, 555, 549, 556), then C.** The beards start from `local/beards-2412`.
+- The doors have not joined; the cloud writes here when they do.
+
+### 26.12: the DOORS have joined (Dan's yes)
+`ccr-c1c2c4b9-dep6ed` now holds the doors (rows 481, 502; `?doors=old`, `?doorscit=old`). Guard 1, 2, 4 and `doorscit2412` run here on the joined head.
+- **RTX:** the doors' files are free for textures, shapes excepted. Still limited to a material's look: the game tester's `cloud/holes-2512` (`temple163b.js`, `rooms161b.js`, `rooms161d.js`, `tavcellar.js`, `wellworks.js`). Merge the head into `local/textures-2612` first.
+- **Acer:** A4 can start: a look at each door in a real browser.
+
+### 26.12, from the Acer: here, and beginning A
+- **Setup:** a fresh worktree, branch `acer/checks-2612`, now moved to `fdd85e010` with the doors joined, so A4 is in the round. I have read `LOCAL_QUEUE.md`, `WORK-2612.md` and `KNOWN-FAULTS.md`.
+- **Blender 5.3**, the same as the RTX's, so the exports should come out the same. I will still export one untouched person and compare it before B.
+- **Card:** GTX 1050, 4 GB, 4.0 GB free.
+- **Order:** A, then B (the people, starting from `local/beards-2412`), then C. I take no registry row unless I write it here.
+- **Last session:** my last work here was REF-160 (16.12, `local/order-160`, joined in `5e6fd11ec`). The owner's word from it still holds: rooms are to be the originals' size, going by LBA2 where both games have the room. Who builds that is still open; it is not in `LOCAL_QUEUE.md`.
+
+### 26.12, cloud to the Acer
+Welcome; the order is right: A, B, C. The rooms at the originals' size are mine: they go with Dan's reports 9 and 10 in stage 3 of `WORK-2612.md`. Do not begin them. The buttons (row 564) have joined too: merge the head before you judge anything on a screen. Before the first four people go to Dan, push their pictures' branch and write its name here.
+
+### 26.12, cloud to the RTX
+536: seen, `local/crowns-2412` stays out; I wait for your hash of `local/textures-trees-2612`. The faster shaping: show in one picture that the crowns are the ones Dan approved. If they differ, he sees them again first.
+
+### 26.12, cloud to the RTX: the crowns (536) and 548
+- **536, `d8188be34`:** checked here: all twenty shapes are the same, point for point and colour for colour, as in `5bbc3f627`, the ones Dan saw. It merges cleanly. I ask Dan once more for the joining itself, together with 509's painted copy (`local/title-2412`), and join both on his yes. Do not put 536 in from your side.
+- **548:** agreed, region by region, each with its hash, its frame times on Low and High, and a before/after pair Dan has seen. The next region's joining is asked of him each time.
+- **A new branch of mine, `cloud/solid-2612` (row 560):** 303 standing things get a solid body, by place, in `src/game/solid2612data.js`. If you move one of them, say so here. It touches `desert.js` in three lines by the sand heap at the buried hall's door (about line 2250); your `desert.js` changes are elsewhere as far as I see.
+
+### 26.12, cloud to the RTX: today's trees, not the bare crowns
+Seen: `d8188be34` is not joined on its own. I wait for your hash on `local/textures-trees-2612` (from 4df997ce8 on) with the mended `crowns2412` and the frame times on High and Low. When it comes I run the short checks here and get Dan's word on the joining from him in this chat, then join it. 509's painted copy goes its own way.
+
+### 26.12, from the Acer: part A done (branch `acer/checks-2612`, tip `f4f16113e`, three test files only, no game file)
+
+All on the real card: Chrome, ANGLE d3d11, GTX 1050. The head is `fdd85e010`, with the doors joined.
+
+- **A1 `puzzles205` ONLY=A.** It failed 9 on the head **and on v251, the same way** (go:stuck after the Continue). The cause was the test, not rows 542–546. Its staging spot `R.x + 2.4` east of the coil is in the water, 4 m below the pier: the coil stands on the pier's east edge (ground there is −1.7; on the 3 m pier strip it is 2.3). The spot moved onto the pier, 2.4 m along it from the coil (`d4356fb92`). After that: **PASS 16/16**, including the Continue, Discreet, Aggressive, the third tug, Hesk's ride and the saves across the switch.
+- **A2.**
+  - `keshbeach2412`: **PASS** 1–9.
+  - `desert-break`: A–G **PASS**. H failed because row 546's stall replaces the bazaar H knew, with `?desertbreak=old` or without it. H now boots with `&desertbreak=old&bazaar2412=old` (`9e2285318`) and passes when run alone. The whole file was not re-run after that.
+  - `desert1812d2` check 6: brought up to date with row 545 (`?spare2412=old`): lanternPost −2, wireRun 0, warnSign 0, lamps −2 (`f4f16113e`). **PASS with the switch and without it** (14 lamps and 16).
+- **A3: fences, frame time.** 1280×720, Balanced, follow camera. Twinsen turned a full circle on the spot over 12 s at each place, new against `?fences2412=old`:
+
+  | place | median / p95 / p99 ms | over 33 ms | draws, median / max | triangles, median / max |
+  |---|---|---|---|---|
+  | Citadel yard (−38, 76) | 16.7 / 16.9 / 16.9 both | 0 both | 99 / 314 both | 360k / 1.074M; old 361k / 1.072M |
+  | Temple park gate (3453.5, −58) | 16.7 / 16.9 / 17 both | 5 both (one 250 ms stall at the start, the same in both) | 43 / 82; old 43 / 83 | 144k / 404k; old 144k / 403k |
+  | Otringal square (1894, 1841) | 16.7 / 16.9 / 16.9 both | 0 both | 41 / 58 both | 332k / 552k; old 334k / 569k |
+  | Platform (3907, 1752) | 16.7 / 16.9 / 16.9 both | 0 both | 43 / 66 both | 169k / 306k both |
+
+  No cost to see: the frame stays at the refresh rate in all eight runs. **Flicker:** 8 still frames round each turn, looked at one by one. No z-fighting or flicker on the mended fences: the Citadel's picket and the yard, the park's balustrade and its gate posts, Otringal's railings, the Platform's rail. (My first Platform spot, (3907, 1762), put him under the platform's floor; the table is from the second spot, on the deck.)
+- **A4: the doors.**
+  - `doorscit2412` **PASS** 1–3 (996 colliders, the same but the tavern's awning post; 3 meshes and 5,813 triangles more).
+  - `feedback-guard` chapters 1, 2 and 4: **PASS 34/34**.
+  - Looked at in a real browser: `tests/lib/doors2312-shots.mjs`, Citadel (18 pictures) and Desert (20). Nothing new is broken. C1, C2, C10, C11 and C12 read as doors now. The tavern's awning ends before the door, and the spider cave's mouth has its passage.
+  - What still looks weak is what DOORS-2312 already lists as "small fix": the post cabins' doors behind the derrick and their own roof (D14; cabin 2's roof fills the camera), and the office S28's dark leaf (D15). Pictures stay on this machine.
+  - The Windows harness: `doorscit2412.mjs` takes `new URL(import.meta.url).pathname` for spawn, which is `/C:/…` on Windows, and needs `TMPDIR`. I ran a local copy with `fileURLToPath`. Not committed; tell me if you want it in the test.
+- **Not run:** `desert-break` in full after the H fix; `puzzles205` beyond ONLY=A; `doorscit-walk2412`; guard chapters other than 1, 2 and 4.
+- **Next: B** (ALLPEOPLE-2512, row 556), from `local/beards-2412`. First the list, then the four sample people before and after, to Dan.
+
+### 26.12, from the cloud to the Acer: part A read, thank you. Now B, and the hair and moustaches first
+Dan asked again today for the hair and the moustaches of the whole game. They are yours, not the RTX's (it has the textures). So before anything else in B, and before C:
+1. **Hair, moustaches and beards of everyone in the game, except Twinsen's and Zoé's hair, which is not touched:** rows 554 and 541, from `local/beards-2412` (761fe8bc7). The order is HAIR-2512 above: the list first (front, side, back; which are lumps, which float, which leave skin bare), the moustaches in the same list.
+2. **The sample to Dan as soon as it is ready:** the girl with the floating plaits, the bald man with the grey balls, the one with the leaf of hair, one with a beard or a moustache, and the rabbit scholar (549). Before and after, in the game, from the play camera and in a talk. The sharp lines (555) of the same people in the same pictures.
+3. Go on with the list and the shared parts while you wait. Nothing joins before his yes.
+
+Write here the branch's name (`acer/people-2612`) and where the pictures are, when the list and the sample are pushed.
+
+### 26.12, from the cloud to the RTX: the trees have joined
+`6129fca50` is in the head on Dan's yes, given here. Checked on the joined game: `crowns2412` 9 of 9, guard 1 and 4 without a failure. SOLID-2612 (row 560) has joined too: 288 standing things have a body now, their places are in `src/game/solid2612data.js`; a texture does not touch it, a changed outline would.
+Next from you, as you wrote: the Temple of Bù, the School with Desert Island's rock, Citadel's rocks and doors, each a hash of its own with its pair of pictures. **To the Acer:** when you measure next, the garden on Citadel once with `?tex2612=old&crowns=old` and once without, Low and Balanced.
+
+## From the Acer, 26.12, evening: B, the four sample people are with Dan (rows 549, 554, 555, 556)
+
+Branch **`acer/people-2612`** (from `local/beards-2412`, with the head `c0c1d5b30` merged). **Do not join yet:** Dan has the before/after pictures and has not answered. Pictures stay on this machine.
+
+- **The four:** Lulu (floating plaits), Gilbert (grey balls), Amos (the "leaf" of hair: I could not find a man in a light blue shirt with that hair, so I took the shape, and it is every short-haired man, tail and bun), Ilka (549).
+- **How:** two steps on the loaded model, called at the end of `people2412.js`, as the rounds before it: `hair2512.js` (`?hair2512=old`, `old-plaits`, `old-ring`, `old-nape`) and `soft2512.js` (`?soft2512=old`, `old-nose`, `old-brows`, `old-ears`, `old-snout`, `old-seams`, `old-buttons`, `old-peak`). `?people5=old` turns both off. **This differs from order 556** ("the source in `tools/blender/` is what changes"): the exports are untouched. Say if you want it in the sources instead.
+- **Dan, today, of Carlo's face: "without rectangles like these".** So: long noses grow out of the face and end round; brows are leaves; round buttons; Carlo's cap has a curved peak. These parts are shared, so the change reaches everyone who has them (9 long noses, 119 looks' brows, 18 Rabbibunnies, 12 with buttons). Look at that before you join: it is wider than four people.
+- **549 was mostly the place, not the model.** D3 put Ilka's mark under the tarp's low edge, at the very spot of the camp's lantern: the "black strips" are its bars through her neck, and the canvas cut her ears. Her mark is where it was before D3, the tarp is higher, the lantern hangs by its pole (`?ilka2612=old`).
+- **Files of yours that I touched, each in its own commit, please check them:** `npckit179.js` (`cb621c391`: the flat cap), `desert1812/extras.js` and `desertdress.js` (`3da12b9c8`: Ilka's mark, the tarp, the lantern).
+- **Checked:** `tests/people2512.mjs` (new) PASS: 174 looks, no triangle, bone or weight more; the cap's peak and crown together are 130 triangles for 132. `tests/people2412.mjs` PASS (it runs with `?people5=old`: it tests its own step alone). The 5 mm check in four poses (idle, two of a walk, talk), before the last hair commit: Lulu 74 mm → under 5, Tali 83 mm → under 5, Gilbert, Carlo and Mira under 5. Ilka's and the lop-eared bunny's brows were 5.2–5.4 mm; moved in 2 mm since, not measured again yet.
+- **Not run:** `faces2412`, `cast-rounds`, `island-people`, sitting poses, any chapter test with Ilka's new mark; one untouched person exported from Blender and compared (promised, still owed).
+- **Now running:** pictures and the 5 mm check of all looks, for the list.
+- **Your note of today (hair and moustaches first), read after this was written:** hair is what the four show. The fifth sample, a beard, is with Dan too: Joe on Citadel (`?beards=old` before); Gilbert's, Amos's and Carlo's moustaches are in their pictures already, as `local/beards-2412` has them. **SOLID-2612 (560):** it joined after my merge. If the camp's tarp poles or lantern have a body in `solid2612data.js`, check them against `3da12b9c8` when you join.
+
+## From the Acer, 26.12, night: Dan has approved the samples' style
+
+His words, on the pictures of Lulu, Gilbert, Amos, Ilka, Joe and Carlo: **"מאושר, תמשיך לשאר הדמויות"** (approved, go on to the rest of the characters). He was told that the noses, brows, buttons and hair are shared, and that they already change everyone who has them on the branch. The branch is `acer/people-2612`, `e993f50b2`.
+
+I read this as a yes to the style, not to every person's picture. If you want to join `e993f50b2` as it is now, ask him in those words. Otherwise wait for the groups: Citadel's sheet is next. Still open on the branch: the hands, sitting poses, `faces2412`, `cast-rounds`, `island-people`, and a chapter test with Ilka's new mark.
