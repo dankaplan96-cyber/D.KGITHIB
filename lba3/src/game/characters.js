@@ -22,6 +22,7 @@ import { HATS, eyes2312, wear2312, hatless, hatOn, TWIN_POLYS } from './twins231
 import { CLOTH2312 } from './cloth2312.js';
 import { childEyes } from './childeyes2412.js';   // (CHILDEYES-2412, row 499: no skin through the white of an eye, no collar through the nape of a shirt; ?childeyes=old)
 import { people2412 } from './people2412.js';   // (PEOPLE4-2412: the hair at the nape and behind the fringe, the spikes, the plaits, glasses, straps, the collar; ?people4=old)
+import { beards2412, lipOf, outlined2412 } from './beards2412.js';   // (BEARDS-2412: beards and moustaches that grow out of the face; ?beards=old)
 import { handjoint2412 } from './handjoint2412.js';   // (HANDJOINT-2412, row 533: five bodies' hands at the ends of their own arms; ?handjoint=old)
 import { shape2312 } from './shape2312.js';   // (CHARROUND-2312: the shapes the owner chose: short hair for the tufts, one beard for the wizards, a robe that goes with the legs; ?charround2312=old-hair, -beard, -robe, as loaded)
 import { POPIN } from './popin240.js';
@@ -1742,6 +1743,7 @@ function splitArms(def) {
 
 const defs = {};
 export function createCharacter(lookName, overrides = {}) {
+  const lip2412 = lipOf(overrides);   // (BEARDS-2412: this person's own moustache)
   if (CLOTHES177.on && C177[lookName] && !Object.keys(overrides).length) overrides = C177[lookName];   // (CLOTHES-177: the look's own wearer)
   const L = { ...(LOOKS[lookName] || LOOKS.twinsen), ...overrides };
   const polyName = 'poly' in L ? L.poly : lookName; // (every look has a Blender model unless poly: null)
@@ -1755,7 +1757,7 @@ export function createCharacter(lookName, overrides = {}) {
   //  not the new ones; so do the look-alikes' shapes, twins2312.js: Dunya's was baked in a gold that reads as brass; every other look as before,
   //  but for the people cloth2312.js names)
   const baked = recolor && ((CLOTHES177.on && C177[lookName]) || TWIN_POLYS.includes(lookName)), cloth2312 = !!recolor && !baked && CLOTH2312.worn.has(overrides);
-  if (poly) { const r = polyCharacter({ ...L, poly: polyName, recolor, ...(baked || cloth2312 ? { bakedLook: LOOKS[lookName], cloth2312 } : {}) }, def, poly); r.faceKind = polyName.split('_')[0]; if (BARE2312.has(polyName)) r.standIn = polyName; return r; }   // (FACE-ACT: the face's own versions of the expressions, rig.js FACES_BY)
+  if (poly) { const r = polyCharacter({ ...L, poly: polyName, recolor, lip2412, ...(baked || cloth2312 ? { bakedLook: LOOKS[lookName], cloth2312 } : {}) }, def, poly); r.faceKind = polyName.split('_')[0]; if (BARE2312.has(polyName)) r.standIn = polyName; return r; }   // (FACE-ACT: the face's own versions of the expressions, rig.js FACES_BY)
   const { mesh, bones } = buildSculpted(def);
   const root = new THREE.Group();
   root.add(mesh);
@@ -2296,8 +2298,8 @@ function polyCharacter(L, def, P) {
   if (MOLEARM && L.race === 'mole') def = moleDef(def);
   const G512 = g512On(L);
   if (G512) { def = girthDef512(def, L.girth); L = { ...L, girth512: L.girth, girth: 0 }; }
-  const gk = (L.recolor ? L.poly + L.recolor.key : L.poly) + (G512 ? '|g512:' + L.girth512 : '') + (L.cloth2312 ? '|cloth' : '');   // (cloth2312.js: another may wear the same dye as before)
-  const pg = (polyGeo[gk] ??= G512 ? girthGeo512(polyGeometry(def, P, L.recolor, L), def, L.girth512) : polyGeometry(def, P, L.recolor, L));
+  const gk = (L.recolor ? L.poly + L.recolor.key : L.poly) + (G512 ? '|g512:' + L.girth512 : '') + (L.cloth2312 ? '|cloth' : '') + (L.lip2412 ? '|lip:' + L.lip2412 : '');   // (cloth2312.js: another may wear the same dye as before)
+  const PL = polyGeo[gk] ? P : outlined2412(P, L.poly, L.lip2412), pg = (polyGeo[gk] ??= G512 ? girthGeo512(polyGeometry(def, PL, L.recolor, L), def, L.girth512) : polyGeometry(def, PL, L.recolor, L));
   addBrowMorphs(pg, P, L.poly);
   const { mesh, bones } = assemble(def, pg);
   mesh.material = new LbaMaterial({ side: THREE.DoubleSide }); // (the cape and robe are open shells)
@@ -2548,7 +2550,7 @@ function round2312(j, n) {
   j = shape2312(eyes2312(j, n), n, LOOKS[n]);
   if (S2312.on) j = sleeve2312(j, n);
   if (CAPS2312.on) j = caps2312(j, n);
-  return people2412(childEyes(wear2312(fit2312(j, n, LOOKS[n]), n, POLY), n), n, LOOKS[n]);
+  return beards2412(people2412(childEyes(wear2312(fit2312(j, n, LOOKS[n]), n, POLY), n), n, LOOKS[n]), n, LOOKS[n]);
 }
 // (a model fetched on demand takes them too, and a later Rabbibunny's hands at the family's size)
 function fetched2312(j, n) {

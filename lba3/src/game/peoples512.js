@@ -9,6 +9,7 @@ import { VOICES } from '../engine/voice.js';
 import { dressVariant, outdoorWannie } from './characters.js';
 import { twinCast } from './twins2312.js';
 import { clothCast } from './cloth2312.js';
+import { lips2412 } from './beards2412.js';
 
 export const PEOPLES512 = typeof location === 'undefined' || !/[?&]peoples512=old\b/.test(location.search);
 
@@ -58,7 +59,7 @@ export function recast512(list) {
     if (!r || !d.char || d.char === r[0]) continue;
     d.char = r[0]; d.dress = top[d.char] = (top[d.char] ?? 0) + 1; delete d.colors;
   }
-  return clothCast(twinCast(shapes124(list), dressVariant), dressVariant);   // (CHARROUND-2312: fifteen look-alikes of chapters 1-4, each in a shape of their own; then clothes that shone like brass)
+  return lips2412(clothCast(twinCast(shapes124(list), dressVariant), dressVariant), dressVariant);   // (CHARROUND-2312: fifteen look-alikes of chapters 1-4, each in a shape of their own; then clothes that shone like brass; BEARDS-2412: then the moustaches)
 }
 
 // SHAPES-124 (the user, 6.12, approving the local agent's pictures: captures/shapes124/). Where two or three residents
