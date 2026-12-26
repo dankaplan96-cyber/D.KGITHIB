@@ -1,460 +1,526 @@
-# Words in brackets that are read out (BRACKETS-2612, order of work stage 5 (11))
+# No brackets in the speech (SPOKEN-2612, row 567)
 
-From the recordings' own list (`assets/voice-el/manifest.json`), 26.12: 437 recorded lines have a bracket in them. The brackets themselves are not sent to the voice; the words in them are. Sorted by a rule (first person or not), not by ear.
+Dan, 26.12, on the proposal to leave the bracketed descriptions as text only: "לא תציע משהו אחר אפשר להקליט יש מספיק טוקנים"; on the three rules below: "כן, תכתוב ותקליט את כל המשחק ותוסיף, סומך עלייך".
 
-## Thoughts: Twinsen or Zoé thinking, in the first person (40)
+1. Twinsen and Zoé react in their own words, in the first person, short.
+2. The narrator reads only what is really written on a sign, a note or a board, or tells what the picture does not show.
+3. What is seen on the screen is not described: a short reaction, or only its sound. A puzzle's hint stays in the new words.
 
-- `dt_tw_hail` hero: (He thinks I'm his new technician. With Ilka's notebook in my pocket.)
-- `dx_heat_cap_warm` hero: (The pipe's warm under my hand. A capped post shouldn't be warm.)
-- `dx_heat_vent` hero: (Hot air on my hand. Hotter than a burrow should breathe.)
-- `dx_pack_note` hero: (His last page: 'Warm under the north ice again. Third season running. Nobody believes me.')
-- `dx_src_hum` hero: (That's the same note as my crystals. Louder.)
-- `fr_tw_tuffo_noset` hero: (Something that hums... I have nothing to hear it with. Where the other tips meet, I'll dig.)
-- `fr_tw_tuffo_set` hero: (Something buried that hums. Arthur's Pocket Set hears things that hum. Worth a try.)
-- `fr_tw_useset` hero: (Arthur's Pocket Set might hear it from here. Better than digging up the whole island.)
-- `zo_murals_2` hero: (Over the mine's mouth, a Wannie hand. The seam was theirs before anyone wrote a rule about it.)
-- `c8_gap_more` hero: (It won't go further. The bar's down inside, and that gap is too narrow for me. Someone small could slip through.)
-- `ev_cart_1` hero: (From up here I can see our lane. The Project's cart came down to its gate, found it shut, and turned off to the fields. Every seat empty.)
-- `ev_culvert` hero: (CULVERT. A cast-iron pipe out of the floor grate, with a cock of its own. It drops into the copper pipe. The copper one pulls toward the fortress: it pulled our water away in spring.)
-- `ev_kick_1` hero: (The copper pipe kicks the handle straight back out of my hand. Three kicks, then a rest. In the rest, then.)
-- `dx_c12_home` hero: (The twelve crystals are still singing in my pocket. Sendell's note. I think she hums along.)
-- `ep_lighthouse` hero: (Zoé's microphone. On the dial, in Arthur's chalk: STATION READY. Nobody has wiped it off.)
-- `s231_tw_pirates` hero: (Two little pirates. A + L. I think I know them.)
-- `ob_snow` hero: (The snow shakes under my feet. Powder jumps off it in threes, in a line down the mountain.)
-- `ps_missed` hero: (The kick tore the crank out of my hand. Back down they go. Start on the green.)
-- `c1_tw_morning` hero: ("Her"? Sendell said nothing more. The ball only came back to me once the wall went quiet.)
-- `c1_tw_morning2` hero: (Home first. Zoé will be worried.)
-- `c1_tw_morning_pump` hero: ("Her"? Sendell said nothing more. And somebody up here is pumping our water. I want to know who.)
-- `c1_tw_morning_pump` hero: ("Her"? Sendell said nothing more. But every time that pump ran, the crystals moved. Somebody up here is pumping, and I want to know who.)
-- `c1_zoe_in` zoe: (One guard, three lockers. Quietly, Zoé. If he turns around, hide behind the furniture.)
-- `ct_feel_copper` hero: (Copper, and new. Warm. It shivers under my hand: three beats, then nothing. This one isn't on the diagram.)
-- `ct_feel_lower` hero: (The lower pipe. Cold and empty. Something taps on it, far off. Zoé.)
-- `ct_pulse` hero: (The copper pipe is shut off, and its gauge still kicks. Three beats. It isn't our pump. The push comes up the new pipe, from the fortress end.)
-- `ct_strip` hero: (The gauge has been writing it down for weeks. Three kicks, a rest, three kicks. I'll take the strip.)
-- `ct_zoe_knock1` hero: (One knock on the lower pipe. Zoé: nothing at the tap.)
-- `l_meter_2` hero: (She noticed before I did. Again.)
-- `om_chair_0` hero: (A fourth chair at the table, with an old green cushion. Zoé put it out.)
-- `crystal_all` hero: (Now they hum together, one note: the same one I heard when Sendell spoke.)
-- `pr_lid_padlock` hero: (Kicking a padlock. That only hurts my foot.)
-- `pr_tw_kids` hero: (They're hiding something. If I sneak up quietly, I might hear what.)
-- `sw_hatch2` hero: (The old sewers. I haven't been down there since FunFrock's days.)
-- `vk_hs_pic2` hero: (The old picture of Citadel's harbour is still in the back of the notebook. 'Go and see it for me.')
-- `w71_lifted` hero: (The water came back and set me on the ledge. Next time I go while it's low.)
-- `w71_tick` hero: (It won't let me by. I'll lure it into the current, then try the ball while it's stuck.)
-- `c2_cog_ask` hero: (This is Oku's mill. I should ask him first.)
-- `qc_listen_b` hero: (Light, middle, heavy, a rest. And I answer it backwards, he said.)
-- `qc_tw_p1` hero: (He thinks I'm somebody called Tol.)
+No line of the game has a bracket in it now, in English or in Hebrew. The old words are in git, before this list's commit; there is no switch for them (a line's recording is found by its words). Whose name stands over a reading box with lines of both: `src/game/said2612.js`. Below, every line recorded in this round, those that had been silent until now among them.
 
-## Descriptions read in Twinsen's or Zoé's own voice (what is seen, what a thing does) (209)
+## Twinsen (357)
 
-- `cn_lane_clip` hero: (The isolator snaps onto the feed box. The motor coughs, turns over, holds.)
-- `c4_dallan_note` hero: (A memo on the desk: "Test bore pressure rising. Run test 14, then cap it. Signed: Dallan, Foreman.")
-- `dt_board5` hero: (DRILL at zero. The ground needle twitches now and then, all by itself.)
-- `dt_board_off` hero: (DRILL at zero. GROUND quiet. The recorder waits.)
-- `dt_board_pre` hero: (Two dials: DRILL, its needle on the red, and GROUND, from a listening post under the pad. A pen draws both on paper.)
-- `dt_board_run` hero: (DRILL climbing toward the red. GROUND quiet.)
-- `dt_cu_ground_read` hero: (GROUND: the listening post under the pad. Quiet while the drill runs.)
-- `dt_drive_cold` hero: (A steam drive bolted to the pump's foot. Cold. Its pipe runs off under the sand toward the Project's post.)
-- `dt_keypad_dark` hero: (The keypad is dark. A tag on the barrier: POWER OFF · BORE TEST IN PROGRESS.)
-- `dt_runup` hero: (The drill winds up. Its needle climbs.)
-- `dt_strip` hero: (The carbon copy. Two traces: the drill stopping, and three kicks after it. Twice.)
-- `dt_tw_kick` hero: (The drill has stopped. And the ground needle kicks: three, a rest, three. Like the wall at home.)
-- `dx_fig_both` hero: (Both of them stare at the same patch of sand. Why paint eyes for that?)
-- `dx_gem_warm_dig` hero: (Like the warm discs at the dig: crystal over them, dust rising.)
-- `dx_hatch_note` hero: (The note: 'Drilling stopped. The ground SANG. Hole filled, no marker, by order.')
-- `dx_src_crack` hero: (The lantern shows a crack, low in the crust. A weak spot.)
-- `dx_store_ledger3` hero: (Twelve kits on a shelf. One has a name on it: PELLECK, WEST END.)
-- `dx_store_pulse` hero: (Baldino said the pulse tool stalls machinery.)
-- `fr_tw_gubb` hero: (Below the gold dome... or just downhill from it?)
-- `fr_tw_pella` hero: (Her holes run in a line from the seat. The rest of the line is still to dig.)
-- `fr_tw_seat` hero: (Twelve steps from here, that way. Pella stops at seven.)
-- `k_door_hint` hero: (Up on the roof, the wind-catcher's mouth is turned the wrong way.)
-- `k_door_hint_fit` hero: (Lumi's screen is on up there, but the mouth still faces the wrong way.)
-- `k_door_hint_screen` hero: (The mouth takes the wind now. With no screen on it, it takes the sand too.)
-- `k_turn_sand2` hero: (It needs a screen over the mouth.)
-- `ow_look_bell` hero: (A school hand-bell on a post. Scratched into the post: TALI'S GAME. NOT STRAIGHT.)
-- `ow_look_board` hero: (An old blackboard from the School, lying in the sand. TALI 31. JOSS 2.)
-- `ow_look_board_c3` hero: (Tali's blackboard, standing in the way. TALI 31. JOSS 2.)
-- `pp_lh_dark` hero: (The lighthouse door. Locked. The lamp up top has been dark for years.)
-- `pp_lh_lit` hero: (The lighthouse door. Locked. The lamp turns overhead: whoever keeps it is up there now.)
-- `zo_back_look` hero: (The back of the Project's boards. Voices on the other side, and the tick of a stove.)
-- `zo_back_look2` hero: (The back of the Project's boards. The deep shift is waiting on the other side.)
-- `zo_blow_asleep` hero: (Something breathes in the vent, slow and hot. Marl said: not without a Wannie glove.)
-- `zo_blow_done` hero: (Gone. The vents breathe cool, and the seam goes blue again.)
-- `zo_box_gas` hero: (The gas is thick over the box. Not while that thing breathes.)
-- `zo_box_open` hero: (The deep shift's strongbox, lost in the gas. Their pay, and a clover leaf for luck.)
-- `zo_bulk_dark` hero: (Too dark to see what holds these boards.)
-- `zo_bulk_look` hero: (The Project's boards across the old incline. Two wedges at the foot hold the whole wall up.)
-- `zo_crates` hero: (PROJECT · GEMS · DEEP. Gems for the Project's machines, waiting for a cage that doesn't come.)
-- `zo_murals_1` hero: (Under the prophecy, an older carving runs along the wall: Wannies digging the deep seam by lamplight, a gas that spits fire caught in a miner's glove, a line of Wannies carrying gems up their own incline.)
-- `zo_murals_after` hero: (The Wannies' carving: the deep seam, the gas, their own incline, and their hand over the mouth.)
-- `zo_oil_take` hero: (Lamp oil. Enough for three posts.)
-- `zo_open_hero` hero: (Down into the sump, the whole lot. The old incline is open, all the way up to daylight.)
-- `zo_post_all` hero: (The last lamp. Now the whole gallery shows: the boards at its end, and two wedges at their foot.)
-- `zo_post_lit` hero: (It catches. The seam glitters all along the wall.)
-- `zo_register` hero: (The register: SORREL, Project buyer, room 4. Account: the Kingo, harbour bar.)
-- `c8_gap` hero: (The wheel turns, the door rolls a hand's width, and it sticks. Through the gap: a bar dropped across it on the inside.)
-- `c8_wheel_hint` hero: (The hatch wheel is up on the frame. Too high to reach by hand.)
-- `ev_cock_look` hero: (The culvert's cock, open. The grate is dry.)
-- `ev_cock_open` hero: (It turns. The copper pipe pulls, and the grate gurgles. The culvert is going down the Project's own pipe.)
-- `ev_gate_clank` hero: (Up on the lane, something heavy clanks. The float has dropped.)
-- `ev_room_in` hero: (The copper pipe is kicking again. Harder than in spring. And the floor grate is brimming: the culvert's water, all the way up.)
-- `ev_z_route` zoe: (The driver's route. Bridge, plaza, fields, lighthouse path. The lane is crossed out: GATE SHUT, NO STOP.)
-- `ev_z_sched` zoe: (SCHEDULE, EVERY ROUND. Stop four, LANE GATE: Bram, Hedda, Tobin. They are on it. Every round.)
-- `qc_listen_home` hero: (Quiet. Nobody has to knock through a pipe any more.)
-- `s231_box2` hero: (Ruddle's drawing of the sluice. The latch on the culvert, ringed twice. And a little R by the west walkway, with an arrow pointing down...)
-- `s231_crank2` hero: (Too heavy for a sword. About right for a sluice wheel, though.)
-- `s231_crank2j` hero: (Fosse's crank. Two little pirates indeed.)
-- `sp_c4_look` hero: (Down on the terraces, something glitters. Then it moves. Several somethings.)
-- `c10_tw_stand` hero: (The clone and the sentry won't listen. They're FunFrock's machines, still keeping old orders.)
-- `c10_valve_hint` hero: (Each gauge should rest on the green mark: two.)
-- `nw_clip` hero: (The isolator bites. The joint jumps on the next knock, and holds.)
-- `nw_kick` hero: (The fourth knock throws the clip off the joint. Four, not three.)
-- `nw_unclip` hero: (The isolator comes off the feed box. The motor coughs...)
-- `c7_mirror_hint` hero: (Each mirror turns two ways. The light has to reach the crystal in the niche.)
-- `c7_warm_hit` hero: (It only rings. That one's breathing already.)
-- `c7r_jolt` hero: (The seal jolts in its ring. Out on the ice, the snow jumps along one of the grooves.)
-- `ob_follow` hero: (It jerked three times, rested, jerked three more... and stopped. Pointing down.)
-- `ob_read_1` hero: (The ring under the tube: PEAK, MONASTERY, LHAR, GLACIER... The pointer stands on DESERT ISLE, and past it, CITADEL.)
-- `rf_look` hero: (The old signalling shutter, still aimed at a roof in Lhar.)
-- `rf_look_after` hero: (The old signalling shutter, turned toward the lift's top landing now.)
-- `c6_tree_rock` hero: (It rocks out over the gorge, and settles back onto that old pole.)
-- `ps_brake_on` hero: (The pawl drops into the wheel. Locked.)
-- `ps_gauge` hero: (LINE. Each kick throws the needle into the red. In the quiet it drops to the green, then creeps back up. Green: time for a whole trip.)
-- `ps_lamps` hero: (The lamps on the lift's rails swing and flicker: three kicks, then still. The cable jumps with them.)
-- `ps_read_2` hero: (Three knocks and a rest. The kitchen wall knocked like that. So did the needle at the dig.)
-- `ps_read_4` hero: (The gauge by the winch jumps into the red with each kick. In the quiet it drops to the green.)
-- `c1_zoe_notyet` zoe: (Not yet. The plan first.)
-- `ct_bypass_see` hero: (Behind the pier: a valve on each old pipe, SQUARE and HOUSES. The houses' valve is shut, and the new copper pipe joins on just below it. So the lane's water goes down the new pipe.)
-- `ct_cock_right` hero: (The lower pipe fills. The copper one goes quiet.)
-- `ct_cock_wrong` hero: (The upper pipe roars and the valve kicks back shut. That's the square's pipe, and the square has its water.)
-- `ct_diagram` hero: (TOWN MAIN. Two pipes: the upper one to the SQUARE, the lower one to the HOUSES. Two. This room has three.)
-- `ct_feel_upper` hero: (The upper pipe. Cold, and full. It runs to the square, so the heat comes up in the well itself.)
-- `ct_follow` hero: (It runs along the back wall, behind the brick pier, to the valves there.)
-- `ct_gauge_early` hero: (The gauge twitches with the copper pipe. Three beats, a rest.)
-- `ct_need_strip` hero: (Not yet. The gauge and the plate first.)
-- `ct_plate` hero: (IRSA'S PUMP WORKS · MILL LANE · ZEELICH. Whoever built this pump knows what its gauge should say.)
-- `ct_plate_again` hero: (IRSA'S PUMP WORKS · MILL LANE · ZEELICH.)
-- `ct_room_in` hero: (A pump room. Somebody eats lunch down here. Three pipes come out of the back wall.)
-- `ct_tap_dry` hero: (Nothing. And the square is full. The water is going somewhere else.)
-- `ct_tap_runs` hero: (Cold. As it should be.)
-- `ct_yard_runs` hero: (The garden tap runs. Cold.)
-- `ct_zoe_knock2` hero: (Two knocks. Water!)
-- `l_crate_ask` hero: (Better ask at the customs booth first.)
-- `l_desk_2` hero: (She sends the office a new list every week. If anyone knows who's been left out, it's her.)
-- `l_desk_plan` hero: (The red pins are the houses missing from Vesk's plan. She saw that before anyone.)
-- `om_chair_ask` hero: (Brix's chair. He sits on the benches along the lane these days.)
-- `om_chair_done` hero: (Brix's chair. It stays at the table now.)
-- `om_chair_yes` hero: (Brix's chair. He said he'd be along.)
-- `p206_cl_arrive` hero: (Three old targets. Which one did Doran's grandad mean?)
-- `p206_cl_dud1` hero: (Hollow. That one's just an old board.)
-- `p206_cl_dud2` hero: (Nothing. Its rope is rotted through. Which one tugs when the wind blows?)
-- `p206_cl_dud3` hero: (That one jumped with the wind. It's still tied to something.)
-- `p206_cl_gust` hero: (The wind whispers in the rock. And something under the edge grinds.)
-- `p206_cl_look_dead` hero: (An old target. Its rope hangs loose, rotted through.)
-- `p206_cl_look_live` hero: (An old target. Its rope runs taut, down into the rock.)
-- `c3_diagram_high` hero: (Valve C is up on the catwalk. There has to be a way up.)
-- `c3_diagram_tw` hero: (The shutter is jammed by the heat. Cool the exchanger and it should open.)
-- `c3_gallery_hint` hero: (Those pillars hum like the crystals in the well. Wake them, and maybe the stones rise, like on the cliffs.)
-- `dt_divert` hero: (Far off, steam puffs at the foot of Kesh's pump, and its wheel turns faster.)
-- `dt_drive_hot` hero: (Warm, and puffing. The Project's heat, turning Kesh's pump.)
-- `dt_log` hero: (TEST 14, SENT TO CITADEL. One trace: the drill's load, then flat. The three kicks after the stop are gone. My carbon copy still has them.)
-- `dt_log_again` hero: (One trace, sent to Citadel. My carbon copy has two.)
-- `dt_pump_seen` hero: (Kesh's pump turns steady now, steam puffing at its foot. Wind or no wind.)
-- `a_ber_pearl2` bersimon: (The cauldron flashes white. Bersimon's eyebrows survive, just.)
-- `asy_register1` hero: (The asylum's old register. The workers keep it on the shelf like a relic. The last page: "Patient: Twinsen. Diagnosis: dreams of a goddess. Cell 2." Someone has drawn a moustache on FunFrock's signature.)
-- `crystal_first` hero: (It hums, like the crystals in the well. A splinter of something much bigger.)
-- `crystal_twelve` hero: (Twelve. They don't hum any more, they sing. One note, all together.)
-- `ct_kiosk_locked` hero: (TOWN WATER · PUMP ROOM. Locked. The pipe by the door is warm.)
-- `hs_cellplaque1` hero: (A brass plaque on the rope: 'CELL 2'. Scratched under it in Esmer letters, and again in ours: 'The hero slept here. Do not touch his marks.')
-- `hs_plaque1` hero: (A bronze plaque, green with age: 'SEALED BY ORDER OF THE CITADEL ISLAND COUNCIL AFTER FUNFROCK'S FALL. NEVER AGAIN.')
-- `kc_box_open` hero: (An old clover box, with a leaf still in it. There's room for one more leaf now.)
-- `kc_fort_bolt` hero: (The bolt slides back. The trapdoor over the ladder opens onto the fort's yard.)
-- `kc_fort_chest` hero: (The old powder chest. Under the dust and a pair of watch gloves: a small brass key.)
-- `kc_fort_chest_empty` hero: (The old powder chest. Dust, and the gloves.)
-- `kc_fort_roster` hero: (The watch's old roster. Under it, in a bigger hand: "Whoever has the yard key: the tea tin is empty AGAIN.")
-- `kc_fort_shelter` hero: (A side door marked SHELTER. Barred, and rusted solid. Wherever it goes, it doesn't go there today.)
-- `kc_fort_shelter_after` hero: (SHELTER. So this is where the old tunnels went. This side stays rusted shut.)
-- `kc_goat_find` hero: (Something hard in the hay, right where the goats keep nosing. A small key, warm, and a little chewed.)
-- `kc_goat_hay` hero: (Hay. A goat watches you as if you might eat it.)
-- `kc_goat_stall` hero: (The goats' stall. They're out. Their smell isn't.)
-- `kc_goat_trunk` hero: (Grandma's trunk. Knitting, a tin of buttons sorted by colour, and a cheese recipe marked NOT FOR PIM.)
-- `kc_goat_window` hero: (From the loft window: the observatory dome, small and bright on the peak.)
-- `kc_goat_window2` hero: (The observatory, straight across. All those flashes at this roof, and Grandma had moved out years ago.)
-- `kc_mill_bench` hero: (Baldino's first workbench. A toaster that butters its own toast, marked DO NOT USE. A fan run by a bicycle. A bicycle run by a fan.)
-- `kc_mill_find` hero: (A small key on a nail by the railing. A paper tag in Baldino's hand: MILL ROOM.)
-- `kc_mill_photo` hero: (A photo: a young Baldino and a young Oku at this door, both covered in flour, both very pleased with themselves.)
-- `kc_mill_stone` hero: (The mill's first stone, cracked through. Somebody wrote on it in chalk: RETIRED.)
-- `kc_mill_tin` hero: (A biscuit tin of kashes and a note: "For whoever climbed up for the key. Buy Oku a drink. B.")
-- `kc_mill_tin_empty` hero: (The biscuit tin. Crumbs, and the note.)
-- `kc_pump_fall` hero: (It drops off the top bowl and lands by the basin. Clink.)
-- `kc_pump_plate` hero: (A brass plate on the big wheel: HIGH JET · FESTIVALS ONLY. The last festival was a long time ago.)
-- `kc_pump_small` hero: (BASIN and SPOUT. They work. Best leave them alone.)
-- `kc_pump_take` hero: (A small brass key, still wet. The pump house's, by the tag.)
-- `kc_pump_valve` hero: (The wheel is stiff, then it gives. Out on the plaza, something starts to roar.)
-- `kc_pump_valve_on` hero: (The high jet's valve. Open, and it can stay open.)
-- `kc_unlock` hero: (The small key fits. Click.)
-- `p206_lid_floor` hero: (That shook the weak hinge loose.)
-- `p206_lid_miss1` hero: (Solid. That side hasn't moved in years.)
-- `p206_lid_miss2` hero: (The squeaky hinge is the weak one. Kick there.)
-- `pr_barrel_hit` hero: (Still got it.)
-- `pr_barrel_hit_ar` hero: (Still got it. Somebody tell Tim.)
-- `pr_cave_stones` hero: (Like the stones on the bay rocks. Only here they grow out of the walls.)
-- `pr_lid_ball` hero: (The ball just bounces off. It needs weight behind it.)
-- `pr_tw_kettle` hero: (Tiny crystals. Still warm.)
-- `pr_tw_sendell` hero: (Sendell. Twinsun's goddess. Twelve years, and not a word from her until now.)
-- `pr_tw_snore` hero: (Better not wake him without a good reason.)
-- `pr_tw_snore2` hero: (He would sleep through a storm. Xil said the bell wakes him.)
-- `prh_barrel_try` hero: (Full of rainwater. It won't shift by hand. A good knock with the ball might move it.)
-- `prh_growth_1` hero: (A pump, somewhere above. The whole wall hums with it.)
-- `prh_growth_2` hero: (The growth on the stones leaned toward it. Like a plant to a window.)
-- `prh_growth_look` hero: (Crystals on the old masonry. They only move while the pump runs.)
-- `prh_joint_1` hero: (My joint from yesterday. It held. But it's weeping warm water, and it's furred like their kettle.)
-- `prh_joint_2` hero: (Warm water, coming up the line from the square. Whatever this is starts at the well.)
-- `prh_lane` hero: (And here, where the Project's pipe goes into the ground. Louder. Everything on this lane hangs off the square's well.)
-- `prh_lane0` hero: (Knocking, here, where the Project's pipe goes into the ground. Like the kitchen wall.)
-- `prh_pool_1` hero: (Warm. Well water is never warm.)
-- `prh_pool_2` hero: (Still warm.)
-- `prh_tap_1` hero: (Stopped again. Not a drop, but something knocks behind the tiles: three times, then nothing.)
-- `prh_tap_2` hero: (Still dry. Still knocking.)
-- `prh_yard` hero: (The garden pipe is dry too, and knocking. It runs under the lane, toward the square.)
-- `prh_yard_2` hero: (Dry. Knocking.)
-- `prh_yard_b` hero: (Dry too. And something knocks back behind the barrels, where the pipe goes into the wall.)
-- `w71_bucket` hero: (The water dragged the bucket under that arch. Something clanged on the other side.)
-- `w71_lean` hero: (Every crystal down here leans toward that pipe when the pump runs. Someone up there is drawing the water.)
-- `w71_wheel` hero: (There is the bucket. Jammed in a little waterwheel.)
-- `zo_post_dry` hero: (Dry. Marl's oil jar is back at the camp.)
-- `c2_berth` hero: (The lift only goes down to the berth under the deck. It's empty. He's gone.)
-- `c2_tw_dock2` hero: (The depot. Good to know.)
-- `c2_tw_free` hero: (The key holds the shield open now. Oku's mills can turn again.)
-- `lf_bell_none` hero: (The bell carries over the clouds. The ferry stays tied up.)
-- `lf_catch_free` hero: (Clunk. The catch drops. The drum runs, and the cable goes slack.)
-- `lf_port_blocked` hero: (The ball hit the counterweight. It hangs right in front of the hole.)
-- `lf_wheel_back` hero: (The bridge is down and the counterweight is up. Turning it back would only block the hole again.)
-- `lf_wheel_turn` hero: (Stiff... then round. The bridge goes down outside, and something heavy goes up in here.)
-- `qc_listen_0` hero: (One heavy, two light, a rest. Over and over. Somebody wants an answer.)
-- `qc_listen_1` hero: (That's not the ground. Someone is knocking on this pipe by hand: one heavy, two light, then a rest.)
-- `qc_listen_2` hero: (Snap a valve shut and the water hammers the pipe. Big valve, big knock.)
-- `qc_listen_c` hero: (He is waiting for the riser cock. The tag on it says why it is shut.)
-- `qc_listen_open` hero: (The pipe hums all the way up the shaft now. Somebody up there is knocking back.)
-- `qc_tw_cock` hero: (Vesk's tag: SHAFT CLOSED. V. Not any more.)
-- `zt_bell_first` hero: (Not yet. The cart is still loose.)
-- `zt_cart_1` hero: (Heavy. One shove, and the rails do the rest.)
-- `zt_cart_2` hero: (The tap open, and the cistern drinks it.)
-- `zt_cistern` hero: (MILL LANE CISTERN. Filled by cart from the dock. Kept by the quarter.)
-- `zt_cistern_full` hero: (The cistern is full. Somebody below is filling a kettle.)
-- `zt_crank_right` hero: (Three beats, a rest. The same rhythm. But the needle kicks forward. On the strip it kicks backward.)
-- `zt_crank_wrong` hero: (The needle swings forward and back. Not the strip. The strip kicks three times.)
-- `zt_dial_double` hero: (The dial: TWO AND REST.)
-- `zt_dial_steady` hero: (The dial: STEADY.)
-- `zt_dial_triple` hero: (The dial: THREE AND REST.)
-- `zt_fall` hero: (A long way down. The stair is round the back.)
-- `zt_feed_1` hero: (The mill line. The motor turns over... and holds.)
-- `zt_hook_1` hero: (The safety chain. Down onto the cart's ring... caught. It cannot roll now.)
-- `zt_ride_top` hero: (Up. The whole quarter is looking at this cart.)
-- `zt_see` hero: (A freight lift, stopped half way up. With a water cart on it.)
-- `zt_standpipe` hero: (Cold, and plenty of it.)
-- `zt_standpipe_dry` hero: (The quarter's tap. Dry.)
-- `zt_works_sign` hero: (IRSA'S PUMP WORKS. Pumps built, mended and listened to.)
+- `p206_lid_miss2` The squeaky hinge is the weak one. I'll kick there.
+- `p206_lid_miss1` Solid. That side hasn't moved in years.
+- `asy_register1` The asylum's old register. They keep it like a relic. And here I am, on the last page: "Patient: Twinsen. Diagnosis: dreams of a goddess. Cell 2." Somebody's drawn a moustache on FunFrock's signature. Good.
+- `pr_tw_kettle` Tiny crystals. And they're still warm.
+- `pr_tw_snore2` He'd sleep through a storm. Xil said the bell wakes him.
+- `pr_tw_snore` I'd better not wake him without a good reason.
+- `pr_tw_kids` They go quiet whenever they see me. If I sneaked up, I might hear what it's about.
+- `prh_pool_1` It's warm. Well water is never warm.
+- `pr_cave_stones` These are like the stones on the bay rocks. Only here they grow out of the walls.
+- `pr_lid_padlock` Ow. Kicking a padlock only hurts my foot.
+- `p206_lid_floor` That shook the weak hinge loose.
+- `pr_lid_ball` The ball just bounces off. This needs some weight behind it.
+- `pr_barrel_hit_ar` Still got it! Somebody tell Tim.
+- `pr_barrel_hit` Still got it!
+- `prh_joint_1` My joint from yesterday. It held. But it's weeping warm water, and it's furred up like their kettle.
+- `prh_joint_2` And the warm water comes up the line from the square. Whatever this is, it starts at the well.
+- `prh_tap_2` Still dry. And still knocking.
+- `prh_tap_1` It's stopped again. Not a drop. But something's knocking behind the tiles. Three times, then nothing.
+- `prh_yard_2` Dry. And still knocking.
+- `prh_yard_b` This one's dry too. And something's knocking back behind the barrels, where the pipe goes into the wall.
+- `prh_yard` The garden pipe's dry too, and it's knocking. It runs under the lane, toward the square.
+- `prh_barrel_try` It's full of rainwater. I can't shift it by hand. A good knock with the ball might move it.
+- `prh_pool_2` It's still warm.
+- `prh_growth_look` Crystals, on the old wall. They only move while the pump runs.
+- `ct_kiosk_locked` Town Water, pump room. It's locked. And the pipe by the door is warm.
+- `prh_growth_1` There's a pump, somewhere above me. The whole wall hums with it.
+- `prh_growth_2` And the crystals leaned toward it. Like a plant to a window.
+- `prh_lane` It's here too, where the Project's pipe goes into the ground. Louder. Everything on this lane hangs off the square's well.
+- `prh_lane0` Something's knocking, here, where the Project's pipe goes into the ground. Just like our kitchen wall.
+- `w71_wheel` There's the bucket. Jammed in a little waterwheel.
+- `w71_tick` It won't let me by. I'll lure it into the current, then try the ball while it's stuck.
+- `w71_lean` Every crystal down here leans toward that pipe when the pump runs. Somebody up there is drawing the water.
+- `w71_lifted` The water came back and put me on the ledge. Next time I'll go while it's low.
+- `w71_bucket` The water dragged the bucket under that arch. And something clanged on the other side.
+- `l165_rolls` Hedda's old drawings. One's the lane's pump, signed by Bram.
+- `l165_timetable` Ferry times. Every one of them chalked over, twice. Rollo says he's read it eleven times.
+- `l165_tally` Sold to the Hacienda: two jars. The rest of this board is chalk dust and hope.
+- `l165_returns_paid` "Knots for Beginners", returned and paid for. I can borrow books again.
+- `l165_returns_broke` And I haven't got a kash. It'll have to wait. It's had practice.
+- `l165_returns_tin` One kash in the tin. And I'll stamp the card myself: paid.
+- `hs_sleeper` He's talking in his sleep, in Esmer. Something about honey, and his mother.
+- `hs_sleeper` Just snoring. He sounds happy.
+- `hs_sleeper` "Not the late shift... not again..." And he turns over.
+- `c1_tw_morning_pump` "Her"? Sendell said nothing more. And somebody up here is pumping our water. I want to know who.
+- `c1_tw_morning` "Her"? Sendell said nothing more. And the ball only came back to me once the wall went quiet.
+- `c1_tw_morning2` Home first. Zoé will be worried.
+- `c1_tw_stones` Stones, all the way up. The valve must be at the top.
+- `ct_need_strip` Not yet. The gauge and the plate first.
+- `ct_yard_runs` The garden tap's running. And it's cold.
+- `ct_tap_dry` Nothing. And the square's full. So our water is going somewhere else.
+- `ct_tap_runs` Cold. Just as it should be.
+- `ct_diagram` The town main. Two pipes: the upper one goes to the square, the lower one to the houses. Two. So why does this room have three?
+- `ct_feel_upper` The upper pipe. Cold, and full. It runs to the square, so the heat must come up in the well itself.
+- `ct_feel_lower` The lower pipe. Cold and empty. Somebody's tapping on it, far off. That's Zoé.
+- `ct_feel_copper` Copper, and new. It's warm. And it shivers under my hand: three beats, then nothing. This one isn't on the diagram.
+- `ct_follow` It runs along the back wall, behind that brick pier, to the valves.
+- `ct_cock_wrong` Whoa! It kicked back shut. That's the square's pipe, and the square has its water.
+- `ct_zoe_knock1` One knock on the lower pipe. That's Zoé: nothing at the tap.
+- `ct_cock_right` The lower pipe's filling. And the copper one's gone quiet.
+- `ct_zoe_knock2` Two knocks. They've got water!
+- `ct_pulse` The copper pipe's shut off, and its gauge still kicks. Three beats. So it isn't our pump. The push comes up the new pipe, from the fortress end.
+- `ct_plate` "Irsa's Pump Works. Mill Lane, Zeelich." Whoever built this pump knows what its gauge should say.
+- `ct_gauge_early` The gauge twitches along with the copper pipe. Three beats, and a rest.
+- `ct_strip` This gauge has been writing it down for weeks. Three kicks, a rest, three kicks. I'll take the strip.
+- `ct_room_in` So this is the pump room. Somebody eats lunch down here. And there are three pipes in the back wall.
+- `ct_bypass_see` A valve on each old pipe: the square's, and the houses'. The houses' valve is shut, and the new copper pipe joins on just below it. So that's where the lane's water goes.
+- `p206_cl_look_live` An old target. This one's rope is tight, and it runs down into the rock.
+- `p206_cl_look_dead` An old target. The rope's hanging loose. Rotted right through.
+- `p206_cl_dud3` That one jumped with the wind. So it's still tied to something.
+- `p206_cl_dud2` Nothing. The rope's rotted through. So which one tugs when the wind blows?
+- `p206_cl_dud1` Hollow. That one's just an old board.
+- `p206_cl_gust` The wind's whispering in the rock. And something's grinding, under the edge.
+- `p206_cl_arrive` Three old targets. Which one did Doran's grandad mean?
+- `c2_tw_dock2` So that's the depot. Good to know.
+- `c2_cog_ask` This is Oku's mill. I should ask him first.
+- `c2_berth` The lift only goes down to the berth under the deck. And it's empty. He's gone.
+- `c2_tw_free` The key's holding the shield open. Oku's mills can turn again.
+- `zt_cistern_full` It's full. Somebody down there is already filling a kettle.
+- `zt_standpipe` Cold, and plenty of it.
+- `zt_standpipe_dry` The quarter's tap. Bone dry.
+- `zt_hook_1` Got it. That cart's not going anywhere.
+- `zt_bell_first` Not yet. The cart's still loose.
+- `zt_feed_1` That's the mill line. Come on, turn over... and it holds!
+- `zt_cart_1` Oof, it's heavy. One good shove, and the rails do the rest.
+- `zt_crank_wrong` The needle just swings back and forth. That's not the strip. The strip kicks three times.
+- `zt_crank_right` Three beats, and a rest. The same rhythm. But this needle kicks forward. On the strip it kicks backward.
+- `zt_ride_top` And we're up. The whole quarter's looking at this cart.
+- `zt_see` There's a freight lift, stuck half way up. With a water cart on it.
+- `zt_cart_2` Go on, drink up.
+- `zt_fall` That's a long way down. The stair's round the back.
+- `zt_dial_steady` It's set to "steady".
+- `zt_dial_double` It's set to "two and rest".
+- `zt_dial_triple` It's set to "three and rest".
+- `l165_t_horn` That filled the room. And most of the street.
+- `l165_t_guide` "Citadel, a guide." It's twelve years old. The lighthouse, the harbour, the bakery's corner. It hasn't changed much. Good.
+- `zl_hatch_hint` There's a red lamp on the heat box, on the east wall.
+- `zl_hatch_1` An old watch house, older than the council. Someone chiselled the crest off the lintel. The guards' window is a bread hatch now.
+- `zl_hatch_cold` The oven inside is cold. So is the counter.
+- `zl_roll` A warm roll, straight out of the guards' window.
+- `zl_box_red` The Project's heat box, with a red lamp. And a plate: "Safety cut-out. Resets when the flue draws."
+- `zl_box_green` The lamp's green. And the feed pipe's ticking as it warms.
+- `zl_flue_hot` There's hot air coming out of that flue.
+- `zl_burrow` There's warm air coming out of the Wannies' vent. It smells of earth, and root tea.
+- `zl_flowers` Nara's cloud flowers, crated up for Citadel. And a Project tag on each: "Held." Nothing flies but the Project.
+- `zl_shoved` Off the flue it goes. It can sit on the stage like the others.
+- `dt_keypad_dark` The keypad's dead. There's a tag: power off, bore test in progress.
+- `dt_board5` The drill's at zero. But the ground needle still twitches now and then, all by itself.
+- `dt_board_run` The drill's climbing toward the red. The ground's quiet.
+- `dt_board_pre` Two dials. One's the drill, and its needle is on the red. The other's the ground, from a listening post under the pad. And a pen draws them both on paper.
+- `dt_board_off` The drill's at zero and the ground's quiet. The recorder's just waiting.
+- `dt_drive_cold` A steam drive, bolted to the pump's foot. Stone cold. Its pipe runs off under the sand, toward the Project's post.
+- `dt_strip` The carbon copy. The drill stops, and right after it: three kicks. Twice.
+- `dt_runup` There goes the drill. And the needle's climbing.
+- `dt_cu_ground_read` This one's the ground, from the listening post under the pad. It's quiet while the drill runs.
+- `dt_tw_kick` The drill's stopped. And the ground needle kicks! Three, a rest, three. Just like the wall at home.
+- `dt_tw_hail` The new technician? Me? Er... yes. Of course.
+- `l165_locker_open` The cistern key fits Doval's locker too. A flask of lamp oil. And a note.
+- `l165_ckey_take` And a brass key, tagged "Cistern". Its hook's upstairs, on Doval's tool board.
+- `l165_ladder` The old tour ladder. Half its rungs are gone. And a slot: "Ladder tours, one token."
+- `l165_ladder_slot` In goes Odo's token. It went clunk. And... that's all it does.
+- `l165_ladder_jam` The slot's jammed open. I'll have that token back, then.
+- `l165_ladder_jammed` "Ladder tours, one token." The slot's jammed. Odo should hear about this.
+- `l165_map_done` The tour map, with its new dotted line down the stair. Odo's drawn himself at the bottom, waving.
+- `l165c_crate_stencil` "Sunbridge Project. Surplus. Sentry. Sand in the joints." It moves. Just.
+- `l165c_board_again` And there's a second star, the chalk still fresh. "Again."
+- `l165c_chest_after` One pearl fewer, one examiner more.
+- `l165c_bell_cold` The sentry doesn't stir. There's no heart in it yet.
+- `p164_sheet` A practice sheet. How to break the three targets, step by step, in neat ink. And on the back, in pencil, a shorter way.
+- `su_c4_clear` Their nest's gone dull. The way down is open.
+- `dx_fig_look0_lh` The green lighthouse. Someone painted eyes on it. They stare across the sand, at nothing much.
+- `dx_fig_look1_lh` Painted eyes, like the green one's. This one stares down at the sand flat, at nothing much.
+- `dx_fig_both_lh` Both lighthouses stare at the same patch of sand. Why paint eyes for that?
+- `e202_shuttle` A round ship, on three legs. One of them's bent, and there's sand in every seam. This hasn't flown in years.
+- `e202_shaft` The launch shaft. The lid's hanging broken up there, and it's been letting the sand in. But there's a ladder up the side.
+- `e613_drawing` Somebody's chalked on this locker. A square pad, an arrow up to a round ship, then an arrow to a lamp, lit. And the chalk's fresh.
+- `dp1_practice` A worn line on the floor, and three clay targets. It says on the wall that the best pupil broke all three, twelve times.
+- `dl_practice4` A worn line on the floor, and three clay targets. One of the pupils keeps the tallies. The best broke all three, twelve times.
+- `bu_stair` A stair going down, all planks and rubble. Odo says there's only rock under it. He says there always was.
+- `bu_stair_open` The rubble's gone. Somebody cleared it, from below. And there's cool air coming up the steps.
+- `l165_map_drawn` Now the dotted line runs down the stair, all the way to the relief.
+- `dt_log` "Test 14, sent to Citadel." Only the drill's load, then flat. The three kicks after the stop are gone. My carbon copy still has them.
+- `dt_log_again` They sent one trace to Citadel. My carbon copy has two.
+- `dt_drive_hot` Warm, and puffing. The Project's heat, turning Kesh's pump.
+- `dt_divert` Look, over there. Steam at the foot of Kesh's pump. And its wheel's turning faster.
+- `dt_pump_seen` Kesh's pump turns steadily now. Wind or no wind.
+- `c6_tree_rock` It's rocking... and it's back on that old pole.
+- `ps_gauge` The line gauge. Each kick throws the needle into the red. In the quiet it drops to green, then creeps back up. So green means time for a whole trip.
+- `ps_brake_on` Clunk. And it's locked.
+- `ps_read_2` Three knocks and a rest. Our kitchen wall knocked like that. So did the needle at the dig.
+- `ps_read_4` Look at the gauge by the winch. Every kick throws it into the red. And in the quiet, it drops to green.
+- `ps_missed` The kick tore the crank right out of my hand. Back down they go. I have to start on the green.
+- `ps_lamps` Look at the lamps on the lift. Three kicks, then still. And the cable jumps with them.
+- `ihx_otrshut` Bolted, and the shutters are down. There are dust sheets on the chairs. Whoever lives here has been gone a while.
+- `ihx_mosqshut` Sealed with wax, from the inside. And I can hear the hive humming. This way in is for Mosquibees, not for me.
+- `rf_flash` There! From the lift's top landing. Two quick, one long.
+- `rf_look_after` The old signalling shutter. It's turned toward the lift's top landing now.
+- `rf_look` An old signalling shutter. It's still aimed at a roof in Lhar.
+- `c7_warm_hit` It only rings. That one's breathing already.
+- `c7_mirror_hint` So each mirror turns two ways, and the light has to reach the crystal in the niche.
+- `c7r_jolt` The seal just jolted in its ring! And out on the ice, the snow's jumping along one of the grooves.
+- `ob_snow` The snow's shaking under my feet. It jumps in threes, in a line down the mountain.
+- `ob_read_1` There are names round the ring. Peak, Monastery, Lhar, Glacier... The pointer's on Desert Isle. And past it, Citadel.
+- `ob_follow` It jerked three times, rested, jerked three more... and stopped. It's pointing down.
+- `ev_cart_1` I can see our lane from up here. The Project's cart came down to the gate, found it shut, and turned off to the fields. With every seat empty.
+- `c8_gap_more` That's as far as it goes. The bar's down inside, and the gap's too narrow for me. Somebody small could slip through.
+- `c8_wheel_hint` The hatch wheel's up on the frame. I can't reach it by hand.
+- `c8_gap` It's stuck. There's a bar across it, on the inside.
+- `ev_cock_look` The culvert's open, and the grate's dry.
+- `ev_culvert` It says "Culvert". An iron pipe out of the floor grate, with a cock of its own, and it drops into the copper pipe. And the copper one pulls toward the fortress. It took our water that way in spring.
+- `ev_kick_1` Ow! It kicked the handle right out of my hand. Three kicks, then a rest. So I'll turn it in the rest.
+- `ev_cock_open` It's turning! Listen to that grate gurgle. The culvert's going down the Project's own pipe.
+- `ev_gate_clank` And something heavy clanked, up on the lane. The float's dropped.
+- `ev_room_in` The copper pipe's kicking again. Harder than in spring. And the culvert's water is right up to the floor grate.
+- `cn_order_0` Somebody's pinned a sheet by the archive door. In very careful handwriting.
+- `cn_compare_1` Let's put Dallan's carbon over the log. Three kicks, a rest, three kicks. Line for line.
+- `cn_iso_a` The first relay's steady, and its lamp's on. But the one on the hoist still jumps. Three, and a rest.
+- `cn_iso_b` The second relay's steady. And now the first one's jumping again.
+- `cn_stop_1` The bore needle's dropped to nothing. The drill's winding down.
+- `cn_stop_2` But the ground... Three kicks, a rest, three kicks. It doesn't care.
+- `cn_lane_clip` The isolator's on. Come on, motor... there. It holds.
+- `bl_drawings` Somebody's been drawing a regulator. "B-7" is crossed out, and beside it: "B-8: no glaze in the lever."
+- `bl_tap` A bright copper pipe, clamped onto the old main with rag and wire. Somebody's taking the water before it reaches the board.
+- `bl_bypass_stuck` The bypass wheel's rusted solid. I can't move it by hand.
+- `bl_silt_look` There's silt heaped against the door, nearly up to the latch.
+- `bl_door_stuck` It's swollen tight. I can't open it by hand.
+- `bl_table` Floats, gates, stairs, all signed H. And every lower-row gate is drawn bigger than it was built.
+- `bl_plates` "Upper Terrace. Priority." Three times over. And one little plate, low on the wall: "Lower Row."
+- `bl_compare` So on Halden's plan, the spill gate is right here, behind the wheel. And they've chained it to the floor, under the council's seal.
+- `bl_machine` Two glazed pump cylinders and a bronze flywheel. If I stand still, I can hear them hum.
+- `bl_rel_over` Oh no. It's on the walkway, and the deck shot up. Now the boat's jammed against the gantry.
+- `bl_rel_half` It's on the walkway. And the deck stopped halfway again.
+- `bl_bal` It's sitting on the counterweight. The deck's coming up, level with the basin... and the boat's free!
+- `bl_gaugeU` The upper channel's gauge. It's full to the cap.
+- `bl_tap_shut` That's the copper tap shut.
+- `bl_tap_open` And the copper tap's open again.
+- `bl_bypass_hit` It's giving. One more.
+- `bl_bypass_free` It's free! The water's going round the old loop, straight to the board.
+- `bl_solved` It's running both ways. To the gardens, and down the leat to the wheel.
+- `bl_wheel_chain` It won't turn. The chain's holding it.
+- `bl_wheel_pawl` It turned a hand's width and stopped dead. And something clicked, high on the pier wall.
+- `bl_spill_open` There goes the spill gate. And the canal's dropping, out under the arch.
+- `bl_door_open` It's open! Dry air. And it smells of old rope.
+- `bl_chain_cut` So much for the council's seal.
+- `bl_silt_clear` That's the last of the silt. But the door's swollen tight in its frame.
+- `bl_silt_hit` That's shifting it. More.
+- `bl_pawl_free` The pawl's off the ratchet. Now the wheel can turn.
+- `bl_qu_weigh` Whoa. It wobbles... and it holds.
+- `bl_plan_read` So the pump room's in the arch's west pier. And here, by the upper terrace's outlets: "Lower Row, spill." A gate.
+- `bh_knock` Did you see that needle? It leapt, and went straight back to green. As if a hand had caught it.
+- `bh_knock2` The same again. It jumps, and settles right back on green.
+- `bh_crates_held` The same crates. And now there's "Held" chalked across every lid.
+- `bh_crates` "Balance Works, for the Sunbridge Project." And that one, on its own: "Regulator assemblies. Break up for coils."
+- `bh_cabinet` The "Sold" cabinet's open. There's a gap on one shelf, where the test copy was.
+- `bh_r1` All three basins, at the same middle level. And three green lamps.
+- `bh_r2ok` Each basin's gone to its own band, and stopped. Three green lamps!
+- `bh_r3ok` The same three levels. The same three green lamps.
+- `wk_wake` The lid's lifting. Look... he's opening his eyes.
+- `wk_board2` New cards, in the families' own hands. "Asking." And a few: "Not yet. My choice."
+- `wk_board` Old requests, from top to bottom. And every one's stamped "Deferred".
+- `wk_ring` There, the floor ring's shut. And the lamps on J-16 and J-18 are still green.
+- `wk_bell_tied` They've tied the clapper to the frame. And there's a tag: "Keep silent. The cradles sleep."
+- `wk_bell_untie` That's an old knot... There. The clapper's free.
+- `wk_bell_ring` Now that's a bell! Look, doors are opening all along the lower row.
+- `wk_solo_slip` My arm... I can't hold it. The glow's fading.
+- `c10_valve_hint` So every gauge has to rest on the green mark. Two.
+- `c10_tw_stand` The clone and the sentry won't listen, though. They're FunFrock's machines. They still keep the old orders.
+- `nw_unclip` The isolator's off. And there goes the motor, coughing again.
+- `nw_clip` It bit. There's the next knock... and the joint holds!
+- `nw_kick` The fourth knock threw the clip off. There are four now, not three.
+- `nwb_trim` The ground knocked, and the governor dropped a note. And look at the relay's lamp. It's barely a glimmer.
+- `nwb_fit` There's Tessa's B-8, on the relay's feed. Corvin's float, a brass lever, and the band set to high.
+- `nwb_mid` The relay's lamp is coming back. And the needles?
+- `nwb_push` There's the knock. The governor rang, and the B-8 didn't budge.
+- `su_c10_ball_fire` The ball just scatters the sparks. It needs blowing out.
+- `su_c10_ball_fan` One knock won't turn it. It wants a steady wind.
+- `c3_diagram_tw` So the heat's jammed the shutter. If I cool the exchanger, it should open.
+- `c3_diagram_high` And valve C is up on the catwalk. There has to be a way up.
+- `c3_gallery_hint` Those pillars hum like the ones in the well did. If I wake them, maybe the stones will rise, like on the cliffs.
+- `ep_lighthouse` Zoé's microphone. And in Arthur's chalk, on the dial: "Station ready." Nobody's wiped it off.
+- `t6_lectern_all` The reader's page again. Four ways out, and I've got all four pieces back.
+- `t6_lectern_end` The reader's page. Somebody should add a line: the door is open.
+- `t6_door_shut` It's one slab of granite, and it won't move. There are four round sockets up there, in the lintel. All empty.
+- `t6_hotel_look` There's a piece of dark stone up there, beside the vases. And a card: "Lost property. Unclaimed ten years: yours, if you can reach it."
+- `t6_hall_find` A quarter of a dark stone disc, among the spare wicks. And a monk's tag: "Left by a pilgrim from the other world. For whoever comes asking about a door."
+- `t6_cave_dig` There's something under all this dust... Got it. A quarter of a dark stone disc, with a turquoise line through it.
+- `t6_cave_look` Shell dust, fine as flour, and something flat under it. My fingers only push it deeper. A good gust of wind wouldn't.
+- `t6_cave_look0` Shell dust, fine as flour. There's something flat under it, but my fingers only push it deeper.
+- `t6_watch_find` Here, under the lip of the fallen dome, where the grass never grew. A quarter of a dark stone disc, with a turquoise line through it.
+- `t6_hotel_take` A quarter of a dark stone disc, with a turquoise line through it. And nobody in the lobby even looked up.
+- `t6_cave_take` A quarter of a dark stone disc. It's still warm from the gust.
+- `t6_hotel_knock` Got it! It's on the floor, and still in one piece.
+- `t6_cave_blow` There goes the dust! A piece of dark stone, with a turquoise line running through it.
+- `kc_pump_fall` Clink. It fell off the top bowl. It's down by the basin.
+- `kc_fort_chest_empty` The old powder chest. Only dust now, and the gloves.
+- `kc_fort_chest` The old powder chest. Dust, a pair of watch gloves... and a small brass key.
+- `kc_goat_hay` Easy, goat. I'm not here for your hay.
+- `kc_goat_find` There's something hard in the hay, right where the goats keep nosing. A small key. Warm, and a little chewed.
+- `kc_pump_take` A small brass key, still wet. The tag says it's the pump house's.
+- `kc_fort_bolt` That's the bolt. Now the trapdoor opens onto the fort's yard.
+- `kc_pump_valve_on` The high jet's valve. It's open, and it can stay open.
+- `kc_pump_valve` It's stiff... there it goes. And something's roaring, out on the plaza!
+- `kc_mill_tin_empty` The biscuit tin. Just crumbs now, and the note.
+- `kc_fort_shelter_after` "Shelter." So this is where the old tunnels went. This side's still rusted shut.
+- `kc_fort_shelter` A side door marked "Shelter". Barred, and rusted solid. Wherever it goes, I'm not going there today.
+- `kc_fort_roster` The watch's old roster. And somebody's added, in big letters: "Whoever has the yard key: the tea tin is empty AGAIN."
+- `kc_pump_small` "Basin" and "Spout". They work. I'd best leave them alone.
+- `kc_goat_window2` The observatory, straight across. All those flashes at this roof, and Grandma had moved out years ago.
+- `kc_goat_window` I can see the observatory from here. A small bright dome, right on the peak.
+- `kc_goat_trunk` Grandma's trunk. Knitting, buttons sorted by colour, and a cheese recipe marked "Not for Pim".
+- `kc_goat_stall` The goats are out. Their smell isn't.
+- `kc_mill_find` A small key, on a nail by the railing. And a tag, in Baldino's writing: "Mill room."
+- `kc_mill_bench` Baldino's first workbench. A toaster that butters its own toast, marked "Do not use". A fan run by a bicycle. And a bicycle run by a fan.
+- `kc_mill_photo` Is that Baldino? And Oku! So young, both covered in flour, and very pleased with themselves.
+- `kc_mill_stone` The mill's first stone, cracked right through. Somebody's chalked "Retired" on it.
+- `kc_unlock` It fits. Click.
+- `kc_box_open` An old clover box, with a leaf still in it. So now I can carry one more.
+- `zo_post_dry` It's dry. Marl's oil jar is back at the camp.
+- `sw_hatch2` The old sewers. I haven't been down there since FunFrock's days.
+- `crystal_first` It hums, like the crystals in the well. This is a splinter of something much bigger.
+- `crystal_all` Now they hum together, one note. The same one I heard when Sendell spoke.
+- `crystal_twelve` That's twelve. They don't hum any more, they sing. One note, all together.
+- `l_crate_look` An Esmer crate. "Soup pot, one." It hums.
+- `l_crate_ask` I'd better ask at the customs booth first.
+- `l_desk_plan` The red pins are the houses missing from Vesk's plan. She saw that before anyone.
+- `l_desk_2` She sends the office a new list every week. If anyone knows who's been left out, it's her.
+- `l_meter_2` She noticed before I did. Again.
+- `l_bench` Arthur's paddle boat, built to beat Lulu's. The plan says: "Rudder needs a pin. Pliers?" So that's where my pliers went.
+- `om_chair_done` Brix's chair. It stays at the table now.
+- `om_chair_yes` Brix's chair. He said he'd be along.
+- `om_chair_ask` Brix's chair. He sits on the benches along the lane these days.
+- `om_chair_0` A fourth chair, with an old green cushion. Zoé must have put it out.
+- `lf_wheel_back` The bridge is down and the counterweight's up. If I turn it back, it'll only block the hole again.
+- `lf_wheel_turn` It's stiff... there. The bridge went down outside. And something heavy came up in here.
+- `lf_bell_none` You could hear that right across the clouds. But the ferry stays tied up.
+- `lf_port_blocked` I hit the counterweight. It hangs right in front of the hole.
+- `lf_catch_free` That's the catch! The drum's running, and the cable's gone slack.
+- `qc_listen_open` The pipe hums all the way up the shaft now. And somebody up there is knocking back.
+- `qc_listen_c` He's waiting for the riser cock. The tag on it says why it's shut.
+- `qc_listen_b` Light, middle, heavy, and a rest. And I answer it backwards, he said.
+- `qc_listen_1` That's not the ground. Somebody's knocking on this pipe by hand. One heavy, two light, then a rest.
+- `qc_listen_2` If I snap a valve shut, the water hammers the pipe. Big valve, big knock.
+- `qc_listen_0` One heavy, two light, a rest. Over and over. Somebody wants an answer.
+- `qc_tw_p1` Tol? Who's Tol?
+- `qc_tw_cock` Vesk's tag. "Shaft closed." Not any more.
+- `dx_gem_warm_dig` It's like the warm discs at the dig. Crystal over them, and the dust rising.
+- `dx_fig_both` Both of them stare at the same patch of sand. Why paint eyes for that?
+- `dx_src_hum` That's the same note as my crystals. Only louder.
+- `dx_src_crack` There's a crack, low in the crust. That's its weak spot.
+- `dx_heat_cap_warm` This pipe's warm. A capped post shouldn't be warm.
+- `dx_heat_vent` That air's hot. Hotter than a burrow should breathe.
+- `dx_store_pulse` Baldino said the pulse tool stalls machinery.
+- `dx_store_ledger3` Twelve kits on a shelf. And one has a name on it: "Pelleck, West End".
+- `fr_tw_seat` Twelve steps from here, that way. And Pella stops at seven.
+- `fr_tw_useset` Arthur's Pocket Set might hear it from here. Better than digging up the whole island.
+- `fr_tw_gubb` Below the gold dome... or just downhill from it?
+- `fr_tw_pella` So your holes run in a line from the seat. And the rest of the line's still to dig.
+- `fr_tw_tuffo_set` Something buried that hums? Arthur's Pocket Set hears things that hum. It's worth a try.
+- `fr_tw_tuffo_noset` Something that hums... I've got nothing to hear it with. I'll dig where the other tips meet.
+- `k_door_hint_screen` The mouth takes the wind now. But with no screen on it, it takes the sand too.
+- `k_door_hint_fit` Lumi's screen is on up there. But the mouth still faces the wrong way.
+- `k_door_hint` Up on the roof, the wind-catcher's mouth is turned the wrong way.
+- `k_turn_sand2` It needs a screen over its mouth.
+- `zo_register` The hotel register. Sorrel, Project buyer, room 4. Account: the Kingo, the harbour bar.
+- `zo_crates` Gems for the Project's machines. And they're waiting for a cage that isn't coming.
+- `zo_murals_1` There's an older carving under the prophecy. Wannies digging the deep seam by lamplight. A gas that spits fire, caught in a miner's glove. And a line of them carrying gems up their own incline.
+- `zo_murals_2` And over the mine's mouth, a Wannie hand. The seam was theirs before anyone wrote a rule about it.
+- `zo_oil_take` Lamp oil. That's enough for three posts.
+- `zo_bulk_look` The Project boarded up the old incline. And two wedges at the foot hold the whole wall up.
+- `zo_bulk_dark` It's too dark to see what holds these boards.
+- `zo_back_look` This is the back of the Project's boards. I can hear voices on the other side. And a stove, ticking.
+- `zo_back_look2` The back of the Project's boards. And the deep shift's waiting on the other side.
+- `zo_post_all` That's the last lamp. Now I can see the whole gallery. The boards at the end, and two wedges at their foot.
+- `zo_post_lit` It's lit. Look at that seam glitter!
+- `zo_open_hero` Down it goes, the whole lot! The old incline's open, all the way up to daylight.
+- `zo_box_gas` The gas is too thick there. Not while that thing's breathing.
+- `zo_box_open` The deep shift's strongbox. Their pay's still in it. And a clover leaf, for luck.
+- `zo_blow_done` It's gone. The vents are breathing cool, and the seam's blue again.
+- `zo_blow_asleep` Something's breathing in that vent, slow and hot. Marl said: not without a Wannie glove.
+- `ow_look_bell` A school bell, on a post. And somebody's scratched into it: "Tali's game. Not straight."
+- `ow_look_board` An old blackboard from the School, lying in the sand. Tali thirty-one, Joss two.
+- `ow_look_board_c3` Tali's blackboard, right in the way. Tali thirty-one, Joss two.
+- `pp_lh_lit` Locked. But the lamp's turning, so whoever keeps it is up there now.
+- `pp_lh_dark` Locked. Nobody keeps the lighthouse any more. The lamp up top runs by itself.
+- `c19_n_v1` Something rolled out of the slag... An iron ring.
+- `dx_c12_home` The twelve crystals are still singing in my pocket. It's Sendell's note. I think she hums along.
+- `l165_valve_pour` It coughs... and there's your water. You can put that bucket down, Tamsin.
+- `l165_cabinet_kick` Ha! Years of swallowed coins. Six kashes!
+- `l165_returns` "Knots for Beginners." Twelve years overdue. And that's my name on the card. The fine: one kash.
+- `l165c_chest_ball` That knocked the sand out of the latch. And up comes the lid.
+- `l165c_chest_kick` One good kick. Out comes the last storm's sand, and up comes the lid.
+- `qc_listen_home` Quiet. Nobody has to knock through a pipe any more.
+- `s231_box2` Ruddle drew the sluice. He's ringed the latch on the culvert, twice. And there's a little R by the west walkway, with an arrow pointing down...
+- `s231_crank2j` So this is Fosse's crank. Two little pirates indeed.
+- `s231_crank2` It's too heavy for a sword. About right for a sluice wheel, though.
+- `s231_tw_pirates` Two little pirates, signing "A + L"? I think I know them.
+- `sp_c4_look` Something's glittering, down on the terraces. And now it's moving. There's more than one.
+- `zo_murals_after` The Wannies' carving. The deep seam, the gas, their own incline, and their hand over the mine's mouth.
 
-## Descriptions and signs read by the narrator (159)
+## the narrator (the Dino-Fly) (78)
 
-- `bh_book` dinofly: (The order book, open on its stand. A standing order in a firm hand: SUNBRIDGE PROJECT. EVERY BALANCE WORKS COIL AND GATE ACTUATOR OFFERED. NO REGULATORS. V.)
-- `bh_book2` dinofly: (Below it, newer: B-7 REGULATOR. DESIGN, FIGURES AND ALL COPIES SOLD TO THE SUNBRIDGE PROJECT. REASON GIVEN: FAILED BUYER'S TEST.)
-- `bh_brass` dinofly: (Tessa unbolts the glazed levers and fits plain brass ones on all three basins.)
-- `bh_cabinet` dinofly: (The SOLD cabinet stands open. A gap on one shelf where the test copy was.)
-- `bh_card` dinofly: (On the empty saddle beside the coil hangs a test card: B-7. REPAIRED: T. HOUSE TEST: 31 KNOCKS, HELD BY HAND. PASSED.)
-- `bh_crates` dinofly: (Crates stencilled BALANCE WORKS · SUNBRIDGE PROJECT. One, apart, says REGULATOR ASSEMBLIES · BREAK UP FOR COILS.)
-- `bh_crates_held` dinofly: (The same crates, with HELD chalked across every lid.)
-- `bh_knock` dinofly: (The hammer strikes the bench's pipe. The needle leaps, then settles back on green at once, as if a hand had caught it.)
-- `bh_knock2` dinofly: (The hammer strikes. The needle jumps and settles on green again.)
-- `bh_r1` dinofly: (Water comes down from the storm tank. All three basins settle at the same middle level, and all three lamps glow green.)
-- `bh_r2ok` dinofly: (Each basin rises to its own band and stops there. Three green lamps.)
-- `bh_r3ok` dinofly: (The sluice opens a second time. The same three levels, the same three green lamps.)
-- `ep_bl_1` dinofly: (Ballastra, the Cradle Hall, four days later. Three lids stand open. The requests board by the door is full.)
-- `nwb_fit` dinofly: (He bolts Tessa's B-8 onto the relay's feed: Corvin's float, a brass lever, a band dial set to HIGH.)
-- `nwb_mid` dinofly: (Both needles settle on green. The relay's lamp comes back up.)
-- `nwb_push` dinofly: (On the next knock the governor rings. The B-8's lever doesn't move.)
-- `nwb_trim` dinofly: (A thump runs through the pipes with the ground's knock. The governor's hum drops a note, and the relay's lamp sinks to a glimmer.)
-- `wk_bell_ring` dinofly: (He hauls on the rope. The flood bell's voice rolls down over the lower row, and doors open all along it.)
-- `wk_bell_untie` dinofly: (He works the old knot loose. The clapper swings free.)
-- `wk_ring` dinofly: (He slides the bronze stop across the floor ring. J-16's and J-18's lamps stay green.)
-- `wk_solo_slip` dinofly: (His arm shakes. The lever creeps out of his hand, and J-17's warm glow fades back to grey.)
-- `wk_wake` dinofly: (The glaze lid lifts. Inside, a young man opens his eyes, and squints at the light.)
-- `bl_bal` dinofly: (The load settles on the counterweight's cradle. The deck rises level with the inner basin, and the boat floats free.)
-- `bl_board_read` dinofly: (The district's notice board: WATER ROTA, UPPER TERRACE FIRST. And, newer: THE CRADLE HALL IS CLOSED TO VISITORS. THE FLOOD BELL STAYS SILENT. BY ORDER OF THE KEEPERS.)
-- `bl_bypass_free` dinofly: (The wheel breaks free. Water thunders round the old loop into the board.)
-- `bl_bypass_hit` dinofly: (Rust flakes off the wheel.)
-- `bl_bypass_stuck` dinofly: (The bypass valve's wheel is rusted solid. A hand won't move it.)
-- `bl_chain_cut` dinofly: (The chain parts. The council's seal clatters across the floor.)
-- `bl_compare` dinofly: (Halden's plan against the machine: the spill gate is here, behind the wheel. It is chained to the floor under the council's seal.)
-- `bl_door_open` dinofly: (The door bangs open. Dry air comes out, and a smell of old rope.)
-- `bl_door_stuck` dinofly: (Swollen tight. It won't open by hand.)
-- `bl_drawings` dinofly: (Pencil drawings of a regulator. 'B-7' is crossed out, and beside it: 'B-8: no glaze in the lever'.)
-- `bl_gaugeU` dinofly: (The upper channel's gauge: full to the cap.)
-- `bl_machine` dinofly: (Two glazed pump cylinders and a bronze flywheel. They hum, very quietly.)
-- `bl_pawl_free` dinofly: (The red pawl flips up off the ratchet.)
-- `bl_plan_read` dinofly: (Halden's plan: the pump room in the arch's west pier, and beside the upper terrace's outlets, a gate to the lower row, drawn and labelled LOWER ROW · SPILL.)
-- `bl_plates` dinofly: (Brass plates on the outlets: UPPER TERRACE · PRIORITY, three times. One small plate low on the wall: LOWER ROW.)
-- `bl_qu_weigh` dinofly: (The cargo balance tips, wobbles, and settles.)
-- `bl_rel_half` dinofly: (The load swings over and lands on the walkway. The deck creeps up, and stops halfway again.)
-- `bl_rel_over` dinofly: (The load swings over and lands on the walkway. The deck lurches up and jams the boat against the gantry.)
-- `bl_sign` dinofly: (Chalk on the shed door: AT THE LIFT. FOUR DAYS. NOT IN A GOOD MOOD. T.)
-- `bl_silt_clear` dinofly: (The last of the silt slumps away. The door is swollen tight in its frame.)
-- `bl_silt_hit` dinofly: (Clods of silt fly off the door.)
-- `bl_silt_look` dinofly: (Silt is heaped against the door, nearly to its latch.)
-- `bl_solved` dinofly: (Water runs both ways from the splitter: into the gardens' channel, and along the leat to the wheel.)
-- `bl_spill_open` dinofly: (He turns the wheel. The spill gate rises, and out under the arch the canal begins to fall.)
-- `bl_table` dinofly: (Drawings of floats, gates and stairs, every one signed H. Every lower-row gate is drawn bigger than it was built.)
-- `bl_tap` dinofly: (A bright copper pipe, clamped onto the old main with rag and wire. It takes the water off before it reaches the board.)
-- `bl_tap_open` dinofly: (He opens the copper tap again.)
-- `bl_tap_shut` dinofly: (He turns the copper tap shut.)
-- `bl_wheel_chain` dinofly: (The chain holds the wheel fast.)
-- `bl_wheel_pawl` dinofly: (The wheel gives a hand's width and stops dead. High on the pier wall, something clicks.)
-- `cn_compare_1` dinofly: (He lays Dallan's carbon over the log. Kick, kick, kick, rest. Kick, kick, kick. Line for line.)
-- `cn_iso_a` dinofly: (The first relay steadies. Its lamp burns. The one on the hoist still jumps: three and a rest.)
-- `cn_iso_b` dinofly: (The second relay steadies. The first one starts jumping again.)
-- `cn_order_0` dinofly: (A sheet pinned beside the archive door, in a square, careful hand.)
-- `cn_order_2` dinofly: (Under it, an older brass plate: DELIVERIES BY THE MILL LANE SERVICE LANDING. RING FOR KELL.)
-- `cn_stop_1` dinofly: (BORE: the needle drops to nothing. The drill below Citadel winds down.)
-- `cn_stop_2` dinofly: (GROUND: kick, kick, kick. Rest. Kick, kick, kick. It does not care.)
-- `c4_dallan_note` dinofly: (A memo on the desk: "Test bore pressure rising. Run test 14, then cap it. Signed: Dallan, Foreman.")
-- `dt_keypad_dark` dinofly: (The keypad is dark. A tag on the barrier: POWER OFF · BORE TEST IN PROGRESS.)
-- `dx_hatch_note` dinofly: (The note: 'Drilling stopped. The ground SANG. Hole filled, no marker, by order.')
-- `dx_pack_note` dinofly: (His last page: 'Warm under the north ice again. Third season running. Nobody believes me.')
-- `l165_bird_ticket` dinofly: (In the bird's beak, a rolled ticket: ADMIT ONE. NO REFUNDS. ODO.)
-- `l165_ckey_take` dinofly: (Beside it, a brass key tagged CISTERN. Its hook is upstairs, on Doval's tool board.)
-- `l165_ladder` dinofly: (The old tour ladder, half its rungs gone. A slot on its post: LADDER TOURS, ONE TOKEN.)
-- `l165_ladder_jam` dinofly: (The slot has jammed open. Twinsen fishes the token back out.)
-- `l165_ladder_jammed` dinofly: (LADDER TOURS, ONE TOKEN. The slot's jammed. Odo should hear about this.)
-- `l165_ladder_slot` dinofly: (Odo's token drops into the slot. Something clunks. Nothing else happens.)
-- `l165_locker_note` dinofly: (The note: "If you're reading this, you found the key. Put it back.")
-- `l165_locker_open` dinofly: (The cistern key fits Doval's locker too. Inside: a flask of lamp oil and a folded note.)
-- `l165_map_done` dinofly: (The tour map, its dotted line chalked down the stair. Odo has drawn himself at the bottom, waving.)
-- `l165_map_drawn` dinofly: (The tour map's dotted line now runs down the stair to the relief.)
-- `l165_slate` dinofly: (The owner's tally slate, chalked: ICE: 0. BUCKETS: TAMSIN.)
-- `l165_valve_pour` dinofly: (The brass tap coughs, then pours. Tamsin puts her bucket down.)
-- `l165c_bell_cold` dinofly: (The bell rings. The sentry doesn't stir. There is no heart in it yet.)
-- `l165c_board_again` dinofly: (Beside the star, a second one, the chalk still fresh. And: AGAIN.)
-- `l165c_chest_after` dinofly: (One pearl fewer, one examiner more.)
-- `l165c_chest_ball` dinofly: (The ball knocks the sand out of the latch, and the lid comes up.)
-- `l165c_chest_kick` dinofly: (One good kick. The last storm's sand pours out of the latch, and the lid comes up.)
-- `l165c_crate_note` dinofly: (A note on the lid: OPEN IN THE PRACTICE ROOM. NOT IN THE HALL. RECTOR)
-- `ow_look_bell` dinofly: (A school hand-bell on a post. Scratched into the post: TALI'S GAME. NOT STRAIGHT.)
-- `ow_look_board` dinofly: (An old blackboard from the School, lying in the sand. TALI 31. JOSS 2.)
-- `ow_look_board_c3` dinofly: (Tali's blackboard, standing in the way. TALI 31. JOSS 2.)
-- `p164_sheet` dinofly: (A practice sheet: the School's way to break the three targets, step by step, in neat ink. On the back, in pencil, a shorter way.)
-- `pp_lh_dark` dinofly: (The lighthouse door. Locked. Nobody keeps it any more: the lamp up top runs by itself.)
-- `pp_lh_lit` dinofly: (The lighthouse door. Locked. The lamp turns overhead: whoever keeps it is up there now.)
-- `c8_farm_sign` dinofly: (A board, freshly painted: HILL FARMS, three goats and an arrow up the lane. Grull's farm is to the west, Harro's straight on, Bryn's to the east.)
-- `c18_narr` dinofly: (The next morning. The benches are full before the doors open. Vesk arrives between two council guards.)
-- `c18f_narr` dinofly: (Outside, the island has lit its lanterns. Stalls from both worlds fill the old grounds, and the Library is warm.)
-- `df_ready` dinofly: (The Dino-Fly stamps, spreads his new wings and looks at the sky.)
-- `it23_n_o1` dinofly: (Zoé screws Mira's sample flask onto the back of the pump lance and pumps it twice.)
-- `t6_cave_dig` dinofly: (It takes both hands and both sleeves. Under the dust: a quarter of a dark stone disc, a turquoise line running through it.)
-- `t6_cave_look` dinofly: (Shell dust as fine as flour, and something flat under it. Fingers only stir it deeper. A good gust of wind would not.)
-- `t6_cave_look0` dinofly: (A hollow in the terrace, full of shell dust as fine as flour. Something flat lies under it. Fingers only stir it deeper.)
-- `t6_cave_take` dinofly: (A quarter of a dark stone disc, still warm from the gust.)
-- `t6_door_open` dinofly: (The last fragment settles. Somewhere in the wall a counterweight lets go, and the slab rises into the lintel.)
-- `t6_door_shut` dinofly: (A slab of granite fills the doorway. Four round sockets in the lintel above it, all empty. It does not move.)
-- `t6_end_1` dinofly: (Behind the slab, no room at all. Only a fifth panel, cut deeper than the others and never touched by a chisel.)
-- `t6_end_2` dinofly: (The hooded figure is gone from this one. The sleeper has woken inside her stone, and the winged shape has folded its wings beside her.)
-- `t6_end_3` dinofly: (All round them stand small figures from both worlds, holding the thread between them. None of them is kneeling.)
-- `t6_end_4` dinofly: (Under it: "Wake her gently." The turquoise medallion in the panel comes away in the hand, as if it had been waiting to.)
-- `t6_end_after` dinofly: (The fifth panel. The sleeper awake, the wings folded, nobody kneeling. "Wake her gently.")
-- `t6_hall_find` dinofly: (At the end of the altar step, among the spare wicks: a quarter of a dark stone disc. A tag in a monk's hand: "Left by a pilgrim from the other world. For whoever comes asking about a door.")
-- `t6_hotel_look` dinofly: (On the top shelf, beside the vases: a piece of dark stone on a small brass stand. The card says "Lost property. Unclaimed ten years: yours, if you can reach it.")
-- `t6_hotel_take` dinofly: (A quarter of a dark stone disc, a turquoise line running through it. Nobody in the lobby looks up.)
-- `t6_lectern_1` dinofly: (The reader's page, in a careful old hand: "The door behind me keeps the fifth panel, the one we did not read aloud.")
-- `t6_lectern_2` dinofly: ("Its seal was broken in four and sent four ways, so that no one hand could open it.")
-- `t6_lectern_all` dinofly: (The reader's page again. Four ways out, and all four pieces have come back.)
-- `t6_lectern_cave` dinofly: ("One lies on the other world's first island, in the cave of the beast, under dust that fingers only stir. That one waits for a wind.")
-- `t6_lectern_end` dinofly: (The reader's page. Somebody should add a line: the door is open.)
-- `t6_lectern_hall` dinofly: ("One went up into the snows of the other world, to the lamps beside a blue stone.")
-- `t6_lectern_hotel` dinofly: ("One was left among the vases where Otringal's guests take their tea. Nobody ever asked for it back.")
-- `t6_lectern_watch` dinofly: ("One stayed with the watchers on their broken tower, under what fell.")
-- `t6_mural_1` dinofly: (First panel. Two suns over two worlds. Between the worlds, small figures hold up a single thread.)
-- `t6_mural_2` dinofly: (Second panel. A hooded figure on a mountain of cloud, a crowd carved kneeling below. Someone has since chiselled the hood's face away.)
-- `t6_mural_3` dinofly: (Third panel. A sleeper curled inside a round stone. Over the stone, a winged shape keeps watch.)
-- `t6_mural_4` dinofly: (Fourth panel. A door, and four hands reaching in from four shores, each with a piece of one circle. Under it: "What was parted opens together.")
-- `t6_watch_find` dinofly: (Under the lip of the fallen dome, where the grass never grew: a quarter of a dark stone disc, a turquoise line running through it.)
-- `rf_flash` dinofly: (A flash answers from the lift's top landing: two quick, one long.)
-- `ct_plate_again` dinofly: (IRSA'S PUMP WORKS · MILL LANE · ZEELICH.)
-- `c3_help_narr` dinofly: (Twinsen drags Vesk away from the sparks and sits him against the far rail.)
-- `c3_vesk_fall` dinofly: (The coil bursts. The console blows out in a shower of sparks, and Vesk is thrown against the rail.)
-- `co_wheel` dinofly: (On the radio: a wheel rolls over the lift's joint without a bump.)
-- `wk_bay2` dinofly: (A brass plaque: BAY 2. A WAKING WITH THE FLOOR RING LEFT OPEN. TWO NEIGHBOURING CRADLES WENT COLD. KEEPERS HELD THEM BY HAND FOR A DAY. BOTH LIVED. BAY CLOSED.)
-- `wk_bell_tied` dinofly: (The flood bell's clapper is tied fast to the frame. A tag on the knot: KEEP SILENT. THE CRADLES SLEEP.)
-- `wk_board` dinofly: (A board by the door, pinned with old requests. Every one is stamped DEFERRED.)
-- `wk_board2` dinofly: (The requests board. New cards, in the families' own hands: ASKING. And a few: NOT YET. MY CHOICE.)
-- `wk_card` dinofly: (J-17. A card in a brass slot, in a young man's hand: 'Wake me in ten years, or when my sister asks. Jory Mell, lower row.')
-- `wk_ledger` dinofly: (The keepers' ledger, J-17's page. W. MELL ASKS. DEFERRED: CONDITIONS. Twenty-four times, one line a year.)
-- `th_label` dinofly: (Zoé's label, torn off crate 212/3: TESSA'S FLOAT REPAIRS · FLOAT HARBOR · BALLASTRA.)
-- `th_note` dinofly: (In the straw, a brass regulator. On its red lever, Vesk's tag: 'B-7. It works. A station fitted with this can refuse the control room. Do not fit. Log as returned. V.')
-- `ct_kiosk_locked` dinofly: (TOWN WATER · PUMP ROOM. Locked. The pipe by the door is warm.)
-- `hs_cellplaque1` dinofly: (A brass plaque on the rope: 'CELL 2'. Scratched under it in Esmer letters, and again in ours: 'The hero slept here. Do not touch his marks.')
-- `hs_plaque1` dinofly: (A bronze plaque, green with age: 'SEALED BY ORDER OF THE CITADEL ISLAND COUNCIL AFTER FUNFROCK'S FALL. NEVER AGAIN.')
-- `kc_fort_shelter` dinofly: (A side door marked SHELTER. Barred, and rusted solid. Wherever it goes, it doesn't go there today.)
-- `kc_mill_tin` dinofly: (A biscuit tin of kashes and a note: "For whoever climbed up for the key. Buy Oku a drink. B.")
-- `kc_pump_plate` dinofly: (A brass plate on the big wheel: HIGH JET · FESTIVALS ONLY. The last festival was a long time ago.)
-- `l165_cabinet_kick` dinofly: (One good kick. The bottle cabinet's coin slot gives up years of swallowed coins: six kashes.)
-- `l165_page` dinofly: (A page torn from a weather primer: "A cloud kept under glass goes grey when pressure builds. Bleed it at the cock and it clears.")
-- `l165_page_primer` dinofly: (The page missing from the school's primer: "A cloud kept under glass goes grey when pressure builds. Bleed it at the cock and it clears.")
-- `l165_prices_odile` dinofly: (Under it, in Bazoo's hand: "SOLD. The customs officer says it's evidence.")
-- `l165_returns` dinofly: (A book on the returns desk: "Knots for Beginners", twelve years overdue. The card names Twinsen. Fine: 1 kash.)
-- `l165_returns_broke` dinofly: (No kash for the fine. The book will wait; it has had practice.)
-- `l165_returns_paid` dinofly: ("Knots for Beginners", returned and paid for. Twinsen may borrow again.)
-- `l165_returns_tin` dinofly: (One kash in the tin by the desk. Twinsen stamps the card PAID himself.)
-- `l165_rolls` dinofly: (Rolled drawings in Hedda's plan chest. One is the lane's old pump, signed by Bram.)
-- `l165_rolls_pump` dinofly: (A note in the margin: "The valve pin sticks. Use pliers, not language.")
-- `l165_tally` dinofly: (TALLY. SOLD TO THE HACIENDA: 2 JARS. The rest of the board is chalk dust and hope.)
-- `l165_tarp` dinofly: (A tarped delivery, held since the ferry stopped: BERSIMON, CITADEL. RAIN JAR, FRAGILE.)
-- `l165_timetable` dinofly: (FERRY TIMES. Every time chalked over, then chalked over again. Rollo says he has read it eleven times.)
-- `l165_timetable_steam` dinofly: (FERRY TIMES, all crossed out. Across the lot, in Ines's chalk: NO FERRY · ASK HESK.)
-- `vk_hs_pic` dinofly: (Tucked in the back cover: an old picture of Citadel's harbour, soft from handling, with no Project lift on the quay. On the back, in another hand: 'Go and see it for me.')
-- `vk_hs_pic2` dinofly: (The old picture of Citadel's harbour is still in the back of the notebook. 'Go and see it for me.')
-- `vk_poster` dinofly: (Pinned beside them, a Sunbridge Project poster: ONE WARMTH, TWO WORLDS, over a portrait of the chief engineer. Someone has pencilled an arrow at his face: WHICH ONE IS HE FROM?)
-- `l165_t_horn` dinofly: (One long note from the horn. It fills the room, and most of the street.)
-- `l165_t_horn_ulla` dinofly: (From outside, Ulla: "Not again.")
-- `zt_cistern` dinofly: (MILL LANE CISTERN. Filled by cart from the dock. Kept by the quarter.)
-- `zt_works_sign` dinofly: (IRSA'S PUMP WORKS. Pumps built, mended and listened to.)
+- `hs_cellplaque1` Cell 2. The hero slept here. Do not touch his marks.
+- `hs_plaque1` Sealed by order of the Citadel Island Council, after FunFrock's fall. Never again.
+- `hs_notes1` Vesk's notebook. "Found it on FunFrock's old plans: an asylum under the fort, sealed by their Council. Nobody here will set foot in it. Perfect."
+- `vk_hs_pic` In the back cover, an old picture of Citadel's harbour, soft from handling. There's no Project lift on the quay. And on the back, in another hand: "Go and see it for me."
+- `vk_hs_pic2` The old picture is still in the back of the notebook. "Go and see it for me."
+- `vk_poster` The Sunbridge Project. One warmth, two worlds. And in pencil, with an arrow at the chief engineer's face: which one is he from?
+- `w_sign_station` → Sunbridge Project Station, the old fortress
+- `kc_mill_tin` "For whoever climbed up for the key. Buy Oku a drink. B."
+- `kc_pump_plate` High jet. Festivals only.
+- `l165_rolls_pump` "The valve pin sticks. Use pliers, not language."
+- `l165_timetable_steam` Ferry times, all crossed out. And across the lot: no ferry. Ask Hesk.
+- `l165_page` "A cloud kept under glass goes grey when pressure builds. Bleed it at the cock and it clears."
+- `l165_page_primer` The page missing from the school's primer. "A cloud kept under glass goes grey when pressure builds. Bleed it at the cock and it clears."
+- `l165_prices` Zeelich goods. Glass beads: three. Spice tin: five. Wannie lamp: twelve. Soup pot: one.
+- `l165_prices_odile` And under it, in Bazoo's hand: "Sold. The customs officer says it's evidence."
+- `l165_tarp` Bersimon, Citadel. Rain jar, fragile. Held since the ferry stopped.
+- `a_adit_sign` Wannie Works. Closed. And somebody's added: "Dark. Bring a lamp."
+- `ct_plate_again` Irsa's Pump Works. Mill Lane, Zeelich.
+- `ft_tk_closed` A card on the till: OFFICE SHUT. FERRY TICKETS FROM THE DECKHAND.
+- `il_boardSign` Building Company. We build. And underneath, smaller: mostly, we dig.
+- `zt_cistern` Mill Lane cistern. Filled by cart from the dock. Kept by the quarter.
+- `zt_works_sign` Irsa's Pump Works. Pumps built, mended and listened to.
+- `l165_t_horn_ulla` And from outside, Ulla: "Not again."
+- `dx_hatch_note` "Drilling stopped. The ground sang. Hole filled, no marker, by order."
+- `dx_pack_note` "Warm under the north ice again. Third season running. Nobody believes me."
+- `c4_dallan_note` "Test bore pressure rising. Run test 14, then cap it. Signed: Dallan, foreman."
+- `l165_locker_note` "If you're reading this, you found the key. Put it back."
+- `l165_slate` Ice: zero. Buckets: Tamsin.
+- `l165_bird_ticket` There's a ticket rolled up in its beak. "Admit one. No refunds. Odo."
+- `l165c_crate_note` "Open in the practice room. Not in the hall. The Rector."
+- `c8_farm_sign` Hill Farms, up the lane. Grull's farm to the west, Harro's straight on, Bryn's to the east.
+- `cn_order_2` And under it, on an older brass plate: "Deliveries by the Mill Lane service landing. Ring for Kell."
+- `l165e_note_ps` Under it, smaller: "P.S. BOX 31 RODE OFF IN THE SERVICE CART WHEN THE FLOOR SHOOK. IF IT TURNS UP, IT STAYS. ODO, IT'S YOURS. THE TIN IS FOR THE FINDER."
+- `l165e_note_stays` Under it, smaller: "BOX 31 STAYS. ODO, IT'S YOURS. KEEP IT COOL. IT WON'T."
+- `th_crateB2` Zoé hauls the bottom crate round. The stencil says 212/3.
+- `th_label` Tessa's Float Repairs. Float Harbor, Ballastra.
+- `th_note` A brass regulator, and Vesk's tag on its red lever. "B-7. It works. A station fitted with this can refuse the control room. Do not fit. Log as returned. V."
+- `th_reg` The delivery register. Day 212: from Balance Works, Ballastra, one trial regulator, model B-7, in crate 212/3. Day 214: "Returned to sender." Signed V.
+- `bl_board_read` Water rota: upper terrace first. And, newer: "The Cradle Hall is closed to visitors. The flood bell stays silent. By order of the Keepers."
+- `bl_sign` At the lift. Four days. Not in a good mood. T.
+- `bh_book` A standing order. "Sunbridge Project. Every Balance Works coil and gate actuator offered. No regulators. V."
+- `bh_book2` And newer: "B-7 regulator. Design, figures and all copies sold to the Sunbridge Project. Reason given: failed buyer's test."
+- `bh_card` A test card, by the empty saddle. "B-7. Repaired: T. House test: 31 knocks, held by hand. Passed."
+- `bh_brass` Tessa takes off the glazed levers, and fits plain brass ones on all three basins.
+- `ep_bl_1` Ballastra, the Cradle Hall, four days later. Three lids stand open. The requests board by the door is full.
+- `wk_bay2` Bay 2. A waking with the floor ring left open. Two neighbouring cradles went cold. Keepers held them by hand for a day. Both lived. Bay closed.
+- `wk_card` J-17. "Wake me in ten years, or when my sister asks. Jory Mell, lower row."
+- `wk_ledger` J-17. "W. Mell asks. Deferred: conditions." Twenty-four times, one line a year.
+- `nwb_at_mill` One of Tessa's B-8s rides on the relay's lid. Oku sets its band by the feel of the sails, then checks it twice.
+- `nwb_at_light` Tessa's B-8 sits on the relay's lid. Zoé reads its band off the needle and Twinsen sets it, her hands never leaving the dials.
+- `nwb_at_bore` Tessa's B-8 sits on the relay's lid, steam ticking under it. Dallan sets its band and stays beside it.
+- `nwb_at_dome` Tessa's B-8 sits on the relay's lid. Sefa sets its band himself and writes the number in his log.
+- `co_wheel` On the radio, a wheel rolls over the lift's joint without a bump.
+- `c3_vesk_fall` The coil bursts. The console blows out in a shower of sparks, and Vesk is thrown against the rail.
+- `c3_help_narr` Twinsen drags Vesk away from the sparks, and sits him against the far rail.
+- `c17_letter` Inside, there's one line. "The council cannot sit in the cold. They ask for the one who was there."
+- `t6_lectern_1` "The door behind me keeps the fifth panel, the one we did not read aloud."
+- `t6_lectern_2` "Its seal was broken in four and sent four ways, so that no one hand could open it."
+- `t6_lectern_watch` "One stayed with the watchers on their broken tower, under what fell."
+- `t6_lectern_hotel` "One was left among the vases where Otringal's guests take their tea. Nobody ever asked for it back."
+- `t6_lectern_hall` "One went up into the snows of the other world, to the lamps beside a blue stone."
+- `t6_lectern_cave` "One lies on the other world's first island, in the cave of the beast, under dust that fingers only stir. That one waits for a wind."
+- `c18f_narr` Outside, the island has lit its lanterns. Stalls from both worlds fill the old grounds, and the Library is warm.
+- `c18_narr` The next morning. The benches are full before the doors open. Vesk arrives between two council guards.
+- `df_ready` The Dino-Fly stamps, spreads his new wings, and looks at the sky.
+- `t6_door_open` The last fragment settles. Somewhere in the wall a counterweight lets go, and the slab rises into the lintel.
+- `t6_end_after` The fifth panel. The sleeper awake, the wings folded, nobody kneeling. "Wake her gently."
+- `t6_end_1` Behind the slab, no room at all. Only a fifth panel, cut deeper than the others and never touched by a chisel.
+- `t6_end_2` The hooded figure is gone from this one. The sleeper has woken inside her stone, and the winged shape has folded its wings beside her.
+- `t6_end_3` All round them stand small figures from both worlds, holding the thread between them. None of them is kneeling.
+- `t6_end_4` Under it: "Wake her gently." And the turquoise medallion comes away in the hand, as if it had been waiting to.
+- `t6_mural_1` First panel. Two suns over two worlds. Between the worlds, small figures hold up a single thread.
+- `t6_mural_2` Second panel. A hooded figure on a mountain of cloud, a crowd carved kneeling below. Someone has since chiselled the hood's face away.
+- `t6_mural_3` Third panel. A sleeper curled inside a round stone. Over the stone, a winged shape keeps watch.
+- `t6_mural_4` Fourth panel. A door, and four hands reaching in from four shores, each with a piece of one circle. Under it: "What was parted opens together."
+- `it23_n_o1` Zoé screws Mira's sample flask onto the back of the pump lance, and pumps it twice.
+- `c19_narr` The day after the celebration, back on Citadel. Arthur has been up since the first sun, gluing a mast.
+- `c19_letter` "The heat posts draw the shield's spare heat through the old main under the town. If they run hot, look where the main ends: the valve room." Signed, Vesk.
 
-## A bracket inside a longer line (29)
+## gleb (18)
 
-- `gln_bh_obj_rig` gleb: My notes say you're after this: Bring the figures to Tessa at the test rig (the Water Gardens)
-- `gln_bl_obj_corvin` gleb: My notes say you're after this: Ask Corvin for the glazed float (by his water wheel)
-- `gln_bl_obj_halden` gleb: My notes say you're after this: Ask Halden for the old plan (the Arch District, upper terrace)
-- `gln_bl_obj_spill` gleb: My notes say you're after this: Open the lower row's spill gate (the pump room)
-- `l165c_crate_stencil` dinofly: (Stencilled on the crate: SUNBRIDGE PROJECT · SURPLUS · SENTRY (SAND IN THE JOINTS). It moves. Just.)
-- `gln_ev_obj_gate` gleb: My notes say you're after this: Open the lane's water gate (the pump room)
-- `c17_letter` dinofly: (Inside, one line:) "The council cannot sit in the cold. They ask for the one who was there."
-- `gln_c17_obj_harbour` gleb: My notes say you're after this: Go to Citadel harbour (the ferry to Principal Island isn't running yet)
-- `a_adit_sign` hero: WANNIE WORKS. CLOSED. (Someone has added: "DARK. BRING A LAMP.")
-- `a_adit_sign` dinofly: WANNIE WORKS. CLOSED. (Someone has added: "DARK. BRING A LAMP.")
-- `c1_zoe_spotted` zoe: Oops, sorry! I was looking for the washroom... (Fine. Again.)
-- `gln_ct_obj_lane` gleb: My notes say you're after this: Find where the houses lost their water (the pump room on the lane)
-- `l_bench` hero: Arthur's paddle boat, built to beat Lulu's. The plan says "rudder needs pin (pliers?)". So that's where my pliers went.
-- `l_crate_look` hero: An Esmer crate, "SOUP POT (1)". It hums.
-- `gln_wk_obj_bell` gleb: My notes say you're after this: Call hands: ring the flood bell (by the keepers' house)
-- `gln_wk_obj_hall` gleb: My notes say you're after this: Go with Wenna to the Cradle Hall (the keepers' house by the flood bell, on the terrace)
-- `th_crateB2` dinofly: (Zoé hauls the bottom crate round.) Stencilled 212/3.
-- `th_reg` dinofly: (The delivery register.) Day 212: from Balance Works, Ballastra, one trial regulator, model B-7, in crate 212/3. Day 214: 'Returned to sender.' Signed V.
-- `gln_pr_obj_doran` gleb: My notes say you're after this: A rope (Xil needs Doran's stamp)
-- `gln_pr_obj_key` gleb: My notes say you're after this: Lid key (water office)
-- `gln_pr_obj_rope` gleb: My notes say you're after this: A rope (harbour)
-- `hs_notes1` hero: (Vesk's notebook. Small, neat handwriting.) 'Found it on FunFrock's old plans: an asylum under the fort, sealed by their Council. Nobody here will set foot in it. Perfect.'
-- `hs_notes1` dinofly: (Vesk's notebook. Small, neat handwriting.) 'Found it on FunFrock's old plans: an asylum under the fort, sealed by their Council. Nobody here will set foot in it. Perfect.'
-- `l165_prices` dinofly: (ZEELICH GOODS. Glass beads: 3. Spice tin: 5. Wannie lamp: 12. SOUP POT (1).)
-- `w_sign_station` dinofly: → Sunbridge Project Station (old fortress)
-- `gln_zt_obj_find` gleb: My notes say you're after this: Find Irsa's pump works (ask at the dock)
-- `il_boardSign` dinofly: BUILDING COMPANY. Underneath, smaller: WE BUILD. (MOSTLY WE DIG.)
-- `l165_t_guide` dinofly: A shelf label: CITADEL, A GUIDE (TWELVE YEARS OLD). The lighthouse, the harbour, the bakery's corner. It hasn't changed much. Good.
-- `p207_radio_cut` baldino: Zoé, can you hear me? The dials go in order, first... the old keeper... (static)
+- `gln_pr_obj_key` My notes say you're after this: Lid key, water office
+- `gln_pr_obj_doran` My notes say you're after this: A rope, Xil needs Doran's stamp
+- `gln_pr_obj_rope` My notes say you're after this: A rope, harbour
+- `gln_ct_obj_lane` My notes say you're after this: Find where the houses lost their water, the pump room on the lane
+- `gln_zt_obj_find` My notes say you're after this: Find Irsa's pump works, ask at the dock
+- `gln_t163_obj_model2` My notes say you're after this: Try the machine Ilka built
+- `gln_nl_obj_lens` My notes say you're after this: Find out what shakes the old room
+- `gln_ev_obj_gate` My notes say you're after this: Open the lane's water gate, the pump room
+- `gln_bl_obj_corvin` My notes say you're after this: Ask Corvin for the glazed float, by his water wheel
+- `gln_bl_obj_halden` My notes say you're after this: Ask Halden for the old plan, the Arch District, upper terrace
+- `gln_bl_obj_spill` My notes say you're after this: Open the lower row's spill gate, the pump room
+- `gln_bh_obj_rig` My notes say you're after this: Bring the figures to Tessa at the test rig, the Water Gardens
+- `gln_wk_obj_hall` My notes say you're after this: Go with Wenna to the Cradle Hall, the keepers' house by the flood bell, on the terrace
+- `gln_wk_obj_bell` My notes say you're after this: Call hands: ring the flood bell, by the keepers' house
+- `gln_nt_obj` My notes say you're after this: Set two relays: the bore and the dome
+- `gln_c17_obj_harbour` My notes say you're after this: Go to Citadel harbour, the ferry to Principal Island isn't running yet
+- `gln_c19_obj_next` My notes say you're after this: To be continued
+- `gln_bc_c19_obj` My notes say you're after this: Warm water at the harbour
 
-## Lines with no recording (6)
+## arthur (9)
 
-Collected by `tools/voices/dub.mjs` over every chapter, 6514 lines: five are missing, one is on an older voice or model (`dub --dry`).
+- `c19_ar_t0` The bubbles stop at that heat post. Right underneath it.
+- `c19_ar_y0` It's in Mira's can by the door. The lid's gone all soft.
+- `c19_ar_s1` Listen, the pipe's singing. Mum says pipes only sing when they're too hot.
+- `c19_ar_w1` There's steam coming out of the drain grate by the well. It's right where you stand to wind the winch.
+- `c19_ar_k0` They're all round my boat. Like it's theirs.
+- `c19_ar_d0` Mum wants you. She has her needle face on.
+- `c19_ar_dn` I'm holding it. Forty-one, forty-two...
+- `c19_ar_up` Four hundred and twelve! What did you find?
+- `c19_ar_after` I'm packing the boat for Kesh. And a towel.
 
-- `c1_tw_stones` Twinsen: Stones, all the way up. The valve must be at the top.
-- Gleb: Try the machine Ilka built / Find out what shakes the old room / Set two relays: the bore and the dome / To be continued / Warm water at the harbour (each after "My notes say you're after this:")
-- Four lines are silent on purpose: their words change in play (the ferry board's day, Gleb's general line).
+## zoe (5)
+
+- `c1_zoe_notyet` Not yet. I need the plan first.
+- `c1_zoe_spotted` Oops, sorry! I was looking for the washroom... Fine, fine. I'm going.
+- `c1_zoe_in` One guard, three lockers. Quietly, Zoé. If he turns around, hide behind the furniture.
+- `ev_z_sched` Stop four, Lane Gate: Bram, Hedda, Tobin. They're on the schedule. Every single round.
+- `ev_z_route` The driver's route. Bridge, plaza, fields, lighthouse path. And our lane's crossed out: "Gate shut, no stop."
+
+## mira (5)
+
+- `c19_mi_early` Warm sea water. I have read these needles for years and never written that down.
+- `c19_mi_y0` That can was new last week. Bring me the pieces, I'm writing it up.
+- `c19_mi_w` Fill the flask anywhere there's water. Not from my kettle.
+- `c19_mi_dn` The ladder is older than the office. Mind the fourth rung.
+- `c19_mi_up` You're black to the elbows. What's that in your hand?
+
+## ih_hacowner (3)
+
+- `l165g_owner` My bottles stopped rattling. Was that you, out at the rock?
+- `l165_owner_dry` Cold drinks! Well. Drinks.
+- `l165_owner_steam` Everyone wants a cold one. So do I.
+
+## vesk (2)
+
+- `c19_vk_again` The valve room. Under the water office.
+- `c19_vk_after` So the spare heat was feeding something. It goes in my report. All of it.
+
+## baldino (1)
+
+- `p207_radio_cut` Zoé, can you hear me? The dials go in order, first... the old keeper...
+
+## hedda (1)
+
+- `l165g_hedda` The hole on the headland? The survey boy came out of there white as milk. Never went back for his bag.
+
+## oku (1)
+
+- `zl_oku_back` The Project put new sails on my mills. You braked them, and let them go the same day. Most people only manage the first.
+
+## bersimon (1)
+
+- `a_ber_pearl2` Ha! My eyebrows survived. Just.

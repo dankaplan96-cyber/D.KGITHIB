@@ -5635,7 +5635,11 @@
   {"ch": "dig", "id": "hero", "key": "bu_stair_open"},
   {"ch": "dig", "id": "hero", "key": "l165_map_drawn"},
   {"ch": "balances", "id": "hero", "key": "wk_wake"},
-  {"ch": "zeelich", "id": "hero", "key": "zl_shoved"}
+  {"ch": "zeelich", "id": "hero", "key": "zl_shoved"},
+  {"ch": "zeelich", "id": "zm_dusa", "key": "mw_sit"},
+  {"ch": "zeelich", "id": "zm_dusa", "key": "mw_wait"},
+  {"ch": "zeelich", "id": "zm_dusa", "key": "mw_clear"},
+  {"ch": "home", "id": "vc_guard", "key": "c19_gd_again"}
  ],
  "speaker": {},
  "skip": [

@@ -121,7 +121,7 @@ async function run(query) {
     out.heroSign = await box('hero a_jet_sign', () => G.say('n_hero', [t('a_jet_sign')], null, G.hero));
     out.heroLook = await box('hero a_jet_look', () => G.say('n_hero', [t('a_jet_look')], null, G.hero));
     // an event line in a narration box (not a sign): no voice, as before
-    out.event = await box('event bl_tap_shut', () => G.say('', [t('bl_tap_shut')]));
+    out.event = await box('event bh_brass', () => G.say('', [t('bh_brass')]));
     out.chapter = G.story.cur?.key;
     out.manifestNarr = Object.values((await (await fetch('assets/voice-el/manifest.json')).json()).lines).filter((e) => e.narr).length;
     return out;
