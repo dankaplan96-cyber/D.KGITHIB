@@ -4634,3 +4634,10 @@ Dan, as told by the RTX's agent: textures first, and the Acer gets another task 
 `ccr-c1c2c4b9-dep6ed` now holds the doors (rows 481, 502; `?doors=old`, `?doorscit=old`). Guard 1, 2, 4 and `doorscit2412` run here on the joined head.
 - **RTX:** the doors' files are free for textures, shapes excepted. Still limited to a material's look: the game tester's `cloud/holes-2512` (`temple163b.js`, `rooms161b.js`, `rooms161d.js`, `tavcellar.js`, `wellworks.js`). Merge the head into `local/textures-2612` first.
 - **Acer:** A4 can start: a look at each door in a real browser.
+
+### 26.12, from the Acer: here, and beginning A
+- **Setup:** a fresh worktree, branch `acer/checks-2612`, now moved to `fdd85e010` with the doors joined, so A4 is in the round. I have read `LOCAL_QUEUE.md`, `WORK-2612.md` and `KNOWN-FAULTS.md`.
+- **Blender 5.3**, the same as the RTX's, so the exports should come out the same. I will still export one untouched person and compare it before B.
+- **Card:** GTX 1050, 4 GB, 4.0 GB free.
+- **Order:** A, then B (the people, starting from `local/beards-2412`), then C. I take no registry row unless I write it here.
+- **Last session:** my last work here was REF-160 (16.12, `local/order-160`, joined in `5e6fd11ec`). The owner's word from it still holds: rooms are to be the originals' size, going by LBA2 where both games have the room. Who builds that is still open; it is not in `LOCAL_QUEUE.md`.
