@@ -256,6 +256,7 @@ function press(M, H) {
   if (!L.length) return 0; const skip = new Set(L.flatMap((q) => q.b)), base = T.filter((t) => !skip.has(t)); let n = 0;
   for (const q of L.sort((a, b) => b.tall - a.tall)) {
     const at = (v) => H.at(M.P, v), front = cloth(M.P, H, base), pt = q.b.flatMap((t) => { const [a, b, c] = [at(t), at(t + 1), at(t + 2)]; return [a, b, c, mean([a, b]), mean([b, c]), mean([c, a]), mean([a, b, c])]; }), gap = Math.min(...pt.map((p) => p[2] - front(p[0], p[1])));
+    if (pt.filter((p) => p[2] < front(p[0], p[1]) - 0.004).length > pt.length / 5) continue; // (a skirt's pocket under an apron stays under it)
     if (Number.isFinite(gap)) for (const t of q.b) for (let v = t; v < t + 3; v++) { const p = at(v), k = q.tall ? 1 - 0.14 * Math.max(0, 1 - (p[1] - q.y0) / q.h) : 1; H.put(M, v, [q.x + (p[0] - q.x) * k, p[1], p[2] - gap + (q.tall ? 0.003 : 0.0025)]); }
     base.push(...q.b); n++;
   }
