@@ -192,7 +192,7 @@ const revBuild = () => {
     if (typeof h !== 'string' || typeof e !== 'string' || !h) return;
     if (!REV.has(h)) REV.set(h, e);
     // (GLEB-613: an objective as Gleb says it, without its counter, is voiced from its English without the counter too)
-    if (GLEB613 && /\(\{n\}\s*\//.test(h)) { const hs = glebObj(h), es = glebObj(e); if (hs !== h && !REV.has(hs)) REV.set(hs, es); }
+    if (GLEB613 && /\(/.test(h)) { const hs = glebObj(h), es = glebObj(e); if (hs !== h && !REV.has(hs)) REV.set(hs, es); }
     if (/\{[a-z][a-z0-9]*\}/i.test(h)) {
       const names = [];
       const src = h.split(/(\{[a-z][a-z0-9]*\})/i).map((p) => { const m = /^\{([a-z][a-z0-9]*)\}$/i.exec(p); if (m) { names.push(m[1]); return '([\\s\\S]*?)'; } return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('');
@@ -289,7 +289,7 @@ Object.assign(STR.en, {
   pr_xil_after: "They say the Project will save both our worlds. Vesk says so, anyway, and people listen to Vesk.",
   pr_toast_rope: 'Rope Ladder',
   pr_doran_snore: 'Zzzz... hrrnk... zzzz...',
-  pr_tw_snore: '(Better not wake him without a good reason.)',
+  pr_tw_snore: "I'd better not wake him without a good reason.",
   pr_doran_1: 'Hm? What? Oh, Twinsen!',
   pr_tw_doran: 'The trader from Zeelich is waiting for his stamp.',
   pr_doran_2: "The Zeelichian? He's only been waiting three days. Waiting is what harbours are for.",
@@ -298,7 +298,7 @@ Object.assign(STR.en, {
   pr_toast_stamp: 'Unloading Permit',
   pr_tim_1: "I didn't throw anything in the well! ...Why?",
   pr_lulu_1: "He didn't throw anything! He's just standing here!",
-  pr_tw_kids: "(They're hiding something. If I sneak up quietly, I might hear what.)",
+  pr_tw_kids: "They go quiet whenever they see me. If I sneaked up, I might hear what it's about.",
   pr_lulu_2: 'So what was it?',
   pr_tim_2a: 'A glowing stone! I found it on the bay rocks. It was warm and it buzzed like a bee.',
   pr_tim_2b: 'It scared me, so I threw it in the well. Then the water stopped...',
@@ -318,7 +318,7 @@ Object.assign(STR.en, {
   pr_toast_node: 'Crystal awake ({n}/3)',
   pr_tw_ball: 'The ball is being pulled toward the wall!',
   pr_sendell_1: 'Twinsen.',
-  pr_tw_sendell: "(Sendell. Twinsun's goddess. Twelve years, and not a word from her until now.)",
+  pr_tw_sendell: "Sendell. Twinsun's goddess. Twelve years, and not a word from her until now.",
   pr_sendell_2: 'Twinsen. Someone has reached her.',
   pr_obj_ball: 'Take the magic ball from the cupboard',
   obj_next: 'Next:',

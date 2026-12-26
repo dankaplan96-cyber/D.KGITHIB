@@ -194,13 +194,13 @@ export class Balances extends BlChapter {
       case 'bh_bench':
         h.act('use', 0.6, () => {
           g.regions.built('bl_gardens')?.gardens?.house?.knock();
-          if (!f.bh_bench) { f.bh_bench = true; c([['narrator', 'bh_knock'], ['narrator', 'bh_card'], ['hero', 'bh_tw_card']], after); return; }
-          if (!f.bh_oren) { f.bh_oren = true; g.audio.play('orenTone'); c([['narrator', 'bh_knock2'], ['oren', 'bh_or_hold'], ['hero', 'bh_tw_or'], ['oren', 'bh_or_hold2']], after); return; }
-          c([['narrator', 'bh_knock2']]);
+          if (!f.bh_bench) { f.bh_bench = true; c([['hero', 'bh_knock'], ['narrator', 'bh_card'], ['hero', 'bh_tw_card']], after); return; }
+          if (!f.bh_oren) { f.bh_oren = true; g.audio.play('orenTone'); c([['hero', 'bh_knock2'], ['oren', 'bh_or_hold'], ['hero', 'bh_tw_or'], ['oren', 'bh_or_hold2']], after); return; }
+          c([['hero', 'bh_knock2']]);
         }, 0.3);
         return true;
-      case 'bh_crates': f.bh_crates = true; c([['narrator', f.bh_fig ? 'bh_crates_held' : 'bh_crates']]); return true;
-      case 'bh_cabinet': c([['narrator', 'bh_cabinet']]); return true;
+      case 'bh_crates': f.bh_crates = true; c([['hero', f.bh_fig ? 'bh_crates_held' : 'bh_crates']]); return true;
+      case 'bh_cabinet': c([['hero', 'bh_cabinet']]); return true;
       case 'bh_dial': {
         const i = it.i;
         h.act('use', 0.5, () => {
@@ -263,7 +263,7 @@ export class Balances extends BlChapter {
       for (let i = 0; i < 3; i++) R.setRange(i, 1);
       R.setSluice(true); R.setLevels([LEVEL[1], LEVEL[1], LEVEL[1]]);
       this.after(2.2, () => { for (let i = 0; i < 3; i++) R.setLamp(i, 'green'); g.audio.play('orenTone'); });
-      this.after(2.6, () => this.chain([['narrator', 'bh_r1'], ['bl_wenna', 'bh_we_r1'], ['oren', 'bh_or_steady'], ['tessa', 'bh_te_r2'], ['tessa', 'bh_te_brass'], ['narrator', 'bh_brass']], () => {
+      this.after(2.6, () => this.chain([['hero', 'bh_r1'], ['bl_wenna', 'bh_we_r1'], ['oren', 'bh_or_steady'], ['tessa', 'bh_te_r2'], ['tessa', 'bh_te_brass'], ['narrator', 'bh_brass']], () => {
         R.setSluice(false); R.setLevels([0, 0, 0]); for (let i = 0; i < 3; i++) R.setLamp(i, 'off');
         f.bh_rig1 = true; g.updateObjective(); g.save(false);
         this.chain([['tessa', 'bh_te_bands']]);
@@ -298,8 +298,8 @@ export class Balances extends BlChapter {
     }
     U.n++;
     g.audio.play('chest');
-    if (U.n < 2) { this.chain([['narrator', 'bh_r2ok'], ['tessa', 'bh_te_again']], () => this.resetRun(U.n, true)); return; }
-    this.chain([['narrator', 'bh_r3ok'], ['tessa', 'bh_te_rep'], ['hero', 'bh_tw_rep'], ['tessa', 'bh_te_rep2'], ['bl_corvin', 'bh_co_rep'], ['bl_mags', 'bh_ma_rep'], ['tessa', 'bh_te_rep3']], () => {
+    if (U.n < 2) { this.chain([['hero', 'bh_r2ok'], ['tessa', 'bh_te_again']], () => this.resetRun(U.n, true)); return; }
+    this.chain([['hero', 'bh_r3ok'], ['tessa', 'bh_te_rep'], ['hero', 'bh_tw_rep'], ['tessa', 'bh_te_rep2'], ['bl_corvin', 'bh_co_rep'], ['bl_mags', 'bh_ma_rep'], ['tessa', 'bh_te_rep3']], () => {
       this.run = null; f.bh_test = true; this.sync(false); g.updateObjective(); g.save(false);
       f.bh_done = true; g.save(false);
     });
@@ -562,7 +562,7 @@ export class Cradles extends BlChapter {
       case 'wk_card': f.wk_card = true; c([['narrator', 'wk_card'], ['bl_wenna', 'wk_we_card']], after); return true;
       case 'wk_ledger': f.wk_ledger = true; c([['narrator', 'wk_ledger'], ['bl_garrow', 'wk_ga_ledger']], after); return true;
       case 'wk_bay2': f.wk_bay2 = true; c([['narrator', 'wk_bay2']], after); return true;
-      case 'wk_board': c([['narrator', f.wk_awake ? 'wk_board2' : 'wk_board']]); return true;
+      case 'wk_board': c([['hero', f.wk_awake ? 'wk_board2' : 'wk_board']]); return true;
       case 'wk_rings': {
         if (!f.wk_card) { c([['oren', 'wk_or_look'], ['bl_wenna', 'wk_we_card0']]); return true; }
         if (f.wk_ask) { c([['oren', f.wk_solo ? 'wk_or_tired' : 'wk_or_4']]); return true; }
@@ -573,7 +573,7 @@ export class Cradles extends BlChapter {
         return true;
       }
       case 'wk_ring':
-        h.act('use', 0.8, () => { f.wk_ring = true; this.C?.setRing(true); g.audio.play('clunk'); c([['narrator', 'wk_ring'], ['bl_garrow', 'wk_ga_ring2']], after); }, 0.4);
+        h.act('use', 0.8, () => { f.wk_ring = true; this.C?.setRing(true); g.audio.play('clunk'); c([['hero', 'wk_ring'], ['bl_garrow', 'wk_ga_ring2']], after); }, 0.4);
         return true;
       case 'wk_lever':
         if (this.rota) { this.handOver(); return true; }
@@ -585,13 +585,13 @@ export class Cradles extends BlChapter {
       case 'wk_bell': {
         const B = this.A?.bell;
         if (!f.wk_bell) {
-          if (!this.bellSeen) { this.bellSeen = true; c([['narrator', 'wk_bell_tied']]); return true; }
-          h.act('use', 1.0, () => { B?.untie(); f.wk_bell = true; c([['narrator', 'wk_bell_untie']], after); }, 0.5);
+          if (!this.bellSeen) { this.bellSeen = true; c([['hero', 'wk_bell_tied']]); return true; }
+          h.act('use', 1.0, () => { B?.untie(); f.wk_bell = true; c([['hero', 'wk_bell_untie']], after); }, 0.5);
           return true;
         }
         h.act('use', 0.8, () => {
           B?.ring(); f.wk_rung = true; g.save(false);
-          c([['narrator', 'wk_bell_ring'], ['bl_mags', 'wk_ma_bell'], ['hero', 'wk_tw_hands'], ['bl_mags', 'wk_ma_hands']], () => { this.story.refreshCast({ walk: true }); after(); });
+          c([['hero', 'wk_bell_ring'], ['bl_mags', 'wk_ma_bell'], ['hero', 'wk_tw_hands'], ['bl_mags', 'wk_ma_hands']], () => { this.story.refreshCast({ walk: true }); after(); });
         }, 0.4);
         return true;
       }
@@ -649,7 +649,7 @@ export class Cradles extends BlChapter {
   endSolo() {
     const g = this.game, f = this.f;
     this.C?.setLever(0);
-    this.chain([['narrator', 'wk_solo_slip'], ['oren', 'wk_or_tired'], ['bl_odra', 'wk_od_why'], ['hero', 'wk_tw_pass'], ['bl_odra', 'wk_od_row'], ['bl_garrow', 'wk_ga_bell'], ['bl_wenna', 'wk_we_bell']], () => {
+    this.chain([['hero', 'wk_solo_slip'], ['oren', 'wk_or_tired'], ['bl_odra', 'wk_od_why'], ['hero', 'wk_tw_pass'], ['bl_odra', 'wk_od_row'], ['bl_garrow', 'wk_ga_bell'], ['bl_wenna', 'wk_we_bell']], () => {
       this.rota = null; this.soloEnd = false; this.C?.setWarm(0);
       f.wk_solo = true; g.updateObjective(); g.save(false);
     });
@@ -864,7 +864,7 @@ export class NetB8 {
     f.nwb_trim = true; f.nwb_band = 2;
     n.lightRelay('valves'); this.relay()?.userData.setOn?.(false);
     g.audio.play('orenTone'); this.pres()?.setMode('attending');
-    n.chain([['narrator', 'nwb_trim'], ['oren', 'nwb_or_trim'], ['mira', 'nwb_mi_trim'], ['hero', 'nwb_tw_b8']], () => { this.pres()?.setMode('turning'); g.updateObjective(); g.save(false); });
+    n.chain([['hero', 'nwb_trim'], ['oren', 'nwb_or_trim'], ['mira', 'nwb_mi_trim'], ['hero', 'nwb_tw_b8']], () => { this.pres()?.setMode('turning'); g.updateObjective(); g.save(false); });
   }
   // a load in the valve room: the relay as the flags left it
   applyFlags() { if (this.on() && this.f.nwb_trim) this.game.regions?.whenBuilt?.('valves', () => { this.net.lightRelay('valves'); this.relay()?.userData.setOn?.(false); }); }
@@ -877,7 +877,7 @@ export class NetB8 {
   interact(it) {
     const g = this.game, f = this.f, h = g.hero, n = this.net;
     if (it.kind === 'nwbFit') {
-      h.act('use', 1.0, () => { f.nwb_fit = true; this.dress(); g.audio.play('clunk'); g.save(false); n.chain([['narrator', 'nwb_fit'], ['mira', 'nwb_mi_2']], () => g.updateObjective()); }, 0.5);
+      h.act('use', 1.0, () => { f.nwb_fit = true; this.dress(); g.audio.play('clunk'); g.save(false); n.chain([['hero', 'nwb_fit'], ['mira', 'nwb_mi_2']], () => g.updateObjective()); }, 0.5);
       return true;
     }
     if (it.kind === 'nwbBand') {
@@ -885,9 +885,9 @@ export class NetB8 {
         const b = ((f.nwb_band ?? 2) + 1) % 3; f.nwb_band = b; this.dress(); g.audio.play('select');
         if (b !== 1) { g.save(false); n.chain([['mira', b === 2 ? 'nwb_mi_2' : 'nwb_mi_0']]); return; }
         this.relay()?.userData.setOn?.(true);
-        n.chain([['narrator', 'nwb_mid'], ['mira', 'nwb_mi_1']], () => {
+        n.chain([['hero', 'nwb_mid'], ['mira', 'nwb_mi_1']], () => {
           g.audio.play('orenTone'); this.pres()?.setMode('attending');
-          n.chain([['narrator', 'nwb_push'], ['oren', 'nwb_or_brass'], ['mira', 'nwb_mi_mine']], () => {
+          n.chain([['hero', 'nwb_push'], ['oren', 'nwb_or_brass'], ['mira', 'nwb_mi_mine']], () => {
             this.pres()?.setMode('turning');
             f.nwb_set = true; g.save(false);
             (this.then ?? (() => n.valvesGreen?.()))();

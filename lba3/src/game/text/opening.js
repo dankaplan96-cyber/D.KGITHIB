@@ -42,8 +42,8 @@ Object.assign(STR.en, {
   pr_zoe_next: ["Same next door. Their tap coughed and stopped too.", 'And what came out was warm. Go on, the well.'],
 
   // OPENING-TUT: the yard's barrels, the magic ball's practice target (src/game/story/prologue.js ballHit)
-  pr_barrel_hit: '(Still got it.)',
-  pr_barrel_hit_ar: "(Still got it. Somebody tell Tim.)",
+  pr_barrel_hit: 'Still got it!',
+  pr_barrel_hit_ar: 'Still got it! Somebody tell Tim.',
 
   // OPENING-TUT: the control tips (src/game/tutorial.js). One short instruction each; {k} and the like are the real
   // bindings in the device in use, as <kbd> keys

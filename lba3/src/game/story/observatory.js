@@ -202,7 +202,7 @@ class RoofThread {
     f.rf_roof = true; g.save(false);
     if (n?.present) { n.forceAnim = 'reachHigh'; this.after(1.7, () => { if (n.forceAnim === 'reachHigh') n.forceAnim = null; }); }
     for (const [t0, d] of [[0.3, 0.14], [0.6, 0.14], [0.9, 0.55]]) { this.after(t0, () => { this.flash(true); g.audio.play('blip', S.station); }); this.after(t0 + d, () => this.flash(false)); }
-    this.after(1.9, () => ch.chain([['narrator', 'rf_flash'], ['pim', 'rf_pim_tashi'], ['keeper', 'rf_sefa_answer'], ['keeper', 'rf_sefa_in']], () => {
+    this.after(1.9, () => ch.chain([['hero', 'rf_flash'], ['pim', 'rf_pim_tashi'], ['keeper', 'rf_sefa_answer'], ['keeper', 'rf_sefa_in']], () => {
       this.letGo(); g.updateObjective(); this.sefaIn();
     }));
   }

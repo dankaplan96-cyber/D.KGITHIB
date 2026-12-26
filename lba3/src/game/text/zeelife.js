@@ -12,7 +12,7 @@ Object.assign(STR.en, {
   // ---- looks
   zl_hatch_1: 'An old watch house, older than the council. Someone chiselled the crest off the lintel. The guards\' window is a bread hatch now.',
   zl_hatch_cold: 'The oven inside is cold. So is the counter.',
-  zl_hatch_hint: '(The heat box on the east wall shows a red lamp.)',
+  zl_hatch_hint: "There's a red lamp on the heat box, on the east wall.",
   zl_roll: 'A warm roll, straight out of the guards\' window.',
   zl_box_red: 'The Project\'s heat box. Red lamp. A plate: SAFETY CUT-OUT. RESETS WHEN THE FLUE DRAWS.',
   zl_box_green: 'Green lamp. The feed pipe ticks as it warms.',

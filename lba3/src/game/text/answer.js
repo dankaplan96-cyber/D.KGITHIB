@@ -55,7 +55,7 @@ Object.assign(STR.en, {
   co_kell_cloth: "Brum, she's coming up. Watch the cloth, and when it gets to the...",
   co_brum_cloth: 'Cloth to the nail. I know.',
   co_kell_cart: "Right. I'll see to the cart.",
-  co_wheel: "(On the radio: a wheel rolls over the lift's joint without a bump.)",
+  co_wheel: "On the radio, a wheel rolls over the lift's joint without a bump.",
   co_j_lane_brum: "I turned Mill Lane's branch over to the mills at its cock, in the rest. Brum had Kell's handle, cloth to the nail, and Irsa radioed that Kell's cart was climbing, with her hand off the switch.",
   co_vesk_up_helped: "You pulled me out of that. And now Kell's cart goes up without my line.",
   co_vesk_why: "I cut that log so the lane wouldn't go dry. It doesn't need me.",

@@ -37,8 +37,8 @@ Object.assign(STR.he, {
   pr_zoe_next: ['אצל השכנים אותו דבר. גם הברז שלהם השתעל ונעצר.', 'ומה שיצא ממנו היה חם. לך, הבאר.'],
 
   // OPENING-TUT: the yard's barrels, the magic ball's practice target
-  pr_barrel_hit: '(עוד יש לי את זה.)',
-  pr_barrel_hit_ar: '(עוד לא שכחתי. שמישהו יספר לטים.)',
+  pr_barrel_hit: 'עוד יש לי את זה!',
+  pr_barrel_hit_ar: 'עוד לא שכחתי! שמישהו יספר לטים.',
 
   // OPENING-TUT: the control tips ({k}: the real key, as a <kbd>)
   tut_move: '{k} תנועה',

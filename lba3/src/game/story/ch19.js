@@ -503,7 +503,7 @@ export class Ch19 {
     g.hud.boss?.(null);
     g.save(false);
     this.valves(0);
-    this.epi.chain([['hero', 'c19_tw_v2'], ['narrator', 'c19_n_v1']], () => { g.updateObjective(); });
+    this.epi.chain([['hero', 'c19_tw_v2'], ['hero', 'c19_n_v1']], () => { g.updateObjective(); });
   }
   dropRing() {
     const g = this.game;

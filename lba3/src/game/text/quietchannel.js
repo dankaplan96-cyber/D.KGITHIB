@@ -16,18 +16,18 @@ Object.assign(STR.en, {
   p_qc_riser: 'Open the riser',
 
   // ---- the riser at the bottom of the shaft
-  qc_listen_1: "(That's not the ground. Someone is knocking on this pipe by hand: one heavy, two light, then a rest.)",
-  qc_listen_2: '(Snap a valve shut and the water hammers the pipe. Big valve, big knock.)',
-  qc_listen_0: '(One heavy, two light, a rest. Over and over. Somebody wants an answer.)',
-  qc_listen_b: '(Light, middle, heavy, a rest. And I answer it backwards, he said.)',
-  qc_listen_c: '(He is waiting for the riser cock. The tag on it says why it is shut.)',
-  qc_listen_open: '(The pipe hums all the way up the shaft now. Somebody up there is knocking back.)',
-  qc_listen_home: '(Quiet. Nobody has to knock through a pipe any more.)',
+  qc_listen_1: "That's not the ground. Somebody's knocking on this pipe by hand. One heavy, two light, then a rest.",
+  qc_listen_2: 'If I snap a valve shut, the water hammers the pipe. Big valve, big knock.',
+  qc_listen_0: 'One heavy, two light, a rest. Over and over. Somebody wants an answer.',
+  qc_listen_b: 'Light, middle, heavy, and a rest. And I answer it backwards, he said.',
+  qc_listen_c: "He's waiting for the riser cock. The tag on it says why it's shut.",
+  qc_listen_open: 'The pipe hums all the way up the shaft now. And somebody up there is knocking back.',
+  qc_listen_home: 'Quiet. Nobody has to knock through a pipe any more.',
   qc_tag: 'RISER, TO STATION. Its cock wears Vesk\'s tag, SHAFT CLOSED, and the knocking stops right here.',
 
   // ---- the first exchange: he takes Twinsen for his brother
   qc_p1_ok_1: 'Tol! At last! A week I\'ve been knocking at a cold pipe.',
-  qc_tw_p1: '(He thinks I\'m somebody called Tol.)',
+  qc_tw_p1: "Tol? Who's Tol?",
   qc_p1_ok_2: 'We pinched that beat off the ground, remember: three and a rest. Ours just have weight.',
   qc_p1_ok_3: 'Right, our end-of-shift knock. I knock it, you knock it back to me backwards. Same as always.',
   qc_p1_no_1: "Tol? That's not our knock: one heavy, two light. Have you forgotten in a week?",
@@ -45,7 +45,7 @@ Object.assign(STR.en, {
   qc_p2_ok_5: "There's a riser cock beside you, tagged shut. Open it, and my knocking goes all the way up to the control room.",
 
   // ---- the riser opened
-  qc_tw_cock: "(Vesk's tag: SHAFT CLOSED. V. Not any more.)",
+  qc_tw_cock: 'Vesk\'s tag. "Shaft closed." Not any more.',
   qc_cock_1: "Hear that? It's breathing all the way up. Thank you, Twinsen.",
   qc_cock_2: "If you go up to the station, tell Tol his tea's gone cold.",
 

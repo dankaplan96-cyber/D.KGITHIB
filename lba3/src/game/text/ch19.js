@@ -59,7 +59,7 @@ Object.assign(STR.en, {
   it_c19ledger: 'Shipping Ledger',
   itd_c19ledger: "Zoé's new ledger: every cargo ring through Citadel's harbour, where it came from and when. The first line is the ring from the valve room.",
   // ---- 0. home
-  c19_narr: '(The day after the celebration, back on Citadel. Arthur has been up since the first sun, gluing a mast.)',
+  c19_narr: 'The day after the celebration, back on Citadel. Arthur has been up since the first sun, gluing a mast.',
   c19_ar_1: 'Dad, the mast is fixed! Can we sail the boat at the harbour? Now?',
   c19_zoe_1: "Go on, you two. I'm off to the water office: Mira says the harbour water reads warm.",
   c19_tw_1: "Warm? It's the sea.",
@@ -88,7 +88,7 @@ Object.assign(STR.en, {
   c19_mi_o1: 'Hot things hate cold water. My sample flask keeps it cold enough to crack glass.',
   c19_mi_o2: 'Ask my kettle. It used to be a glass kettle.',
   c19_zoe_o2: 'Then give it a pump head and it sprays. Pass me that nozzle from the shelf.',
-  c19_n_o1: "(Zoé screws a brass pump head from the spares onto Mira's sample flask and pumps it twice.)",
+  c19_n_o1: "Zoé screws a brass pump head from the spares onto Mira's sample flask and pumps it twice.",
   c19_zoe_o3: 'Six sprays. Any tap, trough or the sea fills it again.',
   c19_mi_o3: "One of them is sitting in my sample can outside the door. It's been melting the lid.",
   // ---- 4. the yard
@@ -127,7 +127,7 @@ Object.assign(STR.en, {
   // ---- 7. the Furnace
   c19_tw_v1: "That's no heat post. It's growing.",
   c19_tw_v2: "It's cooling. Just a column again.",
-  c19_n_v1: '(Something rolls out of the cracked slag and rings on the floor: an iron ring.)',
+  c19_n_v1: 'Something rolled out of the slag... An iron ring.',
   c19_tw_v3: 'A cargo coupling ring. There is a stamp on it. Twice.',
   c19_ar_up: "Four hundred and twelve! What did you find?",
   c19_zoe_up: 'The needle dropped. Whatever you found down there, show it to Mira.',
@@ -156,7 +156,7 @@ Object.assign(STR.en, {
   c19_vk_after: "So the spare heat was feeding something. It goes in my report. All of it.",
   c19_gd_again: 'He reads, I watch. It is a living.',
   c19_mi_letter: 'This came on the ferry for you. From Vesk. The council read it first, of course.',
-  c19_letter: "(Vesk's hand: \"The heat posts draw the shield's spare heat through the old main under the town. If they run hot, look where the main ends: the valve room.\")",
+  c19_letter: '"The heat posts draw the shield\'s spare heat through the old main under the town. If they run hot, look where the main ends: the valve room." Signed, Vesk.',
   c19_tw_letter: 'He could have said that at the hearing.',
   c19_mi_letter2: "Maybe he didn't know it mattered then. He does now.",
   // ---- the Hint (FLOW-613): a direction, the place, the exact action

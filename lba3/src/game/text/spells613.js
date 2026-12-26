@@ -11,7 +11,7 @@ Object.assign(STR.en, {
   sp_toast_catch: 'Learned along the way: {what}.',
 
   // ---- chapter 4: the lightning (the dig's gate, the School of Magic, Bersimon's tent)
-  sp_c4_look: '(Down on the terraces, something glitters. Then it moves. Several somethings.)',
+  sp_c4_look: "Something's glittering, down on the terraces. And now it's moving. There's more than one.",
   sp_c4_ilka1: 'Crystal mites. They nest wherever the ground runs warm. Hit one and the rest come running.',
   sp_c4_tw1: 'Then I want something that hits them all at once.',
   sp_c4_ilka2: 'Bersimon\'s lightning jumps from one to the next, if he ever finished it. Ask Rector Hougo at the School of Magic, here on the island.',

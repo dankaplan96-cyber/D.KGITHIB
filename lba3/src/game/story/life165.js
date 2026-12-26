@@ -23,6 +23,7 @@ import { PEOPLE, THINGS, THIN } from '../life165data.js';
 import { cellWorld } from '../temple161plan.js';
 import { IH } from '../ihomes.js';
 import { MAT, rbox, cyl, torus, sphere } from '../props.js';
+import { boxOf } from '../said2612.js';   // (SPOKEN-2612: whose words a reading box holds)
 import '../text/life165.js';
 
 const THIN1912 = typeof location === 'undefined' || !/[?&]thin1912=old\b/.test(location.search);
@@ -238,7 +239,7 @@ export class Life165 extends ChapterBase {
       default: return true;
     }
   }
-  read(keys, done) { const g = this.game; g.audio.play('paper'); g.say('', keys.map((k) => t(k)), done); return true; }
+  read(keys, done) { const g = this.game; g.audio.play('paper'); g.say(boxOf(keys), keys.map((k) => t(k)), done, boxOf(keys) ? g.hero : null); return true; }
   look(keys, done) { this.game.say('n_hero', keys.map((k) => t(k)), done, this.game.hero); return true; }
   interact(it) {
     if (!this.on) return false;
@@ -264,7 +265,7 @@ export class Life165 extends ChapterBase {
         if (drink) { this._sip = this.visit + ':' + rid; h.hp = Math.min(h.maxHp, h.hp + SIP); g.audio.play('heal'); g.hud.stats?.(h); }
         g.audio.play('waterRun');
         const tam = near('ih_hcmirra');
-        if (first && tam) { this.chain([['narrator', 'l165_valve_pour'], ['ih_hcmirra', 'l165_tamsin_tap']], save); return true; }
+        if (first && tam) { this.chain([['hero', 'l165_valve_pour'], ['ih_hcmirra', 'l165_tamsin_tap']], save); return true; }
         return this.look([drink ? 'l165_valve_drink' : 'l165_valve_pour2'], save);
       }
       case 'toolboard':
@@ -300,7 +301,7 @@ export class Life165 extends ChapterBase {
         g.audio.play('thump');
         if (f.l165_cabinet) return this.look(['l165_cabinet_done']);
         f.l165_cabinet = true; this.coins(PAY.cabinet); save();
-        if (near('luc')) { this.chain([['narrator', 'l165_cabinet_kick'], ['luc', 'l165_luc_tips']]); return true; }
+        if (near('luc')) { this.chain([['hero', 'l165_cabinet_kick'], ['luc', 'l165_luc_tips']]); return true; }
         return this.read(['l165_cabinet_kick']);
       case 'timetable': return this.read([this.ck() === 'steam' ? 'l165_timetable_steam' : 'l165_timetable']);
       case 'books': f.l165_primer = true; save(); return this.look(['l165_books']);
@@ -326,7 +327,7 @@ export class Life165 extends ChapterBase {
         if (h.coins < 1) return this.read(['l165_returns', 'l165_returns_broke']);
         const m = near('p68_merrow');
         const pay = () => { f.l165_fine = true; h.coins -= 1; g.audio.play('coin'); g.hud.stats?.(h); save(); };
-        if (m) { this.chain([['narrator', 'l165_returns'], ['p68_merrow', 'l165_merrow_fine']], pay); return true; }
+        if (m) { this.chain([['hero', 'l165_returns'], ['p68_merrow', 'l165_merrow_fine']], pay); return true; }
         return this.read(['l165_returns', 'l165_returns_tin'], pay);
       }
     }

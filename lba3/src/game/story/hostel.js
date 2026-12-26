@@ -200,7 +200,7 @@ export class HostelLife extends ChapterBase {
         }, 0.3);
         return true;
       }
-      case 'hs_sleeper': { const L = t('hs_sleeper'), n = (this.sleepN = ((this.sleepN ?? -1) + 1) % L.length); g.say('', [L[n]]); return true; }
+      case 'hs_sleeper': { const L = t('hs_sleeper'), n = (this.sleepN = ((this.sleepN ?? -1) + 1) % L.length); g.say('n_hero', [L[n]], null, g.hero); return true; }
       case 'hs_crate': {
         if (f.hs_crate) return say(['hs_crate_after']);
         const s = this.H.spots.hiddenCrate;

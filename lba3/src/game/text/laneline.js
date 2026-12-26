@@ -10,7 +10,7 @@ Object.assign(STR.en, {
   p_sched: 'Read Schedule', p_route: 'Read Route',
 
   // ------------------------------------------------------------ the arrival: the cart at the shut gate
-  ev_cart_1: "(From up here I can see our lane. The Project's cart came down to its gate, found it shut, and turned off to the fields. Every seat empty.)",
+  ev_cart_1: "I can see our lane from up here. The Project's cart came down to the gate, found it shut, and turned off to the fields. With every seat empty.",
   ev_tw_cart: "On the way down I watched the Project's cart come to our lane's gate and turn round. Empty.",
   ev_zoe_cart: "That gate's been shut since they closed Mira's office, and the culvert under it is full. The Project posts its timetable at every stop. I'll read the one on the lighthouse path.", o613_ev_zoe_cart: "That gate's been shut since they closed Mira's office. The culvert under it is full, so the gate stays shut. The Project posts its timetable at every stop. I'll read the one on the lighthouse path.",
 
@@ -18,8 +18,8 @@ Object.assign(STR.en, {
   ev_obj_sched: "Zoé: compare the list cart's schedule with its route",
   ev_sub_sched: 'The schedule',
   ev_sub_route: "The driver's route",
-  ev_z_sched: '(SCHEDULE, EVERY ROUND. Stop four, LANE GATE: Bram, Hedda, Tobin. They are on it. Every round.)',
-  ev_z_route: "(The driver's route. Bridge, plaza, fields, lighthouse path. The lane is crossed out: GATE SHUT, NO STOP.)",
+  ev_z_sched: "Stop four, Lane Gate: Bram, Hedda, Tobin. They're on the schedule. Every single round.",
+  ev_z_route: 'The driver\'s route. Bridge, plaza, fields, lighthouse path. And our lane\'s crossed out: "Gate shut, no stop."',
   ev_z_both: 'So on paper the lane is picked up every round. On the road nobody stops. They are sitting on their cases waiting for a cart that turns round.',
   ev_z_go: "Those three are on the list. The seats on the ships are theirs. So they wait at the cart's own stop, the landing by the pump house, where the driver can't miss them.",
 
@@ -46,13 +46,13 @@ Object.assign(STR.en, {
   ev_obj_gate: "Open the lane's water gate (the pump room)",
   ev_sub_culvert: "Find the culvert's pipe",
   ev_sub_cock: 'Open its cock',
-  ev_room_in: "(The copper pipe is kicking again. Harder than in spring. And the floor grate is brimming: the culvert's water, all the way up.)",
-  ev_culvert: "(CULVERT. A cast-iron pipe out of the floor grate, with a cock of its own. It drops into the copper pipe. The copper one pulls toward the fortress: it pulled our water away in spring.)",
-  ev_kick_1: "(The copper pipe kicks the handle straight back out of my hand. Three kicks, then a rest. In the rest, then.)",
-  ev_kick_2: '(Kicked back. Wait for the rest.)',
-  ev_cock_open: "(It turns. The copper pipe pulls, and the grate gurgles. The culvert is going down the Project's own pipe.)",
-  ev_gate_clank: '(Up on the lane, something heavy clanks. The float has dropped.)',
-  ev_cock_look: "(The culvert's cock, open. The grate is dry.)",
+  ev_room_in: "The copper pipe's kicking again. Harder than in spring. And the culvert's water is right up to the floor grate.",
+  ev_culvert: 'It says "Culvert". An iron pipe out of the floor grate, with a cock of its own, and it drops into the copper pipe. And the copper one pulls toward the fortress. It took our water that way in spring.',
+  ev_kick_1: "Ow! It kicked the handle right out of my hand. Three kicks, then a rest. So I'll turn it in the rest.",
+  ev_kick_2: 'It kicked back. I have to wait for the rest.',
+  ev_cock_open: "It's turning! Listen to that grate gurgle. The culvert's going down the Project's own pipe.",
+  ev_gate_clank: "And something heavy clanked, up on the lane. The float's dropped.",
+  ev_cock_look: "The culvert's open, and the grate's dry.",
   ev_toast_kick: 'Kicked back: wait for the rest',
 
   // ------------------------------------------------------------ the boarding

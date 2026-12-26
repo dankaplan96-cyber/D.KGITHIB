@@ -32,15 +32,15 @@ Object.assign(STR.en, {
   // ---- the winch house
   lf_hut_plate: 'A brass plate by the door: 1. BRIDGE DOWN. 2. TRIP THE CATCH. 3. RING OFF.',
   lf_wheel_look: "A hand wheel. Its shaft goes out through the wall to the loading bridge's cable.",
-  lf_wheel_turn: '(Stiff... then round. The bridge goes down outside, and something heavy goes up in here.)',
+  lf_wheel_turn: "It's stiff... there. The bridge went down outside. And something heavy came up in here.",
   lf_wheel_down: 'The loading bridge is down. The wheel turns no further.',
-  lf_wheel_back: '(The bridge is down and the counterweight is up. Turning it back would only block the hole again.)',
+  lf_wheel_back: "The bridge is down and the counterweight's up. If I turn it back, it'll only block the hole again.",
   lf_drum: "The cable drum. Twelve years of cable, wound tight. The catch holds it from the back, where I can't reach.",
   lf_catch_hand: "I can see the catch's release, behind the drum. My arm won't go round. Something has to get there that isn't my arm.",
   lf_weight_down: "A counterweight hangs right in front of the hole in the partition. While the bridge is up, it's in the way.",
   lf_weight_up: 'The counterweight is up in its frame. Through the hole: the drum, and the catch behind it.',
-  lf_port_blocked: '(The ball hit the counterweight. It hangs right in front of the hole.)',
-  lf_catch_free: '(Clunk. The catch drops. The drum runs, and the cable goes slack.)',
+  lf_port_blocked: 'I hit the counterweight. It hangs right in front of the hole.',
+  lf_catch_free: "That's the catch! The drum's running, and the cable's gone slack.",
   lf_free_hut: 'The catch is off. The drum turns freely now.',
 
   // ---- the telegraph on the ferry's deck
@@ -72,13 +72,13 @@ Object.assign(STR.en, {
   lf_oshra_tea: 'There. Hot, strong, and in my best glaze. Mind, it\'s full.',
   lf_oshra_free: "No kashes? Then it's on the house. Don't tell the captain.",
   lf_oshra_full: "You've had one. Have another and you'll float before the ferry does.",
-  lf_bell_ring: '(The bell carries over the clouds.)',
-  lf_bell_none: '(The bell carries over the clouds. The ferry stays tied up.)',
+  lf_bell_ring: 'You could hear that right across the clouds.',
+  lf_bell_none: 'You could hear that right across the clouds. But the ferry stays tied up.',
   lf_bell_here: 'The ferry is right here.',
   lf_bell_coming: 'The ferry is on its way.',
   lf_tel_moving: 'We are under way.',
   lf_toast_tea: 'Tea: magic refilled',
-  lf_rescued: '(Back on the landing.)',
+  lf_rescued: 'Back on the landing.',
 
   // ---- the sailings (subtitles; who speaks is the key's middle part)
   // ch. 3, before the shield drops

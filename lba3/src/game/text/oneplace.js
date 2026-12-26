@@ -8,10 +8,10 @@ Object.assign(STR.en, {
   p_tune: 'Tune', p_sit: 'Sit down',
 
   // ---- the fourth chair (looked at)
-  om_chair_0: '(A fourth chair at the table, with an old green cushion. Zoé put it out.)',
-  om_chair_ask: "(Brix's chair. He sits on the benches along the lane these days.)",
-  om_chair_yes: "(Brix's chair. He said he'd be along.)",
-  om_chair_done: "(Brix's chair. It stays at the table now.)",
+  om_chair_0: 'A fourth chair, with an old green cushion. Zoé must have put it out.',
+  om_chair_ask: "Brix's chair. He sits on the benches along the lane these days.",
+  om_chair_yes: "Brix's chair. He said he'd be along.",
+  om_chair_done: "Brix's chair. It stays at the table now.",
 
   // ---- Zoé, the extra place
   om_zoe_1: "Hot water in the kitchen. I've cooked a proper meal for once.",

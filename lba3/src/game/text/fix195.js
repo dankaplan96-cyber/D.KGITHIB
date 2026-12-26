@@ -7,7 +7,7 @@ import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing 
 Object.assign(STR.en, {
   // ---- chapter 11, the Water Gardens (P195)
   // the water's readout after a change: the shares, then which way to go (never "steady, steady, steady" alone)
-  fx_flow: '(The water: gardens {g}, kiln {k}, sea {s}. {d})',
+  fx_flow: 'The water: gardens {g}, kiln {k}, sea {s}. {d}',
   fx_d_tap: 'The copper tap takes it all.',
   fx_d_stuck: 'All of it goes over into the sea.',
   fx_d_shut: 'Every gate is shut: it all goes over into the sea.',
@@ -17,9 +17,9 @@ Object.assign(STR.en, {
   fx_d_kiln: "The kiln's leat takes too much.",
   fx_d_kilnDry: "Corvin's wheel has stopped.",
   // the gardens' gauge with some water but less than enough
-  fx_gaugeL_low: "(The gardens' gauge: {g}, still below the green band.)",
+  fx_gaugeL_low: "The gardens' gauge: {g}, still below the green band.",
   // the splitter board in the tunnel: the pointer to the two latches outside
-  fx_board: "(The splitter board: three gates under a sprout, a flame and a wave. Gardens {g1}, kiln {g2}, sea {g3}. Only the gardens' gate has a wheel down here. Rods run up from the other two, through the roof, to latches outside.)",
+  fx_board: "The splitter board: three gates under a sprout, a flame and a wave. Gardens {g1}, kiln {g2}, sea {g3}. Only the gardens' gate has a wheel down here. Rods run up from the other two, through the roof, to latches outside.",
   // the water first reaches the board: the teach
   fx_tw_board: "Water at the board. Only the gardens' gate has a wheel down here. The other two must be worked from outside.",
   // Corvin, his wheel turning again: he goes back to his kiln

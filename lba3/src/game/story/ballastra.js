@@ -315,17 +315,17 @@ export class Ballastra extends ChapterBase {
       case 'bl_sign': f.bl_sign = true; c([['narrator', 'bl_sign']], () => g.updateObjective()); return true;
       case 'bl_crank': h.act('use', 0.8, () => this.crank(), 0.35); return true;
       case 'bl_dial': this.say('bl_dial_read', { d: t('bl_d_' + (this.H?.lift.level ?? 1)) }); return true;
-      case 'bl_drawings': c([['narrator', 'bl_drawings']]); return true;
+      case 'bl_drawings': c([['hero', 'bl_drawings']]); return true;
       case 'bl_gauge': this.gauge(it.which); return true;
       case 'bl_tap':
-        if (!f.bl_tapSeen) { f.bl_tapSeen = true; c([['narrator', 'bl_tap']], () => g.updateObjective()); return true; }
+        if (!f.bl_tapSeen) { f.bl_tapSeen = true; c([['hero', 'bl_tap']], () => g.updateObjective()); return true; }
         h.act('use', 0.8, () => { f.bl_tapShut = !f.bl_tapShut; g.audio.play(f.bl_tapShut ? 'valveShut' : 'valve'); this.water(f.bl_tapShut ? 'tapShut' : 'tapOpen'); }, 0.35);
         return true;
       case 'bl_bypass':
         if (it.kick) { h.act('kick', 0.55, () => this.knock(), 0.2); return true; }
         h.act('use', 0.6, () => {
           const first = !f.bl_bypassSeen; f.bl_bypassSeen = true; g.audio.play('clunk');
-          c(first ? [['narrator', 'bl_bypass_stuck'], ['hero', 'bl_tw_knock']] : [['narrator', 'bl_bypass_stuck']], () => this.blowHow('bypass'));
+          c(first ? [['hero', 'bl_bypass_stuck'], ['hero', 'bl_tw_knock']] : [['hero', 'bl_bypass_stuck']], () => this.blowHow('bypass'));
         }, 0.3);
         return true;
       case 'bl_gate1':
@@ -337,15 +337,15 @@ export class Ballastra extends ChapterBase {
       case 'bl_board': c([['narrator', 'bl_board_read']]); return true;
       case 'bl_tboard': { const pos = (k) => t('bl_gp_' + (f['bl_g' + k] ?? (k === 1 ? 0 : 2))); this.say('fx_board', { g1: pos(1), g2: pos(2), g3: pos(3) }); return true; }
       case 'bl_dunndoor':
-        if ((f.bl_silt | 0) < 3) { c([['narrator', 'bl_silt_look']]); return true; }
+        if ((f.bl_silt | 0) < 3) { c([['hero', 'bl_silt_look']]); return true; }
         if (it.kick) { const A = this.A, p = A.spots.dunnDoor; h.angle = Math.atan2(p.x - h.pos.x, p.z - h.pos.z); h.act('kick', 0.55, () => this.dunnOpen(), 0.2); return true; }
-        c([['narrator', 'bl_door_stuck'], ['bl_dunn', 'bl_du_kick']], () => this.blowHow('dunn'));
+        c([['hero', 'bl_door_stuck'], ['bl_dunn', 'bl_du_kick']], () => this.blowHow('dunn'));
         return true;
-      case 'bl_table': c([['narrator', 'bl_table']]); return true;
-      case 'bl_plates': c([['narrator', 'bl_plates']]); return true;
+      case 'bl_table': c([['hero', 'bl_table']]); return true;
+      case 'bl_plates': c([['hero', 'bl_plates']]); return true;
       case 'bl_machine':
-        if (f.bl_plan && !f.bl_compare) { f.bl_compare = true; c([['narrator', 'bl_compare']], () => g.updateObjective()); return true; }
-        c([['narrator', f.bl_plan ? 'bl_compare' : 'bl_machine']]);
+        if (f.bl_plan && !f.bl_compare) { f.bl_compare = true; c([['hero', 'bl_compare']], () => g.updateObjective()); return true; }
+        c([['hero', f.bl_plan ? 'bl_compare' : 'bl_machine']]);
         return true;
       case 'bl_wheel': this.wheel(); return true;
     }
@@ -377,14 +377,14 @@ export class Ballastra extends ChapterBase {
     if ((f.bl_cw ?? 2) === 1) { this.balanced(); return; }
     g.save(false);
     const over = H.lift.level >= 3;
-    this.chain(over ? [['narrator', 'bl_rel_over'], ['tessa', 'bl_te_over']] : [['narrator', 'bl_rel_half'], ['tessa', 'bl_te_half']]);
+    this.chain(over ? [['hero', 'bl_rel_over'], ['tessa', 'bl_te_over']] : [['hero', 'bl_rel_half'], ['tessa', 'bl_te_half']]);
   }
   // the deck level with the basin: the boat floats free, Ferro sails, the pier bridge swings back, the gate opens
   balanced() {
     const g = this.game, f = this.f, H = this.H;
     f.bl_n1 = true;
     g.audio.play('chest'); g.updateObjective(); g.save(false);
-    this.chain([['narrator', 'bl_bal'], ['bl_ferro', 'bl_fe_free']], () => {
+    this.chain([['hero', 'bl_bal'], ['bl_ferro', 'bl_fe_free']], () => {
       H.boat.sailOut();
       const fe = this.npc('bl_ferro'); if (fe?.present) this.reward('bl_oweKash', 'coin', 2, fe.pos.x, fe.pos.y + 1.2, fe.pos.z, { pop: true, value: 5 });
       const met = !!f.bl_tessa1; f.bl_tessa1 = true;
@@ -403,7 +403,7 @@ export class Ballastra extends ChapterBase {
     const after = () => { if (both) this.chain([['hero', 'bl_tw_gauges']], () => { g.updateObjective(); g.save(false); }); else g.updateObjective(); };
     // (FIX-195, pattern I: "the gardens' gauge: steady" at a third read as enough: below the band it says so)
     const low = !f.bl_n2 && fl.gardens > 0.02 && fl.gardens < 0.6;
-    if (which === 'U') this.chain([['narrator', 'bl_gaugeU']], after); else this.say(low ? 'fx_gaugeL_low' : 'bl_gaugeL', { g: flowWord(fl.gardens) }, after);
+    if (which === 'U') this.chain([['hero', 'bl_gaugeU']], after); else this.say(low ? 'fx_gaugeL_low' : 'bl_gaugeL', { g: flowWord(fl.gardens) }, after);
   }
   // FIX-195 (P195): the hint ladder, STUCK-190's nudge pattern but saved (fx_wl) and re-readable (Wenna, the objective's
   // sub-line, the star). Rung 1 is the teach when the water first reaches the board; rung 2 after 50 s in the gardens'
@@ -460,7 +460,7 @@ export class Ballastra extends ChapterBase {
     };
     const pos = (k) => t('bl_gp_' + (f['bl_g' + k] ?? (k === 1 ? 0 : 2)));
     if (what === 'gate1') this.say('bl_gate1', { g1: pos(1), g2: pos(2), g3: pos(3) }, () => flowLine(after));
-    else if (what === 'tapShut' || what === 'tapOpen') this.chain([['narrator', what === 'tapShut' ? 'bl_tap_shut' : 'bl_tap_open']], () => flowLine(after));
+    else if (what === 'tapShut' || what === 'tapOpen') this.chain([['hero', what === 'tapShut' ? 'bl_tap_shut' : 'bl_tap_open']], () => flowLine(after));
     else if (what === 'g2' || what === 'g3') { const k = what === 'g2' ? 2 : 3; this.say('bl_latch', { gate: t('bl_gn_' + k), pos: pos(k) }, () => flowLine(after)); }
     else flowLine(after);
   }
@@ -471,9 +471,9 @@ export class Ballastra extends ChapterBase {
     f.bl_bypassSeen = true;
     f.bl_bypassHits = (f.bl_bypassHits | 0) + 1;
     g.impact(T.bypass.x, 1.1, T.bypass.z, 'machine', 'hit');
-    if (f.bl_bypassHits < 2) { g.save(false); this.chain([['narrator', 'bl_bypass_hit']]); return; }
+    if (f.bl_bypassHits < 2) { g.save(false); this.chain([['hero', 'bl_bypass_hit']]); return; }
     f.bl_bypass = true; g.audio.play('waterRun');
-    this.chain([['narrator', 'bl_bypass_free']], () => this.water('bypass'));
+    this.chain([['hero', 'bl_bypass_free']], () => this.water('bypass'));
   }
   // shared: the gardens' channel runs and the kiln turns steady
   solve() {
@@ -487,7 +487,7 @@ export class Ballastra extends ChapterBase {
   gardensScene() {
     const g = this.game, f = this.f;
     f.bl_n2seen = true;
-    this.chain([['narrator', 'bl_solved'], ['bl_wenna', 'bl_we_s1'], ['bl_wenna', 'bl_we_s2'], ['bl_wenna', 'bl_we_basket']], () => {
+    this.chain([['hero', 'bl_solved'], ['bl_wenna', 'bl_we_s1'], ['bl_wenna', 'bl_we_s2'], ['bl_wenna', 'bl_we_basket']], () => {
       const w = this.npc('bl_wenna'), at = w?.present ? w.pos : g.hero.pos;
       this.reward('bl_oweClover', 'clover', 1, at.x, at.y + 1.2, at.z, { pop: true });
       g.updateObjective(); g.save(false);
@@ -497,9 +497,9 @@ export class Ballastra extends ChapterBase {
   // ---- N3: the pump room and Dunn's door
   wheel() {
     const g = this.game, f = this.f, h = g.hero;
-    if (!f.bl_chain) { const first = !f.bl_chainSeen; f.bl_chainSeen = true; g.audio.play('clang'); this.chain(first ? [['narrator', 'bl_wheel_chain'], ['hero', 'bl_tw_chain']] : [['narrator', 'bl_wheel_chain']], () => this.blowHow('chain', 'p190_break_blade')); return; }
+    if (!f.bl_chain) { const first = !f.bl_chainSeen; f.bl_chainSeen = true; g.audio.play('clang'); this.chain(first ? [['hero', 'bl_wheel_chain'], ['hero', 'bl_tw_chain']] : [['hero', 'bl_wheel_chain']], () => this.blowHow('chain', 'p190_break_blade')); return; }
     if (!f.bl_pawl) {
-      h.act('use', 0.6, () => { const first = !f.bl_pawlSeen; f.bl_pawlSeen = true; g.audio.play('clunk'); g.camRig.shake(0.06); this.chain(first ? [['narrator', 'bl_wheel_pawl'], ['hero', 'bl_tw_pawl']] : [['narrator', 'bl_wheel_pawl']], () => g.updateObjective()); }, 0.3);
+      h.act('use', 0.6, () => { const first = !f.bl_pawlSeen; f.bl_pawlSeen = true; g.audio.play('clunk'); g.camRig.shake(0.06); this.chain(first ? [['hero', 'bl_wheel_pawl'], ['hero', 'bl_tw_pawl']] : [['hero', 'bl_wheel_pawl']], () => g.updateObjective()); }, 0.3);
       return;
     }
     h.act('use', 1.2, () => this.openSpill(), 0.5);
@@ -510,7 +510,7 @@ export class Ballastra extends ChapterBase {
     f.bl_spill = true;
     A?.spillGate.setOpen(true); A?.canal.setLevel(1);
     g.updateObjective(); g.save(false);
-    this.chain([['narrator', 'bl_spill_open']], () => {
+    this.chain([['hero', 'bl_spill_open']], () => {
       g.audio.play('orenTone');
       this.chain([['oren', 'bl_or_1'], ['hero', 'bl_tw_or1'], ['oren', 'bl_or_2'], ['hero', 'bl_tw_or2'], ['oren', 'bl_or_3'], ['hero', 'bl_tw_or3']], () => {
         this.story.refreshCast(); g.updateObjective(); g.save(false);
@@ -523,7 +523,7 @@ export class Ballastra extends ChapterBase {
     f.bl_dunn = true; f.bl_n3 = true;
     A?.dunnDoor.setOpen(true); A?.row.setHome(true);
     g.camRig.shake(0.2); g.updateObjective(); g.save(false);
-    this.chain([['narrator', 'bl_door_open'], ['bl_dunn', 'bl_du_home']], () => {
+    this.chain([['hero', 'bl_door_open'], ['bl_dunn', 'bl_du_home']], () => {
       this.story.refreshCast({ walk: true }); g.updateObjective(); g.save(false);
     });
   }
@@ -548,7 +548,7 @@ export class Ballastra extends ChapterBase {
       if (!blade && h.hasSword) { g.impact(p.x, p.y, p.z, 'armor', 'blocked'); this.chain([['hero', 'bl_tw_fists']]); return true; }
       f.bl_chain = true; A.chain.cut();
       g.impact(p.x, p.y, p.z, 'machine', 'break');
-      this.chain([['narrator', 'bl_chain_cut']], () => { g.updateObjective(); g.save(false); });
+      this.chain([['hero', 'bl_chain_cut']], () => { g.updateObjective(); g.save(false); });
       return true;
     }
     if (r === 'bl_arches' && !f.bl_dunn) {
@@ -560,8 +560,8 @@ export class Ballastra extends ChapterBase {
       f.bl_silt = (f.bl_silt | 0) + 1; A.silt.setHits(f.bl_silt);
       g.impact(p.x, p.y, p.z, 'stone', 'hit');
       g.updateObjective(); g.save(false);
-      if (f.bl_silt >= 3) this.chain([['narrator', 'bl_silt_clear'], ['bl_dunn', 'bl_du_kick']]);
-      else this.chain([['narrator', 'bl_silt_hit']]);
+      if (f.bl_silt >= 3) this.chain([['hero', 'bl_silt_clear'], ['bl_dunn', 'bl_du_kick']]);
+      else this.chain([['hero', 'bl_silt_hit']]);
       return true;
     }
     return false;
@@ -584,7 +584,7 @@ export class Ballastra extends ChapterBase {
     }
     if (r === 'bl_pump' && !f.bl_pawl && hit(this.A?.ballTargets.spillPawl)) {
       f.bl_pawl = true; this.A.pawl.release();
-      this.chain([['narrator', 'bl_pawl_free']], () => { g.updateObjective(); g.save(false); });
+      this.chain([['hero', 'bl_pawl_free']], () => { g.updateObjective(); g.save(false); });
       return true;
     }
     return false;
@@ -614,7 +614,7 @@ export class Ballastra extends ChapterBase {
       case 'bl_quill':
         // (P81: the way to Tessa only while he still looks for her: "She's been at the lift four days" after he found her
         //  there was out of date)
-        if (!f.bl_quWeighed) return c([['bl_quill', 'bl_qu_1'], ['narrator', 'bl_qu_weigh'], ['bl_quill', 'bl_qu_2'], ...(f.bl_tessa1 ? [] : [['hero', 'bl_tw_q1'], ['bl_quill', 'bl_qu_3']])], () => { f.bl_quWeighed = f.bl_quHail = true; g.updateObjective(); g.save(false); });
+        if (!f.bl_quWeighed) return c([['bl_quill', 'bl_qu_1'], ['hero', 'bl_qu_weigh'], ['bl_quill', 'bl_qu_2'], ...(f.bl_tessa1 ? [] : [['hero', 'bl_tw_q1'], ['bl_quill', 'bl_qu_3']])], () => { f.bl_quWeighed = f.bl_quHail = true; g.updateObjective(); g.save(false); });
         return c([['bl_quill', f.bl_n3 ? 'bl_qu_end' : f.bl_n1 ? 'bl_qu_n1' : 'bl_qu_wait']]);
       case 'tessa': return this.talkTessa();
       case 'bl_ferro': return c([['bl_ferro', f.bl_n1 ? 'bl_fe_after' : 'bl_fe_wait']]);
@@ -640,7 +640,7 @@ export class Ballastra extends ChapterBase {
         return c([['bl_corvin', gardensFlow(f).kiln > 0.45 && f.bl_tapShut ? 'bl_co_fast' : 'bl_co_1']]);
       case 'bl_halden':
         if (f.bl_n3) return c([['bl_halden', 'bl_ha_steps']]);
-        if (!f.bl_plan && f.bl_tessa2) return c([['bl_halden', 'bl_ha_1'], ['hero', 'bl_tw_ha1'], ['bl_halden', 'bl_ha_2'], ['bl_halden', 'bl_ha_3'], ['narrator', 'bl_plan_read'], ['hero', 'bl_tw_ha2'], ['bl_halden', 'bl_ha_4']], () => { f.bl_plan = true; g.updateObjective(); g.save(false); });
+        if (!f.bl_plan && f.bl_tessa2) return c([['bl_halden', 'bl_ha_1'], ['hero', 'bl_tw_ha1'], ['bl_halden', 'bl_ha_2'], ['bl_halden', 'bl_ha_3'], ['hero', 'bl_plan_read'], ['hero', 'bl_tw_ha2'], ['bl_halden', 'bl_ha_4']], () => { f.bl_plan = true; g.updateObjective(); g.save(false); });
         return c([['bl_halden', f.bl_plan ? 'bl_ha_after' : 'bl_ha_2']]);
       case 'bl_mags':
         if (f.bl_n3) return c([['bl_mags', 'bl_ma_after']]);

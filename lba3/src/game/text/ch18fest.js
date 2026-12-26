@@ -7,7 +7,7 @@ import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing 
 
 Object.assign(STR.en, {
   // ---- out of the hall after the verdict
-  c18f_narr: '(Outside, the island has lit its lanterns. Stalls from both worlds fill the old grounds, and the Library is warm.)',
+  c18f_narr: 'Outside, the island has lit its lanterns. Stalls from both worlds fill the old grounds, and the Library is warm.',
   // ---- the step, the journal, the Hint
   c18f_obj: 'The celebration: find Zoé and Arthur at the market on the old grounds',
   c18f_obj_ok: 'The celebration: the island celebrates with both worlds',

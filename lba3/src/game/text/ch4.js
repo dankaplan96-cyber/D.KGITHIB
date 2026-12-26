@@ -80,10 +80,10 @@ Object.assign(STR.en, {
 
   // the post
   c4_guard_1: 'Restricted area. Research staff only. Move along.',
-  c4_guard_storm: '(The guard has gone inside.)',
+  c4_guard_storm: "The guard's gone inside.",
   c4_desk_1: "Ilka's notebook, under a pile of forms. Survey drawings, sample lists, and on the last page: DIG GATE 4-1-7.",
   c4_toast_notebook: "Ilka's notebook",
-  c4_dallan_note: "(A memo on the desk: \"Test bore pressure rising. Run test 14, then cap it. Signed: Dallan, Foreman.\")",
+  c4_dallan_note: '"Test bore pressure rising. Run test 14, then cap it. Signed: Dallan, foreman."',
 
   // the dig
   c4_gate_locked: "A keypad on the barrier. The 1, 4 and 7 are worn shiny. Without the code I'd only be guessing the order.",

@@ -16,7 +16,7 @@ Object.assign(STR.en, {
   // ---- Mill Lane: Irsa takes the bypass
   nw_irsa_1: "Baldino wants his clip back? Then I hold the lane. I've run the mills' line onto Kell's feed switch, the bypass the chief kept promising. It jumps when the ground knocks, so a hand stays on it.",
   nw_irsa_wait: "Take the clip off when you're ready. I'm ready.",
-  nw_unclip: '(The isolator comes off the feed box. The motor coughs...)',
+  nw_unclip: "The isolator's off. And there goes the motor, coughing again.",
   nw_irsa_2: "...and holds. Got her. Go on, take your clip.",
   nw_kell_irsa: "Is that you holding my lift up, Irsa?",
   nw_irsa_3: "It's me. Don't lean on anything.",
@@ -72,9 +72,9 @@ Object.assign(STR.en, {
   nw_bal_joint: "The Project's own code line into the shaft, and here's its joint: cracked through. It jumps with every knock. Clip my isolator on it in a rest, and it will hold while the code goes.",
   nw_bal_joint_b: "Irsa sent my isolator over on my ship; she's holding Kell's lane by hand. Here's the code line's joint: cracked through. Clip it on in a rest, and it will hold while the code goes.",
   nw_tw_joint: "In the rest after four.",
-  nw_kick: "(The fourth knock throws the clip off the joint. Four, not three.)",
+  nw_kick: 'The fourth knock threw the clip off. There are four now, not three.',
   nw_toast_kick: 'Kicked loose. Wait for the fourth knock.',
-  nw_clip: '(The isolator bites. The joint jumps on the next knock, and holds.)',
+  nw_clip: "It bit. There's the next knock... and the joint holds!",
   nw_radio_irsa: "Kell's lane is holding. My arm says hurry.", o613_nw_radio_irsa: "Kell's lane is holding. So am I.",
   nw_radio_arthur: "Four, and a rest, Dad. Still four. I'm holding the radio!",
 

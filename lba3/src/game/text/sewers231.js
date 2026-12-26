@@ -18,7 +18,7 @@ Object.assign(STR.en, {
   s231_fo_job2: "The old sluice lets it out to the sea. Its wheel's on the island, up on the railed platform. Nobody's turned it in twelve years.",
   s231_tw_job: "I'll turn it for you.",
   s231_fo_job3: "Not without its crank, you won't. I lent it to two little pirates years ago. It'll be with their treasure, behind the gate.",
-  s231_tw_pirates: '(Two little pirates. A + L. I think I know them.)',
+  s231_tw_pirates: 'Two little pirates, signing "A + L"? I think I know them.',
   s231_fo_job4: "And it's chained. Works' rule, since the street flooded. The key's in the box on my office wall, the side facing the hatch, top of the street lift. Here's the box key.",
   s231_fo_box: "The wheel's chained. Its key's in the box on my office wall, the side facing the hatch, top of the street lift. The pink house.",
   s231_fo_crank: "The crank. Behind the gate, with the pirates' treasure. Then the wheel, up on the platform.",
@@ -35,14 +35,14 @@ Object.assign(STR.en, {
 
   // ---- the crank (the treasure room)
   s231_crank1: 'An iron crank, with "PIRATE SWORD" chalked on the handle.',
-  s231_crank2: "(Too heavy for a sword. About right for a sluice wheel, though.)",
-  s231_crank2j: "(Fosse's crank. Two little pirates indeed.)",
+  s231_crank2: "It's too heavy for a sword. About right for a sluice wheel, though.",
+  s231_crank2j: "So this is Fosse's crank. Two little pirates indeed.",
 
   // ---- the key box (Fosse's office wall, the street)
   s231_box_shut: 'A Water Works key box. Locked. Someone has scratched an F on the plate.',
   s231_box_shut2: "Fosse's key box. Locked. He'll have the key.",
   s231_box1: 'The sluice key on its tag, and a drawing rolled round it.',
-  s231_box2: "(Ruddle's drawing of the sluice. The latch on the culvert, ringed twice. And a little R by the west walkway, with an arrow pointing down...)",
+  s231_box2: "Ruddle drew the sluice. He's ringed the latch on the culvert, twice. And there's a little R by the west walkway, with an arrow pointing down...",
   s231_box_after: "Fosse's key box. Spare keys, and one empty hook.",
 
   // ---- the wheel (the island's platform)

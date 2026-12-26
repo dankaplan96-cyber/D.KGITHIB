@@ -36,6 +36,7 @@ import { TEMPLE } from '../celtemple.js';
 import { HOTEL, OTRHOTEL_AT } from '../otrhotel.js';
 import { TRALUCAVE_AT } from '../tralucave.js';
 import { SPELLS613 } from '../spells613.js';
+import { boxOf } from '../said2612.js';   // (SPOKEN-2612: whose words a reading box holds)
 import '../text/temple613.js';
 
 const Q = (() => { try { return globalThis.location?.search || ''; } catch { return ''; } })();
@@ -99,7 +100,7 @@ export class Temple613 extends ChapterBase {
   set(id) { return !!this.f['t6_s_' + id]; }
   held() { return FRAGS.filter((id) => this.found(id) && !this.set(id)); }
   nSet() { return FRAGS.filter((id) => this.set(id)).length; }
-  read(keys, done) { this.game.say('', keys.map((k) => (Array.isArray(k) ? t(k[0], k[1]) : t(k))), done || null); }
+  read(keys, done) { this.game.say(boxOf(keys), keys.map((k) => (Array.isArray(k) ? t(k[0], k[1]) : t(k))), done || null, boxOf(keys) ? this.game.hero : null); }
 
   // ================================================================ the world from the flags
   applyFlags() {

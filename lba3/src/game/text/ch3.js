@@ -21,8 +21,8 @@ Object.assign(STR.en, {
   c3_diagram: "A cooling diagram. One pump feeds the drill's drive, and the heat exchanger by two feeds: one from the floor, one from the catwalk. A third pipe runs out of the exchanger, to a drain.",
   c3_starve: "The drive's slowing down! The pump can't feed it and the exchanger both. Starve it and the drill slips back out, and that's what cracks the shell.",
   c3_nudge_drain: 'The drain is open. Whatever runs down it is lost to the pump.',
-  c3_diagram_tw: '(The shutter is jammed by the heat. Cool the exchanger and it should open.)',
-  c3_diagram_high: '(Valve C is up on the catwalk. There has to be a way up.)',
+  c3_diagram_tw: "So the heat's jammed the shutter. If I cool the exchanger, it should open.",
+  c3_diagram_high: 'And valve C is up on the catwalk. There has to be a way up.',
   c3_toast_valve_open: 'Valve {v} open',
   c3_toast_valve_closed: 'Valve {v} closed',
   c3_valve_drain: "Open, the exchanger's coolant runs straight down the drain.",
@@ -31,7 +31,7 @@ Object.assign(STR.en, {
 
   // the crystal galleries
   c3_gallery_in: 'The crystals from the well. These are as big as houses.',
-  c3_gallery_hint: '(Those pillars hum like the crystals in the well. Wake them, and maybe the stones rise, like on the cliffs.)',
+  c3_gallery_hint: 'Those pillars hum like the ones in the well did. If I wake them, maybe the stones will rise, like on the cliffs.',
   c3_toast_pillar: 'Crystal pillar lit ({n}/3)',
   c3_stones_all: "That's a path. Athletic mode, and don't look down.",
 
@@ -80,14 +80,14 @@ Object.assign(STR.en, {
   c3_toast_coil_hit: 'Coil damaged ({n}/3)',
   c3_vesk_hit1: 'Stop that! Do you know what that coil cost?',
   c3_vesk_hit2: 'The readings... no. No, no, no!',
-  c3_vesk_fall: '(The coil bursts. The console blows out in a shower of sparks, and Vesk is thrown against the rail.)',
+  c3_vesk_fall: 'The coil bursts. The console blows out in a shower of sparks, and Vesk is thrown against the rail.',
   c3_vesk_down: "Half heat, for two worlds, for good. You'll hear about it every winter, Twinsen.",
   c3_tw_down: "Tell the council. Their guards are on the way down.",
   // VESK-CHOICE: the console sparks over him
   c3_choice_title: "The console sparks over Vesk. He's too dazed to move",
   c3_choice_help: 'Drag him away from the sparks',
   c3_choice_leave: "Leave him there for the council's guards",
-  c3_help_narr: '(Twinsen drags Vesk away from the sparks and sits him against the far rail.)',
+  c3_help_narr: 'Twinsen drags Vesk away from the sparks, and sits him against the far rail.',
   c3_vesk_helped: "...Why? I'd have left you down here. ...The shield mode will drift. Watch the second coolant loop.",
   c3_vesk_left: "Go on, then. Switch my machine. See how long a sketch holds without the man who built it.",
   c3_tw_switch: "Shield mode. Baldino, I hope your sketch holds.",
@@ -140,7 +140,7 @@ Object.assign(STR.en, {
   ep_j_home: 'Home for dinner. A few days late.',
   // EPILOGUE-HOME: free roam, everyone back where they live (story/epilogue.js place; baseTalk's idle_<id>_home)
   ep_ar_boat: "It's leaning. All the weight's on one side... there. Level.",   // (PLACES-164 §3: the boat in the basin)
-  ep_lighthouse: "(Zoé's microphone. On the dial, in Arthur's chalk: STATION READY. Nobody has wiped it off.)",
+  ep_lighthouse: 'Zoé\'s microphone. And in Arthur\'s chalk, on the dial: "Station ready." Nobody\'s wiped it off.',
   ep_vesk_left: "Vesk waits in a cell in Zeelich's council house for the Twin Council's judgement.",
   ep_vesk_helped: "Vesk waits in a cell in Zeelich's council house for the Twin Council's judgement. He has asked to see the shield's readings every day.",
   ep_baldino_vesk: "Vesk sends me notes from his cell. Corrections to my shield. Two of the three were right. I hate that.",

@@ -87,7 +87,7 @@ export class Purposes extends ChapterBase {
     const say = (keys, done) => { this.chain(keys.map((k) => (Array.isArray(k) ? k : ['hero', k])), done); return true; };
     switch (it.kind) {
       case 'pp_plaque': return say([['narrator', 'pp_plaque'], 'pp_plaque_tw']);
-      case 'pp_lighthouse': return say([['narrator', (g.world?.lighthouse?.power || 0) > 0 ? 'pp_lh_lit' : 'pp_lh_dark']]);
+      case 'pp_lighthouse': return say([['hero', (g.world?.lighthouse?.power || 0) > 0 ? 'pp_lh_lit' : 'pp_lh_dark']]);
       case 'pp_lamp': return say([f.pp_lamp ? 'pp_lamp_lit' : 'pp_lamp_look'], () => { if (!f.pp_lamp) f.pp_oniAsk = true; });
       case 'pp_door':
         if (it.what === 's40') return say([['narrator', 'pp_s40_door']]);

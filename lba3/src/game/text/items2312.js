@@ -17,7 +17,7 @@ Object.assign(STR.en, {
   it23_toast_dry: 'The Cold Lance is empty. Fill it at water: a tap, a trough, the well, the quay by the ferry ({e}).',
   it23_toast_hot2: 'Too hot to hurt: spray it with the Cold Lance first, then hit it while it is glass.',
   it23_zoe_o2: 'Then put it on a pump lance and it sprays. Pass me that one.',
-  it23_n_o1: "(Zoé screws Mira's sample flask onto the back of the pump lance and pumps it twice.)",
+  it23_n_o1: "Zoé screws Mira's sample flask onto the back of the pump lance, and pumps it twice.",
   it23_zoe_o3: 'Full. Any tap, trough or the sea fills it again.',
   it23_j_flask: "Mira's sample flask on the pump lance: the Cold Lance. Cold water turns the sparks to glass.",
   it23_yard_sol: 'Hold the Cold Lance, spray the spark, then hit it with the ball or a fist while it is glass.',

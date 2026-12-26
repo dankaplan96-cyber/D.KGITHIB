@@ -47,7 +47,7 @@ Object.assign(STR.en, {
   c10_mira_1x: "The valve room again. The mains run to the fortress, the depot and the lighthouse: the oldest pipes on the island, and still the best.",
   c10_mira_2: "The relay needs pressure, two marks on every gauge. Each valve feeds two of the mains. Except the fourth. That one's FunFrock's own, and it only floods the fortress. Come down, I'll show you.",
   c10_valves_in: 'FunFrock\'s valve room. Four wheels, three gauges. Mira watches from the stairs with her arms folded.',
-  c10_valve_hint: '(Each gauge should rest on the green mark: two.)',
+  c10_valve_hint: 'So every gauge has to rest on the green mark. Two.',
   c10_valves_ok: 'All three needles settle on the green mark. The pipes hum, and Baldino\'s relay on the manifold blinks awake.',
   c10_mira_3: "Steady as a heartbeat. I'll stay down here and keep it that way. Nobody touches my valves.",
 
@@ -78,7 +78,7 @@ Object.assign(STR.en, {
   c10_dallan_1: "I spent a year running this bore for the Project. I can guard it a little longer for everyone else.",
   c10_dallan_stand: "Bren! Rifle down. The council speaks for the Project now, and you were on my roster for a year. Back inside.",
   c10_guard_stand: "The guard looks from Dallan to the bore. He lowers his rifle and walks back to his cabin.",
-  c10_tw_stand: "(The clone and the sentry won't listen. They're FunFrock's machines, still keeping old orders.)",
+  c10_tw_stand: "The clone and the sentry won't listen, though. They're FunFrock's machines. They still keep the old orders.",
 
   // The Hamalayi: the dome
   c10_yorna_1: "Back again, and with a box on your back. Sefa's dome?",

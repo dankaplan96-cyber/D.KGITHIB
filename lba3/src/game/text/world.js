@@ -17,7 +17,7 @@ Object.assign(STR.en, {
   w_sign_cliffs: '→ Whispering Cliffs · Mind the drop!',
   w_sign_depot: 'Sunbridge Project Depot · Staff Only',
   w_sign_yard: 'Project yard past the yellow line · Staff only · Guarded',
-  w_sign_station: '→ Sunbridge Project Station (old fortress)',
+  w_sign_station: '→ Sunbridge Project Station, the old fortress',
   w_sign_pipe: 'Sunbridge Project Water Main · No Climbing',
   w_sign_orchard: 'Old Orchard · Valve locked. Keep out.',
   w_door_shut: 'Locked.',

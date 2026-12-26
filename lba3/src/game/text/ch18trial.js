@@ -11,7 +11,7 @@ Object.assign(STR.en, {
   c18_env_ask: "The council hears Vesk in the morning. There's a bunk upstairs whenever you're ready, and the stove works now.",
   c18_rest: 'The hearing',
   c18_opt_rest: 'Rest, and come down for the hearing in the morning',
-  c18_narr: '(The next morning. The benches are full before the doors open. Vesk arrives between two council guards.)',
+  c18_narr: 'The next morning. The benches are full before the doors open. Vesk arrives between two council guards.',
   c18_zoe_m: 'We took the first ferry. Arthur wants to see a real council, and I want to hear Vesk explain the list.',
   c18_zoe_mb: "We took the first ferry. If they ask who the list left behind, I was there that day. I'll say it.",
   // ---- the morning talk, and the hearing opened

@@ -28,6 +28,7 @@ import { MAT, rbox, cyl, sphere, plane, lathe, canvasTex } from '../props.js';
 import { R161E, foyer1912 } from '../rooms161e.js';
 import { PRACTICE161 } from '../rooms161d.js';
 import { stepWalk } from './zeelift.js';
+import { boxOf } from '../said2612.js';   // (SPOKEN-2612: whose words a reading box holds)
 import '../text/life165c.js';
 
 export const L165C = typeof location === 'undefined' || !/[?&]life165c=old\b/.test(location.search);
@@ -331,7 +332,7 @@ export class Life165C extends ChapterBase {
   }
   // (a line under a name, with no body: Hougo "from the door")
   voice(id, key, done) { this.game.say('n_' + id, [t(key)], done); return true; }
-  look(keys, done) { this.game.say('', keys.map((k) => t(k)), done); return true; }
+  look(keys, done) { this.game.say(boxOf(keys), keys.map((k) => t(k)), done, boxOf(keys) ? this.game.hero : null); return true; }
 
   // ---------------------------------------------------------------- the things
   crateAt(i = this.legs()) { const [x, z] = CRATE.path[Math.min(3, i)]; return this.W('schoolfoyer', x, z); }
@@ -390,7 +391,7 @@ export class Life165C extends ChapterBase {
     const w = this.W('school', CHEST.x, CHEST.z);
     g.audio.play('thump', w); g.audio.play('chest', w);
     if (w) g.particles.burst(w.x, CHEST.y + 0.5, w.z + 0.3, '#d8c090', 24, 2.4);
-    const lines = [['narrator', by === 'ball' ? 'l165c_chest_ball' : 'l165c_chest_kick']];
+    const lines = [['hero', by === 'ball' ? 'l165c_chest_ball' : 'l165c_chest_kick']];
     const done = () => { h.mp = h.mpMax; g.audio.play('heal'); g.hud.toast('l165c_toast_magic'); g.hud.stats?.(h); g.save(false); };
     if (this.near('magus')) this.chain([...lines, ['magus', 'l165c_hougo_pearl'], ['magus', 'l165c_hougo_magic']], done);
     else this.chain(lines, () => this.voice('magus', 'l165c_hougo_pearl', () => this.voice('magus', 'l165c_hougo_magic', done)));

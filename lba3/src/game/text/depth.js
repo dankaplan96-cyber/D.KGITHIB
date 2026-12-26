@@ -5,10 +5,10 @@ import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing 
 
 Object.assign(STR.en, {
   // ---- COL-1: the singing crystals (the count's toast is common.js toast_crystal)
-  crystal_twelve: "(Twelve. They don't hum any more, they sing. One note, all together.)",
+  crystal_twelve: "That's twelve. They don't hum any more, they sing. One note, all together.",
   dx_toast_owed: 'Singing crystal',
   dx_c12_catch: 'Not yet, Twinsen. Twelve of my splinters hold you up. Once.',
-  dx_c12_home: "(The twelve crystals are still singing in my pocket. Sendell's note. I think she hums along.)",
+  dx_c12_home: "The twelve crystals are still singing in my pocket. It's Sendell's note. I think she hums along.",
   dx_j_title: 'Singing crystals ({n} of {max})',
   dx_j_crystals: 'Singing crystals: each one I find makes me a little tougher. Some lie hidden; some are given for a favour.',
 
@@ -26,7 +26,7 @@ Object.assign(STR.en, {
   dx_tray_empty: 'The tray is empty.',
   dx_tray_done: 'Sorted. Two in KEEP, four in PROJECT.',
   dx_gem_warm: 'This one wears a pale crust, and a thread of dust rises off it.',
-  dx_gem_warm_dig: '(Like the warm discs at the dig: crystal over them, dust rising.)',
+  dx_gem_warm_dig: "It's like the warm discs at the dig. Crystal over them, and the dust rising.",
   dx_gem_cold: 'Clean and glassy. Cold in my hand.',
   dx_bin_project: 'The PROJECT bin. A little lamp sits on its rim.',
   dx_bin_keep: 'The KEEP bin. Jaspa\'s own.',
@@ -63,7 +63,7 @@ Object.assign(STR.en, {
   dx_mir_after: "The mirror still shines into the empty hollow. I'll leave it as it is.",
   dx_pack_free: 'The ice gave it up. The pack is free.',
   dx_pack_take: 'Old leather, stiff with cold. A notebook inside, and something humming in the side pocket.',
-  dx_pack_note: "(His last page: 'Warm under the north ice again. Third season running. Nobody believes me.')",
+  dx_pack_note: '"Warm under the north ice again. Third season running. Nobody believes me."',
   dx_pack_after: 'The hollow where the pack lay. Meltwater still drips into it.',
   dx_pack_tw: "Your brother's pack. The glacier let go of it.",
   dx_pack_y3: 'His knots. Nobody else ties a strap like that.',
@@ -76,11 +76,11 @@ Object.assign(STR.en, {
   // ---- DES-1: where the figures look (west of Kesh; wave 2)
   dx_fig_look0: 'An old stone figure with painted eyes. It stares across the sand, at nothing much.',
   dx_fig_look1: "Painted eyes, like the other one's. It stares down at the sand flat, at nothing much.",
-  dx_fig_both: '(Both of them stare at the same patch of sand. Why paint eyes for that?)',
+  dx_fig_both: 'Both of them stare at the same patch of sand. Why paint eyes for that?',
   // (DESERT-1812 D5: the two figures are the harbour's lighthouses, on the original's spots)
   dx_fig_look0_lh: 'The green lighthouse. Someone painted eyes on it. They stare across the sand, at nothing much.',
   dx_fig_look1_lh: "Painted eyes, like the green one's. This one stares down at the sand flat, at nothing much.",
-  dx_fig_both_lh: '(Both lighthouses stare at the same patch of sand. Why paint eyes for that?)',
+  dx_fig_both_lh: 'Both lighthouses stare at the same patch of sand. Why paint eyes for that?',
   dx_fig_after: 'Still staring at the hatch. They look pleased with themselves.',
   dx_brosk_1: 'You dig like a local now. My grandfather used to say: dig where the stone people look.',
   dx_brosk_2: 'He never dug, mind. He said it looked like work.',
@@ -90,7 +90,7 @@ Object.assign(STR.en, {
   dx_drift_look_b: "A low drift, the only one on this flat. It rings hollow when I stamp. Brosk will lend me his shovel again.",
   dx_drift_dig: 'Sand, more sand... and an iron lid.',
   dx_hatch_open: "A dry box inside, and a note in a surveyor's hand.",
-  dx_hatch_note: "(The note: 'Drilling stopped. The ground SANG. Hole filled, no marker, by order.')",
+  dx_hatch_note: '"Drilling stopped. The ground sang. Hole filled, no marker, by order."',
   dx_hatch_after: 'Survey 7, open to the sky. The figures can stop staring now.',
   dx_hatch_after_lh: 'Survey 7, open to the sky. The lighthouses can stop staring now.',
   dx_j_gaze: "Brosk's grandfather: dig where the stone people look.",
@@ -99,11 +99,11 @@ Object.assign(STR.en, {
   dx_j_gaze_shovel: 'Give Brosk his shovel back.',
 
   // ---- UND-1: the source (the crystal galleries; wave 2)
-  dx_src_hum: "(That's the same note as my crystals. Louder.)",
+  dx_src_hum: "That's the same note as my crystals. Only louder.",
   dx_src_look: 'Pale crystal crust over the rock. Cold.',
   dx_src_look2: "The crust hums my crystals' note. There's room behind it.",
   dx_src_ball: 'The ball skips off the crust. Too thick there.',
-  dx_src_crack: '(The lantern shows a crack, low in the crust. A weak spot.)',
+  dx_src_crack: "There's a crack, low in the crust. That's its weak spot.",
   dx_src_open: 'The crust falls away. A little cell behind it, full of singing crystal.',
   dx_src_after: 'The cell still sings. Softer now.',
   dx_j_src: "A crusted wall in the crystal galleries hums with my crystals' note.",
@@ -119,8 +119,8 @@ Object.assign(STR.en, {
   dx_heat_fen_back: "Lit, and the Wannies' vent breathing cool. I'll write it up as 'adjusted'. My spanner, please.",
   dx_heat_fen_back2: "My spanner, if you're done with it. The council's crew is connecting the west end now; I'll need it.",
   dx_heat_cap_look: "A riser under the dark post, capped. The tag says CAPPED, NEXT QUARTER.",
-  dx_heat_cap_warm: "(The pipe's warm under my hand. A capped post shouldn't be warm.)",
-  dx_heat_vent: "(Hot air on my hand. Hotter than a burrow should breathe.)",
+  dx_heat_cap_warm: "This pipe's warm. A capped post shouldn't be warm.",
+  dx_heat_vent: "That air's hot. Hotter than a burrow should breathe.",
   dx_heat_open: 'A quarter turn... a hiss under the street, and the post lights up.',
   dx_heat_cap_after: 'The cap stands open. The post glows over the west end.',
   dx_heat_grumm_thx: "My tunnels are dry and cool! First time this year. And the west end has its glow.",
@@ -134,11 +134,11 @@ Object.assign(STR.en, {
 
   // ---- wave 3 · ZEE-2: the project stores (the depot yard)
   dx_store_shut: 'PROJECT STORES. STAFF ONLY. A motor holds the shutter down. The Project\'s kind.',
-  dx_store_pulse: "(Baldino said the pulse tool stalls machinery.)",
+  dx_store_pulse: 'Baldino said the pulse tool stalls machinery.',
   dx_store_open: 'The motor stalls, and the shutter rolls up on its spring.',
   dx_store_ledger1: 'A ledger on a crate. HEAT CELLS: 40. CONNECTION KITS: 12.',
   dx_store_ledger2: 'Every line is stamped the same: RESERVED, UPPER DISTRICTS.',
-  dx_store_ledger3: "(Twelve kits on a shelf. One has a name on it: PELLECK, WEST END.)",
+  dx_store_ledger3: 'Twelve kits on a shelf. And one has a name on it: "Pelleck, West End".',
   dx_store_kit: "Mr Pelleck's radiator kit. It never left the shelf.",
   dx_store_after: 'Crates, a ledger, a gap on the shelf where a kit was.',
   dx_store_tw: 'This was in the Project stores. It has your name on it.',

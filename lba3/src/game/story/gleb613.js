@@ -16,6 +16,6 @@ const COUNTER = /\s*\((?:\d+|\{n\})\s*\/\s*\d+[^)]*\)/g;
 // the objective as Gleb says it, from the HUD's objective html (or, for the dub tool, the English objective text)
 export function glebObj(html) {
   let s = String(html || '').replace(/<span[^>]*>.*$/s, '').replace(/<[^>]+>/g, '').trim();
-  if (GLEB613) s = s.replace(COUNTER, '').replace(/\s+/g, ' ').trim();
+  if (GLEB613) s = s.replace(COUNTER, '').replace(/\s*\(([^()]*)\)/g, ', $1').replace(/\s+/g, ' ').trim();   // (SPOKEN-2612: where it is, "(the pump room)", is said after a comma)
   return s;
 }

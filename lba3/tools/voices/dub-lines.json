@@ -5550,13 +5550,95 @@
    "ch": "pass",
    "id": "hero",
    "key": "mq_peek_prize"
-  }
+  },
+  {"ch": "well", "id": "hero", "key": "l165_rolls"},
+  {"ch": "well", "id": "hero", "key": "l165_timetable"},
+  {"ch": "well", "id": "hero", "key": "l165_tally"},
+  {"ch": "well", "id": "hero", "key": "l165_returns_paid"},
+  {"ch": "well", "id": "hero", "key": "l165_returns_broke"},
+  {"ch": "well", "id": "hero", "key": "l165_returns_tin"},
+  {"ch": "zeelich", "id": "hero", "key": "l165_t_horn"},
+  {"ch": "zeelich", "id": "hero", "key": "l165_t_guide"},
+  {"ch": "dig", "id": "hero", "key": "l165_locker_open"},
+  {"ch": "dig", "id": "hero", "key": "l165_ckey_take"},
+  {"ch": "dig", "id": "hero", "key": "l165_ladder"},
+  {"ch": "dig", "id": "hero", "key": "l165_ladder_slot"},
+  {"ch": "dig", "id": "hero", "key": "l165_ladder_jam"},
+  {"ch": "dig", "id": "hero", "key": "l165_ladder_jammed"},
+  {"ch": "dig", "id": "hero", "key": "l165_map_done"},
+  {"ch": "dig", "id": "hero", "key": "l165c_crate_stencil"},
+  {"ch": "dig", "id": "hero", "key": "l165c_board_again"},
+  {"ch": "dig", "id": "hero", "key": "l165c_chest_after"},
+  {"ch": "dig", "id": "hero", "key": "l165c_bell_cold"},
+  {"ch": "dig", "id": "hero", "key": "p164_sheet"},
+  {"ch": "home", "id": "hero", "key": "t6_lectern_all"},
+  {"ch": "home", "id": "hero", "key": "t6_lectern_end"},
+  {"ch": "home", "id": "hero", "key": "t6_door_shut"},
+  {"ch": "home", "id": "hero", "key": "t6_hotel_look"},
+  {"ch": "home", "id": "hero", "key": "t6_hall_find"},
+  {"ch": "home", "id": "hero", "key": "t6_cave_dig"},
+  {"ch": "home", "id": "hero", "key": "t6_cave_look"},
+  {"ch": "home", "id": "hero", "key": "t6_cave_look0"},
+  {"ch": "home", "id": "hero", "key": "t6_watch_find"},
+  {"ch": "home", "id": "hero", "key": "t6_hotel_take"},
+  {"ch": "home", "id": "hero", "key": "t6_cave_take"},
+  {"ch": "home", "id": "hero", "key": "t6_hotel_knock"},
+  {"ch": "home", "id": "hero", "key": "t6_cave_blow"},
+  {"ch": "well", "id": "hero", "key": "hs_sleeper"},
+  {"ch": "zeelich", "id": "hero", "key": "zl_hatch_hint"},
+  {"ch": "zeelich", "id": "hero", "key": "zl_hatch_1"},
+  {"ch": "zeelich", "id": "hero", "key": "zl_hatch_cold"},
+  {"ch": "zeelich", "id": "hero", "key": "zl_roll"},
+  {"ch": "zeelich", "id": "hero", "key": "zl_box_red"},
+  {"ch": "zeelich", "id": "hero", "key": "zl_box_green"},
+  {"ch": "zeelich", "id": "hero", "key": "zl_flue_hot"},
+  {"ch": "zeelich", "id": "hero", "key": "zl_burrow"},
+  {"ch": "zeelich", "id": "hero", "key": "zl_flowers"},
+  {"ch": "zeelich", "id": "hero", "key": "zl_tag_pelleck"},
+  {"ch": "zeelich", "id": "hero", "key": "zl_tag_sw"},
+  {"ch": "zeelich", "id": "hero", "key": "zl_tag_burrow"},
+  {"ch": "dig", "id": "hero", "key": "su_c4_clear"},
+  {"ch": "dig", "id": "hero", "key": "dx_fig_look0_lh"},
+  {"ch": "dig", "id": "hero", "key": "dx_fig_look1_lh"},
+  {"ch": "dig", "id": "hero", "key": "dx_fig_both_lh"},
+  {"ch": "network", "id": "hero", "key": "su_c10_ball_fire"},
+  {"ch": "network", "id": "hero", "key": "su_c10_ball_fan"},
+  {"ch": "home", "id": "arthur", "key": "c19_ar_t0"},
+  {"ch": "home", "id": "arthur", "key": "c19_ar_y0"},
+  {"ch": "home", "id": "arthur", "key": "c19_ar_s1"},
+  {"ch": "home", "id": "arthur", "key": "c19_ar_w1"},
+  {"ch": "home", "id": "arthur", "key": "c19_ar_k0"},
+  {"ch": "home", "id": "arthur", "key": "c19_ar_d0"},
+  {"ch": "home", "id": "arthur", "key": "c19_ar_dn"},
+  {"ch": "home", "id": "arthur", "key": "c19_ar_up"},
+  {"ch": "home", "id": "arthur", "key": "c19_ar_after"},
+  {"ch": "home", "id": "mira", "key": "c19_mi_early"},
+  {"ch": "home", "id": "mira", "key": "c19_mi_y0"},
+  {"ch": "home", "id": "mira", "key": "c19_mi_w"},
+  {"ch": "home", "id": "mira", "key": "c19_mi_dn"},
+  {"ch": "home", "id": "mira", "key": "c19_mi_up"},
+  {"ch": "home", "id": "vesk", "key": "c19_vk_again"},
+  {"ch": "home", "id": "vesk", "key": "c19_vk_after"},
+  {"ch": "council", "id": "oku", "key": "zl_oku_back"},
+  {"ch": "dig", "id": "hedda", "key": "l165g_hedda"},
+  {"ch": "dig", "id": "ih_hacowner", "key": "l165g_owner"},
+  {"ch": "dig", "id": "ih_hacowner", "key": "l165_owner_dry"},
+  {"ch": "dig", "id": "ih_hacowner", "key": "l165_owner_steam"}
  ],
  "speaker": {},
  "skip": [
   "kc_mill_shut@hero",
   "pr_doran_snore",
-  "tm_pilot@velo"
+  "tm_pilot@velo",
+  "kc_mill_tin@hero",
+  "kc_pump_plate@hero",
+  "ct_plate_again@hero",
+  "a_adit_sign@hero",
+  "zt_cistern@hero",
+  "zt_works_sign@hero",
+  "c4_dallan_note@hero",
+  "dx_hatch_note@hero",
+  "dx_pack_note@hero"
  ],
  "match": [
   {
@@ -6068,8 +6150,8 @@
    "why": "npcs179.js: the museum case, ['narrator', ...]"
   },
   {
-   "keys": "^(hs_sleeper|vk_hs_pic|hs_store_empty)$",
-   "why": "hostel.js: the sleeper's mumble and the picture are narration; hs_store_empty is not used"
+   "keys": "^(vk_hs_pic|hs_store_empty)$",
+   "why": "hostel.js: the picture is narration; hs_store_empty is not used"
   },
   {
    "keys": "^(w_pair_ok|zt_board|df_ready|bu_stair_open|co_wheel)$",
@@ -6309,27 +6391,7 @@
    "ch": "balances"
   },
   {
-   "key": "bh_crates",
-   "ch": "balances"
-  },
-  {
-   "key": "bh_crates_held",
-   "ch": "balances"
-  },
-  {
    "key": "bl_board_read",
-   "ch": "ballastra"
-  },
-  {
-   "key": "bl_drawings",
-   "ch": "ballastra"
-  },
-  {
-   "key": "bl_plan_read",
-   "ch": "ballastra"
-  },
-  {
-   "key": "bl_plates",
    "ch": "ballastra"
   },
   {
@@ -6337,23 +6399,7 @@
    "ch": "ballastra"
   },
   {
-   "key": "bl_door_stuck",
-   "ch": "ballastra"
-  },
-  {
    "key": "wk_bay2",
-   "ch": "survey"
-  },
-  {
-   "key": "wk_bell_tied",
-   "ch": "survey"
-  },
-  {
-   "key": "wk_board",
-   "ch": "survey"
-  },
-  {
-   "key": "wk_board2",
    "ch": "survey"
   },
   {
@@ -6434,10 +6480,6 @@
   },
   {
    "key": "cn_cab_2",
-   "ch": "council"
-  },
-  {
-   "key": "cn_order_0",
    "ch": "council"
   },
   {
@@ -7153,26 +7195,6 @@
    "ch": "home"
   },
   {
-   "key": "t6_lectern_all",
-   "ch": "home"
-  },
-  {
-   "key": "t6_lectern_end",
-   "ch": "home"
-  },
-  {
-   "key": "t6_door_shut",
-   "ch": "home"
-  },
-  {
-   "key": "t6_hotel_look",
-   "ch": "home"
-  },
-  {
-   "key": "t6_hall_find",
-   "ch": "home"
-  },
-  {
    "key": "w8q_slate",
    "ch": "zeelich"
   },
@@ -7345,10 +7367,6 @@
    "ch": "project"
   },
   {
-   "key": "ct_kiosk_locked",
-   "ch": "well"
-  },
-  {
    "key": "dp_bridge",
    "ch": "shell"
   },
@@ -7441,10 +7459,6 @@
    "ch": "well"
   },
   {
-   "key": "kc_fort_shelter",
-   "ch": "well"
-  },
-  {
    "key": "l_meter_1",
    "ch": "project"
   },
@@ -7473,28 +7487,8 @@
    "ch": "zeelich"
   },
   {
-   "key": "ow_look_bell",
-   "ch": "dig"
-  },
-  {
-   "key": "ow_look_board",
-   "ch": "dig"
-  },
-  {
-   "key": "ow_look_board_c3",
-   "ch": "dig"
-  },
-  {
    "key": "p182_line_note",
    "ch": "project"
-  },
-  {
-   "key": "pp_lh_dark",
-   "ch": "dig"
-  },
-  {
-   "key": "pp_lh_lit",
-   "ch": "dig"
   },
   {
    "key": "pp_plaque",
@@ -7519,10 +7513,6 @@
   {
    "key": "c6_heat_locked",
    "ch": "pass"
-  },
-  {
-   "key": "dt_keypad_dark",
-   "ch": "dig"
   },
   {
    "key": "s231_locker1",
@@ -7622,57 +7612,7 @@
    "since": "1612"
   },
   {
-   "key": "bh_knock",
-   "ch": "balances",
-   "since": "1612"
-  },
-  {
-   "key": "bh_knock2",
-   "ch": "balances",
-   "since": "1612"
-  },
-  {
-   "key": "bh_cabinet",
-   "ch": "balances",
-   "since": "1612"
-  },
-  {
-   "key": "bh_r1",
-   "ch": "balances",
-   "since": "1612"
-  },
-  {
    "key": "bh_brass",
-   "ch": "balances",
-   "since": "1612"
-  },
-  {
-   "key": "bh_r2ok",
-   "ch": "balances",
-   "since": "1612"
-  },
-  {
-   "key": "bh_r3ok",
-   "ch": "balances",
-   "since": "1612"
-  },
-  {
-   "key": "wk_ring",
-   "ch": "balances",
-   "since": "1612"
-  },
-  {
-   "key": "wk_bell_untie",
-   "ch": "balances",
-   "since": "1612"
-  },
-  {
-   "key": "wk_bell_ring",
-   "ch": "balances",
-   "since": "1612"
-  },
-  {
-   "key": "wk_solo_slip",
    "ch": "balances",
    "since": "1612"
   },
@@ -7682,148 +7622,8 @@
    "since": "1612"
   },
   {
-   "key": "nwb_trim",
-   "ch": "balances",
-   "since": "1612"
-  },
-  {
-   "key": "nwb_fit",
-   "ch": "balances",
-   "since": "1612"
-  },
-  {
-   "key": "nwb_mid",
-   "ch": "balances",
-   "since": "1612"
-  },
-  {
-   "key": "nwb_push",
-   "ch": "balances",
-   "since": "1612"
-  },
-  {
    "key": "ep_bl_1",
    "ch": "balances",
-   "since": "1612"
-  },
-  {
-   "key": "bl_tap",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_bypass_stuck",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_silt_look",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_table",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_compare",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_machine",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_rel_over",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_rel_half",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_bal",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_gaugeU",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_tap_shut",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_tap_open",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_bypass_hit",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_bypass_free",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_solved",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_wheel_chain",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_wheel_pawl",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_spill_open",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_door_open",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_chain_cut",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_silt_clear",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_silt_hit",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_pawl_free",
-   "ch": "ballastra",
-   "since": "1612"
-  },
-  {
-   "key": "bl_qu_weigh",
-   "ch": "ballastra",
    "since": "1612"
   },
   {
@@ -7879,31 +7679,6 @@
   {
    "key": "c3_help_narr",
    "ch": "shell",
-   "since": "1612"
-  },
-  {
-   "key": "cn_compare_1",
-   "ch": "council",
-   "since": "1612"
-  },
-  {
-   "key": "cn_iso_a",
-   "ch": "council",
-   "since": "1612"
-  },
-  {
-   "key": "cn_iso_b",
-   "ch": "council",
-   "since": "1612"
-  },
-  {
-   "key": "cn_stop_1",
-   "ch": "council",
-   "since": "1612"
-  },
-  {
-   "key": "cn_stop_2",
-   "ch": "council",
    "since": "1612"
   },
   {
@@ -8082,11 +7857,6 @@
    "since": "1612"
   },
   {
-   "key": "rf_flash",
-   "ch": "observatory",
-   "since": "1612"
-  },
-  {
    "key": "c7_narr",
    "ch": "observatory",
    "since": "1612"
@@ -8182,36 +7952,6 @@
    "since": "1612"
   },
   {
-   "key": "t6_cave_dig",
-   "ch": "home",
-   "since": "1612"
-  },
-  {
-   "key": "t6_cave_look",
-   "ch": "home",
-   "since": "1612"
-  },
-  {
-   "key": "t6_cave_look0",
-   "ch": "home",
-   "since": "1612"
-  },
-  {
-   "key": "t6_watch_find",
-   "ch": "home",
-   "since": "1612"
-  },
-  {
-   "key": "t6_hotel_take",
-   "ch": "home",
-   "since": "1612"
-  },
-  {
-   "key": "t6_cave_take",
-   "ch": "home",
-   "since": "1612"
-  },
-  {
    "key": "t6_mural_1",
    "ch": "home",
    "since": "1612"
@@ -8252,11 +7992,6 @@
    "since": "1812"
   },
   {
-   "key": "l165_valve_pour",
-   "ch": "dig",
-   "since": "1812"
-  },
-  {
    "key": "l165_valve_pour2",
    "ch": "dig",
    "since": "1812"
@@ -8277,22 +8012,12 @@
    "since": "1812"
   },
   {
-   "key": "l165_locker_open",
-   "ch": "dig",
-   "since": "1812"
-  },
-  {
    "key": "l165_locker_note",
    "ch": "dig",
    "since": "1812"
   },
   {
    "key": "l165_slate",
-   "ch": "dig",
-   "since": "1812"
-  },
-  {
-   "key": "l165_ckey_take",
    "ch": "dig",
    "since": "1812"
   },
@@ -8312,32 +8037,7 @@
    "since": "1812"
   },
   {
-   "key": "l165_ladder",
-   "ch": "dig",
-   "since": "1812"
-  },
-  {
-   "key": "l165_ladder_slot",
-   "ch": "dig",
-   "since": "1812"
-  },
-  {
-   "key": "l165_ladder_jam",
-   "ch": "dig",
-   "since": "1812"
-  },
-  {
-   "key": "l165_ladder_jammed",
-   "ch": "dig",
-   "since": "1812"
-  },
-  {
    "key": "l165_map_drawn",
-   "ch": "dig",
-   "since": "1812"
-  },
-  {
-   "key": "l165_map_done",
    "ch": "dig",
    "since": "1812"
   },
@@ -8377,27 +8077,12 @@
    "since": "1812"
   },
   {
-   "key": "l165_rolls",
-   "ch": "well",
-   "since": "1812"
-  },
-  {
    "key": "l165_rolls_pump",
    "ch": "well",
    "since": "1812"
   },
   {
-   "key": "l165_cabinet_kick",
-   "ch": "well",
-   "since": "1812"
-  },
-  {
    "key": "l165_cabinet_done",
-   "ch": "well",
-   "since": "1812"
-  },
-  {
-   "key": "l165_timetable",
    "ch": "well",
    "since": "1812"
   },
@@ -8442,11 +8127,6 @@
    "since": "1812"
   },
   {
-   "key": "l165_tally",
-   "ch": "well",
-   "since": "1812"
-  },
-  {
    "key": "l165_boots",
    "ch": "dig",
    "since": "1812"
@@ -8463,26 +8143,6 @@
   },
   {
    "key": "l165_tarp",
-   "ch": "well",
-   "since": "1812"
-  },
-  {
-   "key": "l165_returns",
-   "ch": "well",
-   "since": "1812"
-  },
-  {
-   "key": "l165_returns_paid",
-   "ch": "well",
-   "since": "1812"
-  },
-  {
-   "key": "l165_returns_broke",
-   "ch": "well",
-   "since": "1812"
-  },
-  {
-   "key": "l165_returns_tin",
    "ch": "well",
    "since": "1812"
   },
@@ -8532,17 +8192,7 @@
    "since": "1812"
   },
   {
-   "key": "l165_t_horn",
-   "ch": "zeelich",
-   "since": "1812"
-  },
-  {
    "key": "l165_t_horn_ulla",
-   "ch": "zeelich",
-   "since": "1812"
-  },
-  {
-   "key": "l165_t_guide",
    "ch": "zeelich",
    "since": "1812"
   },
@@ -8757,42 +8407,7 @@
    "since": "1812"
   },
   {
-   "key": "l165c_crate_stencil",
-   "ch": "dig",
-   "since": "1812"
-  },
-  {
    "key": "l165c_crate_note",
-   "ch": "dig",
-   "since": "1812"
-  },
-  {
-   "key": "l165c_board_again",
-   "ch": "dig",
-   "since": "1812"
-  },
-  {
-   "key": "l165c_chest_kick",
-   "ch": "dig",
-   "since": "1812"
-  },
-  {
-   "key": "l165c_chest_ball",
-   "ch": "dig",
-   "since": "1812"
-  },
-  {
-   "key": "l165c_chest_after",
-   "ch": "dig",
-   "since": "1812"
-  },
-  {
-   "key": "l165c_bell_cold",
-   "ch": "dig",
-   "since": "1812"
-  },
-  {
-   "key": "p164_sheet",
    "ch": "dig",
    "since": "1812"
   },
@@ -8997,6 +8612,24 @@
   {"key": "nt_mira", "ch": "network", "since": "2412"},
   {"key": "nt_oku", "ch": "network", "since": "2412"},
   {"key": "nt_zoe", "ch": "network", "since": "2412"},
-  {"key": "it23_n_o1", "ch": "home", "since": "2312"}
+  {"key": "it23_n_o1", "ch": "home", "since": "2312"},
+  {"key": "c19_narr", "ch": "home", "since": "2612"},
+  {"key": "c19_letter", "ch": "home", "since": "2612"},
+  {"key": "nwb_at_mill", "ch": "network", "since": "2612"},
+  {"key": "nwb_at_light", "ch": "network", "since": "2612"},
+  {"key": "nwb_at_bore", "ch": "network", "since": "2612"},
+  {"key": "nwb_at_dome", "ch": "network", "since": "2612"},
+  {"key": "l165e_note_ps", "ch": "council", "since": "2612"},
+  {"key": "l165e_note_stays", "ch": "council", "since": "2612"},
+  {"key": "e202_shuttle", "ch": "dig", "since": "2612"},
+  {"key": "e202_shaft", "ch": "dig", "since": "2612"},
+  {"key": "e613_drawing", "ch": "dig", "since": "2612"},
+  {"key": "dp1_practice", "ch": "dig", "since": "2612"},
+  {"key": "dl_practice4", "ch": "dig", "since": "2612"},
+  {"key": "bu_stair", "ch": "dig", "since": "2612"},
+  {"key": "bu_stair_open", "ch": "dig", "since": "2612"},
+  {"key": "ft_tk_closed", "ch": "project", "since": "2612"},
+  {"key": "ihx_otrshut", "ch": "pass", "since": "2612"},
+  {"key": "ihx_mosqshut", "ch": "pass", "since": "2612"}
  ]
 }

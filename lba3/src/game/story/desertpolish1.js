@@ -6,6 +6,7 @@
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import '../text/desertpolish1.js';
+import { boxOf } from '../said2612.js';   // (SPOKEN-2612: whose words a reading box holds)
 import { DP4 } from '../desertpolish4.js';
 import '../text/places164.js';   // (PLACES-164 §8: the sheet's and Tiko's lines)   // (DESERT-POLISH-4: the hatch, the sheets and the bazaar's gears follow Kesh's water; the practice room's tallies)
 
@@ -51,7 +52,7 @@ export class DesertPolish1 extends ChapterBase {
     if (it.kind === 'p164_cord') { const Dr = g.room?.p164; if (!Dr) return false; Dr.pull(); g.audio.play('clunk'); return true; }
     if (it.kind === 'p164_sheet') {
       const Dr = g.room?.p164; if (!Dr) return false; Dr.take(); g.audio.play('paper');
-      g.say('', [t('p164_sheet')], () => this.tiko('p164_tiko_1'));
+      g.say(boxOf('p164_sheet'), [t('p164_sheet')], () => this.tiko('p164_tiko_1'), g.hero);
       return true;
     }
     if (it.kind === 'dp1_lever') { const P = g.room?.practice; if (!P) return false; P.reset(); this._done = false; g.audio.play('lever'); g.say('', [t('dp1_lever')]); return true; }

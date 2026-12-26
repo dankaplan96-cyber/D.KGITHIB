@@ -33,7 +33,7 @@ Object.assign(STR.en, {
   il_gasHolder_after: 'A gas holder. The needle is back on LOW. Someone has drawn a smile beside it.',
   il_pump: 'A pump engine, thumping away. An oil can and a spanner rest on its casing.',
   // ---- the Platform
-  il_boardSign: 'BUILDING COMPANY. Underneath, smaller: WE BUILD. (MOSTLY WE DIG.)',
+  il_boardSign: 'Building Company. We build. And underneath, smaller: mostly, we dig.',
   il_boardSign_crisis: 'BUILDING COMPANY. A notice nailed over it: DOUBLE SHIFTS, BY ORDER OF THE PROJECT.',
   il_boardSign_after: 'BUILDING COMPANY. The double-shift notice is crossed out: ORDINARY HOURS.',
   il_mineMouth: 'The Wannies\' mine. Rails run into the dark, and warm air breathes out.',

@@ -20,7 +20,7 @@ Object.assign(STR.en, {
   c17_env_1: "Forgive the puddle. The ferry's deck was more sea than deck this morning.",
   c17_zoe_1: 'Come in out of the wet. You came over from Principal Island?',
   c17_env_2: "From the embassy there. I carry a letter for Twinsen, under two seals: Citadel's and Zeelich's.",
-  c17_letter: '(Inside, one line:) "The council cannot sit in the cold. They ask for the one who was there."',
+  c17_letter: 'Inside, there\'s one line. "The council cannot sit in the cold. They ask for the one who was there."',
   c17_tw_1: "Yesterday's flare. That was the island?",
   c17_env_3: 'When the shield draws hard, every light on its line dips. Ours went out: the pipe to the island was never joined.',
   c17_zoe_2: 'Then go. And this time, be back for dinner.',

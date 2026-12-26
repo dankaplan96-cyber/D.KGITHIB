@@ -12,7 +12,7 @@ Object.assign(STR.en, {
   chapter_throttle: 'Borrowed Time', chapter_survey: 'The Cradles', chapter_ballastra: 'Ballastra', chapter_balances: 'The House of Balances',
   idle_generic: 'Hello, Twinsen.',
   // Joe the Elf (LBA2), still in town
-  asy_register1: '(The asylum\'s old register. The workers keep it on the shelf like a relic. The last page: "Patient: Twinsen. Diagnosis: dreams of a goddess. Cell 2." Someone has drawn a moustache on FunFrock\'s signature.)',
+  asy_register1: 'The asylum\'s old register. They keep it like a relic. And here I am, on the last page: "Patient: Twinsen. Diagnosis: dreams of a goddess. Cell 2." Somebody\'s drawn a moustache on FunFrock\'s signature. Good.',
   asy_register2: 'Cell 2. I remember the bed was terrible. Someone hid a few kashes between the pages.',
   // ASYLUM-1: his old cell (src/game/lba1places.js), the marks he scratched there in LBA1
   as_cell1: 'All these years, and my marks are still on the wall.',
@@ -98,8 +98,8 @@ Object.assign(STR.en, {
   set_h_bench613: 'Measures how smoothly the game runs on this computer. It takes about four minutes: don\'t touch anything until the results appear. The results are saved as a file in Downloads, and Copy copies them. Your game is put back afterwards.',
   bench_go: 'Run', set_h_bench: 'Measures how smoothly the game runs on this computer, in every graphics mode. It takes several minutes: don\'t touch anything until the results appear, then press Copy. Your game is put back afterwards.', bench_need_game: 'Start or load a game first, then run the benchmark from the pause menu\'s Settings.',
   bench: 'Benchmark', bench_auto: 'Benchmark: Auto as played', bench_fps: 'Benchmark: Frame Rates', bench_title: 'Benchmark results', bench_copy: 'Copy', bench_copied: 'Copied', bench_route: 'Benchmark {n}/{of}',
-  crystal_first: '(It hums, like the crystals in the well. A splinter of something much bigger.)',
-  crystal_all: '(Now they hum together, one note: the same one I heard when Sendell spoke.)',
+  crystal_first: 'It hums, like the crystals in the well. This is a splinter of something much bigger.',
+  crystal_all: 'Now they hum together, one note. The same one I heard when Sendell spoke.',
   it_crystals: 'Singing Crystals', itd_crystals: 'Splinters that hum like the crystals in the well. Each one makes me a little tougher.',
   gen_search_nothing: 'Nothing here.',
   inv_title: 'Inventory', journal_title: 'Journal', it_level: 'Level {n}',

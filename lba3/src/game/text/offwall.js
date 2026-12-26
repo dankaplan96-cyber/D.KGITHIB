@@ -83,9 +83,9 @@ Object.assign(STR.en, {
   ow_toast_court: 'Tali\'s court: move the board or the bell ({e}).',
 
   // ---- looked at
-  ow_look_bell: "(A school hand-bell on a post. Scratched into the post: TALI'S GAME. NOT STRAIGHT.)",
-  ow_look_board: '(An old blackboard from the School, lying in the sand. TALI 31. JOSS 2.)',
-  ow_look_board_c3: "(Tali's blackboard, standing in the way. TALI 31. JOSS 2.)",
+  ow_look_bell: 'A school bell, on a post. And somebody\'s scratched into it: "Tali\'s game. Not straight."',
+  ow_look_board: 'An old blackboard from the School, lying in the sand. Tali thirty-one, Joss two.',
+  ow_look_board_c3: "Tali's blackboard, right in the way. Tali thirty-one, Joss two.",
 
   // ---- the journal
   ow_j_rule: "Tali's game behind the School: ring her bell off the wall, never straight.",

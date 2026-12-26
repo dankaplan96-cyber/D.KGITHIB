@@ -34,7 +34,7 @@ Object.assign(STR.en, {
   df_tw_1: "He hasn't flown in twelve years.",
   df_bal_2: 'Then he is overdue. Beat the wings to climb, glide to rest them. Warm air over the sea lifts you for free.', o613_df_bal_2: 'Then he is overdue. Beat the wings to climb, glide to rest them. Warm air over the sea lifts you for free.' /* (TEXT-613: the Hebrew changed, the English as it was) */,
   df_bal_3: "And catch a cloud flower or two. Nobody's caught them all yet.",
-  df_ready: '(The Dino-Fly stamps, spreads his new wings and looks at the sky.)',
+  df_ready: 'The Dino-Fly stamps, spreads his new wings, and looks at the sky.',
   df_tw_land: 'He remembered every wingbeat.',
   // DUBALL-271: the Dino-Fly's own words at the harness and after a landing (spoken, his voice)
   df_dino_ready: 'Twelve years on the ground. Hold on tight, Twinsen. I may have forgotten how to stop.',

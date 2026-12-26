@@ -8,7 +8,7 @@ import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the ol
 Object.assign(STR.en, {
   // ---- Zoé, at the neighbours' door: their kettle
   pr_zoe_kettle: ['Same next door. Their tap ran warm, knocked three times, and stopped.', 'And look at their kettle. Furred with these since breakfast.'],
-  pr_tw_kettle: '(Tiny crystals. Still warm.)',
+  pr_tw_kettle: "Tiny crystals. And they're still warm.",
   pr_zoe_kettle2: "Mira's got the well padlocked, and she's telling everyone it's Gilbert's old pipes. Show her these, and she'll have to open it.",
   pr_zoe_kettle2b: "Then show her these. Pipes don't grow crystals.",
   pr_tw_miraNo: "Mira won't open the well. She says it's the pipes.",
@@ -29,10 +29,10 @@ Object.assign(STR.en, {
   pr_gil_kick: "Stuck? Give it a good kick. That's how I fix everything.",
   pr_mira_kick: 'That explains his pipes.',
   pr_well_stuck2: 'Still rusted shut. Gilbert would kick it.',
-  pr_lid_padlock: '(Kicking a padlock. That only hurts my foot.)',
+  pr_lid_padlock: 'Ow. Kicking a padlock only hurts my foot.',
   pr_lid_kicked: 'There. Years of rust, one kick.',
   pr_gil_told: 'Told you. Same kick I taught Arthur.',
-  pr_lid_ball: '(The ball just bounces off. It needs weight behind it.)',
+  pr_lid_ball: 'The ball just bounces off. This needs some weight behind it.',
   pr_nudge_kick: 'Aggressive ({b}), then {k} by the lid',
   p_kick: 'Kick',
 
@@ -41,7 +41,7 @@ Object.assign(STR.en, {
   // (DIALOGUE-2: the rope asked for, once he has seen the well: the objective names Xil's rope from then on)
   pr_tw_xil_rope: 'I need a rope for the town well. Is there any on that barge?',
   pr_xil_rope: 'Rope ladders, a whole crate. Wake that man, bring me my stamp, and one is yours.',
-  pr_tw_snore2: '(He would sleep through a storm. Xil said the bell wakes him.)',
+  pr_tw_snore2: "He'd sleep through a storm. Xil said the bell wakes him.",
   pr_bell_look: ['The harbour bell. It rings when a boat comes in.', 'The bell rope is long gone, and it hangs out of reach.'],
   pr_doran_bell: 'Boat in! Ropes! Fenders! ...There is no boat.',
   pr_tw_bell: 'Sorry, Doran. The trader from Zeelich is still waiting for his stamp.',
@@ -57,7 +57,7 @@ Object.assign(STR.en, {
   pr_stones_take0: ['Warm stones, wedged in the rock. They hum like a bee in a jar.', 'And a few kashes someone dropped.'],
   pr_toast_stone: 'Warm Stone',
   it_warmstone: 'Warm Stone', itd_warmstone: 'From the bay rocks, where Tim found his. It hums like a bee in a jar.',
-  pr_cave_stones: '(Like the stones on the bay rocks. Only here they grow out of the walls.)',
+  pr_cave_stones: 'These are like the stones on the bay rocks. Only here they grow out of the walls.',
   pr_map_rocks: 'Bay rocks',
 
   // ---- the objective and the journal

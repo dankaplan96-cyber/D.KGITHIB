@@ -7,7 +7,7 @@ import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing 
 
 Object.assign(STR.en, {
   // ---- chapter 3: the lighthouse, the old keeper's marks
-  p207_radio_cut: 'Zoé, can you hear me? The dials go in order, first... the old keeper... (static)',
+  p207_radio_cut: 'Zoé, can you hear me? The dials go in order, first... the old keeper...',
   p207_zoe_cut: "Baldino? He's gone. The old keeper... he must have marked the order somewhere in here.",
   p207_zoe_glint: "Hang on. Something's painted on that window.",
   p207_mark_1: "One stroke, painted on this window. It looks out where the sun comes up: the keeper's first look of the day.",

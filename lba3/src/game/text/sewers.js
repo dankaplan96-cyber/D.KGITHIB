@@ -15,7 +15,7 @@ Object.assign(STR.en, {
 
   // ---- the street hatch
   sw_hatch1: "Something knocks down there. Clank... clank. Like a pipe with hiccups. And chalk on the rim: an arrow, \"A + L\". That's Arthur's writing.",
-  sw_hatch2: '(The old sewers. I haven\'t been down there since FunFrock\'s days.)',
+  sw_hatch2: "The old sewers. I haven't been down there since FunFrock's days.",
 
   // ---- the valve
   sw_valve1: "The Project's new valve. They bolted it straight onto the old gate winch, and its brace runs through the drum. No wonder it knocks.",

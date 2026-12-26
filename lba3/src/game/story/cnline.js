@@ -175,7 +175,7 @@ export class CouncilThread {
     g.audio.play('paper');
     if (f.cn_closed) { ch.chain([['hero', 'cn_order_again']]); return; }
     const kellKnows = !!f.zt_water;   // (he got Kell's cart up in chapter 3: Kell said the lift was his)
-    ch.chain([['narrator', 'cn_order_0'], ['narrator', 'cn_order_1'], ['narrator', 'cn_order_2'], ['hero', kellKnows ? 'cn_tw_order' : 'cn_tw_order_b']], () => {
+    ch.chain([['hero', 'cn_order_0'], ['narrator', 'cn_order_1'], ['narrator', 'cn_order_2'], ['hero', kellKnows ? 'cn_tw_order' : 'cn_tw_order_b']], () => {
       f.cn_closed = true; g.updateObjective(); g.save(false);
     });
   }
@@ -205,7 +205,7 @@ export class CouncilThread {
         this.busy = true;
         handTo(h, D, () => {
           g.audio.play('paper', D);
-          ch.chain([['narrator', 'cn_compare_1'], ['hero', 'cn_tw_compare']], () => { this.busy = false; this.logged(); });
+          ch.chain([['hero', 'cn_compare_1'], ['hero', 'cn_tw_compare']], () => { this.busy = false; this.logged(); });
         }, null, () => { this.busy = false; });
         return true;
       }
@@ -219,7 +219,7 @@ export class CouncilThread {
           f['cn_iso' + it.which] = true;
           const both = f.cn_isoA && f.cn_isoB;
           const bal = this.balId();
-          const lines = [['narrator', it.which === 'A' ? 'cn_iso_a' : 'cn_iso_b'], ...(first ? [[bal, 'cn_bal_iso1']] : both ? [[bal, 'cn_bal_iso2'], ['hero', 'cn_tw_iso'], [bal, 'cn_bal_iso3']] : [])];
+          const lines = [['hero', it.which === 'A' ? 'cn_iso_a' : 'cn_iso_b'], ...(first ? [[bal, 'cn_bal_iso1']] : both ? [[bal, 'cn_bal_iso2'], ['hero', 'cn_tw_iso'], [bal, 'cn_bal_iso3']] : [])];
           ch.chain(lines, () => {
             this.busy = false;
             if (both) { f.cn_iso = true; this.iso = null; g.found('iso', 'cn_iso_toast'); }
@@ -297,7 +297,7 @@ export class CouncilThread {
       S.set(true, true); g.audio.play('lever', S); g.audio.play('deny', S);
       const bal = this.balId();
       if (PX612) this.stopTalk = true;
-      this.after(0.4, () => ch.chain([['narrator', 'cn_stop_1'], ['narrator', 'cn_stop_2'], [bal, 'cn_bal_stop1']], () => {
+      this.after(0.4, () => ch.chain([['hero', 'cn_stop_1'], ['hero', 'cn_stop_2'], [bal, 'cn_bal_stop1']], () => {
         // Mill Lane: the afternoon cart on its way up, the line gone (a cut-away; the hero stays at the console)
         const L = Z.lift;
         const beat = revealBeat(g, { in: 0.4 });

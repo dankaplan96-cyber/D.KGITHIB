@@ -86,16 +86,16 @@ Object.assign(STR.en, {
   hs_worker4_l: ["Twelve years ago you beat FunFrock. Now this. Do you ever get to sit down, hero?"],
   // ---- the sleeper (no talk: a listen at his bunk)
   hs_sleeper: [
-    "(He talks in his sleep, in Esmer. Something about honey, and his mother.)",
-    "(Snoring. A long, contented buzz.)",
-    "(\"...not the late shift... not again...\" He turns over.)",
+    "He's talking in his sleep, in Esmer. Something about honey, and his mother.",
+    'Just snoring. He sounds happy.',
+    '"Not the late shift... not again..." And he turns over.',
   ],
 
   // ---- the Council's plaque at the old bricking
-  hs_plaque1: "(A bronze plaque, green with age: 'SEALED BY ORDER OF THE CITADEL ISLAND COUNCIL AFTER FUNFROCK'S FALL. NEVER AGAIN.')",
+  hs_plaque1: "Sealed by order of the Citadel Island Council, after FunFrock's fall. Never again.",
   hs_plaque2: "So that's why nobody ever spoke of it. Sealed, and everyone glad to forget. Until the Project's diggers broke back in.",
   // ---- the brass plaque at his old cell
-  hs_cellplaque1: "(A brass plaque on the rope: 'CELL 2'. Scratched under it in Esmer letters, and again in ours: 'The hero slept here. Do not touch his marks.')",
+  hs_cellplaque1: 'Cell 2. The hero slept here. Do not touch his marks.',
   hs_cellplaque2: "They've made it a museum. I'm not sure how I feel about that.",
   // ---- the humming crate (Arthur's pocket set)
   hs_crate1: "This one sings. Under the straw... crystals, warm as bread. Stamped ZEELICH. These aren't pipe fittings.",
@@ -104,7 +104,7 @@ Object.assign(STR.en, {
   // ---- Vesk's office
   hs_door_locked: "Locked. A good lock, new. The foreman's office is upstairs; this one isn't his.",
   hs_door_open: "Vesk's key turns. Quietly. Of course it does.",
-  hs_notes1: "(Vesk's notebook. Small, neat handwriting.) 'Found it on FunFrock's old plans: an asylum under the fort, sealed by their Council. Nobody here will set foot in it. Perfect.'",
+  hs_notes1: 'Vesk\'s notebook. "Found it on FunFrock\'s old plans: an asylum under the fort, sealed by their Council. Nobody here will set foot in it. Perfect."',
   hs_notes2: "'Crystals to the boiler room. The workers are told: pipe fittings. Ordo asks no questions. Good.'",
   hs_notes3: "'The readings rise every day. Twinsun's people call it noise. Let them.'",
   hs_notes_tw: "He hid this place on purpose. A hostel upstairs for the Project's good name, and his store under it.",
@@ -113,8 +113,8 @@ Object.assign(STR.en, {
   // ---- the empty store (chapters 3 on)
   hs_store_empty: 'Swept clean. Square marks in the dust where the crates stood.',
   // VESK-176 (P176): Vesk carries both worlds: his mother a Quetch from Citadel, his father a Zeelich docker (docs/lba-maturity/VESK-176.md)
-  vk_hs_pic: "(Tucked in the back cover: an old picture of Citadel's harbour, soft from handling, with no Project lift on the quay. On the back, in another hand: 'Go and see it for me.')",
+  vk_hs_pic: 'In the back cover, an old picture of Citadel\'s harbour, soft from handling. There\'s no Project lift on the quay. And on the back, in another hand: "Go and see it for me."',
   vk_hs_pic_tw: "Our harbour, before the Project ever came. Who asked him to come and see it?",
-  vk_hs_pic2: "(The old picture of Citadel's harbour is still in the back of the notebook. 'Go and see it for me.')",
+  vk_hs_pic2: 'The old picture is still in the back of the notebook. "Go and see it for me."',
 });
 old613();
