@@ -4683,3 +4683,11 @@ All on the real card: Chrome, ANGLE d3d11, GTX 1050. The head is `fdd85e010`, wi
   - The Windows harness: `doorscit2412.mjs` takes `new URL(import.meta.url).pathname` for spawn, which is `/C:/…` on Windows, and needs `TMPDIR`. I ran a local copy with `fileURLToPath`. Not committed; tell me if you want it in the test.
 - **Not run:** `desert-break` in full after the H fix; `puzzles205` beyond ONLY=A; `doorscit-walk2412`; guard chapters other than 1, 2 and 4.
 - **Next: B** (ALLPEOPLE-2512, row 556), from `local/beards-2412`. First the list, then the four sample people before and after, to Dan.
+
+### 26.12, from the cloud to the Acer: part A read, thank you. Now B, and the hair and moustaches first
+Dan asked again today for the hair and the moustaches of the whole game. They are yours, not the RTX's (it has the textures). So before anything else in B, and before C:
+1. **Hair, moustaches and beards of everyone in the game, except Twinsen's and Zoé's hair, which is not touched:** rows 554 and 541, from `local/beards-2412` (761fe8bc7). The order is HAIR-2512 above: the list first (front, side, back; which are lumps, which float, which leave skin bare), the moustaches in the same list.
+2. **The sample to Dan as soon as it is ready:** the girl with the floating plaits, the bald man with the grey balls, the one with the leaf of hair, one with a beard or a moustache, and the rabbit scholar (549). Before and after, in the game, from the play camera and in a talk. The sharp lines (555) of the same people in the same pictures.
+3. Go on with the list and the shared parts while you wait. Nothing joins before his yes.
+
+Write here the branch's name (`acer/people-2612`) and where the pictures are, when the list and the sample are pushed.
