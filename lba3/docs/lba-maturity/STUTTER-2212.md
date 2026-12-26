@@ -169,3 +169,26 @@ The owner's benchmark there (build 0.51.0, Chrome 159, plugged in, 1536x864 at 1
 
 The card's memory is not it: at 1920x1080 on the RTX 4060 Chrome's use of the card came to 1.5 GB on High after ten places, of
 the 4 GB the GTX 1050 has. No more is concluded here before the owner's recording of a stutter.
+
+## The long frames of play at the Acer's speed (24.12)
+
+**How much slower than this PC.** The game's own benchmark, v248 on Balanced, was run here with the game's thread slowed 1, 1.5 and 2 times
+(Chrome's own processor brake) and set beside the owner's report of 22.12. At 1 the street's work took 7.5 / 13.8 ms (median / 95th
+percentile) and the sweep's 8.3 / 12.4; the Acer's 9.1 / 13.7 and 10.1 / 13.0: 1.21 and 1.22 times the medians. So 1.25 is used. At 2, first
+taken for the Acer's speed, the street needs 15.4 / 21.1 ms: that is a much weaker machine, and nothing measured there is said of his. The
+brake slows the game's thread only; the GTX 1050's own work is not in any number here.
+
+**Two tours at 1.25, Balanced, traced, 9.9 minutes in all** (town, then Desert Island: a walk, full turns of the camera, a fight, menus, rooms).
+A frame's work, median / 90th / 99th percentile: the town's walk 8.8 / 11.6 / 15.9 ms, its turns 8.9 / 11.9 / 15.5, its fight 5.7 / 7.0 / 8.5; the
+desert's fight 7.8 / 10.0 / 12.9, its walk 6.7 / 8.9 / 11.5. Outside of one stretch in which other programs held 71 to 81 % of the PC, at most
+0.1 % of the frames took two of the screen's turns. What is left are single long frames of the game's own:
+
+| Work in the frame | What ran | How often in ten minutes |
+| --- | --- | --- |
+| 67 to 89 ms | a talk opens: the search for its shot (`camera.js` _favPose, _postProps), row 537 | every talk; 24 talks: 11 to 89 ms, a new speaker up to 62 |
+| 81 ms, 50 of it the collection | the browser clears the game's memory (283 to 156 MB) | 2 |
+| 66 to 67 ms at twice slower | Tali's practice throw, row 535 | near her court only |
+| 64 ms | the first shop opens: seven pictures drawn and packed, row 538 | once a session |
+| 33 ms | the holomap opens (`_drawHolo` 12.5) | each opening |
+| 33 ms | a step of the graphics ladder (`tiers`) as a fight begins | 1 |
+| 28 ms | who sees him in a fight (`_sees`) | 1 |
