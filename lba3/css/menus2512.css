@@ -199,4 +199,4 @@
 .b2612:is([lang="he"], [dir="rtl"]) #shop.goods { direction: rtl; }
 @media (min-width: 900px) and (min-height: 481px) { .b2612:is([lang="he"], [dir="rtl"]) #shop.goods { align-items: flex-start; } }
 .b2612:is([lang="he"], [dir="rtl"]) #shop.goods button.item.sel { background: linear-gradient(to left, rgba(255, 210, 138, 0.24), rgba(255, 210, 138, 0.05)); box-shadow: inset -3px 0 0 var(--hot25); }
-.b2612:is([lang="he"], [dir="rtl"]) #shop.goods button.item { padding: 6px 6px 6px 12px; } .b2612:is([lang="he"], [dir="rtl"]) #shop.goods .leave { margin: 10px 8px 4px 0; align-self: flex-start; }
+.b2612:is([lang="he"], [dir="rtl"]) #shop.goods button.item { padding: 6px 6px 6px 12px; } .b2612:is([lang="he"], [dir="rtl"]) #shop.goods button.leave { display: flex; width: fit-content; margin: 10px 8px 4px auto; }

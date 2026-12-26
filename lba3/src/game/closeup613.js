@@ -131,7 +131,7 @@ class Closeup {
     const x = cv.getContext('2d'), u = Math.min(W / 1280, H / 720), parts = this.def.parts(), n = parts.length;
     const ready = !!this.def.ready?.(), clues = this.def.clues?.() || [];
     x.clearRect(0, 0, W, H);
-    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = document.documentElement.lang === 'he' ? 'rtl' : 'ltr';
     const font = (px, w = 700) => `${BUTTONS ? Math.min(500, w) : w} ${Math.round(px * u)}px ${BUTTONS ? 'Rubik, ' : ''}system-ui, sans-serif`;
     // the goal
     x.fillStyle = GOLD; x.font = font(30, 800); x.fillText(line(this.def.title), W / 2, 62 * u);
@@ -219,7 +219,7 @@ class Closeup {
   drawPage(cv, W, H) {
     const x = cv.getContext('2d'), u = Math.min(W / 1280, H / 720);
     x.clearRect(0, 0, W, H);
-    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = document.documentElement.lang === 'he' ? 'rtl' : 'ltr';
     const font = (px, w = 700) => `${BUTTONS ? Math.min(500, w) : w} ${Math.round(px * u)}px ${BUTTONS ? 'Rubik, ' : ''}system-ui, sans-serif`;
     if (this.def.title) { x.fillStyle = GOLD; x.font = font(30, 800); x.fillText(line(this.def.title), W / 2, 52 * u); }
     const ph = 560 * u, pw = ph * 0.93, py = 90 * u;
