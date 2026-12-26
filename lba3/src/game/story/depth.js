@@ -816,10 +816,10 @@ export class Depth extends ChapterBase {
     const hatch = new THREE.Group(); grp.add(hatch);
     const conc = MAT.stone('grey', 1), iron = MAT.iron();
     for (const [x, z, w, d] of [[0, -0.5, 1.12, 0.12], [0, 0.5, 1.12, 0.12], [-0.5, 0, 0.12, 0.88], [0.5, 0, 0.12, 0.88]]) { const m = new THREE.Mesh(rbox(w, 0.2, d, 0.02), conc); m.position.set(x, 0.06, z); hatch.add(m); }
-    // (HOLES-2512: a lined box 0.7 m deep, the tin at its bottom; it was a dark plane in the collar with the tin standing on it)
-    if (HOLES) opening(hatch, { pts: rect(0.9, 0.9), depth: 0.7, dark: 1.5, floorLit: 1.3, wall: 'stone', color: '#d8c8a8', name: 'survey' }).g.position.y = 0.158;
+    // (HOLES-2512: a lined box 0.5 m deep, the tin at its bottom; it was a dark plane in the collar with the tin standing on it)
+    if (HOLES) opening(hatch, { pts: rect(0.9, 0.9), depth: 0.5, dark: 1.4, floorLit: 1.2, wall: 'stone', color: '#d8c8a8', name: 'survey' }).g.position.y = 0.158;
     else { const hole = new THREE.Mesh(plane(0.88, 0.88), MAT.flat('#0d0a08', 1)); hole.rotation.x = -Math.PI / 2; hole.position.y = 0.02; hatch.add(hole); }
-    const box = new THREE.Mesh(rbox(0.36, 0.13, 0.26, 0.02), MAT.flat('#5a6a5a', 0.5, { metalness: 0.4 })); box.position.set(-0.12, 0.085, 0.08); hatch.add(box); if (HOLES) { box.position.set(-0.05, -0.475, -0.05); drawnIn(box); }
+    const box = new THREE.Mesh(rbox(0.36, 0.13, 0.26, 0.02), MAT.flat('#5a6a5a', 0.5, { metalness: 0.4 })); box.position.set(-0.12, 0.085, 0.08); hatch.add(box); if (HOLES) { box.position.set(-0.04, -0.27, -0.02); drawnIn(box); }
     const hinge = new THREE.Group(); hinge.position.set(0, 0.17, -0.44); hatch.add(hinge);
     const lid = new THREE.Mesh(rbox(0.9, 0.05, 0.9, 0.01), iron); lid.position.set(0, 0, 0.44); hinge.add(lid);
     const sten = new THREE.Mesh(plane(0.62, 0.3), MAT.map(canvasTex(192, 96, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#d8c090'; x.font = 'bold 30px monospace'; x.textAlign = 'center'; x.fillText('SURVEY', w / 2, 40); x.fillText('7', w / 2, 80); }), 0.7, { transparent: true, alphaTest: 0.4 }));

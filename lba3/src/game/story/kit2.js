@@ -79,10 +79,10 @@ export class Kit2 extends ChapterBase {
       const s = R.cellar.spots161?.tin || SPOT.tin, grp = holder(R.cellar, s.x, 0, s.z, 0.12);
       const tile = new THREE.Mesh(rbox(0.5, 0.035, 0.5, 0.01), MAT.flat('#a86a40', 0.6)); tile.position.y = 0.022; tile.rotation.y = 0.05; grp.add(tile);
       // (HOLES-2512: a hollow in the bedding 0.2 m deep, the tin down in it, the tile laid clear of it)
-      const hole = HOLES ? opening(grp, { pts: rect(0.46, 0.46), depth: 0.24, dark: 0.55, floorLit: 1.2, wall: 'earth', color: '#7a5a40', name: 'tin' }).g : new THREE.Mesh(rbox(0.44, 0.01, 0.44, 0.005), MAT.flat('#1a120c', 1)); hole.position.y = 0.006; hole.visible = false; grp.add(hole);
+      const hole = HOLES ? opening(grp, { pts: rect(0.46, 0.46), depth: 0.21, dark: 0.55, floorLit: 1.2, wall: 'earth', color: '#7a5a40', name: 'tin' }).g : new THREE.Mesh(rbox(0.44, 0.01, 0.44, 0.005), MAT.flat('#1a120c', 1)); hole.position.y = 0.006; hole.visible = false; grp.add(hole);
       const tin = new THREE.Group(); tin.position.set(0, 0.0, 0); tin.visible = false; grp.add(tin);
       const tb = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.09, 0.18), MAT.flat('#6a7a7a', 0.45, { metalness: 0.5 })); tb.position.y = 0.05; tin.add(tb);
-      const tl = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.02, 0.19), MAT.flat('#3a6a9a', 0.5, { metalness: 0.3 })); tl.position.y = 0.1; tin.add(tl); if (HOLES) { tin.position.y = -0.23; drawnIn(tin); }
+      const tl = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.02, 0.19), MAT.flat('#3a6a9a', 0.5, { metalness: 0.3 })); tl.position.y = 0.1; tin.add(tl); if (HOLES) { tin.position.set(0, -0.2, -0.06); drawnIn(tin); }
       this.tin = { grp, tile, hole, tin, room: 'cellar', ...world(grp) };
     }
     // ---- the lane: Bram's old stop-cock against the project's heat pipe, and his basin across the path
@@ -128,7 +128,7 @@ export class Kit2 extends ChapterBase {
     const f = this.f, A = this.A;
     if (this.set) this.set.grp.visible = !hears(A);
     if (this.tube && !this.tubeShown) this.tube.valve.visible = false;
-    if (this.tin) { const got = !!f.e2_tin; this.tin.tile.position.set(got ? (HOLES ? 0.62 : 0.42) : 0, got ? 0.03 : 0.022, got ? 0.12 : 0); this.tin.tile.rotation.y = got ? 0.7 : 0.05; this.tin.hole.visible = got; }
+    if (this.tin) { const got = !!f.e2_tin; this.tin.tile.position.set(got ? (HOLES ? -0.6 : 0.42) : 0, got ? 0.03 : 0.022, got ? 0.12 : 0); this.tin.tile.rotation.y = got ? 0.7 : 0.05; this.tin.hole.visible = got; }
     if (this.valve) this.valve.water.visible = !!f.e2_valve;
   }
   // the things that hum, for the pocket set (tools.js listen): [{ id, room, x, y, z }]

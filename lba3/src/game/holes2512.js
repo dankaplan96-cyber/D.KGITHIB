@@ -119,13 +119,3 @@ export function opening(parent, { pts, depth = 3, dark = 2.2, floorLit = 1, lift
   }
   return { g, inside, rim: rg, size: { x0, x1, z0, z1 }, set(on) { inside.visible = !!on; } };
 }
-
-// A flight of steps going down through the floor: a lined well w × d (its middle at x, z, the floor at y), the steps going
-// down to the north (-z), away from the camera, their top one at the south edge.
-export function stairwell(parent, x, y, z, w, d, { wall = 'slate', color = '#8c8a94', n = 7, rise = 0.21 } = {}) {
-  const O = opening(parent, { pts: rect(w, d), depth: n * rise + 1.2, dark: 1.9, wall, name: 'stair' }), run = d / n, parts = [];
-  for (let i = 0; i < n; i++) parts.push([rbox(w - 0.02, 0.4, run + 0.03, 0.02), 0, -rise * (i + 0.6) - 0.2, d / 2 - run * (i + 0.5)]);
-  const s = inPit(parts, color, 1.9); s.name = 'hole2512-steps'; O.inside.add(s);
-  O.g.position.set(x, y, z);
-  return O;
-}

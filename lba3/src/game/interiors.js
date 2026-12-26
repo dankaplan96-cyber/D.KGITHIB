@@ -22,7 +22,6 @@ import { windowViewMaterial, windowViewPlane, viewPlaneGeo, TILES as VIEW_TILES 
 import { P207 } from './puzzles207.js';
 import { ROOMS161, buildOffice161 } from './rooms161b.js';   // (ROOMS-161b: the Water Office in LBA2's museum, at its size; ?rooms161=old this one)
 import { DIALS613, logSpreadTexture } from './dials613.js';   // (DIALS-613: the keeper's windows readable; Zoé's spot clear of the way round)   // (PUZZLES-207, ?puzzles207=1: the old keeper's marks in the lamp room)
-import { HOLES, opening, rect } from './holes2512.js';   // (HOLES-2512: real openings; ?holes2512=old)
 const BRIX512_IN = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('brix512') !== 'old'; } catch { return true; } })();   // (oneplace.js BRIX512)
 
 // CUT-1812 (after FIGHT-1812c's Door2): a low piece on the camera's side — a divider (partition), a counter, a rail,
@@ -1615,10 +1614,9 @@ function buildOffice(scene, physics) {
     for (const x of [-0.28, 0.28]) put(leaf, new THREE.BoxGeometry(0.07, 0.012, s - 0.06), iron, x, 0.041, s / 2);
     put(leaf, new THREE.TorusGeometry(0.06, 0.012, 5, 12), brass, 0, 0.045, s - 0.16, Math.PI / 2);
     const well = new THREE.Group(); well.visible = false; g.add(well);
-    if (HOLES) opening(well, { pts: rect(s, s), depth: 3.2, dark: 2.8, lift: 2.4, wall: 'stone', ladder: { hooks: false, up: 0.5, color: '#c8c8d0' }, name: 'valve' }).g.position.y = 0.031;
-    else put(well, new THREE.PlaneGeometry(s, s), MAT.flat('#07090c', 0.95), 0, 0.006, 0, -Math.PI / 2).castShadow = false;
-    if (!HOLES) for (const x of [-0.2, 0.2]) put(well, new THREE.CylinderGeometry(0.02, 0.02, 0.8, 6), iron, x, 0.4, s / 2 - 0.1);
-    if (!HOLES) for (const y of [0.12, 0.42, 0.72]) put(well, new THREE.CylinderGeometry(0.014, 0.014, 0.4, 6), iron, 0, y, s / 2 - 0.1, 0, Math.PI / 2);
+    put(well, new THREE.PlaneGeometry(s, s), MAT.flat('#07090c', 0.95), 0, 0.006, 0, -Math.PI / 2).castShadow = false;
+    for (const x of [-0.2, 0.2]) put(well, new THREE.CylinderGeometry(0.02, 0.02, 0.8, 6), iron, x, 0.4, s / 2 - 0.1);
+    for (const y of [0.12, 0.42, 0.72]) put(well, new THREE.CylinderGeometry(0.014, 0.014, 0.4, 6), iron, 0, y, s / 2 - 0.1, 0, Math.PI / 2);
     // (solid from the wall to its near edge: the leaf stands in the 0.65 m between the well and the wall)
     const c = B.col((xw + xe) / 2, (BZ + hz + s / 2) / 2, (xe - xw) / 2, (hz + s / 2 - BZ) / 2, 1.0, { noStand: true, seeThrough: true }); c.enabled = false;
     const H = { ...B.world(hx, hz), out: { ...B.world(hx, hz + 1.25), a: 0 }, open: false,

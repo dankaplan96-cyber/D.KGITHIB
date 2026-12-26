@@ -25,6 +25,7 @@ import { GRAVES2, CEMETERY_DUNE, D4, C19 } from './desert1812/crater.js';
 export { KERB, HATCH, GRAVES2, WASH };
 import './text/desertpolish4.js';
 import { DL2112 } from './desertleft2112.js';   // (DESERTLEFT-2112: the kerb laid in the ramp's slope)
+import { HOLES, opening, rect, inPit } from './holes2512.js';   // (HOLES-2512: real openings; ?holes2512=old)
 import { PLACES } from './places2512.js';   // (PLACES-2512; ?places2512=old)
 
 // (on only over DESERT-POLISH-1 and its breaker's pass, as desertpolish1.js's own copy: the square, the arch and the café
@@ -143,8 +144,11 @@ export function buildPolish4(C) {
     const { x, z } = HATCH, g = H(x, z);
     B.add(bbox(1.0, 0.1, 1.0, 0.02, 1), M.grey, x, g - 0.03, z);   // (the frame, flush)
     const open = own('dp4 hatch open'), shut = own('dp4 hatch shut');
-    mesh(open, cached('dp4-hole', () => new THREE.PlaneGeometry(0.72, 0.72).rotateX(-Math.PI / 2)), M.black, x, g + 0.025, z);
-    mesh(open, cached('dp4-pipe', () => new THREE.CylinderGeometry(0.07, 0.07, 0.7, 8)), M.iron, x, g - 0.02, z, 0, 0, Math.PI / 2);
+    if (HOLES) {   // (the pit 0.75 m deep, lined, his pipe along its bottom; it was a dark square with the pipe half through it)
+      const O = opening(open, { pts: rect(0.78, 0.78), depth: 0.75, dark: 1.7, floorLit: 0.9, wall: 'stone', color: '#d8c4a4', name: 'fitter' }); O.g.position.set(x, g + 0.028, z);
+      O.inside.add(inPit([[new THREE.CylinderGeometry(0.08, 0.08, 0.76, 10), 0, -0.55, -0.08, 0, 0, Math.PI / 2], [new THREE.CylinderGeometry(0.12, 0.12, 0.08, 10), 0.1, -0.55, -0.08, 0, 0, Math.PI / 2]], '#c88a58', 1.7));
+    } else mesh(open, cached('dp4-hole', () => new THREE.PlaneGeometry(0.72, 0.72).rotateX(-Math.PI / 2)), M.black, x, g + 0.025, z);
+    if (!HOLES) mesh(open, cached('dp4-pipe', () => new THREE.CylinderGeometry(0.07, 0.07, 0.7, 8)), M.iron, x, g - 0.02, z, 0, 0, Math.PI / 2);
     mesh(open, bbox(0.74, 0.08, 0.74, 0.01, 1), M.stone, x + 0.55, g + 0.36, z, 0, 0, 1.1);   // (the slab, leant)
     for (const s of [-1, 1]) { const tz = z + s * 0.75; mesh(open, cyl(0.03, 0.03, 0.9, 5), M.dark, x - 0.5, g + 0.4, tz, 0, 0, 0.25); mesh(open, cyl(0.03, 0.03, 0.9, 5), M.dark, x - 0.5, g + 0.4, tz, 0, 0, -0.25); }
     mesh(open, cyl(0.012, 0.012, 1.5, 4), pm('#c84a3a', 0.8), x - 0.5, g + 0.82, z, Math.PI / 2, 0, 0);
