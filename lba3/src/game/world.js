@@ -13,7 +13,9 @@ import { fbm, noise2, smoothstep, lerp, rng, distToSegment } from '../engine/mat
 import { mat } from '../engine/rig.js';
 import { textures } from '../engine/textures.js';
 import { buildTown, townHeight, streetDist, bugFootDist, LAWN_FENCE, HOUSE_PADS, HOUSE_KEEP, HOUSE_FLATS, HOUSE_PADS_PRE, HOUSE_FLATS_PRE, OLD_BUG, OLD_PINK_DZ } from './town.js';
-import { treeGeometry, rockGeometry, grassClumpGeometry, flowerGeometry, tulipGeometry, palmGeometry, FLICKER1 } from './vegetation.js';
+import { rockGeometry, grassClumpGeometry, flowerGeometry, tulipGeometry, palmGeometry, FLICKER1 } from './vegetation.js';
+import { greenTree, greenPalm, greenGrass, greenLook } from './green2612.js';   // (TEX-2612: leaves, bark and fronds; ?tex2612=old)
+import { crownGeometry } from './crowns2412.js';   // (CROWNS-2412: the crowns in soft tufts; ?crowns=old)
 import { buildIsland, keepClear, keepClearNew, STUMP, SHIFT, ISLET, QUAY_R, HARBOUR_PLAT, PIER_L, plateauStairAt, plateauStairGround, PLATEAU_STAIR_BOX } from './island.js';
 import { buildDinoFly, DINO_AT, dinoLane } from './dinofly.js';
 import { buildLighthouse, LH_STEPS, LH_STEP_W, LH_ANNEX, LH_CHEEK } from './lighthouse.js';
@@ -1383,7 +1385,7 @@ export function* buildWorldSteps(parentScene) {
     if (!okSpot(x, z, 2)) continue;
     bushes.push({ x, z, h: H(x, z), s: 0.7 + rand() * 0.6, ry: rand() * 6 });
   }
-  const leafMat = sway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 }), 0.022);
+  const leafMat = sway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, ...greenLook() }), 0.022);
   const tint = new THREE.Color();
   // instanced vegetation, split into 36 m tiles so the camera and the sun's shadow camera can cull
   // what they don't see (one InstancedMesh per kind covering the whole island is always drawn in full)
@@ -1703,12 +1705,13 @@ export function* buildWorldSteps(parentScene) {
   const VARS = { round: 3, fruit: 2, tall: 2, pine: 2 };
   for (const [kind, nv] of Object.entries(VARS)) for (let v = 0; v < nv; v++) {
     const list = trees.filter((t, i) => t.kind === kind && i % nv === v);
-    if (list.length) mkInst(treeGeometry(kind, v + 1), leafMat, list, true, shadeVar, treeGeometry(kind, v + 1, 1));
+    if (list.length) mkInst(greenTree(kind, v + 1), leafMat, list, true, shadeVar, greenTree(kind, v + 1, 1));
+    if (kind === 'round' && v === 2) crownGeometry('fruit', 1, 1);   // (CROWNS-2412: the first fruit tree's far shape and its tufts ahead, so that no step is a long one)
     yield 'tree ' + kind;
   }
   const palmList = trees.filter((t) => t.kind === 'palm');
-  for (let v = 0; v < 2; v++) { const list = palmList.filter((t, i) => i % 2 === v); if (list.length) mkInst(palmGeometry(v + 1), leafMat, list, true, shadeVar, palmGeometry(v + 1, 1)); }
-  for (let v = 0; v < 3; v++) mkInst(treeGeometry('bush', v + 1), leafMat, bushes.filter((b, i) => i % 3 === v), true, shadeVar, treeGeometry('bush', v + 1, 1));
+  for (let v = 0; v < 2; v++) { const list = palmList.filter((t, i) => i % 2 === v); if (list.length) mkInst(greenPalm(v + 1), leafMat, list, true, shadeVar, greenPalm(v + 1, 1)); }
+  for (let v = 0; v < 3; v++) mkInst(greenTree('bush', v + 1), leafMat, bushes.filter((b, i) => i % 3 === v), true, shadeVar, greenTree('bush', v + 1, 1));
   if (BATCH.on) batchFor(leafMat).build();
   // (CAM-CROWN, PLAYTHROUGH PT-7: the tall trees' and the pines' crowns reach down to a metre over the ground: the play
   //  camera's sight lines count their dense core, `sight` (camera.js _line), as it counts a wall)
@@ -1776,7 +1779,7 @@ export function* buildWorldSteps(parentScene) {
     if (C2 && Pp) { const n = Math.round(Math.sqrt(Pp.count)), ox = terrain.mesh.position.x, oz = terrain.mesh.position.z, x0 = Pp.getX(0) + ox, z0 = Pp.getZ(0) + oz, st = Pp.getX(1) - Pp.getX(0);
       const cob = (x, z) => { const i = Math.round((x - x0) / st), j = Math.round((z - z0) / st); return i < 0 || j < 0 || i >= n || j >= n ? 0 : C2.getX(j * n + i); };
       for (const t of [...grass, ...flowers]) if (!t.gone && cob(t.x, t.z) >= 0.5) { t.s = 1e-4; t.gone = true; } } }
-  for (let v = 0; v < 3; v++) mkInst(grassClumpGeometry(v + 5, 8 + v * 2, true), grassMat, grass.filter((g, i) => i % 3 === v), false, grassTint, null, true);
+  for (let v = 0; v < 3; v++) mkInst(greenGrass(v + 5, 8 + v * 2, true), grassMat, grass.filter((g, i) => i % 3 === v), false, grassTint, null, true);
   const flowerMat = sway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), 0.12, true);
   ['#ffd84a', '#ff6fa3', '#ffffff', '#b28cff', '#ff8a3d'].forEach((col, k) => mkInst(flowerGeometry(col, true), flowerMat, flowers.filter((f, i) => i % 5 === k), false, null, null, true));
 
